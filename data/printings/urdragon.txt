@@ -10,6 +10,7 @@
 1 Chaos Warp (fic) 291
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
+1 Cosmic Cube (msh) 245
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
 1 Demonic Tutor (cmm) 150
@@ -23,7 +24,6 @@
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
-1 Ganax, Astral Hunter (clb) 176
 1 Garth One-Eye (mh2) 420
 1 Giver of Runes (mh1) 13
 1 Glorybringer (tdc) 215

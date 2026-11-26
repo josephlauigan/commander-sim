@@ -135,13 +135,13 @@ when = ["turn<=6 & life>10"]
 value = 78
 
 [[prio]]
-cards = ["Ganax, Astral Hunter", "Niv-Mizzet, the Firemind"]
+cards = ["Cosmic Cube", "Niv-Mizzet, the Firemind"]
 value = 66
 
 # Kyodai, Soul of Kamigawa ({3}{W}, a 3/3 flash flier, a Dragon Spirit): a cheap Dragon (Eminence takes one off, Urza's Incubator two more),
 # so every Dragon payoff in the deck sees him enter (Terror of the Peaks, Scourge of Valkas, Dragon Tempest, Miirym), and the guide
 # holds him for an opponent's end step or in response to a destroy effect on a key permanent. The plan language has no end-step
-# or response atom, so this row only rates him as a plain 60 (the Arzakon plan rated him 60 in the 99), below Ganax and Niv-Mizzet.
+# or response atom, so this row only rates him as a plain 60 (the Arzakon plan rated him 60 in the 99), below the Cosmic Cube and Niv-Mizzet.
 # PROVISIONAL (2026-11-23, no sim yet): not a paired test; whether the AI casts him at an end step is unchecked.
 [[prio]]
 cards = ["Kyodai, Soul of Kamigawa"]
@@ -185,7 +185,7 @@ plays = ["Sol Ring", "Mana Vault", "Arcane Signet", "Talisman of Hierarchy", "Ta
     "Delighted Halfling", "Relic of Sauron", "Nature's Lore", "Rivaz of the Claw", "Scion of Draco", "Three Visits", "Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Rhystic Study",
     "The One Ring", "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Scourge of Valkas", "Smaug the Magnificent", "Nicol Bolas, the Ravager",
-    "Ganax, Astral Hunter", "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa", "Dragon Tempest",
+    "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa", "Dragon Tempest",
     "Lathliss, Dragon Queen", "Miirym, Sentinel Wyrm", "Dragonlord Dromoka",
     "Hellkite Tyrant", "Niv-Mizzet, the Firemind", "Sylvan Library", "Dragonspeaker Shaman"]
 
