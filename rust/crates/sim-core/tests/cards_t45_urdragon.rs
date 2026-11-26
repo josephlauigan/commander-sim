@@ -159,6 +159,90 @@ fn the_ur_dragon_draws_per_attacking_dragon_and_puts_a_permanent_in() {
     assert_eq!(g.player(P0).hand.len(), 2);
 }
 
+/// The Ur-Dragon attacks with Goldspan Dragon (two Dragons), a permanent card in hand and three cards on top of the
+/// library; the trigger is queued but has not resolved
+fn ur_attack_on_the_stack() -> (Game, PermId) {
+    let mut g = tbl();
+    no_eminence(&mut g);
+    g.step = Step::Combat;
+    g.active = Some(P0);
+    let ur = perm(&mut g, P0, u::UR_DRAGON);
+    let gold = perm(&mut g, P0, "Goldspan Dragon");
+    library(&mut g, P0, &["Plains", "Island", "Forest"]);
+    hand(&mut g, P0, &["Ancient Copper Dragon"]);
+    g.resolving += 1; // queue the trigger instead of resolving it at once
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[ur, gold], P1).unwrap();
+    g.resolving -= 1;
+    (g, ur)
+}
+
+fn hand_names(g: &Game) -> Vec<&str> {
+    g.player(P0).hand.iter().map(|&c| &*g.db.get(c).name).collect()
+}
+
+#[test]
+fn the_ur_dragon_trigger_resolves_after_the_ur_dragon_is_destroyed() {
+    let (mut g, ur) = ur_attack_on_the_stack();
+    sim_core::engine::zones::die(&mut g, ur, "destroy").unwrap();
+    assert!(!g.perm(ur).on_bf);
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(hand_names(&g), vec!["Forest", "Island"], "two Dragons attacked: the ability still draws two");
+    assert!(on(&g, P0, "Ancient Copper Dragon").is_some(), "and still puts the permanent card in");
+}
+
+#[test]
+fn the_ur_dragon_trigger_resolves_after_the_ur_dragon_is_bounced() {
+    let (mut g, ur) = ur_attack_on_the_stack();
+    sim_core::engine::zones::bounce(&mut g, ur).unwrap();
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert!(hand_names(&g).starts_with(&["Forest", "Island"]), "drew two: {:?}", hand_names(&g));
+    assert!(on(&g, P0, "Ancient Copper Dragon").is_some());
+}
+
+#[test]
+fn an_attacking_dragon_that_dies_in_response_still_counts_and_a_dead_non_dragon_does_not() {
+    let mut g = tbl();
+    no_eminence(&mut g);
+    g.step = Step::Combat;
+    g.active = Some(P0);
+    let ur = perm(&mut g, P0, u::UR_DRAGON);
+    let gold = perm(&mut g, P0, "Goldspan Dragon");
+    let bird = perm(&mut g, P0, "Birds of Paradise");
+    library(&mut g, P0, &["Plains", "Island", "Forest", "Mountain"]);
+    g.resolving += 1;
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[ur, gold, bird], P1).unwrap();
+    g.resolving -= 1;
+    sim_core::engine::zones::die(&mut g, gold, "destroy").unwrap();
+    sim_core::engine::zones::die(&mut g, bird, "destroy").unwrap();
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    // the trigger puts a drawn land onto the battlefield, so count the cards that left the library
+    assert_eq!(g.player(P0).library.len(), 2, "Ur-Dragon and Goldspan attacked as Dragons: two cards drawn");
+}
+
+#[test]
+fn the_ur_dragon_trigger_resolves_once_with_the_ur_dragon_still_out() {
+    let (mut g, _ur) = ur_attack_on_the_stack();
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(hand_names(&g), vec!["Forest", "Island"]);
+    assert!(on(&g, P0, "Ancient Copper Dragon").is_some());
+}
+
+#[test]
+fn the_ur_dragon_does_nothing_when_another_player_attacks() {
+    let mut g = tbl();
+    no_eminence(&mut g);
+    g.step = Step::Combat;
+    g.active = Some(P1);
+    let ur = perm(&mut g, P0, u::UR_DRAGON);
+    let gold = perm(&mut g, P1, "Goldspan Dragon");
+    library(&mut g, P0, &["Plains", "Island", "Forest"]);
+    hand(&mut g, P0, &["Ancient Copper Dragon"]);
+    sim_core::engine::combat::attack_triggers(&mut g, P1, &[gold], P0).unwrap();
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(hand_names(&g), vec!["Ancient Copper Dragon"], "only Dragons you control attacking trigger it");
+    assert!(g.perm(ur).on_bf);
+}
+
 // ------------------------------------------------------------------ the Ancient Dragons
 #[test]
 fn ancient_copper_gold_and_silver_roll_a_d20() {

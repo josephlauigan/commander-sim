@@ -245,11 +245,26 @@ pub fn throne_extra(g: &Game, src: PermId) -> usize {
 }
 
 // ================================================================== The Ur-Dragon
+/// did attacker m attack as a Dragon creature: it is one now (a phased-out one too), or it has left the battlefield since
+/// the trigger went on the stack (destroyed or bounced in response) and its card is a Dragon creature, which is what it
+/// was as it attacked (last known information, CR 608.2h: The Ur-Dragon itself counts when it is removed in response)
+fn attacked_as_dragon(g: &Game, m: PermId) -> bool {
+    if g.perm(m).on_bf {
+        return g.is_creature(m) && has_type(g, m, "dragon");
+    }
+    g.perm(m).cd.is_some_and(|c| {
+        let d = g.db.get(c);
+        d.creature && d.has_subtype("dragon")
+    })
+}
+
 /// Whenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your
-/// hand onto the battlefield (the best nonland one)
+/// hand onto the battlefield (the best nonland one). The guard uses the controller the trigger stored
+/// (`trigger_controller`), not whether The Ur-Dragon is still out: the ability is on the stack independent of its source
+/// and resolves if the Dragon is destroyed or bounced in response (CR 113.7a)
 fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let n = atk.iter().filter(|&&m| is_dragon(g, m) && g.perm(m).owner == p).count() as u32;
-    if p != owner(g, src) || !live(g, src) || n == 0 {
+    let n = atk.iter().filter(|&&m| attacked_as_dragon(g, m) && g.perm(m).owner == p).count() as u32;
+    if p != crate::engine::hooks::trigger_controller(g, src) || n == 0 {
         return Ok(vec![]);
     }
     if !trigger_window(g, p, Some(src), &format!("draw {n}, then put a permanent onto the battlefield"), Some(6.0))? {
