@@ -698,10 +698,6 @@ cards = [
 [deck.trostani]
 # 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat and Witch Enchanter // Witch-Blessed Meadow: `have`; the eight cards of the 11/27 swaps are recorded as proxy until JD says which he owns) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed.
 have = [
-  "Felidar Retreat",
-  "Witch Enchanter // Witch-Blessed Meadow",
-]
-proxy = [
   "Cartographer's Survey",
   "Follow the Lumarets",
   "Genesis Hydra",
@@ -710,6 +706,11 @@ proxy = [
   "Satyr Wayfinder",
   "Something Worth Saving",
   "Topiary Lecturer",
+  "Vinelasher Adept",
+  "Felidar Retreat",
+  "Witch Enchanter // Witch-Blessed Meadow",
+]
+proxy = [
   "Aetherflux Reservoir",
   "Akroma's Will",
   "Anointed Procession",
@@ -772,7 +773,6 @@ proxy = [
   "The Doctor, EMH",
   "Tireless Tracker",
   "Trostani, Selesnya's Voice",
-  "Verdant Sun's Avatar",
   "Walking Ballista",
   "Wall of Omens",
   "Wildwood Scourge",

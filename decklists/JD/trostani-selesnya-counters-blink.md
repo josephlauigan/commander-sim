@@ -28,8 +28,7 @@ equal to that creature's toughness. {1}{G}{W}, {T}: Populate.*
 - **Populate copies a creature token you control,** counters excluded: a token copy is a new token with the printed
   characteristics. Doubling Season or Anointed Procession doubles the copy, and each copy is another creature entering, so
   Trostani gains life for each.
-- **She does not trigger for herself.** Verdant Sun's Avatar does ("this creature or another creature"), so it gains its
-  own toughness on entering and each other creature's as well.
+- **She does not trigger for herself:** it is "another creature", so her own entry gains nothing.
 - **Rhox Faithmender doubles every gain,** and Archangel of Thune and Heliod, Sun-Crowned trigger once per gain event, not
   per point, so one big gain is worth the same counters as one small one.
 - **If she dies,** recast her from the command zone; the deck keeps working without her, at a lower life total. Her five
@@ -45,7 +44,7 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Ramp (11) | Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Elvish Mystic, Llanowar Elves, Birds of Paradise, Topiary Lecturer, Hardbristle Bandit, Cultivate, Cartographer's Survey | Turn 2-3 mana for the four-to-five-mana engine pieces. Five mana creatures (Topiary Lecturer grows with the counter doublers; Hardbristle Bandit and Birds make any colour), four rocks, Cultivate for basics and Cartographer's Survey for two lands of any type (two landfall triggers with Felidar Retreat) |
 | Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Anointed Procession | Multiply counters and tokens (Season doubles both, Procession doubles tokens, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering) |
 | Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Flickerwisp, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
-| Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Hangarback Walker, Walking Ballista, Verdant Sun's Avatar, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the X creatures are mana sinks that scale with the doublers |
+| Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Hangarback Walker, Walking Ballista, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the X creatures are mana sinks that scale with the doublers |
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
 | Reset (2) | Sunblast Angel, Austere Command | Two sweepers the deck can cast when it is behind; Austere Command picks two modes, so it can leave the enchantments or your creatures |
@@ -81,6 +80,9 @@ Mentor adds one before each doubling is applied, in the order you choose.
 - **Kalonian Hydra's attack trigger doubles the counters on each creature you control;** the doubling is put as counters, so
   Doubling Season doubles it again (a creature with three counters ends at nine, not six). A creature with no counters stays
   at none.
+- **Vinelasher Adept** ({4}{G}{G}, 2/4 reach) puts three +1/+1 counters on target creature when it enters: six with Doubling
+  Season, twelve with Branching Evolution as well, and Wildwood Scourge grows once. Restoration Angel, Flickerwisp and Emiel's
+  {3} blink replay it. Its basic landcycling {2} turns it into a land early, so it is rarely a dead card.
 - **Gavony Township** ({2}{G}{W}, {T}) puts a counter on each creature you control, every turn, with no card in hand.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
   Doubling Season or Anointed Procession doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
@@ -198,7 +200,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
-**Creatures (32).** Archangel of Thune, Archon of Absolution, Beast Whisperer, Birds of Paradise, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Hangarback Walker, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Verdant Sun's Avatar, Walking Ballista, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (32).** Archangel of Thune, Archon of Absolution, Beast Whisperer, Birds of Paradise, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Hangarback Walker, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Walking Ballista, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
@@ -284,7 +286,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Tireless Tracker
 1 Topiary Lecturer
 1 Trostani, Selesnya's Voice
-1 Verdant Sun's Avatar
+1 Vinelasher Adept
 1 Walking Ballista
 1 Wall of Omens
 1 Wildwood Scourge
