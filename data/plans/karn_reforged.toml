@@ -49,12 +49,3 @@ score = 80
 [equip]
 holder = "commander"
 utility = 4.5
-
-# Darksteel Forge ({9}, indestructible artifacts) has no tags and no ability the AI plays, so the derived priority was 0 and it
-# was never cast (as Winter Orb and Unwinding Clock were). A middling priority: after the mana, Karn and the threats (60 and up),
-# but cast when nothing better can be paid for; higher with Karn out (its mana value 9 makes him a 9/9 and adds to his upkeep mana).
-[[prio]]
-cards = ["Darksteel Forge"]
-when = ["commander-out"]
-value = 50
-else = 34

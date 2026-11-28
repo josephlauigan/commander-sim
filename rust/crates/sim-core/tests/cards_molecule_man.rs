@@ -397,10 +397,7 @@ fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
     g.player_mut(P0).hand.push(c);
     let without = deck_prio_f(&g, P0, c);
     assert!(without > 0.0 && without < 60.0, "castable, but below the threats: {without}");
-    set_commander(&mut g, P0, "Karn, Legacy Reforged");
-    let karn = perm(&mut g, P0, "Karn, Legacy Reforged");
-    g.perm_mut(karn).is_cmd = true;
-    g.player_mut(P0).cmd_in_zone = false;
+    perm(&mut g, P0, "Karn, Legacy Reforged");
     let with = deck_prio_f(&g, P0, c);
     assert!(with > without && with < 60.0, "{with} vs {without}");
 }
