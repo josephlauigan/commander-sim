@@ -90,6 +90,7 @@ fn copyable(g: &Game, p: PlayerId, x: PermId, kind: Kind) -> bool {
 /// what a copy of x is worth to p: its own worth, plus what entering again does
 pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     let mut v = pval(g, x) + 0.5 * etb_value(g, p, x).max(0.0);
+    v += crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, x); // a Scarecrow's copy makes Reaper King destroy
     if let Some(r) = g.perm(x).cd.and_then(|c| g.db.get(c).tags.str(Tag::Rock)) {
         v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock: mana
     }

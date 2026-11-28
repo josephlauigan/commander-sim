@@ -198,7 +198,8 @@ pub fn blink_value(g: &Game, _p: PlayerId, m: PermId) -> i32 {
     {
         v = 0;
     }
-    v
+    // Reaper King: a Scarecrow entering again makes it destroy a permanent
+    v + crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, _p, m).round() as i32
 }
 
 /// t2.flicker_worth: what flickering p's creature m is worth to p's AI: Sephiroth's values its own (mine.flicker_worth:
@@ -1343,10 +1344,20 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
     let mut best: Option<(f64, PermId, CardId)> = None;
     for m in fod {
         let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
-        let up: Vec<CardId> =
-            lib.iter().copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc == cmc + 1).collect();
-        if let Some(c) = max_by(&up, |c| card_worth(g, p, c, false)) {
-            let gain_ = card_worth(g, p, c, false) / 10.0 - pval(g, m) + 1.0;
+        let up: Vec<CardId> = lib
+            .iter()
+            .copied()
+            .filter(|&c| {
+                g.db.get(c).creature
+                    && g.db.get(c).cmc == cmc + 1
+                    && crate::impls::karn_gilded_cards::pod_target_ok(g, p, c) // Thassa's Oracle only when it wins
+            })
+            .collect();
+        // a Scarecrow fetched makes Reaper King destroy a permanent (`reaper_king_bonus`, 0 without one out)
+        let worth =
+            |c: CardId| card_worth(g, p, c, false) / 10.0 + crate::impls::karn_gilded_cards::reaper_king_bonus(g, p, c);
+        if let Some(c) = max_by(&up, worth) {
+            let gain_ = worth(c) - pval(g, m) + 1.0;
             if best.is_none_or(|b| gain_ > b.0) {
                 best = Some((gain_, m, c));
             }
