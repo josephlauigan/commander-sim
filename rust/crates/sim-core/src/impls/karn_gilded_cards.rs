@@ -1,14 +1,16 @@
 //! Card code for the other cards of the karn_gilded deck that had no record (E5): Infinite Guideline Station, Breya,
-//! Etherium Shaper, Gold-Forged Thopteryx, The Reaper, King No More, Dread Tiller, Herd Heirloom and Twitching Doll.
+//! Etherium Shaper, Gold-Forged Thopteryx, The Reaper, King No More, Dread Tiller, Herd Heirloom and Twitching Doll, and
+//! (2026-11-27) Reaper King's destroy trigger, with the AI valuations the other cards read (`reaper_king_bonus`).
 //! Transguild Courier (out of the deck since 2026-11-25, in no deck now) keeps only its data (its colours are
 //! `NamedFx::SelfAllColors`), and Shorikai, Genesis Engine's ability is compiled (the `dsl` of its override in
 //! data/card_overrides.toml), so neither has code here. The audit verdicts are in
 //! data/card_overrides.toml; each function's doc comment says how the card is modeled and what is left out.
 //!
-//! One path per card: every card here has `dsl = []` in its override.
+//! One path per card: every card here has `dsl = []` in its override, except Reaper King, whose anthem is the compiled
+//! `dsl` and whose destroy trigger is the code.
 //!
-//! - **Triggers** (Station's and Breya's enter triggers, Station's attack trigger, The Reaper's two, Dread Tiller's two)
-//!   go on the stack through `trigger_window`, so an opponent's Elesh Norn blanks them and the doublers repeat them.
+//! - **Triggers** (Station's and Breya's enter triggers, Station's attack trigger, The Reaper's two, Dread Tiller's two, Reaper
+//!   King's) go on the stack through `trigger_window`, so an opponent's Elesh Norn blanks them and the doublers repeat them.
 //! - **Activated abilities** (Station, Breya's modal ability, Herd Heirloom's second ability, Twitching Doll's
 //!   sacrifice) are `Opt`s of the card's `options` hook: the AI picks them by utility and a person gets them through the
 //!   same hook, with their own choice of target, mode or creature where the AI would pick by value.
