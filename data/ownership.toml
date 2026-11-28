@@ -40,6 +40,7 @@
 # 2026-11-27 (JD): Karn, Gilded Guardian deck: The One Ring and Silence (both proxies in this deck; his owned copies stay in the Arzakon deck) out, Birthing Pod and Reaper King in; he owns both, so `have`.
 # 2026-11-27 (JD): Arzakon: Urza's Tower, Urza's Mine and Urza's Power Plant (his owned copies; they go to the Karn, Legacy Reforged deck) out for Bloodstained Mire, Verdant Catacombs and Overgrown Tomb; An Offer You Can't Refuse (his copy; it goes to the Marchesa deck) out for Hexing Squelcher; Sunpearl Kirin (his copy, now a spare) out for Snapcaster Mage. The five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any of them. Urza's Saga stays `have` here.
 # 2026-11-27 (JD): Marchesa: Perigee Beckoner (recorded `have`, INFERRED; now a spare), Jet Medallion, Swan Song and Lightning Bolt (recorded `proxy`, INFERRED) out for Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse (his owned copy, from the Arzakon deck: `have`) and Lash of the Balrog. The three other incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed, so the Beckoner's `have` and the outgoing proxies were inferences; ask JD before treating them as fact.
+# 2026-11-27 (JD): Sheoldred: Painful Lesson (a proxy in this deck) out for Diamond Mare; JD owns Diamond Mare, so `have`.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -55,6 +56,7 @@ have = [
   "Cost of Brilliance",
   "Deadly Rollick",
   "Diabolic Tutor",
+  "Diamond Mare",
   { card = "Exsanguinate", copies = 2 },
   "Fate Unraveler",
   "Foolish Fate",
@@ -110,7 +112,6 @@ proxy = [
   "Infernal Grasp",
   "Night's Whisper",
   "Orcish Bowmasters",
-  "Painful Lesson",
   "Psychosis Crawler",
   "Sanguine Bond",
   "Sign in Blood",
