@@ -37,7 +37,6 @@
 1 Hangarback Walker (plg20) 2
 1 Heroic Intervention (sld) 1750
 1 Karn Liberated (2xm) 333
-1 Karn's Bastion (onc) 156
 1 Karn, the Great Creator (war) 1★
 1 Leyline of the Guildpact (mkm) 217
 1 Lightning Greaves (sld) 1662

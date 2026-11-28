@@ -41,11 +41,14 @@
 # 2026-11-27 (JD): Arzakon: Urza's Tower, Urza's Mine and Urza's Power Plant (his owned copies; they go to the Karn, Legacy Reforged deck) out for Bloodstained Mire, Verdant Catacombs and Overgrown Tomb; An Offer You Can't Refuse (his copy; it goes to the Marchesa deck) out for Hexing Squelcher; Sunpearl Kirin (his copy, now a spare) out for Snapcaster Mage. The five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any of them. Urza's Saga stays `have` here.
 # 2026-11-27 (JD): Marchesa: Perigee Beckoner (recorded `have`, INFERRED; now a spare), Jet Medallion, Swan Song and Lightning Bolt (recorded `proxy`, INFERRED) out for Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse (his owned copy, from the Arzakon deck: `have`) and Lash of the Balrog. The three other incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed, so the Beckoner's `have` and the outgoing proxies were inferences; ask JD before treating them as fact.
 # 2026-11-27 (JD): Sheoldred: Painful Lesson (a proxy in this deck) out for Diamond Mare; JD owns Diamond Mare, so `have`.
+# 2026-11-27 (JD): Karn, Legacy Reforged: Basalt Monolith, Voltaic Key, Walking Ballista, Staff of Domination, Rings of Brighthearth and Aetherflux Reservoir (proxies here) out for Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque and Nevinyrral's Disk, and one Wastes (basic lands are never listed) out for Karn's Bastion. JD owns Nevinyrral's Disk (his copy, from the spare list) and Karn's Bastion (his copy, from the Arzakon deck): `have`. The other five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any. The deck is still unconfirmed.
+# 2026-11-27 (JD): Arzakon: Karn's Bastion (his copy; it goes to the Karn, Legacy Reforged deck) out for Underground River (his spare copy: `have`, leaves the spare list; his other copy is in the Marchesa deck, so both decks carry copies = 2).
+# 2026-11-27 (JD): Marchesa: Dimir Signet, The Ozolith and Mulldrifter (recorded `proxy`, INFERRED) out for Pawn of Ulamog, Carrier Thrall and Grim Servant, and Dragonskull Summit (recorded `proxy`, INFERRED) out for Unsummon, all four incoming cards `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
 version = 1
-updated = "2026-11-26"
+updated = "2026-11-27"
 
 [deck.sheoldred]
 confirmed = "2026-11-22"
@@ -161,7 +164,6 @@ have = [
   "Hangarback Walker",
   "Heroic Intervention",
   "Karn Liberated",
-  "Karn's Bastion",
   "Karn, the Great Creator",
   "Lightning Greaves",
   "Lotus Petal",
@@ -192,6 +194,7 @@ have = [
   "The Mightstone and Weakstone",
   "The One Ring",
   "Tinker",
+  { card = "Underground River", copies = 2 },
   "Underworld Breach",
   "Urza's Saga",
   "Urza, Lord High Artificer",
@@ -454,16 +457,16 @@ missing = []
 # 2026-11-27 (JD): Myr Battlesphere and Meteor Golem (proxies here) out, Darksteel Forge and Molecule Man in (he owns both: `have`); his owned Urza's Mine, Urza's Power Plant and Urza's Tower (from the Arzakon deck) are `have` here. Urza's Saga stays `proxy` (his copy is in the Arzakon deck). Still unconfirmed: every other status is the 11-26 default.
 have = [
   "Darksteel Forge",
+  "Karn's Bastion",
   "Molecule Man",
+  "Nevinyrral's Disk",
   "Urza's Mine",
   "Urza's Power Plant",
   "Urza's Tower",
 ]
 proxy = [
-  "Aetherflux Reservoir",
   "All Is Dust",
   "Ancient Tomb",
-  "Basalt Monolith",
   "Batterskull",
   "Blightsteel Colossus",
   "Bonders' Enclave",
@@ -486,9 +489,12 @@ proxy = [
   "Karn, Legacy Reforged",
   "Karn, Scion of Urza",
   "Karn, the Great Creator",
+  "Kozilek's Command",
   "Lightning Greaves",
+  "Liquimetal Torque",
   "Lotus Petal",
   "Mana Vault",
+  "Manifold Key",
   "Mazemind Tome",
   "Mind Stone",
   "Mishra's Bauble",
@@ -503,7 +509,6 @@ proxy = [
   "Platinum Angel",
   "Portal to Phyrexia",
   "Retrofitter Foundry",
-  "Rings of Brighthearth",
   "Rogue's Passage",
   "Scroll Rack",
   "Sculpting Steel",
@@ -513,7 +518,6 @@ proxy = [
   "Sol Ring",
   "Solemn Simulacrum",
   "Spine of Ish Sah",
-  "Staff of Domination",
   "Steel Hellkite",
   "Steel Overseer",
   "Strip Mine",
@@ -524,6 +528,7 @@ proxy = [
   "Sword of Sinew and Steel",
   "Sword of Truth and Justice",
   "Sword of War and Peace",
+  "Sword of the Animist",
   "Tezzeret, Cruel Captain",
   "The Mightstone and Weakstone",
   "The One Ring",
@@ -533,10 +538,9 @@ proxy = [
   "Ugin, the Ineffable",
   "Ugin, the Spirit Dragon",
   "Umezawa's Jitte",
+  "Unstable Obelisk",
   "Unwinding Clock",
   "Urza's Saga",
-  "Voltaic Key",
-  "Walking Ballista",
   "War Room",
   "Wasteland",
   "Wayfarer's Bauble",
@@ -571,7 +575,7 @@ have = [
   "Skullclamp",
   "Sulfur Falls",
   "Triskelion",
-  "Underground River",
+  { card = "Underground River", copies = 2 },
   "Viscera Seer",
   "Yawgmoth, Thran Physician",
   "Zulaport Cutthroat",
@@ -589,18 +593,18 @@ proxy = [
   "Blasphemous Act",
   "Blood Crypt",
   "Bloodstained Mire",
+  "Carrier Thrall",
   "Carrion Feeder",
   "Chaos Warp",
   "Counterspell",
   "Crumbling Necropolis",
   "Demonic Tutor",
   "Diabolic Tutor",
-  "Dimir Signet",
-  "Dragonskull Summit",
   "Drowned Catacomb",
   "Fact or Fiction",
   "Gonti, Lord of Luxury",
   "Gravecrawler",
+  "Grim Servant",
   "Grim Tutor",
   "Izzet Signet",
   "Lash of the Balrog",
@@ -609,9 +613,9 @@ proxy = [
   "Marchesa, the Black Rose",
   "Mayhem Devil",
   "Morphic Pool",
-  "Mulldrifter",
   "Nim Deathmantle",
   "Path of Ancestry",
+  "Pawn of Ulamog",
   "Phyrexian Altar",
   "Plaguecrafter",
   "Polluted Delta",
@@ -627,8 +631,8 @@ proxy = [
   "Talisman of Dominance",
   "Talisman of Indulgence",
   "Terminate",
-  "The Ozolith",
   "Underground Sea",
+  "Unsummon",
   "Vampire Socialite",
   "Vampiric Tutor",
   "Victimize",
@@ -667,7 +671,6 @@ cards = [
   "Lotho, Corrupt Shirriff",
   "Massacre Wurm",
   "Mind Stone",
-  "Nevinyrral's Disk",
   "Notion Thief",
   "Path to Exile",
   "Perigee Beckoner",
@@ -691,7 +694,6 @@ cards = [
   "Thanos, the Mad Titan",
   "Triple Triad",
   "Undercity Dire Rat",
-  "Underground River",
   "Wayfarer's Bauble",
   "Windborn Muse",
   "Woodland Cemetery",

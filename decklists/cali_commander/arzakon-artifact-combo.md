@@ -18,7 +18,7 @@ tuned.
 | **Commander** | Arzakon ({W}{U}{B}{R}{G}, a legendary planeswalker with loyalty 4; "can be your commander"); a five-colour card |
 | **Format** | Cali Commander: 1v1, 30 starting life, the player on the play skips their first draw, and the Cali ban list (below) |
 | **Simulator** | Deck key `arzakon`, played from `data/plans/arzakon.toml`; findings in `audit/arzakon/FINDINGS.md`, history in `decklists/CHANGELOG.md`. The engine plays Cali Commander (1v1, 30 life, the Cali ban list). Karn Liberated, Dockside Extortionist and Leyline of the Guildpact are modelled (Full); Arzakon is modelled (Full: a hand-written walker; its +2 can hit any other player, creature, planeswalker or battle), and Hexing Squelcher is Approximate (its ward is not applied to every card-code effect that picks a target itself), Snapcaster Mage is being built and has no engine record yet, and Arzakon's loyalty choices are provisional rules that nothing has tested. The AI's Rings of Brighthearth copies nothing outside the Basalt Monolith loop, so never a loyalty ability; a person's Rings copies them, in practice mode and at a real table. |
-| **Buys** | None. Arzakon, Karn, the Great Creator, Voltaic Key, Pithing Needle, Dockside Extortionist, Karn Liberated, Karn's Bastion and Mox Opal are owned. Proxies: Leyline of the Guildpact, Hexing Squelcher, Snapcaster Mage, the original duals, the fetchlands, Overgrown Tomb, Mana Confluence, City of Brass, Chromatic Lantern, Staff of Domination and Watery Grave |
+| **Buys** | None. Arzakon, Karn, the Great Creator, Voltaic Key, Pithing Needle, Dockside Extortionist, Karn Liberated, Underground River and Mox Opal are owned. Proxies: Leyline of the Guildpact, Hexing Squelcher, Snapcaster Mage, the original duals, the fetchlands, Overgrown Tomb, Mana Confluence, City of Brass, Chromatic Lantern, Staff of Domination and Watery Grave |
 
 ## Strategy
 
@@ -106,7 +106,7 @@ below.
   check the colour count first. With infinite mana of every colour, draw the library with the Staff (stop at zero
   cards: drawing from an empty library loses) and cast Thassa's Oracle: an empty library wins. Or cast Walking
   Ballista for a huge X, or Blightsteel Colossus ({12}), whichever you hold or draw.
-- **What else Leyline does:** your lands become every basic land type as well, so Ancient Tomb, Karn's Bastion and Urza's
+- **What else Leyline does:** your lands become every basic land type as well, so Ancient Tomb and Urza's
   Saga each tap for any one colour (that tap does not hurt you). It also makes your nonland permanents blue and
   red, so Pyroblast, Red Elemental Blast and Hydroblast can destroy any of them (your lands stay colourless); Heroic
   Intervention is the answer.
@@ -156,7 +156,7 @@ If the combo is stopped, the deck still has threats and a way to grind:
 
 - **Arzakon** ({W}{U}{B}{R}{G}): the +2 is 3 damage every turn, a ten-turn clock at 30 life, and it clears Collector Ouphe,
   dorks and small blockers.
-- **Primeval Titan** ({4}{G}{G}): fetches Urza's Saga and Karn's Bastion, or any two lands (two duals, say), and attacks.
+- **Primeval Titan** ({4}{G}{G}): fetches Urza's Saga and an original dual, or any two lands (two duals, say), and attacks.
 - **Meteor Golem** ({7}): destroy any nonland permanent. **Hangarback Walker** ({X}{X}) is a mana sink that leaves
   fliers. **Walking Ballista** is a mana sink and a pinger.
 
@@ -375,12 +375,12 @@ nothing to tap.
 
 ## Mana
 
-30 lands, 3 of them colourless (Ancient Tomb, Karn's Bastion and Urza's Saga): Command Tower (any colour, painless), Mana Confluence and City of Brass (any colour, 1 life or 1 damage per tap), the ten
+30 lands, 2 of them colourless (Ancient Tomb and Urza's Saga): Command Tower (any colour, painless), Mana Confluence and City of Brass (any colour, 1 life or 1 damage per tap), Underground River ({C}, or {U} or {B} for 1 damage), the ten
 original duals (Tundra, Underground Sea, Volcanic Island, Tropical Island, Bayou, Badlands, Savannah, Scrubland,
 Plateau, Taiga), ten fetchlands (Flooded Strand, Polluted Delta, Windswept Heath, Scalding Tarn,
 Wooded Foothills, Marsh Flats, Arid Mesa, Misty Rainforest, Bloodstained Mire, Verdant Catacombs) and four shocklands (Hallowed Fountain,
-Overgrown Tomb, Steam Vents, Watery Grave). Coloured sources among the lands, counting each fetchland as any colour: blue 20, white 18,
-black 19, red 18, green 18. The deck also has 3 mana dorks (Birds of Paradise, Paradise Druid,
+Overgrown Tomb, Steam Vents, Watery Grave). Coloured sources among the lands, counting each fetchland as any colour: blue 21, white 18,
+black 20, red 18, green 18. The deck also has 3 mana dorks (Birds of Paradise, Paradise Druid,
 Faeburrow Elder), 13 rocks and rituals (Mana Crypt, Sol Ring, Mana Vault, Lotus Petal, Dark Ritual,
 Chrome Mox, Mox Opal, Arcane Signet, Chromatic Lantern, Fellwar Stone, Talisman of Progress,
 The Mightstone and Weakstone, Basalt Monolith) and Voltaic Key to untap them, and Dockside Extortionist, which makes Treasures from the
@@ -389,12 +389,9 @@ Oracle, Urza and Mystic Confluence) and black the second main colour (the tutors
 splash: {W}{W} for Grand Abolisher and one {W} for Silence and several other spells. Green
 matters most for Birds of Paradise, the one-mana dork. Red is the lightest: only Chaos Warp, Gamble,
 Underworld Breach, Sneak Attack, Ragavan, Hexing Squelcher and Dockside Extortionist need it, besides Arzakon. Arzakon needs all five at once, which the colourless sources
-(the three colourless lands and the colourless rocks) cannot help with.
+(the two colourless lands and the colourless rocks) cannot help with.
 
-**Karn's Bastion.** A colourless land that taps for {C}; for {4} and {T} it proliferates: you choose any number of permanents and players that have a counter, and each gets one more counter of each kind it already has. In this deck it adds loyalty to Arzakon, Karn Liberated, Karn, the Great Creator
-and Tezzeret, Cruel Captain, and counters to Walking Ballista (more pings) and Hangarback Walker, and it needs no colour. Use it
-at the end of the opponent's turn or when mana is spare, with a planeswalker on the table. Usually leave The One Ring out: each burden
-counter costs a life every upkeep for one more card on the next tap. Once you have stopped tapping it, never add one.
+**Underground River.** A painland that enters untapped: {T} for {C} with no damage, or {T} for {U} or {B} and 1 damage to you. It has no basic land types, so no fetchland finds it, but Primeval Titan can. It is a blue and a black source that also taps painlessly for {C}, so tap it for {C} when the spell needs no colour.
 
 **Fetchlands in this list.** The list has no basic lands, so a fetchland finds an original dual or a shockland by its
 two land types. Every pair of colours has an original dual, so each fetchland works as a five-colour land for 1 life,
@@ -405,13 +402,13 @@ but it does not affect cards in the library, which keep their printed land types
 real duals and shocklands.
 
 **Chromatic Lantern.** {3}: lands you control have "{T}: Add one mana of any color", and the Lantern itself taps for any colour. With it out every land is a
-five-colour land, Urza's Saga, Karn's Bastion and Ancient Tomb included (each still makes its own colourless mana, or one coloured mana instead), so it is the card that rescues a hand of colourless lands.
+five-colour land, Urza's Saga and Ancient Tomb included (each still makes its own colourless mana, or one coloured mana instead), so it is the card that rescues a hand of colourless lands.
 It is the one rock the opponent can destroy that fixes the whole land base at once: hold it back when a sweeper or artifact removal is likely.
 
 **Seven mana.** The deck has no land that makes more than one mana, so Karn Liberated and Meteor Golem ({7}) are paid for with rocks (Sol Ring, Mana Crypt, Mana Vault,
 Basalt Monolith, Ancient Tomb), and Blightsteel Colossus ({12}) comes through Tinker or Sneak Attack. **Urza's Saga** taps for {C}; its chapter II makes Constructs and
 chapter III, before the Saga is sacrificed, puts an artifact with mana cost {0} or {1} onto the battlefield (Sol Ring, Mana Crypt, Mana Vault, Lotus Petal, Mox Opal, Chrome Mox,
-Voltaic Key, Pithing Needle); Crucible of Worlds replays it. A hand whose only lands are colourless (Ancient Tomb, Karn's Bastion, Urza's Saga) has no coloured source
+Voltaic Key, Pithing Needle); Crucible of Worlds replays it. A hand whose only lands are colourless (Ancient Tomb, Urza's Saga) has no coloured source
 unless Leyline of the Guildpact or Chromatic Lantern is out.
 
 ## Format and Rule 0
@@ -438,7 +435,7 @@ game. Check with the organiser whether proxies are allowed.
 
 **Sorceries (5).** Demonic Tutor, Diabolic Intent, Gamble, Grim Tutor, Tinker
 
-**Lands (30).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Bloodstained Mire, City of Brass, Command Tower, Flooded Strand, Hallowed Fountain, Karn's Bastion, Mana Confluence, Marsh Flats, Misty Rainforest, Overgrown Tomb, Plateau, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Steam Vents, Taiga, Tropical Island, Tundra, Underground Sea, Urza's Saga, Verdant Catacombs, Volcanic Island, Watery Grave, Windswept Heath, Wooded Foothills
+**Lands (30).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Bloodstained Mire, City of Brass, Command Tower, Flooded Strand, Hallowed Fountain, Mana Confluence, Marsh Flats, Misty Rainforest, Overgrown Tomb, Plateau, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Steam Vents, Taiga, Tropical Island, Tundra, Underground River, Underground Sea, Urza's Saga, Verdant Catacombs, Volcanic Island, Watery Grave, Windswept Heath, Wooded Foothills
 
 ## Import list (100)
 
@@ -484,7 +481,6 @@ game. Check with the organiser whether proxies are allowed.
 1 Heroic Intervention
 1 Hexing Squelcher
 1 Karn Liberated
-1 Karn's Bastion
 1 Karn, the Great Creator
 1 Leyline of the Guildpact
 1 Lightning Greaves
@@ -530,6 +526,7 @@ game. Check with the organiser whether proxies are allowed.
 1 Tinker
 1 Tropical Island
 1 Tundra
+1 Underground River
 1 Underground Sea
 1 Underworld Breach
 1 Urza's Saga
