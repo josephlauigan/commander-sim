@@ -815,9 +815,11 @@ const SCARECROW: &str = "scarecrow";
 //     AI can't pay are never targets;
 //  2. when the best of those is worth under `RK_FLOOR` (the floor of `removal::etb_removal_pick`), the land of the opponent
 //     closest to winning that is worth most (`rk_land_worth`: a key land, a land that makes two or more mana, the only
-//     source of a colour its owner's identity needs), if any is worth anything, else that nonland, else any land of that
-//     opponent;
-//  3. only when no opposing permanent is a legal target (the trigger is mandatory): own-side, in this order, a Fire Crystal
+//     source of a colour its owner's identity needs) of any opponent, closest to winning first, if any is worth anything, else
+//     that nonland, else any land;
+//  3. an opposing permanent that is a legal target but indestructible (the destroy does nothing: the mandatory target before
+//     any permanent of the AI's own);
+//  4. only when no opposing permanent is a legal target (the trigger is mandatory): own-side, in this order, a Fire Crystal
 //     copy marked `CopySac`, an indestructible permanent of ours, our token worth least, our land worth least, our
 //     nonland worth least; Reaper King itself only after all of those, and our commander Karn last of all ("never Karn while anything else is
 //     legal").
@@ -902,16 +904,36 @@ fn rk_opp_perms(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
     g.opps(o).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&t| rk_opp_ok(g, o, src, t)).collect()
 }
 
-/// the opposing lands the AI may destroy, of the opponent whose board is worth most (`threat`), the one closest to winning:
-/// a land is the fallback, so only that opponent's
-fn rk_opp_lands(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
-    let top = g
+/// the opposing lands the AI may destroy, the opponents' in the order of who is closest to winning (`combo_progress`, then the
+/// worth of the board, `threat`): one list for each opponent that has a legal one
+fn rk_opp_lands(g: &Game, o: PlayerId, src: PermId) -> Vec<Vec<PermId>> {
+    let mut opps: Vec<(PlayerId, f64)> = g
         .opps(o)
         .filter(|&q| g.player(q).alive)
         .map(|q| (q, crate::cardcode::combo_progress(g, q) * 100.0 + crate::engine::values::threat(g, o, q)))
-        .fold(None, |b: Option<(PlayerId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b });
-    let Some((q, _)) = top else { return vec![] };
-    g.player(q).lands.iter().copied().filter(|&l| g.perm(l).cd.is_some() && rk_opp_ok(g, o, src, l)).collect()
+        .collect();
+    opps.sort_by(|a, b| b.1.total_cmp(&a.1));
+    opps.into_iter()
+        .map(|(q, _)| {
+            g.player(q).lands.iter().copied().filter(|&l| g.perm(l).cd.is_some() && rk_opp_ok(g, o, src, l)).collect()
+        })
+        .filter(|v: &Vec<PermId>| !v.is_empty())
+        .collect()
+}
+
+/// the opposing permanents that are legal targets but that the destroy does nothing to (indestructible; a legal target all
+/// the same, unlike hexproof, shroud or protection): the mandatory target before any permanent of the AI's own
+fn rk_harmless(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    g.opps(o)
+        .flat_map(|q| g.player(q).perms.iter().chain(g.player(q).lands.iter()).copied().collect::<Vec<_>>())
+        .filter(|&t| {
+            g.perm(t).owner != o
+                && rk_legal(g, o, src, t)
+                && crate::engine::ward::ward_affordable(g, o, t, 0, "")
+                && (crate::engine::values::indestructible(g, t)
+                    || (is_land_perm(g, t) && crate::dsl::lands_have_kw(g, g.perm(t).owner, "indestructible")))
+        })
+        .collect()
 }
 
 /// what destroying opposing nonland permanent t is worth to o's AI (see the section's doc)
@@ -984,7 +1006,8 @@ fn rk_land_worth(g: &Game, l: PermId) -> f64 {
 }
 
 /// the AI's pick among the opposing permanents: (the permanent, its worth to the valuations), None when it has no legal
-/// opposing target
+/// opposing target: a useful one (a nonland worth the floor, else the land of the opponent closest to winning that is worth
+/// something, any opponent's, else the best nonland, else any land), then a legal target that the destroy does nothing to (worth 0)
 fn rk_opp_pick(g: &Game, o: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     let perms = rk_opp_perms(g, o, src);
     let best = max_by(&perms, |t| rk_worth(g, o, t)).map(|t| (t, rk_worth(g, o, t)));
@@ -992,13 +1015,18 @@ fn rk_opp_pick(g: &Game, o: PlayerId, src: PermId) -> Option<(PermId, f64)> {
         return best;
     }
     let lands = rk_opp_lands(g, o, src);
-    let land = max_by(&lands, |l| rk_land_worth(g, l)).map(|l| (l, rk_land_worth(g, l)));
-    match (best, land) {
-        (_, Some(l)) if l.1 > 0.0 => Some(l),
-        (Some(b), _) => Some(b),
-        (None, Some(l)) => Some(l),
-        (None, None) => None,
+    for ls in &lands {
+        if let Some(l) = max_by(ls, |l| rk_land_worth(g, l)).filter(|&l| rk_land_worth(g, l) > 0.0) {
+            return Some((l, rk_land_worth(g, l)));
+        }
     }
+    if best.is_some() {
+        return best;
+    }
+    if let Some(l) = lands.first().and_then(|ls| max_by(ls, |l| rk_land_worth(g, l))) {
+        return Some((l, rk_land_worth(g, l)));
+    }
+    rk_harmless(g, o, src).first().map(|&t| (t, 0.0))
 }
 
 /// the AI's own-side fallback, when no opposing permanent is a legal target (see the section's doc): the lowest rank, then
@@ -1169,22 +1197,27 @@ fn m_not_rk(g: &Game, p: PlayerId, m: PermId) -> bool {
 }
 
 /// may p's Birthing Pod put card c onto the battlefield: any card but Thassa's Oracle, which enters with a library the trigger
-/// does not empty only to waste the combo piece. The Oracle is allowed when its trigger wins at once (the library is inside
-/// its reach, as `combos::oracle_prio` reads it) or p holds Demonic Consultation or Tainted Pact it can pay for with the Pod's
-/// own cost paid first, to cast in response
+/// does not empty only to waste the combo piece. The Oracle is allowed only when its own trigger wins: the search takes it out
+/// of the library first, so the cards left must be at most the devotion to blue it then has (the permanents p keeps, the
+/// sacrificed creature's blue gone, plus its own {U}{U}). Demonic Consultation or Tainted Pact in hand is not a route: the AI
+/// does not cast them in response to a Pod fetch (a named limit)
 pub fn pod_target_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
+    pod_target_ok_after(g, p, c, None)
+}
+
+/// `pod_target_ok` with the creature the Pod sacrifices, whose devotion to blue is gone when the Oracle's trigger resolves
+pub fn pod_target_ok_after(g: &Game, p: PlayerId, c: CardId, sacrificed: Option<PermId>) -> bool {
     if &*g.db.get(c).name != ORACLE {
         return true;
     }
-    if g.player(p).library.len() <= crate::impls::combos::oracle_devotion(g, p) + 2 {
-        return true;
-    }
-    let pod = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1);
-    g.player(p).hand.iter().any(|&h| {
-        let d = g.db.get(h);
-        matches!(&*d.name, "Demonic Consultation" | "Tainted Pact")
-            && can_pay(g, p, pod + d.generic, &format!("G{}", d.pips), false)
-    })
+    let lost = sacrificed
+        .filter(|&m| !g.perm(m).phased)
+        .and_then(|m| g.perm(m).cd)
+        .filter(|&cd| g.db.get(cd).perm)
+        .map_or(0, |cd| g.db.get(cd).devotion_to("U"));
+    let devotion = crate::impls::combos::oracle_devotion(g, p).saturating_sub(lost);
+    let left = g.player(p).library.len().saturating_sub(1); // the search takes the Oracle out first
+    left <= devotion + 2
 }
 
 // ================================================================== Herd Heirloom
@@ -1860,7 +1893,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(tiller_etb);
     c.dies = Some(tiller_dies);
     c.self_dies = Some(tiller_dies);
-    r.card(db, REAPER_KING)?.etb = Some(reaper_king_etb);
+    let c = r.card(db, REAPER_KING)?;
+    c.etb = Some(reaper_king_etb);
+    c.tokens_enter = Some(crate::engine::hooks::queue_etb_per_token); // a created Scarecrow token enters too (CR 603.6a)
+    *c = c.enter_queues(crate::hooks::Event::TokensEnter);
     r.card(db, HEIRLOOM)?.options = Some(heirloom_options);
     let c = r.card(db, DOLL)?;
     c.on_tap_perm = Some(doll_tap);

@@ -759,7 +759,7 @@ fn pod_does_not_fetch_thassas_oracle_into_a_full_library() {
 }
 
 #[test]
-fn pod_fetches_thassas_oracle_when_it_wins_or_consultation_can_answer() {
+fn pod_fetches_thassas_oracle_only_when_its_own_trigger_wins() {
     // the library inside the Oracle's reach: its trigger wins
     let mut g = tbl();
     let pod = perm(&mut g, P0, "Birthing Pod");
@@ -769,7 +769,7 @@ fn pod_fetches_thassas_oracle_when_it_wins_or_consultation_can_answer() {
     let o = pod_options(&mut g, pod);
     assert_eq!(o.len(), 1, "two cards left: the Oracle's trigger wins");
     assert!(o[0].label.contains("Thassa's Oracle"));
-    // a full library, but Demonic Consultation in hand with the black to cast it after the Pod's cost
+    // a full library, with Demonic Consultation in hand and the black to cast it after the Pod's cost
     let mut g = tbl();
     let pod = perm(&mut g, P0, "Birthing Pod");
     perm(&mut g, P0, "Esper Sentinel");
@@ -779,7 +779,7 @@ fn pod_fetches_thassas_oracle_when_it_wins_or_consultation_can_answer() {
     let mut lib = vec![card(&g, "Thassa's Oracle")];
     lib.extend(std::iter::repeat_n(card(&g, "Island"), 40));
     g.player_mut(P0).library = lib;
-    assert_eq!(pod_options(&mut g, pod).len(), 1, "Demonic Consultation can be cast in response");
+    assert!(pod_options(&mut g, pod).is_empty(), "named limit: a response-cast Demonic Consultation is not a route");
 }
 
 // ======================================================== blinking and copying, as the AI values them

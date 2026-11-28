@@ -1350,7 +1350,7 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
             .filter(|&c| {
                 g.db.get(c).creature
                     && g.db.get(c).cmc == cmc + 1
-                    && crate::impls::karn_gilded_cards::pod_target_ok(g, p, c) // Thassa's Oracle only when it wins
+                    && crate::impls::karn_gilded_cards::pod_target_ok_after(g, p, c, Some(m)) // Thassa's Oracle only when it wins
             })
             .collect();
         // a Scarecrow fetched makes Reaper King destroy a permanent (`reaper_king_bonus`, 0 without one out)
