@@ -134,12 +134,12 @@
     "deck": "karn_gilded",
     "partner": null,
     "replay": {
-      "events": 65,
-      "game_hash": "dfc45a4ff45d3732",
-      "hash": "e6727877372565bf",
-      "live_answers": 5,
+      "events": 62,
+      "game_hash": "2af6cfd5d37793cf",
+      "hash": "a9ffab3485bd79c5",
+      "live_answers": 4,
       "live_by_seat": {
-        "karn_gilded": 5
+        "karn_gilded": 4
       },
       "over": {
         "how": "timeout",
@@ -151,83 +151,82 @@
       "answers": [
         0,
         {
-          "card": 2,
+          "card": 5,
           "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "card": 6,
+          "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
         },
         0,
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 4,
-          "do": "land"
-        },
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 4,
-          "do": "land"
-        },
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "pass"
-        },
         {
           "do": "pass"
         },
@@ -273,13 +272,13 @@
     "deck": "karn_gilded",
     "partner": "karn_reforged",
     "replay": {
-      "events": 100,
-      "game_hash": "0198cbe1cd4a2731",
-      "hash": "28ac1cfdde19af42",
-      "live_answers": 37,
+      "events": 87,
+      "game_hash": "b24d24e635ffa13e",
+      "hash": "bb9797d455941833",
+      "live_answers": 32,
       "live_by_seat": {
-        "karn_gilded": 20,
-        "karn_reforged": 17
+        "karn_gilded": 17,
+        "karn_reforged": 15
       },
       "over": {
         "how": "timeout",
@@ -304,7 +303,6 @@
         "karn_gilded",
         "karn_gilded",
         "karn_gilded",
-        "karn_gilded",
         "karn_reforged",
         "karn_reforged",
         "karn_gilded",
@@ -316,7 +314,8 @@
         "karn_reforged",
         "karn_reforged",
         "karn_reforged",
-        "karn_reforged",
+        "karn_gilded",
+        "karn_gilded",
         "karn_gilded",
         "karn_gilded"
       ],
@@ -336,7 +335,7 @@
           "do": "pass"
         },
         {
-          "card": 3,
+          "card": 7,
           "do": "land"
         },
         {
@@ -353,43 +352,56 @@
           "do": "pass"
         },
         {
-          "card": 2,
+          "card": 5,
           "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
         },
         0,
         {
-          "do": "tap",
-          "source": 0
-        },
-        {
           "do": "pass"
         },
         {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 3,
+          "card": 6,
           "do": "land"
         },
         {
@@ -399,19 +411,6 @@
         {
           "do": "tap",
           "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 4,
-          "do": "land"
         }
       ],
       "autopass": {
@@ -5289,14 +5288,14 @@
   },
   "sessions": [
     {
-      "answers": 32,
+      "answers": 30,
       "answers_by_seat": {
-        "karn_gilded": 32
+        "karn_gilded": 30
       },
       "deck": "karn_gilded",
-      "events": 84,
-      "game_hash": "79ea3c423dd76e3f",
-      "hash": "18794ba0f29df98d",
+      "events": 79,
+      "game_hash": "3dcc919d941f657a",
+      "hash": "0494bce2d76c2617",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5313,14 +5312,14 @@
       "tier": "t4"
     },
     {
-      "answers": 36,
+      "answers": 39,
       "answers_by_seat": {
-        "karn_gilded": 36
+        "karn_gilded": 39
       },
       "deck": "karn_gilded",
-      "events": 97,
-      "game_hash": "8ec0c38ab20807e7",
-      "hash": "0c4f227f3b26132c",
+      "events": 103,
+      "game_hash": "53478cc3c6e64dcd",
+      "hash": "9f73c3b07e9d32af",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5343,8 +5342,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "1d41c0109e61d13f",
-      "hash": "e388223674e7cb19",
+      "game_hash": "b8ed653a80f40c4e",
+      "hash": "39204cff136abea0",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5367,8 +5366,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "de42f6060e9a0359",
-      "hash": "c636c7dc2f51ed9d",
+      "game_hash": "b590ddb578fc7c61",
+      "hash": "c8a55d74d787ea75",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5391,8 +5390,8 @@
       },
       "deck": "marchesa",
       "events": 81,
-      "game_hash": "5ff7d840c4b69a73",
-      "hash": "554f00f30c3aa807",
+      "game_hash": "0d607a56fa9eeaaf",
+      "hash": "074303c992c0d0ac",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5415,8 +5414,8 @@
       },
       "deck": "marchesa",
       "events": 77,
-      "game_hash": "8b824cbdb5ac6cf2",
-      "hash": "56b5601390adee00",
+      "game_hash": "7b972241dedb6d6b",
+      "hash": "cd2743fd38776979",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5433,14 +5432,14 @@
       "tier": "t4"
     },
     {
-      "answers": 28,
+      "answers": 26,
       "answers_by_seat": {
-        "sheoldred": 28
+        "sheoldred": 26
       },
       "deck": "sheoldred",
-      "events": 76,
-      "game_hash": "8eeec8d0f1ca0e1f",
-      "hash": "fd2f9b95285523c1",
+      "events": 71,
+      "game_hash": "0230495964beb792",
+      "hash": "17127346fe65c0ee",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5463,8 +5462,8 @@
       },
       "deck": "sheoldred",
       "events": 79,
-      "game_hash": "c6e8100349907db9",
-      "hash": "fd59de0714b4ac0d",
+      "game_hash": "a433d5565f4fe26a",
+      "hash": "5228f2fedf6eb360",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5529,15 +5528,15 @@
       "tier": "t5"
     },
     {
-      "answers": 61,
+      "answers": 62,
       "answers_by_seat": {
-        "karn_gilded": 30,
+        "karn_gilded": 31,
         "karn_reforged": 31
       },
       "deck": "karn_gilded",
-      "events": 126,
-      "game_hash": "5a28f0fc076e9255",
-      "hash": "b726f05a28830126",
+      "events": 129,
+      "game_hash": "f8beb64fabecb8ca",
+      "hash": "7bb5cae6e9164a9a",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5554,14 +5553,14 @@
       "tier": "t4"
     },
     {
-      "answers": 53,
+      "answers": 54,
       "answers_by_seat": {
-        "karn_gilded": 53
+        "karn_gilded": 54
       },
       "deck": "karn_gilded",
-      "events": 137,
-      "game_hash": "8178258d1124bc57",
-      "hash": "fdb29389f48c1174",
+      "events": 140,
+      "game_hash": "90f6f52215932576",
+      "hash": "df522781bb13da5d",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -5578,14 +5577,14 @@
       "tier": "t6"
     },
     {
-      "answers": 77,
+      "answers": 104,
       "answers_by_seat": {
-        "karn_gilded": 77
+        "karn_gilded": 104
       },
       "deck": "karn_gilded",
-      "events": 263,
-      "game_hash": "ca587bb0eb90b6f7",
-      "hash": "4f4ca0379d0be3d9",
+      "events": 286,
+      "game_hash": "c5bc533ab71de04b",
+      "hash": "5110cf8bf8d30717",
       "max_rounds": 30,
       "over": {
         "how": "damage",
