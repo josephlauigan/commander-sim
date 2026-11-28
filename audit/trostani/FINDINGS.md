@@ -39,12 +39,26 @@ against Anointed Procession, t3 and t4, loose, explain on) is still to run and n
   token; the counter goes through the counter effects (Doubling Season and Innkeeper's Talent level 3 double it, Branching
   Evolution does not: a land is no creature); {3} moves all counters (a removal and a placement: every counter effect applies to what
   lands on the creature, Solemnity stops it; the Bioshift ruling and CR 122.5), gains the number removed, draws a card,
-  and grows a Wildwood Scourge. The AI puts the counter on the land with the most (never Fabled Passage or Evolving Wilds) and
+  and grows a Wildwood Scourge. The AI puts the counter on the land with the most (not Fabled Passage or Evolving Wilds while another land can take it) and
   mines at an opponent's end step onto its best creature; a person picks the land and the creature at any time.
 - **Ownership:** recorded as proxy until JD says whether he owns it.
-- **AI limit, put to JD (not accepted):** the AI mines only at an opponent's end step with {3} spare. It never mines in its own turn
-  (to make a bigger attacker or to reach a Felidar Sovereign or Aetherflux Reservoir total) and never decides to hold the pile on the
-  land because the table has a sweeper, though the counters are safe there and lost on a creature.
+- **Rules calls put to JD (not accepted):**
+  - *Life is the number removed from the land,* not the number placed: with Doubling Season, 3 come off the land, 6 land on the
+    creature, you gain 3 ("that much" refers to the counters moved; a judge could read 6). No official ruling for the card was found.
+  - *Opponent's Vorinclex halving a 1-counter move to 0:* the move still happens (one counter removed, 1 life, a card); only a
+    prohibition (Solemnity) stops it.
+  - Settled, not decisions: placement effects apply to the counters that land (CR 122.5; the Bioshift ruling), Rhox Faithmender doubles
+    the life, Wildwood Scourge sees the counters as put, Solemnity stops the move.
+- **Engine limit, put to JD (not accepted):** `Perm.plus` is the only store for a land's +1/+1 counters. `impls::lands::animate` does not
+  carry a land's `plus` onto the creature that stands in for it, and `revert_animated` writes back only Raging Ravine's store, so
+  Survey counters put on an animated land's stand-in are lost when it ends; proliferate reads `DataKey::Counters` only, so it cannot
+  proliferate them. No card in this list animates a land or proliferates. The fix is in `lands.rs` (outside the Panther's file).
+- **AI limit, put to JD (not accepted):** the AI mines at every opponent's end step while any land is loaded and {3} is spare (so for
+  one or two counters at a time, which works against the guide's "pile them up" advice). It never mines in its own turn (to make a
+  bigger attacker or to reach a Felidar Sovereign or Aetherflux Reservoir total) and never holds the pile on the land because the
+  table has a sweeper, though the counters are safe there and lost on a creature.
+- **Data not refreshed:** `data/spellbook/trostani.json` still lists four Commander Spellbook near-combos that use Anointed Procession
+  (refreshing needs the network and JD's OK). Black Panther's cast priority is the generic `eng` default, unmeasured.
 
 ## Engine limits and open decisions (none accepted yet; each needs JD's decision)
 From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).

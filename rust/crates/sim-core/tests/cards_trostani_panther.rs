@@ -258,3 +258,21 @@ fn the_ai_does_not_mine_in_its_own_turn_or_without_counters_or_mana() {
     g2.active = Some(P1);
     assert!(options(&mut g2, panther2, P0, None).is_empty(), "no counters");
 }
+
+/// Practice: a person who must order the replacement effects for the counters that land is asked once, not once to test
+/// whether the move is possible and again to do it
+#[test]
+fn a_person_orders_the_replacement_effects_once_when_mining() {
+    use sim_core::control::Answer;
+    use sim_core::human::script::ScriptHuman;
+    let (mut g, panther, land, bear) = loaded_table(3);
+    perm(&mut g, P0, "Conclave Mentor");
+    perm(&mut g, P0, "Doubling Season");
+    g.perm_mut(land).plus = 3;
+    g.perm_mut(bear).plus = 0;
+    let h = std::sync::Arc::new(ScriptHuman::new(vec![Answer::Pick(0), Answer::Pick(0)]));
+    g.humans.add(P0, h.clone());
+    assert_eq!(mine_resolve(&mut g, panther, P0, land, bear).unwrap(), 3);
+    assert_eq!(h.asked_kind("replacement_order").len(), 1, "one question about the order");
+    assert_eq!(g.perm(bear).plus, 8, "(3 + 1) x 2 with the best order");
+}

@@ -160,7 +160,9 @@ Trigger: `hooks::total_trigger_copies` (12 callers: Panharmonicon, Teysa, Isshin
   damage to creatures (Fiery, Gisela, Stagger, Flare Star) stays at those sites. Only the prevention is one step.
 - Destroy replacements (regeneration, indestructible, Umbra armor, Welding Jar) stay in `zones::die`.
 - Panharmonicon / Teysa are not replacements (603.2d) but share the trigger step; Hushbringer and Narset are "can't".
-- Counters moved between permanents and Sagas' lore counters are not counters events. Kept counters (a land's
+- Sagas' lore counters are not counters events. Counters moved between permanents are a removal plus a placement through
+  every effect (CR 122.5; the Bioshift ruling of 2013-01-24; The Ozolith, Black Panther, 2026-11-28; the earlier note that
+  they are not counters events was wrong). Kept counters (a land's
   `DataKey::Counters` and charge counters, the Incubator, The Ozolith) are, for proliferate only (`Ctr::Other`).
 - Gisela's halving is applied after Fiery Emancipation / Stagger (the player hit would halve first): damage
   amounts stay at their sites (see above), so the order fix waits for a damage event.

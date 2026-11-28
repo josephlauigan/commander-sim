@@ -192,31 +192,35 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// counter effect, and where none can be put (Solemnity) nothing is removed (CR 122.5). It gains the number removed and
 /// draws, all before the triggers of the placement (a Wildwood Scourge) go on the stack. Returns how many were removed.
 pub fn mine_resolve(g: &mut Game, src: PermId, p: PlayerId, land: PermId, target: PermId) -> Res<i32> {
+    if !lands(g, p, src).contains(&land) {
+        return Ok(0);
+    }
     let ok_target = live(g, target)
         && g.is_creature(target)
         && super::trostani_counters::targetable_by(g, p, src, target)
         && (g.perm(target).owner == p || crate::engine::ward::pay_ward(g, p, target)?);
-    if !lands(g, p, src).contains(&land) || !ok_target {
-        return Ok(0);
-    }
     let n = g.perm(land).plus;
-    if n <= 0 || repl::counters(g, p, repl::On::Perm(target), repl::Ctr::Plus, n, repl::Path::ALL) <= 0 {
+    // (only whether counters can be put at all: Solemnity. The full step would ask a person to order the effects twice)
+    if !ok_target || n <= 0 || repl::counters(g, p, repl::On::Perm(target), repl::Ctr::Plus, n, repl::Path::SOLEMN) <= 0
+    {
         return Ok(0);
     }
+    let mut landed = 0;
     repl::resolving_with(g, |g| {
         g.perm_mut(land).plus = 0;
-        repl::put_counters(g, p, target, n);
+        landed = repl::put_counters(g, p, target, n);
         gain(g, p, n)?;
         draw(g, p, 1, false)
     })?;
     g.bf_ver += 1;
     crate::glog!(
         g,
-        "    {} moves {} +1/+1 counters from {} onto {}",
+        "    {} moves {} +1/+1 counters from {} onto {} ({} land)",
         g.perm(src).name,
         n,
         g.perm(land).name,
-        g.perm(target).name
+        g.perm(target).name,
+        landed
     );
     Ok(n)
 }
