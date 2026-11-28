@@ -1013,6 +1013,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "an activated ability that needs a creature of yours with power 4 or greater: the probe's driven moments never have one, so it does not fire",
     ),
     (
+        "karn_gilded: Reaper King",
+        "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",
+    ),
+    (
         "karn_gilded: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
     ),

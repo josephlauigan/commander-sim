@@ -485,7 +485,7 @@ fn every_two_hybrid_has_its_colour_in_pips_and_the_mana_value_adds_up() {
 }
 
 #[test]
-fn the_cache_holds_exactly_four_cards_with_a_two_hybrid_symbol() {
+fn the_cache_holds_exactly_five_cards_with_a_two_hybrid_symbol() {
     let path = sim_core::testkit::data_dir().join("scryfall_cache.json");
     let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let mut names = vec![];
@@ -501,7 +501,7 @@ fn the_cache_holds_exactly_four_cards_with_a_two_hybrid_symbol() {
     names.sort();
     assert_eq!(
         names,
-        ["Karn, Gilded Guardian", "Spectral Procession", "The Reaper, King No More", "Wildgrowth Archaic"]
+        ["Karn, Gilded Guardian", "Reaper King", "Spectral Procession", "The Reaper, King No More", "Wildgrowth Archaic"]
     );
     let g = tbl();
     let w = g.db.get(card(&g, "Wildgrowth Archaic"));

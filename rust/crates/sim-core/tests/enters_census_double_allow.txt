@@ -90,6 +90,7 @@ Prison Sentence | [nonlinear] The mixed Aura helper repeats scry 2; the retained
 Puresteel Paladin | [fixture] The standard observer entrants contain neither an Aura nor an Equipment; the cast-Aura or Equipment-enter guard is not exercised.
 Purphoros, God of the Forge | [fixture] Its own entry has no Oracle enters trigger; its self-entry classification sees devotion/body bookkeeping. The observer creature and token paths exercise the actual another-creature trigger.
 Reanimate | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.
+Reaper King | [fixture] The standard observer entrants include no Scarecrow, so the trigger is not exercised in the census; its additional instances under Elesh Norn, Gandalf the White and both are tested in tests/cards_reaper_king.rs.
 Reclamation Sage | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Rest in Peace | [exhausted] rip_etb exiles every graveyard on its first instance; the extra has no cards left to exile.
 Retreat to Coralhelm | [idempotent] The landfall hook chooses untap on the same land; the extra instance finds the chosen land untapped.
