@@ -42,6 +42,7 @@
 # 2026-11-27 (JD): Marchesa: Perigee Beckoner (recorded `have`, INFERRED; now a spare), Jet Medallion, Swan Song and Lightning Bolt (recorded `proxy`, INFERRED) out for Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse (his owned copy, from the Arzakon deck: `have`) and Lash of the Balrog. The three other incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed, so the Beckoner's `have` and the outgoing proxies were inferences; ask JD before treating them as fact.
 # 2026-11-27 (JD): Sheoldred: Painful Lesson (a proxy in this deck) out for Diamond Mare; JD owns Diamond Mare, so `have`.
 # 2026-11-27 (JD): Karn, Legacy Reforged: Basalt Monolith, Voltaic Key, Walking Ballista, Staff of Domination, Rings of Brighthearth and Aetherflux Reservoir (proxies here) out for Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque and Nevinyrral's Disk, and one Wastes (basic lands are never listed) out for Karn's Bastion. JD owns Nevinyrral's Disk (his copy, from the spare list) and Karn's Bastion (his copy, from the Arzakon deck): `have`. The other five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any. The deck is still unconfirmed.
+# 2026-11-27 (JD): Arzakon: Karn's Bastion (his copy; it goes to the Karn, Legacy Reforged deck) out for Underground River (his spare copy: `have`, leaves the spare list; his other copy is in the Marchesa deck, so both decks carry copies = 2).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -162,7 +163,6 @@ have = [
   "Hangarback Walker",
   "Heroic Intervention",
   "Karn Liberated",
-  "Karn's Bastion",
   "Karn, the Great Creator",
   "Lightning Greaves",
   "Lotus Petal",
@@ -193,6 +193,7 @@ have = [
   "The Mightstone and Weakstone",
   "The One Ring",
   "Tinker",
+  { card = "Underground River", copies = 2 },
   "Underworld Breach",
   "Urza's Saga",
   "Urza, Lord High Artificer",
@@ -573,7 +574,7 @@ have = [
   "Skullclamp",
   "Sulfur Falls",
   "Triskelion",
-  "Underground River",
+  { card = "Underground River", copies = 2 },
   "Viscera Seer",
   "Yawgmoth, Thran Physician",
   "Zulaport Cutthroat",
@@ -692,7 +693,6 @@ cards = [
   "Thanos, the Mad Titan",
   "Triple Triad",
   "Undercity Dire Rat",
-  "Underground River",
   "Wayfarer's Bauble",
   "Windborn Muse",
   "Woodland Cemetery",
