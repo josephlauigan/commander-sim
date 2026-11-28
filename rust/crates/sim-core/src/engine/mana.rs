@@ -1153,6 +1153,9 @@ fn cost_of_pipeline(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str, extra:
     let (mut gn, mut pips): (i64, String) = if pl.emblems.contains(&"tamiyo") && pl.hand.contains(&c) {
         // Tamiyo's emblem: cast without paying its mana cost (an additional cost is still paid, 118.9d)
         extra.map_or((0, String::new()), |(n, s)| (n, s.to_string()))
+    } else if pl.miracle.is_some() && crate::impls::partials::miracle_free(g, p, c) {
+        // Molecule Man's miracle {0} (the cast window of the revealed card): an alternative cost; taxes still apply
+        (0, String::new())
     } else if crate::impls::t45_urdragon::free_dragon(g, p, c) {
         (0, String::new()) // --- Tiers 4/5 (urdragon): Dracogenesis: no mana cost (the commander tax is still paid)
     } else if t.has(Tag::Spectacle) && pl.hit_turn == pl.turns as i32 {

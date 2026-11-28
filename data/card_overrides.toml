@@ -3217,6 +3217,13 @@ dsl = []
 status = "Full"
 note = "a Goblin on entry and on death; echo is left unpaid (sacrificed for the second Goblin)"
 
+["Molecule Man"]
+types = "C"
+tags = "leg pow=5 tgh=5"
+dsl = []
+status = "Full"
+note = "nonland cards in its controller's hand have miracle {0}: the first card drawn in a turn (any turn, real draws only, and only if Molecule Man is on the battlefield at the draw) opens one cast window when the draw effect has finished, at instant timing, with the cost {0} recorded at the reveal (it still applies if Molecule Man has left). The AI casts when the card's normal cast value is above 0 or it is a permanent artifact, and declines X spells, Mox Diamond with no land to discard and spells with no target; the cast is a real cast (X = 0, taxes, counters, cast triggers). Scroll Rack and Sensei's Divining Top stack the biggest card on top while it is out. Named limits (impls/partials.rs): L1 the extra-turn stamp collision (engine-wide, own ticket); L2 the window opens at the end of the draw call, so the rest of the resolving effect (Top returning, Brainstorm's put-back, later lines of The One Ring / Skullclamp) comes after the free cast; L3 no response window between the reveal and the cast; L4 the AI does not time Top, The One Ring, Mazemind Tome or Staff draws onto opponents' turns; L5 the reveal is always taken (no hidden information); L6 Reforge the Soul and Temporal Mastery keep their own main-phase miracle when Molecule Man is absent and use the single {0} window when it is out; L7 staging ignores the window's decline rules, so it can stack a card the window then declines (All Is Dust with no good wipe, a held removal artifact); N1 between the reveal and the end of the same draw call cost_of reads {0} for the revealed card (only AI estimates inside the draw's triggers see it); N2 while it is out Brainstorm, scry and Top use mana value as best card for the whole turn and lands go lowest (can cost a land drop late); N3 'normal value above 0' includes the reserve penalty, so the AI can decline a card it would cast only at that penalty (artifacts still fall back to casting); N4 Duplicant is cast free exactly when the normal AI would cast it (without a target); human practice only: Crackle with Power's and Stargaze / Comet Storm's own X asks still ask under a miracle {0} cast; ticket: Aetherflux Reservoir does not trigger on creature or artifact casts (existing engine defect)"
+
 ["Moon-Circuit Hacker"]
 dsl = []
 status = "Full"

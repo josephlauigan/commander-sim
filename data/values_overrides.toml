@@ -16,3 +16,8 @@ reason = "its enters/attack trigger (edict, discard, drain 3, draw) is engine co
 name = "Sheoldred, the Apocalypse"
 threat = 7.0
 reason = "its draw triggers (you gain 2, each opponent loses 2 per draw) are engine code under the `sheoA` tag: the profile reads only a 4/5 deathtouch"
+
+[[card]]
+name = "Darksteel Forge"
+worth = 2.5
+reason = "an {9} artifact with no tags and no ability the profile reads (artifacts you control are indestructible: the engine's grant_kw hook), so the formula gave 0 and the AI never cast it, as it never cast Winter Orb or Unwinding Clock; a middling worth puts it after the mana, Karn and the threats (impls/partials.rs `forge_prio` adds 10 with Karn out: Karn, an artifact creature, is himself indestructible with Forge out, a 9/9, and his upkeep mana can pay for it)"

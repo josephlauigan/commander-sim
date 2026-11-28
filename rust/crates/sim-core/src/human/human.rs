@@ -1293,7 +1293,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
     // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
     let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
-    if tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free) {
+    // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
+    let miracle0 = crate::impls::partials::miracle_free(g, p, c);
+    if miracle0 && d.tags.has(Tag::Xtutor) {
+        g.last_x = 0;
+    }
+    if !miracle0 && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free)) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
