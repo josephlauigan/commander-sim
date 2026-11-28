@@ -4,7 +4,8 @@
 # his draw is worth it, the blink spells to enter him again, and the lines below to end the game (Thassa's Oracle with
 # Demonic Consultation or Doomsday, Exquisite Blood with Sanguine Bond or Vito). Karn's cast priority, his draw, the blink
 # choosers and the decking and hand-size guards are CARD CODE (impls/karn_gilded.rs, the blink choosers): there is NO
-# [[prio]] row for Karn here, on purpose, because his card-code prio decides (a plan row would override it).
+# [[prio]] row for Karn here, on purpose, because his card-code prio decides (a plan row would override it); Reaper King has
+# one (below).
 # PROVISIONAL: nothing here has been measured; no sim has run on this list. The keep rule and the tutor order are the
 # generic ones. Left out (the schema can't express it): the Oracle outlet when Karn's draw would empty the library
 # (card code), Cabal Coffers + Urborg + Exsanguinate (no catalogue line), the combat line with Karn and a Sword, and the
@@ -14,7 +15,7 @@ deck = "karn_gilded"
 default = "plan"
 # card engines the tutors want once no line wants a card: the five-colour artifacts that make Karn's draw big, the doublers
 # and the card-flow engines
-engines = ["Infinite Guideline Station", "Gandalf the White", "Elesh Norn, Mother of Machines", "Rhystic Study", "Necropotence"]
+engines = ["Infinite Guideline Station", "Reaper King", "Gandalf the White", "Elesh Norn, Mother of Machines", "Rhystic Study", "Necropotence"]
 
 # win lines, best first: the tutors want the first missing piece. The first names are the combo catalogue's (they must match)
 [[line]]
@@ -35,6 +36,16 @@ cards = ["Sol Ring", "Arcane Signet", "Coalition Relic"]
 when = ["turn<=5"]
 value = 82
 else = 30
+
+# Reaper King: a second five-colour artifact for Karn's draw, and a destroy for each Scarecrow that enters. The schema can't say
+# "Karn's count is under five", so while Karn waits (not on the battlefield) it is cast ahead of him (81, above his 40 + 8
+# for each colour, which peaks at 80, and one under the turn-5 fast mana row at 82), after that at 64. PROVISIONAL: card code that mirrors Karn's priority
+# (50 + 8 for each colour it adds to his next count + 6 for each Scarecrow) replaces it if the first runs sequence it badly.
+[[prio]]
+cards = ["Reaper King"]
+when = ["not out:Karn, Gilded Guardian"]
+value = 81
+else = 64
 
 # held: the card's own options cast it (a plain cast priority would cast it as a sorcery whenever the mana is there)
 [[prio]]

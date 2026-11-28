@@ -980,6 +980,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
+        "karn_gilded: Birthing Pod (Activate(0))",
+        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
+    ),
+    (
         "karn_gilded: Necropotence (Discard (state only))",
         "no choice: the discarded card is exiled; the line only matched \"discard a\"",
     ),
@@ -1007,6 +1011,10 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "karn_gilded: Herd Heirloom",
         "an activated ability that needs a creature of yours with power 4 or greater: the probe's driven moments never have one, so it does not fire",
+    ),
+    (
+        "karn_gilded: Reaper King",
+        "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",
     ),
     (
         "karn_gilded: The Mind Stone",
