@@ -159,3 +159,17 @@ fn karn_upkeep_counter_should_include_data_key_constructs() {
     construct(&mut g);
     assert_eq!(sim_core::impls::karn::artifacts(&g, P), 1);
 }
+
+#[test]
+fn g10_sequencing_row_covers_every_artifact_creature_in_the_current_deck() {
+    let mut g = tbl();
+    let golem = card(&g, GOLEM);
+    for name in &deck("karn_reforged").cards {
+        let c = card(&g, name);
+        let d = g.db.get(c);
+        if c != golem && d.creature && d.types.has(sim_core::cards::Types::ARTIFACT) {
+            g.player_mut(P).hand = vec![golem, c];
+            assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P, golem), Some(84), "{name}");
+        }
+    }
+}

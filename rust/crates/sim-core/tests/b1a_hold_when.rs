@@ -223,23 +223,27 @@ fn hold_problems_passes_the_real_rows_and_the_adoption_row() {
 
 // ------------------------------------------------------------------ 5: no existing plan is affected
 /// every plan file's hold rows today (plan, card): the ones this test pins
-const ROWS: [(&str, &str); 3] = [
+const ROWS: [(&str, &str); 5] = [
     ("arzakon", "Teferi's Protection"),
     ("aurelia-boros-extra-combats", "Teferi's Protection"),
+    ("urdragon", "Draconic Visitor"),
+    ("urdragon", "Ganax, Astral Hunter"),
     ("yoshimaru", "Eerie Interlude"),
 ];
 
 #[test]
-fn no_plan_file_has_a_row_the_new_check_can_touch() {
+fn real_hold_rows_are_pinned_and_only_loop_pieces_have_conditions() {
     let db = db();
     let mut rows: Vec<(&str, String)> = vec![];
     for (key, l) in plan_data::all() {
         assert_eq!(l.plan.hold.len(), l.hold_when.len(), "{key}");
         for h in &l.plan.hold {
-            assert!(h.when.is_empty(), "{key}: {:?} has a `when`", h.card);
+            let loop_piece =
+                *key == "urdragon" && matches!(h.card.as_str(), "Draconic Visitor" | "Ganax, Astral Hunter");
+            assert_eq!(!h.when.is_empty(), loop_piece, "{key}: {:?} conditional hold", h.card);
             let d = db.by_name(&h.card).unwrap_or_else(|| panic!("{key}: {:?}", h.card));
             // the check in card_utility is `has_dsl() && held_back`: a card without a DSL never reaches `held_back`
-            assert!(!d.has_dsl(), "{key}: {:?} has a DSL, so its row would now hold it", h.card);
+            assert!(loop_piece || !d.has_dsl(), "{key}: {:?} has a DSL, so its row would now hold it", h.card);
             rows.push((key, h.card.clone()));
         }
         assert_eq!(plan_data::hold_problems(l, &db), Vec::<String>::new(), "{key}");
@@ -262,7 +266,7 @@ fn every_card_of_every_plan_decks_lists_passes_the_new_check_untouched() {
             let d = g.db.get(c);
             assert!(!(d.has_dsl() && plan_data::held_back(&g, P0, c)), "{key}: {n}");
             // and a row's card is the one the plan names
-            let named = l.plan.hold.iter().any(|h| h.card == *n);
+            let named = l.plan.hold.iter().zip(&l.hold_when).any(|(h, when)| h.card == *n && when.holds(&g, P0));
             assert_eq!(plan_data::held_back(&g, P0, c), named && plan_data::active(&g, P0).is_some(), "{key}: {n}");
             checked += 1;
         }

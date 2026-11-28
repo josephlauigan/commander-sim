@@ -28,6 +28,7 @@ fn options(g: &mut Game, l: PermId, post: Option<bool>) -> Vec<Opt> {
 fn h1_hall_taps_for_colorless() {
     let mut g = tbl();
     let l = land(&mut g);
+    assert!(can_pay(&g, P, 0, "C", false), "the mana is specifically colorless");
     assert!(can_pay(&g, P, 1, "", false));
     assert!(pay(&mut g, P, 1, "", false).unwrap());
     assert!(g.perm(l).tapped);
@@ -214,4 +215,17 @@ fn h6_destroying_a_commander_copy_leaves_the_real_commander_and_command_zone_unt
     assert!(!g.player(P).cmd_in_zone);
     assert!(g.player(P).gy.contains(&card(&g, HALL)));
     assert!(!g.player(P).gy.contains(&card(&g, "Karn, Legacy Reforged")));
+}
+
+#[test]
+fn h2_golem_copy_registers_a_second_affinity_instance_until_revert() {
+    let mut g = tbl();
+    let l = land(&mut g);
+    let m = perm(&mut g, P, "Mycosynth Golem");
+    let wurm = card(&g, "Wurmcoil Engine");
+    assert_eq!(cost_of(&g, P, wurm).0, 5);
+    assert!(hall::hall_become(&mut g, P, l, m));
+    assert_eq!(cost_of(&g, P, wurm).0, 2);
+    sim_core::impls::t6_green2::woodland_revert(&mut g);
+    assert_eq!(cost_of(&g, P, wurm).0, 5);
 }

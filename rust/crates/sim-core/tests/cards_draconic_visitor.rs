@@ -314,3 +314,22 @@ fn v7_outlet_removed_mid_loop_uses_the_fallback() {
     assert_eq!(g.player(P0).stats.get("visitor_loop_no_outlet"), Some(&1));
     clean(&g);
 }
+
+#[test]
+fn v14_ganax_waits_for_an_outlet_and_is_then_offered_as_the_missing_piece() {
+    let mut g = tbl();
+    perm(&mut g, P0, VISITOR);
+    let c = hand(&mut g, P0, &[GANAX])[0];
+    assert!(sim_core::ai::plan_data::held_back(&g, P0, c));
+    assert!(sim_core::ai::brain::card_utility(&g, P0, &sim_core::ai::brain::Situation::new(&g, P0), c).is_none());
+    assert_eq!(sim_core::impls::t45_urdragon::ur_pick(&g, P0, &[c]), None);
+    perm(&mut g, P0, "Terror of the Peaks");
+    assert!(!sim_core::ai::plan_data::held_back(&g, P0, c));
+    g.player_mut(P0).mana.add(sim_core::engine::pool::Kind::R, 1);
+    g.player_mut(P0).mana.add(sim_core::engine::pool::Kind::C, 3);
+    let opts = sim_core::ai::brain::main_options(&mut g, P0, false).unwrap();
+    let go = opts.iter().find(|o| o.label.contains(GANAX)).expect("the missing piece is offered");
+    assert!(sim_core::ai::act::perform(&mut g, P0, go.act.as_ref().unwrap()).unwrap());
+    assert!(g.over);
+    clean(&g);
+}
