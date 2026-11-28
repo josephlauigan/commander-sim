@@ -14,6 +14,7 @@
 //!   out, Grim Servant itself included while it is there (its own {B} makes the least devotion 1). A face-down permanent
 //!   has no mana cost; a token has none unless it is a copy of a card. If Grim Servant has already left the
 //!   battlefield, its {B} is no longer counted (nothing remembers it).
+//! - **The AI** never casts it at 3 life or less (`kills_its_caster`, read by `brain::main_options`).
 //! - **The search**: any card in the library with mana value at most that devotion (a land is mana value 0, so it
 //!   always qualifies; {X} counts 0 in the library). It may fail to find a card: the library is shuffled and 3 life
 //!   are lost anyway. The AI takes what `t1::tutor_named` takes (the plan's wish list, a tutor for a wished card, then
@@ -49,6 +50,11 @@ pub fn devotion_to_black(g: &Game, p: PlayerId) -> u32 {
         }
     }
     n as u32
+}
+
+/// the AI never casts Grim Servant at 3 life or less: its enter trigger's "You lose 3 life" would kill it
+pub fn kills_its_caster(g: &Game, p: PlayerId, c: crate::ids::CardId) -> bool {
+    &*g.db.get(c).name == GRIM_SERVANT && g.player(p).life <= 3
 }
 
 /// "When this creature enters, search your library for a card with mana value less than or equal to your devotion to

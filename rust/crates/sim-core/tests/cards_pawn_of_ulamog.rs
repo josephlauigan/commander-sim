@@ -1,4 +1,4 @@
-//! Pawn of Ulamog ({2}{B} Creature - Vampire Shaman 2/2): "Whenever this creature or another nontoken creature you
+//! Pawn of Ulamog ({1}{B}{B} Creature - Vampire Shaman 2/2): "Whenever this creature or another nontoken creature you
 //! control dies, you may create a 0/1 colorless Eldrazi Spawn creature token with 'Sacrifice this creature: Add {C}.'"
 //! The expected results come from that text, not from what the engine did before. Card code: impls/common.rs `pawn`
 //! (the `dies` slot); the card has no compiled ability and no `tok` tag (data/card_overrides.toml: with the tag it made

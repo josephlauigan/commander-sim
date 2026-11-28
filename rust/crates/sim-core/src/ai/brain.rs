@@ -1450,6 +1450,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
         }
+        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
+            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
+        }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);

@@ -1161,7 +1161,8 @@ fn sifter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// Approximate: Spawn token; its sacrifice-for-mana is not modeled
 fn pawn(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if dies_guard(g, src, m, true, false, true, "create a Spawn")?
+    // "this creature or another NONTOKEN creature you control dies": only the "another" clause has the token limit
+    if dies_guard(g, src, m, m != src, false, true, "create a Spawn")?
         && (human_of(g, owner(g, src)).is_none()
             || choices::yes_no(g, owner(g, src), "Pawn of Ulamog: create a 0/1 Eldrazi Spawn token?")?)
     {

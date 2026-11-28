@@ -322,7 +322,6 @@ fn ai_casts_servant_at(life: i32) -> (bool, bool) {
 }
 
 #[test]
-#[ignore = "BUG: the AI casts Grim Servant at 3 life or less and dies to its own trigger (main_options offers the cast; brain::main casts it)"]
 fn the_ai_does_not_cast_the_servant_at_three_life_or_less() {
     for life in [1, 2, 3] {
         let (offered, died) = ai_casts_servant_at(life);
@@ -648,7 +647,6 @@ fn the_pawn_exiled_or_bounced_makes_no_spawn() {
 }
 
 #[test]
-#[ignore = "BUG: impls/common.rs dies_guard(nontoken=true) rejects the Pawn's OWN death when the Pawn is a token copy (Spark Double / Sauron / Clone-token copy): 'this creature ... dies' has no nontoken limit"]
 fn a_token_copy_of_the_pawn_dying_makes_a_spawn() {
     // "this creature ... dies": a token copy is still a Pawn of Ulamog when it dies
     let mut g = tbl();

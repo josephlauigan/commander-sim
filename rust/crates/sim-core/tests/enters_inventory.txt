@@ -187,6 +187,7 @@ Godo, Bandit Warlord | Etb | T
 Gonti, Lord of Luxury | Etb | T
 Grasp of Fate | Etb | T
 Gravblade Heavy | Etb | S |  | a state registration (size rule)
+Grim Servant | Etb | T | | a triggered ability on the stack (devotion counted as it resolves)
 Grinding Station | Etb | T
 Grishnákh, Brash Instigator | Etb | T
 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun | Etb | T
