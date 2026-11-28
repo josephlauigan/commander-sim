@@ -17,8 +17,8 @@ tuned.
 |---|---|
 | **Commander** | Arzakon ({W}{U}{B}{R}{G}, a legendary planeswalker with loyalty 4; "can be your commander"); a five-colour card |
 | **Format** | Cali Commander: 1v1, 30 starting life, the player on the play skips their first draw, and the Cali ban list (below) |
-| **Simulator** | Deck key `arzakon`, played from `data/plans/arzakon.toml`; findings in `audit/arzakon/FINDINGS.md`, history in `decklists/CHANGELOG.md`. The engine plays Cali Commander (1v1, 30 life, the Cali ban list). Karn Liberated, Dockside Extortionist and Leyline of the Guildpact are modelled (Full); Arzakon is modelled (Full: a hand-written walker; its +2 can hit any other player, creature, planeswalker or battle), and its loyalty choices are provisional rules that nothing has tested. The AI's Rings of Brighthearth copies nothing outside the Basalt Monolith loop, so never a loyalty ability; a person's Rings copies them, in practice mode and at a real table. |
-| **Buys** | None. Arzakon, Karn, the Great Creator, Voltaic Key, Pithing Needle, Dockside Extortionist, Karn Liberated, Karn's Bastion, Sunpearl Kirin and Mox Opal are owned. Proxies: Leyline of the Guildpact, the original duals, the fetchlands, Mana Confluence, City of Brass, Chromatic Lantern, Staff of Domination and Watery Grave |
+| **Simulator** | Deck key `arzakon`, played from `data/plans/arzakon.toml`; findings in `audit/arzakon/FINDINGS.md`, history in `decklists/CHANGELOG.md`. The engine plays Cali Commander (1v1, 30 life, the Cali ban list). Karn Liberated, Dockside Extortionist and Leyline of the Guildpact are modelled (Full); Arzakon is modelled (Full: a hand-written walker; its +2 can hit any other player, creature, planeswalker or battle), and Hexing Squelcher is Approximate (its ward is not applied to every card-code effect that picks a target itself), Snapcaster Mage is being built and has no engine record yet, and Arzakon's loyalty choices are provisional rules that nothing has tested. The AI's Rings of Brighthearth copies nothing outside the Basalt Monolith loop, so never a loyalty ability; a person's Rings copies them, in practice mode and at a real table. |
+| **Buys** | None. Arzakon, Karn, the Great Creator, Voltaic Key, Pithing Needle, Dockside Extortionist, Karn Liberated, Karn's Bastion and Mox Opal are owned. Proxies: Leyline of the Guildpact, Hexing Squelcher, Snapcaster Mage, the original duals, the fetchlands, Overgrown Tomb, Mana Confluence, City of Brass, Chromatic Lantern, Staff of Domination and Watery Grave |
 
 ## Strategy
 
@@ -59,7 +59,7 @@ in the deck, so it is legal, the same way Garth One-Eye's copy in the Ur-Dragon 
 4-loyalty planeswalker, so a creature or two can attack it down in a 1v1 game, and it does not turn on any card: no spell
 in the 99 needs a commander on the battlefield.
 
-**Protecting the combo.** Arzakon does not protect it: the protection is the free counters, Silence, Grand Abolisher, Teferi's
+**Protecting the combo.** Arzakon does not protect it: the protection is the free counters, Silence, Grand Abolisher, Hexing Squelcher, Teferi's
 Protection and Heroic Intervention (see Protecting the win turn). The deck has no sweeper of its
 own besides Cyclonic Rift (overloaded), so when the combo is stopped it falls back on the fair wins
 below.
@@ -95,7 +95,7 @@ below.
   permanent you control all colours, so with Leyline out the Elder alone taps for all five. Without Leyline, artifacts
   and lands are colourless, so the rocks and lands don't count (with it, every nonland permanent counts, rocks
   included). Without Leyline the permanents reach at most four colours (the Elder is
-  green and white, Grand Abolisher or Sunpearl Kirin is white, Urza, Mystic Remora or Thassa's Oracle is blue, Ragavan, Sneak
+  green and white, Grand Abolisher is white, Urza, Mystic Remora, Snapcaster Mage or Thassa's Oracle is blue, Ragavan, Hexing Squelcher, Sneak
   Attack or Underworld Breach is red) and nothing is black, so the loop makes no extra mana, unless Arzakon is on the
   battlefield: it is all five colours itself.
 - **Casting Leyline:** each hybrid symbol needs coloured mana ({G}{G}{G}{G}, or {W}{U}{B}{R}, or a mix); the colourless
@@ -106,8 +106,8 @@ below.
   check the colour count first. With infinite mana of every colour, draw the library with the Staff (stop at zero
   cards: drawing from an empty library loses) and cast Thassa's Oracle: an empty library wins. Or cast Walking
   Ballista for a huge X, or Blightsteel Colossus ({12}), whichever you hold or draw.
-- **What else Leyline does:** your lands become every basic land type as well, so Ancient Tomb, Karn's Bastion, Urza's
-  Saga and the Urza lands each tap for any one colour (that tap does not hurt you). It also makes your nonland permanents blue and
+- **What else Leyline does:** your lands become every basic land type as well, so Ancient Tomb, Karn's Bastion and Urza's
+  Saga each tap for any one colour (that tap does not hurt you). It also makes your nonland permanents blue and
   red, so Pyroblast, Red Elemental Blast and Hydroblast can destroy any of them (your lands stay colourless); Heroic
   Intervention is the answer.
 
@@ -156,7 +156,7 @@ If the combo is stopped, the deck still has threats and a way to grind:
 
 - **Arzakon** ({W}{U}{B}{R}{G}): the +2 is 3 damage every turn, a ten-turn clock at 30 life, and it clears Collector Ouphe,
   dorks and small blockers.
-- **Primeval Titan** ({4}{G}{G}): fetches Urza's Saga and Karn's Bastion, or any two lands (two of the Urza lands, say), and attacks.
+- **Primeval Titan** ({4}{G}{G}): fetches Urza's Saga and Karn's Bastion, or any two lands (two duals, say), and attacks.
 - **Meteor Golem** ({7}): destroy any nonland permanent. **Hangarback Walker** ({X}{X}) is a mana sink that leaves
   fliers. **Walking Ballista** is a mana sink and a pinger.
 
@@ -207,6 +207,10 @@ If the combo is stopped, the deck still has threats and a way to grind:
   enters adds a loyalty counter to Tezzeret. It needs a red source for its {R}, the deck's lightest colour. It is banned in
   Commander and legal in Cali.
 - **Mystic Confluence** ({3}{U}{U}) is a flexible counter, bounce or draw.
+- **Snapcaster Mage** ({1}{U}, a 2/1 with flash): when it enters, target instant or sorcery card in your graveyard gains flashback until end of turn, with a
+  flashback cost equal to its mana cost. It buys a second use of a spent tutor (Demonic, Vampiric, Mystical, Enlightened, Worldly or Grim Tutor, Diabolic Intent),
+  a counterspell (Counterspell, Force of Negation, Dovin's Veto), Dark Ritual, Brain Freeze, or a Demonic Consultation or Tainted Pact already in the graveyard, and
+  because it has flash it can do this in response on the opponent's turn or at their end step. It is a body that dies to anything, not a route.
 - **Karn Liberated** ({7}, colourless legendary planeswalker, loyalty 6): **+4:** target player exiles a card from their
   hand. **-3:** exile target permanent. **-14:** restart the game. It is the deck's seven-mana answer to any permanent that
   is not a land, and it exiles rather than destroys, so it also beats an indestructible permanent or one that returns from the
@@ -302,16 +306,13 @@ speed, not a new route; cast it at the end of the opponent's turn:
 
 ### Protecting the win turn
 
-- **Sunpearl Kirin** ({1}{W}, a 2/1 flier with flash): when it enters, return up to one other target nonland permanent you
-  control to its owner's hand; if it was a token, draw a card. In response to a spell or ability that targets one of your
-  permanents (Rings of Brighthearth, Basalt Monolith, Staff of Domination, Dockside Extortionist), flash it in and return that
-  permanent: the removal has no target left, and you cast the piece again later. It does nothing against a counterspell on a
-  combo spell or a removal spell that does not target. It can also return Dockside Extortionist to cast it again for more
-  Treasures, and returning a token (a Treasure, a Hangarback Walker's Thopter) draws a card. The AI has no rule that casts it
-  in response to removal (it is not one of its protector cards); a person at a real table can.
+- **Hexing Squelcher** ({1}{R}, a 2/2 Goblin Sorcerer): it can't be countered, spells you control can't be countered, and it and your other creatures have ward
+  (pay 2 life). Resolved before the combo turn, it makes Tinker, Demonic Consultation, Tainted Pact, Thassa's Oracle and the rest of the line uncounterable, so
+  the opponent's counterspells and free counters do not stop it, and its ward taxes the opponent's targeted removal on Urza, Faeburrow Elder, Grand Abolisher
+  and a Tinkered Blightsteel. It does nothing against a removal spell that does not target, a static hate piece, or a spell aimed at a noncreature permanent
+  (Rings of Brighthearth, Basalt Monolith and Staff of Domination are not creatures), and it needs a red source for its {R}, the deck's lightest colour.
 - **Free counters:** Force of Will, Force of Negation (free on the opponent's turn), then Counterspell, Dovin's Veto
-  (can't be countered, for noncreature spells), An Offer You Can't Refuse (counter a noncreature spell for {U}; it gives
-  the opponent two Treasures, so use it on the combo turn), Mystic Confluence, Silence (stops the opponent casting
+  (can't be countered, for noncreature spells), Mystic Confluence, Silence (stops the opponent casting
   during your turn), Grand Abolisher (no spells on your turn), Teferi's Protection (phases out everything, ends in a
   stalled game), and Heroic Intervention.
 - **Order:** bait with the less important spell first. Cast Brain Freeze or a rock before the key spell, keep the free
@@ -374,22 +375,21 @@ nothing to tap.
 
 ## Mana
 
-30 lands, 6 of them colourless (Ancient Tomb, Karn's Bastion, Urza's Saga and the three Urza lands, Urza's Tower, Urza's Mine
-and Urza's Power Plant): Command Tower (any colour, painless), Mana Confluence and City of Brass (any colour, 1 life or 1 damage per tap), the ten
+30 lands, 3 of them colourless (Ancient Tomb, Karn's Bastion and Urza's Saga): Command Tower (any colour, painless), Mana Confluence and City of Brass (any colour, 1 life or 1 damage per tap), the ten
 original duals (Tundra, Underground Sea, Volcanic Island, Tropical Island, Bayou, Badlands, Savannah, Scrubland,
-Plateau, Taiga), eight fetchlands (Flooded Strand, Polluted Delta, Windswept Heath, Scalding Tarn,
-Wooded Foothills, Marsh Flats, Arid Mesa, Misty Rainforest) and three shocklands (Hallowed Fountain,
-Steam Vents, Watery Grave). Coloured sources among the lands, counting each fetchland as any colour: blue 18, white 16,
-black 16, red 16, green 15. The deck also has 3 mana dorks (Birds of Paradise, Paradise Druid,
+Plateau, Taiga), ten fetchlands (Flooded Strand, Polluted Delta, Windswept Heath, Scalding Tarn,
+Wooded Foothills, Marsh Flats, Arid Mesa, Misty Rainforest, Bloodstained Mire, Verdant Catacombs) and four shocklands (Hallowed Fountain,
+Overgrown Tomb, Steam Vents, Watery Grave). Coloured sources among the lands, counting each fetchland as any colour: blue 20, white 18,
+black 19, red 18, green 18. The deck also has 3 mana dorks (Birds of Paradise, Paradise Druid,
 Faeburrow Elder), 13 rocks and rituals (Mana Crypt, Sol Ring, Mana Vault, Lotus Petal, Dark Ritual,
 Chrome Mox, Mox Opal, Arcane Signet, Chromatic Lantern, Fellwar Stone, Talisman of Progress,
 The Mightstone and Weakstone, Basalt Monolith) and Voltaic Key to untap them, and Dockside Extortionist, which makes Treasures from the
 opponent's artifacts and enchantments. Blue is the heaviest colour ({U}{U} for Counterspell, Thassa's
 Oracle, Urza and Mystic Confluence) and black the second main colour (the tutors, Demonic Consultation, Tainted Pact and Dark Ritual for the Oracle line; {B}{B} only for Grim Tutor). White is a heavy
-splash: {W}{W} for Grand Abolisher and one {W} for Silence, Sunpearl Kirin and several other spells. Green
+splash: {W}{W} for Grand Abolisher and one {W} for Silence and several other spells. Green
 matters most for Birds of Paradise, the one-mana dork. Red is the lightest: only Chaos Warp, Gamble,
-Underworld Breach, Sneak Attack, Ragavan and Dockside Extortionist need it, besides Arzakon. Arzakon needs all five at once, which the colourless sources
-(the six colourless lands and the colourless rocks) cannot help with.
+Underworld Breach, Sneak Attack, Ragavan, Hexing Squelcher and Dockside Extortionist need it, besides Arzakon. Arzakon needs all five at once, which the colourless sources
+(the three colourless lands and the colourless rocks) cannot help with.
 
 **Karn's Bastion.** A colourless land that taps for {C}; for {4} and {T} it proliferates: you choose any number of permanents and players that have a counter, and each gets one more counter of each kind it already has. In this deck it adds loyalty to Arzakon, Karn Liberated, Karn, the Great Creator
 and Tezzeret, Cruel Captain, and counters to Walking Ballista (more pings) and Hangarback Walker, and it needs no colour. Use it
@@ -398,21 +398,21 @@ counter costs a life every upkeep for one more card on the next tap. Once you ha
 
 **Fetchlands in this list.** The list has no basic lands, so a fetchland finds an original dual or a shockland by its
 two land types. Every pair of colours has an original dual, so each fetchland works as a five-colour land for 1 life,
-and there are 13 lands to find for 8 fetchlands. Fetch an original dual, not a shockland (a fetched shockland costs 2 more
+and there are 14 lands to find for 10 fetchlands (ten original duals and four shocklands). Fetch an original dual, not a shockland (a fetched shockland costs 2 more
 life to enter untapped). Prismatic Vista would find nothing. Crucible of Worlds lets you replay a cracked fetchland from the graveyard as your land drop each turn, and each
 crack thins the library a little before the Oracle line. Leyline of the Guildpact makes every land every basic type,
 but it does not affect cards in the library, which keep their printed land types, so fetchlands still find only the
 real duals and shocklands.
 
 **Chromatic Lantern.** {3}: lands you control have "{T}: Add one mana of any color", and the Lantern itself taps for any colour. With it out every land is a
-five-colour land, the Urza lands, Karn's Bastion and Ancient Tomb included (each still makes its own colourless mana, or one coloured mana instead), so it is the card that rescues a hand of colourless lands.
+five-colour land, Urza's Saga, Karn's Bastion and Ancient Tomb included (each still makes its own colourless mana, or one coloured mana instead), so it is the card that rescues a hand of colourless lands.
 It is the one rock the opponent can destroy that fixes the whole land base at once: hold it back when a sweeper or artifact removal is likely.
 
-**The Urza lands.** Urza's Tower, Urza's Mine and Urza's Power Plant each tap for {C}; with all three on the battlefield
-the Tower taps for {C}{C}{C} and the Mine and the Power-Plant for {C}{C} each, seven colourless mana from three lands.
-Seven is exactly Karn Liberated or Meteor Golem, and most of Blightsteel Colossus's {12}. With one or two of them out each
-is only a colourless land, and, without Leyline, none of them pays a colour toward Arzakon, so a hand with just the Urza lands as its
-mana (and no Leyline) has no coloured source. Primeval Titan can fetch two of them at once.
+**Seven mana.** The deck has no land that makes more than one mana, so Karn Liberated and Meteor Golem ({7}) are paid for with rocks (Sol Ring, Mana Crypt, Mana Vault,
+Basalt Monolith, Ancient Tomb), and Blightsteel Colossus ({12}) comes through Tinker or Sneak Attack. **Urza's Saga** taps for {C}; its chapter II makes Constructs and
+chapter III, before the Saga is sacrificed, puts an artifact with mana cost {0} or {1} onto the battlefield (Sol Ring, Mana Crypt, Mana Vault, Lotus Petal, Mox Opal, Chrome Mox,
+Voltaic Key, Pithing Needle); Crucible of Worlds replays it. A hand whose only lands are colourless (Ancient Tomb, Karn's Bastion, Urza's Saga) has no coloured source
+unless Leyline of the Guildpact or Chromatic Lantern is out.
 
 ## Format and Rule 0
 
@@ -426,7 +426,7 @@ game. Check with the organiser whether proxies are allowed.
 
 **Commander (1).** Arzakon
 
-**Creatures (14).** Birds of Paradise, Blightsteel Colossus, Dockside Extortionist, Faeburrow Elder, Grand Abolisher, Hangarback Walker, Meteor Golem, Paradise Druid, Primeval Titan, Ragavan, Nimble Pilferer, Sunpearl Kirin, Thassa's Oracle, Urza, Lord High Artificer, Walking Ballista
+**Creatures (15).** Birds of Paradise, Blightsteel Colossus, Dockside Extortionist, Faeburrow Elder, Grand Abolisher, Hangarback Walker, Hexing Squelcher, Meteor Golem, Paradise Druid, Primeval Titan, Ragavan, Nimble Pilferer, Snapcaster Mage, Thassa's Oracle, Urza, Lord High Artificer, Walking Ballista
 
 **Artifacts (20).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Crucible of Worlds, Fellwar Stone, Lightning Greaves, Lotus Petal, Mana Crypt, Mana Vault, Mox Opal, Pithing Needle, Rings of Brighthearth, Sculpting Steel, Sol Ring, Staff of Domination, Talisman of Progress, The Mightstone and Weakstone, The One Ring, Voltaic Key
 
@@ -434,16 +434,15 @@ game. Check with the organiser whether proxies are allowed.
 
 **Planeswalkers (3).** Karn Liberated, Karn, the Great Creator, Tezzeret, Cruel Captain
 
-**Instants (23).** An Offer You Can't Refuse, Brain Freeze, Chaos Warp, Counterspell, Cyclonic Rift, Dark Ritual, Demonic Consultation, Dovin's Veto, Enlightened Tutor, Ephemerate, Force of Negation, Force of Will, Gifts Ungiven, Heroic Intervention, Mystic Confluence, Mystical Tutor, Reality Shift, Silence, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
+**Instants (22).** Brain Freeze, Chaos Warp, Counterspell, Cyclonic Rift, Dark Ritual, Demonic Consultation, Dovin's Veto, Enlightened Tutor, Ephemerate, Force of Negation, Force of Will, Gifts Ungiven, Heroic Intervention, Mystic Confluence, Mystical Tutor, Reality Shift, Silence, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
 
 **Sorceries (5).** Demonic Tutor, Diabolic Intent, Gamble, Grim Tutor, Tinker
 
-**Lands (30).** Ancient Tomb, Arid Mesa, Badlands, Bayou, City of Brass, Command Tower, Flooded Strand, Hallowed Fountain, Karn's Bastion, Mana Confluence, Marsh Flats, Misty Rainforest, Plateau, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Steam Vents, Taiga, Tropical Island, Tundra, Underground Sea, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, Volcanic Island, Watery Grave, Windswept Heath, Wooded Foothills
+**Lands (30).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Bloodstained Mire, City of Brass, Command Tower, Flooded Strand, Hallowed Fountain, Karn's Bastion, Mana Confluence, Marsh Flats, Misty Rainforest, Overgrown Tomb, Plateau, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Steam Vents, Taiga, Tropical Island, Tundra, Underground Sea, Urza's Saga, Verdant Catacombs, Volcanic Island, Watery Grave, Windswept Heath, Wooded Foothills
 
 ## Import list (100)
 
 ```
-1 An Offer You Can't Refuse
 1 Ancient Tomb
 1 Arcane Signet
 1 Arid Mesa
@@ -453,6 +452,7 @@ game. Check with the organiser whether proxies are allowed.
 1 Bayou
 1 Birds of Paradise
 1 Blightsteel Colossus
+1 Bloodstained Mire
 1 Brain Freeze
 1 Chaos Warp
 1 Chromatic Lantern
@@ -482,6 +482,7 @@ game. Check with the organiser whether proxies are allowed.
 1 Hallowed Fountain
 1 Hangarback Walker
 1 Heroic Intervention
+1 Hexing Squelcher
 1 Karn Liberated
 1 Karn's Bastion
 1 Karn, the Great Creator
@@ -498,6 +499,7 @@ game. Check with the organiser whether proxies are allowed.
 1 Mystic Confluence
 1 Mystic Remora
 1 Mystical Tutor
+1 Overgrown Tomb
 1 Paradise Druid
 1 Pithing Needle
 1 Plateau
@@ -511,11 +513,11 @@ game. Check with the organiser whether proxies are allowed.
 1 Scrubland
 1 Sculpting Steel
 1 Silence
+1 Snapcaster Mage
 1 Sneak Attack
 1 Sol Ring
 1 Staff of Domination
 1 Steam Vents
-1 Sunpearl Kirin
 1 Swords to Plowshares
 1 Taiga
 1 Tainted Pact
@@ -530,12 +532,10 @@ game. Check with the organiser whether proxies are allowed.
 1 Tundra
 1 Underground Sea
 1 Underworld Breach
-1 Urza's Mine
-1 Urza's Power Plant
 1 Urza's Saga
-1 Urza's Tower
 1 Urza, Lord High Artificer
 1 Vampiric Tutor
+1 Verdant Catacombs
 1 Volcanic Island
 1 Voltaic Key
 1 Walking Ballista

@@ -38,6 +38,7 @@
 # 2026-11-26 (JD): Sheoldred: Ill-Gotten Inheritance (not recorded as owned: `proxy`) in for Massacre Wurm (his owned copy goes back to [spare]). The Sheoldred deck is `confirmed` from before the split, but this card's status is INFERRED (JD may own a copy: it was in his Y'shtola list until 2026-11-07); ask JD before cutting it as a proxy.
 # 2026-11-26 (JD): Marchesa: JD no longer owns Haunted Ridge or Spirebluff Canal (out of the list and the file); Underground River (one of his two spare copies) and Shivan Reef (owned spares, so `have`, inferred) come in for them.
 # 2026-11-27 (JD): Karn, Gilded Guardian deck: The One Ring and Silence (both proxies in this deck; his owned copies stay in the Arzakon deck) out, Birthing Pod and Reaper King in; he owns both, so `have`.
+# 2026-11-27 (JD): Arzakon: Urza's Tower, Urza's Mine and Urza's Power Plant (his owned copies; they go to the Karn, Legacy Reforged deck) out for Bloodstained Mire, Verdant Catacombs and Overgrown Tomb; An Offer You Can't Refuse (his copy; it goes to the Marchesa deck) out for Hexing Squelcher; Sunpearl Kirin (his copy, now a spare) out for Snapcaster Mage. The five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any of them. Urza's Saga stays `have` here.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -125,7 +126,6 @@ missing = []
 [deck.arzakon]
 confirmed = "2026-11-22"
 have = [
-  "An Offer You Can't Refuse",
   "Ancient Tomb",
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
@@ -181,7 +181,6 @@ have = [
   "Sneak Attack",
   { card = "Sol Ring", copies = 3 },
   "Steam Vents",
-  "Sunpearl Kirin",
   { card = "Swords to Plowshares", copies = 2 },
   "Tainted Pact",
   "Talisman of Progress",
@@ -192,9 +191,6 @@ have = [
   "The One Ring",
   "Tinker",
   "Underworld Breach",
-  "Urza's Mine",
-  "Urza's Power Plant",
-  "Urza's Tower",
   "Urza's Saga",
   "Urza, Lord High Artificer",
   "Vampiric Tutor",
@@ -206,23 +202,28 @@ proxy = [
   "Arid Mesa",
   "Badlands",
   "Bayou",
+  "Bloodstained Mire",
   "Chromatic Lantern",
   "City of Brass",
   "Flooded Strand",
+  "Hexing Squelcher",
   "Leyline of the Guildpact",
   "Mana Confluence",
   "Marsh Flats",
   "Misty Rainforest",
+  "Overgrown Tomb",
   "Plateau",
   "Polluted Delta",
   "Savannah",
   "Scalding Tarn",
   "Scrubland",
+  "Snapcaster Mage",
   "Staff of Domination",
   "Taiga",
   "Tropical Island",
   "Tundra",
   "Underground Sea",
+  "Verdant Catacombs",
   "Volcanic Island",
   "Watery Grave",
   "Windswept Heath",
@@ -677,6 +678,7 @@ cards = [
   "Stormcarved Coast",
   "Strip Mine",
   "Stroke of Midnight",
+  "Sunpearl Kirin",
   "Sunpetal Grove",
   "Swiftfoot Boots",
   "Sword of Fire and Ice",

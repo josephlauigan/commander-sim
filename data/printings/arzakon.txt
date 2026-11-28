@@ -1,4 +1,3 @@
-1 An Offer You Can't Refuse (fdn) 311
 1 Ancient Tomb (tmp) 315
 1 Arcane Signet (cmr) 297
 1 Arid Mesa (spg) 109
@@ -70,7 +69,6 @@
 1 Sol Ring (sld) 2093
 1 Staff of Domination (cmr) 343
 1 Steam Vents (rvr) 298
-1 Sunpearl Kirin (slp) 53
 1 Swords to Plowshares (ice) 54
 1 Taiga (cei) 283
 1 Tainted Pact (ody) 164
@@ -86,10 +84,7 @@
 1 Underground Sea (ced) 286
 1 Underworld Breach (pza) 10
 1 Urza, Lord High Artificer (fca) 5
-1 Urza's Mine (chr) 114a
-1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (plst) MH2-259
-1 Urza's Tower (2xm) 372
 1 Vampiric Tutor (soa) 100
 1 Volcanic Island (cei) 287
 1 Voltaic Key (dde) 17
