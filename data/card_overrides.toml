@@ -4775,6 +4775,12 @@ paths_ok = "the hand-written resolve does the card; the compiled spell, the exil
 status = "Full"
 note = "exiles all creatures; an Incubator with that many counters ({2}: an X/X artifact creature)"
 
+["Snapcaster Mage"]
+tags = "pow=2 tgh=1 flash"
+dsl = []
+status = "Full"
+note = "flash 2/1 Human Wizard; enters: target instant or sorcery card in your graveyard gains flashback until end of turn, its flashback cost its mana cost (impls/snapcaster.rs). The mark is Player::fb_grant (the one Flashback, the card, sets): a person casts the card from the graveyard through the graveyard-cast path at its mana cost (no alternative cost, extra costs still paid), the AI through brain::extra_options; either way the card is exiled whenever it leaves the stack (resolved, countered or fizzled) and the mark ends with the turn and when the card leaves the graveyard (a card cast from another zone, put into a graveyard or milled loses it). The trigger is an enters-caused ability: an opponent's Elesh Norn, Mother of Machines and Hushbringer blank it. The target is chosen as the trigger resolves, after the table's window (the engine's convention for a hand-written trigger's target); your own Elesh Norn, Panharmonicon and the like run it once more per instance, each choosing a target. A person chooses the card; the AI marks the card it can cast this turn that scores best (Demonic Consultation or Tainted Pact first with Thassa's Oracle in hand, then card_utility), PROVISIONAL. Limits: the AI does not flash Snapcaster in to cast a counterspell or removal from the graveyard in response (its counter and protection responses read the hand only); target choice and cast timing are PROVISIONAL; an X spell cast by the AI from the graveyard has X = 0"
+
 ["Sunpearl Kirin"]
 tags = "pow=2 tgh=1 fly flash"
 dsl = []

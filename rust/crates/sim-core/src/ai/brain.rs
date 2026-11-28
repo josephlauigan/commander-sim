@@ -624,7 +624,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         {
             return Ok(false);
         }
-        parse_cost(d.tags.str(Tag::Fb).unwrap_or(""))
+        match d.tags.str(Tag::Fb) {
+            Some(fb) => parse_cost(fb),
+            // flashback given until end of turn (Snapcaster Mage): the card's mana cost
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
@@ -1257,6 +1261,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             act: Some(Action::Cast { card: c, zone: Some("gy") }),
         });
     }
+    // flashback until end of turn (Snapcaster Mage), at the card's mana cost
+    o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
         if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {

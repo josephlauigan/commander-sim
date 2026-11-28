@@ -58,6 +58,7 @@ pub mod sephfs;
 pub mod sephfs_cards;
 pub mod sheoldred;
 pub mod smaug;
+pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
 pub mod sorin; // --- Sorin, Vengeful Bloodlord: lifelink on your turn, +2 and -X (Yoshimaru/Tymna deck)
 pub mod sweepers;
 pub mod t0_anikthea;
@@ -241,6 +242,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     kyodai::register(&mut r, db)?; // --- thanos: Kyodai's enter trigger
     arzakon::register(&mut r, db)?; // --- arzakon: Arzakon
     dockside::register(&mut r, db)?; // --- arzakon: Dockside Extortionist
+    snapcaster::register(&mut r, db)?; // --- arzakon: Snapcaster Mage
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
