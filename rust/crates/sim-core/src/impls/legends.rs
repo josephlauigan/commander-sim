@@ -1371,6 +1371,17 @@ fn hydra_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let x = std::mem::take(&mut g.last_x);
     if x > 0 {
         let mut top = take_top(g, o, x as usize);
+        if !top.is_empty() {
+            // "reveal the top X cards": the whole table sees them, whether or not one is put onto the battlefield
+            let names: Vec<&str> = top.iter().map(|&y| g.db.get(y).name.as_ref()).collect();
+            crate::glog!(
+                g,
+                "    {} reveals the top {} cards of their library: {}",
+                g.player(o).name,
+                top.len(),
+                names.join(", ")
+            );
+        }
         let ok: Vec<CardId> = top
             .iter()
             .copied()

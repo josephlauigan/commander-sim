@@ -357,7 +357,10 @@ fn lumarets(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         lumarets_person(g, p, k)?;
         return Ok(intern("gy"));
     }
-    super::t1::look_take(g, p, 4, &|g, c| g.db.get(c).creature || g.db.get(c).land, "hand", k)?;
+    let hits = super::t1::look_take(g, p, 4, &|g, c| g.db.get(c).creature || g.db.get(c).land, "hand", k)?;
+    for c in hits {
+        crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
+    }
     Ok(intern("gy"))
 }
 
@@ -366,6 +369,16 @@ fn lumarets(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 fn lumarets_person(g: &mut Game, p: PlayerId, k: usize) -> Res {
     let n = g.player(p).library.len().min(4);
     let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
+    if !top.is_empty() {
+        // "look at the top four cards": the person sees all of them, the table only that they looked
+        let who = g.player(p).name;
+        let names: Vec<&str> = top.iter().map(|&c| g.db.get(c).name.as_ref()).collect();
+        let (public, line) = (
+            format!("    {who} looks at the top {n} cards of their library"),
+            format!("    {who} looks at the top {n} cards of their library: {}", names.join(", ")),
+        );
+        g.log_secret(p, &public, &line);
+    }
     let mut taken: Vec<CardId> = vec![];
     for i in 0..k {
         let cands: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).creature || g.db.get(c).land).collect();
@@ -381,6 +394,7 @@ fn lumarets_person(g: &mut Game, p: PlayerId, k: usize) -> Res {
         taken.push(c);
     }
     for c in taken {
+        crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);
