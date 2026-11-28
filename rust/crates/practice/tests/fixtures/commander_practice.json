@@ -6440,14 +6440,14 @@
       "tier": "t4"
     },
     {
-      "answers": 29,
+      "answers": 31,
       "answers_by_seat": {
-        "trostani": 29
+        "trostani": 31
       },
       "deck": "trostani",
-      "events": 79,
-      "game_hash": "0759573159b8b1de",
-      "hash": "21e5b42920a3609b",
+      "events": 83,
+      "game_hash": "28409baa9a6598fa",
+      "hash": "da84ba693be79a77",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6464,14 +6464,14 @@
       "tier": "t3"
     },
     {
-      "answers": 25,
+      "answers": 26,
       "answers_by_seat": {
-        "trostani": 25
+        "trostani": 26
       },
       "deck": "trostani",
-      "events": 71,
-      "game_hash": "08d4632ec438eb7a",
-      "hash": "f510ed4a749e12ec",
+      "events": 74,
+      "game_hash": "fca1337995ab4987",
+      "hash": "467e0b9429c24654",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
