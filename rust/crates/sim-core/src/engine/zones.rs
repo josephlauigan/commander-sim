@@ -33,7 +33,12 @@ fn is_keyspell(g: &Game, c: CardId) -> bool {
 /// static grant gave a miracle cost (Molecule Man) opens its cast window once the whole draw has finished.
 pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
     let mut reveal = None;
-    draw_cards(g, p, n, step, &mut reveal)?;
+    if let Err(e) = draw_cards(g, p, n, step, &mut reveal) {
+        if reveal.is_some() {
+            g.player_mut(p).miracle = None; // a stop mid-draw: the grant must not outlive the draw (`cost_of` reads {0})
+        }
+        return Err(e);
+    }
     if let Some(c) = reveal {
         crate::impls::partials::miracle_window(g, p, c)?;
     }

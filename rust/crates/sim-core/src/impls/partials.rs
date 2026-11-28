@@ -977,22 +977,32 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ======================================================== Molecule Man: nonland cards in your hand have miracle {0}
-// Named limits (JD to accept or fix; Opus build spec, /tmp/handoff/opus-molecule-man.md):
+// Named limits (JD to accept or fix; Opus build spec /tmp/handoff/opus-molecule-man.md, Opus review /tmp/handoff/opus-review-mm.md):
 // - L1 the extra-turn stamp collision (`TurnStamp` is the same for a turn and the extra turn after it, so the extra
 //   turn's first draw is not seen as first and last turn's `miracle` stamp stays valid): engine-wide, its own ticket;
 //   `tests/adv_molecule_man.rs` carries an ignored probe for it. `draw_st` / `miracle` are NOT reset here.
-// - L2 cast timing: the window opens when the whole `zones::draw` call has finished (after every card of a multi-card
-//   draw, after the draw's own triggers were queued), not at a trigger flush: the rest of a resolving effect (Top going
-//   back on top, One Ring's or Skullclamp's later lines) comes after the free cast.
+// - L2 the window opens at the end of the draw call, so the rest of the resolving effect (Top returning to the library,
+//   Brainstorm's put-back, later lines of The One Ring / Skullclamp) comes after the free cast, not before it. Seen by a
+//   person: `top_finishes_resolving_before_the_human_miracle_prompt` (ignored in tests/adv2_molecule_man.rs).
 // - L3 no response window between the reveal and the cast: harmless, the cost is locked in with the reveal.
-// - L4 the AI does not time Top, One Ring, Mazemind Tome or Staff draws onto an opponent's turn for extra miracles.
-// - L5 the reveal is always taken (hidden information is not modelled).
-// - Not fixed here, tests kept `#[ignore]`d in tests/adv2_molecule_man.rs: the Aetherflux Reservoir does not trigger on
-//   creature or artifact casts (engine/cast.rs dispatches it for instants and sorceries only: an existing defect, ticket;
-//   an ordinary paid cast fails the same way); and L2 as seen by a person (Top is still on the battlefield when the prompt
-//   comes, `top_finishes_resolving_before_the_human_miracle_prompt`).
+// - L4 the AI does not time Top, The One Ring, Mazemind Tome or Staff draws onto opponents' turns for extra miracles.
+// - L5 the reveal is always taken (no hidden information).
 // - L6 Reforge the Soul and Temporal Mastery keep their own main-phase miracle ({1}{R} / {1}{U}) when Molecule Man is
-//   not out; with it out the first draw's window offers them for {0} and a declined window ends both.
+//   absent; with it out they use the single {0} window (a declined window ends both).
+// - L7 staging ignores the window's decline rules, so it can stack a card the window then declines (All Is Dust with no
+//   good wipe, a held removal artifact) and that miracle is wasted.
+// - N1 between the reveal and the end of the same draw call `cost_of` reads {0} for the revealed card, so only AI
+//   estimates made inside the draw's own triggers see it.
+// - N2 while Molecule Man is out, Brainstorm, scry and Top use mana value as "best card" for the whole turn and lands go
+//   lowest (this can cost a land drop late in the game).
+// - N3 "normal value above 0" includes the reserve penalty (`main_options`), so the AI can decline a card it would cast
+//   only at that penalty (permanent artifacts still fall back to being cast).
+// - N4 Duplicant is cast free exactly when the normal AI would cast it; following `main_options`, that is without a target.
+// - Human practice only, cards in no deck: Crackle with Power's own X block (human.rs) and the `spec_x` asks (Stargaze,
+//   Comet Storm) still ask for X under a miracle {0} cast.
+// - Ticket (existing engine defect, not part of this change): the Aetherflux Reservoir does not trigger on creature or
+//   artifact casts (engine/cast.rs dispatches it for instants and sorceries only; an ordinary paid cast fails the same
+//   way): `artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana` is ignored in tests/adv2_molecule_man.rs.
 const MOLECULE_MAN: &str = "Molecule Man";
 
 /// the miracle cost a static grant gives card c as p draws it (`Some(0)`: Molecule Man, which p controls on the
