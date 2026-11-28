@@ -37,6 +37,7 @@
 # 2026-11-26 (JD): Marchesa: Barad-dûr and Bolas's Citadel (owned spares, so `have`, inferred) in for a Swamp and Chromatic Lantern; the Lantern (a proxy) is out and stays a proxy in Arzakon only.
 # 2026-11-26 (JD): Sheoldred: Ill-Gotten Inheritance (not recorded as owned: `proxy`) in for Massacre Wurm (his owned copy goes back to [spare]). The Sheoldred deck is `confirmed` from before the split, but this card's status is INFERRED (JD may own a copy: it was in his Y'shtola list until 2026-11-07); ask JD before cutting it as a proxy.
 # 2026-11-26 (JD): Marchesa: JD no longer owns Haunted Ridge or Spirebluff Canal (out of the list and the file); Underground River (one of his two spare copies) and Shivan Reef (owned spares, so `have`, inferred) come in for them.
+# 2026-11-27 (JD): Karn, Gilded Guardian deck: The One Ring and Silence (both proxies in this deck; his owned copies stay in the Arzakon deck) out, Birthing Pod and Reaper King in; he owns both, so `have`.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -345,6 +346,7 @@ have = [
   { card = "Arcane Signet", copies = 4 },
   "Baleful Strix",
   "Battlefield Forge",
+  "Birthing Pod",
   "Breya, Etherium Shaper",
   "Buster Sword",
   "Cabal Coffers",
@@ -374,6 +376,7 @@ have = [
   { card = "Path of Ancestry", copies = 2 },
   { card = "Path to Exile", copies = 2 },
   "Ranger-Captain of Eos",
+  "Reaper King",
   "Reliquary Tower",
   "Restoration Angel",
   "Ringsight",
@@ -424,7 +427,6 @@ proxy = [
   "Sacred Foundry",
   "Savannah",
   "Scrubland",
-  "Silence",
   "Solitude",
   "Steam Vents",
   "Taiga",
@@ -432,7 +434,6 @@ proxy = [
   "Teferi, Time Raveler",
   "Temple Garden",
   "Thassa's Oracle",
-  "The One Ring",
   "Tropical Island",
   "Tundra",
   "Twitching Doll",

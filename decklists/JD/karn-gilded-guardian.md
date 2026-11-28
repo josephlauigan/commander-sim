@@ -9,15 +9,15 @@ Blood with Sanguine Bond or Vito, Exsanguinate off Cabal Coffers and Urborg, and
 or Sword of Feast and Famine. Seven tutors and thirty-five lands with no basics keep the five colours and the lines
 reachable. The deck is weak to artifact removal and sweepers (Farewell is in our own list too), to a Karn that is
 exiled or killed with no way back, to Blood Moon effects (there are no basic lands), to fast combo (its answers are Force
-of Will, Counterspell, Silence, Teferi's Protection and Teferi, Time Raveler), and to decking itself: Karn's draw is
+of Will, Counterspell, Teferi's Protection and Teferi, Time Raveler), and to decking itself: Karn's draw is
 mandatory. **This list has not been simulated; every number below is a count from the list or a labelled estimate.**
 
 | | |
 |---|---|
 | **Commander** | Karn, Gilded Guardian ({2/W}{2/U}{2/B}{2/R}{2/G}, mana value 10, 5/5 artifact creature, vigilance and trample; all five colours). When Karn enters, draw a card for each colour among other artifacts you control |
-| **Bracket** | 4: 15 Game Changers and four short winning lines. Played against Tier 4 and Tier 5 |
-| **Game Changers (15)** | Consecrated Sphinx, Demonic Tutor, Enlightened Tutor, Farewell, Force of Will, Imperial Seal, Mystical Tutor, Necropotence, Orcish Bowmasters, Rhystic Study, Smothering Tithe, Teferi's Protection, Thassa's Oracle, The One Ring, Vampiric Tutor |
-| **Simulator** | Deck key `karn_gilded`, tiers t4-t5; findings in `audit/karn_gilded/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_gilded.toml`. First runs and their limits are in the findings file; the current list is not simulated. Dread Tiller and Iron Man, Armored Avenger are Full |
+| **Bracket** | 4: 14 Game Changers and four short winning lines. Played against Tier 4 and Tier 5 |
+| **Game Changers (14)** | Consecrated Sphinx, Demonic Tutor, Enlightened Tutor, Farewell, Force of Will, Imperial Seal, Mystical Tutor, Necropotence, Orcish Bowmasters, Rhystic Study, Smothering Tithe, Teferi's Protection, Thassa's Oracle, Vampiric Tutor |
+| **Simulator** | Deck key `karn_gilded`, tiers t4-t5; findings in `audit/karn_gilded/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_gilded.toml`. First runs and their limits are in the findings file; the current list is not simulated. Dread Tiller, Iron Man, Armored Avenger and Birthing Pod are Full; Reaper King is being built and has no engine record yet |
 | **Buys** | None: every card he does not own is proxied |
 
 ## Strategy
@@ -48,23 +48,26 @@ Feast and Famine, Conjurer's Closet, the Robot tokens, Treasures) count nothing.
 | Herd Heirloom | G |
 | Dread Tiller | B G |
 | Iron Man, Armored Avenger | U |
+| Birthing Pod | G |
 | Gold-Forged Thopteryx | W U |
 | Baleful Strix | U B |
 | The Reaper, King No More | B R G |
 | Breya, Etherium Shaper | W U B R (her two Thopter tokens are blue artifacts too) |
+| Reaper King | all five alone (WUBRG) |
 | Infinite Guideline Station | all five alone (WUBRG) |
 
-**Infinite Guideline Station** ({W}{U}{B}{R}{G}) is the only card that is five colours by itself, so it makes every Karn
-entry draw five. Breya is four, The Reaper and Gold-Forged Thopteryx and Baleful Strix and Dread Tiller add three or two, and
-the rest one. Without Station the five colours come from several artifacts: white from The Mind Stone, Esper Sentinel,
+**Infinite Guideline Station** ({W}{U}{B}{R}{G}) and **Reaper King** ({2/W}{2/U}{2/B}{2/R}{2/G}) are the two cards that are five colours by
+themselves, so either one makes every Karn entry draw five. Breya is four, The Reaper and Gold-Forged Thopteryx and Baleful Strix and Dread Tiller add three or two, and
+the rest one. Without them the five colours come from several artifacts: white from The Mind Stone, Esper Sentinel,
 Thopteryx and Breya, blue from Thopteryx, Strix, Breya and Iron Man, black from The Soul Stone, Strix, The Reaper, Breya and Dread
-Tiller, red from Cursed Mirror, The Fire Crystal, The Reaper and Breya, green from Twitching Doll, Herd Heirloom, The Reaper and
+Tiller, red from Cursed Mirror, The Fire Crystal, The Reaper and Breya, green from Twitching Doll, Herd Heirloom, Birthing Pod, The Reaper and
 Dread Tiller. Station needs exactly one of each colour, and red and green are the thin colours; it also makes a tapped 2/2 Robot
-for each multicolored permanent we control when it enters.
+for each multicolored permanent we control when it enters. Reaper King is easier to cast: each missing colour costs {2} more instead of
+stopping the spell.
 
 ### The packages
 
-**Draw engine: coloured artifacts and Karn.** The fourteen artifacts above, plus Karn. Several do other work: Baleful
+**Draw engine: coloured artifacts and Karn.** The sixteen artifacts above, plus Karn. Several do other work: Baleful
 Strix draws a card and trades with an attacker, Esper Sentinel draws a card whenever an opponent casts their first
 noncreature spell each turn unless that player pays {X}, where X is its power (1, more with an Equipment on it), The Reaper puts -1/-1 counters on two creatures and steals the ones that
 die, Breya makes two Thopters and turns two artifacts into removal or a drain, Dread Tiller and Iron Man are creatures that
@@ -98,7 +101,7 @@ without a legendary creature it finds nothing) and Expedition Map (a land: Cabal
 Ranger-Captain of Eos fetches one of the deck's three creatures with mana value 1 or less, Yoshimaru, Ever Faithful,
 Giver of Runes or Esper Sentinel, and is also a blinkable body (each blink fetches again) and a sacrifice that stops the table's
 noncreature spells for a turn. **Yoshimaru** ({W}, 1/1) gets a +1/+1 counter whenever another legendary permanent we
-control enters (Karn, The Mind Stone, The Fire Crystal, The Soul Stone, Breya, The Reaper, Infinite Guideline
+control enters (Karn, The Mind Stone, The Fire Crystal, The Soul Stone, Breya, The Reaper, Reaper King, Infinite Guideline
 Station, Iron Man, Haliya, Vito, Gandalf, Elesh Norn), so he grows with the deck; he is a legendary creature that Ringsight can
 match. **Giver of Runes** ({W}, 1/1) is protection for Karn: {T}, another target creature we control gains protection from
 colorless or from a colour of our choice until end of turn.
@@ -114,15 +117,31 @@ more counters on the table; Gandalf the White (the Tiller is an artifact) and El
 is three counters, which kills a toughness-3 creature at once. **Iron Man, Armored Avenger** ({3}{U}, legendary 2/2 artifact creature, flying): whenever we draw a
 card, put a +1/+1 counter on target creature; whenever it attacks, our other attacking modified creatures (a counter, an Equipment or an Aura on them) gain flying
 until end of turn. Karn's five draws put five counters, ten or fifteen with the doublers, all on one creature or spread out (Karn himself, Iron Man, Yoshimaru); the
-draw step, Rhystic Study, Consecrated Sphinx, Baleful Strix, Esper Sentinel and The One Ring count too. Karn with Buster Sword, Sword of Feast and Famine or a
+draw step, Rhystic Study, Consecrated Sphinx, Baleful Strix and Esper Sentinel count too. Karn with Buster Sword, Sword of Feast and Famine or a
 counter on him attacks as a flying creature of at least 5/5 with trample while Iron Man attacks beside him; the AI puts each counter on its own creature it values most, a person chooses.
 Iron Man is a blue artifact (blue rises to four coloured artifacts) and a legendary creature (Yoshimaru grows when it enters, Thopteryx gives it ward {2}).
 
-**Protection and answers.** Force of Will, Counterspell, Silence, Teferi's Protection, Teferi, Time Raveler, Giver of Runes
+**Reaper King and the Scarecrows.** **Reaper King** ({2/W}{2/U}{2/B}{2/R}{2/G}, mana value 10, a legendary 6/6 artifact creature and a Scarecrow): other Scarecrows we control get +1/+1, and whenever
+another Scarecrow we control enters, destroy target permanent. The deck's other Scarecrows are Dread Tiller (3/5 with the lord) and The Reaper, King No More (4/4), so each cast of
+either, each blink (Ephemerate and its rebound, Conjurer's Closet, Restoration Angel, Flickerwisp, Teleportation Circle, The Mind Stone), each Birthing Pod fetch and each
+Fire Crystal copy of one is a destroy trigger; Gandalf the White (a Tiller or a Reaper is an artifact) and Elesh Norn, Mother of Machines each add a trigger to that entry.
+Each hybrid symbol is paid with its colour or {2}, as for Karn: five mana with all five colours, up to ten with none. Reaper King is the second card that gives Karn five colours alone,
+Enlightened Tutor and Demonic Tutor find it, and Giver of Runes can protect it.
+
+**The Birthing Pod chain.** Birthing Pod ({3}{G/P}) is a creature tutor at sorcery speed: {1}{G/P}, {T}, sacrifice a
+creature, then search for a creature with mana value exactly one higher and put it onto the battlefield. The deck's
+creatures by mana value: 1 Esper Sentinel, Giver of Runes, Yoshimaru; 2 Baleful Strix, Gold-Forged Thopteryx, Orcish
+Bowmasters, Thassa's Oracle, Twitching Doll; 3 Dread Tiller, Flickerwisp, Haliya, Ranger-Captain of Eos, Skyclave Apparition, Vito; 4
+Breya, Iron Man, Restoration Angel; 5 Elesh Norn, Gandalf the White, Solitude; 6 Consecrated Sphinx, The Reaper. A 2-drop becomes Dread Tiller and a 5-drop becomes The Reaper,
+each a Scarecrow that fires Reaper King. Limits: the chain ends at the two 6-drops (no creature has mana value 7), and Karn and Reaper King (mana value 10) can never be fetched
+because no creature has mana value 9. Pod needs a creature to sacrifice, is sorcery speed, and its Phyrexian {G/P}
+costs {G} or 2 life (the simulator limits are under Limits); green is a thin colour (16 land sources).
+
+**Protection and answers.** Force of Will, Counterspell, Teferi's Protection, Teferi, Time Raveler, Giver of Runes
 (for Karn), Ephemerate and Restoration Angel (they blink Karn in response to a spell or ability that targets him; Conjurer's Closet works only at our end step, so it does not), Akroma's Will ("if you control a commander" gives both modes, so before Karn is out it is a single mode), Swords to Plowshares, Path to Exile, Anguished Unmaking (for a noncreature permanent), Skyclave
 Apparition, Solitude, Farewell (a sweeper that also exiles our own artifacts: choose the modes).
 
-**Card flow and mana.** Rhystic Study, Esper Sentinel, Smothering Tithe, Necropotence, Consecrated Sphinx, The One Ring,
+**Card flow and mana.** Rhystic Study, Esper Sentinel, Smothering Tithe, Necropotence, Consecrated Sphinx,
 Gleaming Splendor, Buster Sword. Mana: Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, The Mind Stone, The Soul Stone,
 Cursed Mirror, Twitching Doll, Herd Heirloom and the 35 lands (see Mana).
 
@@ -155,7 +174,7 @@ Cursed Mirror, Twitching Doll, Herd Heirloom and the 35 lands (see Mana).
 
 **A. Thassa's Oracle with Demonic Consultation or Doomsday.** Consultation naming a card that is not in the library exiles
 the whole library, then Thassa's Oracle wins with an empty library. Doomsday leaves five chosen cards as the library
-(Oracle among them); once it is empty, Oracle wins. Oracle costs {U}{U}; Force of Will, Counterspell, Silence and
+(Oracle among them); once it is empty, Oracle wins. Oracle costs {U}{U}; Force of Will, Counterspell and
 Teferi's Protection (with Thopteryx's ward and Ranger-Captain's sacrifice) are the backup for the turn it goes off.
 
 **B. Exquisite Blood with Sanguine Bond or Vito.** Either pair loops: an opponent loses life, Exquisite Blood gains us
@@ -178,7 +197,7 @@ taxes the table with Smothering Tithe, and answers with its removal.
 
 - **Turns 1-3:** mana (Sol Ring, Signet, Soul Stone, Mind Stone, Thought Vessel), a tutor or a cheap coloured artifact
   (Strix, Thopteryx, Cursed Mirror, Dread Tiller), Rhystic Study or Smothering Tithe if the hand allows.
-- **Turns 4-6:** Breya, Iron Man or Station when the colours allow, then Karn. Cast him only when a draw
+- **Turns 4-6:** Breya, Iron Man, Station or Reaper King when the colours allow, then Karn. Cast him only when a draw
   is worth it (at least three colours among other artifacts) or when it cannot wait; Gandalf lets him come at an
   opponent's end step with mana up.
 - **After Karn:** hold a blink spell and the mana for it, a Thought Vessel or Reliquary Tower before an end-step blink,
@@ -195,9 +214,9 @@ This is a plan, not a measured keep rule.
 | Situation | Tutor | Find | Note |
 |---|---|---|---|
 | Mana short | Imperial Seal, Enlightened Tutor | Sol Ring, Signet, Thought Vessel | The Seal and Vampiric Tutor put the card on top: do it at an end step |
-| Colours short for Karn | Enlightened Tutor, Demonic Tutor | Station, Breya, Iron Man, Dread Tiller | Station is five colours alone, Breya four; Enlightened Tutor finds all four (they are artifacts) |
+| Colours short for Karn | Enlightened Tutor, Demonic Tutor | Station, Reaper King, Breya, Iron Man, Dread Tiller | Station and Reaper King are five colours alone, Breya four; Enlightened Tutor finds all five (they are artifacts) |
 | Karn out, no blink | Demonic Tutor, Vampiric Tutor (Enlightened Tutor finds Conjurer's Closet) | Ephemerate or Restoration Angel, or Conjurer's Closet for a blink every end step | Count the library and the hand size first |
-| Ready to win | Demonic Tutor, Mystical Tutor | Consultation or Doomsday, Thassa's Oracle, Exquisite Blood | Hold a counter or Silence |
+| Ready to win | Demonic Tutor, Mystical Tutor | Consultation or Doomsday, Thassa's Oracle, Exquisite Blood | Hold a counter |
 
 ## Limits (what the simulator and the engine do not do)
 
@@ -207,7 +226,7 @@ These are the limits that matter to a player; the engine notes are in `audit/kar
   choose). Cursed Mirror (and Metamorph) never copies a commander in the engine, so there is no Karn copy line.
 - **The AI does not cast Karn at instant speed under Gandalf.**
 - **The Mind Stone is Approximate**: the harnessed ability picks Karn and creatures and tapped rocks, never Infinite
-  Guideline Station or The One Ring.
+  Guideline Station.
 - **Teferi's Protection is Approximate** (JD waived the Full requirement).
 - **Infinite Guideline Station**: a copy that becomes it without entering (a Mirage Mirror) does not get its printed 7/15.
 - **Breya's 3-damage mode** takes a player, not a planeswalker.
@@ -233,6 +252,10 @@ These are the limits that matter to a player; the engine notes are in `audit/kar
 - **Iron Man's counter is not a trigger on the stack** in the simulator: it is put as each card is drawn, so the table cannot respond to it; the AI puts it on its own creature
   it values most, and only when none of its own is a legal target (as under Akroma's Will) on an opposing one: it never pays a ward there, it aims at a creature with a ward,
   which counters the ability, else at the opposing creature worth least (a person chooses).
+- **Birthing Pod in the simulator:** the activation is paid with {G}, never with 2 life instead of the {G/P} (the card allows both); the Pod cannot
+  be activated the turn it enters (the engine gives it the summoning sickness of a creature); it never sacrifices a token (Breya's Thopters and
+  the Station's Robots are not used as fodder, though the card allows it); and a person using it in practice is offered the one
+  sacrifice-and-fetch pair the AI computes, not a free choice of what to sacrifice or fetch. How often the AI activates it and what it fetches is unmeasured.
 - **The AI numbers for Station, Breya, Herd Heirloom and Twitching Doll are provisional** and untuned by any sim.
 - **Not weighed by the AI:** blinking Karn in the precombat main phase loses his attack (he is summoning sick on return) unless The Fire Crystal is out.
 
@@ -259,43 +282,44 @@ Coffers, Mistrise Village and Reliquary Tower.
 - **Blood Moon** turns every nonbasic land into a Mountain and leaves the deck with red mana only: there is no basic to
   fetch or play.
 
-**Pips.** The 64 spells have **white 34, blue 17, black 24, red 5 and green 4** coloured pips, plus The Reaper's {2/B}{2/R}{2/G}. Red comes
-from Cursed Mirror, The Fire Crystal, Breya and Station; green from Twitching Doll, Herd Heirloom, Dread Tiller and Station. White is the heavy colour,
-with 20 sources; red and green are thin, and almost all of that load is Station, The Reaper and The Fire Crystal's {R}{R}.
+**Pips.** The 64 spells have **white 33, blue 17, black 24, red 5 and green 5** coloured pips (Birthing Pod's Phyrexian {G/P} counted as a green pip), plus The Reaper's {2/B}{2/R}{2/G} and Reaper King's {2/W}{2/U}{2/B}{2/R}{2/G}. Red comes
+from Cursed Mirror, The Fire Crystal, Breya and Station; green from Twitching Doll, Herd Heirloom, Birthing Pod, Dread Tiller and Station. White is the heavy colour,
+with 20 sources; red and green are thin, and almost all of that load is Station, The Reaper and The Fire Crystal's {R}{R} (Birthing Pod's pip can be paid with 2 life).
 
-**Curve** (64 spells; The Reaper counted as 6, Station as 5). Average mana value 2.86 (183 over 64).
+**Curve** (64 spells; The Reaper counted as 6, Station and Reaper King as 5). Average mana value 2.92 (187 over 64).
 
-- **1 (14):** Demonic Consultation, Enlightened Tutor, Ephemerate, Esper Sentinel, Expedition Map, Giver of
-  Runes, Imperial Seal, Mystical Tutor, Path to Exile, Silence, Sol Ring, Swords to Plowshares, Vampiric Tutor, Yoshimaru
+- **1 (13):** Demonic Consultation, Enlightened Tutor, Ephemerate, Esper Sentinel, Expedition Map, Giver of
+  Runes, Imperial Seal, Mystical Tutor, Path to Exile, Sol Ring, Swords to Plowshares, Vampiric Tutor, Yoshimaru
 - **2 (14):** Arcane Signet, Baleful Strix, Counterspell, Demonic Tutor, Exsanguinate (X), Gleaming Splendor,
   Gold-Forged Thopteryx, Herd Heirloom, Orcish Bowmasters, Thassa's Oracle, The Mind Stone, The Soul Stone, Thought
   Vessel, Twitching Doll
 - **3 (17):** Anguished Unmaking, Buster Sword, Coalition Relic, Cursed Mirror, Doomsday, Dread Tiller, Flickerwisp, Haliya,
   Necropotence, Ranger-Captain of Eos, Rhystic Study, Ringsight, Skyclave Apparition, Sword of Feast and Famine,
   Teferi's Protection, Teferi, Time Raveler, Vito
-- **4 (8):** Akroma's Will, Breya, Iron Man, Restoration Angel, Smothering Tithe, Teleportation
-  Circle, The Fire Crystal, The One Ring
-- **5 (8):** Conjurer's Closet, Elesh Norn, Exquisite Blood, Force of Will, Gandalf the White, Infinite Guideline Station, Sanguine Bond,
-  Solitude
+- **4 (8):** Akroma's Will, Birthing Pod, Breya, Iron Man, Restoration Angel, Smothering Tithe, Teleportation
+  Circle, The Fire Crystal
+- **5 (9):** Conjurer's Closet, Elesh Norn, Exquisite Blood, Force of Will, Gandalf the White, Infinite Guideline Station, Reaper King,
+  Sanguine Bond, Solitude
 - **6 (3):** Consecrated Sphinx, Farewell, The Reaper, King No More
 
-**Card types** (the 64 spells): 15 artifacts, 8 artifact creatures, 14 other creatures, 13 instants, 6 sorceries,
-7 enchantments and 1 planeswalker; 23 artifacts in all and 22 creatures, without Karn.
+**Card types** (the 64 spells): 15 artifacts, 9 artifact creatures, 14 other creatures, 12 instants, 6 sorceries,
+7 enchantments and 1 planeswalker; 24 artifacts in all and 23 creatures, without Karn.
 
 ## Bracket and Rule 0
 
-**Bracket 4,** with fifteen Game Changers: **Consecrated Sphinx**, **Demonic Tutor**, **Enlightened Tutor**, **Farewell**,
+**Bracket 4,** with fourteen Game Changers: **Consecrated Sphinx**, **Demonic Tutor**, **Enlightened Tutor**, **Farewell**,
 **Force of Will**, **Imperial Seal**, **Mystical Tutor**, **Necropotence**, **Orcish Bowmasters**, **Rhystic Study**,
-**Smothering Tithe**, **Teferi's Protection**, **Thassa's Oracle**, **The One Ring** and **Vampiric Tutor**. It has no
+**Smothering Tithe**, **Teferi's Protection**, **Thassa's Oracle** and **Vampiric Tutor**. It has no
 mass land destruction and no extra turns.
 
 Disclose before the game:
 
-- **The fifteen Game Changers** above.
+- **The fourteen Game Changers** above.
 - **Infinite or game-ending lines:** Thassa's Oracle with Demonic Consultation or Doomsday; Exquisite Blood with Sanguine
   Bond or Vito (with Haliya or a lifelink source as the starter).
 - **Tutors:** Demonic, Vampiric, Mystical, Enlightened, Imperial Seal, Ringsight, Expedition Map, Ranger-Captain of Eos
-  (a creature with mana value 1 or less: Yoshimaru, Giver of Runes or Esper Sentinel).
+  (a creature with mana value 1 or less: Yoshimaru, Giver of Runes or Esper Sentinel) and Birthing Pod (a creature one
+  mana value above the one sacrificed).
 - **Free spells:** Force of Will (exile a blue card) and Solitude (exile a white card).
 - **Fast mana:** Sol Ring and no more.
 
@@ -305,13 +329,13 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Commander (1).** Karn, Gilded Guardian
 
-**Creatures (22).** Baleful Strix, Breya, Etherium Shaper, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Haliya, Guided by Light, Iron Man, Armored Avenger, Orcish Bowmasters, Ranger-Captain of Eos, Restoration Angel, Skyclave Apparition, Solitude, Thassa's Oracle, The Reaper, King No More, Twitching Doll, Vito, Thorn of the Dusk Rose, Yoshimaru, Ever Faithful
+**Creatures (23).** Baleful Strix, Breya, Etherium Shaper, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Haliya, Guided by Light, Iron Man, Armored Avenger, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, Solitude, Thassa's Oracle, The Reaper, King No More, Twitching Doll, Vito, Thorn of the Dusk Rose, Yoshimaru, Ever Faithful
 
 **Enchantments (7).** Exquisite Blood, Gleaming Splendor, Necropotence, Rhystic Study, Sanguine Bond, Smothering Tithe, Teleportation Circle
 
-**Artifacts (15).** Arcane Signet, Buster Sword, Coalition Relic, Conjurer's Closet, Cursed Mirror, Expedition Map, Herd Heirloom, Infinite Guideline Station, Sol Ring, Sword of Feast and Famine, The Fire Crystal, The Mind Stone, The One Ring, The Soul Stone, Thought Vessel
+**Artifacts (15).** Arcane Signet, Birthing Pod, Buster Sword, Coalition Relic, Conjurer's Closet, Cursed Mirror, Expedition Map, Herd Heirloom, Infinite Guideline Station, Sol Ring, Sword of Feast and Famine, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
 
-**Instants (13).** Akroma's Will, Anguished Unmaking, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Silence, Swords to Plowshares, Teferi's Protection, Vampiric Tutor
+**Instants (12).** Akroma's Will, Anguished Unmaking, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Swords to Plowshares, Teferi's Protection, Vampiric Tutor
 
 **Sorceries (6).** Demonic Tutor, Doomsday, Exsanguinate, Farewell, Imperial Seal, Ringsight
 
@@ -331,6 +355,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Baleful Strix
 1 Battlefield Forge
 1 Bayou
+1 Birthing Pod
 1 Blood Crypt
 1 Breeding Pool
 1 Breya, Etherium Shaper
@@ -383,6 +408,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Plateau
 1 Polluted Delta
 1 Ranger-Captain of Eos
+1 Reaper King
 1 Reliquary Tower
 1 Restoration Angel
 1 Rhystic Study
@@ -391,7 +417,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sanguine Bond
 1 Savannah
 1 Scrubland
-1 Silence
 1 Skyclave Apparition
 1 Smothering Tithe
 1 Sol Ring
@@ -407,7 +432,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Thassa's Oracle
 1 The Fire Crystal
 1 The Mind Stone
-1 The One Ring
 1 The Reaper, King No More
 1 The Soul Stone
 1 Thought Vessel

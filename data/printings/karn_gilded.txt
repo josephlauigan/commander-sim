@@ -67,7 +67,6 @@
 1 Sanguine Bond (tsr) 330
 1 Savannah (3ed) 285
 1 Scrubland (3ed) 286
-1 Silence (sld) 7003
 1 Skyclave Apparition (blc) 154
 1 Smothering Tithe (2x2) 342
 1 Sol Ring (fic) 357
@@ -83,7 +82,6 @@
 1 Thassa's Oracle (sld) 1280
 1 The Fire Crystal (fin) 337
 1 The Mind Stone (msh) 21
-1 The One Ring (ltr) 451
 1 The Reaper, King No More (ecc) 4
 1 The Soul Stone (spm) 66
 1 Thought Vessel (sld) 2561
