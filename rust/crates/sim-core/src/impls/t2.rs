@@ -177,12 +177,12 @@ fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
 }
 
 /// t2.blink_value: how much re-entering is worth for p's permanent m
-pub fn blink_value(g: &Game, _p: PlayerId, m: PermId) -> i32 {
-    if let Some(v) = crate::impls::karn_gilded::reenter_now(g, _p, m) {
+pub fn blink_value(g: &Game, p: PlayerId, m: PermId) -> i32 {
+    if let Some(v) = crate::impls::karn_gilded::reenter_now(g, p, m) {
         return v.round() as i32; // Karn, Gilded Guardian: his draw, with the decking and hand-size guards
     }
     if crate::impls::garland::is_my_garland(g, m) {
-        return crate::impls::garland::recrown_value(g, _p).round() as i32;
+        return crate::impls::garland::recrown_value(g, p).round() as i32;
     }
     let x = g.perm(m);
     let Some(cd) = x.cd else { return 0 };
@@ -199,7 +199,7 @@ pub fn blink_value(g: &Game, _p: PlayerId, m: PermId) -> i32 {
         v = 0;
     }
     // Reaper King: a Scarecrow entering again makes it destroy a permanent
-    v + crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, _p, m).round() as i32
+    v + crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, m).round() as i32
 }
 
 /// t2.flicker_worth: what flickering p's creature m is worth to p's AI: Sephiroth's values its own (mine.flicker_worth:

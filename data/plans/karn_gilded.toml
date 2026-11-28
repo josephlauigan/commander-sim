@@ -38,13 +38,13 @@ value = 82
 else = 30
 
 # Reaper King: a second five-colour artifact for Karn's draw, and a destroy for each Scarecrow that enters. The schema can't say
-# "Karn's count is under five", so while Karn waits (not on the battlefield) it is cast ahead of him (82, above his 40 + 8
-# for each colour, below the turn-5 fast mana), after that at 64. PROVISIONAL: card code that mirrors Karn's priority
+# "Karn's count is under five", so while Karn waits (not on the battlefield) it is cast ahead of him (81, above his 40 + 8
+# for each colour, which peaks at 80, and one under the turn-5 fast mana row at 82), after that at 64. PROVISIONAL: card code that mirrors Karn's priority
 # (50 + 8 for each colour it adds to his next count + 6 for each Scarecrow) replaces it if the first runs sequence it badly.
 [[prio]]
 cards = ["Reaper King"]
 when = ["not out:Karn, Gilded Guardian"]
-value = 82
+value = 81
 else = 64
 
 # held: the card's own options cast it (a plain cast priority would cast it as a sorcery whenever the mana is there)

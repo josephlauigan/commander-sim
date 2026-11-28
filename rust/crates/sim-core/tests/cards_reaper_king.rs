@@ -870,3 +870,40 @@ fn the_legend_rule_keeps_the_real_reaper_king_over_a_cursed_mirror_copy_of_an_op
     );
     assert!(!on(&g, copy));
 }
+
+// ======================================================== the AI never gifts a creature that comes back
+#[test]
+fn a_creature_that_comes_back_is_taken_only_after_a_land() {
+    let mut g = tbl();
+    with_rk(&mut g);
+    let wolf = perm(&mut g, P1, "Young Wolf"); // undying: the destroy only makes it bigger
+    lands(&mut g, P1, "Forest", 2, false);
+    perm(&mut g, P0, TILLER);
+    assert!(on(&g, wolf) || g.perm(wolf).plus > 0, "not destroyed for a gift");
+    assert_eq!(n_lands(&g, P1), 1, "a basic land goes instead");
+}
+
+#[test]
+fn a_creature_that_comes_back_is_taken_only_after_a_harmless_indestructible_target() {
+    let mut g = tbl();
+    with_rk(&mut g);
+    let wolf = perm(&mut g, P1, "Young Wolf");
+    let colossus = perm(&mut g, P1, "Blightsteel Colossus");
+    let own = token(&mut g, P0, 3);
+    perm(&mut g, P0, TILLER);
+    assert!(on(&g, wolf) || g.perm(wolf).plus > 0);
+    assert!(
+        on(&g, colossus) && on(&g, own),
+        "the indestructible one is the harmless mandatory target; nothing of ours dies"
+    );
+}
+
+#[test]
+fn a_scarecrow_token_under_our_elesh_norn_destroys_exactly_twice() {
+    let mut g = tbl();
+    with_rk(&mut g);
+    perm(&mut g, P0, NORN);
+    let ts: Vec<PermId> = ["Sol Ring", "Mind Stone", "Mana Vault"].iter().map(|n| perm(&mut g, P1, n)).collect();
+    zones::make_tokens(&mut g, P0, zones::Tokens { types: vec!["scarecrow"], ..zones::Tokens::new(1, 2) }).unwrap();
+    assert_eq!(ts.iter().filter(|&&m| !on(&g, m)).count(), 2, "one trigger and one more from the Norn");
+}

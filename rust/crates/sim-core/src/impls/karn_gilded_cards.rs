@@ -1020,13 +1020,14 @@ fn rk_opp_pick(g: &Game, o: PlayerId, src: PermId) -> Option<(PermId, f64)> {
             return Some((l, rk_land_worth(g, l)));
         }
     }
-    if best.is_some() {
+    if best.is_some_and(|b| b.1 > 0.0) {
         return best;
     }
     if let Some(l) = lands.first().and_then(|ls| max_by(ls, |l| rk_land_worth(g, l))) {
         return Some((l, rk_land_worth(g, l)));
     }
-    rk_harmless(g, o, src).first().map(|&t| (t, 0.0))
+    // a nonland that comes back stronger (negative worth) only after every other opposing choice
+    rk_harmless(g, o, src).first().map(|&t| (t, 0.0)).or(best)
 }
 
 /// the AI's own-side fallback, when no opposing permanent is a legal target (see the section's doc): the lowest rank, then

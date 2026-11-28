@@ -460,14 +460,14 @@ fn reaper_copy_legend_rule_runs_and_only_one_entry_destroy_occurs() {
 }
 
 #[test]
-fn priority_row_is_82_before_karn_and_64_after_he_enters() {
+fn priority_row_is_81_before_karn_and_64_after_he_enters() {
     let mut g = game("karn_gilded");
     let c = card(&g, KING);
-    assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P0, c), Some(82));
+    assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P0, c), Some(81));
     let karn = perm(&mut g, P0, KARN);
     assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P0, c), Some(64));
     zones::die(&mut g, karn, "destroy").unwrap();
-    assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P0, c), Some(82));
+    assert_eq!(sim_core::ai::plan_data::rule_prio(&g, P0, c), Some(81));
 }
 
 #[test]
