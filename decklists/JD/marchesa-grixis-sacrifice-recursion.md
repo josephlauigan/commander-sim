@@ -12,7 +12,7 @@ decks that punish the life it pays (Reanimate, the tutors, the shocklands).
 |---|---|
 | **Commander** | Marchesa, the Black Rose ({1}{U}{B}{R}, 3/3 Human Wizard) |
 | **Bracket** | 4 (3 Game Changers: Bolas's Citadel, Demonic Tutor, Vampiric Tutor; infinite loops: Mikaeus + Triskelion, Yawgmoth with two undying creatures and a death payoff, Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan, Gravecrawler + Phyrexian Altar + a Zombie + a death payoff, or with Pawn of Ulamog on the table for infinite mana) |
-| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse, Pawn of Ulamog and Carrier Thrall are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked); Grim Servant and Unsummon are Full-auto (compiled from their Oracle text, not yet verified by hand: a worker is verifying them, and how the AI picks the card Grim Servant tutors is not checked); with Grave Pact that is three cards below Full until the checks land |
+| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse, Pawn of Ulamog, Carrier Thrall and Falkenrath Noble are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked); Grim Servant and Unsummon are Full-auto (compiled from their Oracle text, not yet verified by hand: a worker is verifying them, and how the AI picks the card Grim Servant tutors is not checked); with Grave Pact that is three cards below Full until the checks land |
 
 ## Strategy
 
@@ -49,9 +49,9 @@ Each package has a job. The 65 spells split as follows (Marchesa is the 100th ca
 | Package | Cards | Job |
 |---|---|---|
 | Mana (7) | Sol Ring, Arcane Signet, Izzet Signet, Rakdos Signet, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence | Seven mana rocks, plus the {C} of each Spawn and Scion token (below). Priest of Gix (below) adds {B}{B}{B} when it enters |
-| Sacrifice outlets (6) | Viscera Seer, Carrion Feeder, Woe Strider, Ashnod's Altar, Phyrexian Altar, Altar of Dementia | Free, repeatable sacrifice (Seer, Feeder, Strider, the Altars). Phyrexian Tower (a land) is a seventh, and Yawgmoth, Sephiroth and Deadly Dispute sacrifice too |
-| Death payoffs (7) | Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Mayhem Devil, Sephiroth, Grave Pact | Each death drains (Artist, Zulaport, Bastion, Sephiroth, Konrad), pings (Mayhem Devil on any sacrifice) or makes the table sacrifice (Grave Pact) |
-| Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Vampire Socialite adds counters to other Vampires (Blood Artist, Viscera Seer, Pawn of Ulamog, Carrier Thrall); Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Sacrifice outlets (6) | Viscera Seer, Carrion Feeder, Woe Strider, Ashnod's Altar, Phyrexian Altar, Altar of Dementia | Free, repeatable sacrifice (Seer, Feeder, Strider, the Altars). Phyrexian Tower (a land) is a seventh, and Yawgmoth and Deadly Dispute sacrifice too |
+| Death payoffs (7) | Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Mayhem Devil, Falkenrath Noble, Grave Pact | Each death drains (Artist, Zulaport, Bastion, Falkenrath Noble, Konrad), pings (Mayhem Devil on any sacrifice) or makes the table sacrifice (Grave Pact) |
+| Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Vampire Socialite adds counters to other Vampires (Blood Artist, Viscera Seer, Pawn of Ulamog, Carrier Thrall, Falkenrath Noble); Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
 | Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff, Grave Pact and Mayhem Devil, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying, and both are Vampires for Vampire Socialite. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
 | Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Grim Servant, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
 | Reanimation (4) | Entomb, Reanimate, Animate Dead, Victimize | Entomb a creature, then Reanimate or Animate Dead it; they also take a creature from an opponent's graveyard. Victimize ({2}{B} sorcery) sacrifices a creature (a death for every payoff, and undying or Marchesa can return it) and returns two creature cards from your graveyard to the battlefield tapped, enters triggers included: Mikaeus and Triskelion together for one spell (Triskelion's ping has no {T}, so entering tapped does not matter), or Grave Titan and Priest of Gix |
@@ -63,10 +63,9 @@ Each package has a job. The 65 spells split as follows (Marchesa is the 100th ca
 Plus 34 lands (see "Mana").
 
 **Humans get no undying** (Mikaeus: "other non-Human creatures"): Marchesa, Yawgmoth, Zulaport Cutthroat, Plaguecrafter,
-Priest of Gix, Syr Konrad and Sephiroth (the front face; the flipped Sephiroth, One-Winged Angel is not a Human). The
-good fodder is non-Human and nontoken: Accursed Marauder, Blood Artist, Carrion Feeder, Gonti, Grave Titan, Gravecrawler,
+Priest of Gix and Syr Konrad. The good fodder is non-Human and nontoken: Accursed Marauder, Blood Artist, Carrion Feeder, Falkenrath Noble, Gonti, Grave Titan, Gravecrawler,
 Grim Servant, Mayhem Devil, Pawn of Ulamog, Carrier Thrall, Phyrexian Delver, Sauron, Triskelion, Vampire Socialite, Viscera Seer,
-Walking Ballista, Woe Strider and Arnim Zola.
+Walking Ballista, Woe Strider and Arnim Zola. Falkenrath Noble ({3}{B}, 2/2 flying Vampire, a non-Human) drains on the death of any creature, its own and the opponents' included, so with Mikaeus out it drains each time it dies and returns.
 
 ### How the deck wins
 
@@ -105,7 +104,7 @@ creatures** (call them A and B, neither with a +1/+1 counter), the loop runs:
   creatures. With one, the loop stalls. Tokens do not return.
 - Each creature must survive the other's -1/-1 counter: with Mikaeus's +1/+1, a creature with printed toughness 1 (Blood
   Artist, Viscera Seer) does.
-- It needs a death payoff (Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Sephiroth) to win; the
+- It needs a death payoff (Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Falkenrath Noble) to win; the
   cards you draw are a bonus.
 
 #### Line 3: Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan
@@ -288,7 +287,7 @@ their loop.
 
 1. Casting Marchesa or the loop piece into open counters. Hold Counterspell or Mindbreak Trap mana.
 2. Sacrificing a creature with no outlet-and-payoff plan, or while Tergrid is out.
-3. Counting on undying for a Human (Marchesa, Yawgmoth, Zulaport, Plaguecrafter, Priest of Gix, Syr Konrad, Sephiroth) or for a
+3. Counting on undying for a Human (Marchesa, Yawgmoth, Zulaport, Plaguecrafter, Priest of Gix, Syr Konrad) or for a
    token.
 4. Running the Yawgmoth loop with one undying creature, or with Mikaeus as one of the two.
 5. Putting Marchesa in the command zone when she died with a counter and you want her back.
@@ -337,8 +336,8 @@ deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and U
 - **Tapped lands:** Crumbling Necropolis and Path of Ancestry always enter tapped; Luxury Suite, Morphic Pool,
   Drowned Catacomb and Sulfur Falls enter tapped under their conditions; Shivan Reef and Underground River never do; the shocklands
   cost 2 life to enter untapped. Phyrexian Tower makes {C}, or {B}{B} by sacrificing a creature. Barad-dûr is not a Swamp (the fetchlands cannot find it) and
-  enters tapped unless you control a legendary creature; eight are in the list (Marchesa, Mikaeus, Yawgmoth, Sauron,
-  Sephiroth, Syr Konrad, Gonti). Late in the game, {X}{X}{B}, {T}: amass Orcs X, only if a creature died this turn; the Army
+  enters tapped unless you control a legendary creature; seven are in the list (Marchesa, Mikaeus, Yawgmoth, Sauron,
+  Syr Konrad, Gonti, Arnim Zola). Late in the game, {X}{X}{B}, {T}: amass Orcs X, only if a creature died this turn; the Army
   is a token, so Marchesa does not return it, but it is sacrifice fodder.
 
 ## Bracket and Rule 0
@@ -354,7 +353,7 @@ Mindbreak Trap are the interaction.
 ## Decklist by type (100)
 **Commander (1).** Marchesa, the Black Rose
 
-**Creatures (25).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Mayhem Devil, Mikaeus the Unhallowed, Pawn of Ulamog, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Sephiroth Fabled SOLDIER // Sephiroth One-Winged Angel, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (25).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Falkenrath Noble, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Mayhem Devil, Mikaeus the Unhallowed, Pawn of Ulamog, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (5).** Animate Dead, Bastion of Remembrance, Black Market Connections, Grave Pact, Propaganda
 
@@ -400,6 +399,7 @@ Mindbreak Trap are the interaction.
 1 Drowned Catacomb
 1 Entomb
 1 Fact or Fiction
+1 Falkenrath Noble
 1 Fatal Push
 1 Gonti, Lord of Luxury
 1 Grave Pact
@@ -430,7 +430,6 @@ Mindbreak Trap are the interaction.
 1 Reanimate
 1 Sauron, the Necromancer
 1 Scalding Tarn
-1 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel
 1 Shivan Reef
 1 Skullclamp
 1 Sol Ring

@@ -45,6 +45,7 @@
 # 2026-11-27 (JD): Arzakon: Karn's Bastion (his copy; it goes to the Karn, Legacy Reforged deck) out for Underground River (his spare copy: `have`, leaves the spare list; his other copy is in the Marchesa deck, so both decks carry copies = 2).
 # 2026-11-27 (JD): Marchesa: Dimir Signet, The Ozolith and Mulldrifter (recorded `proxy`, INFERRED) out for Pawn of Ulamog, Carrier Thrall and Grim Servant, and Dragonskull Summit (recorded `proxy`, INFERRED) out for Unsummon, all four incoming cards `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed.
 # 2026-11-27 (JD): Karn, Legacy Reforged: Sword of Sinew and Steel (a proxy here) out for Buster Sword (his copy, from the Karn, Gilded Guardian deck: `have`; one copy, so it leaves the Gilded deck). Karn, Gilded Guardian: Buster Sword out for Sword of Fire and Ice (his owned spare: `have`, leaves the spare list; Reforged keeps its own Sword of Fire and Ice as `proxy`).
+# 2026-11-28 (JD): Marchesa: Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel (his copy, `have`; he is selling it, so it goes to the spare list marked as for sale) out for Falkenrath Noble, recorded `proxy` (JD, 11-26: "i can proxy any card"): PROVISIONAL, JD will confirm. The Marchesa deck is still unconfirmed.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -571,7 +572,6 @@ have = [
   "Phyrexian Delver",
   "Phyrexian Tower",
   "Propaganda",
-  "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
   "Shivan Reef",
   "Skullclamp",
   "Sulfur Falls",
@@ -603,6 +603,7 @@ proxy = [
   "Diabolic Tutor",
   "Drowned Catacomb",
   "Fact or Fiction",
+  "Falkenrath Noble", # provisional, JD will confirm
   "Gonti, Lord of Luxury",
   "Gravecrawler",
   "Grim Servant",
@@ -679,6 +680,7 @@ cards = [
   "Prayer of Binding",
   "Puresteel Paladin",
   "Read the Bones",
+  "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel", # JD is selling it
   "Silence the Echo",
   "Skyclave Apparition",
   "Sphere of Safety",
