@@ -10540,7 +10540,7 @@ note = "Red spells you cast cost {1} less (the compiled static:cost: generic man
 tags = "pow=5 tgh=5 fly bomb=6"
 dsl = []
 status = "Full"
-note = "artifact-token replacement with 5/5 red flying Dragons; iterative Ganax loop, token doublers once. Limits: mandatory loop without a damage outlet stops after its first batch (visitor_loop_no_outlet), rather than a draw; TOKEN_CAP bounds prevented-damage loops; direct Blood/Xorn writes and artifact token copies bypass replacement; Academy Manufactor replacement ordering is not chosen."
+note = "artifact-token replacement with 5/5 red flying Dragons; iterative Ganax loop, token doublers once. Limits: mandatory loop without a damage outlet stops after its first batch (visitor_loop_no_outlet), rather than a draw; TOKEN_CAP bounds prevented-damage loops; direct Blood/Xorn writes and artifact token copies bypass replacement; creation-specific tapped/attacking state is not retained by the raw-token driver; Academy Manufactor replacement ordering is not chosen."
 
 ["Mycosynth Golem"]
 tags = "pow=4 tgh=5 bomb=7"
