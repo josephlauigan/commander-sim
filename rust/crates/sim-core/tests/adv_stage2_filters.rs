@@ -99,7 +99,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
             eprintln!("{name} | {path} | {} | old/new delta candidates: {deltas}", e["filter"]);
         }
     }
-    assert_eq!(count, 103);
+    // 102: Grim Servant's compiled (wrong) tutor effect was replaced by hand-written card code (dsl = []), so it left the 103
+    assert_eq!(count, 102);
     assert_eq!(changed, ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken"]);
     eprintln!("Compared {count} effects against all {} card definitions", g.db.len());
 }

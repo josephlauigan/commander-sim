@@ -106,6 +106,7 @@ Oblivion Ring | Leaves | T | | 'When this enchantment leaves the battlefield, re
 Omnath, Locus of Rage | Dies | T
 Pashalik Mons | Dies | T
 Pawn of Ulamog | Dies | T
+Pawn of Ulamog | SelfDies | T
 Prayer of Binding | Leaves | S | | 'until this leaves the battlefield': a duration ending, not a triggered ability
 Prowess of the Fair | Dies | T
 Reality Acid | Leaves | T

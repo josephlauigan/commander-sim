@@ -19,6 +19,9 @@ pub fn pick_perm(
     cands: &[PermId],
     cancel: Option<&str>,
 ) -> Res<Option<PermId>> {
+    if cands.is_empty() {
+        return Ok(None); // nothing to pick from: never ask (the card code should not offer the choice at all)
+    }
     let labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     Ok(choices::choose(g, p, kind, prompt, &labels, cancel, None)?.map(|k| cands[k]))
 }

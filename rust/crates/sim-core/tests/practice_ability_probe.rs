@@ -212,6 +212,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "karn_gilded: Twitching Doll",
         "the sacrifice ability is sorcery speed and only matters with nest counters on the creature: nothing is offered in the probe's state, and it asks the person nothing (no choice)",
     ),
+    (
+        "marchesa: Arnim Zola, Bio-Fanatic",
+        "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
+    ),
 ];
 
 /// the gaps found against the two lists: a gap on neither list is new (fails), a TO_FIX entry no longer found is
