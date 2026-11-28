@@ -987,6 +987,10 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // - L3 no response window between the reveal and the cast: harmless, the cost is locked in with the reveal.
 // - L4 the AI does not time Top, One Ring, Mazemind Tome or Staff draws onto an opponent's turn for extra miracles.
 // - L5 the reveal is always taken (hidden information is not modelled).
+// - Not fixed here, tests kept `#[ignore]`d in tests/adv2_molecule_man.rs: the Aetherflux Reservoir does not trigger on
+//   creature or artifact casts (engine/cast.rs dispatches it for instants and sorceries only: an existing defect, ticket;
+//   an ordinary paid cast fails the same way); and L2 as seen by a person (Top is still on the battlefield when the prompt
+//   comes, `top_finishes_resolving_before_the_human_miracle_prompt`).
 // - L6 Reforge the Soul and Temporal Mastery keep their own main-phase miracle ({1}{R} / {1}{U}) when Molecule Man is
 //   not out; with it out the first draw's window offers them for {0} and a declined window ends both.
 const MOLECULE_MAN: &str = "Molecule Man";
@@ -1039,6 +1043,9 @@ fn miracle_window_inner(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     }
     let name = g.db.get(c).name.to_string();
     if crate::human::is_human(g, p) {
+        if !castable(g, p, c, "hand") {
+            return Ok(()); // cast locks, split second, Teferi, Time Raveler's sorcery-speed rule on an opponent's turn
+        }
         if !crate::engine::stack::trigger_window_card(g, p, c, &format!("miracle {{0}}: {name}"))?
             || !miracle_free(g, p, c)
         {
