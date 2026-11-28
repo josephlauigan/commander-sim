@@ -696,7 +696,7 @@ cards = [
 ]
 
 [deck.trostani]
-# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow and the nine cards of the 11/27 swaps: `have`) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed.
+# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow and the nine cards of the 11/27 swaps: `have`) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed. 2026-11-28: Black Panther, Wakandan King replaces Anointed Procession (JD's choice); proxy until JD says whether he owns it.
 have = [
   "Cartographer's Survey",
   "Follow the Lumarets",
@@ -713,13 +713,13 @@ have = [
 proxy = [
   "Aetherflux Reservoir",
   "Akroma's Will",
-  "Anointed Procession",
   "Arcane Signet",
   "Archangel of Thune",
   "Archon of Absolution",
   "Austere Command",
   "Beast Whisperer",
   "Birds of Paradise",
+  "Black Panther, Wakandan King",
   "Boseiju, Who Endures",
   "Branching Evolution",
   "Castle Ardenvale",

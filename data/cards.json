@@ -12348,6 +12348,55 @@
    "spell_prio": false
   },
   {
+   "name": "Black Panther, Wakandan King",
+   "types": "C",
+   "generic": 0,
+   "pips": "GW",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "pow": "2",
+    "eng": "1"
+   },
+   "pow": 2,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "first strike",
+    "mine vibranium",
+    "survey the realm"
+   ],
+   "subtypes": [
+    "hero",
+    "human",
+    "noble"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GW",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Black Widow, Agile Avenger",
    "types": "C",
    "generic": 1,

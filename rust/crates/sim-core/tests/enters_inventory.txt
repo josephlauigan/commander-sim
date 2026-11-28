@@ -46,6 +46,8 @@ Benevolent Blessing | Etb | S
 Binding the Old Gods | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 Bishop of Wings | Etb | T
 Bishop of Wings | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
+Black Panther, Wakandan King | Etb | T
+Black Panther, Wakandan King | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Blackblade Reforged | Etb | S
 Blightstep Pathway // Searstep Pathway | LandEtb | S |  | a face choice as it enters
 Bloodghast | Etb | S

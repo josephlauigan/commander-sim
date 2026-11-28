@@ -142,7 +142,7 @@ fn has_counters(g: &Game, m: PermId) -> bool {
 
 /// can the ability of `src` that `o` controls (CR 113.8: not whoever controls `src` now) target `m`: not hexproof or shroud against an opponent, and no protection from a colour of the
 /// source (our own creature: hexproof lets us target it)
-fn targetable_by(g: &Game, o: PlayerId, src: PermId, m: PermId) -> bool {
+pub(crate) fn targetable_by(g: &Game, o: PlayerId, src: PermId, m: PermId) -> bool {
     if g.perm(m).owner == o {
         return !untargetable_by_its_controller(g, m, colors_of(g, src));
     }

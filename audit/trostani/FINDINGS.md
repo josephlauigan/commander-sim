@@ -31,6 +31,20 @@ Eight swaps plus Vinelasher Adept for Verdant Sun's Avatar (`decklists/CHANGELOG
 and the ownership). JD's choice, not simulated. The paired test of the swapped list against the baseline is still to run
 and needs JD's approval.
 
+### Black Panther, Wakandan King for Anointed Procession (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the second token doubler goes, a two-drop that stores a counter on a
+land for every creature that enters and cashes the pile in for {3} (life and a card) comes in. The paired test (Black Panther
+against Anointed Procession, t3 and t4, loose, explain on) is still to run and needs JD's approval.
+- **Model** (`impls/trostani_panther.rs`, `tests/cards_trostani_panther.rs`): the enters trigger for each creature and each creature
+  token; the counter goes through the counter effects (Doubling Season and Innkeeper's Talent level 3 double it, Branching
+  Evolution does not: a land is no creature); {3} moves all counters, which no doubler touches, gains that much life, draws a card,
+  and grows a Wildwood Scourge. The AI puts the counter on the land with the most (never Fabled Passage or Evolving Wilds) and
+  mines at an opponent's end step onto its best creature; a person picks the land and the creature at any time.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **AI limit, put to JD (not accepted):** the AI mines only at an opponent's end step with {3} spare. It never mines in its own turn
+  (to make a bigger attacker or to reach a Felidar Sovereign or Aetherflux Reservoir total) and never decides to hold the pile on the
+  land because the table has a sweeper, though the counters are safe there and lost on a creature.
+
 ## Engine limits and open decisions (none accepted yet; each needs JD's decision)
 From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).
 
@@ -63,8 +77,8 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
   Teferi's Protection, populate) is not built.
 - Austere Command: a known gap in the AI's mode choice, listed by the 2026-11-27 session; its exact cause is not recorded
   here, so look at the card code before quoting it.
-- Anointed Procession has the lowest cast priority of the engine cards (32) and loses its turn's mana to other four-drops. A
-  one-line plan priority would change it; untested against a baseline.
+- Anointed Procession (cut 2026-11-28 for Black Panther) had the lowest cast priority of the engine cards (32) and lost its turn's
+  mana to other four-drops. The card code in `trostani_misc.rs` still lists it; no other deck's list is affected.
 
 **Waivers JD approved (2026-11-27)**
 - Teferi's Protection stays Approximate. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill

@@ -26,7 +26,7 @@ equal to that creature's toughness. {1}{G}{W}, {T}: Populate.*
   Walker, Walking Ballista, Wildwood Scourge) is counted with them, so doubled counters mean doubled life. Elder Gargaroth
   enters as a 6/6 and gives 6.
 - **Populate copies a creature token you control,** counters excluded: a token copy is a new token with the printed
-  characteristics. Doubling Season or Anointed Procession doubles the copy, and each copy is another creature entering, so
+  characteristics. Doubling Season doubles the copy, and each copy is another creature entering, so
   Trostani gains life for each.
 - **She does not trigger for herself:** it is "another creature", so her own entry gains nothing.
 - **Rhox Faithmender doubles every gain,** and Archangel of Thune and Heliod, Sun-Crowned trigger once per gain event, not
@@ -42,13 +42,13 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Package | Cards | Job |
 |---|---|---|
 | Ramp (11) | Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Elvish Mystic, Llanowar Elves, Birds of Paradise, Topiary Lecturer, Hardbristle Bandit, Cultivate, Cartographer's Survey | Turn 2-3 mana for the four-to-five-mana engine pieces. Five mana creatures (Topiary Lecturer grows with the counter doublers; Hardbristle Bandit and Birds make any colour), four rocks, Cultivate for basics and Cartographer's Survey for two lands of any type (two landfall triggers with Felidar Retreat) |
-| Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Anointed Procession | Multiply counters and tokens (Season doubles both, Procession doubles tokens, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering) |
+| Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Black Panther | Multiply counters and tokens (Season doubles both, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering, Black Panther puts one on a land for each creature entering and moves the pile onto a creature for {3} with a card and the life) |
 | Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Flickerwisp, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
 | Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Hangarback Walker, Walking Ballista, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the X creatures are mana sinks that scale with the doublers |
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
 | Reset (2) | Sunblast Angel, Austere Command | Two sweepers the deck can cast when it is behind; Austere Command picks two modes, so it can leave the enchantments or your creatures |
-| Tokens and populate (2) | Felidar Retreat, Elspeth Sun's Champion | Tokens for Trostani to copy and for Doubling Season and Anointed Procession to double: Felidar Retreat makes a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn |
+| Tokens and populate (2) | Felidar Retreat, Elspeth Sun's Champion | Tokens for Trostani to copy and for Doubling Season to double: Felidar Retreat makes a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn |
 | Draw and selection (6) | Guardian Project, Beast Whisperer, Sylvan Library, Follow the Lumarets, Malevolent Rumble, Something Worth Saving | Refill; the creature-heavy list triggers Beast Whisperer and Guardian Project constantly. The three cheap selection spells find a creature, land or permanent (Follow the Lumarets takes two with a life gain that turn); Malevolent Rumble and Something Worth Saving put the other cards into the graveyard, and the deck cannot get them back |
 | Tutors (3) | Green Sun's Zenith, Sterling Grove, Eladamri's Call | Find a creature (Zenith: a green one, X or less), the engine enchantment (Sterling Grove) or any creature (Eladamri's Call) |
 | Interaction and protection (8) | Swords to Plowshares, Path to Exile, Generous Gift, Darksteel Mutation, Heroic Intervention, Teferi's Protection, Akroma's Will, Flawless Maneuver | Spot removal, and the four cards that protect the engine from a sweeper or exile (Witch Enchanter, counted with the lands, is the artifact and enchantment answer) |
@@ -84,8 +84,13 @@ Mentor adds one before each doubling is applied, in the order you choose.
   Season, twelve with Branching Evolution as well, and Wildwood Scourge grows once. Restoration Angel, Flickerwisp and Emiel's
   {3} blink replay it. Its basic landcycling {2} turns it into a land early, so it is rarely a dead card.
 - **Gavony Township** ({2}{G}{W}, {T}) puts a counter on each creature you control, every turn, with no card in hand.
+- **Black Panther, Wakandan King** ({G}{W}, 2/2 first strike) puts a +1/+1 counter on a land you control whenever it or another
+  creature you control enters, so every creature leaves a counter that a sweeper or a blink cannot take. Keep them on one land:
+  {3} moves all of that land's counters onto a creature, and you gain that much life (Heliod, Archangel of Thune and Rhox
+  Faithmender all read it) and draw a card. Doubling Season and Innkeeper's Talent level 3 double the counters put on the land;
+  the move itself is not doubled. Do not put them on Fabled Passage or Evolving Wilds.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
-  Doubling Season or Anointed Procession doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
+  Doubling Season doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
   Wildwood Scourge grows once for each other creature that gets one).
 - **Cathars' Crusade** puts a counter on each creature you control whenever a creature enters; the counters are put as the
   trigger resolves, and with Wildwood Scourge on the table each is another counter on the Scourge.
@@ -111,13 +116,12 @@ counter: it deals 1 damage to any target.*
 #### Line 4: Craterhoof Behemoth
 
 **Craterhoof Behemoth** ({5}{G}{G}{G}): *Haste. When it enters, creatures you control gain trample and get +X/+X until end
-of turn, where X is the number of creatures you control.* Elspeth, Sun's Champion's three Soldiers (six with Doubling Season
-or Anointed Procession, twelve with both), Trostani's populate and Hangarback Walker's Thopters fill the board.
+of turn, where X is the number of creatures you control.* Elspeth, Sun's Champion's three Soldiers (six with Doubling Season), Trostani's populate and Hangarback Walker's Thopters fill the board.
 Eladamri's Call and Green Sun's Zenith (X=8) find it.
 
 ### Game plan
 
-1. **Turns 1-3: mana.** Play a dork or rock on turn 1-2 and add Topiary Lecturer, Hardbristle Bandit or
+1. **Turns 1-3: mana.** Play a dork or rock on turn 1-2 and add Topiary Lecturer, Hardbristle Bandit, Black Panther or
    Cultivate on turn 2-3. Keep Heroic Intervention, Flawless Maneuver or a Swords up from turn 3.
 2. **Turns 3-5: the engine.** The best order is Trostani or Emiel first (so every later creature gives life or a counter),
    then Branching Evolution and Doubling Season, then the creatures that enter with counters.
@@ -148,7 +152,7 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 
 ### Protecting the engine
 
-- **Doubling Season, Branching Evolution, Anointed Procession, Cathars' Crusade, Heliod** and the other enchantments are
+- **Doubling Season, Branching Evolution, Cathars' Crusade, Heliod** and the other enchantments are
   vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk. Sterling Grove gives them shroud, which stops
   targeted removal but not a wipe.
 - **Against a sweeper:** Teferi's Protection (cast in response; your permanents phase out and come back in your untap step),
@@ -164,7 +168,7 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
   and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
   {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention or
-  Teferi's Protection, and Austere Command's mode choice is not tuned for the deck.
+  Teferi's Protection, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
 - **Teferi's Protection is Approximate** (see `documents/design-teferis-protection-phasing.md`).
 
 ## Mana
@@ -200,11 +204,11 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
-**Creatures (32).** Archangel of Thune, Archon of Absolution, Beast Whisperer, Birds of Paradise, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Hangarback Walker, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Walking Ballista, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (33).** Archangel of Thune, Archon of Absolution, Beast Whisperer, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Hangarback Walker, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Walking Ballista, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
-**Enchantments (11).** Anointed Procession, Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sterling Grove, Sylvan Library
+**Enchantments (10).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sterling Grove, Sylvan Library
 
 **Artifacts (5).** Aetherflux Reservoir, Arcane Signet, Moss Diamond, Sol Ring, Talisman of Unity
 
@@ -217,13 +221,13 @@ Absolution and Sphere of Safety make attacking you cost mana.
 ```
 1 Aetherflux Reservoir
 1 Akroma's Will
-1 Anointed Procession
 1 Arcane Signet
 1 Archangel of Thune
 1 Archon of Absolution
 1 Austere Command
 1 Beast Whisperer
 1 Birds of Paradise
+1 Black Panther, Wakandan King
 1 Boseiju, Who Endures
 1 Branching Evolution
 1 Cartographer's Survey
