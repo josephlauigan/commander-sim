@@ -52,6 +52,7 @@ pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephi
 pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
+pub mod mycosynth_golem;
 pub mod newcards_b;
 pub mod partials;
 pub mod rules;
@@ -141,6 +142,7 @@ pub mod zur; // --- urdragon-combos: the Ur-Dragon deck's three infinite combos 
 pub fn registry(db: &CardDb) -> Result<Registry, String> {
     let mut r = Registry::new(db);
     common::register(&mut r, db)?;
+    mycosynth_golem::register(&mut r, db)?;
     t1::register(&mut r, db)?;
     t2::register(&mut r, db)?;
     t3::register(&mut r, db)?;

@@ -10541,3 +10541,9 @@ tags = "pow=5 tgh=5 fly bomb=6"
 dsl = []
 status = "Full"
 note = "artifact-token replacement with 5/5 red flying Dragons; iterative Ganax loop, token doublers once. Limits: mandatory loop without a damage outlet stops after its first batch (visitor_loop_no_outlet), rather than a draw; TOKEN_CAP bounds prevented-damage loops; direct Blood/Xorn writes and artifact token copies bypass replacement; Academy Manufactor replacement ordering is not chosen."
+
+["Mycosynth Golem"]
+tags = "pow=4 tgh=5 bomb=7"
+dsl = []
+status = "Full"
+note = "affinity for artifacts on this spell, and one additional affinity instance per live Golem for your artifact creature spells; complete artifact count includes artifact lands and all artifact token counters and DataKey::Artifact tokens. Named limit: Mycosynth Lattice's all-permanents-are-artifacts layer is not modelled. Karn's existing upkeep counter is unchanged."

@@ -37,3 +37,12 @@ utility = 4.5
 cards = ["Darksteel Forge"]
 when = ["commander-out"]
 value = 10
+
+# Affinity engine before the artifact creatures it discounts, after early mana (generic priority 85+).
+[[prio]]
+cards = ["Mycosynth Golem"]
+when = ["hand:golem_followups>=1"]
+value = 84
+
+[sets]
+golem_followups = ["Blightsteel Colossus", "Wurmcoil Engine", "Cityscape Leveler", "Hangarback Walker", "Walking Ballista", "Solemn Simulacrum", "Meteor Golem", "Duplicant", "Kuldotha Forgemaster"]

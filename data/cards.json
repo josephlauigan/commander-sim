@@ -87360,6 +87360,50 @@
    "spell_prio": false
   },
   {
+   "name": "Mycosynth Golem",
+   "types": "AC",
+   "generic": 11,
+   "pips": "",
+   "tags": {
+    "pow": "4",
+    "tgh": "5",
+    "bomb": "7"
+   },
+   "pow": 4,
+   "tgh": 5,
+   "bomb": 7,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "affinity"
+   ],
+   "subtypes": [
+    "golem"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 11,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Mycosynth Lattice",
    "types": "A",
    "generic": 6,
