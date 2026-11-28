@@ -95,6 +95,8 @@ impl Inputs {
             ]
             .map(String::from),
         );
+        // Diamond Mare: modelled before a deck lists it (2026-11-27), so the card data exists whichever deck lists it
+        extra.insert("Diamond Mare".to_string());
         // Wasteland and Umezawa's Jitte: modelled before the karn_reforged deck lists them (2026-11-26), so the card data
         // exists whichever deck lists them
         extra.extend(["Wasteland", "Umezawa's Jitte"].map(String::from));
