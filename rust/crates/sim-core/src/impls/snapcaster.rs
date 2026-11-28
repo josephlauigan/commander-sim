@@ -51,12 +51,12 @@ pub fn marked(g: &Game, p: PlayerId) -> Vec<CardId> {
     }
 }
 
-/// c is a new object: whatever flashback it was given ends (a card cast from another zone, put into a graveyard, milled)
-pub fn forget(g: &mut Game, c: CardId) {
-    for pl in g.players.iter_mut() {
-        if let Some((_, cs)) = pl.fb_grant.as_mut() {
-            cs.retain(|&x| x != c);
-        }
+/// c, a card of player p's, is a new object: whatever flashback p's copy was given ends (cast from another zone, put into
+/// a graveyard, milled). Only p's grant: a `CardId` names the card definition, so another player's copy of the same card
+/// is a different object and keeps its own mark
+pub fn forget(g: &mut Game, p: PlayerId, c: CardId) {
+    if let Some((_, cs)) = g.player_mut(p).fb_grant.as_mut() {
+        cs.retain(|&x| x != c);
     }
 }
 
