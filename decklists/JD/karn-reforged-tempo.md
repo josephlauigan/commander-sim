@@ -16,8 +16,8 @@ to chump blockers when Karn has no evasion. **Every number below is a count from
 | **Commander** | Karn, Legacy Reforged ({5}, legendary artifact creature — Golem, power and toughness each equal to the greatest mana value among artifacts you control; colourless) |
 | **Bracket** | 4: six Game Changers and one infinite line. Played against Tier 4 and Tier 5 |
 | **Game Changers (6)** | Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond, The One Ring |
-| **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml` |
-| **Buys** | None: every card he does not own is proxied |
+| **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge is Full; Molecule Man is being built and has no engine record yet |
+| **Buys** | None: every card he does not own is proxied. He owns Darksteel Forge, Molecule Man, Urza's Mine, Urza's Power Plant and Urza's Tower; the other cards are recorded as proxies until he marks which he has |
 
 ## Strategy
 
@@ -27,9 +27,9 @@ to chump blockers when Karn has no evasion. **Every number below is a count from
 artifacts you control. At the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to
 cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.*
 
-- He is an artifact himself, so he is at least 5/5 and counts himself. Blightsteel Colossus (mana value 12) makes him 12/12.
+- He is an artifact himself, so he is at least 5/5 and counts himself. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge, Portal to Phyrexia and Triplicate Titan (mana value 9) make him 9/9.
 - The mana comes at upkeep and lasts the turn: with six artifacts that is {C}{C}{C}{C}{C}{C} for artifact spells and
-  abilities, on top of your lands. The six nonartifact cards in the deck (five planeswalkers and All Is Dust) need lands,
+  abilities, on top of your lands. The seven nonartifact spells in the deck (five planeswalkers, All Is Dust and Molecule Man) need lands,
   Sol Ring or other rocks, not Karn's mana. Mishra's Workshop pays for artifact spells only, so it also can't cast them.
 - **Fast starts.** Turn 2 Karn needs {5}: Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or
   Mishra's Workshop, or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts,
@@ -37,7 +37,8 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
 - **If he is removed.** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast
   from hand without commander tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud and haste) and Mithril Coat (indestructible) keep him
   alive; Champion's Helm gives hexproof for equip {1} because he is legendary, and Hammer of Nazahn gives indestructible.
-  None of them stops an exile or bounce wipe.
+  **Darksteel Forge** ({9}) gives every artifact you control indestructible, Karn and the whole artifact board included, against destroy effects
+  and lethal damage; Karn's upkeep mana pays for it. None of them stops an exile or bounce wipe.
 
 ### The packages
 
@@ -52,19 +53,21 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
 3. **Card flow and tutors (10).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
    plays the top artifact, Mazemind Tome and Scroll Rack sink Karn's mana, Sensei's Divining Top finds the next piece,
    Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule), and Staff of Domination draws with spare mana.
-4. **Equipment and threats (16).** Eight Swords and equipment (Fire and Ice, Feast and Famine, Truth and Justice, Forge and
+4. **Equipment and threats (15).** Eight Swords and equipment (Fire and Ice, Feast and Famine, Truth and Justice, Forge and
    Frontier, War and Peace, Sinew and Steel, Batterskull, Umezawa's Jitte), Shadowspear, Champion's Helm and Whispersilk
-   Cloak (unblockable and shroud), Wurmcoil Engine, Myr Battlesphere, Steel Hellkite, Triplicate Titan and Blightsteel
+   Cloak (unblockable and shroud), Wurmcoil Engine, Steel Hellkite, Triplicate Titan and Blightsteel
    Colossus. Rogue's Passage ({4}, {T}) makes Karn unblockable too, paid by Karn's mana.
 5. **Planeswalkers (5).** Tezzeret, Cruel Captain, Karn, the Great Creator (opponents' artifacts can't use their abilities),
    Karn, Scion of Urza, Ugin, the Ineffable and Ugin, the Spirit Dragon.
-6. **Interaction (5).** Meteor Golem, Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and
+6. **Interaction (4).** Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and
    Weakstone (-5/-5 or draw two, and it is an artifact that Karn's mana pays for).
-7. **Late engines (4) and enablers (4).** Mycosynth Lattice (every permanent becomes an artifact, so Karn's upkeep mana
+7. **Late engines (5) and enablers (4).** Mycosynth Lattice (every permanent becomes an artifact, so Karn's upkeep mana
    counts every permanent you control and his size is the greatest mana value among your permanents; it also makes everything
    colourless, which turns off All Is Dust and Ugin, the Spirit Dragon's -X, so don't count them live with it out; with Karn,
-   the Great Creator it locks the opponents' lands, see below), Platinum Angel, Cityscape Leveler, Portal to Phyrexia,
-   Aetherflux Reservoir, Hammer of Nazahn, Rings of Brighthearth and Steel Overseer.
+   the Great Creator it locks the opponents' lands, see below), Platinum Angel, Cityscape Leveler, Portal to Phyrexia, Molecule Man ({6}, a legendary 5/5 colourless
+   creature: nonland cards in your hand have miracle {0}, so the card you draw first each turn can be cast for {0}; a stuck seven-drop
+   drawn that way costs nothing, and Scroll Rack or Sensei's Divining Top can set the top card first; it is a nonartifact spell, so Karn's
+   mana cannot pay for it), Aetherflux Reservoir, Hammer of Nazahn, Rings of Brighthearth and Steel Overseer.
 
 ### How the deck wins
 
@@ -139,15 +142,15 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (5).** Tezzeret, Cruel Captain, Karn, the Great Creator, Ugin, the Spirit Dragon, Karn, Scion of Urza, Ugin, the Ineffable
 
-**Threats and equipment (16).** Wurmcoil Engine, Myr Battlesphere, Steel Hellkite, Blightsteel Colossus, Triplicate Titan, Sword of Fire and Ice, Sword of Feast and Famine, Sword of Truth and Justice, Sword of Forge and Frontier, Sword of War and Peace, Sword of Sinew and Steel, Whispersilk Cloak, Batterskull, Umezawa's Jitte, Shadowspear, Champion's Helm
+**Threats and equipment (15).** Wurmcoil Engine, Steel Hellkite, Blightsteel Colossus, Triplicate Titan, Sword of Fire and Ice, Sword of Feast and Famine, Sword of Truth and Justice, Sword of Forge and Frontier, Sword of War and Peace, Sword of Sinew and Steel, Whispersilk Cloak, Batterskull, Umezawa's Jitte, Shadowspear, Champion's Helm
 
-**Interaction (5).** Meteor Golem, Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and Weakstone
+**Interaction (4).** Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and Weakstone
 
 **Untap engine (1).** Unwinding Clock
 
-**Protection (3).** Swiftfoot Boots, Lightning Greaves, Mithril Coat
+**Protection (4).** Darksteel Forge, Swiftfoot Boots, Lightning Greaves, Mithril Coat
 
-**Late engines and finishers (4).** Mycosynth Lattice, Platinum Angel, Cityscape Leveler, Portal to Phyrexia
+**Late engines and finishers (5).** Mycosynth Lattice, Platinum Angel, Cityscape Leveler, Portal to Phyrexia, Molecule Man
 
 **Engine enablers (4).** Aetherflux Reservoir, Hammer of Nazahn, Rings of Brighthearth, Steel Overseer
 
@@ -167,6 +170,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Coalition Relic
 1 Command Beacon
 1 Darksteel Citadel
+1 Darksteel Forge
 1 Duplicant
 1 Everflowing Chalice
 1 Expedition Map
@@ -184,16 +188,15 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Lotus Petal
 1 Mana Vault
 1 Mazemind Tome
-1 Meteor Golem
 1 Mind Stone
 1 Mishra's Bauble
 1 Mishra's Workshop
 1 Mithril Coat
+1 Molecule Man
 1 Mox Diamond
 1 Mox Opal
 1 Mutavault
 1 Mycosynth Lattice
-1 Myr Battlesphere
 1 Mystic Forge
 1 Ornithopter
 1 Platinum Angel
@@ -238,9 +241,9 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Walking Ballista
 1 War Room
 1 Wasteland
-12 Wastes
 1 Wayfarer's Bauble
 1 Whispersilk Cloak
 1 Worn Powerstone
 1 Wurmcoil Engine
+12 Wastes
 ```
