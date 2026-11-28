@@ -1466,6 +1466,92 @@ fn witch_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
+// ------------------------------------------------------------------ Diamond Mare
+const DIAMOND_MARE: &str = "Diamond Mare";
+
+/// the colour the AI names: the one most of the nonland spells in its library, hand, graveyard and command zone have
+/// (a spell of two colours counts for both, a spell with no mana cost by its printed colour: `spell_has_color`); the
+/// earlier of W, U, B, R, G breaks a tie
+fn mare_ai_color(g: &Game, p: PlayerId) -> char {
+    let pl = g.player(p);
+    let mut cards: Vec<CardId> = pl.library.iter().chain(&pl.hand).chain(&pl.gy).copied().collect();
+    if pl.cmd_in_zone {
+        cards.push(pl.cmd);
+    }
+    if let Some(c) = pl.cmd2.filter(|_| pl.cmd2_in_zone) {
+        cards.push(c);
+    }
+    let mut best = ('B', 0usize);
+    for ch in ['W', 'U', 'B', 'R', 'G'] {
+        let n = cards.iter().filter(|&&c| !g.db.get(c).land && spell_has_color(g, c, ch)).count();
+        if n > best.1 {
+            best = (ch, n);
+        }
+    }
+    best.0
+}
+
+/// As it enters, choose a color. This is not a triggered ability (`as_enters`): an opponent's Elesh Norn, Mother of
+/// Machines or Hushbringer does not stop it, and Panharmonicon does not double it. The choice is the permanent's own, so
+/// a Clone of it, or the card after a blink, chooses again. A person picks from the five colors, the AI's pick first
+/// (what a stray answer falls back to).
+fn mare_as_enters(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    let mut ch = mare_ai_color(g, p);
+    if human(g, p) {
+        let mut order = vec![ch];
+        order.extend(['W', 'U', 'B', 'R', 'G'].into_iter().filter(|&x| x != ch));
+        let names = |x: char| match x {
+            'W' => "white",
+            'U' => "blue",
+            'B' => "black",
+            'R' => "red",
+            _ => "green",
+        };
+        let labels: Vec<String> = order.iter().map(|&x| names(x).to_string()).collect();
+        let k = crate::human::choices::choose_one(g, p, "choose", "Diamond Mare: choose a color", &labels)?;
+        ch = order[k.min(order.len() - 1)];
+    }
+    g.perm_mut(m).data.set(DataKey::ChosenColor, Val::Str(intern(&ch.to_string())));
+    crate::glog!(g, "    {} chooses {ch}: Diamond Mare", pname(g, p));
+    Ok(())
+}
+
+/// does the spell card c have color ch? Its colors come from its mana cost; a card with no mana cost (Profane Tutor,
+/// Slaughter Pact, Pact of Negation, Gitaxian Probe, Resurgent Belief, Rograkh) has the color it is printed with, which
+/// the card data records only as its identity
+fn spell_has_color(g: &Game, c: CardId, ch: char) -> bool {
+    let d = g.db.get(c);
+    d.colors.has(ch)
+        || (!d.land
+            && d.cmc == 0
+            && d.generic == 0
+            && d.xcount == 0
+            && d.pips.is_empty()
+            && d.identity.is_some_and(|i| i.has(ch)))
+}
+
+/// Whenever you cast a spell of the chosen color, you gain 1 life. The trigger's controller is whoever controlled the
+/// Mare as the spell was cast (a stolen Mare triggers for its thief); the dispatcher queued it only while the Mare was
+/// on the battlefield and not phased out, and it still gains the life if the Mare has left since (the trigger does not
+/// depend on it). The spell's printed colors are read (no card in the pool changes a spell's color on the stack).
+fn mare_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    if caster != crate::engine::hooks::trigger_controller(g, src) {
+        return Ok(());
+    }
+    let Some(Val::Str(s)) = g.perm(src).data.get(DataKey::ChosenColor) else { return Ok(()) };
+    let Some(ch) = s.chars().next() else { return Ok(()) };
+    if !spell_has_color(g, c, ch) {
+        return Ok(());
+    }
+    // the trigger's commit point (after its conditions, before its effect): the table may respond, and a probe of the
+    // pending hooks stops here, so the life is gained once, after the window
+    if !trigger_window(g, caster, Some(src), "gain 1 life", Some(2.0))? {
+        return Ok(());
+    }
+    crate::glog!(g, "    Diamond Mare: {} casts a {ch} spell and gains 1 life", pname(g, caster));
+    gain(g, caster, 1)
+}
+
 // ------------------------------------------------------------------ Lethal Throwdown
 /// the creature p would sacrifice to Lethal Throwdown: a modified one is best (the extra card), otherwise the cheapest
 fn throwdown_fodder(g: &Game, p: PlayerId, target: PermId) -> Option<PermId> {
@@ -1616,6 +1702,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.options = Some(leech_options);
     r.card(db, "Moseo, Vein's New Dean")?.end_step = Some(moseo_end);
     r.card(db, "Witch of the Moors")?.end_step = Some(witch_end);
+    let c = r.card(db, DIAMOND_MARE)?;
+    c.as_enters = Some(mare_as_enters);
+    c.cast = Some(mare_cast);
     let c = r.card(db, "Lethal Throwdown")?;
     c.resolve = Some(throwdown_resolve);
     c.hand_options = Some(throwdown_options);
