@@ -12,7 +12,7 @@
 #   loyalty                  a planeswalker's starting loyalty (a string, as printed)
 #   add_tags                 tags added once the cards are loaded ("noatk", "pain", "dork=A")
 #   pool_add_tags            the same, but not to cards in your decks
-#   pool_remove_tags         tags removed, but not from cards in your decks
+#   pool_remove_tags         tags removed, but not from the hand-tagged cards in your decks (carddb.txt)
 #                            (the three tag edits apply to the cards the decks play, not to cache-only cards)
 #   status, note             the audit's verdict (Full / Approximate / Partial / Unmodeled) and what is modeled
 #   paths_ok                 why the card runs through two paths on purpose (compiled abilities for one part, card
@@ -687,7 +687,7 @@ note = "mana equal to an opponent's Islands in your main phase"
 tags = "pow=2 tgh=1"
 dsl = []
 status = "Full"
-note = "a 1/1 Scion when it dies (sacrifice: {C})"
+note = "when it dies, a 1/1 colourless Eldrazi Scion (sacrifice: {C}) for its controller (impls/common.rs `thrall`, the `self_dies` slot); none when it enters or leaves without dying; each Thrall makes its own; a returned (undying) Thrall makes another when it dies again. tests/cards_carrier_thrall.rs"
 
 ["Carrion Feeder"]
 status = "Full"
@@ -2157,7 +2157,7 @@ note = ""
 ["Grim Servant"]
 dsl = []
 status = "Full"
-note = "menace (compiled); the enter trigger is card code (impls/grim_servant.rs; the compiled search had no mana value limit): a stack trigger (Elesh Norn blanks or doubles it, Hushbringer blanks it, every entry triggers it) that counts your devotion to black as it resolves (each {B}, hybrid and Phyrexian symbols included, in the costs of your permanents that are on the battlefield and not phased out or face-down, Grim Servant itself included), searches for a card with mana value at most that (a land is 0), reveals it to your hand, shuffles (also when nothing was found) and loses you 3 life. The AI takes the plan's wished card, then the card it wants most that it does not hold; a person picks. Limits: a Grim Servant already gone from the battlefield when the trigger resolves no longer counts its {B}; devotion is read from the card's printed cost (a face-down permanent counts none; an Aura or effect that adds mana symbols is not modelled). tests/cards_grim_servant.rs"
+note = "menace (compiled); the enter trigger is card code (impls/grim_servant.rs; the compiled search had no mana value limit): a stack trigger (Elesh Norn blanks or doubles it, Hushbringer blanks it, every entry triggers it) that counts your devotion to black as it resolves (each {B}, hybrid and Phyrexian symbols included, in the costs of your permanents that are on the battlefield and not phased out or face-down, Grim Servant itself included), searches for a card with mana value at most that (a land is 0), reveals it to your hand, shuffles (also when nothing was found) and loses you 3 life. The AI takes the plan's wished card, then the card it wants most that it does not hold; a person picks. Limits: the AI's pick is the generic tutor ranking (the plan's wished cards, then card worth): with an empty graveyard it takes Sol Ring or a Signet before Reanimate, Entomb or Animate Dead (their worth is 0 until there is a target); a Grim Servant already gone from the battlefield when the trigger resolves no longer counts its {B}; devotion is read from the card's printed cost (a face-down permanent counts none; an Aura or effect that adds mana symbols is not modelled). tests/cards_grim_servant.rs"
 
 ["Grim Hireling"]
 tags = "pow=3 tgh=2"
@@ -3631,7 +3631,7 @@ note = "names a creature type as it enters: those creatures get +1/+1; {T}: one 
 pool_remove_tags = ["tok", "tokp"] # the tok tag made a 0/0 as it entered, which died at once for the death payoffs; the card makes its Spawn when a creature of yours dies (impls/common.rs `dies`) (Phase 2)
 dsl = []
 status = "Full"
-note = "a 0/1 Spawn when a nontoken creature of yours dies (sacrifice: {C})"
+note = "dies trigger (impls/common.rs `pawn`, the `dies` slot for another nontoken creature of yours and `self_dies` for itself): you may create a 0/1 colourless Eldrazi Spawn (a person is asked, the AI says yes; sacrifice: {C}); none when it enters (the tok tag is removed also in your decks), for a token, an opponent's creature or a creature that is bounced or exiled; two Pawns make two; Hushbringer stops it. tests/cards_pawn_of_ulamog.rs"
 
 ["Pearl Medallion"]
 status = "Full"

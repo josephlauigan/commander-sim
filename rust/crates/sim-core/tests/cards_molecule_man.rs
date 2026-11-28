@@ -358,7 +358,19 @@ fn scroll_rack_without_molecule_man_keeps_its_old_mode() {
     perm(&mut g, P0, "Scroll Rack");
     let bomb = take(&mut g, P0, "Blightsteel Colossus");
     g.player_mut(P0).hand.push(bomb);
-    top(&mut g, P0, "Island");
+    // a library whose top cards are wanted no more than the bomb, so the old mode's swap rule (which puts the least wanted
+    // hand card on top when the top cards are wanted more) does not depend on the deck list's shuffle
+    let want = |g: &Game, c| sim_core::ai::topdeck::desire(g, P0, c);
+    let dud = g
+        .player(P0)
+        .library
+        .iter()
+        .copied()
+        .filter(|&c| !g.db.get(c).land)
+        .min_by(|&a, &b| want(&g, a).partial_cmp(&want(&g, b)).unwrap())
+        .unwrap();
+    assert!(want(&g, dud) <= want(&g, bomb), "the least wanted card is no more wanted than the bomb");
+    g.player_mut(P0).library = vec![dud; 6];
     sim_core::engine::hooks::fire_trigger(&mut g, Event::Upkeep, Call::Player { p: P0 }).unwrap();
     assert_ne!(g.player(P0).library.last(), Some(&bomb));
 }
@@ -397,7 +409,8 @@ fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
     g.player_mut(P0).hand.push(c);
     let without = deck_prio_f(&g, P0, c);
     assert!(without > 0.0 && without < 60.0, "castable, but below the threats: {without}");
-    perm(&mut g, P0, "Karn, Legacy Reforged");
+    let karn = perm(&mut g, P0, "Karn, Legacy Reforged");
+    g.perm_mut(karn).is_cmd = true; // the plan's `commander-out` row (data/plans/karn_reforged.toml) reads the commander flag
     let with = deck_prio_f(&g, P0, c);
     assert!(with > without && with < 60.0, "{with} vs {without}");
 }

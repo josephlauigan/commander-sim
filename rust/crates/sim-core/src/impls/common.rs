@@ -3947,7 +3947,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Grim Haruspex")?.dies = Some(haruspex);
     r.card(db, "Midnight Reaper")?.dies = Some(reaper);
     r.card(db, "Sifter of Skulls")?.dies = Some(sifter);
-    r.card(db, "Pawn of Ulamog")?.dies = Some(pawn);
+    // "this creature or another nontoken creature you control dies": a dying permanent no longer hears the `dies` event
+    // (`leave` took it out of the hooks), so its own death is the `self_dies` slot
+    let c = r.card(db, "Pawn of Ulamog")?;
+    c.dies = Some(pawn);
+    c.self_dies = Some(pawn);
     r.card(db, "Requiem Angel")?.dies = Some(requiem);
     r.card(db, "Dark Prophecy")?.dies = Some(prophecy);
     r.card(db, "Vindictive Vampire")?.dies = Some(vindictive);
