@@ -501,7 +501,13 @@ fn the_cache_holds_exactly_five_cards_with_a_two_hybrid_symbol() {
     names.sort();
     assert_eq!(
         names,
-        ["Karn, Gilded Guardian", "Reaper King", "Spectral Procession", "The Reaper, King No More", "Wildgrowth Archaic"]
+        [
+            "Karn, Gilded Guardian",
+            "Reaper King",
+            "Spectral Procession",
+            "The Reaper, King No More",
+            "Wildgrowth Archaic"
+        ]
     );
     let g = tbl();
     let w = g.db.get(card(&g, "Wildgrowth Archaic"));
