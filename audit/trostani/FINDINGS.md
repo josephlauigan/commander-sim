@@ -1,0 +1,86 @@
+# Trostani, Selesnya's Voice (key `trostani`): findings
+
+The deck's living list of strengths and weaknesses and what was tested.
+
+**List:** `decklists/JD/trostani-selesnya-counters-blink.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
+slots (34 lands and one modal double-faced card) and 64 spells; one Game Changer). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
+only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
+
+## Plan (what the deck is meant to do)
+- **Engine:** mana first, then Trostani or Emiel, then the counter multipliers (Doubling Season, Branching Evolution,
+  Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
+  that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
+- **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
+  Heliod, Sun-Crowned + Walking Ballista loop as the one infinite line (Bracket 3 or 4 per the guide).
+
+## Strengths and weaknesses
+Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
+
+## Tested
+
+### Baseline, registered list before the 2026-11-27 swaps (loose profile, the deck's own tiers)
+| | t3 | t4 |
+|---|---|---|
+| Win rate (4-player baseline 25%) | 14.7% | 18.6% |
+
+Recorded from the 2026-11-27 session. The output files (`/tmp/handoff/trostani-baseline-t3.txt` and `-t4.txt`) were lost when
+`/tmp/handoff` was cleared, so the game counts and seed are not recorded here. Re-run before quoting this number.
+
+### The nine swaps of 2026-11-27: not simulated
+Eight swaps plus Vinelasher Adept for Verdant Sun's Avatar (`decklists/CHANGELOG.md` has each pair, the package-level change
+and the ownership). JD's choice, not simulated. The paired test of the swapped list against the baseline is still to run
+and needs JD's approval.
+
+## Engine limits and open decisions (none accepted yet; each needs JD's decision)
+From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).
+
+**Limits put to JD**
+- **Hushbringer / Torpor Orb and Panharmonicon with Wildwood Scourge.** Whether counters put on a creature as it enters count as
+  "caused by entering" is an open rules question; the engine keeps the current behaviour until JD rules. (The deck holds no
+  Panharmonicon.)
+- **Branching Evolution cap.** Seventeen copies stop at 2^16, mirroring the accepted counter multiplier cap of 65536. The deck
+  has one copy.
+- **Cloudshift in practice mode.** A person can't spend the card with no creature to target (shared `human/legal.rs`
+  `spell_targets` ignores compiled blink targets), and blinking a token exiles it for good. No sim effect: the AI never blinks
+  tokens.
+- **Genesis Hydra data (found 2026-11-28).** `data/cards.json` has it at 0/1, Scryfall 0/0 (the override's `tags = "xtutor"`
+  drops the auto-tagged `tgh=0`), so every Hydra is X/(X+1) and survives a blink. The fix is one tag and a `cardgen export`,
+  waiting on JD's approval. `hydra_x_zero_dies_as_a_zero_zero` stays ignored until then.
+
+**Pre-existing engine tickets (none of the 75 cards reaches them today)**
+- T1: replacement effects can revive a zero-counter placement when two "+1" effects stack.
+- T2: above six counter modifiers, effects apply in the order found, not the best order.
+- T3: the changeling type list lacks Hydra.
+- T4: the subtype reader ignores face-down creatures.
+- T5: no general last-known information: a dying creature loses its equipped bonus before its dies trigger reads it.
+- T6: the no-response trigger path reads intervening-if conditions at call time, not at the start of the upkeep.
+- T7: the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key.
+- T8: block triggers bypass the trigger-copier extras (Roaming Throne).
+- T9: Sphere of Safety counts itself but not a phased enchantment.
+
+**AI gaps no batch built**
+- Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,
+  Teferi's Protection, populate) is not built.
+- Austere Command: a known gap in the AI's mode choice, listed by the 2026-11-27 session; its exact cause is not recorded
+  here, so look at the card code before quoting it.
+- Anointed Procession has the lowest cast priority of the engine cards (32) and loses its turn's mana to other four-drops. A
+  one-line plan priority would change it; untested against a baseline.
+
+**Waivers JD approved (2026-11-27)**
+- Teferi's Protection stays Approximate. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
+  and upkeep-win holds). Same-seed drift checks stand in for re-baselines where the card changes no other deck.
+
+## Effects on other decks (to verify before the PR is final)
+- The Aetherflux Reservoir shot changes `karn_reforged`: re-baseline it.
+- Same-seed checks on the integrated branch: prosper t4 and sisay t6 (Emiel's token path), aurelia t3 (token batching).
+- Wildwood Scourge, Cathars' Crusade, Branching Evolution, Mentor and the late-key rule change no other deck.
+These are sims: they need JD's approval and run under the coordinator.
+
+## Changes to the engine's practice mode (2026-11-27 to 11-28)
+- A person now chooses the card for Follow the Lumarets, Malevolent Rumble, Something Worth Saving, Satyr Wayfinder, Scout the
+  City and Genesis Hydra; the AI's choices are unchanged (checked against the parent's rules, with the RNG state, on three seeds).
+- Follow the Lumarets shows a person all four looked cards privately and reveals the taken card to the table. Genesis Hydra
+  and Satyr Wayfinder log the revealed top cards; the taken cards are logged for people and the AI alike.
+- Test-fixture exception: `enters_census_double_allow.txt` has a row for Vinelasher Adept. With the census's own Elesh Norn on
+  the table the Elesh is the best creature and takes both counter instances (six counters), which the census normalises out;
+  the doubling is correct.

@@ -696,7 +696,7 @@ cards = [
 ]
 
 [deck.trostani]
-# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat and Witch Enchanter // Witch-Blessed Meadow: `have`; the eight cards of the 11/27 swaps are recorded as proxy until JD says which he owns) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed.
+# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow and the nine cards of the 11/27 swaps: `have`) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed.
 have = [
   "Cartographer's Survey",
   "Follow the Lumarets",

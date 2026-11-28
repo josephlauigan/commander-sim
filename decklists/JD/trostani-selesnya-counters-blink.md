@@ -172,9 +172,9 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds,
 Gavony Township, Boseiju Who Endures, Castle Ardenvale, Witch Enchanter // Witch-Blessed Meadow, 12 Forest and 12 Plains. Twenty-one lands make {W} and twenty make
 {G} (counting Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage and Evolving
-Wilds for both). Eleven ramp cards on top: three green mana creatures (Elvish Mystic, Llanowar Elves, Birds of Paradise, which
-also makes {W}), Sol Ring, Arcane Signet, Moss Diamond (enters tapped, {G} only), Talisman of Unity ({G} or {W} for 1 damage
-to you) and four land-fetch sorceries.
+Wilds for both). Eleven ramp cards on top: five mana creatures (Elvish Mystic, Llanowar Elves, Birds of Paradise, which
+also makes {W}, Topiary Lecturer and Hardbristle Bandit), four rocks (Sol Ring, Arcane Signet, Moss Diamond, which enters
+tapped and makes {G} only, and Talisman of Unity, {G} or {W} for 1 damage to you), Cultivate and Cartographer's Survey.
 
 - **Trostani needs {G}{G}{W}{W}** and Craterhoof {5}{G}{G}{G}: count both colours before you cast either.
 - **Tapped lands:** Path of Ancestry always, Sunpetal Grove and Castle Ardenvale unless you control the right land, Fabled
