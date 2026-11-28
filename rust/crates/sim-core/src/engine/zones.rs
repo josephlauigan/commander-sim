@@ -191,6 +191,7 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
 /// card c goes to owner o's graveyard; Blightsteel Colossus is revealed and shuffled into o's library instead ("if it
 /// would be put into a graveyard from anywhere": milled, discarded or countered; from the battlefield `to_zone_card`)
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
+    crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
     if crate::impls::karn_cards::shuffles_back(g, c) {
         crate::glog!(
             g,
@@ -219,6 +220,7 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
             continue;
         }
         g.player_mut(p).gy.push(c);
+        crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
         if is_keyspell(g, c) {
             let pl = g.player_mut(p);
