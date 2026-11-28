@@ -39,6 +39,7 @@
 # 2026-11-26 (JD): Marchesa: JD no longer owns Haunted Ridge or Spirebluff Canal (out of the list and the file); Underground River (one of his two spare copies) and Shivan Reef (owned spares, so `have`, inferred) come in for them.
 # 2026-11-27 (JD): Karn, Gilded Guardian deck: The One Ring and Silence (both proxies in this deck; his owned copies stay in the Arzakon deck) out, Birthing Pod and Reaper King in; he owns both, so `have`.
 # 2026-11-27 (JD): Arzakon: Urza's Tower, Urza's Mine and Urza's Power Plant (his owned copies; they go to the Karn, Legacy Reforged deck) out for Bloodstained Mire, Verdant Catacombs and Overgrown Tomb; An Offer You Can't Refuse (his copy; it goes to the Marchesa deck) out for Hexing Squelcher; Sunpearl Kirin (his copy, now a spare) out for Snapcaster Mage. The five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any of them. Urza's Saga stays `have` here.
+# 2026-11-27 (JD): Marchesa: Perigee Beckoner (recorded `have`, INFERRED; now a spare), Jet Medallion, Swan Song and Lightning Bolt (recorded `proxy`, INFERRED) out for Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse (his owned copy, from the Arzakon deck: `have`) and Lash of the Balrog. The three other incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed, so the Beckoner's `have` and the outgoing proxies were inferences; ask JD before treating them as fact.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -547,6 +548,7 @@ missing = []
 [deck.marchesa]
 have = [
   "Accursed Marauder",
+  "An Offer You Can't Refuse",
   "Animate Dead",
   "Ashnod's Altar",
   "Barad-dûr",
@@ -560,7 +562,6 @@ have = [
   "Grave Titan",
   "Mikaeus, the Unhallowed",
   "Mindbreak Trap",
-  "Perigee Beckoner",
   "Phyrexian Delver",
   "Phyrexian Tower",
   "Propaganda",
@@ -578,6 +579,7 @@ proxy = [
   "Altar of Dementia",
   "Arcane Denial",
   "Arcane Signet",
+  "Arnim Zola, Bio-Fanatic",
   "Badlands",
   "Bastion of Remembrance",
   "Bedevil",
@@ -600,8 +602,7 @@ proxy = [
   "Gravecrawler",
   "Grim Tutor",
   "Izzet Signet",
-  "Jet Medallion",
-  "Lightning Bolt",
+  "Lash of the Balrog",
   "Lightning Greaves",
   "Luxury Suite",
   "Marchesa, the Black Rose",
@@ -620,7 +621,6 @@ proxy = [
   "Scalding Tarn",
   "Sol Ring",
   "Steam Vents",
-  "Swan Song",
   "Syr Konrad, the Grim",
   "Talisman of Creativity",
   "Talisman of Dominance",
@@ -630,6 +630,7 @@ proxy = [
   "Underground Sea",
   "Vampire Socialite",
   "Vampiric Tutor",
+  "Victimize",
   "Volcanic Island",
   "Walking Ballista",
   "Watery Grave",
@@ -668,6 +669,7 @@ cards = [
   "Nevinyrral's Disk",
   "Notion Thief",
   "Path to Exile",
+  "Perigee Beckoner",
   { card = "Plaza of Heroes", copies = 2 },
   "Prayer of Binding",
   "Puresteel Paladin",

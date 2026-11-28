@@ -12,7 +12,7 @@ decks that punish the life it pays (Reanimate, the tutors, the shocklands).
 |---|---|
 | **Commander** | Marchesa, the Black Rose ({1}{U}{B}{R}, 3/3 Human Wizard) |
 | **Bracket** | 4 (3 Game Changers: Bolas's Citadel, Demonic Tutor, Vampiric Tutor; infinite loops: Mikaeus + Triskelion, Yawgmoth with two undying creatures and a death payoff, Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan, Gravecrawler + Phyrexian Altar + a Zombie + a death payoff) |
-| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
+| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic and An Offer You Can't Refuse are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked) |
 
 ## Strategy
 
@@ -48,14 +48,14 @@ Each package has a job. The 64 spells split as follows (Marchesa is the 100th ca
 
 | Package | Cards | Job |
 |---|---|---|
-| Mana (9) | Sol Ring, Arcane Signet, Dimir Signet, Izzet Signet, Rakdos Signet, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, Jet Medallion | Eight mana rocks and a cost reducer ({1} off black spells). Priest of Gix (below) is a third mana source |
+| Mana (8) | Sol Ring, Arcane Signet, Dimir Signet, Izzet Signet, Rakdos Signet, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence | Eight mana rocks. Priest of Gix (below) adds {B}{B}{B} when it enters |
 | Sacrifice outlets (6) | Viscera Seer, Carrion Feeder, Woe Strider, Ashnod's Altar, Phyrexian Altar, Altar of Dementia | Free, repeatable sacrifice (Seer, Feeder, Strider, the Altars). Phyrexian Tower (a land) is a seventh, and Yawgmoth, Sephiroth and Deadly Dispute sacrifice too |
 | Death payoffs (7) | Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Mayhem Devil, Sephiroth, Grave Pact | Each death drains (Artist, Zulaport, Bastion, Sephiroth, Konrad), pings (Mayhem Devil on any sacrifice) or makes the table sacrifice (Grave Pact) |
-| Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, The Ozolith, Walking Ballista, Vampire Socialite, Gravecrawler | Mikaeus gives undying; Triskelion and Ballista enter with counters; The Ozolith moves the counters of a creature that leaves onto another; Vampire Socialite adds counters to other Vampires; Nim returns creatures for {4}; Gravecrawler is endless fodder; Yawgmoth turns two undying creatures into a loop |
-| Enters-the-battlefield creatures (9) | Accursed Marauder, Plaguecrafter, Gonti, Mulldrifter, Grave Titan, Phyrexian Delver, Perigee Beckoner, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), two cards (Mulldrifter), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron), a one-turn return for another creature (Beckoner) |
-| Reanimation (3) | Entomb, Reanimate, Animate Dead | Entomb a creature, then Reanimate or Animate Dead it; they also take a creature from an opponent's graveyard |
+| Undying, counters and combo pieces (9) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, The Ozolith, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; The Ozolith moves the counters of a creature that leaves onto another; Vampire Socialite adds counters to other Vampires; Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Mulldrifter, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), two cards (Mulldrifter), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
+| Reanimation (4) | Entomb, Reanimate, Animate Dead, Victimize | Entomb a creature, then Reanimate or Animate Dead it; they also take a creature from an opponent's graveyard. Victimize ({2}{B} sorcery) sacrifices a creature (a death for every payoff, and undying or Marchesa can return it) and returns two creature cards from your graveyard to the battlefield tapped, enters triggers included: Mikaeus and Triskelion together for one spell (Triskelion's ping has no {T}, so entering tapped does not matter), or Grave Titan and Priest of Gix |
 | Tutors (4) | Demonic Tutor, Diabolic Tutor, Grim Tutor, Vampiric Tutor | Find the missing combo piece. Demonic and Vampiric Tutor are two of the three Game Changers (Bolas's Citadel is the third) |
-| Interaction (12) | Bitter Triumph, Fatal Push, Lightning Bolt, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Counterspell, Arcane Denial, Swan Song, Mindbreak Trap, Propaganda | Cheap removal, one wipe, four counters and an attack tax |
+| Interaction (12) | Bitter Triumph, Fatal Push, Lash of the Balrog, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap, Propaganda | Cheap removal (Lash of the Balrog is a sorcery), one wipe, four counters and an attack tax |
 | Draw and finisher (5) | Fact or Fiction, Deadly Dispute, Skullclamp, Black Market Connections, Bolas's Citadel | Refill; Deadly Dispute and Skullclamp turn a death into cards; Bolas's Citadel plays cards off the top for life equal to their mana value (the deck averages under 3) and is an alternate finisher: {T}, sacrifice ten nonland permanents and each opponent loses 10 |
 | Protection (1) | Lightning Greaves | Shroud and haste for Marchesa or the engine creature |
 
@@ -64,8 +64,8 @@ Plus 35 lands (see "Mana").
 **Humans get no undying** (Mikaeus: "other non-Human creatures"): Marchesa, Yawgmoth, Zulaport Cutthroat, Plaguecrafter,
 Priest of Gix, Syr Konrad and Sephiroth (the front face; the flipped Sephiroth, One-Winged Angel is not a Human). The
 good fodder is non-Human and nontoken: Accursed Marauder, Blood Artist, Carrion Feeder, Gonti, Grave Titan, Gravecrawler,
-Mayhem Devil, Mulldrifter, Perigee Beckoner, Phyrexian Delver, Sauron, Triskelion, Vampire Socialite, Viscera Seer,
-Walking Ballista and Woe Strider.
+Mayhem Devil, Mulldrifter, Phyrexian Delver, Sauron, Triskelion, Vampire Socialite, Viscera Seer,
+Walking Ballista, Woe Strider and Arnim Zola.
 
 ### How the deck wins
 
@@ -156,7 +156,7 @@ payoff and no Marchesa trigger.
 
 **Turns 1-3.** Mana and cheap engine pieces. Turn 1: a tapped land (Crumbling Necropolis, Path of Ancestry), Sol Ring,
 Carrion Feeder, Gravecrawler, Viscera Seer, Fatal Push held, Entomb at an opponent's end step. Turn 2: a Signet or
-Talisman, Blood Artist, Zulaport Cutthroat, Vampire Socialite, Jet Medallion. Turn 3: a Priest of Gix (BBB), an Altar,
+Talisman, Blood Artist, Zulaport Cutthroat, Vampire Socialite. Turn 3: a Priest of Gix (BBB), Arnim Zola, an Altar,
 Woe Strider, Lightning Greaves, Nim Deathmantle, a tutor.
 
 **Turns 4-6.** Marchesa (an outlet first, Greaves on her if the table has removal), then Mikaeus (6 mana, BBB), Grave
@@ -168,8 +168,8 @@ sacrifice effects first.
 
 **Hold up or go.** Go when the table is tapped low, when the loop is two pieces and you hold both, or when someone else
 is about to win. Hold Mikaeus or the loop piece when the table has open counters you can't match: Mindbreak Trap exiles any
-number of spells (free if an opponent cast three or more spells this turn), Counterspell stops anything, Swan Song stops
-an enchantment, instant or sorcery.
+number of spells (free if an opponent cast three or more spells this turn), Counterspell stops anything, An Offer You Can't Refuse stops
+any noncreature spell (the opponent gets two Treasures).
 
 **Sequencing rules.** An outlet before Marchesa. Fodder before the loop piece. Attack the player with the most life so
 dethrone makes counters. Never sacrifice Marchesa unless she carries a counter and you leave her in the graveyard.
@@ -195,7 +195,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | 2 | Command Tower, Swamp, Talisman of Indulgence, Carrion Feeder, Gravecrawler, Zulaport Cutthroat, Demonic Tutor | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder, Gravecrawler and Zulaport), and a tutor to find the next |
 | 3 | Swamp, Swamp, Badlands, Entomb, Reanimate, Animate Dead, Gravecrawler | Keep | Entomb into Reanimate or Animate Dead is a Grave Titan or Mikaeus on turn 2 or 3; Gravecrawler is cheap fodder. Mind the 6 life if you use Reanimate |
 | 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Triskelion, Mulldrifter | Ship | Three lands, no rock, and every spell costs 5 or 6 |
-| 5 | Island, Island, Steam Vents, Counterspell, Arcane Denial, Swan Song, Fact or Fiction | Ship | No black source, and nothing in the hand advances the plan |
+| 5 | Island, Island, Steam Vents, Counterspell, Arcane Denial, An Offer You Can't Refuse, Fact or Fiction | Ship | No black source, and nothing in the hand advances the plan |
 | 6 | Underground Sea, Swamp, Swamp, Priest of Gix, Ashnod's Altar, Nim Deathmantle, Walking Ballista | Keep | Priest, Altar, Nim and a Ballista are Line 3 with a sink; the lands are on colour and the curve is 3 or less |
 
 ### What to tutor for
@@ -220,11 +220,11 @@ hand; Vampiric Tutor ({B}, lose 2 life) puts it on top of your library, so you h
 
 | Threat | Answer in the deck |
 |---|---|
-| Targeted removal on Marchesa or an engine creature | Lightning Greaves (equip {0}, sorcery speed: put it on before the table acts; the equip uses the stack, so it is too late once removal is on the stack); Counterspell, Arcane Denial and Swan Song against the removal spell |
+| Targeted removal on Marchesa or an engine creature | Lightning Greaves (equip {0}, sorcery speed: put it on before the table acts; the equip uses the stack, so it is too late once removal is on the stack); Counterspell, Arcane Denial and An Offer You Can't Refuse against the removal spell |
 | A wipe | Mikaeus's undying and Marchesa's counters bring the non-Humans back; keep cards in hand that don't rely on being on the board |
-| Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Entomb and Animate Dead are off; Counterspell or Swan Song the exile; the loops on the battlefield (Lines 1 to 3) don't need the graveyard |
+| Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Entomb and Animate Dead are off; Counterspell or An Offer You Can't Refuse the exile; the loops on the battlefield (Lines 1 to 3) don't need the graveyard |
 | Edicts | Keep tokens (Zombies, Goat, Soldier) and cheap fodder on the board, so the edict takes those; sacrifice a creature in response if it is the one that will be taken |
-| Counters | Cast the loop piece with Counterspell or Mindbreak Trap mana up; Swan Song can't hit creatures |
+| Counters | Cast the loop piece with Counterspell or Mindbreak Trap mana up; An Offer You Can't Refuse can't hit creatures |
 | Exile effects, bounce | Recast from hand or the command zone (Marchesa costs {2} more for each earlier cast); a creature card in a graveyard is still fodder for Reanimate |
 
 ### Interaction on opponents' turns
@@ -233,9 +233,10 @@ hand; Vampiric Tutor ({B}, lose 2 life) puts it on top of your library, so you h
 |---|---|---|
 | Counterspell | {U}{U} instant | Any spell; the key wipe or combo piece |
 | Arcane Denial | {1}{U} instant | Any spell; its caster draws up to two cards at the next upkeep and you draw one |
-| Swan Song | {U} instant | An enchantment, instant or sorcery spell; its controller gets a 2/2 Bird |
+| An Offer You Can't Refuse | {U} instant | A noncreature spell; its controller gets two Treasures |
 | Mindbreak Trap | {2}{U}{U} instant (free if an opponent cast three or more spells this turn) | A combo turn: exile any number of spells, the Aluren loop included |
-| Fatal Push, Bitter Triumph, Lightning Bolt, Terminate | {B}, {1}{B}, {R}, {B}{R} | Cheap creature removal; Push kills a creature of mana value 2 or less (4 or less if a permanent left the battlefield under your control this turn: a sacrifice turns it on) |
+| Fatal Push, Bitter Triumph, Terminate | {B}, {1}{B}, {B}{R} | Cheap creature removal; Push kills a creature of mana value 2 or less (4 or less if a permanent left the battlefield under your control this turn: a sacrifice turns it on) |
+| Lash of the Balrog | {B} sorcery (extra cost: sacrifice a creature or pay {4}) | On your own turn: destroy target creature; the sacrifice can be a token, a creature with undying or one that Marchesa returns |
 | Bedevil, Chaos Warp | {B}{B}{R}, {2}{R} instant | Bedevil: an artifact, creature or planeswalker (Embercleave). Chaos Warp: any permanent, enchantments included (Aluren, Rhystic Study) |
 | Entomb, Vampiric Tutor | {B} instant | At an opponent's end step, so the next piece is ready on your turn |
 | Deadly Dispute | {1}{B} instant | In response to removal or an edict on a creature: sacrifice it, draw two and make a Treasure |
@@ -250,26 +251,26 @@ The list below is the cards and plans against each commander; it is not a simula
 creatures can't attack you unless their controller pays {2} for each attacking creature) is the first answer; **Blasphemous
 Act** ({8}{R}, costs {1} less per creature on the battlefield, 13 damage to each creature) clears the board and your own
 non-Humans come back (undying, or Marchesa's counters); the edicts (Accursed Marauder, Plaguecrafter, Grave Pact) take
-one creature at a time, a token if the table has them, so they are weak against token decks; cheap removal (Bolt, Push,
+one creature at a time, a token if the table has them, so they are weak against token decks; cheap removal (Lash of the Balrog, Push,
 Terminate) takes the commander.
 
 **Against combo decks** (Chulane with Aluren, Edgar's life-drain loops, Prosper's Citadel combo, Korvold's sacrifice
 engine). **Mindbreak Trap** exiles every spell on the stack and is free once they have cast three, which is when a loop
-is cast; **Counterspell** and **Arcane Denial** stop a piece; **Swan Song** stops an enchantment, instant or sorcery
-(Aluren, a tutor, a wipe) but gives them a Bird; Chaos Warp answers any permanent on the board (an Aluren), Bedevil an artifact.
+is cast; **Counterspell** and **Arcane Denial** stop a piece; **An Offer You Can't Refuse** stops any noncreature spell
+(Aluren, a tutor, a wipe) but gives them two Treasures; Chaos Warp answers any permanent on the board (an Aluren), Bedevil an artifact.
 
 | Opponent | Their threat | Your plan | Cards that matter |
 |---|---|---|---|
-| Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total. Farewell exiles creatures, enchantments, artifacts and graveyards | Kill the poison creatures on sight (Fatal Push or Bolt kills a 1/1), race with the loops, and counter Farewell (a sorcery: Counterspell, Swan Song, Mindbreak Trap). With the loops on the battlefield, the graveyard is not needed | Fatal Push, Lightning Bolt, Terminate, Swan Song, Counterspell |
+| Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total. Farewell exiles creatures, enchantments, artifacts and graveyards | Kill the poison creatures on sight (Fatal Push or Lash of the Balrog), race with the loops, and counter Farewell (a sorcery: Counterspell, An Offer You Can't Refuse, Mindbreak Trap). With the loops on the battlefield, the graveyard is not needed | Fatal Push, Lash of the Balrog, Terminate, An Offer You Can't Refuse, Counterspell |
 | Aurelia, the Warleader (t3, Boros extra combats) | Hasty flying attackers (Aurelia, Hero of Bladehold, Goblin Rabblemaster, Legion Warboss) with Embercleave and extra combats; Mother of Runes and Giver of Runes protect them; Blasphemous Act | Propaganda taxes every attacker. Kill Mother of Runes and Giver of Runes first. Terminate or Bitter Triumph on Aurelia. Bedevil or Chaos Warp for Embercleave. Blasphemous Act against the board, with your engine returning | Propaganda, Terminate, Bedevil, Fatal Push, Blasphemous Act |
-| Korvold, Fae-Cursed King (t3, Jund sacrifice) | Korvold draws and grows off every sacrifice; Blood Artist, Zulaport Cutthroat, Mayhem Devil, Goblin Bombardment, Impact Tremors; Chatterfang and Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal | A mirror: your outlets and payoffs are faster and returning. Kill Korvold (Terminate). Hold a counter for Toxic Deluge or Terror of the Peaks. Edicts are weak against their tokens | Terminate, Counterspell, Swan Song, Grave Pact, Mindbreak Trap |
-| Marwyn, the Nurturer (t3, mono-green elves) | A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the elves are out (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation find it). Killing Craterhoof after it enters doesn't stop its trigger | Kill the mana elves early and sweep before the swing: Blasphemous Act costs {1} less per elf. Propaganda taxes the swing. Counter Craterhoof or its tutors: Swan Song stops Natural Order, Green Sun's Zenith, Chord of Calling and Finale of Devastation, but not a creature | Blasphemous Act, Propaganda, Counterspell, Swan Song, Mindbreak Trap |
+| Korvold, Fae-Cursed King (t3, Jund sacrifice) | Korvold draws and grows off every sacrifice; Blood Artist, Zulaport Cutthroat, Mayhem Devil, Goblin Bombardment, Impact Tremors; Chatterfang and Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal | A mirror: your outlets and payoffs are faster and returning. Kill Korvold (Terminate). Hold a counter for Toxic Deluge or Terror of the Peaks. Edicts are weak against their tokens | Terminate, Counterspell, An Offer You Can't Refuse, Grave Pact, Mindbreak Trap |
+| Marwyn, the Nurturer (t3, mono-green elves) | A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the elves are out (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation find it). Killing Craterhoof after it enters doesn't stop its trigger | Kill the mana elves early and sweep before the swing: Blasphemous Act costs {1} less per elf. Propaganda taxes the swing. Counter Craterhoof or its tutors: An Offer You Can't Refuse stops Natural Order, Green Sun's Zenith, Chord of Calling and Finale of Devastation, but not a creature | Blasphemous Act, Propaganda, Counterspell, An Offer You Can't Refuse, Mindbreak Trap |
 | Tergrid, God of Fright (t3, mono-black discard and edicts) | Tergrid takes every nontoken permanent you sacrifice or discard. Edicts (Sheoldred's Edict, Plaguecrafter, Fleshbag Marauder, Innocent Blood), Liliana of the Veil, Waste Not, Painful Quandary. Their deck has its own Sheoldred and Gray Merchant. Dauthi Voidwalker and Bojuka Bog hate the graveyard | The deck's own plan is the problem: every nontoken creature you sacrifice goes to Tergrid's controller. Kill Tergrid first (Terminate, Bitter Triumph), sacrifice tokens only while she is out (Zombies, Goat, Soldier). Reanimate and Animate Dead can take a creature from their graveyard too. Keep cheap tokens for their edicts | Terminate, Bitter Triumph, Reanimate, Animate Dead, Grave Titan, Counterspell |
 | Chulane, Teller of Tales (t4, Bant value and Aluren) | Chulane draws and ramps off every creature spell. Aluren or Intruder Alarm with Shrieking Drake or Whitemane Lion loops creatures, draws the deck and wins with Thassa's Oracle, Laboratory Maniac or Craterhoof. Counterspell, Dovin's Veto, Swan Song, Fierce Guardianship; Cyclonic Rift; Drannith Magistrate | Mindbreak Trap against the loop (it exiles every spell and is free once three have been cast), Chaos Warp for Aluren or Intruder Alarm, Terminate for Chulane. Cast creatures into counterspell decks: Veto, Swan Song and Fierce can't hit creatures. Cast the loop piece when they are tapped | Mindbreak Trap, Chaos Warp, Terminate, Counterspell |
-| Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Terminate, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Propaganda and Blasphemous Act hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you lose it: Reanimate, Grim Tutor, Bitter Triumph, Yawgmoth, Bolas's Citadel (the mana value of each card cast off the top), the Talismans and the shocklands start their loop, so don't pay life when their pieces are out | Propaganda, Blasphemous Act, Grave Pact, Terminate, Swan Song, Counterspell |
-| Krenko, Mob Boss (t4, mono-red goblins) | Krenko doubles the Goblins each activation; Impact Tremors, Goblin Bombardment, Purphoros, Coat of Arms; haste from Lightning Greaves and Swiftfoot Boots. Thornbite Staff + an outlet is infinite. Blood Moon turns your nonbasic lands into Mountains | Kill Krenko before he untaps (Terminate, Lightning Bolt: he is a 3/3). Blasphemous Act is almost free against a Goblin board and your creatures return. Propaganda taxes the swarm. Under Blood Moon the 21 nonbasic lands become Mountains (Barad-dûr too) and only the 9 Swamps and 3 Islands make {B} and {U}, so hold the Swamps | Terminate, Lightning Bolt, Blasphemous Act, Propaganda, Counterspell |
-| Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | A wipe is weak against the undying and Marchesa returns. Kill Opposition Agent on sight and don't tutor under it. Counter the Citadel or Breach (Swan Song stops Underworld Breach, an enchantment) | Terminate, Counterspell, Swan Song, Mindbreak Trap, Fatal Push |
-| Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value. Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Propaganda taxes the attackers they need. Keep blockers back: Grave Titan's Zombies and the Goat are blockers. Kill the ninjas (Push, Bolt). Cast the creature pieces into their counters, and keep life high against the reveal | Propaganda, Fatal Push, Lightning Bolt, Terminate, Counterspell |
+| Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Terminate, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Propaganda and Blasphemous Act hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you lose it: Reanimate, Grim Tutor, Bitter Triumph, Yawgmoth, Bolas's Citadel (the mana value of each card cast off the top), the Talismans and the shocklands start their loop, so don't pay life when their pieces are out | Propaganda, Blasphemous Act, Grave Pact, Terminate, An Offer You Can't Refuse, Counterspell |
+| Krenko, Mob Boss (t4, mono-red goblins) | Krenko doubles the Goblins each activation; Impact Tremors, Goblin Bombardment, Purphoros, Coat of Arms; haste from Lightning Greaves and Swiftfoot Boots. Thornbite Staff + an outlet is infinite. Blood Moon turns your nonbasic lands into Mountains | Kill Krenko before he untaps (Terminate, or Lash of the Balrog on your own turn: he is a 3/3). Blasphemous Act is almost free against a Goblin board and your creatures return. Propaganda taxes the swarm. Under Blood Moon the 21 nonbasic lands become Mountains (Barad-dûr too) and only the 9 Swamps and 3 Islands make {B} and {U}, so hold the Swamps | Terminate, Lash of the Balrog, Blasphemous Act, Propaganda, Counterspell |
+| Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | A wipe is weak against the undying and Marchesa returns. Kill Opposition Agent on sight and don't tutor under it. Counter the Citadel or Breach (An Offer You Can't Refuse stops Underworld Breach, an enchantment, but gives them two Treasures) | Terminate, Counterspell, An Offer You Can't Refuse, Mindbreak Trap, Fatal Push |
+| Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value. Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Propaganda taxes the attackers they need. Keep blockers back: Grave Titan's Zombies and the Goat are blockers. Kill the ninjas (Push, Lash of the Balrog). Cast the creature pieces into their counters, and keep life high against the reveal | Propaganda, Fatal Push, Lash of the Balrog, Terminate, Counterspell |
 
 ### Life management
 
@@ -325,14 +326,14 @@ deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and U
 - **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}) and Grave Pact ({1}{B}{B}{B}) are the hardest
   costs; the rest of the black cards need one or two {B}.
 - **Blue is light:** Counterspell ({U}{U}) and Mindbreak Trap ({2}{U}{U}) are the only cards with two {U}; the other blue
-  cards (Arcane Denial, Swan Song, Fact or Fiction, Mulldrifter, Propaganda) need one.
-- **Red is light:** Bedevil ({B}{B}{R}) is the hardest; Lightning Bolt, Chaos Warp, Blasphemous Act, Terminate, Mayhem
+  cards (Arcane Denial, An Offer You Can't Refuse, Fact or Fiction, Mulldrifter, Propaganda) need one.
+- **Red is light:** Bedevil ({B}{B}{R}) is the hardest; Chaos Warp, Blasphemous Act, Terminate, Mayhem
   Devil and Vampire Socialite need one {R}.
 - **Marchesa needs all three** ({1}{U}{B}{R}): count the sources before you cast her.
 - **Tapped lands:** Crumbling Necropolis and Path of Ancestry always enter tapped; Luxury Suite, Morphic Pool,
   Dragonskull Summit, Drowned Catacomb and Sulfur Falls enter tapped under their conditions; Shivan Reef and Underground River never do; the shocklands
   cost 2 life to enter untapped. Phyrexian Tower makes {C}, or {B}{B} by sacrificing a creature. Barad-dûr is not a Swamp (the fetchlands cannot find it) and
-  enters tapped unless you control a legendary creature; seven are in the list (Marchesa, Mikaeus, Yawgmoth, Sauron,
+  enters tapped unless you control a legendary creature; eight are in the list (Marchesa, Mikaeus, Yawgmoth, Sauron,
   Sephiroth, Syr Konrad, Gonti). Late in the game, {X}{X}{B}, {T}: amass Orcs X, only if a creature died this turn; the Army
   is a token, so Marchesa does not return it, but it is sacrifice fodder.
 
@@ -349,15 +350,15 @@ Mindbreak Trap are the interaction.
 ## Decklist by type (100)
 **Commander (1).** Marchesa, the Black Rose
 
-**Creatures (23).** Accursed Marauder, Blood Artist, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Mayhem Devil, Mikaeus the Unhallowed, Mulldrifter, Perigee Beckoner, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Sephiroth Fabled SOLDIER // Sephiroth One-Winged Angel, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (23).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Mayhem Devil, Mikaeus the Unhallowed, Mulldrifter, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Sephiroth Fabled SOLDIER // Sephiroth One-Winged Angel, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (5).** Animate Dead, Bastion of Remembrance, Black Market Connections, Grave Pact, Propaganda
 
-**Artifacts (17).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Dimir Signet, Izzet Signet, Jet Medallion, Lightning Greaves, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, The Ozolith
+**Artifacts (16).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Dimir Signet, Izzet Signet, Lightning Greaves, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, The Ozolith
 
-**Sorceries (5).** Blasphemous Act, Demonic Tutor, Diabolic Tutor, Grim Tutor, Reanimate
+**Sorceries (7).** Blasphemous Act, Demonic Tutor, Diabolic Tutor, Grim Tutor, Lash of the Balrog, Reanimate, Victimize
 
-**Instants (14).** Arcane Denial, Bedevil, Bitter Triumph, Chaos Warp, Counterspell, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Lightning Bolt, Mindbreak Trap, Swan Song, Terminate, Vampiric Tutor
+**Instants (13).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Chaos Warp, Counterspell, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap, Terminate, Vampiric Tutor
 
 **Lands (35).** Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef, Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain, 9 Swamp
 
@@ -366,9 +367,11 @@ Mindbreak Trap are the interaction.
 ```
 1 Accursed Marauder
 1 Altar of Dementia
+1 An Offer You Can't Refuse
 1 Animate Dead
 1 Arcane Denial
 1 Arcane Signet
+1 Arnim Zola, Bio-Fanatic
 1 Ashnod's Altar
 1 Badlands
 1 Barad-dûr
@@ -401,8 +404,7 @@ Mindbreak Trap are the interaction.
 1 Gravecrawler
 1 Grim Tutor
 1 Izzet Signet
-1 Jet Medallion
-1 Lightning Bolt
+1 Lash of the Balrog
 1 Lightning Greaves
 1 Luxury Suite
 1 Marchesa, the Black Rose
@@ -413,7 +415,6 @@ Mindbreak Trap are the interaction.
 1 Mulldrifter
 1 Nim Deathmantle
 1 Path of Ancestry
-1 Perigee Beckoner
 1 Phyrexian Altar
 1 Phyrexian Delver
 1 Phyrexian Tower
@@ -431,7 +432,6 @@ Mindbreak Trap are the interaction.
 1 Sol Ring
 1 Steam Vents
 1 Sulfur Falls
-1 Swan Song
 1 Syr Konrad, the Grim
 1 Talisman of Creativity
 1 Talisman of Dominance
@@ -443,6 +443,7 @@ Mindbreak Trap are the interaction.
 1 Underground Sea
 1 Vampire Socialite
 1 Vampiric Tutor
+1 Victimize
 1 Viscera Seer
 1 Volcanic Island
 1 Walking Ballista
