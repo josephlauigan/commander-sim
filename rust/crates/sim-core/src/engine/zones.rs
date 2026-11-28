@@ -328,6 +328,11 @@ impl Tokens {
 
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
 pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermId>> {
+    if (spec.data.truthy(DataKey::Artifact) || spec.types.contains(&"artifact"))
+        && crate::impls::draconic_visitor::active(g, p)
+    {
+        return crate::impls::draconic_visitor::replace(g, p, spec.n);
+    }
     let mut out = vec![];
     let mut n = repl::tokens(g, p, spec.n); // the tokens step: doublers
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
@@ -2320,6 +2325,9 @@ pub fn make_artifact_tokens(g: &mut Game, p: PlayerId, kind: Sym, n: i32) -> Res
 pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32, tapped: bool) -> Res {
     if n <= 0 {
         return Ok(());
+    }
+    if crate::impls::draconic_visitor::active(g, p) {
+        return crate::impls::draconic_visitor::replace(g, p, n as u32).map(|_| ());
     }
     // u32 then i32 a third of its range: Manufactor's three kinds still sum inside it (the doublers are capped)
     let n = (n as u32).saturating_mul(repl::token_mult(g, p)).min(i32::MAX as u32 / 3) as i32;

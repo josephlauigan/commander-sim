@@ -26,6 +26,7 @@ pub mod combos;
 pub mod common;
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali)
 pub mod doomsday;
+pub mod draconic_visitor;
 pub mod fixes;
 pub mod galadriel;
 pub mod garland;

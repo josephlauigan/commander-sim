@@ -585,6 +585,10 @@ fn terror_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
     for &t in toks {
         if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
             terror(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
         }
     }
     Ok(())
@@ -595,6 +599,10 @@ fn valkas_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
     for &t in toks {
         if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
             valkas(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
         }
     }
     Ok(())
@@ -604,6 +612,10 @@ fn tempest_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
     for &t in toks {
         if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
             tempest(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
         }
     }
     Ok(())

@@ -1278,6 +1278,23 @@ pub fn resolve_blocks(
                         cardcode::become_monarch(g, p)?;
                     }
                     if card_tag(g, a, Tag::Hellkite) {
+                        // These are gained, not created: Visitor must not replace a stolen artifact token.
+                        let (treasures, tapped, foods, clues, bloods) = {
+                            let q = g.player_mut(d);
+                            (
+                                std::mem::take(&mut q.treasures),
+                                std::mem::take(&mut q.tapped_treasures),
+                                std::mem::take(&mut q.foods),
+                                std::mem::take(&mut q.clues),
+                                std::mem::take(&mut q.bloods),
+                            )
+                        };
+                        let q = g.player_mut(p);
+                        q.treasures = q.treasures.saturating_add(treasures);
+                        q.tapped_treasures = q.tapped_treasures.saturating_add(tapped);
+                        q.foods = q.foods.saturating_add(foods);
+                        q.clues = q.clues.saturating_add(clues);
+                        q.bloods = q.bloods.saturating_add(bloods);
                         // Hellkite Tyrant steals their artifacts
                         let arts: Vec<PermId> = g
                             .player(d)

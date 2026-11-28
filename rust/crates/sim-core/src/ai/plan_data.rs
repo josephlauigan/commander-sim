@@ -1404,6 +1404,10 @@ pub fn hold_problems(l: &Loaded, db: &crate::cards::CardDb) -> Vec<String> {
             out.push(format!("hold {:?}: no such card", h.card));
             continue;
         };
+        // These two mandatory-loop pieces read holds in all three proactive entry paths.
+        if crate::impls::draconic_visitor::piece(&h.card) {
+            continue;
+        }
         let bad = |why: &str| format!("hold {:?}: {why}", h.card);
         if !(d.tag(Tag::Ctr) || d.tags.has(Tag::Prot) || super::pool::is_protector(&h.card)) {
             out.push(bad("not a protector or a counter (no ctr or prot tag, not a protector)"));

@@ -79,6 +79,35 @@ name = "Garth One-Eye + Spark Double + Twinflame + Doubling Season"
 kind = "combo"
 combo = "Garth One-Eye + Twinflame + Spark Double + Doubling Season"
 
+# Visitor/Ganax are a mandatory loop: deploy or find the missing piece only with a damage outlet.
+[[wish]]
+cards = ["Draconic Visitor"]
+when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks", "out:Ganax, Astral Hunter & out:Scourge of Valkas", "out:Ganax, Astral Hunter & out:Dragon Tempest"]
+score = 95
+
+[[wish]]
+cards = ["Ganax, Astral Hunter"]
+when = ["out:Draconic Visitor & out:Terror of the Peaks", "out:Draconic Visitor & out:Scourge of Valkas", "out:Draconic Visitor & out:Dragon Tempest"]
+score = 95
+
+[[prio]]
+cards = ["Draconic Visitor"]
+when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks", "out:Ganax, Astral Hunter & out:Scourge of Valkas", "out:Ganax, Astral Hunter & out:Dragon Tempest"]
+value = 98
+
+[[prio]]
+cards = ["Ganax, Astral Hunter"]
+when = ["out:Draconic Visitor & out:Terror of the Peaks", "out:Draconic Visitor & out:Scourge of Valkas", "out:Draconic Visitor & out:Dragon Tempest"]
+value = 98
+
+[[hold]]
+card = "Draconic Visitor"
+when = ["out:Ganax, Astral Hunter & not out:Terror of the Peaks & not out:Scourge of Valkas & not out:Dragon Tempest"]
+
+[[hold]]
+card = "Ganax, Astral Hunter"
+when = ["out:Draconic Visitor & not out:Terror of the Peaks & not out:Scourge of Valkas & not out:Dragon Tempest"]
+
 # What the tutors fetch (the guide's "What to tutor for"): the Garth pieces first once Garth and Spark Double are down or
 # in hand, an engine on turns 1-3, the key Dragon at five or more mana, and a seven-drop once The Ur-Dragon is out to put
 # in free. A wish row always comes before the lines, so these rows are what a tutor reads first.

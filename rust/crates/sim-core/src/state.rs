@@ -574,6 +574,9 @@ pub struct Player {
     pub cmd2_in_zone: bool,
     pub tax2: u32,
     pub cmd2_dmg: [i32; MAX_SEATS],
+    /// Draconic Visitor's iterative replacement: nested Treasure creation queues the next batch.
+    pub visitor_busy: bool,
+    pub visitor_pending: u32,
     pub treasures: u32,
     /// how many of `treasures` are tapped (Tataru Taru, "artifacts enter tapped"): they untap in the owner's untap step,
     /// make no mana until then (the ability needs {T}) but can still be sacrificed to a cost
@@ -893,6 +896,8 @@ impl Player {
             cmd2_in_zone: false,
             tax2: 0,
             cmd2_dmg: [0; MAX_SEATS],
+            visitor_busy: false,
+            visitor_pending: 0,
             treasures: 0,
             tapped_treasures: 0,
             clues: 0,

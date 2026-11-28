@@ -318,6 +318,7 @@ pub fn ur_pick(g: &Game, p: PlayerId, cs: &[CardId]) -> Option<CardId> {
             rest.retain(|&c| &*g.db.get(c).name != "Spark Double");
         }
     }
+    rest.retain(|&c| !crate::impls::draconic_visitor::held(g, p, c));
     let best = crate::engine::zones::max_by(&rest, |c| body_worth(g, p, c));
     let land = crate::impls::t12_windgrace::pick_lands(g, p, &lands, 1, false).into_iter().next();
     let land_worth = if g.player(p).lands.len() >= 6 { 1.5 } else { 3.0 };
@@ -1218,6 +1219,9 @@ fn cube_cap(g: &Game, p: PlayerId, atk: &[PermId]) -> i32 {
 /// and Twinflame while that line is alive (a copy made mid-combat can't attack this combat anyway)
 fn cube_wants(g: &Game, p: PlayerId, c: CardId, cap: i32) -> bool {
     let d = g.db.get(c);
+    if crate::impls::draconic_visitor::held(g, p, c) {
+        return false;
+    }
     if d.land || d.cmc as i32 > cap || d.xcount > 0 || d.has_subtype("aura") || !castable(g, p, c, "lib") {
         return false;
     }
