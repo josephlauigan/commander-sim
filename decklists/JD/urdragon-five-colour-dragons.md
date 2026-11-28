@@ -80,7 +80,7 @@ The deck's weakness is reaching its commander, so a package of cards works on sp
 - **Rhythm of the Wild** ({1}{R}{G} enchantment): creature spells you cast can't be countered, and each nontoken creature you control has riot (it enters with your choice of a +1/+1 counter or haste). The Ur-Dragon, every Dragon, Garth and Spark Double resolve through a counterspell, and the haste choice lets any nontoken creature, a Dragon included, attack the turn it comes down. It does nothing by itself: Twinflame, Doubling Season and the tutors can still be countered, and it does not stop removal.
 - **Mithril Coat** ({3}, flash Equipment, itself indestructible): when it enters, attach it to a legendary creature you control; the equipped creature has indestructible. Equip {3} to
   move it. Flash it in at an opponent's end step or in response to a destroy effect or a destroy wipe aimed at a legendary creature (The Ur-Dragon on the battlefield, Garth, Lathliss, Miirym,
-  Niv-Mizzet, Old Gnawbone, either Smaug, Kura, Ganax, Kyodai, Tiamat, Tymna) and that creature survives. It does nothing against exile, bounce, -X/-X, a sacrifice or a counterspell, and Terror of the Peaks, Goldspan Dragon and
+  Niv-Mizzet, Old Gnawbone, either Smaug, Kura, Kyodai, Tiamat, Tymna) and that creature survives. It does nothing against exile, bounce, -X/-X, a sacrifice or a counterspell, and Terror of the Peaks, Goldspan Dragon and
   the other non-legendary Dragons cannot be the target of its enter trigger (they take the {3} equip).
 - **Giver of Runes** ({W}, a 1/2): {T}: another target creature you control gains protection from colorless or from a colour of your choice until end of turn. It needs a turn without summoning
   sickness first. It stops targeted removal and damage of one colour (and blockers of that colour) on the key Dragon, but not a wipe that does not target.
@@ -107,7 +107,8 @@ protection up.
 - **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror, Scourge or Tempest
   trigger happens twice. **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon for each nontoken Dragon,
   which feeds every one of those triggers again. **Doubling Season** doubles Lathliss's tokens.
-- **Ganax, Astral Hunter** ({4}{R}) makes a Treasure whenever it or another Dragon enters. **Niv-Mizzet, the Firemind**
+- **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
+- **Niv-Mizzet, the Firemind**
   ({2}{U}{U}{R}{R}) pings any target for every card you draw (every Ur-Dragon attack, Rhystic Study, The One Ring, The Theorist, Tymna's postcombat draw, Relic of Sauron's loot,
   its own {T}: draw).
   **Utvara Hellkite** ({6}{R}{R}) makes a 6/6 flying Dragon for each Dragon that attacks, and each of those Dragons
@@ -156,7 +157,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 | Cost | Dragons | Role |
 |---|---|---|
 | 4 | Smaug the Magnificent, Nicol Bolas the Ravager, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; discard and a flip into a planeswalker; a flash flier that protects one permanent (see Protection) |
-| 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Ganax, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
+| 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
 | 6 | Lathliss, Miirym, Dragonlord Dromoka, Hellkite Tyrant, Shivan Dragon, Niv-Mizzet | Engines and finishers |
 | 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops The Ur-Dragon drops in free; Morophon is a Dragon (changeling) and makes the commander cost {4}; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
 | 8-9 | Utvara Hellkite (8), Summon: Bahamut (9) | The finishers: a Dragon-attack engine and a slow four-chapter removal, card draw and burn |
@@ -190,7 +191,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 the dual that fixes your colours. A turn-1 dork or Sol Ring into a turn-2 four-drop (Smaug), or Mana Vault into a turn-2 five-drop, is the
 strongest start. Sylvan Library is a good turn-2 play when the hand has no ramp.
 
-**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons and The Ur-Dragon, then the cheap Dragons (Smaug the Magnificent, Bolas, Ganax)
+**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons and The Ur-Dragon, then the cheap Dragons (Smaug the Magnificent, Bolas)
 and an engine (Rhystic Study, The One Ring, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
 
@@ -308,8 +309,8 @@ blue 15, black 17, red 20 and green 16, counting the fetches and the three any-c
 Maelstrom adding one more of each for Dragon spells and Orchard adding what the table's lands make. Red is the heaviest
 colour (RR on most Dragons, RRR on Scourge of Valkas), then green and black; white and blue are the thinnest, for
 Niv-Mizzet and The Theorist ({U}{U}), Fact or Fiction, Tymna and Giver of Runes. Add the mana creatures and rocks (Talisman of Hierarchy makes {W} or {B}, Talisman of Curiosity {G} or {U}): Arcane Signet, Birds, Mox Jasper (with a
-Dragon out) and Delighted Halfling make any colour, and Treasures from Goldspan, Ganax, Smaug and
-Old Gnawbone fix the rest. The deck has 17 legendary creatures besides the commander, so Minas Tirith
+Dragon out) and Delighted Halfling make any colour, and Treasures from Goldspan, Smaug and
+Old Gnawbone fix the rest. The deck has 16 legendary creatures besides the commander, so Minas Tirith
 enters untapped once one is out. With no basic land, a Blood Moon turns every land in the deck into a Mountain that makes only {R}: red is the
 only colour the lands make, and the other four come from the rocks, the mana creatures and Treasures.
 
@@ -323,9 +324,9 @@ or Jeweled Lotus). Tell the table about the combo before the game.
 
 **Commander (1).** The Ur-Dragon
 
-**Creatures (34).** Avacyn's Pilgrim, Birds of Paradise, Delighted Halfling, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Garth One-Eye, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Nicol Bolas, the Ravager, Niv-Mizzet, the Firemind, Old Gnawbone, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Shivan Dragon, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat, Tymna the Weaver, Utvara Hellkite
+**Creatures (33).** Avacyn's Pilgrim, Birds of Paradise, Delighted Halfling, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Garth One-Eye, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Nicol Bolas, the Ravager, Niv-Mizzet, the Firemind, Old Gnawbone, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Shivan Dragon, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat, Tymna the Weaver, Utvara Hellkite
 
-**Artifacts (11).** Arcane Signet, Mana Vault, Mithril Coat, Mox Jasper, Relic of Sauron, Sapphire Medallion, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
+**Artifacts (12).** Arcane Signet, Cosmic Cube, Mana Vault, Mithril Coat, Mox Jasper, Relic of Sauron, Sapphire Medallion, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
 **Enchantments (5).** Doubling Season, Dragon Tempest, Rhystic Study, Rhythm of the Wild, Sylvan Library
 
@@ -352,6 +353,7 @@ or Jeweled Lotus). Tell the table about the combo before the game.
 1 Chaos Warp
 1 City of Brass
 1 Command Tower
+1 Cosmic Cube
 1 Crux of Fate
 1 Delighted Halfling
 1 Demonic Tutor
@@ -365,7 +367,6 @@ or Jeweled Lotus). Tell the table about the combo before the game.
 1 Field of the Dead
 1 Fierce Guardianship
 1 Flooded Strand
-1 Ganax, Astral Hunter
 1 Garth One-Eye
 1 Giver of Runes
 1 Glorybringer

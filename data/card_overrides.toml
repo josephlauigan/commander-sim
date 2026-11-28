@@ -1830,6 +1830,12 @@ dsl = []
 status = "Full"
 note = "+2 two 1/1 Elf Druids that tap for {G}; -2 destroy an artifact or enchantment; -6 draw per green creature"
 
+["Cosmic Cube"]
+ward = 2
+dsl = []
+status = "Full"
+note = "ward {2}; whenever you attack, look at the top six, cast one free (mana value up to the greatest power among your attackers), the rest to the bottom in a random order (card code in t45_urdragon.rs)"
+
 ["Frost Titan"]
 tags = "pow=6 bomb=6"
 ward = 2

@@ -46,6 +46,7 @@
 # 2026-11-27 (JD): Marchesa: Dimir Signet, The Ozolith and Mulldrifter (recorded `proxy`, INFERRED) out for Pawn of Ulamog, Carrier Thrall and Grim Servant, and Dragonskull Summit (recorded `proxy`, INFERRED) out for Unsummon, all four incoming cards `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed.
 # 2026-11-27 (JD): Karn, Legacy Reforged: Sword of Sinew and Steel (a proxy here) out for Buster Sword (his copy, from the Karn, Gilded Guardian deck: `have`; one copy, so it leaves the Gilded deck). Karn, Gilded Guardian: Buster Sword out for Sword of Fire and Ice (his owned spare: `have`, leaves the spare list; Reforged keeps its own Sword of Fire and Ice as `proxy`).
 # 2026-11-28 (JD): Marchesa: Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel (his copy, `have`; he is selling it, so it goes to the spare list marked as for sale) out for Falkenrath Noble, recorded `proxy` (JD, 11-26: "i can proxy any card"): PROVISIONAL, JD will confirm. The Marchesa deck is still unconfirmed.
+# 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -302,11 +303,11 @@ proxy = [
   "Birds of Paradise",
   "Blood Crypt",
   "Cavern of Souls",
+  "Cosmic Cube",
   "Demonic Tutor",
   "Doubling Season",
   "Dragon Tempest",
   "Flooded Strand",
-  "Ganax, Astral Hunter",
   "Goldspan Dragon",
   "Lathliss, Dragon Queen",
   "Llanowar Elves",
