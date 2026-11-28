@@ -457,6 +457,7 @@ missing = []
 # 2026-11-27 (JD): Myr Battlesphere and Meteor Golem (proxies here) out, Darksteel Forge and Molecule Man in (he owns both: `have`); his owned Urza's Mine, Urza's Power Plant and Urza's Tower (from the Arzakon deck) are `have` here. Urza's Saga stays `proxy` (his copy is in the Arzakon deck). Still unconfirmed: every other status is the 11-26 default.
 have = [
   "Darksteel Forge",
+  "Buster Sword",
   "Karn's Bastion",
   "Molecule Man",
   "Nevinyrral's Disk",
@@ -525,7 +526,6 @@ proxy = [
   "Sword of Feast and Famine",
   "Sword of Fire and Ice",
   "Sword of Forge and Frontier",
-  "Sword of Sinew and Steel",
   "Sword of Truth and Justice",
   "Sword of War and Peace",
   "Sword of the Animist",

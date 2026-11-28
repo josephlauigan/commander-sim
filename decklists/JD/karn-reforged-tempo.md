@@ -16,8 +16,8 @@ to chump blockers when Karn has no evasion. **Every number below is a count from
 | **Commander** | Karn, Legacy Reforged ({5}, legendary artifact creature — Golem, power and toughness each equal to the greatest mana value among artifacts you control; colourless) |
 | **Bracket** | 4: six Game Changers, one lock and one one-sided sweeper (Nevinyrral's Disk with Darksteel Forge); no infinite line that ends the game. Played against Tier 4 and Tier 5 |
 | **Game Changers (6)** | Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond, The One Ring |
-| **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the seven newest cards (Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque, Nevinyrral's Disk, Karn's Bastion) are Full; the limits are under Limits |
-| **Buys** | None: every card he does not own is proxied. He owns Darksteel Forge, Molecule Man, Nevinyrral's Disk, Karn's Bastion, Urza's Mine, Urza's Power Plant and Urza's Tower; the other cards, Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist and Liquimetal Torque among them, are recorded as proxies until he marks which he has |
+| **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the seven newest cards (Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque, Nevinyrral's Disk, Karn's Bastion) and Buster Sword are Full; the limits are under Limits |
+| **Buys** | None: every card he does not own is proxied. He owns Darksteel Forge, Molecule Man, Nevinyrral's Disk, Karn's Bastion, Buster Sword, Urza's Mine, Urza's Power Plant and Urza's Tower; the other cards, Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist and Liquimetal Torque among them, are recorded as proxies until he marks which he has |
 
 ## Strategy
 
@@ -62,11 +62,14 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    plays the top artifact, Mazemind Tome and Scroll Rack sink Karn's mana, Sensei's Divining Top finds the next piece,
    Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule), and Manifold Key ({3}, {T}) makes Karn unblockable for the turn, paid by his own mana.
 4. **Equipment and threats (16).** Nine Swords and equipment (Fire and Ice, Feast and Famine, Truth and Justice, Forge and
-   Frontier, War and Peace, Sinew and Steel, Sword of the Animist, Batterskull, Umezawa's Jitte), Shadowspear, Champion's Helm and Whispersilk
+   Frontier, War and Peace, Buster Sword, Sword of the Animist, Batterskull, Umezawa's Jitte), Shadowspear, Champion's Helm and Whispersilk
    Cloak (unblockable and shroud), Wurmcoil Engine, Steel Hellkite, Triplicate Titan and Blightsteel
    Colossus. Rogue's Passage ({4}, {T}) makes Karn unblockable too, paid by Karn's mana. Sword of the Animist ({2}, equip {2}
    paid by Karn's mana) gives +1/+1 and, each time the equipped creature attacks, puts a basic land (a Wastes) onto the battlefield tapped:
-   lands that cast the nonartifact cards and the stuck six-drops and bigger.
+   lands that cast the nonartifact cards and the stuck six-drops and bigger. Buster Sword ({3}, equip {2}) gives +3/+2 and, when the
+   equipped creature deals combat damage to a player, draws a card and then casts a spell from hand with mana value up to that damage
+   for free. Karn's power is his greatest artifact's mana value (9 with Darksteel Forge, 12 with Blightsteel), so a hit deals 8 to 15
+   damage and casts nearly anything in hand: Molecule Man, a planeswalker, Mycosynth Lattice, Blightsteel.
 5. **Planeswalkers (5).** Tezzeret, Cruel Captain, Karn, the Great Creator (opponents' artifacts can't use their abilities),
    Karn, Scion of Urza, Ugin, the Ineffable and Ugin, the Spirit Dragon.
 6. **Interaction (6).** Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and
@@ -112,6 +115,7 @@ Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only f
 - Kozilek's Command: the simulator pays its {C}{C} with any two mana (a real table needs colourless mana); few of this deck's sources make coloured mana, so the overstatement is small. The AI spends all spare mana on X and takes the best two modes; it may not hold the card for a response.
 - Karn's Bastion proliferates at the end of the turn when it helps; whether Karn's upkeep mana can pay for it at the end step in the engine was not checked.
 - Liquimetal Torque's second ability is used by the AI in one case only (Karn is ready to attack and a nonartifact permanent of ours has a mana value two or more above his size); a person can always use it.
+- Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked. The AI casts the highest-mana-value permanent in hand that the damage covers (or an instant or sorcery worth casting free); a person picks or declines.
 - Sword of the Animist can fetch only Wastes here (the deck's only basic land type; eleven in the library).
 
 ## Mana
@@ -158,7 +162,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (5).** Tezzeret, Cruel Captain, Karn, the Great Creator, Ugin, the Spirit Dragon, Karn, Scion of Urza, Ugin, the Ineffable
 
-**Threats and equipment (16).** Wurmcoil Engine, Steel Hellkite, Blightsteel Colossus, Triplicate Titan, Sword of Fire and Ice, Sword of Feast and Famine, Sword of Truth and Justice, Sword of Forge and Frontier, Sword of War and Peace, Sword of Sinew and Steel, Sword of the Animist, Whispersilk Cloak, Batterskull, Umezawa's Jitte, Shadowspear, Champion's Helm
+**Threats and equipment (16).** Wurmcoil Engine, Steel Hellkite, Blightsteel Colossus, Triplicate Titan, Sword of Fire and Ice, Sword of Feast and Famine, Sword of Truth and Justice, Sword of Forge and Frontier, Sword of War and Peace, Buster Sword, Sword of the Animist, Whispersilk Cloak, Batterskull, Umezawa's Jitte, Shadowspear, Champion's Helm
 
 **Interaction (6).** Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and Weakstone, Kozilek's Command, Nevinyrral's Disk
 
@@ -179,6 +183,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Blightsteel Colossus
 1 Bonders' Enclave
 1 Buried Ruin
+1 Buster Sword
 1 Champion's Helm
 1 Cityscape Leveler
 1 Coalition Relic
@@ -237,7 +242,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sword of Feast and Famine
 1 Sword of Fire and Ice
 1 Sword of Forge and Frontier
-1 Sword of Sinew and Steel
 1 Sword of Truth and Justice
 1 Sword of War and Peace
 1 Sword of the Animist
