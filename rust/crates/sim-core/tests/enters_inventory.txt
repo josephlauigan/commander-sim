@@ -333,6 +333,7 @@ Ral and the Implicit Maze | Etb | N |  | chapter I triggers on the lore counter 
 Rancor | Etb | S
 Reality Acid | Etb | S
 Reaper King | Etb | T | | a triggered ability on the stack: destroy target permanent when another Scarecrow you control enters (the target is chosen as it goes on the stack)
+Reaper King | TokensEnter | T | | enter_queues: queues its real Etb triggers once per created Scarecrow token
 Reckless Fireweaver | Etb | T
 Reckless Fireweaver | TokenCreated | T
 Recruiter of the Guard | Etb | T
