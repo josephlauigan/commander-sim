@@ -6,7 +6,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::ai::brain::{self, Situation};
-use sim_core::engine::{cast, zones};
+use sim_core::engine::{cast, stack, zones};
 use sim_core::hooks::Action;
 use sim_core::human::legal::{GyKind, check_cast_gy, gy_mode};
 use sim_core::ids::CardId;
@@ -35,6 +35,10 @@ fn names(g: &Game, cs: &[CardId]) -> Vec<String> {
 
 fn in_exile(g: &Game, p: PlayerId, name: &str) -> bool {
     g.player(p).exile.iter().any(|&c| &*g.db.get(c).name == name)
+}
+
+fn in_hand(g: &Game, p: PlayerId, name: &str) -> bool {
+    g.player(p).hand.iter().any(|&c| &*g.db.get(c).name == name)
 }
 
 fn in_gy(g: &Game, p: PlayerId, name: &str) -> bool {
@@ -122,10 +126,14 @@ fn the_flashback_cost_is_the_mana_cost_and_a_person_casts_it_once_then_it_is_exi
     let _asked = person(&mut g, |_| Some(0));
     cast_snap(&mut g, P0);
     assert_eq!(gy_mode(&g, P0, c), Some((GyKind::Flashback, 0, "B".to_string())), "its mana cost, {{B}}");
-    pool(&mut g, P0, &[('B', 1)]);
-    let h = seat(&mut g, P0, vec![act(json!({"do": "cast", "zone": "gy", "card": 0})), pass()]);
+    // without {B} it can't be cast (the flashback cost is not free)
+    let _h = seat(&mut g, P0, vec![act(json!({"do": "cast", "zone": "gy", "card": 0})), pass()]);
     sim_core::human::human::human_main(&mut g, P0, false).unwrap();
-    assert_eq!(pool_text(&g, P0).matches('B').count(), 3, "paid {{B}}, Dark Ritual added BBB; told {:?}", h.told());
+    assert!(in_gy(&g, P0, "Dark Ritual"), "no mana, no cast");
+    // with {B} it is (the mana it adds empties with the phase)
+    pool(&mut g, P0, &[('B', 1)]);
+    let _h = seat(&mut g, P0, vec![act(json!({"do": "cast", "zone": "gy", "card": 0})), pass()]);
+    sim_core::human::human::human_main(&mut g, P0, false).unwrap();
     assert!(in_exile(&g, P0, "Dark Ritual"), "exiled after it resolved");
     assert!(!in_gy(&g, P0, "Dark Ritual"));
     assert_eq!(gy_mode(&g, P0, c), None, "gone: it cannot be cast twice");
@@ -140,7 +148,10 @@ fn force_of_will_from_the_graveyard_costs_its_mana_cost_with_no_alternative_cost
     // {3}{U}{U}: the card's mana cost; flashback is itself an alternative cost (CR 118.9), so no pitch is offered
     assert_eq!(gy_mode(&g, P0, c), Some((GyKind::Flashback, 3, "UU".to_string())));
     hand(&mut g, P0, &["Brainstorm"]); // a blue card in hand that Force's pitch would exile
-    assert_eq!(check_cast_gy(&g, P0, c), None);
+    let why = check_cast_gy(&g, P0, c).expect("the pool is empty: the mana cost is not paid by pitching a card");
+    assert!(why.contains("{3}{U}{U}"), "{why}");
+    pool(&mut g, P0, &[('U', 2), ('C', 3)]);
+    assert_eq!(check_cast_gy(&g, P0, c), None, "payable with {{3}}{{U}}{{U}}");
 }
 
 #[test]
@@ -149,6 +160,7 @@ fn a_sorcery_is_castable_from_the_graveyard_only_at_sorcery_speed() {
     let c = to_gy(&mut g, P0, &["Demonic Tutor"])[0];
     let _asked = person(&mut g, |_| Some(0));
     cast_snap(&mut g, P0);
+    pool(&mut g, P0, &[('B', 2)]);
     assert_eq!(check_cast_gy(&g, P0, c), None, "your main phase, empty stack");
     g.step = Step::End;
     assert!(check_cast_gy(&g, P0, c).is_some(), "not in your end step: it is a sorcery");
@@ -167,6 +179,7 @@ fn an_instant_is_castable_from_the_graveyard_on_the_opponents_turn_the_turn_it_w
     let _asked = person(&mut g, |_| Some(0));
     cast_snap(&mut g, P0);
     assert_eq!(gy_mode(&g, P0, c), Some((GyKind::Flashback, 0, "B".to_string())));
+    pool(&mut g, P0, &[('B', 1)]);
     assert_eq!(check_cast_gy(&g, P0, c), None, "an instant at the opponent's end step");
 }
 
@@ -195,7 +208,11 @@ fn the_ai_is_offered_the_marked_card_as_a_flashback_option_at_its_cost() {
     let s = Situation::new(&g, P0);
     let opts = brain::extra_options(&mut g, P0, &s, false, true);
     let o = opts.iter().find(|o| matches!(&o.act, Some(Action::Cast { zone: Some("gy"), .. })));
-    assert!(o.is_some_and(|o| o.label.contains("Demonic Tutor")), "offered: {:?}", opts.iter().map(|o| &o.label).collect::<Vec<_>>());
+    assert!(
+        o.is_some_and(|o| o.label.contains("Demonic Tutor")),
+        "offered: {:?}",
+        opts.iter().map(|o| &o.label).collect::<Vec<_>>()
+    );
     // no mana: not offered
     let mut g2 = tbl();
     to_gy(&mut g2, P0, &["Demonic Tutor"]);
@@ -212,7 +229,7 @@ fn an_additional_cost_is_still_paid_diabolic_intent_sacrifices_a_creature() {
     cast_snap(&mut g, P0);
     let fodder = perm(&mut g, P0, "Sol Ring");
     let _ = fodder;
-    perm(&mut g, P0, "Squadron Hawk");
+    perm(&mut g, P0, "Dockside Extortionist");
     lands(&mut g, P0, "Swamp", 2, false);
     let c = card(&g, "Diabolic Intent");
     let before = g.player(P0).perms.iter().filter(|&&m| g.is_creature(m)).count();
@@ -338,15 +355,23 @@ fn blinking_snapcaster_marks_another_card() {
 #[test]
 fn hexing_squelcher_makes_the_flashback_spell_uncounterable() {
     let mut g = tbl();
-    to_gy(&mut g, P0, &["Dark Ritual"]);
+    to_gy(&mut g, P0, &["Cyclonic Rift"]);
     cast_snap(&mut g, P0);
+    perm(&mut g, P1, "Sol Ring");
+    let c = card(&g, "Cyclonic Rift");
+    // a counterspell answers the flashback cast like any other cast of the card
+    hand(&mut g, P1, &["Counterspell"]);
+    lands(&mut g, P1, "Island", 2, false);
+    let it = stack::spell_item(&mut g, P0, c, Ctx::default(), 9.0);
+    assert!(stack::counterable(&g, &it), "an ordinary spell can be countered");
     perm(&mut g, P0, "Hexing Squelcher");
-    perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");
-    pool(&mut g, P0, &[('B', 1)]);
-    let c = card(&g, "Dark Ritual");
+    let it = stack::spell_item(&mut g, P0, c, Ctx::default(), 9.0);
+    assert!(!stack::counterable(&g, &it), "spells you control can't be countered, the flashback cast too");
+    lands(&mut g, P0, "Island", 2, false);
     let ok = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("gy"), Ctx::default()).unwrap();
-    assert!(ok, "spells you control can't be countered");
-    assert!(in_exile(&g, P0, "Dark Ritual"));
+    assert!(ok, "it resolved");
+    assert!(in_exile(&g, P0, "Cyclonic Rift"), "exiled after resolving");
+    assert!(in_hand(&g, P1, "Counterspell"), "the counterspell was never cast");
 }
 
 #[test]
@@ -393,4 +418,16 @@ fn the_ai_rebuys_demonic_consultation_for_the_oracle_line_and_wins() {
     sim_core::impls::combos::attempt(&mut g, P0, i as i64).unwrap();
     assert!(g.over && g.winner == Some(P0), "Oracle with an empty library wins");
     assert!(in_exile(&g, P0, "Demonic Consultation"), "Consultation was cast from the graveyard and exiled");
+}
+
+#[test]
+fn the_ai_offers_to_cast_snapcaster_when_the_graveyard_has_a_spell_to_rebuy() {
+    let mut g = tbl();
+    to_gy(&mut g, P0, &["Demonic Tutor"]);
+    hand(&mut g, P0, &[SNAP]);
+    lands(&mut g, P0, "Island", 2, false);
+    lands(&mut g, P0, "Swamp", 2, false);
+    let opts = brain::main_options(&mut g, P0, false).unwrap();
+    let labels: Vec<String> = opts.iter().map(|o| format!("{} {:.2}", o.label, o.utility)).collect();
+    assert!(opts.iter().any(|o| o.label.contains(SNAP)), "Snapcaster is an option: {labels:?}");
 }

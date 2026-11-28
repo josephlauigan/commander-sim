@@ -62,8 +62,7 @@ pub fn forget(g: &mut Game, c: CardId) {
 
 /// may p cast c now by timing: an instant any time, a sorcery in its own main phase with the stack empty
 fn timing_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
-    g.db.get(c).instant
-        || (g.active == Some(p) && matches!(g.step, Step::Main1 | Step::Main2) && g.stack.is_empty())
+    g.db.get(c).instant || (g.active == Some(p) && matches!(g.step, Step::Main1 | Step::Main2) && g.stack.is_empty())
 }
 
 /// the options the AI has for the cards marked now (flashback for their mana cost): each scored by `card_utility` less
