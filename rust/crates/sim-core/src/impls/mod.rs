@@ -35,6 +35,7 @@ pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
 pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
+pub mod hall_echoes;
 pub mod karn;
 pub mod karn_cards;
 pub mod karn_engines;
@@ -142,6 +143,7 @@ pub mod zur; // --- urdragon-combos: the Ur-Dragon deck's three infinite combos 
 pub fn registry(db: &CardDb) -> Result<Registry, String> {
     let mut r = Registry::new(db);
     common::register(&mut r, db)?;
+    hall_echoes::register(&mut r, db)?;
     mycosynth_golem::register(&mut r, db)?;
     t1::register(&mut r, db)?;
     t2::register(&mut r, db)?;

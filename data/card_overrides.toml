@@ -10547,3 +10547,9 @@ tags = "pow=4 tgh=5 bomb=7"
 dsl = []
 status = "Full"
 note = "affinity for artifacts on this spell, and one additional affinity instance per live Golem for your artifact creature spells; complete artifact count includes artifact lands and all artifact token counters and DataKey::Artifact tokens. Named limit: Mycosynth Lattice's all-permanents-are-artifacts layer is not modelled. Karn's existing upkeep counter is unchanged."
+
+["Hall of Echoes"]
+tags = "c=C"
+dsl = []
+status = "Full"
+note = "{T}: {C}; {5}: this land becomes a copy of a creature you control until end of turn, without entering, retaining its physical land card; legend rule disabled for your permanents this turn; reverts before turn-boundary SBAs and unattaches Equipment. Named limits: no copies of tokens without a card; AI declines animated lands and zero-toughness copies, and makes no defensive activation on an opponent's turn."

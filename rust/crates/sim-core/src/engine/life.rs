@@ -358,6 +358,9 @@ fn sba_toughness(g: &mut Game) -> Res {
 /// Cheap: a player with fewer than two permanents is skipped, and names are compared only among legendary ones.
 fn sba_legend(g: &mut Game) -> Res {
     for i in 0..g.players.len() {
+        if g.players[i].flag_turn.get("hall_no_legend") == Some(&g.turn_stamp()) {
+            continue;
+        }
         // a land that is a copy (a person's Mirage Mirror) can duplicate a legendary land: lands count only then
         let copies = g.players[i].lands.iter().any(|&l| g.perm(l).phys.is_some());
         let n_lands = if copies { g.players[i].lands.len() } else { 0 };
@@ -397,7 +400,7 @@ fn sba_legend(g: &mut Game) -> Res {
                     + 0.5 * x.plus.max(0) as f64
                     + if x.token { 0.0 } else { 0.25 }
                     - if x.data.truthy(crate::state::DataKey::CopySac) { 10.0 } else { 0.0 }
-                    - if x.exc.revert_to.is_some() { 10.0 } else { 0.0 } // a Cursed Mirror that is a copy: the card is the real one
+                    - if x.exc.revert_to.is_some() || x.phys.is_some() { 10.0 } else { 0.0 } // a Cursed Mirror that is a copy: the card is the real one
                     - x.born as f64 * 1e-6
             };
             let pid = g.players[i].id;

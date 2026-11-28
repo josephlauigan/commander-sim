@@ -214,6 +214,8 @@ pub enum DataKey {
     Vanish,
     /// --- card-models-2: Shifting Woodland is a copy of a permanent card until end of turn (its own card is in `phys`)
     WoodlandCopy,
+    /// Hall of Echoes is temporarily a creature copy, with its physical land in `phys`.
+    HallCopy,
     /// --- card-models-3: the cipher cards encoded on this creature (a list of `Val::Card`; `card_models3::cipher_hit`)
     Cipher,
     /// --- card-models-3: a battle's defense counters (`card_models3::battle_enter`)

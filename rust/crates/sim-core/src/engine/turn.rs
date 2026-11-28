@@ -1247,6 +1247,11 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
 
 /// the start of p's turn: untap, upkeep, draw, the land drop (Python's `_step_start`)
 pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
+    // End land copies before the stamp changes or any other reversion can run SBAs (a Hall copying Karn).
+    crate::impls::t6_green2::woodland_revert(g);
+    for q in &mut g.players {
+        q.flag_turn.shift_remove("hall_no_legend");
+    }
     g.active = Some(p);
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
@@ -1266,7 +1271,6 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::alela::mirror_revert(g)?; // Mirage Mirror: copies end with the previous turn
     crate::impls::t6_scion::copy_revert(g); // --- scion: Scion of the Ur-Dragon's copy ends with the turn (cleanup)
     crate::impls::t0_stella::mirror_revert(g); // --- urdragon: Cursed Mirror is an artifact again
-    crate::impls::t6_green2::woodland_revert(g); // --- card-models-2: Shifting Woodland is a land again
     for q in &mut g.players {
         q.gy_start = q.gy.clone(); // what was there before this turn
         q.fb_grant = None; // flashback granted until end of turn ends with it (CR 514.2), also before a consecutive extra turn
