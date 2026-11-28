@@ -2154,6 +2154,11 @@ dsl = []
 status = "Full"
 note = ""
 
+["Grim Servant"]
+dsl = []
+status = "Full"
+note = "menace (compiled); the enter trigger is card code (impls/grim_servant.rs; the compiled search had no mana value limit): a stack trigger (Elesh Norn blanks or doubles it, Hushbringer blanks it, every entry triggers it) that counts your devotion to black as it resolves (each {B}, hybrid and Phyrexian symbols included, in the costs of your permanents that are on the battlefield and not phased out or face-down, Grim Servant itself included), searches for a card with mana value at most that (a land is 0), reveals it to your hand, shuffles (also when nothing was found) and loses you 3 life. The AI takes the plan's wished card, then the card it wants most that it does not hold; a person picks. Limits: a Grim Servant already gone from the battlefield when the trigger resolves no longer counts its {B}; devotion is read from the card's printed cost (a face-down permanent counts none; an Aura or effect that adds mana symbols is not modelled). tests/cards_grim_servant.rs"
+
 ["Grim Hireling"]
 tags = "pow=3 tgh=2"
 dsl = []
@@ -5387,6 +5392,10 @@ tags = "aura"
 dsl = []
 status = "Full"
 note = "draw on entry; protection from creatures (unblockable; no damage from creatures)"
+
+["Unsummon"]
+status = "Full"
+note = "return target creature to its owner's hand (compiled `bounce`, tags rem=bounce tgt=c): a token ceases to exist (no death trigger: no Blood Artist, Zulaport Cutthroat, Syr Konrad, Bastion of Remembrance, Mayhem Devil, Grave Pact, Pawn of Ulamog, Skullclamp or Marchesa return; an undying creature does not die), a stolen creature goes to its owner's hand, Auras on it go to the graveyard and Equipment stays unattached, a commander goes to the command zone (its tax unchanged), shroud and hexproof make it fizzle, your own bounced creature loses its counters and a recast one is a new object (Mikaeus's undying again), bouncing your own permanent turns on revolt. The AI casts it only as removal on the opponent's creature it values most (a commander over a plain creature; a trivial creature is left; at instant speed against a dangerous attacker). Limits: the sim never plays it as protection (never bounces its own creature in response, never saves Marchesa, Mikaeus or Yawgmoth) and never re-buys an enter trigger; a bounced commander always goes to the command zone, also when its owner would leave it in hand (a ticket); the AI values a token low, so it does not prefer a token; a target that gains protection from blue in response is not rechecked at resolution (an ignored probe). tests/cards_unsummon.rs"
 
 ["Urabrask, Heretic Praetor"]
 tags = "leg pow=4 tgh=4 haste"

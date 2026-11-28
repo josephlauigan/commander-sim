@@ -33,6 +33,7 @@ pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
 pub mod green_cards;
+pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
 pub mod karn;
 pub mod karn_cards;
 pub mod karn_engines;
@@ -246,5 +247,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
+    grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     Ok(r)
 }

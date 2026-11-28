@@ -49,3 +49,10 @@ score = 80
 [equip]
 holder = "commander"
 utility = 4.5
+
+# Darksteel Forge: its derived worth is in data/values_overrides.toml (it has no tags the profile reads, so it was never cast); 10
+# more once Karn is out (a {9} artifact makes him a 9/9 and adds to his upkeep mana). Still below the mana, Karn and the threats.
+[[prio_add]]
+cards = ["Darksteel Forge"]
+when = ["commander-out"]
+value = 10

@@ -1124,14 +1124,6 @@ fn molecule_man_prio(g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     48 + 2 * left
 }
 
-/// Darksteel Forge's cast priority: its derived worth (`data/values_overrides.toml`: it has no tags and no ability the profile
-/// reads, so it was 0 and never cast), and 10 more with Karn, Legacy Reforged out (a {9} artifact makes him a 9/9 and adds to
-/// his upkeep mana). Below the mana, Karn and the threats
-fn forge_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let karn = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).name == "Karn, Legacy Reforged");
-    crate::ai::values::cast_prio(g, p, c) + if karn { 10 } else { 0 }
-}
-
 // ======================================================== Retreat to Coralhelm
 /// landfall: untaps a tapped mana creature, else scry 1
 fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
@@ -3639,7 +3631,6 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     if db.id(MOLECULE_MAN).is_some() {
         r.card(db, MOLECULE_MAN)?.prio = Some(molecule_man_prio);
     }
-    r.card(db, "Darksteel Forge")?.prio = Some(forge_prio);
     r.card(db, "Sai, Master Thopterist")?.options = Some(sai);
     let c = r.card(db, "Sakashima's Protege")?;
     c.etb = Some(protege);

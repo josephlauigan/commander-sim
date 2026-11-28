@@ -36,6 +36,7 @@ pub const REVEALS: &[&str] = &[
     "Gifts Ungiven",
     "Goblin Matron",
     "Goblin Recruiter",
+    "Grim Servant",
     "Heliod's Pilgrim",
     "Higure, the Still Wind",
     "Idyllic Tutor",
