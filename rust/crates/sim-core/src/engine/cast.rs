@@ -882,7 +882,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
-    if zone != "gy" {
+    if zone != "gy" && zone != "copy" {
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
     }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing

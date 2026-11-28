@@ -13,9 +13,11 @@
 //!
 //! The trigger is an enters-caused ability like any other `etb` hook: an opponent's Elesh Norn, Mother of Machines
 //! and Hushbringer blank it, and your own Elesh Norn, Panharmonicon and the like run it once more per extra instance
-//! (each instance chooses its target; the AI never marks the same card twice). The target is chosen as the trigger
-//! resolves, after the table's window (the engine's convention for a hand-written trigger's target, as Sunpearl
-//! Kirin's). With no instant or sorcery in the graveyard the trigger is still put on the stack and does nothing.
+//! (each instance chooses its target; the AI never marks the same card twice, a person may name the same card for both).
+//! The target is chosen as the trigger goes on the stack, before the table's window (the Kyodai pattern: under the
+//! engine's probe the hook only reports whether the trigger goes on the stack, then it chooses once), and nothing
+//! happens if the chosen card has left the graveyard by the time it resolves. With no instant or sorcery in the
+//! graveyard the trigger is not put on the stack.
 //!
 //! AI (PROVISIONAL, never tuned by a sim): the target is the instant or sorcery card in the graveyard that scores best,
 //! and a card it can cast this turn comes first: a Demonic Consultation or Tainted Pact with Thassa's Oracle in hand
@@ -120,23 +122,17 @@ fn snapcaster_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(()); // (p is who controlled Snapcaster as it entered: the trigger's controller)
     }
-    if targets(g, p).is_empty() {
-        // no target: the trigger is still put on the stack (importance 0: no AI answers it)
-        trigger_window(g, p, Some(src), TRIGGER, Some(0.0))?;
-        return Ok(());
-    }
-    if !trigger_window(g, p, Some(src), TRIGGER, None)? {
-        return Ok(());
-    }
-    // the graveyard may have changed while the trigger was on the stack; a second instance names another card
-    let already = marked(g, p);
-    let all = targets(g, p);
-    let fresh: Vec<CardId> = all.iter().copied().filter(|c| !already.contains(c)).collect();
-    let cands = if fresh.is_empty() { all } else { fresh };
+    let cands = targets(g, p);
     if cands.is_empty() {
-        return Ok(());
+        return Ok(()); // no target: the ability is not put on the stack (CR 603.3d)
     }
-    let pick = if crate::human::is_human(g, p) {
+    if g.trig_probe {
+        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
+        return trigger_window(g, p, Some(src), TRIGGER, None).map(|_| ());
+    }
+    // the target is chosen as the trigger goes on the stack, before the table can respond
+    let human = crate::human::is_human(g, p);
+    let mut pick = if human {
         let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
         let k = choices::choose_one(
             g,
@@ -150,6 +146,21 @@ fn snapcaster_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         let Some(c) = ai_pick(g, p, &cands) else { return Ok(()) };
         c
     };
+    if !trigger_window(g, p, Some(src), TRIGGER, None)? {
+        return Ok(()); // countered
+    }
+    // the target left the graveyard in response (or became a new object): nothing happens
+    if !g.player(p).gy.contains(&pick) {
+        return Ok(());
+    }
+    // a second instance (Elesh Norn, Panharmonicon) resolves its copy first, so the AI, which chose before either
+    // marked anything, takes another card now rather than the same one twice; a person may name the same card
+    if !human && marked(g, p).contains(&pick) {
+        let fresh: Vec<CardId> = targets(g, p).into_iter().filter(|c| !marked(g, p).contains(c)).collect();
+        if let Some(c) = ai_pick(g, p, &fresh) {
+            pick = c;
+        }
+    }
     let st = g.turn_stamp();
     let pl = g.player_mut(p);
     if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {

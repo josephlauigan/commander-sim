@@ -125,7 +125,6 @@ fn granted_cost_does_not_inherit_printed_flashback_life_payment() {
 }
 
 #[test]
-#[ignore = "BUG: fb_grant survives consecutive turns with the same round/active TurnStamp"]
 fn consecutive_extra_turn_expires_the_grant_even_when_the_stamp_repeats() {
     let mut g = game();
     let c = grave(&mut g, P0, "Dark Ritual");
@@ -143,7 +142,6 @@ fn consecutive_extra_turn_expires_the_grant_even_when_the_stamp_repeats() {
 }
 
 #[test]
-#[ignore = "BUG: Snapcaster chooses its trigger target after players have responded"]
 fn trigger_target_is_chosen_before_the_response_window() {
     let mut g = game();
     grave(&mut g, P0, "Dark Ritual");
@@ -161,7 +159,6 @@ fn trigger_target_is_chosen_before_the_response_window() {
 }
 
 #[test]
-#[ignore = "BUG: the fresh-target filter forbids a person choosing the same legal target twice"]
 fn doubled_trigger_allows_a_person_to_choose_the_same_target_twice() {
     let mut g = game();
     let c = grave(&mut g, P0, "Dark Ritual");
@@ -182,7 +179,6 @@ fn doubled_trigger_allows_a_person_to_choose_the_same_target_twice() {
 }
 
 #[test]
-#[ignore = "BUG: after the original target leaves, Snapcaster retargets the newly resolved response spell"]
 fn removing_the_only_target_in_response_does_not_retarget_the_response_spell() {
     let mut g = game();
     let c = grave(&mut g, P0, "Dark Ritual");

@@ -148,10 +148,10 @@ fn force_of_will_from_the_graveyard_costs_its_mana_cost_with_no_alternative_cost
     // {3}{U}{U}: the card's mana cost; flashback is itself an alternative cost (CR 118.9), so no pitch is offered
     assert_eq!(gy_mode(&g, P0, c), Some((GyKind::Flashback, 3, "UU".to_string())));
     hand(&mut g, P0, &["Brainstorm"]); // a blue card in hand that Force's pitch would exile
-    let why = check_cast_gy(&g, P0, c).expect("the pool is empty: the mana cost is not paid by pitching a card");
-    assert!(why.contains("{3}{U}{U}"), "{why}");
+    // a counterspell is never cast from the graveyard as a counter (named limit), whatever the pool holds
     pool(&mut g, P0, &[('U', 2), ('C', 3)]);
-    assert_eq!(check_cast_gy(&g, P0, c), None, "payable with {{3}}{{U}}{{U}}");
+    let why = check_cast_gy(&g, P0, c).expect("a counterspell is refused from the graveyard");
+    assert!(why.contains("counters a spell"), "{why}");
 }
 
 #[test]
@@ -430,4 +430,25 @@ fn the_ai_offers_to_cast_snapcaster_when_the_graveyard_has_a_spell_to_rebuy() {
     let opts = brain::main_options(&mut g, P0, false).unwrap();
     let labels: Vec<String> = opts.iter().map(|o| format!("{} {:.2}", o.label, o.utility)).collect();
     assert!(opts.iter().any(|o| o.label.contains(SNAP)), "Snapcaster is an option: {labels:?}");
+}
+
+#[test]
+fn a_marked_counterspell_is_refused_for_a_person_with_the_named_limit() {
+    let mut g = tbl();
+    let c = to_gy(&mut g, P0, &["Counterspell"])[0];
+    let _asked = person(&mut g, |_| Some(0));
+    cast_snap(&mut g, P0);
+    assert_eq!(marked(&g, P0), vec![c]);
+    pool(&mut g, P0, &[('U', 2)]);
+    let why = check_cast_gy(&g, P0, c).expect("a counterspell cannot be cast from the graveyard as a counter");
+    assert!(why.contains("counters a spell"), "{why}");
+}
+
+#[test]
+fn with_no_target_the_trigger_is_not_put_on_the_stack() {
+    let mut g = tbl();
+    to_gy(&mut g, P0, &["Sol Ring"]);
+    let before = g.stack_pushes;
+    cast_snap(&mut g, P0);
+    assert_eq!(g.stack_pushes, before + 1, "only Snapcaster's own spell was on the stack: no trigger (CR 603.3d)");
 }

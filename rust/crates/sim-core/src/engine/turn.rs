@@ -1269,6 +1269,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::t6_green2::woodland_revert(g); // --- card-models-2: Shifting Woodland is a land again
     for q in &mut g.players {
         q.gy_start = q.gy.clone(); // what was there before this turn
+        q.fb_grant = None; // flashback granted until end of turn ends with it (CR 514.2), also before a consecutive extra turn
         q.mana.clear(); // the pools empty between turns (mana kept "until end of turn" too)
         q.pool.art = 0;
         q.pool.spell = 0;
