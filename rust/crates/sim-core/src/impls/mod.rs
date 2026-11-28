@@ -40,9 +40,6 @@ pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's en
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
 pub mod kefka;
 pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
-pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
-pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
-pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
@@ -124,6 +121,9 @@ pub mod t6_thanos; // --- thanos
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
+pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
+pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
+pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod tymna_cards;
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)

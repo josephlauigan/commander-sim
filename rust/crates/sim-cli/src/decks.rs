@@ -20,7 +20,8 @@ pub const FILES: [(&str, &str, &str); 7] = [
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 7] = ["sheoldred", "marchesa", "arzakon", "urdragon", "karn_gilded", "karn_reforged", "trostani"];
+pub const MINE: [&str; 7] =
+    ["sheoldred", "marchesa", "arzakon", "urdragon", "karn_gilded", "karn_reforged", "trostani"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
