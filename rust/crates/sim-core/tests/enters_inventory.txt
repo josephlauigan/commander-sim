@@ -377,6 +377,7 @@ Silverblade Paladin | Etb | T
 Skycoach Conductor // All Aboard | Etb | S |  | enters prepared
 Smaug, Wicked Worm | Etb | T
 Snake Umbra | Etb | S
+Snapcaster Mage | Etb | T
 Solitude | Etb | T
 Soul Enervation | Etb | T
 Soul of Windgrace | Etb | T
