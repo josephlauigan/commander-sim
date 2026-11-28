@@ -590,6 +590,25 @@ fn terror_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
     Ok(())
 }
 
+// Dragon tokens enter through TokensEnter, rather than Etb (Lathliss and Utvara included).
+fn valkas_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
+    for &t in toks {
+        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
+            valkas(g, src, p, t)?;
+        }
+    }
+    Ok(())
+}
+
+fn tempest_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
+    for &t in toks {
+        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
+            tempest(g, src, p, t)?;
+        }
+    }
+    Ok(())
+}
+
 /// Dragon ETB damage; firebreathing not used
 fn valkas(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
@@ -1749,8 +1768,14 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(terror);
     c.tokens_enter = Some(terror_tokens);
     *c = c.enter_trigger(Event::TokensEnter); // its enters trigger for tokens (a hook that runs now)
-    r.card(db, "Scourge of Valkas")?.etb = Some(valkas);
-    r.card(db, "Dragon Tempest")?.etb = Some(tempest);
+    let c = r.card(db, "Scourge of Valkas")?;
+    c.etb = Some(valkas);
+    c.tokens_enter = Some(valkas_tokens);
+    *c = c.enter_trigger(Event::TokensEnter);
+    let c = r.card(db, "Dragon Tempest")?;
+    c.etb = Some(tempest);
+    c.tokens_enter = Some(tempest_tokens);
+    *c = c.enter_trigger(Event::TokensEnter);
     r.card(db, "Drakuseth, Maw of Flames")?.attack = Some(drakuseth);
     r.card(db, "Balefire Dragon")?.combat_damage = Some(balefire);
     r.card(db, "Master of Cruelties")?.blocks = Some(moc);

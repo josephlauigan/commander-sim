@@ -115,6 +115,7 @@ Diplomatic Immunity | Etb | S
 Docent of Perfection // Final Iteration | Etb | S
 Dockside Extortionist | Etb | T | | a triggered ability on the stack (a window to respond; X is counted as it resolves)
 Doomwake Giant | Etb | T
+Dragon Tempest | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Dragon Tempest | Etb | T
 Dragon's Hoard | Etb | T
 Dragonlord Silumgar | Etb | T
@@ -359,6 +360,7 @@ Sakashima's Protege | Etb | S
 Samurai's Katana | Etb | T
 Satoru, the Infiltrator | Etb | T
 Scarlet Spider, Kaine | Etb | T
+Scourge of Valkas | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Scourge of Valkas | Etb | T
 Scute Swarm | Landfall | T
 Secluded Courtyard | Etb | S
