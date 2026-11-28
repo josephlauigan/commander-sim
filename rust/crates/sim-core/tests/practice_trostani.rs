@@ -248,3 +248,263 @@ fn the_scourge_trigger_is_named_once_on_the_stack() {
     assert!(seen.iter().any(|p| p.contains("Wildwood Scourge: a +1/+1 counter")), "{seen:?}");
     assert!(seen.iter().all(|p| !p.contains("Wildwood Scourge: Wildwood Scourge")), "{seen:?}");
 }
+
+// ------------------------------------------------------------------ the four "from among the top cards" spells and Genesis Hydra
+/// the cards of the P0 library's top, the last name on top
+fn on_top(g: &mut Game, names: &[&str]) {
+    for n in names {
+        let c = take(g, P0, n);
+        g.player_mut(P0).library.push(c);
+    }
+}
+
+fn sorted_names(g: &Game, cards: &[sim_core::ids::CardId]) -> Vec<String> {
+    let mut v: Vec<String> = cards.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+    v.sort();
+    v
+}
+
+fn hand_names(g: &Game) -> Vec<String> {
+    sorted_names(g, &g.player(P0).hand)
+}
+
+fn gy_names(g: &Game) -> Vec<String> {
+    sorted_names(g, &g.player(P0).gy)
+}
+
+/// the person's answer: the choice naming `want` (None: the way out, "none", the last choice)
+fn answer_card(prompt: &'static str, want: Option<&'static str>) -> impl Fn(&Request) -> Option<usize> + Send + Sync {
+    move |r| {
+        if !r.prompt.contains(prompt) {
+            return None;
+        }
+        match want {
+            Some(w) => with(r, w),
+            None => Some(r.choices.len() - 1),
+        }
+    }
+}
+
+fn cast_from_hand(g: &mut Game, name: &str) {
+    let c = hand(g, P0, &[name])[0];
+    sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+}
+
+/// the choices of the first question whose prompt contains `text`
+fn choices_of(h: &ScriptHuman, text: &str) -> Vec<String> {
+    h.asked().iter().find(|r| r.prompt.contains(text)).map(|r| r.choices.clone()).unwrap_or_default()
+}
+
+const FOUR: [&str; 4] = ["Austere Command", "Forest", "Serra Angel", "Cultivate"]; // Cultivate on top
+
+/// Follow the Lumarets: "Look at the top four cards of your library. You may reveal a creature or land card from among
+/// them and put it into your hand. ... Put the rest on the bottom of your library in a random order." The person
+/// chooses which of the creature and land cards (here the Forest, not the Angel the AI would take)
+#[test]
+fn follow_the_lumarets_asks_a_person_which_creature_or_land_card() {
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    let h = seat_person(&mut g, answer_card("Follow the Lumarets", Some("Forest")));
+    let n = g.player(P0).library.len() - 1; // (the spell itself leaves the library for the hand)
+    cast_from_hand(&mut g, "Follow the Lumarets");
+    assert_eq!(asked(&h, "Follow the Lumarets"), 1, "one card without a life gain: asked once");
+    let c = choices_of(&h, "Follow the Lumarets");
+    assert_eq!(c.len(), 3, "the Forest, the Angel and no card: not the two spells {c:?}");
+    assert!(c.iter().all(|x| !x.contains("Cultivate") && !x.contains("Austere")), "{c:?}");
+    assert_eq!(hand_names(&g), ["Forest"], "the person's pick");
+    assert_eq!(g.player(P0).library.len(), n - 1);
+    assert_eq!(
+        sorted_names(&g, &g.player(P0).library[..3]),
+        ["Austere Command", "Cultivate", "Serra Angel"],
+        "the rest on the bottom"
+    );
+}
+
+/// "you may": the person may reveal no card, and all four go to the bottom
+#[test]
+fn follow_the_lumarets_lets_a_person_take_no_card() {
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    let h = seat_person(&mut g, answer_card("Follow the Lumarets", None));
+    let n = g.player(P0).library.len() - 1; // (the spell itself leaves the library for the hand)
+    cast_from_hand(&mut g, "Follow the Lumarets");
+    assert_eq!(asked(&h, "Follow the Lumarets"), 1);
+    assert!(hand_names(&g).is_empty(), "no card taken");
+    assert_eq!(g.player(P0).library.len(), n);
+    assert_eq!(sorted_names(&g, &g.player(P0).library[..4]), ["Austere Command", "Cultivate", "Forest", "Serra Angel"]);
+}
+
+/// Infusion: "If you gained life this turn, you may instead reveal two creature and/or land cards": two questions, the
+/// second without the first card; declining the second keeps one card
+#[test]
+fn follow_the_lumarets_asks_a_person_twice_after_a_life_gain() {
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    life::gain(&mut g, P0, 2).unwrap();
+    let h = seat_person(&mut g, |r| {
+        if !r.prompt.contains("Follow the Lumarets") {
+            return None;
+        }
+        if r.prompt.contains("second") { with(r, "Serra") } else { with(r, "Forest") }
+    });
+    let n = g.player(P0).library.len() - 1; // (the spell itself leaves the library for the hand)
+    cast_from_hand(&mut g, "Follow the Lumarets");
+    assert_eq!(asked(&h, "Follow the Lumarets"), 2, "two cards: asked twice");
+    let second = h.asked().iter().filter(|r| r.prompt.contains("Follow the Lumarets")).nth(1).unwrap().choices.clone();
+    assert_eq!(second.len(), 2, "the Angel and no card; the Forest is already taken: {second:?}");
+    assert_eq!(hand_names(&g), ["Forest", "Serra Angel"]);
+    assert_eq!(g.player(P0).library.len(), n - 2);
+    assert_eq!(sorted_names(&g, &g.player(P0).library[..2]), ["Austere Command", "Cultivate"]);
+    // declining the second card keeps one
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    life::gain(&mut g, P0, 2).unwrap();
+    let h = seat_person(&mut g, |r| {
+        if !r.prompt.contains("Follow the Lumarets") {
+            return None;
+        }
+        if r.prompt.contains("second") { Some(r.choices.len() - 1) } else { with(r, "Forest") }
+    });
+    cast_from_hand(&mut g, "Follow the Lumarets");
+    assert_eq!(asked(&h, "Follow the Lumarets"), 2);
+    assert_eq!(hand_names(&g), ["Forest"]);
+}
+
+/// Malevolent Rumble: "Reveal the top four cards of your library. You may put a permanent card from among them into your
+/// hand. Put the rest into your graveyard. Create a 0/1 colorless Eldrazi Spawn creature token"
+#[test]
+fn malevolent_rumble_asks_a_person_which_permanent_card() {
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    let h = seat_person(&mut g, answer_card("Malevolent Rumble", Some("Forest")));
+    cast_from_hand(&mut g, "Malevolent Rumble");
+    assert_eq!(asked(&h, "Malevolent Rumble"), 1);
+    let c = choices_of(&h, "Malevolent Rumble");
+    assert_eq!(c.len(), 3, "the Forest, the Angel and no card: spells are not permanent cards {c:?}");
+    assert_eq!(hand_names(&g), ["Forest"], "the person's pick, not the Angel the AI would take");
+    assert_eq!(
+        gy_names(&g),
+        ["Austere Command", "Cultivate", "Malevolent Rumble", "Serra Angel"],
+        "the rest into the graveyard"
+    );
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).ttypes.contains(&"spawn")), "the Spawn");
+}
+
+#[test]
+fn malevolent_rumble_lets_a_person_take_no_card_and_still_makes_the_spawn() {
+    let mut g = tbl();
+    on_top(&mut g, &FOUR);
+    let h = seat_person(&mut g, answer_card("Malevolent Rumble", None));
+    cast_from_hand(&mut g, "Malevolent Rumble");
+    assert_eq!(asked(&h, "Malevolent Rumble"), 1);
+    assert!(hand_names(&g).is_empty());
+    assert_eq!(gy_names(&g), ["Austere Command", "Cultivate", "Forest", "Malevolent Rumble", "Serra Angel"]);
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).ttypes.contains(&"spawn")), "the Spawn");
+}
+
+/// Something Worth Saving: "Mill four cards. You may put a permanent card from among them into your hand. You gain 1 life."
+#[test]
+fn something_worth_saving_asks_a_person_which_permanent_card() {
+    for want in [Some("Forest"), None] {
+        let mut g = tbl();
+        on_top(&mut g, &FOUR);
+        let h = seat_person(&mut g, answer_card("Something Worth Saving", want));
+        let life0 = g.player(P0).life;
+        cast_from_hand(&mut g, "Something Worth Saving");
+        assert_eq!(asked(&h, "Something Worth Saving"), 1);
+        assert_eq!(g.player(P0).life, life0 + 1, "the life is gained either way");
+        match want {
+            Some(_) => {
+                assert_eq!(hand_names(&g), ["Forest"]);
+                assert_eq!(gy_names(&g), ["Austere Command", "Cultivate", "Serra Angel", "Something Worth Saving"]);
+            }
+            None => {
+                assert!(hand_names(&g).is_empty());
+                assert_eq!(
+                    gy_names(&g),
+                    ["Austere Command", "Cultivate", "Forest", "Serra Angel", "Something Worth Saving"]
+                );
+            }
+        }
+    }
+}
+
+/// Satyr Wayfinder: "When this creature enters, reveal the top four cards of your library. You may put a land card from
+/// among them into your hand. Put the rest into your graveyard."
+#[test]
+fn satyr_wayfinder_asks_a_person_which_land_card() {
+    for want in [Some("Plains"), None] {
+        let mut g = tbl();
+        on_top(&mut g, &["Plains", "Serra Angel", "Forest", "Cultivate"]);
+        let h = seat_person(&mut g, answer_card("Satyr Wayfinder", want));
+        let c = take(&mut g, P0, "Satyr Wayfinder");
+        sim_core::engine::zones::enter(&mut g, P0, c, Default::default()).unwrap();
+        assert_eq!(asked(&h, "Satyr Wayfinder"), 1);
+        let choices = choices_of(&h, "Satyr Wayfinder");
+        assert_eq!(choices.len(), 3, "the two lands and no card {choices:?}");
+        match want {
+            Some(_) => {
+                assert_eq!(hand_names(&g), ["Plains"], "the person's pick, not the first land the AI would take");
+                assert_eq!(gy_names(&g), ["Cultivate", "Forest", "Serra Angel"]);
+            }
+            None => {
+                assert!(hand_names(&g).is_empty());
+                assert_eq!(gy_names(&g), ["Cultivate", "Forest", "Plains", "Serra Angel"]);
+            }
+        }
+    }
+}
+
+/// Genesis Hydra: "When you cast this spell, reveal the top X cards of your library. You may put a nonland permanent
+/// card with mana value X or less from among them onto the battlefield. Then shuffle the rest into your library."
+#[test]
+fn genesis_hydra_asks_a_person_which_permanent_card() {
+    for want in [Some("Birds"), None] {
+        let mut g = tbl();
+        // X = 3: the top three are Serra Angel (mana value 4: too big), Birds of Paradise and Wall of Omens (the AI's pick)
+        on_top(&mut g, &["Serra Angel", "Birds of Paradise", "Wall of Omens"]);
+        let h = seat_person(&mut g, answer_card("Genesis Hydra", want));
+        let n = g.player(P0).library.len() - 1; // (the Hydra itself is taken out of the library)
+        g.last_x = 3;
+        let c = take(&mut g, P0, "Genesis Hydra");
+        let hydra = sim_core::engine::zones::enter(
+            &mut g,
+            P0,
+            c,
+            sim_core::engine::zones::Enter { was_cast: true, ..Default::default() },
+        )
+        .unwrap();
+        assert_eq!(asked(&h, "Genesis Hydra"), 1);
+        let choices = choices_of(&h, "Genesis Hydra");
+        assert_eq!(choices.len(), 3, "Birds, Wall and no card; not the 4-drop {choices:?}");
+        assert_eq!(g.perm(hydra).plus, 3, "X counters");
+        let on_bf = |name: &str| g.player(P0).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == name);
+        match want {
+            Some(_) => {
+                assert!(on_bf("Birds of Paradise") && !on_bf("Wall of Omens"), "the person's pick");
+                assert_eq!(g.player(P0).library.len(), n - 1, "the rest shuffled back");
+            }
+            None => {
+                assert!(!on_bf("Birds of Paradise") && !on_bf("Wall of Omens"));
+                assert_eq!(g.player(P0).library.len(), n, "all three shuffled back");
+            }
+        }
+    }
+}
+
+#[test]
+fn genesis_hydra_asks_a_person_nothing_when_no_card_fits() {
+    let mut g = tbl();
+    on_top(&mut g, &["Forest", "Serra Angel"]); // X = 2: a land and a 4-drop
+    let h = seat_person(&mut g, |_| None);
+    g.last_x = 2;
+    let c = take(&mut g, P0, "Genesis Hydra");
+    sim_core::engine::zones::enter(
+        &mut g,
+        P0,
+        c,
+        sim_core::engine::zones::Enter { was_cast: true, ..Default::default() },
+    )
+    .unwrap();
+    assert_eq!(asked(&h, "Genesis Hydra"), 0);
+}

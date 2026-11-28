@@ -1379,7 +1379,15 @@ fn hydra_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 !d.land && d.cmc as i32 <= x && (d.perm || d.creature)
             })
             .collect();
-        if let Some(y) = first_max(&ok, |y| (g.db.get(y).cmc, card_worth(g, o, y, false))) {
+        let pick = if crate::human::is_human(g, o) {
+            // "you may put a nonland permanent card with mana value X or less onto the battlefield": the person picks
+            let prompt =
+                format!("Genesis Hydra: put which permanent card (mana value {x} or less) onto the battlefield?");
+            crate::human::gaps_t2::pick_card(g, o, &ok, &prompt, Some("none"))?
+        } else {
+            first_max(&ok, |y| (g.db.get(y).cmc, card_worth(g, o, y, false)))
+        };
+        if let Some(y) = pick {
             remove_card(&mut top, y);
             crate::glog!(g, "    Genesis Hydra puts {} onto the battlefield", cname(g, y));
             enter(g, o, y, Enter::default())?;

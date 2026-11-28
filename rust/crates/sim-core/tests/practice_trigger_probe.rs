@@ -327,6 +327,9 @@ impl Human for Probe {
             }
             "attack" => Answer::Picks((0..req.choices.len()).collect()),
             "block" => Answer::Picks(vec![]),
+            // Genesis Hydra's cast trigger reveals the top X cards: X = 3 (the three Equipment `equipment_on_top` puts there),
+            // so the person has something to choose from
+            _ if req.prompt.starts_with("Genesis Hydra: choose X") => Answer::Pick(3),
             _ if req.prompt.ends_with(": which ability?") => {
                 let mut n = self.n_abil.lock().unwrap();
                 *n = (*n).max(req.choices.len());
@@ -553,6 +556,12 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
     }
     let m = if land {
         lands(&mut g, P0, put, 1, false)[0]
+    } else if key == "trostani" && put == "Genesis Hydra" && sc == Sc::Main1 {
+        // "when you cast this spell": the Hydra is cast from the person's hand (after the land drop), not put onto the
+        // battlefield; the Elves stand in for it as the card that must stay on the battlefield
+        let c = take(&mut g, P0, put);
+        g.player_mut(P0).hand.insert(1, c);
+        e0
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
         g.last_x = 6;

@@ -2001,7 +2001,20 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
             // the titania deck leaves its fetch lands in the graveyard, where Titania returns them
             let keep_fetch = crate::impls::titania::is_deck(g.player(p).key);
-            if let Some(i) = top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F))) {
+            if crate::human::is_human(g, p) {
+                // "you may put a land card from among them into your hand": the person picks one, or none
+                let lands: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).land).collect();
+                let prompt = "Satyr Wayfinder: put which land card into your hand?";
+                if let Some(l) = crate::human::gaps_t2::pick_card(g, p, &lands, prompt, Some("none"))?
+                    && let Some(i) = top.iter().position(|&c| c == l)
+                {
+                    top.remove(i);
+                    g.player_mut(p).hand.push(l);
+                    g.player_mut(p).seen.insert(l);
+                }
+            } else if let Some(i) =
+                top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F)))
+            {
                 let l = top.remove(i);
                 g.player_mut(p).hand.push(l);
             }

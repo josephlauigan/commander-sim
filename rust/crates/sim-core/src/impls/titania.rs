@@ -258,17 +258,41 @@ fn take_best(g: &mut Game, p: PlayerId, from: usize) {
     }
 }
 
-/// mill n cards, then take the best permanent card among them
-fn mill_take(g: &mut Game, p: PlayerId, n: usize) -> Res {
+/// a permanent card (a land or a permanent spell)
+fn permanent_card(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.land || d.perm || d.creature
+}
+
+/// a person's "you may put a card from among them into your hand": which one, or none
+fn person_take(g: &mut Game, p: PlayerId, from: usize, who: &str) -> Res {
+    let start = from.min(g.player(p).gy.len());
+    let cands: Vec<CardId> = g.player(p).gy[start..].iter().copied().filter(|&c| permanent_card(g, c)).collect();
+    let prompt = format!("{who}: put which permanent card into your hand?");
+    let Some(c) = crate::human::gaps_t2::pick_card(g, p, &cands, &prompt, Some("none"))? else { return Ok(()) };
+    let pl = g.player_mut(p);
+    if let Some(i) = pl.gy.iter().rposition(|&x| x == c) {
+        pl.gy.remove(i);
+        pl.hand.push(c);
+        pl.seen.insert(c);
+    }
+    Ok(())
+}
+
+/// mill n cards, then take the best permanent card among them (a person chooses which one, or none)
+fn mill_take(g: &mut Game, p: PlayerId, n: usize, who: &str) -> Res {
     let from = g.player(p).gy.len();
     crate::engine::zones::mill(g, p, n)?;
+    if crate::human::is_human(g, p) {
+        return person_take(g, p, from, who);
+    }
     take_best(g, p, from);
     Ok(())
 }
 
 /// Something Worth Saving: mill four, a permanent card from among them to your hand, gain 1 life
 fn worth_saving(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    mill_take(g, p, 4)?;
+    mill_take(g, p, 4, "Something Worth Saving")?;
     crate::engine::life::gain(g, p, 1)?;
     Ok(intern("gy"))
 }
@@ -276,7 +300,7 @@ fn worth_saving(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Malevolent Rumble: reveal the top four, a permanent card to your hand and the rest into the graveyard; an Eldrazi
 /// Spawn (0/1, "Sacrifice this token: Add {C}")
 fn rumble(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    mill_take(g, p, 4)?;
+    mill_take(g, p, 4, "Malevolent Rumble")?;
     let spec = Tokens {
         color: Some(crate::cards::Colors::NONE),
         types: vec!["eldrazi", "spawn"],
@@ -319,7 +343,7 @@ fn scout_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = kill {
         apply_removal(g, Some(p), t, "destroy", None)?;
     } else {
-        mill_take(g, p, 3)?;
+        mill_take(g, p, 3, "Scout the City")?;
         crate::engine::life::gain(g, p, 3)?;
     }
     Ok(intern("gy"))
@@ -329,8 +353,41 @@ fn scout_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// you gained life this turn); the rest go to the bottom in a random order
 fn lumarets(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let k = if super::green_cards::gained_life(g, p) { 2 } else { 1 };
+    if crate::human::is_human(g, p) {
+        lumarets_person(g, p, k)?;
+        return Ok(intern("gy"));
+    }
     super::t1::look_take(g, p, 4, &|g, c| g.db.get(c).creature || g.db.get(c).land, "hand", k)?;
     Ok(intern("gy"))
+}
+
+/// a person's Follow the Lumarets: "you may reveal a creature or land card from among them" (none is allowed), or with
+/// infusion "you may instead reveal two": a second pick after the first (declining it keeps just the one card)
+fn lumarets_person(g: &mut Game, p: PlayerId, k: usize) -> Res {
+    let n = g.player(p).library.len().min(4);
+    let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
+    let mut taken: Vec<CardId> = vec![];
+    for i in 0..k {
+        let cands: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).creature || g.db.get(c).land).collect();
+        let prompt = if i == 0 {
+            "Follow the Lumarets: reveal which creature or land card?"
+        } else {
+            "Follow the Lumarets: reveal a second creature or land card? (gained life this turn)"
+        };
+        let Some(c) = crate::human::gaps_t2::pick_card(g, p, &cands, prompt, Some("none"))? else { break };
+        if let Some(j) = top.iter().position(|&x| x == c) {
+            top.remove(j);
+        }
+        taken.push(c);
+    }
+    for c in taken {
+        let pl = g.player_mut(p);
+        pl.hand.push(c);
+        pl.seen.insert(c);
+    }
+    g.rng.shuffle(&mut top);
+    g.player_mut(p).library.splice(0..0, top); // the rest on the bottom in a random order
+    Ok(())
 }
 
 /// Glorious Decay, {1}{G}: destroy target artifact; or 4 damage to target creature with flying; or exile target card
