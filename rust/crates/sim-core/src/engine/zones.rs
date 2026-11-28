@@ -1999,6 +1999,17 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         Some("wayfinder") => {
             let n = g.player(p).library.len().min(4);
             let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
+            if !top.is_empty() {
+                // "reveal the top four cards of your library": the whole table sees them
+                let names: Vec<&str> = top.iter().map(|&c| g.db.get(c).name.as_ref()).collect();
+                crate::glog!(
+                    g,
+                    "    {} reveals the top {} cards of their library: {}",
+                    g.player(p).name,
+                    top.len(),
+                    names.join(", ")
+                );
+            }
             // the titania deck leaves its fetch lands in the graveyard, where Titania returns them
             let keep_fetch = crate::impls::titania::is_deck(g.player(p).key);
             if crate::human::is_human(g, p) {
@@ -2011,12 +2022,14 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                     top.remove(i);
                     g.player_mut(p).hand.push(l);
                     g.player_mut(p).seen.insert(l);
+                    crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
                 }
             } else if let Some(i) =
                 top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F)))
             {
                 let l = top.remove(i);
                 g.player_mut(p).hand.push(l);
+                crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
             }
             for c in top {
                 g.player_mut(p).gy.push(c);

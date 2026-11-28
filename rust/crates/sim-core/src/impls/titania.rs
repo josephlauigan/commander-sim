@@ -275,6 +275,7 @@ fn person_take(g: &mut Game, p: PlayerId, from: usize, who: &str) -> Res {
         pl.gy.remove(i);
         pl.hand.push(c);
         pl.seen.insert(c);
+        crate::glog!(g, "    {} takes {} into its hand", g.player(p).name, g.db.get(c).name);
     }
     Ok(())
 }
