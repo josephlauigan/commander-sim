@@ -171,16 +171,18 @@ fn mine_vibranium_moves_the_counters_gains_the_life_and_draws() {
     assert_eq!(g.player(P0).hand.len(), hand + 1);
 }
 
-/// moving is not putting: Doubling Season does not apply, and the life is the number moved
+/// moving is removing and putting (CR 122.5; Bioshift's ruling: placement effects apply): Doubling Season doubles what lands on
+/// the creature, and the life is the number moved off the land
 #[test]
-fn doubling_season_does_not_double_the_move() {
+fn doubling_season_doubles_the_counters_that_land_on_the_creature() {
     let (mut g, panther, land, bear) = loaded_table(3);
     perm(&mut g, P0, "Doubling Season");
-    g.perm_mut(land).plus = 3; // (Season doubled the enter counter of its own)
+    g.perm_mut(land).plus = 3;
     g.perm_mut(bear).plus = 0;
     g.player_mut(P0).life = 20;
     assert_eq!(mine_resolve(&mut g, panther, P0, land, bear).unwrap(), 3);
-    assert_eq!(g.perm(bear).plus, 3);
+    assert_eq!(g.perm(land).plus, 0);
+    assert_eq!(g.perm(bear).plus, 6);
     assert_eq!(g.player(P0).life, 23);
 }
 

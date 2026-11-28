@@ -87,8 +87,9 @@ Mentor adds one before each doubling is applied, in the order you choose.
 - **Black Panther, Wakandan King** ({G}{W}, 2/2 first strike) puts a +1/+1 counter on a land you control whenever it or another
   creature you control enters, so every creature leaves a counter that a sweeper or a blink cannot take. Keep them on one land:
   {3} moves all of that land's counters onto a creature, and you gain that much life (Heliod, Archangel of Thune and Rhox
-  Faithmender all read it) and draw a card. Doubling Season and Innkeeper's Talent level 3 double the counters put on the land;
-  the move itself is not doubled. Do not put them on Fabled Passage or Evolving Wilds.
+  Faithmender all read it) and draw a card. Doubling Season and Innkeeper's Talent level 3 double the counters put on the land,
+  and again the counters that land on the creature (the move removes and puts them), where Branching Evolution and Hardened Scales
+  apply too; the life is the number taken off the land. Do not put them on Fabled Passage or Evolving Wilds.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
   Doubling Season doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
   Wildwood Scourge grows once for each other creature that gets one).

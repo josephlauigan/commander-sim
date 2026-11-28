@@ -37,7 +37,8 @@ land for every creature that enters and cashes the pile in for {3} (life and a c
 against Anointed Procession, t3 and t4, loose, explain on) is still to run and needs JD's approval.
 - **Model** (`impls/trostani_panther.rs`, `tests/cards_trostani_panther.rs`): the enters trigger for each creature and each creature
   token; the counter goes through the counter effects (Doubling Season and Innkeeper's Talent level 3 double it, Branching
-  Evolution does not: a land is no creature); {3} moves all counters, which no doubler touches, gains that much life, draws a card,
+  Evolution does not: a land is no creature); {3} moves all counters (a removal and a placement: every counter effect applies to what
+  lands on the creature, Solemnity stops it; the Bioshift ruling and CR 122.5), gains the number removed, draws a card,
   and grows a Wildwood Scourge. The AI puts the counter on the land with the most (never Fabled Passage or Evolving Wilds) and
   mines at an opponent's end step onto its best creature; a person picks the land and the creature at any time.
 - **Ownership:** recorded as proxy until JD says whether he owns it.

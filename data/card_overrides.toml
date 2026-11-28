@@ -466,7 +466,7 @@ note = "sacrifice a creature for one with MV one higher, when it upgrades"
 ["Black Panther, Wakandan King"]
 dsl = []
 status = "Full"
-note = "first strike; whenever it or another creature you control enters (a creature token too, one trigger each), a +1/+1 counter on a land you control (through every counter effect: Doubling Season and Innkeeper's Talent level 3 double it, Branching Evolution and Hardened Scales do not; the AI picks the land with the most counters and never a land that fetches, a person picks); {3}: all +1/+1 counters on a land you control move onto a creature (not a placement: no doubler applies), you gain that much life and draw a card (the AI at an opponent's end step with the mana spare, onto its best creature; a person any time; Wildwood Scourge grows for the creature); impls/trostani_panther.rs"
+note = "first strike; whenever it or another creature you control enters (a creature token too, one trigger each), a +1/+1 counter on a land you control (through every counter effect: Doubling Season and Innkeeper's Talent level 3 double it, Branching Evolution and Hardened Scales do not; the AI picks the land with the most counters and never a land that fetches, a person picks); {3}: all +1/+1 counters on a land you control move onto a creature (removed from the land and put on the creature through every counter effect: Doubling Season, Branching Evolution and the rest apply to what lands, Solemnity stops the move), you gain the number removed and draw a card (the AI at an opponent's end step with the mana spare, onto its best creature; a person any time; Wildwood Scourge grows for the creature); impls/trostani_panther.rs"
 
 ["Black Market Connections"]
 types = "E"

@@ -3,20 +3,27 @@
 //! - **Survey the Realm**: "Whenever Black Panther or another creature you control enters, put a +1/+1 counter on target
 //!   land you control." One trigger for each creature, and for each creature token (`queue_etb_per_token`, as Trostani's).
 //!   The counter is placed through every counter effect: Doubling Season and Innkeeper's Talent level 3 double it,
-//!   Branching Evolution and Hardened Scales do not (the land is no creature). The AI puts it on the land with the most
-//!   counters (they must be on one land to move together), never on a land that sacrifices itself (Fabled Passage, Evolving
-//!   Wilds); a person picks the land.
+//!   Branching Evolution and Hardened Scales do not (the land is no creature, unless it is animated). The AI puts it on the
+//!   land with the most counters (they must be on one land to move together), never on a land that sacrifices itself
+//!   (Fabled Passage, Evolving Wilds) while another land can take it; a person picks the land.
 //! - **Mine Vibranium**: "{3}: Move all +1/+1 counters from target land you control onto target creature. If one or more
-//!   +1/+1 counters are moved this way, you gain that much life and draw a card." A move is no placement: Doubling Season
-//!   and the rest do not apply, and the life is the number moved. Wildwood
-//!   Scourge sees the counters put on another creature of its controller. The AI uses it at an opponent's end step with the
-//!   mana to spare and the best of its creatures as the target; a person may use it at any time.
+//!   +1/+1 counters are moved this way, you gain that much life and draw a card." To move a counter is to remove it and put
+//!   it onto the second object (CR 122.5; the Bioshift ruling of 2013-01-24: "any abilities that care about a counter being
+//!   removed or placed will apply"), so the counters go onto the creature through every counter effect (Doubling Season,
+//!   Hardened Scales, Branching Evolution, Conclave Mentor ...), and nothing moves where they cannot be put (Solemnity). The
+//!   life is the number removed from the land, whatever a replacement then made of the placement. Wildwood Scourge sees the
+//!   counters put on another creature of its controller. The AI uses it at an opponent's end step with the mana to spare
+//!   and a loaded land, onto the best of its creatures; a person may use it at any time, on any land.
+//!
+//! A land is a legal target when it is on the battlefield under its controller's control, not phased out, and neither
+//! shrouded nor protected from the Panther's colours. A land that is animated (`impls::lands::animate` parks it, a creature
+//! stands in for it in `Player.perms`) is still a land.
 
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::values::pval;
+use crate::engine::values::{colors_of, has_type, pval, untargetable_by_its_controller};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -34,9 +41,18 @@ fn human(g: &Game, p: PlayerId) -> bool {
     crate::human::is_human(g, p)
 }
 
-/// the lands p controls that Survey the Realm and Mine Vibranium may target
-fn lands(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).lands.iter().copied().filter(|&l| live(g, l) && g.perm(l).owner == p).collect()
+/// the lands p controls that `src`'s abilities may target: on the battlefield, not phased out, not shrouded and not
+/// protected from `src`'s colours (an animated land stands in `Player.perms`: it is a land and a creature)
+fn lands(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    let shades = colors_of(g, src);
+    let animated = g.player(p).perms.iter().copied().filter(|&m| has_type(g, m, "land"));
+    let mut out: Vec<PermId> = vec![];
+    for l in g.player(p).lands.iter().copied().chain(animated) {
+        if live(g, l) && g.perm(l).owner == p && !untargetable_by_its_controller(g, l, shades) && !out.contains(&l) {
+            out.push(l);
+        }
+    }
+    out
 }
 
 /// a land the AI would rather not keep counters on: it sacrifices itself
@@ -44,10 +60,12 @@ fn fetches(g: &Game, l: PermId) -> bool {
     matches!(&*g.perm(l).name, "Fabled Passage" | "Evolving Wilds")
 }
 
-/// the land the AI puts the counter on: the one with the most counters, a land that stays before one that fetches
-fn best_land(g: &Game, p: PlayerId) -> Option<PermId> {
-    let ls = lands(g, p);
-    max_by(&ls, |l| g.perm(l).plus as f64 * 10.0 - if fetches(g, l) { 100.0 } else { 0.0 })
+/// the land the AI puts the counter on: the one with the most counters; a land that fetches only when it has no other
+fn best_land(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
+    let ls = lands(g, p, src);
+    let stay: Vec<PermId> = ls.iter().copied().filter(|&l| !fetches(g, l)).collect();
+    let pool = if stay.is_empty() { &ls } else { &stay };
+    max_by(pool, |l| g.perm(l).plus as f64)
 }
 
 // ================================================================== Survey the Realm
@@ -55,7 +73,7 @@ fn survey_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if p != crate::engine::hooks::trigger_controller(g, src) || !g.is_creature(m) {
         return Ok(());
     }
-    let cands = lands(g, p);
+    let cands = lands(g, p, src);
     if cands.is_empty() {
         return Ok(());
     }
@@ -68,10 +86,10 @@ fn survey_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         let prompt = "Black Panther: put a +1/+1 counter on which land?";
         crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?.unwrap_or(cands[0])
     } else {
-        best_land(g, p).unwrap_or(cands[0])
+        best_land(g, p, src).unwrap_or(cands[0])
     };
-    if !trigger_window(g, p, Some(src), NAME, Some(2.0))? || !live(g, land) {
-        return Ok(()); // (its only target is gone)
+    if !trigger_window(g, p, Some(src), NAME, Some(2.0))? || !lands(g, p, src).contains(&land) {
+        return Ok(()); // (its only target is gone or no longer legal)
     }
     let k = repl::put_counters(g, p, land, 1);
     if k > 0 {
@@ -91,9 +109,9 @@ fn survey_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
 }
 
 // ================================================================== Mine Vibranium
-/// the lands of p with at least one counter
-fn loaded(g: &Game, p: PlayerId) -> Vec<PermId> {
-    lands(g, p).into_iter().filter(|&l| g.perm(l).plus > 0).collect()
+/// the lands of p with at least one +1/+1 counter that `src` may target
+fn loaded(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    lands(g, p, src).into_iter().filter(|&l| g.perm(l).plus > 0).collect()
 }
 
 /// the creatures `o` may target with Mine Vibranium: any creature on the battlefield, ours or an opponent's
@@ -106,16 +124,18 @@ fn creature_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
         .collect()
 }
 
-/// {3}: the AI uses it at an opponent's end step with a loaded land and the mana to spare; a person may use it any time
+/// {3}: a person may use it at any time, on any land (the ability needs no counter on it: it then moves none); the AI
+/// uses it at an opponent's end step with a loaded land and the mana to spare
 fn mine_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if p != g.perm(src).owner || !live(g, src) || g.perm(src).neutered || !can_pay(g, p, COST, "", false) {
         return Ok(vec![]);
     }
-    let ls = loaded(g, p);
-    if ls.is_empty() {
+    let person = human(g, p);
+    let ls = if person { lands(g, p, src) } else { loaded(g, p, src) };
+    if ls.is_empty() || creature_targets(g, p, src).is_empty() {
         return Ok(vec![]);
     }
-    if !human(g, p) && !(post.is_none() && g.active != Some(p)) {
+    if !person && !(post.is_none() && g.active != Some(p)) {
         return Ok(vec![]);
     }
     let n = ls.iter().map(|&l| g.perm(l).plus).max().unwrap_or(0);
@@ -127,43 +147,25 @@ fn mine_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 }
 
 fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src)
-        || g.perm(src).owner != p
-        || g.perm(src).neutered
-        || loaded(g, p).is_empty()
-        || !can_pay(g, p, COST, "", false)
-    {
+    if !live(g, src) || g.perm(src).owner != p || g.perm(src).neutered || !can_pay(g, p, COST, "", false) {
         return Ok(false);
     }
-    let from = loaded(g, p);
+    let person = human(g, p);
+    let from = if person { lands(g, p, src) } else { loaded(g, p, src) };
     let to = creature_targets(g, p, src);
-    if to.is_empty() {
+    if from.is_empty() || to.is_empty() {
         return Ok(false);
     }
-    let (land, target) = if human(g, p) {
+    let (land, target) = if person {
         let l = if from.len() > 1 {
-            crate::human::cards::pick_perm(
-                g,
-                p,
-                "target",
-                "Mine Vibranium: move the counters from which land?",
-                &from,
-                None,
-            )?
-            .unwrap_or(from[0])
+            let prompt = "Mine Vibranium: move the counters from which land?";
+            crate::human::cards::pick_perm(g, p, "target", prompt, &from, None)?.unwrap_or(from[0])
         } else {
             from[0]
         };
         let t = if to.len() > 1 {
-            crate::human::cards::pick_perm(
-                g,
-                p,
-                "target",
-                "Mine Vibranium: move the counters onto which creature?",
-                &to,
-                None,
-            )?
-            .unwrap_or(to[0])
+            let prompt = "Mine Vibranium: move the counters onto which creature?";
+            crate::human::cards::pick_perm(g, p, "target", prompt, &to, None)?.unwrap_or(to[0])
         } else {
             to[0]
         };
@@ -186,25 +188,26 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 }
 
 /// Mine Vibranium as it resolves. A target that is gone or illegal moves nothing (so no life and no card); the counters on
-/// the land now are the ones moved. Not a placement: no doubler applies. Returns how many moved.
+/// the land now are the ones moved. A move is a removal and a placement: the counters go onto the creature through every
+/// counter effect, and where none can be put (Solemnity) nothing is removed (CR 122.5). It gains the number removed and
+/// draws, all before the triggers of the placement (a Wildwood Scourge) go on the stack. Returns how many were removed.
 pub fn mine_resolve(g: &mut Game, src: PermId, p: PlayerId, land: PermId, target: PermId) -> Res<i32> {
     let ok_target = live(g, target)
         && g.is_creature(target)
         && super::trostani_counters::targetable_by(g, p, src, target)
         && (g.perm(target).owner == p || crate::engine::ward::pay_ward(g, p, target)?);
-    if !live(g, land) || g.perm(land).owner != p || !ok_target {
+    if !lands(g, p, src).contains(&land) || !ok_target {
         return Ok(0);
     }
     let n = g.perm(land).plus;
-    if n <= 0 {
+    if n <= 0 || repl::counters(g, p, repl::On::Perm(target), repl::Ctr::Plus, n, repl::Path::ALL) <= 0 {
         return Ok(0);
     }
     repl::resolving_with(g, |g| {
         g.perm_mut(land).plus = 0;
-        let plus = &mut g.perm_mut(target).plus;
-        *plus = plus.saturating_add(n);
-        repl::scourge_grows(g, target); // "whenever one or more +1/+1 counters are put on another creature"
-        Ok(())
+        repl::put_counters(g, p, target, n);
+        gain(g, p, n)?;
+        draw(g, p, 1, false)
     })?;
     g.bf_ver += 1;
     crate::glog!(
@@ -215,8 +218,6 @@ pub fn mine_resolve(g: &mut Game, src: PermId, p: PlayerId, land: PermId, target
         g.perm(land).name,
         g.perm(target).name
     );
-    gain(g, p, n)?;
-    draw(g, p, 1, false)?;
     Ok(n)
 }
 
