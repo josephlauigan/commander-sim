@@ -29,8 +29,18 @@ fn is_keyspell(g: &Game, c: CardId) -> bool {
 }
 
 // ------------------------------------------------------------------ drawing
-/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`.
+/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`. A first card of the turn that a
+/// static grant gave a miracle cost (Molecule Man) opens its cast window once the whole draw has finished.
 pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
+    let mut reveal = None;
+    draw_cards(g, p, n, step, &mut reveal)?;
+    if let Some(c) = reveal {
+        crate::impls::partials::miracle_window(g, p, c)?;
+    }
+    Ok(())
+}
+
+fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option<CardId>) -> Res {
     for k in 0..n {
         if !g.player(p).alive {
             return Ok(());
@@ -95,11 +105,17 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
         let c = pl.library.pop().unwrap();
         pl.hand.push(c);
         pl.drawn_cards.push(c);
-        if pl.draw_n == 1 {
-            pl.miracle = Some((st, c));
+        let first = pl.draw_n == 1;
+        if first {
+            pl.miracle = Some((st, c, None));
         }
         let new = pl.seen.insert(c); // --- ai-flow: new to the player (the flow stats)
         pl.stat("cards_drawn", 1);
+        if first && let Some(cost) = crate::impls::partials::miracle_cost(g, p, c) {
+            // Molecule Man: the grant is checked as the card is drawn; its cast window opens when the draw is done
+            g.player_mut(p).miracle = Some((st, c, Some(cost)));
+            *reveal = Some(c);
+        }
         crate::gf_audit::draw(g, p, c); // --- ai-audit
         crate::t6stats::flow_draw(g, p, step && k == 0, new); // --- ai-flow
         if has(g, p, Tag::Ironman) && crate::human::is_human(g, p) {

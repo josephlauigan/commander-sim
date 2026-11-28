@@ -674,8 +674,8 @@ pub struct Player {
     /// the cards drawn this turn (valid while `draw_st` is this turn), in the order drawn: Sylvan Library's "drawn this
     /// turn" for a person (`human::triggers_t1::sylvan_library`)
     pub drawn_cards: Vec<CardId>,
-    /// this turn's first draw (miracle)
-    pub miracle: Option<(TurnStamp, CardId)>,
+    /// this turn's first draw (miracle), with the miracle cost Molecule Man granted it at the draw (`Some(0)`; None: no grant)
+    pub miracle: Option<(TurnStamp, CardId, Option<u32>)>,
     /// Urabrask, Heretic Praetor: the next draw this turn is exiled instead
     pub urabrask: Option<TurnStamp>,
     /// the turn this player last scried or surveilled (Desperate Futurescribe)

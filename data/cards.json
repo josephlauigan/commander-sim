@@ -85088,6 +85088,49 @@
    "spell_prio": false
   },
   {
+   "name": "Molecule Man",
+   "types": "C",
+   "generic": 6,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "5",
+    "tgh": "5"
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "human",
+    "villain"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Molten Duplication",
    "types": "S",
    "generic": 1,

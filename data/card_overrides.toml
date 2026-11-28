@@ -3217,6 +3217,13 @@ dsl = []
 status = "Full"
 note = "a Goblin on entry and on death; echo is left unpaid (sacrificed for the second Goblin)"
 
+["Molecule Man"]
+types = "C"
+tags = "leg pow=5 tgh=5"
+dsl = []
+status = "Full"
+note = "nonland cards in its controller's hand have miracle {0}: the first card drawn in a turn (any turn, real draws only, and only if Molecule Man is on the battlefield at the draw) opens one cast window when the draw effect has finished, at instant timing, with the cost {0} recorded at the reveal (it still applies if Molecule Man has left). The AI casts when the card's normal cast value is above 0 or it is a permanent artifact, and declines X spells, Mox Diamond with no land to discard and spells with no target; the cast is a real cast (X = 0, taxes, counters, cast triggers). Scroll Rack and Sensei's Divining Top stack the biggest card on top while it is out. Limits L1-L6: impls/partials.rs"
+
 ["Moon-Circuit Hacker"]
 dsl = []
 status = "Full"
