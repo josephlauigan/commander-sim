@@ -1470,7 +1470,8 @@ fn witch_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 const DIAMOND_MARE: &str = "Diamond Mare";
 
 /// the colour the AI names: the one most of the nonland spells in its library, hand, graveyard and command zone have
-/// (a spell of two colours counts for both); the earlier of W, U, B, R, G breaks a tie
+/// (a spell of two colours counts for both, a spell with no mana cost by its printed colour: `spell_has_color`); the
+/// earlier of W, U, B, R, G breaks a tie
 fn mare_ai_color(g: &Game, p: PlayerId) -> char {
     let pl = g.player(p);
     let mut cards: Vec<CardId> = pl.library.iter().chain(&pl.hand).chain(&pl.gy).copied().collect();
@@ -1482,7 +1483,7 @@ fn mare_ai_color(g: &Game, p: PlayerId) -> char {
     }
     let mut best = ('B', 0usize);
     for ch in ['W', 'U', 'B', 'R', 'G'] {
-        let n = cards.iter().filter(|&&c| !g.db.get(c).land && g.db.get(c).colors.has(ch)).count();
+        let n = cards.iter().filter(|&&c| !g.db.get(c).land && spell_has_color(g, c, ch)).count();
         if n > best.1 {
             best = (ch, n);
         }
@@ -1540,6 +1541,11 @@ fn mare_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let Some(Val::Str(s)) = g.perm(src).data.get(DataKey::ChosenColor) else { return Ok(()) };
     let Some(ch) = s.chars().next() else { return Ok(()) };
     if !spell_has_color(g, c, ch) {
+        return Ok(());
+    }
+    // the trigger's commit point (after its conditions, before its effect): the table may respond, and a probe of the
+    // pending hooks stops here, so the life is gained once, after the window
+    if !trigger_window(g, caster, Some(src), "gain 1 life", Some(2.0))? {
         return Ok(());
     }
     crate::glog!(g, "    Diamond Mare: {} casts a {ch} spell and gains 1 life", pname(g, caster));
