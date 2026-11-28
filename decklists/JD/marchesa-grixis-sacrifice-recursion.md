@@ -3,7 +3,7 @@
 A Grixis (blue-black-red) sacrifice and recursion deck. Sacrifice outlets and death payoffs turn every creature that
 dies into drain, and two returning effects bring the creatures back: Mikaeus, the Unhallowed gives the non-Humans undying,
 and Marchesa returns any creature card that dies with a +1/+1 counter. Enter-the-battlefield creatures (Grave Titan,
-Mulldrifter, Plaguecrafter, Gonti) pay out again each time they come back, and a few loops win on the spot: Mikaeus with
+Grim Servant, Plaguecrafter, Gonti) pay out again each time they come back, and a few loops win on the spot: Mikaeus with
 Triskelion, Yawgmoth with two undying creatures, Nim Deathmantle with Ashnod's Altar and Priest of Gix or Grave Titan.
 It is weak to graveyard hate and exile effects, to a table that kills the outlets before the engine runs, and to
 decks that punish the life it pays (Reanimate, the tutors, the shocklands).
@@ -11,8 +11,8 @@ decks that punish the life it pays (Reanimate, the tutors, the shocklands).
 | | |
 |---|---|
 | **Commander** | Marchesa, the Black Rose ({1}{U}{B}{R}, 3/3 Human Wizard) |
-| **Bracket** | 4 (3 Game Changers: Bolas's Citadel, Demonic Tutor, Vampiric Tutor; infinite loops: Mikaeus + Triskelion, Yawgmoth with two undying creatures and a death payoff, Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan, Gravecrawler + Phyrexian Altar + a Zombie + a death payoff) |
-| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic and An Offer You Can't Refuse are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked) |
+| **Bracket** | 4 (3 Game Changers: Bolas's Citadel, Demonic Tutor, Vampiric Tutor; infinite loops: Mikaeus + Triskelion, Yawgmoth with two undying creatures and a death payoff, Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan, Gravecrawler + Phyrexian Altar + a Zombie + a death payoff, or with Pawn of Ulamog on the table for infinite mana) |
+| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse, Pawn of Ulamog and Carrier Thrall are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked); Grim Servant and Unsummon are Full-auto (compiled from their Oracle text, not yet verified by hand: a worker is verifying them, and how the AI picks the card Grim Servant tutors is not checked); with Grave Pact that is three cards below Full until the checks land |
 
 ## Strategy
 
@@ -44,27 +44,28 @@ out of reach of targeted removal and lets her attack the life leader the turn sh
 
 ### The packages
 
-Each package has a job. The 64 spells split as follows (Marchesa is the 100th card, 35 lands the rest).
+Each package has a job. The 65 spells split as follows (Marchesa is the 100th card, 34 lands the rest).
 
 | Package | Cards | Job |
 |---|---|---|
-| Mana (8) | Sol Ring, Arcane Signet, Dimir Signet, Izzet Signet, Rakdos Signet, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence | Eight mana rocks. Priest of Gix (below) adds {B}{B}{B} when it enters |
+| Mana (7) | Sol Ring, Arcane Signet, Izzet Signet, Rakdos Signet, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence | Seven mana rocks, plus the {C} of each Spawn and Scion token (below). Priest of Gix (below) adds {B}{B}{B} when it enters |
 | Sacrifice outlets (6) | Viscera Seer, Carrion Feeder, Woe Strider, Ashnod's Altar, Phyrexian Altar, Altar of Dementia | Free, repeatable sacrifice (Seer, Feeder, Strider, the Altars). Phyrexian Tower (a land) is a seventh, and Yawgmoth, Sephiroth and Deadly Dispute sacrifice too |
 | Death payoffs (7) | Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Mayhem Devil, Sephiroth, Grave Pact | Each death drains (Artist, Zulaport, Bastion, Sephiroth, Konrad), pings (Mayhem Devil on any sacrifice) or makes the table sacrifice (Grave Pact) |
-| Undying, counters and combo pieces (9) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, The Ozolith, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; The Ozolith moves the counters of a creature that leaves onto another; Vampire Socialite adds counters to other Vampires; Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
-| Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Mulldrifter, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), two cards (Mulldrifter), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
+| Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Vampire Socialite adds counters to other Vampires (Blood Artist, Viscera Seer, Pawn of Ulamog, Carrier Thrall); Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff, Grave Pact and Mayhem Devil, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying, and both are Vampires for Vampire Socialite. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
+| Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Grim Servant, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
 | Reanimation (4) | Entomb, Reanimate, Animate Dead, Victimize | Entomb a creature, then Reanimate or Animate Dead it; they also take a creature from an opponent's graveyard. Victimize ({2}{B} sorcery) sacrifices a creature (a death for every payoff, and undying or Marchesa can return it) and returns two creature cards from your graveyard to the battlefield tapped, enters triggers included: Mikaeus and Triskelion together for one spell (Triskelion's ping has no {T}, so entering tapped does not matter), or Grave Titan and Priest of Gix |
 | Tutors (4) | Demonic Tutor, Diabolic Tutor, Grim Tutor, Vampiric Tutor | Find the missing combo piece. Demonic and Vampiric Tutor are two of the three Game Changers (Bolas's Citadel is the third) |
-| Interaction (12) | Bitter Triumph, Fatal Push, Lash of the Balrog, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap, Propaganda | Cheap removal (Lash of the Balrog is a sorcery), one wipe, four counters and an attack tax |
+| Interaction (13) | Bitter Triumph, Fatal Push, Lash of the Balrog, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap, Propaganda, Unsummon | Cheap removal (Lash of the Balrog is a sorcery), one wipe, four counters, an attack tax and a {U} bounce: Unsummon is the instant-speed save for the Humans (Marchesa, Mikaeus, Yawgmoth have no undying) against exile, tuck, a steal, an edict or a wipe, and it sends a stolen creature back to you or an opponent's commander home (+2 tax) |
 | Draw and finisher (5) | Fact or Fiction, Deadly Dispute, Skullclamp, Black Market Connections, Bolas's Citadel | Refill; Deadly Dispute and Skullclamp turn a death into cards; Bolas's Citadel plays cards off the top for life equal to their mana value (the deck averages under 3) and is an alternate finisher: {T}, sacrifice ten nonland permanents and each opponent loses 10 |
 | Protection (1) | Lightning Greaves | Shroud and haste for Marchesa or the engine creature |
 
-Plus 35 lands (see "Mana").
+Plus 34 lands (see "Mana").
 
 **Humans get no undying** (Mikaeus: "other non-Human creatures"): Marchesa, Yawgmoth, Zulaport Cutthroat, Plaguecrafter,
 Priest of Gix, Syr Konrad and Sephiroth (the front face; the flipped Sephiroth, One-Winged Angel is not a Human). The
 good fodder is non-Human and nontoken: Accursed Marauder, Blood Artist, Carrion Feeder, Gonti, Grave Titan, Gravecrawler,
-Mayhem Devil, Mulldrifter, Phyrexian Delver, Sauron, Triskelion, Vampire Socialite, Viscera Seer,
+Grim Servant, Mayhem Devil, Pawn of Ulamog, Carrier Thrall, Phyrexian Delver, Sauron, Triskelion, Vampire Socialite, Viscera Seer,
 Walking Ballista, Woe Strider and Arnim Zola.
 
 ### How the deck wins
@@ -135,7 +136,7 @@ on the board. The Altar's mana can be any colour, so it pays the {B}; Ashnod's A
 **Sauron, the Necromancer** ({3}{B}{B}, 4/4 menace): *Whenever Sauron attacks, exile target creature card from your
 graveyard. Create a tapped and attacking token that's a copy of that card, except it's a 3/3 black Wraith with menace. At the
 beginning of the next end step, exile that token unless Sauron is your Ring-bearer.* The copy enters, so its enters trigger
-fires: Grave Titan's two Zombies, Mulldrifter's two cards, Priest of Gix's {B}{B}{B}, Plaguecrafter's and Accursed
+fires: Grave Titan's two Zombies, Grim Servant's tutor, Priest of Gix's {B}{B}{B}, Plaguecrafter's and Accursed
 Marauder's edicts, Gonti's stolen card, Phyrexian Delver's reanimation (which can return another creature card).
 Pair it with Entomb to put the creature in the graveyard first. The token is exiled at the end step, not killed, so no
 payoff and no Marchesa trigger.
@@ -194,7 +195,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | 1 | Swamp, Watery Grave, Badlands, Sol Ring, Viscera Seer, Blood Artist, Entomb | Keep | Three colours in the lands, Sol Ring on turn 1, Seer and Blood Artist for the first drain, Entomb for the graveyard |
 | 2 | Command Tower, Swamp, Talisman of Indulgence, Carrion Feeder, Gravecrawler, Zulaport Cutthroat, Demonic Tutor | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder, Gravecrawler and Zulaport), and a tutor to find the next |
 | 3 | Swamp, Swamp, Badlands, Entomb, Reanimate, Animate Dead, Gravecrawler | Keep | Entomb into Reanimate or Animate Dead is a Grave Titan or Mikaeus on turn 2 or 3; Gravecrawler is cheap fodder. Mind the 6 life if you use Reanimate |
-| 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Triskelion, Mulldrifter | Ship | Three lands, no rock, and every spell costs 5 or 6 |
+| 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Triskelion, Grim Servant | Ship | Three lands, no rock, and every spell costs 4 to 6 |
 | 5 | Island, Island, Steam Vents, Counterspell, Arcane Denial, An Offer You Can't Refuse, Fact or Fiction | Ship | No black source, and nothing in the hand advances the plan |
 | 6 | Underground Sea, Swamp, Swamp, Priest of Gix, Ashnod's Altar, Nim Deathmantle, Walking Ballista | Keep | Priest, Altar, Nim and a Ballista are Line 3 with a sink; the lands are on colour and the curve is 3 or less |
 
@@ -240,6 +241,7 @@ hand; Vampiric Tutor ({B}, lose 2 life) puts it on top of your library, so you h
 | Bedevil, Chaos Warp | {B}{B}{R}, {2}{R} instant | Bedevil: an artifact, creature or planeswalker (Embercleave). Chaos Warp: any permanent, enchantments included (Aluren, Rhystic Study) |
 | Entomb, Vampiric Tutor | {B} instant | At an opponent's end step, so the next piece is ready on your turn |
 | Deadly Dispute | {1}{B} instant | In response to removal or an edict on a creature: sacrifice it, draw two and make a Treasure |
+| Unsummon | {U} instant | Save Marchesa, Mikaeus or Yawgmoth (Humans: no undying) from exile, tuck, a steal, an edict or a wipe (Marchesa returns to hand with no tax if you choose); return a creature of yours that was stolen; bounce a token (it vanishes, with no death trigger) or an opponent's commander (+2 tax). Do not bounce your own nontoken creature to replay its enters trigger: it loses its +1/+1 counter, gives no death trigger, Skullclamp draw or Spawn, and the recast costs full price |
 | Outlets: Viscera Seer, Carrion Feeder, Woe Strider, the Altars, Phyrexian Tower | Free | In response to a steal effect or removal, to get a drain from a creature that is about to die |
 
 ### Matchups (Tiers 3 and 4)
@@ -309,6 +311,8 @@ their loop.
   while her own return is pending.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
+- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus or Yawgmoth and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Marchesa in hand, rule 903.9b).
+- **Pawn of Ulamog + Gravecrawler + Phyrexian Altar + a Zombie is not played as a line.** Each Spawn goes to the Altar for any colour, so the deaths and the mana are infinite and Walking Ballista is a sink, but the simulator has no entry for it: Pawn counts as card value (Spawns, Skullclamp draws, Grave Pact and payoff triggers).
 - **Walking Ballista + Mikaeus is not played as a line.** Ballista pings itself, dies with no +1/+1 counter and undying returns
   it with one; with Blood Artist, Zulaport Cutthroat, Syr Konrad or Bastion of Remembrance out it kills the table, but the
   simulator has no entry for it, so the AI does not set it up. Priest of Gix + Nim Deathmantle + Phyrexian Altar (mana-neutral,
@@ -316,22 +320,22 @@ their loop.
 
 ## Mana
 
-35 lands: Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned
+34 lands: Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Drowned
 Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef,
 Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain and
-9 Swamp. Twenty-four lands make {B} (25 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 15 make {R}. Eight mana rocks, seven of which add colour (Sol Ring makes {C}{C}): five can make {B} (Arcane Signet, Dimir Signet, Rakdos
-Signet, Talisman of Dominance, Talisman of Indulgence), five {U}, five {R}; the Signets cost {1} to use and the Talismans
+9 Swamp. Twenty-three lands make {B} (24 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 14 make {R}. Seven mana rocks, six of which add colour (Sol Ring makes {C}{C}): four can make {B} (Arcane Signet, Rakdos
+Signet, Talisman of Dominance, Talisman of Indulgence), four {U}, five {R}; the Signets cost {1} to use and the Talismans
 deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and Underground River ({U} or {B}).
 
 - **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}) and Grave Pact ({1}{B}{B}{B}) are the hardest
   costs; the rest of the black cards need one or two {B}.
 - **Blue is light:** Counterspell ({U}{U}) and Mindbreak Trap ({2}{U}{U}) are the only cards with two {U}; the other blue
-  cards (Arcane Denial, An Offer You Can't Refuse, Fact or Fiction, Mulldrifter, Propaganda) need one.
+  cards (Arcane Denial, An Offer You Can't Refuse, Fact or Fiction, Propaganda, Unsummon) need one.
 - **Red is light:** Bedevil ({B}{B}{R}) is the hardest; Chaos Warp, Blasphemous Act, Terminate, Mayhem
   Devil and Vampire Socialite need one {R}.
 - **Marchesa needs all three** ({1}{U}{B}{R}): count the sources before you cast her.
 - **Tapped lands:** Crumbling Necropolis and Path of Ancestry always enter tapped; Luxury Suite, Morphic Pool,
-  Dragonskull Summit, Drowned Catacomb and Sulfur Falls enter tapped under their conditions; Shivan Reef and Underground River never do; the shocklands
+  Drowned Catacomb and Sulfur Falls enter tapped under their conditions; Shivan Reef and Underground River never do; the shocklands
   cost 2 life to enter untapped. Phyrexian Tower makes {C}, or {B}{B} by sacrificing a creature. Barad-dûr is not a Swamp (the fetchlands cannot find it) and
   enters tapped unless you control a legendary creature; eight are in the list (Marchesa, Mikaeus, Yawgmoth, Sauron,
   Sephiroth, Syr Konrad, Gonti). Late in the game, {X}{X}{B}, {T}: amass Orcs X, only if a creature died this turn; the Army
@@ -342,7 +346,7 @@ deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and U
 Bracket 4: three Game Changers (Bolas's Citadel, Demonic Tutor, Vampiric Tutor) and the infinite combos named here. There are no extra
 turns and no mass land destruction, but there are infinite loops: Mikaeus + Triskelion (a two-card infinite-damage
 combo), Yawgmoth + Mikaeus + two undying creatures with a death payoff, Nim Deathmantle + Ashnod's Altar + Priest of Gix or
-Grave Titan, and Gravecrawler + Phyrexian Altar + a Zombie with a death payoff. Name these before the game. Tell the table
+Grave Titan, and Gravecrawler + Phyrexian Altar + a Zombie with a death payoff (with Pawn of Ulamog on the table the same loop makes infinite mana, no payoff needed). Name these before the game. Tell the table
 about the three Game Changers and the five tutors (Demonic, Diabolic, Grim, Vampiric and Entomb), that Marchesa returns
 creatures that die with a +1/+1 counter, so a board wipe is weak against the deck, and that Propaganda, Counterspell and
 Mindbreak Trap are the interaction.
@@ -350,17 +354,17 @@ Mindbreak Trap are the interaction.
 ## Decklist by type (100)
 **Commander (1).** Marchesa, the Black Rose
 
-**Creatures (23).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Mayhem Devil, Mikaeus the Unhallowed, Mulldrifter, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Sephiroth Fabled SOLDIER // Sephiroth One-Winged Angel, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (25).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Mayhem Devil, Mikaeus the Unhallowed, Pawn of Ulamog, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Sephiroth Fabled SOLDIER // Sephiroth One-Winged Angel, Syr Konrad the Grim, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (5).** Animate Dead, Bastion of Remembrance, Black Market Connections, Grave Pact, Propaganda
 
-**Artifacts (16).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Dimir Signet, Izzet Signet, Lightning Greaves, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, The Ozolith
+**Artifacts (14).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Izzet Signet, Lightning Greaves, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence
 
 **Sorceries (7).** Blasphemous Act, Demonic Tutor, Diabolic Tutor, Grim Tutor, Lash of the Balrog, Reanimate, Victimize
 
-**Instants (13).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Chaos Warp, Counterspell, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap, Terminate, Vampiric Tutor
+**Instants (14).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Chaos Warp, Counterspell, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap, Terminate, Unsummon, Vampiric Tutor
 
-**Lands (35).** Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef, Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain, 9 Swamp
+**Lands (34).** Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Drowned Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef, Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain, 9 Swamp
 
 ## Import list (100)
 
@@ -384,6 +388,7 @@ Mindbreak Trap are the interaction.
 1 Blood Crypt
 1 Bloodstained Mire
 1 Bolas's Citadel
+1 Carrier Thrall
 1 Carrion Feeder
 1 Chaos Warp
 1 Command Tower
@@ -392,8 +397,6 @@ Mindbreak Trap are the interaction.
 1 Deadly Dispute
 1 Demonic Tutor
 1 Diabolic Tutor
-1 Dimir Signet
-1 Dragonskull Summit
 1 Drowned Catacomb
 1 Entomb
 1 Fact or Fiction
@@ -402,6 +405,7 @@ Mindbreak Trap are the interaction.
 1 Grave Pact
 1 Grave Titan
 1 Gravecrawler
+1 Grim Servant
 1 Grim Tutor
 1 Izzet Signet
 1 Lash of the Balrog
@@ -412,9 +416,9 @@ Mindbreak Trap are the interaction.
 1 Mikaeus, the Unhallowed
 1 Mindbreak Trap
 1 Morphic Pool
-1 Mulldrifter
 1 Nim Deathmantle
 1 Path of Ancestry
+1 Pawn of Ulamog
 1 Phyrexian Altar
 1 Phyrexian Delver
 1 Phyrexian Tower
@@ -437,10 +441,10 @@ Mindbreak Trap are the interaction.
 1 Talisman of Dominance
 1 Talisman of Indulgence
 1 Terminate
-1 The Ozolith
 1 Triskelion
 1 Underground River
 1 Underground Sea
+1 Unsummon
 1 Vampire Socialite
 1 Vampiric Tutor
 1 Victimize

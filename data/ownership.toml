@@ -43,6 +43,7 @@
 # 2026-11-27 (JD): Sheoldred: Painful Lesson (a proxy in this deck) out for Diamond Mare; JD owns Diamond Mare, so `have`.
 # 2026-11-27 (JD): Karn, Legacy Reforged: Basalt Monolith, Voltaic Key, Walking Ballista, Staff of Domination, Rings of Brighthearth and Aetherflux Reservoir (proxies here) out for Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque and Nevinyrral's Disk, and one Wastes (basic lands are never listed) out for Karn's Bastion. JD owns Nevinyrral's Disk (his copy, from the spare list) and Karn's Bastion (his copy, from the Arzakon deck): `have`. The other five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any. The deck is still unconfirmed.
 # 2026-11-27 (JD): Arzakon: Karn's Bastion (his copy; it goes to the Karn, Legacy Reforged deck) out for Underground River (his spare copy: `have`, leaves the spare list; his other copy is in the Marchesa deck, so both decks carry copies = 2).
+# 2026-11-27 (JD): Marchesa: Dimir Signet, The Ozolith and Mulldrifter (recorded `proxy`, INFERRED) out for Pawn of Ulamog, Carrier Thrall and Grim Servant, and Dragonskull Summit (recorded `proxy`, INFERRED) out for Unsummon, all four incoming cards `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -592,18 +593,18 @@ proxy = [
   "Blasphemous Act",
   "Blood Crypt",
   "Bloodstained Mire",
+  "Carrier Thrall",
   "Carrion Feeder",
   "Chaos Warp",
   "Counterspell",
   "Crumbling Necropolis",
   "Demonic Tutor",
   "Diabolic Tutor",
-  "Dimir Signet",
-  "Dragonskull Summit",
   "Drowned Catacomb",
   "Fact or Fiction",
   "Gonti, Lord of Luxury",
   "Gravecrawler",
+  "Grim Servant",
   "Grim Tutor",
   "Izzet Signet",
   "Lash of the Balrog",
@@ -612,9 +613,9 @@ proxy = [
   "Marchesa, the Black Rose",
   "Mayhem Devil",
   "Morphic Pool",
-  "Mulldrifter",
   "Nim Deathmantle",
   "Path of Ancestry",
+  "Pawn of Ulamog",
   "Phyrexian Altar",
   "Plaguecrafter",
   "Polluted Delta",
@@ -630,8 +631,8 @@ proxy = [
   "Talisman of Dominance",
   "Talisman of Indulgence",
   "Terminate",
-  "The Ozolith",
   "Underground Sea",
+  "Unsummon",
   "Vampire Socialite",
   "Vampiric Tutor",
   "Victimize",
