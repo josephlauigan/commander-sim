@@ -246,16 +246,27 @@ fn free_cast_is_a_cast() {
 
 #[test]
 fn free_cast_can_be_countered() {
-    let mut g = mm_table();
-    perm(&mut g, P0, MM);
-    lands(&mut g, P1, "Island", 2, false);
-    let ctr = take(&mut g, P1, "Counterspell");
-    g.player_mut(P1).hand.push(ctr);
-    let c = top(&mut g, P0, "Portal to Phyrexia");
-    zones::draw(&mut g, P0, 1, true).unwrap();
-    assert!(!on_bf(&g, P0, "Portal to Phyrexia"), "an opponent with Counterspell and UU answers it");
-    assert!(g.player(P0).gy.contains(&c), "countered: in the graveyard");
-    assert!(g.player(P1).gy.contains(&ctr));
+    // the table's counter decision is a roll (`wants_counter`), so look over seeds: some roll counters it, and either way
+    // the spell ends on the battlefield or in the graveyard, never in hand
+    let mut countered = 0;
+    for seed in 1..=40u64 {
+        let mut g = table_with(&["karn_reforged", "seph", "cloud"], seed, 40);
+        perm(&mut g, P0, MM);
+        lands(&mut g, P1, "Island", 2, false);
+        let ctr = take(&mut g, P1, "Counterspell");
+        g.player_mut(P1).hand.push(ctr);
+        let c = top(&mut g, P0, "Portal to Phyrexia");
+        zones::draw(&mut g, P0, 1, true).unwrap();
+        assert!(!g.player(P0).hand.contains(&c));
+        if g.player(P0).gy.contains(&c) {
+            countered += 1;
+            assert!(g.player(P1).gy.contains(&ctr), "seed {seed}: the Counterspell was cast");
+            assert!(!on_bf(&g, P0, "Portal to Phyrexia"));
+        } else {
+            assert!(on_bf(&g, P0, "Portal to Phyrexia"), "seed {seed}");
+        }
+    }
+    assert!(countered > 0, "a free cast is a spell: the table can counter it");
 }
 
 #[test]
@@ -364,4 +375,46 @@ fn molecule_man_is_cast_by_the_ai_from_hand() {
     assert!((40..85).contains(&p), "below Karn (85) and the mana, above nothing: {p}");
     sim_core::ai::brain::main(&mut g, P0, false).unwrap();
     assert!(on_bf(&g, P0, MM), "the AI casts it: {:?}", g.player(P0).hand);
+}
+
+// ------------------------------------------------------------------ Darksteel Forge (no tags, no abilities the AI played)
+#[test]
+fn darksteel_forge_is_cast_when_nothing_better_is_payable() {
+    let mut g = mm_table();
+    lands(&mut g, P0, "Mountain", 9, false);
+    let c = take(&mut g, P0, "Darksteel Forge");
+    g.player_mut(P0).hand.push(c);
+    sim_core::ai::brain::main(&mut g, P0, false).unwrap();
+    assert!(on_bf(&g, P0, "Darksteel Forge"), "{:?}", g.player(P0).hand);
+    assert!(!g.player(P0).hand.contains(&c));
+}
+
+#[test]
+fn darksteel_forge_waits_for_a_threat_and_is_worth_more_with_karn_out() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = mm_table();
+    let c = take(&mut g, P0, "Darksteel Forge");
+    g.player_mut(P0).hand.push(c);
+    let without = deck_prio_f(&g, P0, c);
+    assert!(without > 0.0 && without < 60.0, "castable, but below the threats: {without}");
+    set_commander(&mut g, P0, "Karn, Legacy Reforged");
+    let karn = perm(&mut g, P0, "Karn, Legacy Reforged");
+    g.perm_mut(karn).is_cmd = true;
+    g.player_mut(P0).cmd_in_zone = false;
+    let with = deck_prio_f(&g, P0, c);
+    assert!(with > without && with < 60.0, "{with} vs {without}");
+}
+
+// ------------------------------------------------------------------ a real turn
+#[test]
+fn a_whole_turn_draw_step_casts_the_top_card_for_free() {
+    let mut g = mm_table();
+    g.log = Some(vec![]);
+    perm(&mut g, P0, MM);
+    next_turn(&mut g, P0);
+    top(&mut g, P0, "Mana Vault"); // {1}: no land to pay it with
+    sim_core::engine::turn::take_turn(&mut g, P0).unwrap();
+    assert!(on_bf(&g, P0, "Mana Vault"), "the draw step's card was cast for {{0}}");
+    let log = g.log.clone().unwrap().join("\n");
+    assert!(log.contains("for its miracle cost {0} (Molecule Man)"), "{log}");
 }
