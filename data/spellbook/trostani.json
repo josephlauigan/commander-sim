@@ -6,7 +6,7 @@
   "commanders": [
     "Trostani, Selesnya's Voice"
   ],
-  "request_sha256": "fe8eb00bef098fedd694583b3789eb7e2ab00975cf5ae2bbe8df38d7bfb3706b",
+  "request_sha256": "100775a22a4839c888dda6cacad65fd34ec211f7773bc6684ff95793b0f21e9c",
   "identity": "GW",
   "included": [
     {
@@ -128,42 +128,6 @@
       "bracket": "S",
       "legal": true,
       "popularity": 17637,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
-      "id": "372-1090-3603",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "H",
-            "C"
-          ]
-        },
-        {
-          "name": "Restoration Angel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cloudshift",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 16725,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -899,36 +863,36 @@
       ]
     },
     {
-      "id": "1090-3603-4344",
+      "id": "2645-7488",
       "cards": [
         {
-          "name": "Lumbering Battlement",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Restoration Angel",
+          "name": "Topiary Lecturer",
           "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Cloudshift",
-          "zones": [
-            "H"
+            "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite card draw",
+        "Infinite green mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{W}",
-      "bracket": "E",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
-      "popularity": 1614,
+      "popularity": 1649,
       "missing": [
-        "Lumbering Battlement"
+        "Staff of Domination"
       ]
     },
     {
@@ -1025,6 +989,37 @@
       "popularity": 1430,
       "missing": [
         "The Destined White Mage"
+      ]
+    },
+    {
+      "id": "2816-7488",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Topiary Lecturer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinite mana creatures you control can produce",
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2} at most",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1384,
+      "missing": [
+        "Umbral Mantle"
       ]
     },
     {
@@ -1441,44 +1436,6 @@
       ]
     },
     {
-      "id": "1545-4186-4384",
-      "cards": [
-        {
-          "name": "Treebeard, Gracious Host",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Scurry Oak",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 764,
-      "missing": [
-        "Scurry Oak"
-      ]
-    },
-    {
       "id": "1274-1545-4186",
       "cards": [
         {
@@ -1843,6 +1800,36 @@
       "popularity": 429,
       "missing": [
         "Workhorse"
+      ]
+    },
+    {
+      "id": "5200-7488",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Topiary Lecturer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 427,
+      "missing": [
+        "Sword of the Paruns"
       ]
     },
     {
@@ -2213,44 +2200,6 @@
       ]
     },
     {
-      "id": "4384-4499-4659",
-      "cards": [
-        {
-          "name": "Treebeard, Gracious Host",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Krark-Clan Ironworks",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 103,
-      "missing": [
-        "Krark-Clan Ironworks"
-      ]
-    },
-    {
       "id": "108-4499-4772",
       "cards": [
         {
@@ -2395,41 +2344,32 @@
       ]
     },
     {
-      "id": "1496-4186-4384",
+      "id": "2024-7488",
       "cards": [
         {
-          "name": "Treebeard, Gracious Host",
+          "name": "Seedcradle Witch",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Scurry Oak",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Verdant Sun's Avatar",
+          "name": "Topiary Lecturer",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite green mana"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "E",
+      "prerequisites": "",
+      "mana": "{2}{G/W} at most",
+      "bracket": "R",
       "legal": true,
-      "popularity": 44,
+      "popularity": 39,
       "missing": [
-        "Scurry Oak"
+        "Seedcradle Witch"
       ]
     },
     {
