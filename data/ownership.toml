@@ -44,6 +44,7 @@
 # 2026-11-27 (JD): Karn, Legacy Reforged: Basalt Monolith, Voltaic Key, Walking Ballista, Staff of Domination, Rings of Brighthearth and Aetherflux Reservoir (proxies here) out for Unstable Obelisk, Manifold Key, Kozilek's Command, Sword of the Animist, Liquimetal Torque and Nevinyrral's Disk, and one Wastes (basic lands are never listed) out for Karn's Bastion. JD owns Nevinyrral's Disk (his copy, from the spare list) and Karn's Bastion (his copy, from the Arzakon deck): `have`. The other five incoming cards are `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns any. The deck is still unconfirmed.
 # 2026-11-27 (JD): Arzakon: Karn's Bastion (his copy; it goes to the Karn, Legacy Reforged deck) out for Underground River (his spare copy: `have`, leaves the spare list; his other copy is in the Marchesa deck, so both decks carry copies = 2).
 # 2026-11-27 (JD): Marchesa: Dimir Signet, The Ozolith and Mulldrifter (recorded `proxy`, INFERRED) out for Pawn of Ulamog, Carrier Thrall and Grim Servant, and Dragonskull Summit (recorded `proxy`, INFERRED) out for Unsummon, all four incoming cards `proxy` (JD, 11-26: "i can proxy any card"), PROVISIONAL: JD has not said whether he owns them. The Marchesa deck is still unconfirmed.
+# 2026-11-27 (JD): Karn, Legacy Reforged: Sword of Sinew and Steel (a proxy here) out for Buster Sword (his copy, from the Karn, Gilded Guardian deck: `have`; one copy, so it leaves the Gilded deck). Karn, Gilded Guardian: Buster Sword out for Sword of Fire and Ice (his owned spare: `have`, leaves the spare list; Reforged keeps its own Sword of Fire and Ice as `proxy`).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -354,7 +355,6 @@ have = [
   "Battlefield Forge",
   "Birthing Pod",
   "Breya, Etherium Shaper",
-  "Buster Sword",
   "Cabal Coffers",
   "Caves of Koilos",
   "Coalition Relic",
@@ -391,6 +391,7 @@ have = [
   "Smothering Tithe",
   { card = "Sol Ring", copies = 3 },
   "Sword of Feast and Famine",
+  "Sword of Fire and Ice",
   { card = "Swords to Plowshares", copies = 2 },
   "Teleportation Circle",
   "The Fire Crystal",
@@ -456,8 +457,8 @@ missing = []
 # 2026-11-26 (JD): "i can proxy any card". Every card is recorded as proxy until JD marks which ones he has; the deck is unconfirmed.
 # 2026-11-27 (JD): Myr Battlesphere and Meteor Golem (proxies here) out, Darksteel Forge and Molecule Man in (he owns both: `have`); his owned Urza's Mine, Urza's Power Plant and Urza's Tower (from the Arzakon deck) are `have` here. Urza's Saga stays `proxy` (his copy is in the Arzakon deck). Still unconfirmed: every other status is the 11-26 default.
 have = [
-  "Darksteel Forge",
   "Buster Sword",
+  "Darksteel Forge",
   "Karn's Bastion",
   "Molecule Man",
   "Nevinyrral's Disk",
@@ -689,7 +690,6 @@ cards = [
   "Sunpearl Kirin",
   "Sunpetal Grove",
   "Swiftfoot Boots",
-  "Sword of Fire and Ice",
   "Sword of Hearth and Home",
   "Thanos, the Mad Titan",
   "Triple Triad",

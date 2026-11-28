@@ -10,7 +10,6 @@
 1 Blood Crypt (trk) 278
 1 Breeding Pool (unf) 286
 1 Breya, Etherium Shaper (sld) 454
-1 Buster Sword (fin) 351
 1 Cabal Coffers (mh2) 325
 1 Caves of Koilos (dmu) 378
 1 City of Brass (2x2) 403

@@ -5,7 +5,7 @@ enters. The deck fills the table with coloured artifacts, casts Karn, and then m
 blink effects (Ephemerate, Conjurer's Closet, Restoration Angel, Flickerwisp, Teleportation Circle and the
 harnessed The Mind Stone) and two doublers (Gandalf the White and Elesh Norn, Mother of Machines) turn each entry into
 more draws. Around the engine sit four ways to win: Thassa's Oracle with Demonic Consultation or Doomsday, Exquisite
-Blood with Sanguine Bond or Vito, Exsanguinate off Cabal Coffers and Urborg, and combat with Karn carrying Buster Sword
+Blood with Sanguine Bond or Vito, Exsanguinate off Cabal Coffers and Urborg, and combat with Karn carrying Sword of Fire and Ice
 or Sword of Feast and Famine. Seven tutors and thirty-five lands with no basics keep the five colours and the lines
 reachable. The deck is weak to artifact removal and sweepers (Farewell is in our own list too), to a Karn that is
 exiled or killed with no way back, to Blood Moon effects (there are no basic lands), to fast combo (its answers are Force
@@ -34,7 +34,7 @@ symbol, or the tax), so it does nothing for a clean five-colour cast. Herd Heirl
 creature spell).
 
 Karn counts colours among *other* artifacts: each of the five colours counts once however many artifacts have it, and
-colourless artifacts (Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, Expedition Map, Buster Sword, Sword of
+colourless artifacts (Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, Expedition Map, Sword of Fire and Ice, Sword of
 Feast and Famine, Conjurer's Closet, the Robot tokens, Treasures) count nothing. The deck's coloured artifacts:
 
 | Artifact | Colours |
@@ -117,7 +117,7 @@ more counters on the table; Gandalf the White (the Tiller is an artifact) and El
 is three counters, which kills a toughness-3 creature at once. **Iron Man, Armored Avenger** ({3}{U}, legendary 2/2 artifact creature, flying): whenever we draw a
 card, put a +1/+1 counter on target creature; whenever it attacks, our other attacking modified creatures (a counter, an Equipment or an Aura on them) gain flying
 until end of turn. Karn's five draws put five counters, ten or fifteen with the doublers, all on one creature or spread out (Karn himself, Iron Man, Yoshimaru); the
-draw step, Rhystic Study, Consecrated Sphinx, Baleful Strix and Esper Sentinel count too. Karn with Buster Sword, Sword of Feast and Famine or a
+draw step, Rhystic Study, Consecrated Sphinx, Baleful Strix and Esper Sentinel count too. Karn with Sword of Fire and Ice, Sword of Feast and Famine or a
 counter on him attacks as a flying creature of at least 5/5 with trample while Iron Man attacks beside him; the AI puts each counter on its own creature it values most, a person chooses.
 Iron Man is a blue artifact (blue rises to four coloured artifacts) and a legendary creature (Yoshimaru grows when it enters, Thopteryx gives it ward {2}).
 
@@ -142,7 +142,7 @@ costs {G} or 2 life (the simulator limits are under Limits); green is a thin col
 Apparition, Solitude, Farewell (a sweeper that also exiles our own artifacts: choose the modes).
 
 **Card flow and mana.** Rhystic Study, Esper Sentinel, Smothering Tithe, Necropotence, Consecrated Sphinx,
-Gleaming Splendor, Buster Sword. Mana: Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, The Mind Stone, The Soul Stone,
+Gleaming Splendor, Sword of Fire and Ice. Mana: Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, The Mind Stone, The Soul Stone,
 Cursed Mirror, Twitching Doll, Herd Heirloom and the 35 lands (see Mana).
 
 ### Rules facts that matter
@@ -186,7 +186,7 @@ life gained, so each Haliya trigger is 1 life and the loop does the draining; Ga
 each Swamp, and Exsanguinate for a large X drains every opponent for X and gains us as much. (Urborg is symmetric: the
 opponents' lands tap for black too.)
 
-**D. Combat.** Karn is a 5/5 with vigilance and trample. Buster Sword (+3/+2, draws and casts a spell when it connects) or
+**D. Combat.** Karn is a 5/5 with vigilance and trample. Sword of Fire and Ice (+2/+2, protection from red and blue, 2 damage to any target and a card when it connects) or
 Sword of Feast and Famine (+2/+2, protection from black and green, a discard and an untap) make him the clock, and he stays
 untapped as a blocker. Breya, Skyclave Apparition, Solitude and the Swords clear the way.
 
@@ -293,9 +293,9 @@ with 20 sources; red and green are thin, and almost all of that load is Station,
 - **2 (14):** Arcane Signet, Baleful Strix, Counterspell, Demonic Tutor, Exsanguinate (X), Gleaming Splendor,
   Gold-Forged Thopteryx, Herd Heirloom, Orcish Bowmasters, Thassa's Oracle, The Mind Stone, The Soul Stone, Thought
   Vessel, Twitching Doll
-- **3 (17):** Anguished Unmaking, Buster Sword, Coalition Relic, Cursed Mirror, Doomsday, Dread Tiller, Flickerwisp, Haliya,
+- **3 (17):** Anguished Unmaking, Coalition Relic, Cursed Mirror, Doomsday, Dread Tiller, Flickerwisp, Haliya,
   Necropotence, Ranger-Captain of Eos, Rhystic Study, Ringsight, Skyclave Apparition, Sword of Feast and Famine,
-  Teferi's Protection, Teferi, Time Raveler, Vito
+  Sword of Fire and Ice, Teferi's Protection, Teferi, Time Raveler, Vito
 - **4 (8):** Akroma's Will, Birthing Pod, Breya, Iron Man, Restoration Angel, Smothering Tithe, Teleportation
   Circle, The Fire Crystal
 - **5 (9):** Conjurer's Closet, Elesh Norn, Exquisite Blood, Force of Will, Gandalf the White, Infinite Guideline Station, Reaper King,
@@ -333,7 +333,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Enchantments (7).** Exquisite Blood, Gleaming Splendor, Necropotence, Rhystic Study, Sanguine Bond, Smothering Tithe, Teleportation Circle
 
-**Artifacts (15).** Arcane Signet, Birthing Pod, Buster Sword, Coalition Relic, Conjurer's Closet, Cursed Mirror, Expedition Map, Herd Heirloom, Infinite Guideline Station, Sol Ring, Sword of Feast and Famine, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
+**Artifacts (15).** Arcane Signet, Birthing Pod, Coalition Relic, Conjurer's Closet, Cursed Mirror, Expedition Map, Herd Heirloom, Infinite Guideline Station, Sol Ring, Sword of Feast and Famine, Sword of Fire and Ice, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
 
 **Instants (12).** Akroma's Will, Anguished Unmaking, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Swords to Plowshares, Teferi's Protection, Vampiric Tutor
 
@@ -359,7 +359,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Blood Crypt
 1 Breeding Pool
 1 Breya, Etherium Shaper
-1 Buster Sword
 1 Cabal Coffers
 1 Caves of Koilos
 1 City of Brass
@@ -423,6 +422,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Solitude
 1 Steam Vents
 1 Sword of Feast and Famine
+1 Sword of Fire and Ice
 1 Swords to Plowshares
 1 Taiga
 1 Teferi's Protection
