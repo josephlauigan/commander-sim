@@ -14,21 +14,17 @@ with no punisher out, because they then just refuel the table.
 | **Bracket** | 4 (4 Game Changers: The One Ring, Demonic Tutor, Orcish Bowmasters, Vampiric Tutor; Exquisite Blood or Bloodthirsty Conqueror with Sanguine Bond, Enduring Tenacity, Vito or Marauding Blight-Priest is an infinite drain) |
 | **Simulator** | deck key `sheoldred`; results in `decklists/pool/pool-results.md`, history in `decklists/CHANGELOG.md`; Diamond Mare is being built in the simulator (body only until then) |
 
-## Strategy
-
 ### The commander
 
 **Sheoldred, the Apocalypse** ({2}{B}{B}, 4/5). *Deathtouch. Whenever you draw a card, you gain 2 life. Whenever an
 opponent draws a card, they lose 2 life.*
 
-She is the deck's one big engine, and she does four jobs:
+She is the deck's one big engine, and she does three jobs:
 
 - **She drains the table.** Each of three opponents loses 2 life in their own draw step, so 6 a round from the draw steps
   alone. Every extra card an opponent draws (Howling Mine, Seizan, Temple Bell, Memory Jar, Rhystic Study,
   Peer into the Abyss) is 2 more.
-- **She gains life.** Every card you draw is 2 life. That pays for the deck's life costs (The One Ring, Phyrexian Arena,
-  Night's Whisper, Sign in Blood, Black Market Connections, Snuff Out) and feeds the lifegain payoffs: Sanguine Bond,
-  Enduring Tenacity, Vito, Marauding Blight-Priest, Foolish Fate, Leech Collector.
+
 - **She blocks and attacks.** A 4/5 deathtouch body holds off nearly any attacker. Bonders' Enclave counts her as a
   creature with power 4 or more.
 - **She is the thing the table will answer.** Everything in the deck that makes the table draw is only good with a
@@ -62,7 +58,7 @@ Generic mana, {X} and colourless costs are not reduced.
 |---|---|---|
 | Vampiric Tutor | {B} | 2 life, plus the 2 life it costs |
 | Dark Ritual | {B} | 2 life, and it still makes {B}{B}{B} |
-| Sign in Blood | {B}{B} | 4 life, plus the 2 life it costs |
+
 | Demonic Tutor, Night's Whisper, Infernal Grasp, Feed the Swarm, Go for the Throat, Bitter Triumph | {1}{B} | {1} and 2 life (plus each card's own life cost) |
 | Deadly Rollick, Ill-Gotten Inheritance | {3}{B} | {3} and 2 life (Deadly Rollick is free while you control a commander) |
 | Yawgmoth's Will, Foolish Fate, Overkill, Toxic Deluge | {2}{B} | {2} and 2 life |
@@ -71,15 +67,11 @@ Generic mana, {X} and colourless costs are not reduced.
 | Sheoldred | {2}{B}{B} | {2} and 4 life |
 | Underworld Dreams | {B}{B}{B} | 6 life, no mana |
 | Exquisite Blood | {4}{B} | {4} and 2 life |
-| Sanguine Bond, Gray Merchant, Polluted Bonds, Bloodgift Demon, Bloodthirsty Conqueror | {3}{B}{B} | {3} and 4 life |
+
 | Peer into the Abyss | {4}{B}{B}{B} | {4} and 6 life |
 | Exsanguinate, Torment of Hailfire | {X}{B}{B} | {X} and 4 life: X is 2 higher for the same mana |
 | Damnable Pact | {X}{B}{B} | {X} and 4 life, plus the X life it costs if you aim it at yourself |
 | Invoke Despair | {1}{B}{B}{B}{B} | {1} and 8 life |
-| Castle Locthwain's draw | {1}{B}{B} | {1} and 4 life (plus the life it costs) |
-
-Not reduced: Sol Ring, the other rocks, Howling Mine, Temple Bell, Memory Jar, Psychosis Crawler, Diamond Mare, The One Ring,
-Swiftfoot Boots and the equip cost, Cabal Coffers' {2}. Snuff Out's {3}{B} is never paid when you pay its 4 life instead.
 
 - **What it does for the plan.** A hand of Gray Merchant, Sanguine Bond and Bloodthirsty Conqueror that three lands can't cast
   becomes castable, a rock-less turn 4 can cast Sheoldred and a tutor in the same turn, and the kill turn needs fewer
@@ -175,9 +167,6 @@ Edgar) stops the life loss. Peer on one opponent leaves the other two untouched,
 | 8 (7 Swamps) | 12 | 10 |
 | 10 (9 Swamps) | 16 | 14 |
 
-(Every other land is a Swamp, and Swamps pay the {2}; add rock mana on top. With **Urborg, Tomb of Yawgmoth** out every
-land is a Swamp, Coffers and Urborg included, so every land you control counts.)
-
 - **Exsanguinate** ({X}{B}{B}): *Each opponent loses X life. You gain life equal to the life lost this way.* X = 10 with
   three opponents is 30 life gained. Alone it is a big hit on the table; with Sanguine Bond it is 30 off one opponent;
   with a Blood half it also starts Line 1.
@@ -191,23 +180,10 @@ land is a Swamp, Coffers and Urborg included, so every land you control counts.)
   higher (8, 12 and 16 in the table above, with rocks on top).
 - **Yawgmoth's Will** turns a spent Exsanguinate, Torment of Hailfire or Gray Merchant into a second one the same turn.
 
-#### Line 4: the fair win, draw engines and drain
-
-Sheoldred with Howling Mine, Seizan, Temple Bell, Underworld Dreams and Fate Unraveler drains each opponent every round.
-Orcish Bowmasters turns each extra draw into a ping and an Orc Army counter (the first card an opponent draws in their
-own draw step is the only one it ignores), and Psychosis Crawler turns each of your own draws into 1 life from each
-opponent. Memory Jar with Sheoldred out is 14 from each opponent in one turn, and with Bowmasters out each of its seven draws is a ping. Bloodgift Demon, Ob Nixilis and the flying drain creatures keep the pressure on when the engines are
-answered. Drain is the deck's main source of eliminations.
-
 ### Game plan
 
 **Turns 1-3.** A rock and cheap plays; Sheoldred on turn 2 to 4.
 
-- Turn 1: Sol Ring, Charcoal Diamond (it enters tapped, so play it when you have nothing to cast), a Swamp, Castle
-  Locthwain or Urborg (Castle enters tapped unless you control a Swamp), or Dark Ritual only for a payoff you can cast.
-- Turn 2: a rock (Arcane Signet, Mind Stone, Thought Vessel) or Jet Medallion, or a two-drop: Diamond Mare, Orcish Bowmasters (flash,
-  so it can wait for an extra draw), Night's Whisper, Sign in Blood, Leech Collector, Vampiric Tutor at an opponent's end
-  step.
 - Turn 3: Sheoldred off a rock, or Underworld Dreams (a good turn-3 play on its own: every card an opponent draws costs
   them 1), Phyrexian Arena, Gix, Vito or Marauding Blight-Priest.
 
@@ -229,10 +205,6 @@ mana on the second piece.
 - **Hold** the symmetric draw cards (Howling Mine, Seizan, Memory Jar, Temple Bell, Mikokoro, Geier Reach Sanitarium,
   Cost of Brilliance aimed at an opponent) until a punisher is out. Hold Memory Jar until she is safe; it gives every
   opponent seven cards for the turn.
-- **Hold mana at the end of the opponent's turn** for Mikokoro, the Sanitarium or Temple Bell, Orcish Bowmasters or
-  Rooftop Assassin, and instant removal. Snuff Out (4 life, no mana) is the answer you can hold on a tapped-out turn.
-
-### The cards by role
 
 #### Punish their draws
 
@@ -255,28 +227,12 @@ These turn the punishers on. Play the symmetric ones only once a punisher is out
   step so you keep your mana.
 - **Seizan, Perverter of Truth**: in each player's upkeep that player loses 2 life and draws two cards. With Sheoldred
   out each opponent loses 6 per upkeep, and you take 2 and draw two (net +2 life).
-- **Bloodgift Demon** ({3}{B}{B}, 5/4 flier): at the beginning of your upkeep, target player draws a card and loses 1
-  life. Aimed at an opponent with Sheoldred out that is 3 life a turn; aimed at yourself it is a card for 1 life.
+
 - **The wheel**: **Memory Jar** ({T}, sacrifice: each player exiles their hand and draws seven, then at the next end step
   discards and gets the old hand back) is 14 life from each opponent with Sheoldred out, and you gain 14. Cast it and
   use it in the same turn, in your second main phase.
-- **Hand one opponent cards**: **Cost of Brilliance** and **Sign in Blood** each make the target
-  player draw two and lose 2 life (Cost of Brilliance adds a +1/+1 counter on a creature), and **Vault Plunderer**
-  (target player draws one and loses 1). With Sheoldred out these are 6 or 3 life against the chosen opponent.
-  **Damnable Pact** is the same effect for X cards (see "Draw your own"): never aim any of them at an opponent when no
-  punisher is out. **Peer into the Abyss** is the big one (Line 2).
 
 #### Draw your own
-
-Each card you draw is 2 life with Sheoldred out, so the deck is full of draw: **Night's Whisper** ({1}{B}: draw two,
-lose 2), **Sign in Blood** ({B}{B}: aimed at yourself, draw two, lose 2), **Black Market Connections** (at the start of
-your first main phase choose any of: a Treasure for 1 life, a card for 2 life, a 3/2 changeling for 3 life), **Phyrexian
-Arena** (a card each upkeep, 1 life), **Ambition's Cost** (three cards, 3 life), **Syphon Mind** (each other player
-discards; you draw a card for each), **Mind Stone** (cash in for a card), **Castle Locthwain** ({1}{B}{B}, {T}: draw a
-card, then lose life equal to the cards in your hand, so use it with a small hand), **Bonders' Enclave** ({3}, {T}:
-draw, with a creature of power 4 or more, which Sheoldred is) and **Gix, Yawgmoth Praetor** (when a creature deals combat
-damage to an opponent, its controller may pay 1 life to draw; that includes opposing creatures, so with Sheoldred out an
-attacker drawing off Gix costs them 2 more).
 
 **The One Ring** ({4}, indestructible) draws more every turn: tap it to add a burden counter, then draw a card per
 counter. You lose 1 life per counter each upkeep, but with Sheoldred out each of those draws is 2 life back, so it
@@ -292,19 +248,6 @@ reduced.
 
 **Thought Vessel** gives you no maximum hand size, so a big hand from Memory Jar or the draw spells is never discarded
 down to seven.
-
-#### Gain life, use it
-
-Sheoldred's lifegain turns on the payoffs: **Foolish Fate** (the target's controller loses 3 if you gained life this
-turn), **Leech Collector // Bloodletting** (the first lifegain each turn makes Bloodletting available for {B}: each
-opponent loses 2), **Witch of the Moors**, **Sanguine Bond**, **Enduring Tenacity**, **Vito** and **Marauding
-Blight-Priest**. **Diamond Mare** ({2}, 1/3 artifact creature) makes that life without her: as it enters choose black, and each
-black spell you cast gains you 1. It is the cheap way to turn on Foolish Fate's extra 3, Witch's end step and Leech Collector
-while she is dead or not yet cast, and each point is a Vito, Sanguine Bond, Enduring Tenacity or Blight-Priest trigger
-(Blight-Priest makes it 1 from every opponent). With both Line 1 halves out any black spell starts the loop, but the trigger resolves
-before the half you are casting is on the battlefield, so cast another black spell after it. Only your own spells count, and a colourless spell (Sol Ring)
-never does. The life is also a resource: it pays for The One Ring's burden counters, Snuff Out, Infernal Grasp and
-Toxic Deluge.
 
 #### Drain creatures and enchantments
 
@@ -329,18 +272,6 @@ life and gains you 2, with any Bond half out that gain is 2 more from an opponen
 life loss is 2 more for you. It starts Line 1 on its own once a Blood half and a Bond half are out.
 
 #### Remove threats
-
-Nine spot removal spells, one sweeper and Rooftop Assassin. **Cheap instants:** **Infernal Grasp** ({1}{B}: destroy
-target creature, lose 2 life), **Go for the Throat** ({1}{B}: destroy target nonartifact creature), **Bitter Triumph**
-({1}{B}: discard a card or pay 3 life; destroy target creature or planeswalker), **Foolish Fate** and **Overkill**
-(-0/-9999), **Sephiroth's Intervention** (destroy, gain 2 life), **Deadly Rollick** ({3}{B} instant, exile target
-creature, free while you control a commander, so free while Sheoldred is out) and **Snuff Out** ({3}{B}, or pay 4 life
-instead if you control a Swamp: destroy target nonblack creature; it can't be used on a black creature, which many of the
-table's commanders are). **Feed the Swarm** ({1}{B} sorcery: destroy target creature or enchantment an opponent controls,
-and you lose life equal to its mana value) is the deck's only targeted answer to an enchantment such as Aluren, Intruder Alarm,
-Smothering Tithe or Rhystic Study. **Invoke Despair** (edict for a creature, an enchantment and a planeswalker, with 2
-life lost and a card for you each time they have none; needs {B}{B}{B}{B}). **Rooftop Assassin** (flash, flying,
-lifelink) destroys a creature that was dealt damage this turn, and Orcish Bowmasters' ping can set that up.
 
 **Sweepers.** **Toxic Deluge** ({2}{B}, sorcery): pay X life, all creatures get -X/-X until end of turn. It hits your own
 creatures too: X = 4 kills every creature with toughness 4 or less and leaves Sheoldred (4/5) alive as a 0/1, and K'rrik,
@@ -370,12 +301,10 @@ bottom for each mulligan after the free one. Sheoldred is in the command zone, s
 
 | Hand | Keep when |
 |---|---|
-| 7 cards | 2-5 lands including a source of {B} (Swamp, Castle Locthwain or Urborg); a play on turns 2-4 (a rock, Dark Ritual, a two-drop, a punisher or Sheoldred's four mana by turn 4); and one reason to go: a tutor, a punisher (Underworld Dreams, Fate Unraveler, Orcish Bowmasters), a draw engine, a drain piece or cheap removal. A two-lander needs a rock or Dark Ritual and cheap plays. Five lands need two real spells. 0-1 lands and 6+ lands go back |
+
 | 6 or 5 cards | 2-4 lands including a {B} source, and two plays that cost 3 or less |
 | 4 cards | Keep |
 
-- **No black source goes back.** A hand with only Bonders' Enclave, Mikokoro, the Sanitarium or Cabal Coffers (which
-  needs Swamps) can't cast Sheoldred. With Urborg in the hand and in play, every land taps for {B}.
 - **Count turn 3-4 mana.** Three lands plus a rock is Sheoldred on turn 3; four lands is turn 4. A hand with only
   5-7 mana spells (Peer into the Abyss, Invoke Despair) is a ship, whatever the lands. K'rrik counts as
   a 4-mana spell ({4} and 6 life), not a 7.
@@ -391,7 +320,7 @@ bottom for each mulligan after the free one. Sheoldred is in the command zone, s
 | 3 | Swamp, Cabal Coffers, Geier Reach Sanitarium, Bonders' Enclave, Peer into the Abyss, Memory Jar, Exsanguinate | Ship | One Swamp and three lands that can't make {B} without help, no play before turn 5, and Memory Jar and Peer are dead without a punisher |
 | 4 | Swamp, Swamp, Mind Stone, Dark Ritual, Orcish Bowmasters, Vito, Gray Merchant of Asphodel | Keep (close) | Two lands, but Mind Stone on turn 2 means turn 3 is two Swamps, Mind Stone and Dark Ritual: 5 mana for Sheoldred with no third land, and Bowmasters and Vito are cheap plays while she is out |
 | 5 | Swamp, Swamp, Swamp, Swamp, Swamp, Mikokoro, Center of the Sea, Peer into the Abyss | Ship | Six lands go back, and the one spell costs 7 |
-| 6 | Swamp, Swamp, Swamp, Castle Locthwain, Enduring Tenacity, Exquisite Blood, Grim Tutor | Keep | Sheoldred on turn 4, Tenacity on turn 5 (four mana, no fifth land needed), Blood on turn 6 once a fifth land arrives: the first card an opponent draws starts the loop. Grim Tutor finds Sanguine Bond or an answer |
+
 | 7 | Swamp, Swamp, Swamp, Sol Ring, Vampiric Tutor, Cost of Brilliance, Fate Unraveler | Keep | Sol Ring and three Swamps are Sheoldred on turn 3 (or turn 2 with the first two Swamps), Fate Unraveler beside her, and Cost of Brilliance waits for a punisher. Vampiric Tutor at an opponent's end step puts the next piece on top, and that draw is 2 life with Sheoldred out |
 | 8 | Swamp, Swamp, Ill-Gotten Inheritance, Polluted Bonds, Invoke Despair, Peer into the Abyss, Ambition's Cost | Ship | Two lands, no rock, and every spell costs 4 or more |
 
@@ -430,7 +359,6 @@ out, each {B} in the tutor and the target can be paid with 2 life (see "K'rrik, 
 | Turn 3 or 4, Sheoldred castable this turn, your hand has no protection | White or blue-black with open mana, or cheap removal shown | Demonic Tutor if there is mana left, else next turn | Swiftfoot Boots | Cast Sheoldred first, Boots and equip ({2} plus {1}) the turn after. Boots stop targeted removal only, not wipes, edicts or Council's Judgment |
 | Turn 3, three Swamps, hand holds Howling Mine, Seizan, Temple Bell or Memory Jar and no punisher | Anything | Demonic Tutor | Underworld Dreams | {B}{B}{B} turns the symmetric cards on and works with Sheoldred dead or not yet cast. Sheoldred still comes first if she is castable |
 | Turn 3, a creature wipe is likely (Damn, Toxic Deluge, Blasphemous Act, Farewell shown) | Wipe deck | Any tutor | Underworld Dreams, Sanguine Bond or Exquisite Blood | Enchantments survive a creature wipe. Hold creatures in hand and do not tutor for Vito, Blight-Priest, Bloodthirsty Conqueror, K'rrik or the Merchant into it |
-| Turn 1-3, an opponent is set up to win with a creature engine (Chulane with Aluren, Krenko, Marwyn's elves, Yuriko) and you hold no answer | Engine on the table | Demonic Tutor, then hold the mana | Infernal Grasp, Foolish Fate or Overkill (Snuff Out against a nonblack creature) | Tutor on your turn, keep the mana, kill the engine creature on their turn or in response to the activation. Infernal Grasp is two mana, Foolish Fate and Overkill three, Snuff Out costs 4 life and no mana. Overkill beats regeneration and indestructible. Feed the Swarm answers an Aluren or Intruder Alarm itself, at sorcery speed |
 
 **Sheoldred out, engines running (turns 4-6)**
 
@@ -452,7 +380,7 @@ out, each {B} in the tutor and the target can be paid with 2 life (see "K'rrik, 
 | Sheoldred in the graveyard (you left her there) | Demonic Tutor | Yawgmoth's Will or Witch of the Moors | Yawgmoth's Will ({2}{B}) then {2}{B}{B} casts her with no tax, 7 mana in one turn. Witch ({3}{B}{B}) returns her to your hand at your end step if you gained life that turn, and she is cast from hand next turn for {2}{B}{B} |
 | Sheoldred exiled, bounced or stolen, or put in the command zone | Any tutor | Underworld Dreams, Fate Unraveler or Orcish Bowmasters | Recast her from the command zone ({2} more per earlier cast). The punishers hold the damage meanwhile. If she was stolen, kill the thief's creature (Infernal Grasp, Overkill) |
 | A wipe just resolved, Sheoldred was the only creature | Any tutor | Vito or Marauding Blight-Priest, or Bowmasters at their end step | Enchantments (Dreams, Arena, Bond, Blood, Polluted Bonds) are still out. Rebuild with cheap creatures first, then recast Sheoldred |
-| An opponent has a combo that wins next turn | Demonic Tutor, then hold the mana | Snuff Out (free, nonblack creature), Infernal Grasp, Go for the Throat, Bitter Triumph, Foolish Fate, Overkill, Deadly Rollick (free with Sheoldred out) or Sephiroth's Intervention (all instants) | You tutor at sorcery speed (or Vampiric Tutor at instant speed, then draw it), so you need the answer in hand and the mana up at the right time. Rooftop Assassin only kills a creature that has been dealt damage |
+
 | An opponent has graveyard hate out (Bojuka Bog, Dauthi Voidwalker, Skullsnatcher, Farewell) | Any tutor | The card itself, hard-cast | Yawgmoth's Will and a Sheoldred left in the graveyard are off |
 | Life 15 or less, Sheoldred out | Demonic Tutor only | Gray Merchant, Exsanguinate or Rooftop Assassin | Grim Tutor, Vampiric Tutor and K'rrik's life payments are off. Merchant and Exsanguinate gain it back |
 | Life 15 or less, Sheoldred not out | Demonic Tutor | Gray Merchant or Exsanguinate | You cannot gain from draws yet. Do not pay life for a tutor or for K'rrik |
@@ -480,7 +408,7 @@ out, each {B} in the tutor and the target can be paid with 2 life (see "K'rrik, 
 #### Priority order for the common cases
 
 1. **Sheoldred cannot land on turn 4 (no rock, three lands).** A mana source that makes turn 3 or 4 work (Sol Ring, Dark Ritual, Arcane Signet, Mind Stone).
-2. **An opponent wins next turn.** The instant answer (Snuff Out, Infernal Grasp, Foolish Fate, Overkill) with mana kept up, before anything else.
+
 3. **Sheoldred is out, the table has removal.** Swiftfoot Boots, then a second punisher (Underworld Dreams, Fate Unraveler, Orcish Bowmasters).
 4. **Sheoldred is out and safe.** A cheap Bond half or Sanguine Bond (they work alone), then the missing Line 1 piece (the Blood half last).
 5. **Mana is the problem and life is high.** K'rrik, cast the same turn if the tutor leaves 4 mana.
@@ -509,7 +437,7 @@ The deck has no counterspells. Protection is timing, tokens, a few cards and a s
 | Threat to Sheoldred | Answer in the deck |
 |---|---|
 | Targeted removal (Swords to Plowshares, Path to Exile, Go for the Throat, Terminate) | **Swiftfoot Boots**: hexproof, equip {1}, sorcery speed, so equip it as soon as she lands. Boots don't stop wipes, edicts, or Council's Judgment (it is a vote, not a target) |
-| Combat danger | Her deathtouch holds off an attacker; **Orcish Bowmasters** (flash) and **Rooftop Assassin** (flash) are blockers you can add on their turn, and cheap instant removal answers the attacker (Snuff Out is free) |
+
 | Edicts (Sheoldred's Edict, Plaguecrafter, Fleshbag Marauder, Liliana of the Veil) | Keep tokens and cheap bodies out: the Orc Army token from Bowmasters, Vault Plunderer, Diamond Mare, Leech Collector, Marauding Blight-Priest. Sheoldred's Edict can choose nontoken creatures, so keep a cheap nontoken creature too |
 | Wipes (Damn, Toxic Deluge, Blasphemous Act, Innocent Blood) | Don't overextend while she is your only engine. Hold creatures in hand. The enchantment engines (Dreams, Arena, Bond, Blood, Polluted Bonds) survive a creature wipe |
 | Exile, bounce, Farewell, Cyclonic Rift | Recast her from the command zone. Keep Underworld Dreams, Fate Unraveler, Phyrexian Arena and the drain enchantments as engines that don't need her |
@@ -532,7 +460,7 @@ The deck's instant-speed answers. Everything else is a sorcery.
 
 | Card | Cost, speed | What to use it on |
 |---|---|---|
-| Snuff Out | {3}{B}, or 4 life with a Swamp, instant | A nonblack creature, with no mana spent: the answer for a tapped-out turn. It cannot target a black creature |
+
 | Infernal Grasp | {1}{B} instant | Any creature, for 2 life: the combo creature (Krenko, Yuriko, Korvold) or an attacker |
 | Go for the Throat, Bitter Triumph | {1}{B} instant | A nonartifact creature; a creature or planeswalker (discard a card or pay 3 life) |
 | Foolish Fate | {2}{B} instant | A creature that is attacking, or the combo creature. Extra 3 life loss if you gained life this turn: cast it after a draw |
@@ -542,7 +470,6 @@ The deck's instant-speed answers. Everything else is a sorcery.
 | Orcish Bowmasters | {1}{B} flash | In response to an opponent's extra draw, or at the end of their turn: 1 damage to any target (an X/1 creature, a player) and an Orc Army for edict fodder |
 | Rooftop Assassin | {3}{B} flash | After blocks and damage: it destroys an opposing creature that was dealt damage this turn and survived. Also a flying lifelink blocker |
 | Vampiric Tutor, Dark Ritual | {B} instant | Vampiric Tutor at their end step so the draw step takes the card; Dark Ritual to pay for an instant above |
-| Mikokoro, Geier Reach Sanitarium, Temple Bell, Castle Locthwain | {2}, {T} (Mikokoro, Sanitarium); {T} (Bell); {1}{B}{B}, {T} (Castle) | An opponent's end step: each player draws, and Sheoldred drains the opponents (the Castle draws only you) |
 
 - **Hold {3}{B} (four mana) on the opponent's turn** when Rooftop Assassin or a removal spell would change a fight.
 - **Don't fight what you can't answer.** The deck has no artifact removal and no counterspell. Feed the Swarm and Invoke
@@ -560,19 +487,11 @@ The list below is the cards and plans against each commander; it is not a simula
   kill that deck first.
 - **Big creature decks.** Use Sheoldred's deathtouch and the removal; save Overkill for the biggest threat.
 - **Lifegain decks.** The drain is slower against them; push Exsanguinate and the drain creatures for the last points.
-- **Fast combat decks.** The deck's answers are cheap removal and one sweeper: keep two mana up for Infernal Grasp or
-  hold Snuff Out, and keep Toxic Deluge for the board that is already out.
 
 | Opponent | Their threat | Your plan | Cards that matter |
 |---|---|---|---|
 | Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total, so your life gain doesn't help. Farewell exiles creatures, enchantments, artifacts and graveyards; Oko turns Sheoldred into an Elk; their Narset caps you at one draw a turn (the Mine and Seizan give you nothing extra; their draws still cost them) | Kill the poison creatures on sight and race. Orcish Bowmasters pings the 1/1 poison creatures, and Rooftop Assassin blocks fliers. With Sheoldred out, don't pay Rhystic Study: their draw costs them 2. Keep a creature in hand and a second engine for after Farewell (it exiles the graveyard too, so a Sheoldred left there and Yawgmoth's Will are gone) | Infernal Grasp, Go for the Throat, Foolish Fate, Overkill, Swiftfoot Boots (against Swords, Path, Assassin's Trophy), Underworld Dreams, Orcish Bowmasters |
-| Aurelia, the Warleader (t3, Boros extra combats) | Hasty flying attackers (Aurelia, Hero of Bladehold, Goblin Rabblemaster, Legion Warboss) with Embercleave and extra combats; Mother of Runes and Giver of Runes protect them; Blasphemous Act. Smothering Tithe makes a Treasure for them for each card you draw unless you pay {2} | Kill Mother of Runes and Giver of Runes first. Block with Sheoldred (deathtouch). Toxic Deluge for X = 2 kills Mother, Giver, Rabblemaster, Warboss and their Goblin tokens, and X = 4 also kills Aurelia and Hero of Bladehold (both toughness 4) and leaves Sheoldred alive. With Tithe out, draw fewer extra cards | Toxic Deluge, Snuff Out (Aurelia is not black), Infernal Grasp, Foolish Fate; Boots don't stop Council's Judgment |
-| Korvold, Fae-Cursed King (t3, Jund sacrifice) | Korvold draws and grows off every sacrifice; Blood Artist, Zulaport Cutthroat, Mayhem Devil, Goblin Bombardment, Impact Tremors; Chatterfang + Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal | Their deck draws a lot (Korvold, Skullclamp), so punishers hit hard: Underworld Dreams, Fate Unraveler, Orcish Bowmasters (each extra draw is a ping), then Sheoldred. Kill Korvold (he is black, so not with Snuff Out). Your life gain out-races their pings. Toxic Deluge clears the tokens | Underworld Dreams, Fate Unraveler, Bowmasters, Infernal Grasp, Foolish Fate, Overkill, Toxic Deluge, Boots |
-| Marwyn, the Nurturer (t3, mono-green elves) | A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the elves are out (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation find it). Killing Craterhoof after it enters doesn't stop its trigger | Kill the mana elves early and sweep before the swing. They draw little, so the punishers are weaker here: lean on the creatures and Exsanguinate. | Orcish Bowmasters, Infernal Grasp, Foolish Fate, Snuff Out (Marwyn is green), Toxic Deluge before the swing, Sheoldred as a blocker (Craterhoof tramples over it) |
-| Tergrid, God of Fright (t3, mono-black discard and edicts) | Tergrid takes every nontoken permanent you sacrifice or discard. Edicts (Sheoldred's Edict, Plaguecrafter, Fleshbag Marauder, Innocent Blood), Liliana of the Veil, Waste Not (their gain when you discard), Painful Quandary. Their deck has its own Sheoldred (your draws cost you 2), Whispering One, Gray Merchant, Phyrexian Obliterator. Dauthi Voidwalker and Bojuka Bog hate the graveyard | Never sacrifice or discard a nontoken permanent while Tergrid is out (Mind Stone's draw, Memory Jar, Geier Reach Sanitarium, Bitter Triumph's discard: pay the 3 life instead). Edicts take your choice of creature, so keep tokens and cheap bodies (Sheoldred's Edict can force a nontoken one). Play out your hand before Liliana. Kill their Sheoldred (Snuff Out can't: it is black). Keep your hand to 7 | Orc Army tokens from Orcish Bowmasters, Infernal Grasp, Go for the Throat, Foolish Fate, Overkill, Underworld Dreams |
-| Chulane, Teller of Tales (t4, Bant value and Aluren) | Chulane draws and ramps off every creature spell. Aluren or Intruder Alarm with Shrieking Drake or Whitemane Lion loops creatures, draws the deck and wins with Thassa's Oracle, Laboratory Maniac or Craterhoof. Counterspell, Dovin's Veto, Swan Song, Fierce Guardianship; Cyclonic Rift; Drannith Magistrate (you can't cast Sheoldred from the command zone or the graveyard) | A punisher is your answer to the loop: with Sheoldred out each card they draw costs 2, so drawing the deck kills them; Orcish Bowmasters pings each draw. Cast creature spells into counterspell decks (Veto, Swan Song and Fierce can't hit creatures; Swan Song can still hit Enduring Tenacity). Kill Chulane, the bouncers and Drannith Magistrate. Feed the Swarm answers Aluren and Intruder Alarm | Sheoldred, Underworld Dreams, Fate Unraveler, Orcish Bowmasters, Snuff Out and Infernal Grasp on Chulane, Feed the Swarm, Overkill (Magistrate), creature finishers (Gray Merchant, Bloodthirsty Conqueror) |
-| Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their own Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Terminate, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Sheoldred and the removal hold the board. Do not pay life (Phyrexian Arena, The One Ring, Damnable Pact aimed at yourself, Grim Tutor, K'rrik's 2 life per {B}) when their Exquisite Blood or Bloodthirsty Conqueror is out beside Sanguine Bond, Vito or Marauding Blight-Priest: your life loss starts their loop. Kill their Vito or Blight-Priest first. Toxic Deluge kills the 1/1 Vampire tokens. Snuff Out can't hit black Vampires | Toxic Deluge, Infernal Grasp, Foolish Fate, Overkill, Boots |
-| Krenko, Mob Boss (t4, mono-red goblins) | Krenko doubles the Goblins each activation; Impact Tremors, Goblin Bombardment, Purphoros, Coat of Arms; haste from Lightning Greaves and Swiftfoot Boots. Thornbite Staff + an outlet is infinite. Blood Moon turns your nonbasic lands into Mountains | Kill Krenko before he untaps (Snuff Out is free, Infernal Grasp, Foolish Fate and Overkill are instants), and sweep the Goblin tokens with Toxic Deluge. Keep Sheoldred home as a blocker. Under Blood Moon only the 30 Swamps make {B} (Cabal Coffers, Urborg and Castle Locthwain don't) | Snuff Out, Infernal Grasp, Foolish Fate, Overkill, Toxic Deluge |
+
 | Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | They draw less than most, so the punishers are weaker: lean on the drain creatures and Exsanguinate. Kill Opposition Agent on sight and don't tutor under it. Kill Prosper and the Treasure drainers (Marionette Master). Dauthi Voidwalker and Bojuka Bog shut off Yawgmoth's Will | Infernal Grasp, Foolish Fate, Overkill, Gray Merchant, Exsanguinate |
 | Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value (Shadow of Mortality 15, Temporal Trespass 11). Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Keep blockers back: their evasive creatures are small, and Cover of Darkness gives fear, which black creatures like yours can block. Orcish Bowmasters kills a 1/1 flier such as Faerie Seer or Spectral Sailor. They draw a lot (Brainstorm, Rhystic Study, Top), so punishers hit hard. Cast creatures into the counters. Pay for Rhystic Study only on the spell that matters | Sheoldred and Rooftop Assassin as blockers, Underworld Dreams, Fate Unraveler, Orcish Bowmasters, Infernal Grasp, Foolish Fate |
 
@@ -599,15 +518,14 @@ The list below is the cards and plans against each commander; it is not a simula
 | Phyrexian Arena | 1 per upkeep | Its card (2 life with Sheoldred) |
 | The One Ring | 1 per burden counter, each upkeep | Each draw is 2 life with Sheoldred |
 | Seizan | 2 in your upkeep | The 2 cards (4 with Sheoldred) |
-| Cost of Brilliance, Sign in Blood, Night's Whisper (aimed at you) | 2 | The 2 cards (4 with Sheoldred) |
+
 | Ambition's Cost | 3 | The 3 cards (6 with Sheoldred) |
 | Black Market Connections | 1 (Treasure), 2 (a card), 3 (a 3/2 body), each mode chosen | The card (2 with Sheoldred) |
-| Bloodgift Demon (aimed at you) | 1 per upkeep | The card (2 with Sheoldred) |
-| Castle Locthwain | The number of cards in your hand after the draw | The card (2 with Sheoldred) |
+
 | Grim Tutor | 3 | Nothing: the card is put into your hand, not drawn |
 | Vampiric Tutor | 2 | The draw that takes the card (2 with Sheoldred) |
 | Damnable Pact (aimed at you) | X, one per card | The X cards (2X with Sheoldred, so X net) |
-| Infernal Grasp, Bitter Triumph (no discard), Feed the Swarm, Snuff Out | 2, 3, the permanent's mana value, 4 | Nothing |
+
 | Toxic Deluge | X | Nothing |
 | K'rrik, Son of Yawgmoth | 6 to cast it, then 2 per {B} paid with life | Lifelink on K'rrik, Gray Merchant, Exsanguinate, Sheoldred's draws |
 | Gix | 1 per card drawn off combat damage | The card (2 with Sheoldred) |
@@ -629,80 +547,66 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 3. Treating two Bond halves, or two Blood halves, as a combo. The loop needs one of each.
 4. Casting a Blood half into untapped removal. One answer breaks the loop; go when the table is tapped, and keep a second
    line.
-5. Paying life (Arena, Damnable Pact aimed at you, Grim Tutor, The One Ring, Snuff Out) without Sheoldred, or against
-   Edgar's Exquisite Blood pieces.
+
 6. Tutoring while an opponent controls Opposition Agent.
 7. Sacrificing or discarding a nontoken permanent while Tergrid is out (Mind Stone, Memory Jar, the Sanitarium),
    or ending the turn with 8 cards.
 8. Putting Sheoldred in the command zone when you hold Yawgmoth's Will or have Witch of the Moors on the battlefield, which
    bring her back without the tax, and paying the tax when she is already in the graveyard.
 9. Casting Toxic Deluge for an X that also kills Sheoldred (5 or more) or the creatures the plan needs.
-10. Casting Snuff Out at a black creature: it can't target one.
+
 11. Paying life with K'rrik at low life, against a burn or aggro table, or for a spell that gets countered. The life does
     not come back.
 
 ## Mana
 
-36 lands: 30 Swamp, Cabal Coffers, Castle Locthwain, Urborg, Tomb of Yawgmoth, Bonders' Enclave, Mikokoro, Center of the
-Sea and Geier Reach Sanitarium. Thirty-two lands make {B} outright (30 Swamps, Castle Locthwain and Urborg, which is
-itself a Swamp). **Cabal Coffers** ({2}, {T}: add {B} for each Swamp you control) needs no help from other land
-types: with 30 Swamps, six Swamps out make it net {B}{B}{B}{B}, more every turn, for Exsanguinate and the big turns.
-**Urborg, Tomb of Yawgmoth** makes every land a Swamp, so Coffers counts all your lands and the three colourless lands
-(Enclave, Mikokoro, the Sanitarium) tap for {B}; it does the same for the lands of every opponent, who can then tap them
-for {B}. **Castle Locthwain** enters tapped unless you control a Swamp. Bonders' Enclave, Mikokoro and the Sanitarium make
-{C} and draw cards.
+36 lands: 31 Swamps, The Black Gate, Cabal Coffers, Bonders' Enclave, Mikokoro, Center of the Sea and Geier Reach Sanitarium.
+32 lands tap directly for {B}; Coffers needs {2} before counting Swamps. The other three utility lands make {C}.
+Five rocks, Jet Medallion, Dark Ritual and Black Market Connections support the mana plan. Four Game Changers:
+Demonic Tutor, Orcish Bowmasters, The One Ring and Vampiric Tutor.
 
-Other mana: five rocks (Sol Ring, Arcane Signet, which makes {B}; Mind Stone; Thought Vessel; Charcoal Diamond, which
-enters tapped and makes {B}), Jet Medallion ({1} off each black spell), Dark Ritual, the Treasure from Black Market
-Connections, and K'rrik, which pays each {B} with 2 life. Tutors: Demonic Tutor, Diabolic Tutor, Grim Tutor, Vampiric
-Tutor and Profane Tutor. Interaction: nine removal spells (Deadly Rollick and Snuff Out among them), Toxic Deluge,
-Rooftop Assassin and Orcish Bowmasters; protection: Swiftfoot Boots and the enchantment engines.
+### Draw, exile and land utility
 
-## Bracket and Rule 0
-
-Bracket 4: four Game Changers (The One Ring, Demonic Tutor, Orcish Bowmasters, Vampiric Tutor) and the combos named here.
-There are no extra turns and no mass land destruction, but there are infinite combos: Exquisite Blood or Bloodthirsty
-Conqueror with Sanguine Bond, Enduring Tenacity, Vito or Marauding Blight-Priest is a two-card infinite drain (eight
-pairs), Polluted Bonds with one Blood half and one Bond half makes every opposing land drop start it, and Sheoldred + Peer
-into the Abyss (or Underworld Dreams + Peer into the Abyss) is a near-instant kill on an opponent whose library is large
-compared with their life. Name these before the game. Tell the table about the four Game Changers and the five tutors, tell
-it that Howling Mine, Memory Jar, Temple Bell and the other draw cards are symmetric on purpose (they make everyone draw,
-and Sheoldred, Underworld Dreams, Fate Unraveler and Orcish Bowmasters are what make that cost the opponents), and tell
-it that Urborg, Tomb of Yawgmoth makes every land a Swamp, opponents' lands included.
+Read the Bones ({2}{B}) scries 2, draws two and costs 2 life. Decorum Dissertation ({3}{B}{B}) makes a target player
+draw two and lose 2 life; paradigm allows a free copy in each first main phase after the first resolution. With
+Sheoldred out, targeting an opponent adds her draw-triggered life loss; targeting yourself supplies cards and lifegain.
+Baleful Mastery exiles a creature or planeswalker for {3}{B}, or {1}{B} while giving an opponent a draw. It requires
+mana even with an empty hand; reserve that mana for a threat. The Black Gate taps for {B}, enters tapped unless you
+pay 3 life, and can make a creature unblockable by the chosen player with the most life or tied for most life.
 
 ## Decklist by type (100)
 
 **Commander (1).** Sheoldred, the Apocalypse
 
-**Lands (36).** Bonders' Enclave, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Mikokoro Center of the Sea, Urborg Tomb of Yawgmoth, 30 Swamp
+**Lands (36).** Bonders' Enclave, Cabal Coffers, Geier Reach Sanitarium, Mikokoro Center of the Sea, The Black Gate, 31 Swamp
 
-**Creatures (18).** Bloodgift Demon, Bloodthirsty Conqueror, Diamond Mare, Enduring Tenacity, Fate Unraveler, Gix Yawgmoth Praetor, Gray Merchant of Asphodel, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Ob Nixilis the Fallen, Orcish Bowmasters, Psychosis Crawler, Rooftop Assassin, Seizan Perverter of Truth, Vault Plunderer, Vito Thorn of the Dusk Rose, Witch of the Moors
+**Creatures (17).** Bloodthirsty Conqueror, Diamond Mare, Enduring Tenacity, Fate Unraveler, Gix Yawgmoth Praetor, Gray Merchant of Asphodel, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Ob Nixilis the Fallen, Orcish Bowmasters, Psychosis Crawler, Rooftop Assassin, Seizan Perverter of Truth, Vault Plunderer, Vito Thorn of the Dusk Rose, Witch of the Moors
 
 **Enchantments (7).** Black Market Connections, Exquisite Blood, Ill-Gotten Inheritance, Phyrexian Arena, Polluted Bonds, Sanguine Bond, Underworld Dreams
 
 **Artifacts (11).** Arcane Signet, Charcoal Diamond, Howling Mine, Jet Medallion, Memory Jar, Mind Stone, Sol Ring, Swiftfoot Boots, Temple Bell, The One Ring, Thought Vessel
 
-**Sorceries (17).** Ambition's Cost, Cost of Brilliance, Damnable Pact, Demonic Tutor, Diabolic Tutor, Exsanguinate, Feed the Swarm, Grim Tutor, Invoke Despair, Night's Whisper, Peer into the Abyss, Profane Tutor, Sign in Blood, Syphon Mind, Torment of Hailfire, Toxic Deluge, Yawgmoth's Will
+**Sorceries (18).** Ambition's Cost, Cost of Brilliance, Damnable Pact, Decorum Dissertation, Demonic Tutor, Diabolic Tutor, Exsanguinate, Feed the Swarm, Grim Tutor, Invoke Despair, Night's Whisper, Peer into the Abyss, Profane Tutor, Read the Bones, Syphon Mind, Torment of Hailfire, Toxic Deluge, Yawgmoth's Will
 
-**Instants (10).** Bitter Triumph, Dark Ritual, Deadly Rollick, Foolish Fate, Go for the Throat, Infernal Grasp, Overkill, Sephiroth's Intervention, Snuff Out, Vampiric Tutor
+**Instants (10).** Baleful Mastery, Bitter Triumph, Dark Ritual, Deadly Rollick, Foolish Fate, Go for the Throat, Infernal Grasp, Overkill, Sephiroth's Intervention, Vampiric Tutor
 
 ## Import list (100)
 
 ```
 1 Ambition's Cost
 1 Arcane Signet
+1 Baleful Mastery
 1 Bitter Triumph
 1 Black Market Connections
-1 Bloodgift Demon
 1 Bloodthirsty Conqueror
 1 Bonders' Enclave
 1 Cabal Coffers
-1 Castle Locthwain
 1 Charcoal Diamond
 1 Cost of Brilliance
 1 Damnable Pact
 1 Dark Ritual
 1 Deadly Rollick
+1 Decorum Dissertation
 1 Demonic Tutor
 1 Diabolic Tutor
 1 Diamond Mare
@@ -737,27 +641,26 @@ it that Urborg, Tomb of Yawgmoth makes every land a Swamp, opponents' lands incl
 1 Polluted Bonds
 1 Profane Tutor
 1 Psychosis Crawler
+1 Read the Bones
 1 Rooftop Assassin
 1 Sanguine Bond
 1 Seizan, Perverter of Truth
 1 Sephiroth's Intervention
 1 Sheoldred, the Apocalypse
-1 Sign in Blood
-1 Snuff Out
 1 Sol Ring
 1 Swiftfoot Boots
 1 Syphon Mind
 1 Temple Bell
+1 The Black Gate
 1 The One Ring
 1 Thought Vessel
 1 Torment of Hailfire
 1 Toxic Deluge
 1 Underworld Dreams
-1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor
 1 Vault Plunderer
 1 Vito, Thorn of the Dusk Rose
 1 Witch of the Moors
 1 Yawgmoth's Will
-30 Swamp
+31 Swamp
 ```
