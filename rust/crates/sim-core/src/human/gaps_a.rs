@@ -99,6 +99,7 @@ pub fn abilities(g: &Game, _p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
             "{R}: put a creature card from your hand onto the battlefield (it gains haste; sacrifice it at the beginning of the next end step)",
             sneak_person,
         )],
+        "Quicksilver Amulet" if g.perm(m).neutered => vec![], // it has lost its abilities (Tishana's Tidebinder)
         "Quicksilver Amulet" => {
             vec![ability("{4}, {T}: put a creature card from your hand onto the battlefield", amulet_person)]
         }
@@ -492,10 +493,14 @@ fn sneak_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 /// has priority. Refused while it is tapped, with fewer than {4} in the pool or with no creature card in hand; the
 /// creature is chosen as the ability resolves, and the person may choose none.
 fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, false) {
+    if g.perm(m).neutered {
+        return Ok(Some("Quicksilver Amulet has lost its abilities.".into()));
+    }
+    // `creature: true`: an Amulet animated this turn (Karn, the Great Creator) is summoning sick and cannot pay {T}
+    if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    if !g.player(p).hand.iter().any(|&c| g.db.get(c).creature) {
+    if !crate::engine::values::hand_proper(g, p).iter().any(|&c| g.db.get(c).creature) {
         return Ok(Some("You have no creature card in your hand.".into()));
     }
     if let Some(why) = pay(g, p, 4, "", "Quicksilver Amulet") {
@@ -512,7 +517,8 @@ fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         None,
         None,
         |g| {
-            let cs: Vec<_> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+            let hand = crate::engine::values::hand_proper(g, p);
+            let cs: Vec<_> = hand.into_iter().filter(|&c| g.db.get(c).creature).collect();
             let labels: Vec<_> = cs.iter().map(|&c| g.db.get(c).name.to_string()).collect();
             if let Some(i) = choices::choose(
                 g,

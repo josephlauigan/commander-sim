@@ -6,7 +6,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::human::human::apply;
-use sim_core::state::Step;
+use sim_core::state::{DataKey, Step, Val};
 
 const AMULET: &str = "Quicksilver Amulet";
 const ASK: &str = "Quicksilver Amulet: put which creature card from your hand onto the battlefield?";
@@ -150,4 +150,92 @@ fn karns_mana_pays_the_person_and_only_a_creature_card_in_hand_is_offered() {
     assert_eq!(g.player(P0).pool.art, 0, "Karn's mana paid the ability");
     assert_eq!(perms_named(&g, P0, "Wurmcoil Engine").len(), 1);
     assert!(perms_named(&g, P0, "Blightsteel Colossus").is_empty());
+}
+
+#[test]
+fn a_card_in_exile_staged_in_the_hand_is_not_offered_and_does_not_make_the_ability_legal() {
+    let mut g = tbl();
+    let am = perm(&mut g, P0, AMULET);
+    g.player_mut(P0).hand.clear();
+    let exiled = hand(&mut g, P0, &["Blightsteel Colossus"])[0];
+    g.player_mut(P0).impulse_long.push((exiled, 99)); // an impulse-drawn card, still in exile
+    pool(&mut g, P0, &[('C', 4)]);
+    person(&mut g, |_| panic!("no creature card in the real hand: no question"));
+    let why = use_it(&mut g, am).expect("refused");
+    assert!(why.contains("no creature card"), "{why}");
+    assert_eq!((pool_total(&g, P0), g.perm(am).tapped), (4, false), "nothing spent");
+    // a real creature card next to it: the menu holds that one only
+    hand(&mut g, P0, &["Duplicant"]);
+    person(&mut g, |r| {
+        assert_eq!(r.choices.len(), 2, "Duplicant and a way to decline: {:?}", r.choices);
+        assert!(r.choices[0].contains("Duplicant"));
+        Answer::Pick(0)
+    });
+    assert!(use_it(&mut g, am).is_none());
+    assert_eq!(perms_named(&g, P0, "Duplicant").len(), 1);
+    assert!(perms_named(&g, P0, "Blightsteel Colossus").is_empty());
+}
+
+#[test]
+fn an_amulet_that_lost_its_abilities_is_refused_without_payment_and_works_again_when_they_return() {
+    let mut g = tbl();
+    let am = perm(&mut g, P0, AMULET);
+    hand(&mut g, P0, &["Blightsteel Colossus"]);
+    pool(&mut g, P0, &[('C', 4)]);
+    person(&mut g, |_| Answer::Pick(0));
+    // (set directly, as Tishana's Tidebinder does to the source of the ability it counters: the AI answers only an
+    // ability of importance 6 or more (`stack::ai_respond`), which this activation, 3 by default, is not)
+    g.perm_mut(am).neutered = true;
+    let abilities = sim_core::human::cards::abilities(&g, P0, am).unwrap();
+    assert!(abilities.is_empty(), "no menu entry");
+    let why = use_it(&mut g, am).expect("refused");
+    assert!(why.contains("no ability"), "{why}");
+    assert_eq!((pool_total(&g, P0), g.perm(am).tapped), (4, false), "no payment, no tap");
+    assert!(perms_named(&g, P0, "Blightsteel Colossus").is_empty());
+    g.perm_mut(am).neutered = false; // Tidebinder left
+    assert!(use_it(&mut g, am).is_none());
+    assert_eq!(perms_named(&g, P0, "Blightsteel Colossus").len(), 1);
+}
+
+#[test]
+fn an_amulet_animated_this_turn_cannot_pay_its_tap_cost_without_haste() {
+    let mut g = tbl();
+    let c = take(&mut g, P0, AMULET);
+    let am = sim_core::engine::zones::enter(&mut g, P0, c, sim_core::engine::zones::Enter::default()).unwrap();
+    hand(&mut g, P0, &["Blightsteel Colossus"]);
+    pool(&mut g, P0, &[('C', 8)]);
+    person(&mut g, |_| Answer::Pick(0));
+    // an ordinary new Amulet works at once
+    assert!(g.perm(am).sick);
+    assert!(use_it(&mut g, am).is_none(), "a noncreature artifact has no summoning sickness");
+    assert_eq!(perms_named(&g, P0, "Blightsteel Colossus").len(), 1);
+    // animated by Karn, the Great Creator's +1 (the walker sets `Anim`): sick, so it cannot tap
+    g.perm_mut(am).tapped = false;
+    hand(&mut g, P0, &["Duplicant"]);
+    g.perm_mut(am).data.set(DataKey::Anim, Val::Bool(true));
+    g.perm_mut(am).pow = 4;
+    g.perm_mut(am).tgh = 4;
+    let why = use_it(&mut g, am).expect("refused");
+    assert!(why.contains("summoning sickness"), "{why}");
+    assert_eq!((pool_total(&g, P0), g.perm(am).tapped), (4, false), "nothing spent");
+    // with haste it works
+    let boots = perm(&mut g, P0, "Swiftfoot Boots");
+    g.perm_mut(boots).attached = Some(am);
+    assert!(use_it(&mut g, am).is_none());
+    assert_eq!(perms_named(&g, P0, "Duplicant").len(), 1);
+}
+
+#[test]
+fn a_pithing_needle_naming_the_amulet_stops_a_person_too() {
+    let mut g = tbl();
+    let am = perm(&mut g, P0, AMULET);
+    hand(&mut g, P0, &["Blightsteel Colossus"]);
+    pool(&mut g, P0, &[('C', 4)]);
+    person(&mut g, |_| Answer::Pick(0));
+    let n = perm(&mut g, P1, "Pithing Needle");
+    let c = card(&g, AMULET);
+    g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
+    let why = use_it(&mut g, am).expect("refused");
+    assert!(why.contains("no ability"), "{why}");
+    assert_eq!((pool_total(&g, P0), g.perm(am).tapped), (4, false));
 }

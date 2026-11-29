@@ -8,8 +8,8 @@ use sim_core::engine::values::card_name;
 use sim_core::engine::{cast, combat, turn, zones};
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
-use sim_core::impls::karn_cards::amulet_put;
-use sim_core::state::{Ctx, Game, Step};
+use sim_core::impls::karn_cards::{amulet_put, amulet_resolve};
+use sim_core::state::{Ctx, DataKey, Game, Step, Val};
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -150,9 +150,13 @@ fn the_enters_trigger_and_replacement_effects_apply() {
     assert!(on(&g, w));
     zones::die(&mut g, w, "destroy").unwrap();
     assert_eq!(g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count(), 2, "two Wurm tokens");
-    // Platinum Angel (the legend rule is not involved) and an artifact creature with an enters-tapped replacement
+    // Platinum Angel: its static ability works once it is on the battlefield (a player at 0 life does not lose)
     let a = put(&mut g, "Platinum Angel").unwrap();
     assert!(on(&g, a));
+    g.player_mut(P0).life = 0;
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(g.player(P0).alive, "Platinum Angel: you can't lose the game");
+    g.player_mut(P0).life = 20;
     // Blightsteel Colossus: infect and the shuffle-back replacement are still the permanent's own
     let b = put(&mut g, BLIGHTSTEEL).unwrap();
     let lib = g.player(P0).library.len();
@@ -228,13 +232,28 @@ fn the_legend_rule_applies_to_a_creature_put_in() {
     let mut g = tbl();
     perm(&mut g, P0, LEGEND);
     let c = hand(&mut g, P0, &[LEGEND])[0];
-    // the AI never offers the twin of a legendary creature already in play
-    let am = with_amulet(&mut g, 6);
-    assert!(options(&mut g, am, None).is_empty(), "legend rule loss: never offered");
+    with_amulet(&mut g, 6);
     // the rule itself: a second one put in leaves one on the battlefield and one in the graveyard
     amulet_put(&mut g, P0, c).unwrap();
     assert_eq!(named(&g, P0, LEGEND).len(), 1, "one stays");
     assert_eq!(g.player(P0).gy.iter().filter(|&&x| x == c).count(), 1, "the other went to the graveyard");
+}
+
+#[test]
+fn the_ai_never_offers_the_twin_of_a_legendary_creature_it_controls_but_does_offer_a_lone_one() {
+    // Elesh Norn costs seven (so it is wanted on cost alone), is legendary, and is payable by no one here
+    const LEGEND: &str = "Elesh Norn, Grand Cenobite";
+    let mut g = tbl();
+    perm(&mut g, P0, LEGEND);
+    let am = with_amulet(&mut g, 6);
+    hand(&mut g, P0, &[LEGEND]);
+    assert!(options(&mut g, am, None).is_empty(), "the twin would lose the legend rule");
+    let mut g = tbl();
+    let am = with_amulet(&mut g, 6);
+    hand(&mut g, P0, &[LEGEND]);
+    let os = options(&mut g, am, None);
+    assert_eq!(os.len(), 1, "control: with no twin it is offered");
+    assert!(os[0].label.contains("Elesh Norn"));
 }
 
 #[test]
@@ -272,13 +291,15 @@ fn the_ai_prefers_blightsteel_then_the_creature_worth_most_among_those_it_cannot
     let os = options(&mut g, am, None);
     assert_eq!(os.len(), 1, "one activation offered");
     assert!(os[0].label.contains(BLIGHTSTEEL), "{:?}", labels(&os));
-    // without Blightsteel: one of the others, never a creature castable with what is left
+    assert_eq!(os[0].utility, 8.0, "Blightsteel Colossus with opponents alive is the best target");
+    // without it the formula's ranking (card worth, enters value, half the power) puts Mycosynth Golem first
     let b = card(&g, BLIGHTSTEEL);
     g.player_mut(P0).hand.retain(|&c| c != b);
     let os = options(&mut g, am, None);
     assert_eq!(os.len(), 1);
-    assert!(!os[0].label.contains(BLIGHTSTEEL));
-    // with no opponent alive the Colossus is no better than any other
+    assert_eq!(os[0].label, "Quicksilver Amulet: Mycosynth Golem", "{:?}", labels(&os));
+    assert!(os[0].utility < 8.0);
+    // with no opponent alive the Colossus has no special rank: it still wins on its size, but at the plain utility
     let mut g = tbl();
     let am = with_amulet(&mut g, 4);
     hand(&mut g, P0, &["Mycosynth Golem", BLIGHTSTEEL]);
@@ -287,6 +308,8 @@ fn the_ai_prefers_blightsteel_then_the_creature_worth_most_among_those_it_cannot
     }
     let os = options(&mut g, am, None);
     assert_eq!(os.len(), 1);
+    assert!(os[0].label.contains(BLIGHTSTEEL), "{:?}", labels(&os));
+    assert!(os[0].utility < 8.0, "no opponents: not the 8.0 of a Colossus that ends a game, got {}", os[0].utility);
 }
 
 #[test]
@@ -307,11 +330,15 @@ fn the_ai_does_not_activate_with_no_target_or_for_a_creature_it_can_cast_for_fou
     let mut g = tbl();
     let am = with_amulet(&mut g, 7);
     hand(&mut g, P0, &["Platinum Angel"]);
-    assert!(options(&mut g, am, None).is_empty(), "seven mana pays for the seven-drop: cast it");
-    // the Amulet is used on the next one down the list when the best is the one that can be paid
+    g.active = Some(P0);
+    assert!(options(&mut g, am, Some(true)).is_empty(), "seven mana pays for the seven-drop: cast it");
+    // with a castable seven-drop also in hand the mana is for casting it in the main phase; at the end-of-turn window
+    // (where it cannot be cast) the Amulet puts in the Colossus
     let mut g = tbl();
     let am = with_amulet(&mut g, 7);
     hand(&mut g, P0, &["Platinum Angel", BLIGHTSTEEL]);
+    g.active = Some(P0);
+    assert!(options(&mut g, am, Some(true)).is_empty(), "the Angel is cast first");
     let os = options(&mut g, am, None);
     assert_eq!(os.len(), 1);
     assert!(os[0].label.contains(BLIGHTSTEEL), "{:?}", labels(&os));
@@ -357,20 +384,7 @@ fn the_ai_does_not_tap_out_of_a_play_it_still_wants() {
 }
 
 #[test]
-fn the_ai_puts_the_creature_in_at_the_end_of_the_turn_before_its_own_and_rechecks_the_hand() {
-    let mut g = tbl();
-    let am = with_amulet(&mut g, 4);
-    g.player_mut(P0).hand.clear();
-    let chosen = hand(&mut g, P0, &[BLIGHTSTEEL])[0];
-    g.active = Some(P3);
-    g.step = Step::End;
-    let opt = options(&mut g, am, None).into_iter().next().unwrap();
-    // the chosen card leaves the hand before the ability resolves: the activation is paid, nothing else is put in
-    g.player_mut(P0).hand.retain(|&c| c != chosen);
-    assert!(run(&mut g, &opt));
-    assert!(named(&g, P0, BLIGHTSTEEL).is_empty());
-    assert!(g.perm(am).tapped);
-    // the whole window: the AI chooses to do it by itself
+fn the_ai_puts_the_creature_in_at_the_end_of_the_turn_before_its_own() {
     let mut g = tbl();
     let am = with_amulet(&mut g, 4);
     g.player_mut(P0).hand.clear();
@@ -385,10 +399,175 @@ fn the_ai_puts_the_creature_in_at_the_end_of_the_turn_before_its_own_and_recheck
 #[test]
 fn the_ai_casts_the_amulet_when_it_holds_a_creature_it_cannot_afford() {
     let mut g = tbl();
-    lands(&mut g, P0, "Wastes", 4, false);
+    let lands = lands(&mut g, P0, "Wastes", 4, false);
     g.player_mut(P0).hand.clear();
     hand(&mut g, P0, &[AMULET, BLIGHTSTEEL]);
     let os = brain::main_options(&mut g, P0, false).unwrap();
     let ls: Vec<(f64, String)> = os.iter().map(|o| (o.utility, o.label.clone())).collect();
-    assert!(ls.iter().any(|(_, l)| l == AMULET), "{ls:?}");
+    let o = os.iter().find(|o| o.label == AMULET).unwrap_or_else(|| panic!("{ls:?}"));
+    assert!(run(&mut g, o), "the cast goes through");
+    assert_eq!(named(&g, P0, AMULET).len(), 1, "the Amulet is on the battlefield");
+    assert!(lands.iter().all(|&l| g.perm(l).tapped), "paid its {{4}}");
+}
+
+// ======================================================== fixes after the adversarial review
+/// the ways a card can sit in `Player::hand` while it is really in exile (`values::hand_proper`)
+fn stage_in_exile(g: &mut Game, kind: &str, c: sim_core::ids::CardId) {
+    let pl = g.player_mut(P0);
+    match kind {
+        "impulse" => pl.impulse.push(c),
+        "impulse_long" => pl.impulse_long.push((c, 99)),
+        "stolen" => {
+            pl.stolen.insert(c, P1);
+        }
+        "agent" => pl.agent_ids.push(c),
+        _ => unreachable!(),
+    }
+}
+
+#[test]
+fn a_card_in_exile_staged_in_the_hand_is_never_offered_or_put_in() {
+    for kind in ["impulse", "impulse_long", "stolen", "agent"] {
+        let mut g = tbl();
+        let am = with_amulet(&mut g, 4);
+        g.player_mut(P0).hand.clear();
+        let c = hand(&mut g, P0, &[BLIGHTSTEEL])[0];
+        assert_eq!(options(&mut g, am, None).len(), 1, "{kind}: control: a real hand card is offered");
+        stage_in_exile(&mut g, kind, c);
+        assert!(options(&mut g, am, None).is_empty(), "{kind}: not offered");
+        assert!(amulet_put(&mut g, P0, c).unwrap().is_none(), "{kind}: not put in");
+        assert!(named(&g, P0, BLIGHTSTEEL).is_empty() && g.player(P0).hand.contains(&c), "{kind}: left where it was");
+        amulet_resolve(&mut g, P0, c.0 as i64).unwrap();
+        assert!(named(&g, P0, BLIGHTSTEEL).is_empty(), "{kind}: the resolution does not take it either");
+    }
+}
+
+#[test]
+fn a_card_that_leaves_the_real_hand_while_the_ability_is_on_the_stack_is_not_put_in() {
+    // the choice was Blightsteel Colossus; before the ability resolves it is in exile (staged), or gone from the hand
+    for staged in [true, false] {
+        let mut g = tbl();
+        let am = with_amulet(&mut g, 4);
+        g.player_mut(P0).hand.clear();
+        let chosen = hand(&mut g, P0, &[BLIGHTSTEEL])[0];
+        hand(&mut g, P0, &["Duplicant"]);
+        let opt = options(&mut g, am, None).into_iter().next().unwrap();
+        assert!(opt.label.contains(BLIGHTSTEEL));
+        let Some(sim_core::hooks::Action::Ability { arg, .. }) = opt.act else { panic!() };
+        if staged {
+            stage_in_exile(&mut g, "impulse_long", chosen);
+        } else {
+            g.player_mut(P0).hand.retain(|&c| c != chosen);
+        }
+        amulet_resolve(&mut g, P0, arg).unwrap();
+        assert!(named(&g, P0, BLIGHTSTEEL).is_empty(), "staged={staged}: the chosen card is not put in");
+        assert_eq!(named(&g, P0, "Duplicant").len(), 1, "staged={staged}: the best other wanted creature is");
+    }
+    // and with nothing else left, nothing is put in
+    for staged in [true, false] {
+        let mut g = tbl();
+        g.player_mut(P0).hand.clear();
+        let chosen = hand(&mut g, P0, &[BLIGHTSTEEL])[0];
+        if staged {
+            stage_in_exile(&mut g, "stolen", chosen);
+        } else {
+            g.player_mut(P0).hand.clear();
+        }
+        amulet_resolve(&mut g, P0, chosen.0 as i64).unwrap();
+        assert!(named(&g, P0, BLIGHTSTEEL).is_empty(), "staged={staged}");
+        assert!(g.player(P0).perms.is_empty());
+    }
+}
+
+#[test]
+fn an_amulet_that_lost_its_abilities_is_not_ready() {
+    let mut g = tbl();
+    let am = with_amulet(&mut g, 4);
+    hand(&mut g, P0, &[BLIGHTSTEEL]);
+    assert_eq!(options(&mut g, am, None).len(), 1);
+    g.perm_mut(am).neutered = true;
+    assert!(options(&mut g, am, None).is_empty());
+}
+
+/// a new Amulet (`sick`) that Karn, the Great Creator's +1 made a creature (the walker sets `DataKey::Anim`)
+fn animate(g: &mut Game, m: PermId) {
+    let x = g.perm_mut(m);
+    x.data.set(DataKey::Anim, Val::Bool(true));
+    x.pow = 4;
+    x.tgh = 4;
+    assert!(g.is_creature(m));
+}
+
+fn new_amulet(g: &mut Game) -> PermId {
+    let c = take(g, P0, AMULET);
+    sim_core::engine::zones::enter(g, P0, c, sim_core::engine::zones::Enter::default()).unwrap()
+}
+
+#[test]
+fn an_animated_amulet_that_came_this_turn_cannot_pay_its_tap_cost_unless_it_has_haste() {
+    // an ordinary new Amulet is not a creature: no summoning sickness for it
+    let mut g = tbl();
+    lands(&mut g, P0, "Wastes", 4, false);
+    let am = new_amulet(&mut g);
+    assert!(g.perm(am).sick);
+    hand(&mut g, P0, &[BLIGHTSTEEL]);
+    assert_eq!(options(&mut g, am, None).len(), 1, "a new ordinary Amulet works at once");
+    // animated: it cannot tap
+    animate(&mut g, am);
+    assert!(options(&mut g, am, None).is_empty());
+    // with haste (Swiftfoot Boots) it can
+    let boots = perm(&mut g, P0, "Swiftfoot Boots");
+    g.perm_mut(boots).attached = Some(am);
+    let os = options(&mut g, am, None);
+    assert_eq!(os.len(), 1, "{:?}", labels(&os));
+    assert!(run(&mut g, &os[0]));
+    assert!(g.perm(am).tapped);
+}
+
+#[test]
+fn a_pithing_needle_naming_the_amulet_stops_the_activation() {
+    let mut g = tbl();
+    let am = with_amulet(&mut g, 4);
+    hand(&mut g, P0, &[BLIGHTSTEEL]);
+    let os = options(&mut g, am, None);
+    assert_eq!(os.len(), 1);
+    let n = perm(&mut g, P1, "Pithing Needle");
+    let c = card(&g, AMULET);
+    g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
+    assert!(options(&mut g, am, None).is_empty(), "no option while the Needle names it");
+    assert!(!run(&mut g, &os[0]), "and a stale option is refused");
+    assert!(!g.perm(am).tapped && named(&g, P0, BLIGHTSTEEL).is_empty());
+    assert_eq!(untapped(&g), 4, "nothing was spent");
+}
+
+#[test]
+fn a_creature_the_ai_can_pay_for_but_not_cast_is_still_put_in() {
+    // Void Mirror counters a spell cast with no coloured mana: seven Wastes pay for Platinum Angel and the AI would not cast it
+    let mut g = tbl();
+    let am = with_amulet(&mut g, 7);
+    hand(&mut g, P0, &["Platinum Angel"]);
+    g.active = Some(P0);
+    assert!(options(&mut g, am, Some(true)).is_empty(), "control: payable and castable, so it is cast, not put in");
+    perm(&mut g, P1, "Void Mirror");
+    let angel = card(&g, "Platinum Angel");
+    assert!(!cast::castable(&g, P0, angel, "hand"), "the AI expects the Mirror to counter it");
+    let os = options(&mut g, am, Some(true));
+    assert_eq!(os.len(), 1, "the Amulet bypasses the cast: {:?}", labels(&os));
+    assert!(os[0].label.contains("Platinum Angel"));
+}
+
+#[test]
+fn an_affordable_sorcery_speed_creature_is_put_in_at_the_end_of_the_turn_window() {
+    let mut g = tbl();
+    let am = with_amulet(&mut g, 7);
+    hand(&mut g, P0, &["Platinum Angel"]);
+    g.active = Some(P0);
+    assert!(options(&mut g, am, Some(true)).is_empty(), "control: in its own main phase it is cast");
+    g.active = Some(P3);
+    g.step = Step::End;
+    let os = options(&mut g, am, None);
+    assert_eq!(os.len(), 1, "it cannot be cast at the opponent's end step: {:?}", labels(&os));
+    assert!(os[0].label.contains("Platinum Angel"));
+    assert!(run(&mut g, &os[0]));
+    assert_eq!(named(&g, P0, "Platinum Angel").len(), 1);
 }

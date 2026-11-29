@@ -1198,12 +1198,21 @@ pub fn amulet_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
     if !g.db.get(c).creature {
         return Ok(None);
     }
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(None) };
+    // the real hand: a card staged in `hand` while it is in exile (impulse draws, Ragavan's, Opposition Agent's) is not in it
+    if !in_hand(g, p, c) {
+        return Ok(None);
+    }
+    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(p).hand.remove(i);
     crate::glog!(g, "    {} puts {} onto the battlefield (Quicksilver Amulet)", g.player(p).name, g.db.get(c).name);
     let m = enter(g, p, c, Enter::default())?;
     check_state(g)?; // the legend rule: a second Karn leaves one of them
     Ok(Some(m))
+}
+
+/// is c in p's real hand (`values::hand_proper`: not an exiled card staged in `Player::hand`)
+fn in_hand(g: &Game, p: PlayerId, c: CardId) -> bool {
+    crate::engine::values::hand_proper(g, p).contains(&c)
 }
 
 /// would c's twin make p lose the legend rule: c is legendary and p already controls a permanent of that name
@@ -1226,25 +1235,31 @@ fn cast_total(g: &Game, p: PlayerId, c: CardId) -> u32 {
 /// the creature cards in p's hand the AI would put in: no twin of a legendary one already in play, and a cost above the
 /// activation's own {4} (a creature that costs no more is cast, and the Amulet waits for a bigger one)
 fn amulet_wanted(g: &Game, p: PlayerId) -> Vec<CardId> {
-    g.player(p)
-        .hand
-        .iter()
-        .copied()
+    crate::engine::values::hand_proper(g, p)
+        .into_iter()
         .filter(|&c| g.db.get(c).creature && !amulet_twin(g, p, c) && cast_total(g, p, c) > AMULET_COST)
         .collect()
 }
 
-/// the creature the AI puts in now, the best of the wanted ones that p cannot pay for with the mana it has: a value like
+/// can p's AI cast c now, at this timing: affordable, allowed (locks) and not one it expects to be countered (Void Mirror
+/// with all-colourless mana ...), and, at the end-of-turn window, a flash card (a sorcery-speed creature cannot be cast there)
+fn amulet_castable_now(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
+    let d = g.db.get(c);
+    if at_eot && !(d.instant || d.tag(Tag::Flash) || crate::engine::cast::grants_flash(g, p, c)) {
+        return false;
+    }
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+        && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
+}
+
+/// the creature the AI puts in now, the best of the wanted ones that p cannot cast now (`amulet_castable_now`: not
+/// affordable, not allowed, countered as it is cast, or not at sorcery speed at the end-of-turn window): a value like
 /// Sneak Attack's (`mine::sneak_worth`: Blightsteel Colossus first while an opponent lives, then the card's worth, its
 /// enters value and half its power)
-fn amulet_pick(g: &Game, p: PlayerId) -> Option<CardId> {
-    let stuck: Vec<CardId> = amulet_wanted(g, p)
-        .into_iter()
-        .filter(|&c| {
-            let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-            !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
-        })
-        .collect();
+fn amulet_pick(g: &Game, p: PlayerId, at_eot: bool) -> Option<CardId> {
+    let stuck: Vec<CardId> =
+        amulet_wanted(g, p).into_iter().filter(|&c| !amulet_castable_now(g, p, c, at_eot)).collect();
     max_by(&stuck, |c| super::mine::sneak_worth(g, p, c))
 }
 
@@ -1254,6 +1269,7 @@ fn amulet_ready(g: &Game, p: PlayerId, m: PermId) -> bool {
         && owner(g, m) == p
         && !g.perm(m).tapped
         && !g.perm(m).neutered
+        && !crate::engine::combat::tap_sick(g, m) // an animated Amulet that came this turn cannot pay {T}
         && !crate::cardcode::ability_locked(g, m, p)
 }
 
@@ -1284,11 +1300,11 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     {
         return Ok(vec![]);
     }
-    let Some(c) = amulet_pick(g, p) else { return Ok(vec![]) };
+    let Some(c) = amulet_pick(g, p, at_eot) else { return Ok(vec![]) };
     if amulet_competes(g, p, at_eot) {
         return Ok(vec![]);
     }
-    let utility = if &*g.db.get(c).name == "Blightsteel Colossus" {
+    let utility = if &*g.db.get(c).name == "Blightsteel Colossus" && g.opps(p).next().is_some() {
         8.0
     } else {
         (2.0 + super::mine::sneak_worth(g, p, c) / 10.0).min(6.0)
@@ -1311,20 +1327,24 @@ fn amulet_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         "put a creature card from your hand onto the battlefield",
         Some(5.0),
         None,
-        |g| {
-            let c = CardId(arg as u16);
-            let pick = if g.player(p).hand.contains(&c) && g.db.get(c).creature && !amulet_twin(g, p, c) {
-                Some(c)
-            } else {
-                max_by(&amulet_wanted(g, p), |c| super::mine::sneak_worth(g, p, c))
-            };
-            if let Some(c) = pick {
-                amulet_put(g, p, c)?;
-            }
-            Ok(())
-        },
+        |g| amulet_resolve(g, p, arg),
     )?;
     Ok(true)
+}
+
+/// the AI's ability as it resolves: the chosen card (`arg`) when it is still in the real hand and no legend rule loss,
+/// else the best wanted creature card there, else nothing
+pub fn amulet_resolve(g: &mut Game, p: PlayerId, arg: i64) -> Res {
+    let c = CardId(arg as u16);
+    let pick = if in_hand(g, p, c) && g.db.get(c).creature && !amulet_twin(g, p, c) {
+        Some(c)
+    } else {
+        max_by(&amulet_wanted(g, p), |c| super::mine::sneak_worth(g, p, c))
+    };
+    if let Some(c) = pick {
+        amulet_put(g, p, c)?;
+    }
+    Ok(())
 }
 
 // ================================================================== registration
