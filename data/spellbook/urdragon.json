@@ -1,27 +1,53 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-25",
+  "fetched": "2026-11-29",
   "deck": "urdragon",
   "commanders": [
     "The Ur-Dragon"
   ],
-  "request_sha256": "e900ef24d0effec6692d43c526c5aa17d81c6b491785b92b1497428a627498f9",
+  "request_sha256": "79f4c74c846ddc6a54dec6bbe66b9bbdcea0258a2c28768adef49821061a9ef4",
   "identity": "WUBRG",
   "included": [
     {
-      "id": "1171-1235-3908-4772",
+      "id": "2972-8168",
       "cards": [
         {
-          "name": "Garth One-Eye",
+          "name": "Ganax, Astral Hunter",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Twinflame",
+          "name": "Draconic Visitor",
           "zones": [
             "H"
+          ]
+        }
+      ],
+      "results": [
+        "Draw the game",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 6301
+    },
+    {
+      "id": "618-3908",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "H",
+            "B",
+            "C",
+            "E",
+            "G",
+            "L"
           ]
         },
         {
@@ -29,25 +55,110 @@
           "zones": [
             "B"
           ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Spark Double is a copy of Kiki-Jiki.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1996
+    },
+    {
+      "id": "618-3908--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
         },
         {
-          "name": "Doubling Season",
+          "name": "Spark Double",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "Spark Double is a copy of Kiki-Jiki.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1996
+    },
+    {
+      "id": "1110-7839-8168",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite creature tokens"
+        "Infinite creature tokens",
+        "Infinite damage"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}{R}{R}{R}",
-      "bracket": "E",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
       "legal": true,
-      "popularity": 3
+      "popularity": 763
+    },
+    {
+      "id": "2855-7839-8168",
+      "cards": [
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dragon Tempest",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 749
     }
   ],
   "included_by_changing_commanders": [],
@@ -78,69 +189,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 371321,
+      "popularity": 373178,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "513-2364--47",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [
-        "Permanent Castable for {C}{C}"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 79307,
-      "missing": [
-        "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "147-1235",
-      "cards": [
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Twinflame",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one creature.\nYou have enough mana to cast Twinflame",
-      "mana": "{2}{R}{R}{R}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 74909,
-      "missing": [
-        "Dualcaster Mage"
       ]
     },
     {
@@ -168,7 +219,7 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 39137,
+      "popularity": 39354,
       "missing": [
         "Reiterate"
       ]
@@ -197,7 +248,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38265,
+      "popularity": 38408,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -226,9 +277,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28815,
+      "popularity": 28893,
       "missing": [
         "Ancient Gold Dragon"
+      ]
+    },
+    {
+      "id": "618-1537",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 28516,
+      "missing": [
+        "Zealous Conscripts"
       ]
     },
     {
@@ -256,7 +336,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26380,
+      "popularity": 26439,
       "missing": [
         "Curiosity"
       ]
@@ -289,7 +369,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24685,
+      "popularity": 24826,
       "missing": [
         "Aggravated Assault"
       ]
@@ -319,7 +399,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 22949,
+      "popularity": 22971,
       "missing": [
         "Niv-Mizzet, Visionary"
       ]
@@ -352,9 +432,39 @@
       "mana": "{5}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 21467,
+      "popularity": 21535,
       "missing": [
         "Hellkite Charger"
+      ]
+    },
+    {
+      "id": "618-2105",
+      "cards": [
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 19107,
+      "missing": [
+        "Combat Celebrant"
       ]
     },
     {
@@ -381,9 +491,38 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 16068,
+      "popularity": 16128,
       "missing": [
         "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "618-1692",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Kiki-Jiki.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 15862,
+      "missing": [
+        "Helm of the Host"
       ]
     },
     {
@@ -417,38 +556,9 @@
       "mana": "{3}{B}{B}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 14785,
+      "popularity": 14816,
       "missing": [
         "Bladewing the Risen"
-      ]
-    },
-    {
-      "id": "542-2364",
-      "cards": [
-        {
-          "name": "Tidespout Tyrant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C}{C}.",
-      "mana": "{1}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 13995,
-      "missing": [
-        "Tidespout Tyrant"
       ]
     },
     {
@@ -476,9 +586,39 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13635,
+      "popularity": 13670,
       "missing": [
         "Ophidian Eye"
+      ]
+    },
+    {
+      "id": "618-2059",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 12698,
+      "missing": [
+        "Village Bell-Ringer"
       ]
     },
     {
@@ -505,9 +645,38 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12540,
+      "popularity": 12644,
       "missing": [
         "Jumbo Cactuar"
+      ]
+    },
+    {
+      "id": "618-2781",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Felidar Guardian",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 12625,
+      "missing": [
+        "Felidar Guardian"
       ]
     },
     {
@@ -535,7 +704,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12056,
+      "popularity": 12105,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -565,7 +734,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11862,
+      "popularity": 11898,
       "missing": [
         "Tandem Lookout"
       ]
@@ -592,7 +761,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10060,
+      "popularity": 10118,
       "missing": [
         "Master Transmuter"
       ]
@@ -621,7 +790,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 9939,
+      "popularity": 9993,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -650,9 +819,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 9683,
+      "popularity": 9855,
       "missing": [
         "Mayhem Devil"
+      ]
+    },
+    {
+      "id": "282-618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Delina, Wild Mage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Delina does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 9812,
+      "missing": [
+        "Delina, Wild Mage"
       ]
     },
     {
@@ -677,7 +875,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9392,
+      "popularity": 9465,
       "missing": [
         "Felidar Guardian"
       ]
@@ -706,7 +904,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8842,
+      "popularity": 8858,
       "missing": [
         "Revel in Riches"
       ]
@@ -735,7 +933,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8737,
+      "popularity": 8783,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -764,7 +962,7 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 7864,
+      "popularity": 7957,
       "missing": [
         "Devastating Onslaught"
       ]
@@ -793,7 +991,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7709,
+      "popularity": 7757,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -825,39 +1023,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7280,
+      "popularity": 7328,
       "missing": [
         "Mind Over Matter"
-      ]
-    },
-    {
-      "id": "2972-8168",
-      "cards": [
-        {
-          "name": "Ganax, Astral Hunter",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Draconic Visitor",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Draw the game",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 5992,
-      "missing": [
-        "Draconic Visitor"
       ]
     },
     {
@@ -895,7 +1063,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5985,
+      "popularity": 6028,
       "missing": [
         "Aggravated Assault"
       ]
@@ -924,9 +1092,100 @@
       "mana": "{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5925,
+      "popularity": 6012,
       "missing": [
         "Pyrohemia"
+      ]
+    },
+    {
+      "id": "618-1090",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Restoration Angel",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5996,
+      "missing": [
+        "Restoration Angel"
+      ]
+    },
+    {
+      "id": "618-2534",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coercive Recruiter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5859,
+      "missing": [
+        "Coercive Recruiter"
+      ]
+    },
+    {
+      "id": "618-1548",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Port Razer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite damage",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent is unable to block Port Razer.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5701,
+      "missing": [
+        "Port Razer"
       ]
     },
     {
@@ -953,7 +1212,7 @@
       "mana": "{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5562,
+      "popularity": 5638,
       "missing": [
         "Pestilence"
       ]
@@ -982,38 +1241,40 @@
       "mana": "{7}{U}{U}",
       "bracket": "C",
       "legal": true,
-      "popularity": 5539,
+      "popularity": 5551,
       "missing": [
         "Rite of Replication"
       ]
     },
     {
-      "id": "700-4971",
+      "id": "618-6188",
       "cards": [
         {
-          "name": "Niv-Mizzet, the Firemind",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Body of Knowledge",
+          "name": "Fear of Missing Out",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw"
+        "Infinite rummaging",
+        "Near-infinite creature tokens with haste",
+        "Near-infinite combat phases"
       ],
       "requires": [],
-      "prerequisites": "You have a way to draw a card.",
+      "prerequisites": "There are four or more card types among cards in your graveyard.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5189,
+      "popularity": 5271,
       "missing": [
-        "Body of Knowledge"
+        "Fear of Missing Out"
       ]
     },
     {
@@ -1042,9 +1303,38 @@
       "mana": "{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5185,
+      "popularity": 5270,
       "missing": [
         "Chain Lightning"
+      ]
+    },
+    {
+      "id": "700-4971",
+      "cards": [
+        {
+          "name": "Niv-Mizzet, the Firemind",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Body of Knowledge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5203,
+      "missing": [
+        "Body of Knowledge"
       ]
     },
     {
@@ -1069,7 +1359,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5143,
+      "popularity": 5170,
       "missing": [
         "Pramikon, Sky Rampart"
       ]
@@ -1099,7 +1389,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4454,
+      "popularity": 4479,
       "missing": [
         "Kefka, Court Mage // Kefka, Ruler of Ruin"
       ]
@@ -1128,7 +1418,7 @@
       "mana": "{4}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 3816,
+      "popularity": 3834,
       "missing": [
         "Replication Technique"
       ]
@@ -1163,9 +1453,38 @@
       "mana": "{6}{U}{U}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3763,
+      "popularity": 3768,
       "missing": [
         "Astral Dragon"
+      ]
+    },
+    {
+      "id": "618-3734--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3604,
+      "missing": [
+        "Phyrexian Metamorph"
       ]
     },
     {
@@ -1190,7 +1509,7 @@
       "mana": "{2}{B/R}{B/R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3447,
+      "popularity": 3468,
       "missing": [
         "Murderous Redcap"
       ]
@@ -1217,38 +1536,40 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3334,
+      "popularity": 3338,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
     },
     {
-      "id": "1744-2676",
+      "id": "618-3259",
       "cards": [
         {
-          "name": "Scourge of Valkas",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Rite of Replication",
+          "name": "Breath of Fury",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite damage"
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{7}{U}{U}",
-      "bracket": "C",
+      "prerequisites": "Breath of Fury attached to another creature you control that can attack this turn.\nYou control at least one nonlegendary creature.\nAn opponent cannot block creatures you control.",
+      "mana": "",
+      "bracket": "S",
       "legal": true,
-      "popularity": 3032,
+      "popularity": 3242,
       "missing": [
-        "Rite of Replication"
+        "Breath of Fury"
       ]
     },
     {
@@ -1276,9 +1597,38 @@
       "mana": "{3}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3027,
+      "popularity": 3042,
       "missing": [
         "Terra, Magical Adept // Esper Terra"
+      ]
+    },
+    {
+      "id": "1744-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 3041,
+      "missing": [
+        "Rite of Replication"
       ]
     },
     {
@@ -1303,9 +1653,98 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2948,
+      "popularity": 2950,
       "missing": [
         "Vrondiss, Rage of Ancients"
+      ]
+    },
+    {
+      "id": "618-3464",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hyrax Tower Scout",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2778,
+      "missing": [
+        "Hyrax Tower Scout"
+      ]
+    },
+    {
+      "id": "3750-3755",
+      "cards": [
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elven Chorus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least five creatures that do not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2575,
+      "missing": [
+        "Aggravated Assault"
+      ]
+    },
+    {
+      "id": "618-2198",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deceiver Exarch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2575,
+      "missing": [
+        "Deceiver Exarch"
       ]
     },
     {
@@ -1330,9 +1769,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2532,
+      "popularity": 2537,
       "missing": [
         "Vrondiss, Rage of Ancients"
+      ]
+    },
+    {
+      "id": "618-2905",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pestermite",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2264,
+      "missing": [
+        "Pestermite"
       ]
     },
     {
@@ -1359,36 +1827,9 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2202,
+      "popularity": 2206,
       "missing": [
         "Worldgorger Dragon"
-      ]
-    },
-    {
-      "id": "141-1235",
-      "cards": [
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Twinflame",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least one creature.\nYou have enough mana to cast Twinflame",
-      "mana": "{2}{U}{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2198,
-      "missing": [
-        "Naru Meha, Master Wizard"
       ]
     },
     {
@@ -1413,70 +1854,9 @@
       "mana": "{6}{G}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2165,
+      "popularity": 2175,
       "missing": [
         "Polyraptor"
-      ]
-    },
-    {
-      "id": "618-3908",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G",
-            "L"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Spark Double is a copy of Kiki-Jiki.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1999,
-      "missing": [
-        "Kiki-Jiki, Mirror Breaker"
-      ]
-    },
-    {
-      "id": "618-3908--112",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
-      ],
-      "prerequisites": "Spark Double is a copy of Kiki-Jiki.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1999,
-      "missing": [
-        "Kiki-Jiki, Mirror Breaker"
       ]
     },
     {
@@ -1503,7 +1883,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1979,
+      "popularity": 1978,
       "missing": [
         "Vrondiss, Rage of Ancients"
       ]
@@ -1533,9 +1913,38 @@
       "mana": "{4}{U/R}{U/R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1970,
+      "popularity": 1975,
       "missing": [
         "Soulfire Grand Master"
+      ]
+    },
+    {
+      "id": "618-4846",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Worldgorger Dragon",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}{R}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1866,
+      "missing": [
+        "Worldgorger Dragon"
       ]
     },
     {
@@ -1563,9 +1972,99 @@
       "mana": "{1}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1637,
+      "popularity": 1665,
       "missing": [
         "Jace, Cunning Castaway"
+      ]
+    },
+    {
+      "id": "618-4404",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Corridor Monitor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1591,
+      "missing": [
+        "Corridor Monitor"
+      ]
+    },
+    {
+      "id": "618-5361",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "H",
+            "B",
+            "C",
+            "E",
+            "G",
+            "L"
+          ]
+        },
+        {
+          "name": "Auton Soldier",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Auton Soldier is a copy of Kiki-Jiki.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1581,
+      "missing": [
+        "Auton Soldier"
+      ]
+    },
+    {
+      "id": "618-5361--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Auton Soldier",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "Auton Soldier is a copy of Kiki-Jiki.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1581,
+      "missing": [
+        "Auton Soldier"
       ]
     },
     {
@@ -1592,9 +2091,73 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 1551,
+      "popularity": 1565,
       "missing": [
         "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "618-4753--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clever Impersonator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1451,
+      "missing": [
+        "Clever Impersonator"
+      ]
+    },
+    {
+      "id": "618-1827-2240",
+      "cards": [
+        {
+          "name": "Conspicuous Snoop",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "L"
+          ]
+        },
+        {
+          "name": "Vampiric Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Conspicuous Snoop does not have summoning sickness.\nYour life total is at least three.",
+      "mana": "{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1448,
+      "missing": [
+        "Conspicuous Snoop"
       ]
     },
     {
@@ -1621,9 +2184,127 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1411,
+      "popularity": 1442,
       "missing": [
         "Havoc Jester"
+      ]
+    },
+    {
+      "id": "618-1636",
+      "cards": [
+        {
+          "name": "Intruder Alarm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite copies of nonlegendary creatures you control",
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce",
+        "Infinite untap of creatures"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one nonlegendary creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1402,
+      "missing": [
+        "Intruder Alarm"
+      ]
+    },
+    {
+      "id": "3542-3593",
+      "cards": [
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Palinchron",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "You control up to seven lands that can tap to produce at least {2}{U}{U}{R}",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1317,
+      "missing": [
+        "Palinchron"
+      ]
+    },
+    {
+      "id": "618-4493",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Irenicus's Vile Duplication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1253,
+      "missing": [
+        "Irenicus's Vile Duplication"
+      ]
+    },
+    {
+      "id": "618-3668--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flesh Duplicate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1232,
+      "missing": [
+        "Flesh Duplicate"
       ]
     },
     {
@@ -1650,7 +2331,7 @@
       "mana": "{2}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1145,
+      "popularity": 1146,
       "missing": [
         "Mechanized Production"
       ]
@@ -1695,6 +2376,35 @@
       ]
     },
     {
+      "id": "618-4089--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glasspool Mimic // Glasspool Shore",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1130,
+      "missing": [
+        "Glasspool Mimic // Glasspool Shore"
+      ]
+    },
+    {
       "id": "2143-4772",
       "cards": [
         {
@@ -1716,7 +2426,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1100,
+      "popularity": 1106,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1743,7 +2453,7 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1088,
+      "popularity": 1094,
       "missing": [
         "Meticulous Excavation"
       ]
@@ -1772,9 +2482,100 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 1070,
+      "popularity": 1078,
       "missing": [
         "Devastating Onslaught"
+      ]
+    },
+    {
+      "id": "618-4367",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Akki Battle Squad",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite untap of modified creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Kiki-Jiki is modified.\nYou control another modified creature that can attack this turn, and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1033,
+      "missing": [
+        "Akki Battle Squad"
+      ]
+    },
+    {
+      "id": "618-3680--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stunt Double",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 981,
+      "missing": [
+        "Stunt Double"
+      ]
+    },
+    {
+      "id": "618-4222--140",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Freed from the Real",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [
+        "Mana Dork or Mana Dork Creator"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 978,
+      "missing": [
+        "Freed from the Real"
       ]
     },
     {
@@ -1807,9 +2608,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 902,
+      "popularity": 904,
       "missing": [
         "Najeela, the Blade-Blossom"
+      ]
+    },
+    {
+      "id": "618-950",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fatestitcher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 901,
+      "missing": [
+        "Fatestitcher"
       ]
     },
     {
@@ -1836,7 +2666,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 898,
+      "popularity": 895,
       "missing": [
         "Time Sieve"
       ]
@@ -1863,7 +2693,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 858,
+      "popularity": 879,
       "missing": [
         "Dizzying Gaze"
       ]
@@ -1892,9 +2722,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 853,
+      "popularity": 865,
       "missing": [
         "Last Laugh"
+      ]
+    },
+    {
+      "id": "618-5856",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Hazel's Brewmaster",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Food.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 864,
+      "missing": [
+        "Hazel's Brewmaster"
       ]
     },
     {
@@ -1936,6 +2795,41 @@
       ]
     },
     {
+      "id": "618-1990-2240",
+      "cards": [
+        {
+          "name": "Conspicuous Snoop",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "L"
+          ]
+        },
+        {
+          "name": "Worldly Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 814,
+      "missing": [
+        "Conspicuous Snoop"
+      ]
+    },
+    {
       "id": "2376-3575",
       "cards": [
         {
@@ -1957,7 +2851,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 775,
+      "popularity": 778,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -1984,9 +2878,44 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 765,
+      "popularity": 772,
       "missing": [
         "Crown of Flames"
+      ]
+    },
+    {
+      "id": "618-1110-2178",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thornbite Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Thornbite Staff attached to Kiki-Jiki.\nOptionally, you have a way to kill a creature, or you have a creature card in hand with the mana to cast it that has base power equal to or greater than half its toughness, rounded up.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 768,
+      "missing": [
+        "Thornbite Staff"
       ]
     },
     {
@@ -2017,84 +2946,152 @@
       "mana": "{1}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 761,
+      "popularity": 762,
       "missing": [
         "Deadeye Navigator"
       ]
     },
     {
-      "id": "1110-7839-8168",
+      "id": "618-1061",
       "cards": [
         {
-          "name": "Smaug the Impenetrable",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Draconic Visitor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Terror of the Peaks",
+          "name": "Timestream Navigator",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite creature tokens",
-        "Infinite damage"
+        "Infinite turns"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "O",
+      "prerequisites": "You have the city blessing.",
+      "mana": "{2}{U}{U} each turn",
+      "bracket": "R",
       "legal": true,
-      "popularity": 729,
+      "popularity": 748,
       "missing": [
-        "Draconic Visitor"
+        "Timestream Navigator"
       ]
     },
     {
-      "id": "2855-7839-8168",
+      "id": "618-1656",
       "cards": [
         {
-          "name": "Draconic Visitor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Smaug the Impenetrable",
+          "name": "Necrotic Ooze",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Dragon Tempest",
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Necrotic Ooze does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 597,
+      "missing": [
+        "Necrotic Ooze"
+      ]
+    },
+    {
+      "id": "618-5362",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Quantum Misalignment",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 579,
+      "missing": [
+        "Quantum Misalignment"
+      ]
+    },
+    {
+      "id": "618-2665--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Progenitor Mimic",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 546,
+      "missing": [
+        "Progenitor Mimic"
+      ]
+    },
+    {
+      "id": "116-618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiora's Follower",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite Treasure tokens",
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite creature tokens with haste",
-        "Infinite damage"
+        "Infinite tapped creature tokens with haste"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "O",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
-      "popularity": 708,
+      "popularity": 534,
       "missing": [
-        "Draconic Visitor"
+        "Kiora's Follower"
       ]
     },
     {
@@ -2122,9 +3119,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 531,
+      "popularity": 532,
       "missing": [
         "Helm of the Ghastlord"
+      ]
+    },
+    {
+      "id": "618-1719",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vizier of Tumbling Sands",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 522,
+      "missing": [
+        "Vizier of Tumbling Sands"
       ]
     },
     {
@@ -2152,9 +3178,127 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 505,
+      "popularity": 506,
       "missing": [
         "Keen Sense"
+      ]
+    },
+    {
+      "id": "618-4890--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dack's Duplicate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 484,
+      "missing": [
+        "Dack's Duplicate"
+      ]
+    },
+    {
+      "id": "618-729",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Great Oak Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinitely large creatures you control until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 480,
+      "missing": [
+        "Great Oak Guardian"
+      ]
+    },
+    {
+      "id": "618-4730",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sparring Mummy",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 474,
+      "missing": [
+        "Sparring Mummy"
+      ]
+    },
+    {
+      "id": "618-1817",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Double Major",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{G}{U}{R}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 469,
+      "missing": [
+        "Double Major"
       ]
     },
     {
@@ -2185,9 +3329,40 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 451,
+      "popularity": 452,
       "missing": [
         "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "618-3525--140",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pemmin's Aura",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [
+        "Mana Dork or Mana Dork Creator"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 451,
+      "missing": [
+        "Pemmin's Aura"
       ]
     },
     {
@@ -2221,30 +3396,90 @@
       ]
     },
     {
-      "id": "1235-3362",
+      "id": "618-4284--112",
       "cards": [
         {
-          "name": "Bladewing the Risen",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Twinflame",
+          "name": "Clone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 448,
+      "missing": [
+        "Clone"
+      ]
+    },
+    {
+      "id": "618-3457",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Seeker of Skybreak",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 417,
+      "missing": [
+        "Seeker of Skybreak"
+      ]
+    },
+    {
+      "id": "618-4200",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Icewind Stalwart",
           "zones": [
             "H"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{1}{R}",
-      "bracket": "E",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
-      "popularity": 414,
+      "popularity": 396,
       "missing": [
-        "Bladewing the Risen"
+        "Icewind Stalwart"
       ]
     },
     {
@@ -2272,9 +3507,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 391,
+      "popularity": 393,
       "missing": [
         "Snake Umbra"
+      ]
+    },
+    {
+      "id": "1245-4772",
+      "cards": [
+        {
+          "name": "Tooth and Claw",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least two additional creatures",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 385,
+      "missing": [
+        "Tooth and Claw"
       ]
     },
     {
@@ -2301,36 +3563,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 382,
+      "popularity": 384,
       "missing": [
         "Hornet Nest"
-      ]
-    },
-    {
-      "id": "1245-4772",
-      "cards": [
-        {
-          "name": "Tooth and Claw",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least two additional creatures",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 382,
-      "missing": [
-        "Tooth and Claw"
       ]
     },
     {
@@ -2355,36 +3590,67 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 372,
+      "popularity": 377,
       "missing": [
         "Vedalken Mastermind"
       ]
     },
     {
-      "id": "248-380",
+      "id": "618-5241--112",
       "cards": [
         {
-          "name": "Miirym, Sentinel Wyrm",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Changeling Berserker",
+          "name": "Sakashima's Student",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [],
-      "requires": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
       "prerequisites": "",
-      "mana": "{3}{R}",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 345,
+      "popularity": 377,
       "missing": [
-        "Changeling Berserker"
+        "Sakashima's Student"
+      ]
+    },
+    {
+      "id": "618-4091",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aphetto Alchemist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 359,
+      "missing": [
+        "Aphetto Alchemist"
       ]
     },
     {
@@ -2409,9 +3675,36 @@
       "mana": "{2}{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 343,
+      "popularity": 353,
       "missing": [
         "Stone-Giant of High Pass"
+      ]
+    },
+    {
+      "id": "248-380",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Berserker",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 347,
+      "missing": [
+        "Changeling Berserker"
       ]
     },
     {
@@ -2436,9 +3729,38 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 333,
+      "popularity": 338,
       "missing": [
         "Essence Reliquary"
+      ]
+    },
+    {
+      "id": "618-4394",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everquill Phoenix",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 330,
+      "missing": [
+        "Everquill Phoenix"
       ]
     },
     {
@@ -2463,7 +3785,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 318,
+      "popularity": 319,
       "missing": [
         "Umbilicus"
       ]
@@ -2490,7 +3812,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 306,
+      "popularity": 303,
       "missing": [
         "Keeper of the Nine Gales"
       ]
@@ -2517,9 +3839,38 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 302,
+      "popularity": 301,
       "missing": [
         "Blood Clock"
+      ]
+    },
+    {
+      "id": "618-745--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mirrorhall Mimic // Ghastly Mimicry",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 300,
+      "missing": [
+        "Mirrorhall Mimic // Ghastly Mimicry"
       ]
     },
     {
@@ -2551,9 +3902,132 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 281,
+      "popularity": 283,
       "missing": [
         "Garruk Relentless // Garruk, the Veil-Cursed"
+      ]
+    },
+    {
+      "id": "618-1430--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mirror Image",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 272,
+      "missing": [
+        "Mirror Image"
+      ]
+    },
+    {
+      "id": "618-4358",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gemrazer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 264,
+      "missing": [
+        "Gemrazer"
+      ]
+    },
+    {
+      "id": "2773-7839-8168",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Warstorm Surge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 260,
+      "missing": [
+        "Warstorm Surge"
+      ]
+    },
+    {
+      "id": "618-2514",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cloudpiercer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 257,
+      "missing": [
+        "Cloudpiercer"
       ]
     },
     {
@@ -2580,9 +4054,125 @@
       "mana": "{3}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 253,
+      "popularity": 254,
       "missing": [
         "Omarthis, Ghostfire Initiate"
+      ]
+    },
+    {
+      "id": "618-2523",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ratadrabik of Urborg",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to kill Kiki-Jiki.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 254,
+      "missing": [
+        "Ratadrabik of Urborg"
+      ]
+    },
+    {
+      "id": "618-2085",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kelpie Guide",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 252,
+      "missing": [
+        "Kelpie Guide"
+      ]
+    },
+    {
+      "id": "618-5062",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Porcuparrot",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 243,
+      "missing": [
+        "Porcuparrot"
+      ]
+    },
+    {
+      "id": "618-7624",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sea-Dasher Octopus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 240,
+      "missing": [
+        "Sea-Dasher Octopus"
       ]
     },
     {
@@ -2609,9 +4199,67 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 238,
+      "popularity": 240,
       "missing": [
         "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "618-3198",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lore Drakkis",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 229,
+      "missing": [
+        "Lore Drakkis"
+      ]
+    },
+    {
+      "id": "618-3455--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vizier of Many Faces",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 222,
+      "missing": [
+        "Vizier of Many Faces"
       ]
     },
     {
@@ -2638,7 +4286,7 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 219,
+      "popularity": 221,
       "missing": [
         "Pestilence Demon"
       ]
@@ -2665,7 +4313,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 217,
+      "popularity": 219,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -2695,9 +4343,125 @@
       "mana": "{8}{W}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 216,
+      "popularity": 218,
       "missing": [
         "Storm Herd"
+      ]
+    },
+    {
+      "id": "618-5399--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pirated Copy",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 212,
+      "missing": [
+        "Pirated Copy"
+      ]
+    },
+    {
+      "id": "618-753",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dreamtail Heron",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 199,
+      "missing": [
+        "Dreamtail Heron"
+      ]
+    },
+    {
+      "id": "618-7618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Migratory Greathorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 198,
+      "missing": [
+        "Migratory Greathorn"
+      ]
+    },
+    {
+      "id": "618-2423",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bounding Krasis",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 196,
+      "missing": [
+        "Bounding Krasis"
       ]
     },
     {
@@ -2749,9 +4513,111 @@
       "mana": "{4}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 193,
+      "popularity": 194,
       "missing": [
         "Changeling Titan"
+      ]
+    },
+    {
+      "id": "618-5059",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pouncing Shoreshark",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 189,
+      "missing": [
+        "Pouncing Shoreshark"
+      ]
+    },
+    {
+      "id": "618-7615",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Auspicious Starrix",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 183,
+      "missing": [
+        "Auspicious Starrix"
+      ]
+    },
+    {
+      "id": "1789-2232-2972-3593",
+      "cards": [
+        {
+          "name": "Ganax, Astral Hunter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lathliss, Dragon Queen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cloudstone Curio",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a Dragon creature card in hand.",
+      "mana": "{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 179,
+      "missing": [
+        "Cloudstone Curio"
       ]
     },
     {
@@ -2776,9 +4642,96 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 175,
+      "popularity": 178,
       "missing": [
         "Flickering Ward"
+      ]
+    },
+    {
+      "id": "618-4894",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Breaching Hippocamp",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 177,
+      "missing": [
+        "Breaching Hippocamp"
+      ]
+    },
+    {
+      "id": "618-7621",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parcelbeast",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 170,
+      "missing": [
+        "Parcelbeast"
+      ]
+    },
+    {
+      "id": "618-3122--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Undercover Operative",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 162,
+      "missing": [
+        "Undercover Operative"
       ]
     },
     {
@@ -2805,9 +4758,125 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 155,
+      "popularity": 160,
       "missing": [
         "Crypt Rats"
+      ]
+    },
+    {
+      "id": "618-2075",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glowstone Recluse",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 157,
+      "missing": [
+        "Glowstone Recluse"
+      ]
+    },
+    {
+      "id": "618-7895",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Little Bear",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 156,
+      "missing": [
+        "Little Bear"
+      ]
+    },
+    {
+      "id": "618-1621",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wispweaver Angel",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 148,
+      "missing": [
+        "Wispweaver Angel"
+      ]
+    },
+    {
+      "id": "618-7623",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sawtusk Demolisher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 144,
+      "missing": [
+        "Sawtusk Demolisher"
       ]
     },
     {
@@ -2849,6 +4918,64 @@
       ]
     },
     {
+      "id": "618-7193--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Omni-Changeling",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 137,
+      "missing": [
+        "Omni-Changeling"
+      ]
+    },
+    {
+      "id": "618-697",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Trumpeting Gnarr",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 134,
+      "missing": [
+        "Trumpeting Gnarr"
+      ]
+    },
+    {
       "id": "3417-7839",
       "cards": [
         {
@@ -2874,9 +5001,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 128,
+      "popularity": 131,
       "missing": [
         "Ill-Tempered Loner // Howlpack Avenger"
+      ]
+    },
+    {
+      "id": "376-618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cubwarden",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 128,
+      "missing": [
+        "Cubwarden"
       ]
     },
     {
@@ -2903,9 +5059,96 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 126,
+      "popularity": 127,
       "missing": [
         "Swans of Bryn Argoll"
+      ]
+    },
+    {
+      "id": "618-2513",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Souvenir Snatcher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 124,
+      "missing": [
+        "Souvenir Snatcher"
+      ]
+    },
+    {
+      "id": "618-6558--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Naga Fleshcrafter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 121,
+      "missing": [
+        "Naga Fleshcrafter"
+      ]
+    },
+    {
+      "id": "618-4759",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Archipelagore",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 120,
+      "missing": [
+        "Archipelagore"
       ]
     },
     {
@@ -2930,7 +5173,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 123,
+      "popularity": 120,
       "missing": [
         "Grinning Ignus"
       ]
@@ -2957,9 +5200,38 @@
       "mana": "{4}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 118,
+      "popularity": 119,
       "missing": [
         "Changeling Hero"
+      ]
+    },
+    {
+      "id": "618-4865--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vesuvan Shapeshifter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 116,
+      "missing": [
+        "Vesuvan Shapeshifter"
       ]
     },
     {
@@ -2986,7 +5258,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 117,
+      "popularity": 116,
       "missing": [
         "Rafiq of the Many"
       ]
@@ -3013,9 +5285,123 @@
       "mana": "{6} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 115,
+      "popularity": 114,
       "missing": [
         "Heidar, Rimewind Master"
+      ]
+    },
+    {
+      "id": "618-7220",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glamermite",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 112,
+      "missing": [
+        "Glamermite"
+      ]
+    },
+    {
+      "id": "618-3207",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dirge Bat",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 105,
+      "missing": [
+        "Dirge Bat"
+      ]
+    },
+    {
+      "id": "618-1536",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Insatiable Hemophage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 103,
+      "missing": [
+        "Insatiable Hemophage"
+      ]
+    },
+    {
+      "id": "1363-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tradewind Rider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tradewind Rider does not have summoning sickness.\nYou control at least two other untapped creatures.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 99,
+      "missing": [
+        "Tradewind Rider"
       ]
     },
     {
@@ -3043,33 +5429,6 @@
       "popularity": 97,
       "missing": [
         "Esperzoa"
-      ]
-    },
-    {
-      "id": "1363-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Tradewind Rider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Tradewind Rider does not have summoning sickness.\nYou control at least two other untapped creatures.",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 96,
-      "missing": [
-        "Tradewind Rider"
       ]
     },
     {
@@ -3121,9 +5480,67 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 91,
+      "popularity": 92,
       "missing": [
         "Horned Kavu"
+      ]
+    },
+    {
+      "id": "618-7626",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vulpikeet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 91,
+      "missing": [
+        "Vulpikeet"
+      ]
+    },
+    {
+      "id": "1110-1724",
+      "cards": [
+        {
+          "name": "Sekki, Seasons' Guide",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{G}{G}{G}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 91,
+      "missing": [
+        "Sekki, Seasons' Guide"
       ]
     },
     {
@@ -3154,32 +5571,32 @@
       ]
     },
     {
-      "id": "1110-1724",
+      "id": "618-1603--112",
       "cards": [
         {
-          "name": "Sekki, Seasons' Guide",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
-            "H"
+            "B"
           ]
         },
         {
-          "name": "Terror of the Peaks",
+          "name": "Evil Twin",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite damage"
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
       ],
-      "requires": [],
       "prerequisites": "",
-      "mana": "{5}{G}{G}{G}",
-      "bracket": "P",
+      "mana": "",
+      "bracket": "E",
       "legal": true,
-      "popularity": 90,
+      "popularity": 88,
       "missing": [
-        "Sekki, Seasons' Guide"
+        "Evil Twin"
       ]
     },
     {
@@ -3208,9 +5625,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 84,
+      "popularity": 86,
       "missing": [
         "Sporeweb Weaver"
+      ]
+    },
+    {
+      "id": "618-4107",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chittering Harvester",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 85,
+      "missing": [
+        "Chittering Harvester"
       ]
     },
     {
@@ -3241,6 +5687,35 @@
       ]
     },
     {
+      "id": "618-3579",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mindleecher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 82,
+      "missing": [
+        "Mindleecher"
+      ]
+    },
+    {
       "id": "1110-3760",
       "cards": [
         {
@@ -3264,9 +5739,125 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 80,
+      "popularity": 81,
       "missing": [
         "Broodhatch Nantuko"
+      ]
+    },
+    {
+      "id": "618-2897--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gigantoplasm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 81,
+      "missing": [
+        "Gigantoplasm"
+      ]
+    },
+    {
+      "id": "618-7622",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Regal Leosaur",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 79,
+      "missing": [
+        "Regal Leosaur"
+      ]
+    },
+    {
+      "id": "618-3246",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cavern Whisperer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 78,
+      "missing": [
+        "Cavern Whisperer"
+      ]
+    },
+    {
+      "id": "618-2846",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dominating Vampire",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least four Vampires.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 76,
+      "missing": [
+        "Dominating Vampire"
       ]
     },
     {
@@ -3293,9 +5884,96 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 74,
+      "popularity": 75,
       "missing": [
         "Thrashing Wumpus"
+      ]
+    },
+    {
+      "id": "421-618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Huntmaster Liger",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 75,
+      "missing": [
+        "Huntmaster Liger"
+      ]
+    },
+    {
+      "id": "618-3746",
+      "cards": [
+        {
+          "name": "Robaran Mercenaries",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Robaran Mercenaries does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 72,
+      "missing": [
+        "Robaran Mercenaries"
+      ]
+    },
+    {
+      "id": "618-5400--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Synth Infiltrator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 72,
+      "missing": [
+        "Synth Infiltrator"
       ]
     },
     {
@@ -3328,6 +6006,93 @@
       ]
     },
     {
+      "id": "618-7616",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Boneyard Lurker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 65,
+      "missing": [
+        "Boneyard Lurker"
+      ]
+    },
+    {
+      "id": "618-7619",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropanther",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 61,
+      "missing": [
+        "Necropanther"
+      ]
+    },
+    {
+      "id": "618-4661--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vesuvan Doppelganger",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 57,
+      "missing": [
+        "Vesuvan Doppelganger"
+      ]
+    },
+    {
       "id": "7124-7651",
       "cards": [
         {
@@ -3352,9 +6117,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 56,
+      "popularity": 57,
       "missing": [
         "Bruce Banner // The Incredible Hulk"
+      ]
+    },
+    {
+      "id": "1699-7839",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scourge of Kher Ridges",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 54,
+      "missing": [
+        "Scourge of Kher Ridges"
       ]
     },
     {
@@ -3385,30 +6177,32 @@
       ]
     },
     {
-      "id": "1699-7839",
+      "id": "618-7617",
       "cards": [
         {
-          "name": "Smaug the Impenetrable",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Scourge of Kher Ridges",
+          "name": "Majestic Auricorn",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{5}{R}",
-      "bracket": "E",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
       "popularity": 53,
       "missing": [
-        "Scourge of Kher Ridges"
+        "Majestic Auricorn"
       ]
     },
     {
@@ -3433,9 +6227,107 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 50,
+      "popularity": 51,
       "missing": [
         "Cavern Harpy"
+      ]
+    },
+    {
+      "id": "618-3504--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mercurial Pretender",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 50,
+      "missing": [
+        "Mercurial Pretender"
+      ]
+    },
+    {
+      "id": "248-618-2676",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Berserker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 43,
+      "missing": [
+        "Changeling Berserker"
+      ]
+    },
+    {
+      "id": "1878-2634-3593",
+      "cards": [
+        {
+          "name": "Rootha, Mercurial Artist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jeska's Will",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite red mana",
+        "Exile your library with the ability to play the exiled cards until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has at least three cards in hand.",
+      "mana": "{4}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 43,
+      "missing": [
+        "Rootha, Mercurial Artist"
       ]
     },
     {
@@ -3497,30 +6389,62 @@
       ]
     },
     {
-      "id": "3363-4780",
+      "id": "618-3562",
       "cards": [
         {
-          "name": "The One Ring",
+          "name": "Kiki-Jiki, Mirror Breaker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Tolarian Sentinel",
+          "name": "Sky Hussar",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
       "requires": [],
-      "prerequisites": "Tolarian Sentinel does not have summoning sickness.\nYou have at least one card in hand.",
-      "mana": "{4}{U} each turn",
-      "bracket": "S",
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 38,
+      "missing": [
+        "Sky Hussar"
+      ]
+    },
+    {
+      "id": "618-7747",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Giant-Sized Flying Ant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
       "legal": true,
       "popularity": 37,
       "missing": [
-        "Tolarian Sentinel"
+        "Giant-Sized Flying Ant"
       ]
     },
     {
@@ -3548,6 +6472,33 @@
       "popularity": 36,
       "missing": [
         "Obelisk of Undoing"
+      ]
+    },
+    {
+      "id": "3363-4780",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tolarian Sentinel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tolarian Sentinel does not have summoning sickness.\nYou have at least one card in hand.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 36,
+      "missing": [
+        "Tolarian Sentinel"
       ]
     },
     {
@@ -3648,6 +6599,121 @@
       ]
     },
     {
+      "id": "618-4644",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tidewater Minion",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 28,
+      "missing": [
+        "Tidewater Minion"
+      ]
+    },
+    {
+      "id": "618-2808",
+      "cards": [
+        {
+          "name": "Enduring Scalelord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature token with haste",
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to put a +1/+1 counter on Enduring Scalelord.",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 25,
+      "missing": [
+        "Enduring Scalelord"
+      ]
+    },
+    {
+      "id": "618-3596",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Augmenter Pugilist // Echoing Equation",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "{3}{U}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 23,
+      "missing": [
+        "Augmenter Pugilist // Echoing Equation"
+      ]
+    },
+    {
+      "id": "5686-8168",
+      "cards": [
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shilgengar, Sire of Famine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 21,
+      "missing": [
+        "Shilgengar, Sire of Famine"
+      ]
+    },
+    {
       "id": "3363-8189",
       "cards": [
         {
@@ -3669,38 +6735,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 17,
+      "popularity": 18,
       "missing": [
         "Shi'ar Soldier"
-      ]
-    },
-    {
-      "id": "1235-2084",
-      "cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Twinflame",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{U} plus enough mana to cast the copy spell",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 17,
-      "missing": [
-        "Mirror-Mad Phantasm"
       ]
     },
     {
@@ -3725,9 +6762,72 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 13,
+      "popularity": 14,
       "missing": [
         "Cache Raiders"
+      ]
+    },
+    {
+      "id": "2584-7839-8168",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Pandemonium",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 14,
+      "missing": [
+        "Pandemonium"
+      ]
+    },
+    {
+      "id": "618-1039",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teardrop Kami",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12,
+      "missing": [
+        "Teardrop Kami"
       ]
     },
     {
@@ -3755,6 +6855,70 @@
       "popularity": 9,
       "missing": [
         "Salvage Scuttler"
+      ]
+    },
+    {
+      "id": "618-1110-4831",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cacophodon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "Cacophodon"
+      ]
+    },
+    {
+      "id": "618-1898",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Janjeet Sentry",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 6,
+      "missing": [
+        "Janjeet Sentry"
       ]
     },
     {
@@ -3820,89 +6984,742 @@
       ]
     },
     {
-      "id": "1171-1235-3129-3908",
+      "id": "914-4790",
       "cards": [
         {
-          "name": "Garth One-Eye",
+          "name": "Dino DNA",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Twinflame",
+          "name": "Dockside Extortionist",
           "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Primal Vigor",
-          "zones": [
-            "B"
+            "E"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
+        "Infinite artifact tokens",
         "Infinite colored mana",
-        "Infinite creature tokens"
+        "Infinite copies of cards exiled with Dino DNA",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{R}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1,
+      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
+      "mana": "{6}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
       "missing": [
-        "Primal Vigor"
+        "Dino DNA"
       ]
     },
     {
-      "id": "1171-1235-2557-3908",
+      "id": "914-2232",
       "cards": [
         {
-          "name": "Garth One-Eye",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Twinflame",
+          "name": "Dockside Extortionist",
           "zones": [
             "H"
           ]
         },
         {
-          "name": "Spark Double",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
+          "name": "Cloudstone Curio",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
+        "Infinite artifact tokens",
         "Infinite colored mana",
-        "Infinite creature tokens"
+        "Infinite Treasure tokens"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{R}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1,
+      "prerequisites": "You control a nontoken nonartifact creature.\nOpponents control a number of artifacts and/or enchantments equal to or greater than three plus the mana value of the additional nonartifact creature card.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
       "missing": [
-        "Parallel Lives"
+        "Cloudstone Curio"
+      ]
+    },
+    {
+      "id": "618-914-2645",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite card draw",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "618-914-5200",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of the Paruns attached to Kiki-Jiki.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "618-914-2816",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinitely large creature until end of turn",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Kiki-Jiki.\nYour opponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "914-5626",
+      "cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two energy counters.\nOpponents control at least four artifacts and/or enchantments.\nYou control another nontoken creature with mana value 4 or less.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "914-1522",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Disappear",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least eight artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Disappear"
+      ]
+    },
+    {
+      "id": "914-1350",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Meticulous Excavation",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantmanets.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Meticulous Excavation"
+      ]
+    },
+    {
+      "id": "914-3504",
+      "cards": [
+        {
+          "name": "Mercurial Pretender",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
+      "mana": "{4}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mercurial Pretender"
+      ]
+    },
+    {
+      "id": "914-2429",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Revel in Riches"
+      ]
+    },
+    {
+      "id": "914-2047",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mechanized Production",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
+      "mana": "{3}{U}{U}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mechanized Production"
+      ]
+    },
+    {
+      "id": "568-914",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Capsize",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least nine artifacts and/or enchantments.",
+      "mana": "{5}{U}{U}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Capsize"
+      ]
+    },
+    {
+      "id": "215-914",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Temur Sabertooth"
+      ]
+    },
+    {
+      "id": "914-1409",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Dockside Extortionist. Your opponents control at least two artifacts and/or enchantments.",
+      "mana": "{1}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Deadeye Navigator"
+      ]
+    },
+    {
+      "id": "914-3089",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Barrin, Master Wizard",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least six artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Barrin, Master Wizard"
+      ]
+    },
+    {
+      "id": "914-3423",
+      "cards": [
+        {
+          "name": "Aegis Automaton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least 8 artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Aegis Automaton"
+      ]
+    },
+    {
+      "id": "914-3036-3593",
+      "cards": [
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wizard Mentor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least two artifacts and/or enchantments.",
+      "mana": "{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Wizard Mentor"
+      ]
+    },
+    {
+      "id": "618-914-1268",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crab Umbra",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Crab Umbra attached to Kiki-Jiki.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Crab Umbra"
+      ]
+    },
+    {
+      "id": "618-914-3525",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pemmin's Aura",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Pemmin's Aura attached to Kiki-Jiki.\nOpponents control at least two artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Pemmin's Aura"
+      ]
+    },
+    {
+      "id": "618-914-4222",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Freed from the Real",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Freed from the Real attached to Kiki-Jiki.\nOpponents control at least two artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Freed from the Real"
+      ]
+    },
+    {
+      "id": "914-5900",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lilysplash Mentor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
+      "mana": "{1}{G}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Lilysplash Mentor"
+      ]
+    },
+    {
+      "id": "914-4499",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
+      "mana": "{3}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Emiel the Blessed"
       ]
     },
     {
@@ -3936,6 +7753,46 @@
       "popularity": 0,
       "missing": [
         "Slag Strider"
+      ]
+    },
+    {
+      "id": "618-914-4896",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "High Alert",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "High Alert"
       ]
     },
     {
