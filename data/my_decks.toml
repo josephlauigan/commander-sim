@@ -1,5 +1,6 @@
 # Your decks: the deck key, its file under decklists/, the name the logs use, the commander the simulator
 # plays and the colour identity of the seat, and `tiers`: the opponent tiers it is simulated against (matched power; see CLAUDE.md "Opponent tiers"). `format` (optional, default "commander") names a table in data/formats.toml. Extracted once from the old Python code; this file is now the source.
+# Ban waivers (optional, per deck; Commander house rules JD plays): `allow_banned = ["Card Name", ...]` lets only those named cards past the banned-list check (a card that is not legal at all, the colour identity and the size are still checked); `ignore_bans` set to true skips the banned-list check of the deck's format for the whole deck. Nothing else is waived.
 
 [sheoldred]
 file = "JD/sheoldred-mono-black.md"

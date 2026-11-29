@@ -10,7 +10,7 @@ use crate::hooks::Registry;
 
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
-pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, the `arzakon` deck's commander
+pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)
 pub mod bites;
 pub mod blue_cards;
 pub mod breach_line; // --- aragorn-ai (2026-11-06): the Underworld Breach line, restored for every deck
@@ -24,7 +24,7 @@ pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
 pub mod combos;
 pub mod common;
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
 pub mod fixes;

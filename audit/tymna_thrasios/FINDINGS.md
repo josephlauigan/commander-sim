@@ -1,10 +1,10 @@
-# Arzakon (key `arzakon`): findings
+# Tymna/Thrasios (key `tymna_thrasios`): findings
 
-Key `arzakon` since 2026-11-23; it was `kyodai` (and `thanos` until 2026-11-22). Commander Arzakon since 2026-11-23 (Kyodai, Soul of Kamigawa from 2026-11-22 to 2026-11-23, then in the 99 until 2026-11-23, when he left the list)
+Key `tymna_thrasios` since 2026-11-29: JD's Tymna/Thrasios partner list replaced the Arzakon Cali list under this key, so the entries dated before 2026-11-29 below describe the old Arzakon list. That deck had key `arzakon` since 2026-11-23; it was `kyodai` (and `thanos` until 2026-11-22). Commander Arzakon since 2026-11-23 (Kyodai, Soul of Kamigawa from 2026-11-22 to 2026-11-23, then in the 99 until 2026-11-23, when he left the list)
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/cali_commander/arzakon-artifact-combo.md`, built 2026-11-13 for Cali Commander (1v1, 30 life) from
+**List:** `decklists/JD/tymna-thrasios-artifact-combo.md` (JD's final list, 2026-11-29; Tymna the Weaver and Thrasios, Triton Hero as partner commanders, four-player Commander). The rest of this paragraph describes the old Arzakon list, `decklists/cali_commander/arzakon-artifact-combo.md` (file deleted 2026-11-29), built 2026-11-13 for Cali Commander (1v1, 30 life) from
 the previous Thanos list, the Aragorn deck and cards taken from the other decks. Routes: Basalt Monolith + Rings of
 Brighthearth, Staff of Domination + Faeburrow Elder, Tinker into Blightsteel Colossus (Sneak Attack as a second way to
 put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Underworld Breach with Brain Freeze as a storm
@@ -321,7 +321,7 @@ Package changes below describe Oracle jobs, not measured gains. Size/singleton/c
 - Heroic Intervention => Expedition Map: lost team hexproof and indestructible; gained any-land tutor to hand. Check: Commander-legal, C fits WUBG; cut present in base list. Model in: Full ({2}, {T}, sacrifice: search for a land card (any land) and put it in your hand. The compiled text only found basic lands; now the AI takes the land it wants (a missing Tron piece first, then Mishra's Workshop, Ancient Tomb ...) and cracks it for one of those, or for a basic on a thin land count. impls/karn_engines.rs).
 - Pithing Needle => World Map: lost named activated-ability denial excluding mana abilities; gained basic-land or any-land tutor to hand. Check: Commander-legal, C fits WUBG; cut present in base list. Model in: Full-auto (compiled, not hand-verified) (compiled from Oracle text).
 
-Tiers t5/t6 are placeholders; JD has not selected matched tiers. Commander rules stay four seats and 40 life. The spellbook cache is renamed only, pending the coordinator's approved re-fetch. Necropotence is legal in the local catalog; the actual retained banned cards are Mana Crypt, Primeval Titan and Tinker.
+Tiers t5/t6 are placeholders; JD has not selected matched tiers. Commander rules stay four seats and 40 life. The Spellbook cache (`data/spellbook/tymna_thrasios.json`) was re-fetched for the new list in commit 9d74ef1e. Necropotence is legal in the local catalog; the actual retained banned cards are Mana Crypt, Primeval Titan and Tinker.
 
 Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 

@@ -260,7 +260,7 @@ pub fn help() -> String {
           the opponent tiers of a --deck run get one summed line each. It is read from the card data once per run \
           and plays no game.\n";
     s += "\nExamples\n  commander-sim --deck karn_gilded --pool t4 --profile loose --games 960\n  commander-sim --deck karn_gilded \
-          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish tymna_thrasios,t6 --games 2000   (tymna_thrasios alone against one inert seat at 30 life, the six Tier 6 decks against three at 40)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
+          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish tymna_thrasios,t6 --games 2000   (tymna_thrasios and each of the six Tier 6 decks play alone against three inert seats at 40 life)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
     s
 }
 
