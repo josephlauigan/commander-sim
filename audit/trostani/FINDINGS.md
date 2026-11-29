@@ -112,6 +112,8 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T7: the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key.
 - T8: block triggers bypass the trigger-copier extras (Roaming Throne).
 - T9: Sphere of Safety counts itself but not a phased enchantment.
+- T10 (found 2026-11-28 by the Guiding Hydra review): a non-lethal Dismember does not apply its -5/-5 (`engine/removal.rs` handles a shrink only by
+  killing when it is already lethal); `tests/adv_trostani_guiding.rs` `real_response_shrinking_source_changes_ai_decision` stays ignored until it is fixed.
 
 **AI gaps no batch built**
 - Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,

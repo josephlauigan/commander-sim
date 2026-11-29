@@ -1,18 +1,18 @@
 //! Guiding Hydra ({X}{W}, 1/0 Hydra Horror; registered with the Trostani deck, 2026-11-28).
 //!
-//! - "This creature enters with X +1/+1 counters on it": X is the X it was cast with (`DataKey::CastX`); a copy or a card put
-//!   onto the battlefield has X = 0 and dies as a 1/0. The counters are a placement, so Doubling Season, Branching Evolution,
+//! - "This creature enters with X +1/+1 counters on it": X is the X it was cast with (`DataKey::CastX`); a copy of the permanent
+//!   (a clone, a blink) or a card put onto the battlefield has X = 0 and dies; a copy of the spell keeps X as a 1/0. The counters are a placement, so Doubling Season, Branching Evolution,
 //!   Conclave Mentor and the other counter effects apply (`trostani_counters::scourge_as` does the same for the Scourge).
 //! - "At the beginning of combat on your turn, you may remove a +1/+1 counter from this creature. If you do, put a +1/+1
 //!   counter on each other creature you control": a trigger (`each_combat`) that goes on the stack, so the table may respond;
-//!   a person is asked at resolution. The creatures that get a counter are the ones on the battlefield as it resolves, and
+//!   a person is asked at resolution, after the table's responses (and not at all if the Hydra is gone or no other creature is left). The creatures that get a counter are the ones on the battlefield as it resolves, and
 //!   each gets its own placement through every counter effect (Wildwood Scourge grows once for each other non-Hydra creature).
 //!   The AI uses it when it puts more counters on the others than it takes off the Hydra (a doubler makes one creature
 //!   enough) and the Hydra stays alive (a 1/0 with one counter left is a 2/1, so it keeps at least one).
 
 use crate::cards::CardDb;
 use crate::engine::repl;
-use crate::engine::stack::may_window_ask;
+use crate::engine::stack::trigger_window;
 use crate::engine::values::etgh;
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
@@ -57,11 +57,7 @@ fn combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !crate::human::is_human(g, o) && !worth(g, o, src, &cands) {
         return Ok(());
     }
-    let prompt = format!(
-        "{HYDRA}: remove a +1/+1 counter from it and put a +1/+1 counter on each of the other {} creatures you control?",
-        cands.len()
-    );
-    if !may_window_ask(g, o, Some(src), NAME, Some(4.0), &prompt)? {
+    if !trigger_window(g, o, Some(src), NAME, Some(4.0))? {
         return Ok(());
     }
     // as it resolves: "if you do" needs a counter to remove, and the creatures are those on the battlefield now
@@ -69,9 +65,22 @@ fn combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let each = others(g, o, src);
-    // the AI's choice is made as it resolves (the table's responses, and each copy of the trigger that resolved before this one,
-    // may have changed the board): it does not take the counter that kills the Hydra, or move one for none gained
-    if !crate::human::is_human(g, o) && !worth(g, o, src, &each) {
+    if crate::human::is_human(g, o) {
+        // a person chooses now (the question is asked only if there is still a counter to remove, and counts the creatures that
+        // are still there)
+        if each.is_empty() {
+            return Ok(());
+        }
+        let prompt = format!(
+            "{HYDRA}: remove a +1/+1 counter from it and put a +1/+1 counter on each of the other {} creatures you control?",
+            each.len()
+        );
+        if !crate::human::choices::yes_no(g, o, &prompt)? {
+            return Ok(());
+        }
+    } else if !worth(g, o, src, &each) {
+        // the AI's choice is made as it resolves (the table's responses, and each copy of the trigger that resolved before this
+        // one, may have changed the board): it does not take the counter that kills the Hydra, or move one for none gained
         return Ok(());
     }
     repl::resolving_with(g, |g| {
