@@ -7,7 +7,7 @@ mod play_common;
 use play_common::*;
 use sim_core::engine::values::{card_name, epow, etgh};
 use sim_core::engine::{turn, zones};
-use sim_core::human::human::{abilities_of, apply};
+use sim_core::human::human::{AbilityKind, abilities_of, apply};
 use sim_core::impls::kr_weaponry::pump_count;
 use sim_core::state::{DataKey, Val};
 use std::sync::Arc;
@@ -109,7 +109,7 @@ fn an_activation_costs_two_taps_weaponry_and_pumps_every_creature_for_as_long_as
     assert_eq!(size(&g, mine), (m0.0 + 2, m0.1 + 2));
     assert_eq!(size(&g, theirs), (t0.0 + 2, t0.1 + 2), "an opponent's creature too");
     let late = token(&mut g, P2, 1);
-    assert_eq!(epow(&g, late), 1 + 2, "a creature that enters later");
+    assert_eq!(epow(&g, late), 1, "a creature that enters later gets nothing from an effect that already began");
 }
 
 #[test]
@@ -402,7 +402,7 @@ fn the_untap_step_asks_a_person_whether_to_untap_weaponry() {
     for (answer, tapped_after) in [(Answer::Pick(1), true), (Answer::Pick(0), false)] {
         let mut g = tbl();
         let w = perm(&mut g, P0, W);
-        g.perm_mut(w).data.set(DataKey::Echo, Val::Str("done"));
+        g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
         let c = token(&mut g, P1, 2);
         let base = size(&g, c);
         g.perm_mut(w).tapped = true;
@@ -439,4 +439,251 @@ fn unwinding_clocks_untap_in_an_opponents_untap_step_is_not_a_choice() {
     assert_eq!(pump_count(&g, w), 0);
     assert!(prompts(&h).iter().all(|p| p != UNTAP), "{:?}", prompts(&h));
     let _ = (zones::die, card_name, apply);
+}
+
+// ======================================================== fixes after the adversarial review
+/// a person who is shown the game at every question: `f` sees it with the request (`Human::ask` has the `&Game`)
+type Look = Box<dyn Fn(&Game, &Request) + Send + Sync>;
+
+struct Spy {
+    inner: Arc<ScriptHuman>,
+    f: Look,
+}
+
+impl sim_core::control::Human for Spy {
+    fn ask(&self, g: &Game, seat: PlayerId, req: Request) -> Answer {
+        (self.f)(g, &req);
+        self.inner.ask(g, seat, req)
+    }
+    fn tell(&self, seat: PlayerId, kind: sim_core::sym::Sym, text: &str) {
+        self.inner.tell(seat, kind, text)
+    }
+}
+
+// ---- F3: state-based actions run before the next priority
+#[test]
+fn a_creature_that_needed_the_pump_is_dead_before_the_next_priority_prompt_after_the_key_untaps_weaponry() {
+    let mut g = tbl();
+    let c = token(&mut g, P0, 1);
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    let key = perm(&mut g, P0, VKEY);
+    g.perm_mut(w).tapped = true;
+    sim_core::impls::kr_weaponry::resolve_pump(&mut g, w); // the creature is 3/3
+    perm(&mut g, P1, "Elesh Norn, Grand Cenobite"); // -2/-2 for it: 1/1 overall
+    assert!(g.perm(c).on_bf);
+    pool(&mut g, P0, &[('C', 3)]);
+    let (ak, aw) = (use_json(&g, key), use_json(&g, w));
+    let seen: Arc<std::sync::Mutex<Vec<bool>>> = Arc::new(std::sync::Mutex::new(vec![]));
+    let s2 = seen.clone();
+    let n = AtomicUsize::new(0);
+    let actions = [ak, aw];
+    let inner = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if r.kind == "priority" {
+            let i = n.fetch_add(1, Ordering::SeqCst);
+            return Answer::Action(actions.get(i).cloned().unwrap_or_else(|| json!({"do": "pass"})));
+        }
+        if r.prompt.ends_with(": which ability?") {
+            return Answer::Pick(0);
+        }
+        if r.prompt == "Voltaic Key: untap which artifact?" {
+            return Answer::Pick(r.choices.iter().position(|c| c.contains(W)).unwrap());
+        }
+        Answer::Pick(0)
+    }));
+    g.humans.add(
+        P0,
+        Arc::new(Spy {
+            inner,
+            f: Box::new(move |g, r| {
+                if r.kind == "priority" {
+                    s2.lock().unwrap().push(g.perm(c).on_bf);
+                }
+            }),
+        }),
+    );
+    main_phase(&mut g);
+    let seen = seen.lock().unwrap().clone();
+    assert_eq!(seen.first(), Some(&true), "alive at the first prompt: {seen:?}");
+    assert_eq!(seen.get(1), Some(&false), "dead before the next prompt, with the Key resolved: {seen:?}");
+    assert!(!g.perm(c).on_bf);
+}
+
+// ---- F5: no choice without the ability
+#[test]
+fn a_weaponry_that_lost_its_abilities_offers_no_untap_choice_and_gets_it_back_with_them() {
+    for (neutered, asked) in [(true, false), (false, true)] {
+        let mut g = tbl();
+        let w = perm(&mut g, P0, W);
+        g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+        g.perm_mut(w).tapped = true;
+        g.perm_mut(w).neutered = neutered;
+        let h = Arc::new(ScriptHuman::from_fn(|r: &Request| {
+            if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(1) }
+        }));
+        g.humans.add(P0, h.clone());
+        turn::step_start(&mut g, P0).unwrap();
+        assert_eq!(prompts(&h).iter().any(|p| p == UNTAP), asked, "{:?}", prompts(&h));
+        assert_eq!(g.perm(w).tapped, asked, "untapped without a choice, or kept tapped by the answer");
+    }
+}
+
+// ---- F10: targets
+#[test]
+fn a_key_menu_does_not_list_an_artifact_its_own_controller_cannot_target() {
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).tapped = true;
+    let cloak = perm(&mut g, P0, "Whispersilk Cloak");
+    g.perm_mut(cloak).attached = Some(w);
+    let ring = perm(&mut g, P0, "Sol Ring");
+    g.perm_mut(ring).tapped = true;
+    let key = perm(&mut g, P0, GKEY);
+    pool(&mut g, P0, &[('C', 3)]);
+    let a = use_json(&g, key);
+    person(&mut g, vec![a], "{3}, {T}", |r| {
+        if r.prompt == "Galvanic Key: untap which artifact?" {
+            assert!(r.choices.iter().all(|c| !c.contains(W)), "shroud: {:?}", r.choices);
+            assert!(r.choices.iter().any(|c| c.contains("Sol Ring")));
+        }
+        None
+    });
+    main_phase(&mut g);
+    assert!(g.perm(w).tapped);
+}
+
+// ---- F11: Forensic Gadgeteer
+#[test]
+fn forensic_gadgeteer_discounts_weaponry_and_galvanic_key() {
+    // Galvanic Key {3} -> {2}, exactly two in the pool
+    let mut g = tbl();
+    perm(&mut g, P0, "Forensic Gadgeteer");
+    let key = perm(&mut g, P0, GKEY);
+    let ring = perm(&mut g, P0, "Sol Ring");
+    g.perm_mut(ring).tapped = true;
+    pool(&mut g, P0, &[('C', 2)]);
+    let a = use_json(&g, key);
+    person(&mut g, vec![a], "{3}, {T}", |r| r.choices.iter().position(|c| c.contains("Sol Ring")));
+    main_phase(&mut g);
+    assert!(!g.perm(ring).tapped && g.perm(key).tapped, "activated for {{2}}");
+    assert_eq!(pool_total(&g, P0), 0);
+    // Weaponry {2} -> {1}
+    let mut g = tbl();
+    perm(&mut g, P0, "Forensic Gadgeteer");
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    pool(&mut g, P0, &[('C', 1)]);
+    let a = use_json(&g, w);
+    person(&mut g, vec![a], "{2}, {T}", |_| None);
+    main_phase(&mut g);
+    assert!(g.perm(w).tapped);
+    assert_eq!(pool_total(&g, P0), 0, "{{1}} paid");
+    // control: no Gadgeteer, one mana is refused
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    pool(&mut g, P0, &[('C', 1)]);
+    let a = use_json(&g, w);
+    person(&mut g, vec![a], "{2}, {T}", |_| None);
+    main_phase(&mut g);
+    assert!(!g.perm(w).tapped);
+}
+
+// ---- F13: the neutered guard in the function itself, and Rings copies
+#[test]
+fn a_stale_handler_of_a_permanent_that_lost_its_abilities_refuses_and_spends_nothing() {
+    for (name, cost) in [(W, 2), (VKEY, 1), (GKEY, 3)] {
+        let mut g = tbl();
+        let m = perm(&mut g, P0, name);
+        let ring = perm(&mut g, P0, "Sol Ring");
+        g.perm_mut(ring).tapped = true;
+        pool(&mut g, P0, &[('C', cost)]);
+        let abilities = abilities_of(&mut g, P0, m).unwrap();
+        let act = abilities
+            .into_iter()
+            .find_map(|(_, k)| if let AbilityKind::Extra(a) = k { Some(a) } else { None })
+            .unwrap_or_else(|| panic!("no ability on {name}"));
+        g.perm_mut(m).neutered = true;
+        let why = act(&mut g, P0, m).unwrap();
+        assert!(why.is_some_and(|w| w.contains("lost its abilities")), "{name}");
+        assert!(!g.perm(m).tapped, "{name}: not tapped");
+        assert_eq!(pool_total(&g, P0), cost, "{name}: nothing paid");
+    }
+}
+
+#[test]
+fn a_rings_of_brighthearth_copy_of_weaponrys_ability_adds_a_second_pump() {
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    perm(&mut g, P0, "Rings of Brighthearth");
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    pool(&mut g, P0, &[('C', 4)]); // {2} + {2} for the copy
+    let a = use_json(&g, w);
+    let h = person(&mut g, vec![a], "{2}, {T}", |_| Some(0));
+    main_phase(&mut g);
+    assert!(prompts(&h).iter().any(|p| p.starts_with("Rings of Brighthearth: pay {2} to copy")), "{:?}", prompts(&h));
+    assert_eq!(pump_count(&g, w), 2, "the copy and the original each resolved while Weaponry was tapped");
+    assert_eq!(size(&g, c), (base.0 + 4, base.1 + 4));
+    assert_eq!(pool_total(&g, P0), 0);
+}
+
+#[test]
+fn a_rings_copy_of_a_key_untaps_a_second_artifact_the_person_picks() {
+    for key_name in [VKEY, GKEY] {
+        let mut g = tbl();
+        let key = perm(&mut g, P0, key_name);
+        perm(&mut g, P0, "Rings of Brighthearth");
+        let (r1, r2) = (perm(&mut g, P0, "Sol Ring"), perm(&mut g, P0, "Mana Vault"));
+        g.perm_mut(r1).tapped = true;
+        g.perm_mut(r2).tapped = true;
+        let cost = if key_name == VKEY { 1 } else { 3 };
+        pool(&mut g, P0, &[('C', cost + 2)]);
+        let a = use_json(&g, key);
+        let label = if key_name == VKEY { "{1}, {T}" } else { "{3}, {T}" };
+        let n = std::sync::atomic::AtomicUsize::new(0);
+        person(&mut g, vec![a], label, move |r| {
+            if r.prompt.contains("untap which artifact?") {
+                // the first question is the original's target, the second the copy's
+                let k = n.fetch_add(1, Ordering::SeqCst);
+                let want = if k == 0 { "Sol Ring" } else { "Mana Vault" };
+                r.choices.iter().position(|c| c.contains(want))
+            } else {
+                Some(0)
+            }
+        });
+        main_phase(&mut g);
+        assert!(!g.perm(r1).tapped && !g.perm(r2).tapped, "{key_name}: both untapped");
+        assert_eq!(pool_total(&g, P0), 0);
+    }
+}
+
+// ---- open question (b): a flash Key held only in hand, at the default auto-pass
+#[test]
+fn a_person_with_a_galvanic_key_only_in_hand_gets_priority_on_their_own_activation_and_can_flash_it_in() {
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    pool(&mut g, P0, &[('C', 9)]); // {2} + {2} for the Key + {3} + {2}
+    let aw = use_json(&g, w);
+    // activate, flash the Key in (it is the second permanent), untap Weaponry with it, activate again
+    let acts = vec![aw.clone(), json!({"do": "cast", "card": 0}), json!({"do": "use", "perm": 1}), aw];
+    let h = person(&mut g, acts, "{", |r| {
+        if r.prompt == "Galvanic Key: untap which artifact?" {
+            r.choices.iter().position(|c| c.contains(W))
+        } else {
+            None
+        }
+    });
+    main_phase(&mut g);
+    let ps = prompts(&h);
+    assert!(ps.iter().any(|p| p.starts_with("You activate Thran Weaponry")), "{ps:?}");
+    assert!(has_perm(&g, P0, GKEY), "the Key was flashed in with the activation on the stack: {ps:?}");
+    assert_eq!(pump_count(&g, w), 2, "two activations resolved with Weaponry tapped: {ps:?}");
+    assert_eq!(size(&g, c), (base.0 + 4, base.1 + 4));
+    let _ = (card_name, epow, etgh);
 }
