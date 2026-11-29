@@ -157,7 +157,8 @@ fn cast_oracle(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// Demonic Consultation (naming a card not in the library) or Tainted Pact (taking nothing): the library is exiled
 fn cast_exiler(g: &mut Game, p: PlayerId) -> Res<bool> {
     let name = if in_hand(g, p, CONSULT).is_some() { CONSULT } else { PACT };
-    let cast = if in_hand(g, p, name).is_none() { cast_marked(g, p, &[CONSULT, PACT])? } else { cast_hand(g, p, name)? };
+    let cast =
+        if in_hand(g, p, name).is_none() { cast_marked(g, p, &[CONSULT, PACT])? } else { cast_hand(g, p, name)? };
     if !cast {
         return Ok(false);
     }

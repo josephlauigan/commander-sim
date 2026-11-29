@@ -409,7 +409,7 @@ fn converge_plan(
                 continue;
             }
             let new = "WUBRG".chars().filter(|&c| w.cols.has(c) && !got.has(c)).count() as i32;
-            let key = (-(new.min(1)), w.cols.count().min(1) as u32 * 0 + (w.amt.saturating_sub(need)), -(w.amt as i64));
+            let key = (-(new.min(1)), w.amt.saturating_sub(need), -(w.amt as i64));
             if best.is_none_or(|b| key < b.1) {
                 best = Some((j, key));
             }
