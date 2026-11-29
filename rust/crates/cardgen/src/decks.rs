@@ -417,6 +417,20 @@ pub fn format_of<'a>(formats: &'a [FormatDef], key: &str) -> Result<&'a FormatDe
     formats.iter().find(|f| f.key == key).ok_or(format!("no format {key:?} in data/formats.toml"))
 }
 
+/// The `allow_banned` names of an owned deck that match no card of its list (a typo, or a card that has left): the
+/// waiver is per card, so a name that matches nothing waives nothing and only hides a mistake. It is matched the way
+/// the waiver is: by front face, against the list's names and their Scryfall record names.
+pub fn unused_ban_waivers(deck: &MyDeck, cards: &[String], recs: &dyn Fn(&str) -> Option<J>) -> Vec<String> {
+    let in_deck: Vec<String> = cards
+        .iter()
+        .flat_map(|n| {
+            let record = recs(n).map(|r| front_face(r.s_or("name")));
+            [Some(front_face(n)), record].into_iter().flatten()
+        })
+        .collect();
+    deck.allow_banned.iter().filter(|a| !in_deck.contains(&front_face(a))).cloned().collect()
+}
+
 /// `cardgen validate`: every pool deck's problems (Python's `pools --validate`), under Commander, then each of your
 /// decks (size, singleton, commanders, colours, bans) under its own format
 pub fn validate_all(p: &Project, cache: &Cache) -> Result<Vec<(PoolDeck, Vec<String>, DeckInfo)>, String> {
@@ -452,6 +466,10 @@ pub fn validate_all(p: &Project, cache: &Cache) -> Result<Vec<(PoolDeck, Vec<Str
                 cache.get(n).cloned()
             });
         probs.extend(p2);
+        let unused = unused_ban_waivers(&m, &d.cards, &|n| cache.get(n).cloned());
+        if !unused.is_empty() {
+            probs.push(format!("allow_banned names a card that is not in the deck: {}", unused.join(", ")));
+        }
         out.push((d, probs, info));
     }
     Ok(out)
@@ -629,6 +647,45 @@ mod legality_tests {
 mod waiver_tests {
     use super::*;
     use crate::jo;
+
+    fn probe(name: &str, legality: &str) -> J {
+        jo! {"name" => name, "color_identity" => J::Arr(vec![]), "legalities" => jo!{"commander" => legality}}
+    }
+
+    fn owned(allow: &[&str]) -> MyDeck {
+        let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        deck.ignore_bans = false;
+        deck.allow_banned = allow.iter().map(|s| s.to_string()).collect();
+        deck
+    }
+
+    #[test]
+    fn allowing_one_banned_card_does_not_admit_a_second_banned_card_in_the_same_deck() {
+        let deck = owned(&["Dockside Extortionist"]);
+        let cards: Vec<String> = ["Dockside Extortionist", "Mana Crypt"].iter().map(|s| s.to_string()).collect();
+        let (probs, _) =
+            card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &|n| {
+                Some(probe(n, "banned"))
+            });
+        assert_eq!(probs, ["banned in Commander: Mana Crypt"]);
+    }
+
+    #[test]
+    fn an_allow_banned_name_that_is_not_in_the_deck_waives_nothing_and_validate_reports_it() {
+        let deck = owned(&["Dockside Extortionist"]);
+        let cards: Vec<String> = ["Mana Crypt", "Sol Ring"].iter().map(|s| s.to_string()).collect();
+        let recs = |n: &str| Some(probe(n, if n == "Mana Crypt" { "banned" } else { "legal" }));
+        // card_problems itself ignores the stray name (the banned card in the list still fails) ...
+        let (probs, _) =
+            card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &recs);
+        assert_eq!(probs, ["banned in Commander: Mana Crypt"]);
+        // ... and `cardgen validate` reports the name (unused_ban_waivers, called by validate_all)
+        assert_eq!(unused_ban_waivers(&deck, &cards, &recs), ["Dockside Extortionist"]);
+        // a name that is in the list, by its front face or by its record name, is used
+        let used = owned(&["Mana Crypt", "Sol Ring // Other Face"]);
+        assert!(unused_ban_waivers(&used, &cards, &recs).is_empty());
+    }
 
     #[test]
     fn waivers_never_admit_cards_outside_the_formats_card_pool() {

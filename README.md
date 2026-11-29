@@ -118,7 +118,7 @@ status and plan, and links JD's plan document.
 
 The baseline is the list in each deck's `.md` file (the `## Import list` block): JD's in `decklists/JD/`
 (retired lists: `decklists/pool/retired/`). `data/my_decks.toml` maps each deck key to its file, display name, commander, colour identity and
-opponent tiers; to add a deck, add a table there. A deck table may also carry two ban-waiver keys for a deck JD plays by a house rule: `allow_banned = ["Card Name", ...]` lets those named cards through the Commander banned-list check (it admits nothing else: a card that is not legal in the format, outside the colour identity or over the size still fails), and `ignore_bans = true` skips the banned-list check of the deck's format for the whole deck. Both are read by `cardgen validate`, `cardgen deck` and the swap tests. `SIM_DECKS` points at another folder of lists.
+opponent tiers; to add a deck, add a table there. A deck table may also carry two ban-waiver keys for a deck JD plays by a house rule: `allow_banned = ["Card Name", ...]` lets those named cards through the Commander banned-list check (it admits nothing else: a card that is not legal in the format, outside the colour identity or over the size still fails), and `ignore_bans = true` skips the banned-list check of the deck's format for the whole deck. Both are read by `cardgen validate`, `cardgen deck` and the swap tests. `cardgen validate` fails if an `allow_banned` name is not in the deck's list. `SIM_DECKS` points at another folder of lists.
 
 To change a list, edit the file or give `cardgen deck` the whole new list, as copied from a deck site or typed one
 card per line:

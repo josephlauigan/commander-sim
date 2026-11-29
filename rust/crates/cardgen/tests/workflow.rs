@@ -383,6 +383,26 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
 }
 
 #[test]
+fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
+    let p = scratch("ban_waiver_stray");
+    let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
+    let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    let typo =
+        original.replace("allow_banned = [\"Dockside Extortionist\"]", "allow_banned = [\"Dockside Extortionst\"]");
+    assert_ne!(typo, original);
+    std::fs::write(p.data("my_decks.toml"), typo).unwrap();
+    let report = cardgen::decks::validate_all(&p, &cache).unwrap();
+    let ur = report.iter().find(|(d, ..)| d.key == "urdragon").unwrap();
+    assert!(
+        ur.1.contains(&"allow_banned names a card that is not in the deck: Dockside Extortionst".to_string()),
+        "{:?}",
+        ur.1
+    );
+    // the stray name waives nothing: the real Dockside Extortionist is now banned too
+    assert!(ur.1.iter().any(|x| x == "banned in Commander: Dockside Extortionist"), "{:?}", ur.1);
+}
+
+#[test]
 fn ban_waiver_fields_reject_wrong_types() {
     let p = scratch("ban_waiver_types");
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
