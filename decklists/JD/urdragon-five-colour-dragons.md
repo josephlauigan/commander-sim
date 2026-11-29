@@ -17,10 +17,13 @@ that many cards, then you may put a permanent card from your hand onto the battl
 
 What it does once it attacks:
 - **Draws and cheats.** Each attacking Dragon is a card, and you may drop a permanent from the new hand onto the
-  battlefield: a seven-drop or bigger (Old Gnawbone, Morophon, Utvara Hellkite, Summon: Bahamut), an engine, or Doubling Season.
+  battlefield: a seven-drop or bigger (Old Gnawbone, Morophon, Summon: Bahamut), an engine, or Doubling Season.
   Tiamat only fetches Dragons if you cast it, so don't drop it.
-- **Commander damage.** It is a 10/10 flier: two hits kill an opponent. With **Utvara Hellkite** out, every attacking
-  Dragon makes a 6/6 flying Dragon, so the next attack is far bigger.
+- **Commander damage.** It is a 10/10 flier: two hits kill an opponent.
+- **Extra combats.** **Combat Celebrant** exerts as it attacks: it untaps your other creatures and adds a combat phase
+  after this one, so the Dragons and The Ur-Dragon attack twice and each attack draws again. With **Kiki-Jiki, Mirror
+  Breaker** the pair repeats without limit: Kiki-Jiki copies Celebrant, the hasty copy attacks and exerts, which untaps Kiki-Jiki
+  and adds another combat. Every combat is another Ur-Dragon attack trigger.
 - **Protection** from the deck: **Scion of Draco** gives every creature of a colour vigilance, hexproof, lifelink, first
   strike or trample, and The Ur-Dragon is all five. **Dragonlord Ojutai** has hexproof while it is untapped.
   **Fierce Guardianship** is free while you control a commander. **Mithril Coat** makes a legendary creature
@@ -91,10 +94,11 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 
 | Cost | Dragons | Role |
 |---|---|---|
-| 4 | Smaug the Magnificent, Nicol Bolas the Ravager, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; discard and a flip into a planeswalker; a flash flier that protects one permanent (see Protection) |
+| 4 | Smaug the Magnificent, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; a flash flier that protects one permanent (see Protection) |
 | 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
+| 6 | Ancient Copper Dragon | A flier whose combat damage to a player rolls a d20 and makes that many Treasures |
 | 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops The Ur-Dragon drops in free; Morophon is a Dragon (changeling) and makes the commander cost {4}; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
-| 8-9 | Utvara Hellkite (8), Summon: Bahamut (9) | The finishers: a Dragon-attack engine and a slow four-chapter removal, card draw and burn |
+| 9 | Summon: Bahamut | The finisher: a slow four-chapter removal, card draw and burn |
 | Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types, {1} less than that with Eminence |
 
 ### The ramp and engines
@@ -111,7 +115,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 
 ### Game plan
 
-**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons and The Ur-Dragon, then the cheap Dragons (Smaug the Magnificent, Bolas)
+**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons and The Ur-Dragon, then the cheap Dragons (Smaug the Magnificent, Kyodai) and Combat Celebrant
 and an engine (Rhystic Study, The One Ring, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
 
@@ -143,7 +147,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 |---|---|---|
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor or Vampiric Tutor (to the top) |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor, hold the mana (it is free only with a commander out) and the card |
-| The Ur-Dragon is about to attack | A seven-drop to put in free | Tutor for Old Gnawbone or Utvara Hellkite and leave it in hand |
+| The Ur-Dragon is about to attack | A seven-drop to put in free | Tutor for Old Gnawbone and leave it in hand |
 | A creature with the table's best card | Swords, Path or Chaos Warp | Any tutor |
 
 ### Protecting the key turn
@@ -209,7 +213,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Commander (1).** The Ur-Dragon
 
-**Creatures (34).** Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Nicol Bolas, the Ravager, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat, Utvara Hellkite
+**Creatures (34).** Ancient Copper Dragon, Avacyn's Pilgrim, Combat Celebrant, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat
 
 **Artifacts (10).** Arcane Signet, Cosmic Cube, Mithril Coat, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
@@ -226,6 +230,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 ## Import list (100)
 
 ```
+1 Ancient Copper Dragon
 1 Ancient Tomb
 1 Arcane Signet
 1 Arid Mesa
@@ -237,6 +242,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Cavern of Souls
 1 Chaos Warp
 1 City of Brass
+1 Combat Celebrant
 1 Command Tower
 1 Cosmic Cube
 1 Crux of Fate
@@ -276,7 +282,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Morophon, the Boundless
 1 Mox Jasper
 1 Nature's Lore
-1 Nicol Bolas, the Ravager
 1 Niv-Mizzet, the Firemind
 1 Old Gnawbone
 1 Overgrown Tomb
@@ -320,7 +325,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Tundra
 1 Underground Sea
 1 Urza's Incubator
-1 Utvara Hellkite
 1 Vampiric Tutor
 1 Volcanic Island
 1 Windswept Heath

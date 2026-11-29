@@ -43,7 +43,6 @@
 1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
 1 Nature's Lore (fic) 311
-1 Nicol Bolas, the Ravager (sld) 1158
 1 Niv-Mizzet, the Firemind (p30a) 14
 1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
@@ -84,7 +83,6 @@
 1 Tundra (3ed) 289
 1 Underground Sea (3ed) 290
 1 Urza's Incubator (dmr) 453
-1 Utvara Hellkite (rvr) 431
 1 Vampiric Tutor (dmr) 108
 1 Volcanic Island (3ed) 291
 1 Windswept Heath (mh3) 360

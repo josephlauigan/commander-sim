@@ -95,11 +95,6 @@ cards = ["Terror of the Peaks", "Goldspan Dragon"]
 when = ["lands+mana-perms>=5"]
 score = 78
 
-[[wish]]
-cards = ["Utvara Hellkite"]
-when = ["commander-out"]
-score = 76
-
 # PROVISIONAL (2026-11-23, no sim yet): Urza's Incubator (names Dragon: Dragon spells cost {2} less) early, before the big
 # Dragons it discounts; Demonic and Vampiric Tutor can fetch it, Worldly Tutor cannot (an artifact). It sits below
 [[wish]]
@@ -158,11 +153,11 @@ visits = []
 tomb = ["Ancient Tomb"]
 dorks = ["Llanowar Elves", "Avacyn's Pilgrim", "Delighted Halfling"]
 bigs = ["Old Gnawbone", "Tiamat", "Morophon, the Boundless", "Smaug the Impenetrable",
-    "Utvara Hellkite", "Summon: Bahamut"]
+    "Summon: Bahamut"]
 plays = ["Sol Ring", "Arcane Signet", "Talisman of Hierarchy", "Talisman of Curiosity", "Llanowar Elves", "Avacyn's Pilgrim",
     "Delighted Halfling", "Relic of Sauron", "Nature's Lore", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Rhystic Study",
     "The One Ring", "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
-    "Scourge of Valkas", "Smaug the Magnificent", "Nicol Bolas, the Ravager",
+    "Scourge of Valkas", "Smaug the Magnificent",
     "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa", "Dragon Tempest",
     "Lathliss, Dragon Queen", "Miirym, Sentinel Wyrm", "Dragonlord Dromoka",
     "Hellkite Tyrant", "Niv-Mizzet, the Firemind", "Dragonspeaker Shaman"]
