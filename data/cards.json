@@ -101057,9 +101057,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "{4}, {T}: You may put a creature card from your hand onto the battlefield."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
