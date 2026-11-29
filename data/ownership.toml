@@ -286,7 +286,7 @@ have = [
   "Urborg, Tomb of Yawgmoth",
   "Urza, Lord High Artificer",
   "Vampiric Tutor",
-  "Voltaic Key",
+  { card = "Voltaic Key", copies = 2 },
   "Walking Ballista",
   "Worldly Tutor",
 ]
@@ -567,6 +567,7 @@ have = [
   "Buster Sword",
   "Darksteel Forge",
   { card = "Fellwar Stone", copies = 2 },
+  "Galvanic Key",
   "Hall of Echoes",
   "Hangarback Walker",
   "Karn's Bastion",
@@ -592,6 +593,7 @@ have = [
   "Urza's Power Plant",
   "Urza's Saga",
   "Urza's Tower",
+  { card = "Voltaic Key", copies = 2 },
   "Whispersilk Cloak",
 ]
 proxy = [
@@ -615,9 +617,7 @@ proxy = [
   "Lightning Greaves",
   "Liquimetal Torque",
   "Lotus Petal",
-  "Mazemind Tome",
   "Mind Stone",
-  "Mishra's Bauble",
   "Mishra's Workshop",
   "Mithril Coat",
   "Mox Diamond",
@@ -644,6 +644,7 @@ proxy = [
   "Sword of Truth and Justice",
   "Sword of War and Peace",
   "Thought Vessel",
+  "Thran Weaponry",
   "Triplicate Titan",
   "Ugin, the Ineffable",
   "Umezawa's Jitte",
@@ -651,7 +652,6 @@ proxy = [
   "War Room",
   "Wasteland",
   "Wayfarer's Bauble",
-  "Worn Powerstone",
   "Wurmcoil Engine",
 ]
 missing = [
