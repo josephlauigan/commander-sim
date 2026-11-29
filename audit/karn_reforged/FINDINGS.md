@@ -131,3 +131,16 @@ JD's decision, not simulated, no paired test; the last measured lists are the ba
 - **Model status and named limits:** Buster Sword is Full (+3/+2, equip {2} compiled; card code for the hit: the AI casts the highest-mana-value permanent in hand that the damage covers, or an instant or sorcery worth casting free; a person picks or declines). The trigger needs combat damage to a player, so it does nothing when Karn is blocked; the deck's unblockable pieces are Whispersilk Cloak, Manifold Key and Rogue's Passage. No deck-key gate stands in the way of the AI equipping it to Karn.
 - **Not measured:** nothing here is measured for this deck. The Karn, Gilded Guardian numbers for Buster Sword (17.5% win when cast at t4, 21.0% at t5) are another commander and correlation only.
 - **To check in the first run:** that Buster Sword is cast, equipped to Karn, and makes free casts (the `jr_buster_free` stat), which cards it casts and how often Karn connects; that the stuck six-drops are cast more often than the 40-47% of the old runs.
+
+## 2026-11-29 — JD final list
+
+JD's choice, not simulated. No command, seed, game count, AI result or noise band: no simulations were run.
+Package changes below describe Oracle jobs, not measured gains. Size/singleton/commander/colour checks pass; final lists total 100.
+
+- Manifold Key => Pithing Needle: lost artifact untap and unblockability; gained named activated-ability denial excluding mana abilities. Check: Commander-legal, C fits C; cut present in base list. Model in: Full (chooses a card name as it enters (the one Disruptor Flute would name; a person picks) and keeps it. rules::ability_locked asks it, so the activated abilities (not mana abilities) of the named card are stopped for the AI (compiled text, card code, planeswalkers, unearth) and for a person: permanents (abilities_of), lands (use_land) and graveyard / hand ability options (human/alt.rs); a person can still tap the named card for mana).
+
+Mycosynth Golem and Hall of Echoes were already in JD's list, but absent from the base checkout. Exact-list reconciliation also applies Hope of Ghirapur => Mycosynth Golem (combat sacrifice protection => artifact-creature affinity) and Strip Mine => Hall of Echoes (land destruction => creature-copy land). Both cuts were present; both incoming cards are Commander-legal, colourless, and fit C.
+
+Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+
+KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).

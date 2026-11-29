@@ -341,3 +341,20 @@ Sheoldred, t3 / t4: **15.9% / 17.2%** (average 16.5%) with the hand AI on (defau
 The numbers above predate these changes; a re-run on the deck's own tiers would show their effect.
 
 - **Zulaport Cutthroat** drains once per Zulaport (two drained once) and for its own death; **Blood Artist** also for its own death (the dying creature had left the battlefield before the drains were counted). Not simulated either.
+
+## 2026-11-29 — JD final list
+
+JD's choice, not simulated. No command, seed, game count, AI result or noise band: no simulations were run.
+Package changes below describe Oracle jobs, not measured gains. Size/singleton/commander/colour checks pass; final lists total 100.
+
+- Sign in Blood => Read the Bones: lost targeted two-card draw and life loss; gained scry 2 before two-card draw and life loss. Check: Commander-legal, B fits B; cut present in base list. Model in: Full-auto (compiled, not hand-verified) (compiled from Oracle text).
+- Snuff Out => Baleful Mastery: lost potentially mana-free nonblack creature destruction; gained creature or planeswalker exile, discounted by giving an opponent a draw. Check: Commander-legal, B fits B; cut present in base list. Model in: Full (compiled: exile target creature or planeswalker. Card code (impls/card_models.rs): the alternative cost {1}{B} (altcost slot); paid that way, an opponent (the least threatening) draws a card as it resolves, before the exile. The AI pays {1}{B} only when {3}{B} can't be paid).
+- Castle Locthwain => Swamp: lost black source with life-paid draw; gained basic black mana. Check: Commander-legal, B fits B; cut present in base list. Model in: Full (basic land).
+- Bloodgift Demon => Decorum Dissertation: lost flying body with upkeep targeted draw/life loss; gained repeatable paradigm targeted draw/life loss. Check: Commander-legal, B fits B; cut present in base list. Model in: Full (target player draws two and loses 2 life (an opponent once Kefka, Ruler of Ruin is out, the lowest life; yourself before); Paradigm: exiled as it resolves, a free copy at the start of each of your first main phases).
+- Urborg, Tomb of Yawgmoth => Swamp: lost makes every land a Swamp; gained basic black mana. Check: Commander-legal, B fits B; cut present in base list. Model in: Full (basic land).
+
+Exact-list reconciliation: The Black Gate was absent from the base checkout; the final file has 31 Swamps (base 30), not the brief's parenthetical 30. The two approved land cuts, one extra basic and the Gate produce the final 36 lands.
+
+Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+
+KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).

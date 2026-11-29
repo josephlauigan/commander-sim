@@ -21,4 +21,3 @@ cards = ["Reaper King"]
 when = ["not out:Karn, Gilded Guardian"]
 value = 81
 else = 64
-

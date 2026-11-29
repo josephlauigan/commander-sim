@@ -11,8 +11,7 @@ decks that punish the life it pays (Reanimate, the tutors, the shocklands).
 | | |
 |---|---|
 | **Commander** | Marchesa, the Black Rose ({1}{U}{B}{R}, 3/3 Human Wizard) |
-
-| **Simulator** | deck key `marchesa` (tiers t3 and t4); plan file `data/plans/marchesa.toml`; findings in `audit/marchesa/FINDINGS.md`, history in `decklists/CHANGELOG.md`. Victimize, Arnim Zola, Bio-Fanatic, An Offer You Can't Refuse, Pawn of Ulamog, Carrier Thrall and Falkenrath Noble are Full; Lash of the Balrog is Full by its tags only (how well the AI picks the creature to sacrifice is not checked); Grim Servant and Unsummon are Full-auto (compiled from their Oracle text, not yet verified by hand: a worker is verifying them, and how the AI picks the card Grim Servant tutors is not checked); with Grave Pact that is three cards below Full until the checks land |
+| **Simulator** | Deck key `marchesa`; plan `data/plans/marchesa.toml`; model coverage from `scripts/cardgen audit --mine` |
 
 ### The commander
 
@@ -38,11 +37,10 @@ the beginning of the next end step.*
 
 ### The packages
 
-Each package has a job. The 65 spells split as follows (Marchesa is the 100th card, 34 lands the rest).
+The list has 65 noncommander spells and 34 lands. Its recurring package cores include:
 
 | Package | Cards | Job |
 |---|---|---|
-
 | Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Vampire Socialite adds counters to other Vampires (Blood Artist, Viscera Seer, Pawn of Ulamog, Carrier Thrall, Falkenrath Noble); Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
 | Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff, Grave Pact and Mayhem Devil, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying, and both are Vampires for Vampire Socialite. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
 | Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Grim Servant, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
@@ -163,7 +161,6 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | 2 | Command Tower, Swamp, Talisman of Indulgence, Carrion Feeder, Gravecrawler, Zulaport Cutthroat, Demonic Tutor | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder, Gravecrawler and Zulaport), and a tutor to find the next |
 | 3 | Swamp, Swamp, Badlands, Entomb, Reanimate, Animate Dead, Gravecrawler | Keep | Entomb into Reanimate or Animate Dead is a Grave Titan or Mikaeus on turn 2 or 3; Gravecrawler is cheap fodder. Mind the 6 life if you use Reanimate |
 | 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Triskelion, Grim Servant | Ship | Three lands, no rock, and every spell costs 4 to 6 |
-
 | 6 | Underground Sea, Swamp, Swamp, Priest of Gix, Ashnod's Altar, Nim Deathmantle, Walking Ballista | Keep | Priest, Altar, Nim and a Ballista are Line 3 with a sink; the lands are on colour and the curve is 3 or less |
 
 ### What to tutor for
@@ -174,7 +171,6 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | Triskelion out, no Mikaeus | Mikaeus | He is a creature: bring him down when the table can't answer. {3}{B}{B}{B} |
 | Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Gravecrawler | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter |
 | Nim and an Altar on the board | Priest of Gix (3 mana) | Line 3 needs no outside mana. Grave Titan needs 2 spare mana to start |
-
 | The graveyard is the plan (no graveyard hate shown) | Entomb, then the creature | Grave Titan or Mikaeus, then Reanimate or Animate Dead |
 | The table has a wipe or counters | Mindbreak Trap or Counterspell, kept up | Protect the turn that completes a loop |
 | An opponent has Opposition Agent | Nothing, kill the Agent | It takes whatever you search for |
@@ -184,7 +180,6 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 
 | Threat | Answer in the deck |
 |---|---|
-
 | A wipe | Mikaeus's undying and Marchesa's counters bring the non-Humans back; keep cards in hand that don't rely on being on the board |
 | Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Entomb and Animate Dead are off; Counterspell or An Offer You Can't Refuse the exile; the loops on the battlefield (Lines 1 to 3) don't need the graveyard |
 | Edicts | Keep tokens (Zombies, Goat, Soldier) and cheap fodder on the board, so the edict takes those; sacrifice a creature in response if it is the one that will be taken |
@@ -201,7 +196,6 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | Mindbreak Trap | {2}{U}{U} instant (free if an opponent cast three or more spells this turn) | A combo turn: exile any number of spells, the Aluren loop included |
 | Fatal Push, Bitter Triumph, Terminate | {B}, {1}{B}, {B}{R} | Cheap creature removal; Push kills a creature of mana value 2 or less (4 or less if a permanent left the battlefield under your control this turn: a sacrifice turns it on) |
 | Lash of the Balrog | {B} sorcery (extra cost: sacrifice a creature or pay {4}) | On your own turn: destroy target creature; the sacrifice can be a token, a creature with undying or one that Marchesa returns |
-
 | Deadly Dispute | {1}{B} instant | In response to removal or an edict on a creature: sacrifice it, draw two and make a Treasure |
 | Unsummon | {U} instant | Save Marchesa, Mikaeus or Yawgmoth (Humans: no undying) from exile, tuck, a steal, an edict or a wipe (Marchesa returns to hand with no tax if you choose); return a creature of yours that was stolen; bounce a token (it vanishes, with no death trigger) or an opponent's commander (+2 tax). Do not bounce your own nontoken creature to replay its enters trigger: it loses its +1/+1 counter, gives no death trigger, Skullclamp draw or Spawn, and the recast costs full price |
 | Outlets: Viscera Seer, Carrion Feeder, Woe Strider, the Altars, Phyrexian Tower | Free | In response to a steal effect or removal, to get a drain from a creature that is about to die |
@@ -221,13 +215,10 @@ Terminate) takes the commander.
 | Opponent | Their threat | Your plan | Cards that matter |
 |---|---|---|---|
 | Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total. Farewell exiles creatures, enchantments, artifacts and graveyards | Kill the poison creatures on sight (Fatal Push or Lash of the Balrog), race with the loops, and counter Farewell (a sorcery: Counterspell, An Offer You Can't Refuse, Mindbreak Trap). With the loops on the battlefield, the graveyard is not needed | Fatal Push, Lash of the Balrog, Terminate, An Offer You Can't Refuse, Counterspell |
-
 | Korvold, Fae-Cursed King (t3, Jund sacrifice) | Korvold draws and grows off every sacrifice; Blood Artist, Zulaport Cutthroat, Mayhem Devil, Goblin Bombardment, Impact Tremors; Chatterfang and Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal | A mirror: your outlets and payoffs are faster and returning. Kill Korvold (Terminate). Hold a counter for Toxic Deluge or Terror of the Peaks. Edicts are weak against their tokens | Terminate, Counterspell, An Offer You Can't Refuse, Grave Pact, Mindbreak Trap |
 | Marwyn, the Nurturer (t3, mono-green elves) | A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the elves are out (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation find it). Killing Craterhoof after it enters doesn't stop its trigger | Kill the mana elves early and sweep before the swing: Blasphemous Act costs {1} less per elf. Propaganda taxes the swing. Counter Craterhoof or its tutors: An Offer You Can't Refuse stops Natural Order, Green Sun's Zenith, Chord of Calling and Finale of Devastation, but not a creature | Blasphemous Act, Propaganda, Counterspell, An Offer You Can't Refuse, Mindbreak Trap |
 | Tergrid, God of Fright (t3, mono-black discard and edicts) | Tergrid takes every nontoken permanent you sacrifice or discard. Edicts (Sheoldred's Edict, Plaguecrafter, Fleshbag Marauder, Innocent Blood), Liliana of the Veil, Waste Not, Painful Quandary. Their deck has its own Sheoldred and Gray Merchant. Dauthi Voidwalker and Bojuka Bog hate the graveyard | The deck's own plan is the problem: every nontoken creature you sacrifice goes to Tergrid's controller. Kill Tergrid first (Terminate, Bitter Triumph), sacrifice tokens only while she is out (Zombies, Goat, Soldier). Reanimate and Animate Dead can take a creature from their graveyard too. Keep cheap tokens for their edicts | Terminate, Bitter Triumph, Reanimate, Animate Dead, Grave Titan, Counterspell |
-
 | Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Terminate, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Propaganda and Blasphemous Act hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you lose it: Reanimate, Grim Tutor, Bitter Triumph, Yawgmoth, Bolas's Citadel (the mana value of each card cast off the top), the Talismans and the shocklands start their loop, so don't pay life when their pieces are out | Propaganda, Blasphemous Act, Grave Pact, Terminate, An Offer You Can't Refuse, Counterspell |
-
 | Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | A wipe is weak against the undying and Marchesa returns. Kill Opposition Agent on sight and don't tutor under it. Counter the Citadel or Breach (An Offer You Can't Refuse stops Underworld Breach, an enchantment, but gives them two Treasures) | Terminate, Counterspell, An Offer You Can't Refuse, Mindbreak Trap, Fatal Push |
 | Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value. Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Propaganda taxes the attackers they need. Keep blockers back: Grave Titan's Zombies and the Goat are blockers. Kill the ninjas (Push, Lash of the Balrog). Cast the creature pieces into their counters, and keep life high against the reveal | Propaganda, Fatal Push, Lash of the Balrog, Terminate, Counterspell |
 
@@ -265,8 +256,8 @@ Terminate) takes the commander.
 34 lands: Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Drowned
 Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef,
 Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain and
-9 Swamp. Twenty-three lands make {B} (24 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 14 make {R}. Seven mana rocks, six of which add colour (Sol Ring makes {C}{C}): four can make {B} (Arcane Signet, Rakdos
-Signet, Talisman of Dominance, Talisman of Indulgence), four {U}, five {R}; the Signets cost {1} to use and the Talismans
+9 Swamp. Twenty-three lands make {B} (24 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 14 make {R}. Five mana rocks, four of which add colour (Sol Ring makes {C}{C}): four can make {B} (Arcane Signet, Rakdos
+Signet, Talisman of Dominance, Talisman of Indulgence), two {U}, three {R}; the Signets cost {1} to use and the Talismans
 deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and Underground River ({U} or {B}).
 
 - **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}) and Grave Pact ({1}{B}{B}{B}) are the hardest

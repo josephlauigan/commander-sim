@@ -373,7 +373,7 @@ have = [
   "Mithril Coat",
   "Mox Jasper",
   "Nature's Lore",
-  "Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
+  "Nicol Bolas, the Ravager",
   "Niv-Mizzet, the Firemind",
   { card = "Path of Ancestry", copies = 3 },
   { card = "Path to Exile", copies = 2 },

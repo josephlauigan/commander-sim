@@ -1,10 +1,11 @@
 # The Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
+A five-colour Dragon deck using combat, enters-the-battlefield damage and Treasure-to-Dragon replacement triggers.
+
 | | |
 |---|---|
 | **Commander** | The Ur-Dragon ({4}{W}{U}{B}{R}{G}, 10/10 flier); all five colours. Eminence: other Dragon spells you cast cost {1} less while it is in the command zone or on the battlefield |
 | **Bracket** | 4: 9 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
-
 | **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`. No sims yet |
 | **Buys** | None: every card not owned is proxied |
 
@@ -92,7 +93,6 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 |---|---|---|
 | 4 | Smaug the Magnificent, Nicol Bolas the Ravager, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; discard and a flip into a planeswalker; a flash flier that protects one permanent (see Protection) |
 | 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
-
 | 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops The Ur-Dragon drops in free; Morophon is a Dragon (changeling) and makes the commander cost {4}; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
 | 8-9 | Utvara Hellkite (8), Summon: Bahamut (9) | The finishers: a Dragon-attack engine and a slow four-chapter removal, card draw and burn |
 | Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types, {1} less than that with Eminence |
@@ -126,7 +126,6 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 | Hand | Keep when |
 |---|---|
-
 | 6 or 5 cards | 1-5 lands, 2+ mana cards, and any Dragon or tutor |
 | 4 cards | Keep |
 
@@ -142,7 +141,6 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 | Situation | Find | With |
 |---|---|---|
-
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor or Vampiric Tutor (to the top) |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor, hold the mana (it is free only with a commander out) and the card |
 | The Ur-Dragon is about to attack | A seven-drop to put in free | Tutor for Old Gnawbone or Utvara Hellkite and leave it in hand |

@@ -43,7 +43,7 @@
 1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
 1 Nature's Lore (fic) 311
-1 Nicol Bolas, the Ravager // Nicol Bolas, the Arisen (sld) 1158
+1 Nicol Bolas, the Ravager (sld) 1158
 1 Niv-Mizzet, the Firemind (p30a) 14
 1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289

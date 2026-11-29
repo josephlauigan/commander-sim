@@ -136,3 +136,23 @@ text and the engine's catalogue.
 - How often the colour sources cost a turn: Marchesa needs {U}{B}{R}, Mikaeus {B}{B}{B}, Counterspell {U}{U}.
 - The tiers' hard opponents: Tergrid (it takes each nontoken permanent the deck sacrifices), Krenko and Aurelia
   (combat), Chulane and Prosper (combo), and graveyard hate.
+
+## 2026-11-29 — JD final list
+
+JD's choice, not simulated. No command, seed, game count, AI result or noise band: no simulations were run.
+Package changes below describe Oracle jobs, not measured gains. Size/singleton/commander/colour checks pass; final lists total 100.
+
+- Syr Konrad, the Grim => Hexing Squelcher: lost creature-zone-change drain and activated mill; gained uncounterability and life-payment ward. Check: Commander-legal, R fits UBR; cut present in base list. Model in: Approximate (can't be countered and spells you control can't be countered (compiled); ward--pay 2 life on itself and your other creatures (impls/t45_krenko.rs life_ward, called from engine/ward.rs pay_ward with every other ward): an opponent's spell or ability that targets one of them costs its controller 2 life (a person is asked; any life total of 2 or more can pay), or is countered (the AI at 4 life or less). pay_ward is called where a targeted effect lands: every removal kind (destroy, exile, bounce, damage, -X/-X, tuck: removal::apply_removal_rest, spell or ability), steals (control::steal), the compiled tap, counters, pump, grant and phase-out effects, and the card-code tap and -X/-X effects found by a scan of the targeting code (Frost Titan, Rapier Wit, The Wasp, Conformer Shuriken, Derevi, Azorius Guildmage, Whipcorder, Repel, Hidden Strings, Hireling, Fang, Sisters of Stone Death, Aura Shards). Not audited one by one: the other card-code effects that pick a target themselves (about 185 `untargetable` call sites; gap accepted by JD 2026-11-05)).
+- Talisman of Creativity => Gamble: lost blue/red mana rock; gained any-card tutor with random discard. Check: Commander-legal, R fits UBR; cut present in base list. Model in: Full (tutor any card to hand, then discard a card at random).
+- Chaos Warp => Slip Out the Back: lost instant permanent shuffle with random replacement; gained counter plus phasing protection. Check: Commander-legal, U fits UBR; cut present in base list. Model in: Full (tags: `prot=phase`).
+- Altar of Dementia => Reassembling Skeleton: lost free sacrifice outlet that mills; gained self-returning sacrifice material. Check: Commander-legal, B fits UBR; cut present in base list. Model in: Full (recurs itself when there is a sacrifice outlet).
+- Izzet Signet => Sorin, Imperious Bloodlord: lost blue/red mana conversion; gained Vampire deployment, counters, lifelink and sacrifice damage. Check: Commander-legal, B fits UBR; cut present in base list. Model in: Full (hand-written walker (impls/t45_edgar.rs): +1 deathtouch and lifelink until end of turn (a +1/+1 counter on a Vampire); +1 sacrifice a Vampire: 3 damage to any target and gain 3; -3 a Vampire creature card from hand onto the battlefield).
+- Fact or Fiction => Nicol Bolas, Dragon-God: lost instant split-pile card selection; gained loyalty draw/exile, removal and copied loyalty abilities. Check: Commander-legal, BRU fits UBR; cut present in base list. Model in: Approximate (+1 each turn for up to five turns (draw, each opponent discards); -3 and ultimate ignored).
+- Lightning Greaves => Nibelheim Aflame: lost haste and shroud equipment; gained creature-powered sweeper with flashback hand refill. Check: Commander-legal, R fits UBR; cut present in base list. Model in: Full (tags: `wipe=nib fb=5RR fbnib`).
+- Vampiric Tutor => Imperial Seal: lost instant top-deck tutor at 2 life; gained sorcery top-deck tutor at 2 life. Check: Commander-legal, B fits UBR; cut present in base list. Model in: Full (tutored card on top of the library, lose 2 life).
+
+Imperial Seal for Vampiric Tutor was already in JD's list, but not in the base checkout; applied once here.
+
+Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+
+KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).
