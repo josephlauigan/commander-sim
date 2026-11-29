@@ -178,9 +178,9 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
             "Sokenzan, Crucible of Defiance",
             "Lightning Bolt",
             "Chaos Warp",
-            "Nibelheim Aflame",
+            "Summon: Bahamut",
             "Rhystic Study",
-            "Twinflame",
+            "Rhythm of the Wild",
             "Doubling Season",
         ],
     );
@@ -197,7 +197,8 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
     );
     assert!(rule.contains("Sokenzan"), "{rule}");
     assert!(!has(&h, "2 to 5 lands"), "{h}");
-    assert!(has(&h, "Line:"), "{h}");
+    // JD's final list dropped the plan's combo line (no Garth line), so there is no line to name or be short of
+    assert!(!has(&h, "Line:"), "{h}");
 }
 
 #[test]
@@ -298,9 +299,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Rhystic Study",
             "Counterspell",
             "Farewell",
-            "Exsanguinate",
-            "Sanguine Bond",
-            "Necropotence",
+            "Stroke of Genius",
+            "Sphinx's Tutelage",
+            "Sword of Fire and Ice",
         ],
     );
     let h = hint(&mut g, p);
@@ -315,7 +316,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Demonic Tutor",
             "Dark Ritual",
             "Gray Merchant of Asphodel",
-            "Sign in Blood",
+            "Read the Bones",
             "Night's Whisper",
         ],
     );
@@ -435,7 +436,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "Tundra",
             "Tropical Island",
             "Lightning Bolt",
-            "Nibelheim Aflame",
+            "Summon: Bahamut",
             "Rhystic Study",
             "Doubling Season",
         ],
