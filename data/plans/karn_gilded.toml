@@ -1,5 +1,6 @@
 # JD's coloured-artifact, blink and mill deck. Existing rows retained only.
 # Mill priorities and the card-code draw guard are assigned to later engine work; no new rows here.
+# There is NO [[prio]] row for Karn here, on purpose: his card-code prio decides (impls/karn_gilded.rs), and a plan row would override it; Reaper King has one (below).
 deck = "karn_gilded"
 default = "plan"
 # card engines the tutors want once no line wants a card: the five-colour artifacts that make Karn's draw big, the doublers
