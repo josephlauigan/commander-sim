@@ -973,7 +973,7 @@ mod tier_tests {
         let want: [(&str, &[&str], Option<&str>); 6] = [
             ("sheoldred", &["t3", "t4"], None), // JD 10/18 bands: 1 t5, 2 t3-t4, 3 t3, 4 t1-t3
             ("marchesa", &["t3", "t4"], None),
-            ("tymna_thrasios", &["t5", "t6"], Some("cali")), // JD 11/23: Cali Commander, matched tiers t5 and t6
+            ("tymna_thrasios", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("urdragon", &["t5"], None),
             ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
             ("karn_reforged", &["t4", "t5"], None),

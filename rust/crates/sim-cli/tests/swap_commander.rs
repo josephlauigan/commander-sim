@@ -97,7 +97,11 @@ fn field<'a>(text: &'a str, label: &str) -> &'a str {
 
 #[test]
 fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_baseline() {
-    let common = ["--deck", "urdragon", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet", "--jobs", "2"];
+    // This assertion covers the two-seat play/draw report explicitly; owned decks now default to Commander.
+    let common = [
+        "--deck", "urdragon", "--format", "cali", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet",
+        "--jobs", "2",
+    ];
     let (code, plain, err) = sim(&common);
     assert_eq!(code, 0, "{err}\n{plain}");
     let (code, out, err) =
