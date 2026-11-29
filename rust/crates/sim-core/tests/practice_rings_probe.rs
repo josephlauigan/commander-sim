@@ -154,6 +154,12 @@ fn prep(g: &mut Game, name: &str, m: PermId) {
             pl.attacking = Some(st);
             pl.attackers = vec![a, b];
         }
+        "Elven Chorus" => {
+            // its only ability is casting a creature from the top of the library: put a cheap one there (the deck's
+            // shuffle decides the top card, so a list change moved it)
+            let c = take(g, P0, "Avacyn's Pilgrim");
+            g.player_mut(P0).library.push(c);
+        }
         "Otherworld Atlas" => g.perm_mut(m).data.set(DataKey::Charge, Val::Int(2)),
         "Dragon's Hoard" => g.perm_mut(m).data.set(DataKey::T45Dragon, Val::Int(2)),
         "Dauthi Voidwalker" => {
