@@ -178,7 +178,7 @@ fn findings_matrix_crlf_boundaries_markup_faces_and_exact_metadata() {
         ("**Opt** **Ring** `Fire` `Ice`", vec!["Opt", "Ring", "Fire // Ice"]),
         ("Opt => Ring", vec!["Opt", "Ring"]),
         ("**Option** **Spring** Wrathful", vec!["Option", "Spring", "Wrathful"]),
-        ("Sol Rings XS​ol Ring Spring", vec!["Spring"]),
+        ("Sol Rings XS\u{200B}ol Ring Spring", vec!["Spring"]),
         ("sol ring SOL RING", vec![]),
         ("Anduril, Test Blade and Urza’s Test", vec!["Andúril, Test Blade", "Urza's Test"]),
         ("Æther Relic and Aether Relic", vec!["Aether Relic"]),
@@ -283,7 +283,7 @@ fn findings_missing_empty_directory_invalid_utf8_and_symlink() {
         symlink("../target.md", e.0.join("audit/alpha/FINDINGS.md")).unwrap();
         assert_eq!(e.facts().findings_of(0)[0].file, "audit/alpha/FINDINGS.md");
         let target = e.0.join("audit/target.md");
-        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0)).unwrap();
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o0)).unwrap();
         assert!(Facts::decks_and_findings(&e.project(), &e.index()).is_err());
         std::fs::set_permissions(target, std::fs::Permissions::from_mode(0o600)).unwrap();
     }

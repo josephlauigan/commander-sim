@@ -667,7 +667,7 @@ fn unreadable_file_fails_cleanly() {
     use std::os::unix::fs::PermissionsExt;
     let e = Env::new(vec![card("Test")]);
     let p = e.dir().join("oracle.json");
-    fs::set_permissions(&p, fs::Permissions::from_mode(0)).unwrap();
+    fs::set_permissions(&p, fs::Permissions::from_mode(0o0)).unwrap();
     let readable = File::open(&p).is_ok();
     let o = bounded(e.cmd(&["--count"]));
     fs::set_permissions(&p, fs::Permissions::from_mode(0o600)).unwrap();
