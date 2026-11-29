@@ -125,6 +125,7 @@ pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
 pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
 pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
+pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
 pub mod tymna_cards;
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
@@ -252,5 +253,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     trostani_life::register(&mut r, db)?; // --- trostani: batch B
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C
     trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
+    guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
     Ok(r)
 }

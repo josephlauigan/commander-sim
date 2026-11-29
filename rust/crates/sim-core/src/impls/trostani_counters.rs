@@ -82,8 +82,8 @@ fn kalonian_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
 
 // ================================================================== Wildwood Scourge
 /// "This creature enters with X +1/+1 counters on it": X is the X it was cast with (`Enter::x`, kept as `CastX`); a copy
-/// or a card put onto the battlefield has X = 0 and dies
-fn scourge_as(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+/// or a card put onto the battlefield has X = 0 and dies (Guiding Hydra enters the same way)
+pub(crate) fn scourge_as(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let x = g.perm(m).data.int(DataKey::CastX) as i32;
     if x > 0 {
         repl::put_counters(g, p, m, x);

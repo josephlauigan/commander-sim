@@ -2213,6 +2213,10 @@ dsl = [
 status = "Full"
 note = "can't be blocked"
 
+["Guiding Hydra"]
+status = "Full"
+note = "enters with X +1/+1 counters (a placement: Doubling Season, Branching Evolution, Conclave Mentor and the other counter effects apply); at the beginning of combat on your turn it may remove a counter from itself and put a +1/+1 counter on each other creature you control (each a placement through every counter effect; the AI does it when it puts at least two counters in all (one creature is enough under a doubler) and the Hydra keeps its life, deciding again as the trigger resolves; a person chooses); impls/guiding_hydra.rs"
+
 ["Hallowed Haunting"]
 types = "E"
 tags = ""

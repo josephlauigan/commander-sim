@@ -60,6 +60,32 @@ against Anointed Procession, t3 and t4, loose, explain on) is still to run and n
 - **Data not refreshed:** `data/spellbook/trostani.json` still lists four Commander Spellbook near-combos that use Anointed Procession
   (refreshing needs the network and JD's OK). Black Panther's cast priority is the generic `eng` default, unmeasured.
 
+### Guiding Hydra for Beast Whisperer (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the Draw and selection package loses its creature-cast draw
+(six cards to five); Bodies gains an X creature that spreads counters (twelve to thirteen). The paired test (Guiding Hydra against
+Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's approval.
+- **Model** (`impls/guiding_hydra.rs`, `tests/cards_trostani_guiding.rs`): base 1/0 (the data's `pow=1 tgh=0` come from Scryfall; no
+  override tags, so the Genesis Hydra defect does not repeat); it enters with X counters as a placement (the doublers apply; a copy
+  or a card put onto the battlefield has X = 0 and dies); at the beginning of combat on its controller's turn (`each_combat`, so a
+  trigger the table may respond to) it may remove a counter and put one on each other creature its controller has (each its own
+  placement; Wildwood Scourge grows once for each other non-Hydra creature). A person is asked yes or no at resolution. The AI casts it
+  with up to five spare mana (never below X = 2, priority 30 like the Scourge) and uses the trigger when the others get at least two
+  counters in all (one counter for one is a wash) and its own toughness stays above zero, deciding again as the trigger resolves.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **AI limit, put to JD (not accepted):** the AI decides each combat on counter totals only: it does not weigh who attacks, so it may
+  spread counters to creatures that stay home, and it does not hold the Hydra's counters for a sweeper. A Hydra kept at one counter
+  never uses the trigger.
+- **Engine gaps and calls put to JD (not accepted):**
+  - *A protective blink kills an X creature.* `ai/pool.rs` (`saves`, `How::Blink`) does not check that the creature survives coming back;
+    Ephemerate and Restoration Angel are protectors in this deck. A Guiding Hydra (and Wildwood Scourge, Walking Ballista, Hangarback
+    Walker's counters) blinked "to save it" returns with no counters; a 1/0 dies. The fix is outside this card's file.
+  - *Two placements for the entry counters.* The as-enters counters (`scourge_as`, shared with Wildwood Scourge and Kalonian Hydra) are a
+    placement separate from the enter step's own counters; with a card that adds counters at the enter step (Wildgrowth Archaic) Conclave
+    Mentor or Hardened Scales would add their +1 twice (CR 614.1c and 122.6 say once). No card in this list does that.
+  - *One order prompt for each creature.* A person with several counter effects out (Doubling Season, Branching Evolution, Conclave
+    Mentor) is asked how to order them once for each other creature, every combat.
+  - *A trigger with nothing to do is not put on the stack* (no other creature, or no counter on the Hydra), as for the other cards of this engine.
+
 ## Engine limits and open decisions (none accepted yet; each needs JD's decision)
 From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).
 

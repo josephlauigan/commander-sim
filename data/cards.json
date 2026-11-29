@@ -58209,6 +58209,54 @@
    "spell_prio": false
   },
   {
+   "name": "Guiding Hydra",
+   "types": "C",
+   "generic": 0,
+   "pips": "W",
+   "tags": {
+    "pow": "1",
+    "tgh": "0"
+   },
+   "pow": 1,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters with x +1/+1 counters on it"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "horror",
+    "hydra"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 1,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Gut Shot",
    "types": "I",
    "generic": 0,
