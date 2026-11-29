@@ -559,8 +559,9 @@ Demonic Tutor, Orcish Bowmasters, The One Ring and Vampiric Tutor.
 Read the Bones ({2}{B}) scries 2, draws two and costs 2 life. Decorum Dissertation ({3}{B}{B}) makes a target player
 draw two and lose 2 life; paradigm allows a free copy in each first main phase after the first resolution. With
 Sheoldred out, targeting an opponent adds her draw-triggered life loss; targeting yourself supplies cards and lifegain.
-Baleful Mastery exiles a creature or planeswalker for {3}{B}, or {1}{B} while giving an opponent a draw. It requires
-mana even with an empty hand; reserve that mana for a threat. The Black Gate taps for {B}, enters tapped unless you
+Snuff Out destroys a nonblack creature for {3}{B}, or for 4 life instead of mana while you control a Swamp (31 of the
+36 lands are Swamps), so it answers a threat on a turn you tapped out. It can't target a black creature or a planeswalker.
+The Black Gate taps for {B}, enters tapped unless you
 pay 3 life, and can make a creature unblockable by the chosen player with the most life or tied for most life.
 
 ## Decklist by type (100)
@@ -577,14 +578,13 @@ pay 3 life, and can make a creature unblockable by the chosen player with the mo
 
 **Sorceries (18).** Ambition's Cost, Cost of Brilliance, Damnable Pact, Decorum Dissertation, Demonic Tutor, Diabolic Tutor, Exsanguinate, Feed the Swarm, Grim Tutor, Invoke Despair, Night's Whisper, Peer into the Abyss, Profane Tutor, Read the Bones, Syphon Mind, Torment of Hailfire, Toxic Deluge, Yawgmoth's Will
 
-**Instants (10).** Baleful Mastery, Bitter Triumph, Dark Ritual, Deadly Rollick, Foolish Fate, Go for the Throat, Infernal Grasp, Overkill, Sephiroth's Intervention, Vampiric Tutor
+**Instants (10).** Bitter Triumph, Dark Ritual, Deadly Rollick, Foolish Fate, Go for the Throat, Infernal Grasp, Overkill, Sephiroth's Intervention, Snuff Out, Vampiric Tutor
 
 ## Import list (100)
 
 ```
 1 Ambition's Cost
 1 Arcane Signet
-1 Baleful Mastery
 1 Bitter Triumph
 1 Black Market Connections
 1 Bloodthirsty Conqueror
@@ -636,6 +636,7 @@ pay 3 life, and can make a creature unblockable by the chosen player with the mo
 1 Seizan, Perverter of Truth
 1 Sephiroth's Intervention
 1 Sheoldred, the Apocalypse
+1 Snuff Out
 1 Sol Ring
 1 Swiftfoot Boots
 1 Syphon Mind

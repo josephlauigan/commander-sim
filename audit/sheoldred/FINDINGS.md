@@ -358,3 +358,16 @@ Exact-list reconciliation: The Black Gate was absent from the base checkout; the
 Model status: see `scripts/cardgen audit --mine` (the below-Full cards of the final lists are assigned to the later engine4 packages); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 
 KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).
+
+## 2026-11-29 (later): Baleful Mastery => Snuff Out (JD's choice, not simulated)
+
+JD's decision, undoing the Snuff Out => Baleful Mastery pair of his 11/29 final list. No simulation was run: no command, seed, game count or noise band, and no paired test. Swap checks done: Snuff Out is Commander-legal, not a Game Changer, black (fits a mono-black deck), and Baleful Mastery was in `data/decks.json` for this deck.
+- **Baleful Mastery => Snuff Out (slot for slot: spot removal for spot removal, an instant for an instant, mana value 4 for 4, no count changes).** Job lost: exile of a creature or a planeswalker, in any colour, for {3}{B} or {1}{B} while an opponent draws a card (with Sheoldred out that draw costs the opponent 2 life); exile beats recursion and indestructible. Job gained: destroy target nonblack creature for {3}{B}, or for 4 life with no mana while you control a Swamp (31 of the 36 lands are Swamps), so it answers a threat on a turn you tapped out and gives no opponent a card.
+- **What the swap costs.** Snuff Out cannot target a black creature or a planeswalker, and it destroys instead of exiling. Six of the ten t3/t4 commanders in the guide's tier line are black (Atraxa, Korvold, Tergrid, Edgar Markov, Prosper, Yuriko), so it cannot answer those commanders themselves. The 4 life is also real in a deck that pays life for its tutors, The One Ring and Damnable Pact, and it matters most without Sheoldred out.
+- **Counts:** unchanged. Instants 10 (10), total mana value and average unchanged (both cards are mana value 4), Game Changers, lands and colour pips unchanged.
+- **Ownership (`data/ownership.toml`):** Snuff Out is `proxy` in this deck, as it was before the final lists (it is not in the spare list; JD did not say he owns a copy); Baleful Mastery leaves the proxy list. No printing line either way. Nothing goes to `[spare]`.
+- **Model status:** Snuff Out is Full (free for 4 life with a Swamp; destroys a nonblack creature). No plan row names either card; none was added.
+- **Spellbook:** `data/spellbook/sheoldred.json` was not re-fetched for this change. No combo was checked for Snuff Out.
+- **To check in the first run:** how often the AI pays the 4 life, and whether the nonblack limit leaves the deck without an answer to a black commander at t3 and t4.
+
+KB: find --name "Snuff Out" --full --legal any; find --name "Baleful Mastery" --full --legal any (data 2026-11-22, roles rules-only; role tags unreviewed).

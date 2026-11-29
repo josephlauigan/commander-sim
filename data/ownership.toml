@@ -109,7 +109,6 @@ have = [
   "Yawgmoth's Will",
 ]
 proxy = [
-  "Baleful Mastery",
   "Black Market Connections",
   "Bloodthirsty Conqueror",
   "Cabal Coffers",
@@ -123,6 +122,7 @@ proxy = [
   "Memory Jar",
   "Orcish Bowmasters",
   "Sanguine Bond",
+  "Snuff Out",
   "Sol Ring",
   "The One Ring",
   "Thought Vessel",
