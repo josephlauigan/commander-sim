@@ -7,7 +7,7 @@ draws into pressure on the table. Laboratory Maniac and Jace protect a win attem
 | | |
 |---|---|
 | **Commander** | Karn, Gilded Guardian ({2/W}{2/U}{2/B}{2/R}{2/G}; WUBRG identity) |
-| **Game Changers (13)** | Consecrated Sphinx, Demonic Tutor, Enlightened Tutor, Farewell, Force of Will, Imperial Seal, Mystical Tutor, Orcish Bowmasters, Rhystic Study, Smothering Tithe, Teferi's Protection, Underworld Breach, Vampiric Tutor |
+| **Game Changers (11)** | Consecrated Sphinx, Demonic Tutor, Enlightened Tutor, Force of Will, Imperial Seal, Mystical Tutor, Orcish Bowmasters, Rhystic Study, Teferi's Protection, Underworld Breach, Vampiric Tutor |
 | **Simulator** | Key `karn_gilded`, tiers t4-t5; plan `data/plans/karn_gilded.toml`; findings `audit/karn_gilded/FINDINGS.md` |
 
 ## Strategy
@@ -56,22 +56,22 @@ Overture first exiles it with permission to play the land later. Hall of Heliod'
 
 ## Bracket and Rule 0
 
-Disclose the 13 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package and the empty-library
+Disclose the 11 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package and the empty-library
 win replacements. These are the current packages; simulations have not evaluated this final list.
 
 ## Decklist by type (100)
 
 **Commander (1).** Karn, Gilded Guardian
 
-**Creatures (21).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Iron Man, Armored Avenger, Laboratory Maniac, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, Solitude, The Reaper, King No More, Yoshimaru, Ever Faithful
+**Creatures (22).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, Solitude, The Reaper, King No More, Yoshimaru, Ever Faithful
 
-**Enchantments (10).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Smothering Tithe, Sphinx's Tutelage, Sterling Grove, Teferi's Tutelage, Teleportation Circle, Underworld Breach
+**Enchantments (9).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Sphinx's Tutelage, Sterling Grove, Teferi's Tutelage, Teleportation Circle, Underworld Breach
 
 **Artifacts (13).** Arcane Signet, Birthing Pod, Coalition Relic, Conjurer's Closet, Cursed Mirror, Infinite Guideline Station, Lotus Petal, Sol Ring, Sword of Fire and Ice, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
 
 **Instants (14).** Akroma's Will, Anguished Unmaking, Brain Freeze, Counterspell, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Stroke of Genius, Swords to Plowshares, Teferi's Protection, Vampiric Tutor, Visions of Beyond
 
-**Sorceries (5).** Demonic Tutor, Farewell, Imperial Seal, Maddening Cacophony, Ringsight
+**Sorceries (5).** Demonic Tutor, Imperial Seal, Maddening Cacophony, Ringsight, Wrath of God
 
 **Planeswalkers (2).** Jace, Wielder of Mysteries, Teferi, Time Raveler
 
@@ -108,7 +108,6 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Enlightened Tutor
 1 Ephemerate
 1 Esper Sentinel
-1 Farewell
 1 Flickerwisp
 1 Flooded Strand
 1 Force of Will
@@ -127,6 +126,7 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Karn, Gilded Guardian
 1 Laboratory Maniac
 1 Leyline of the Guildpact
+1 Lotho, Corrupt Shirriff
 1 Lotus Petal
 1 Maddening Cacophony
 1 Mana Confluence
@@ -150,7 +150,6 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Savannah
 1 Scrubland
 1 Skyclave Apparition
-1 Smothering Tithe
 1 Sol Ring
 1 Solitude
 1 Sphinx's Tutelage
@@ -179,5 +178,6 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Volcanic Island
 1 Watery Grave
 1 Wooded Foothills
+1 Wrath of God
 1 Yoshimaru, Ever Faithful
 ```

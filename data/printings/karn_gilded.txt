@@ -24,7 +24,6 @@
 1 Enlightened Tutor (dmr) 412
 1 Ephemerate (sta) 68
 1 Esper Sentinel (mh2) 328
-1 Farewell (neo) 436
 1 Flickerwisp (2x2) 339
 1 Flooded Strand (mh3) 353
 1 Force of Will (all) 28
@@ -58,7 +57,6 @@
 1 Savannah (3ed) 285
 1 Scrubland (3ed) 286
 1 Skyclave Apparition (blc) 154
-1 Smothering Tithe (2x2) 342
 1 Sol Ring (fic) 357
 1 Solitude (mh2) 307
 1 Steam Vents (trk) 298

@@ -436,7 +436,6 @@
 "Enlightened Tutor",
 "Ephemerate",
 "Esper Sentinel",
-"Farewell",
 "Flickerwisp",
 "Flooded Strand",
 "Force of Will",
@@ -455,6 +454,7 @@
 "Karn, Gilded Guardian",
 "Laboratory Maniac",
 "Leyline of the Guildpact",
+"Lotho, Corrupt Shirriff",
 "Lotus Petal",
 "Maddening Cacophony",
 "Mana Confluence",
@@ -478,7 +478,6 @@
 "Savannah",
 "Scrubland",
 "Skyclave Apparition",
-"Smothering Tithe",
 "Sol Ring",
 "Solitude",
 "Sphinx's Tutelage",
@@ -507,6 +506,7 @@
 "Volcanic Island",
 "Watery Grave",
 "Wooded Foothills",
+"Wrath of God",
 "Yoshimaru, Ever Faithful"
 ],
 "karn_reforged": [
