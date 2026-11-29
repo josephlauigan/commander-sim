@@ -573,6 +573,16 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
             sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() },
         )
         .unwrap()
+    } else if put == "Guiding Hydra" {
+        // cast with X = 3: it enters with three counters (a card put onto the battlefield enters with none and dies as a 1/0)
+        let c = take(&mut g, P0, put);
+        sim_core::engine::zones::enter(
+            &mut g,
+            P0,
+            c,
+            sim_core::engine::zones::Enter { x: 3, sick: false, was_cast: true, ..Default::default() },
+        )
+        .unwrap()
     } else if put == "Jocasta, Automaton Avenger" {
         // she returns from the graveyard when the commander attacks: the card in the graveyard, the commander out
         let j = take(&mut g, P0, put);
