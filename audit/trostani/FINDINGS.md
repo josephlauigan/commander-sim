@@ -70,8 +70,12 @@ loose, explain on) is still to run and needs JD's approval.
 - **Ownership:** recorded as proxy until JD says whether he owns it.
 - **What the deck loses (put to JD, not accepted):** the only tutor for Doubling Season and Innkeeper's Talent, and the shroud that
   protected the engine enchantments and Heliod from targeted removal. After the cut nothing in the deck gives them shroud; Heroic
-  Intervention, Teferi's Protection and Flawless Maneuver cover a targeted removal or a sweeper only if cast in time.
-- **AI:** the cast priority is the generic default for a spell with no tags (unmeasured), so the AI may play it late or hold it for
+  Intervention and Teferi's Protection cover an enchantment against targeted removal or a sweeper only if cast in time (Flawless Maneuver
+  and Akroma's Will protect creatures only). The plan file's tutor wish for Doubling Season and Branching Evolution now finds only Emiel: neither
+  tutor left (Green Sun's Zenith, Eladamri's Call) can fetch an enchantment.
+- **Sterling Grove's record:** re-exporting after it left the deck changed its `data/cards.json` record (`tags` from `{"x": true}` to `{}`, `source`
+  from "manual" to "pool"); no deck plays it now, so sims are unaffected.
+- **AI (put to JD, not accepted):** the cast priority is the generic default for a spell with no tags (unmeasured), so the AI may play it late or hold it for
   mana a four-drop wants.
 
 ### Guiding Hydra for Beast Whisperer (2026-11-28): modelled, not simulated
@@ -83,7 +87,7 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
   or a card put onto the battlefield has X = 0 and dies); at the beginning of combat on its controller's turn (`each_combat`, so a
   trigger the table may respond to) it may remove a counter and put one on each other creature its controller has (each its own
   placement; Wildwood Scourge grows once for each other non-Hydra creature). A person is asked yes or no at resolution. The AI casts it
-  with up to five spare mana (never below X = 2, priority 30 like the Scourge) and uses the trigger when the others get at least two
+  with up to five spare mana (priority 30 like the Scourge, only with three or more mana in total, so X is 2 or more unless an opponent's tax on creature spells cuts it) and uses the trigger when the others get at least two
   counters in all (one counter for one is a wash) and its own toughness stays above zero, deciding again as the trigger resolves.
 - **Ownership:** recorded as proxy until JD says whether he owns it.
 - **AI limit, put to JD (not accepted):** the AI decides each combat on counter totals only: it does not weigh who attacks, so it may
@@ -93,7 +97,7 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
   - *A protective blink kills an X creature.* `ai/pool.rs` (`saves`, `How::Blink`) does not check that the creature survives coming back;
     Ephemerate and Restoration Angel are protectors in this deck. A Guiding Hydra (and Wildwood Scourge, Walking Ballista, Hangarback
     Walker's counters) blinked "to save it" returns with no counters; a 1/0 dies. The fix is outside this card's file.
-  - *Two placements for the entry counters.* The as-enters counters (`scourge_as`, shared with Wildwood Scourge and Kalonian Hydra) are a
+  - *Two placements for the entry counters.* The as-enters counters (`scourge_as` for Wildwood Scourge and Guiding Hydra, `kalonian_as` for Kalonian Hydra) are a
     placement separate from the enter step's own counters; with a card that adds counters at the enter step (Wildgrowth Archaic) Conclave
     Mentor or Hardened Scales would add their +1 twice (CR 614.1c and 122.6 say once). No card in this list does that.
   - *One order prompt for each creature.* A person with several counter effects out (Doubling Season, Branching Evolution, Conclave
@@ -128,6 +132,13 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T9: Sphere of Safety counts itself but not a phased enchantment.
 - T10 (found 2026-11-28 by the Guiding Hydra review): a non-lethal Dismember does not apply its -5/-5 (`engine/removal.rs` handles a shrink only by
   killing when it is already lethal); `tests/adv_trostani_guiding.rs` `real_response_shrinking_source_changes_ai_decision` stays ignored until it is fixed.
+- T11: the AI's flashback grant (`engine/cast.rs` `flashback_grant`) ignores Rule of Law's one-spell limit (ignored test `granting_flashback_under_rule_of_law_cannot_cast_a_second_spell`).
+- T12: the same grant casts a sorcery on an opponent's end step (ignored test `granting_flashback_on_an_opponents_end_step_does_not_cast_the_sorcery`).
+- T13: the same grant omits an opponent's noncreature tax on the recast (ignored test `flashback_recast_pays_the_opponents_noncreature_tax_too`). T11-T13: no card in the trostani deck grants flashback.
+- T14 (the deck reaches it): a protective blink (Ephemerate, Restoration Angel) of an X creature that returns with no counters is not checked in `ai/pool.rs`.
+- T15 (the deck reaches it): the as-enters counters are a second placement beside the enter step's own (shared `scourge_as`).
+- T16 (the deck reaches it): a person with several counter effects is asked the order once for each creature the Guiding Hydra's trigger touches.
+- T17 (the deck reaches it): a trigger with nothing to do (no other creature, or no counter) is not put on the stack, so a person cannot respond to it.
 
 **AI gaps no batch built**
 - Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,

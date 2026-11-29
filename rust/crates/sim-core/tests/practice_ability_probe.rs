@@ -94,7 +94,7 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         }
         let m = if land { lands(&mut g, P0, name, 1, false)[0] } else { perm(&mut g, P0, name) };
         if key == "trostani" {
-            // the deck's activations that a person pays from their pool: Level 2 {G}, Sterling Grove {1}, populate
+            // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
             // {1}{G}{W} (which also needs a creature token to copy)
             for c in ['W', 'G', 'C'] {
                 g.player_mut(P0).pool.add(c, 1);

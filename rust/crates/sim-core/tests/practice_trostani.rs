@@ -1,5 +1,5 @@
 //! Practice mode for the Trostani deck: what a person is offered and asked where the AI's code used to decide for them
-//! (populate, Sterling Grove, Innkeeper's Talent, Emiel the Blessed, Treebeard, Gracious Host). Each test seats a person at
+//! (populate, Sterling Grove (a card the deck no longer plays; the test builds it from the db), Innkeeper's Talent, Emiel the Blessed, Treebeard, Gracious Host). Each test seats a person at
 //! P0 (answering a priority with a pass), and the expected numbers come from the Oracle text. The AI's own path is
 //! untouched: the tests in `cards_trostani_*.rs` cover it.
 

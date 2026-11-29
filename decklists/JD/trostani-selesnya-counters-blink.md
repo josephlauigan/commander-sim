@@ -119,7 +119,8 @@ counter: it deals 1 damage to any target.*
 - **It needs {1}{W} once and Ballista with two counters,** so one stays after the first ping: with a single counter the
   Ballista dies as the cost is paid and Heliod's trigger has no Ballista to target. Any doubler (Doubling Season,
   Branching Evolution, Innkeeper's Talent level 3, Conclave Mentor) makes each loop a net gain of counters.
-- **Heliod is an enchantment even when it is not a creature,** so a Disenchant or Boseiju can remove it: keep Heroic Intervention or Teferi's Protection up.
+- **Heliod is indestructible,** so Disenchant, Boseiju, Austere Command and Nevinyrral's Disk do nothing to it; exile and bounce still remove it, and
+  nothing in the deck gives it shroud: keep Heroic Intervention or Teferi's Protection up.
 - **Name it before the game:** it is a two-card infinite combo (see "Bracket and Rule 0").
 
 #### Line 4: Craterhoof Behemoth
@@ -159,9 +160,10 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 
 ### Protecting the engine
 
-- **Doubling Season, Branching Evolution, Cathars' Crusade, Heliod** and the other enchantments are
-  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk, and nothing in the deck gives them shroud: protect
-  them with Heroic Intervention, Teferi's Protection or Flawless Maneuver.
+- **Doubling Season, Branching Evolution, Cathars' Crusade** and the other enchantments are
+  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk (Heliod is indestructible, so only exile or bounce removes
+  it), and nothing in the deck gives them shroud: protect them with Heroic Intervention or Teferi's Protection (Flawless Maneuver and
+  Akroma's Will give indestructible to creatures only).
 - **Against a sweeper:** Teferi's Protection (cast in response; your permanents phase out and come back in your untap step),
   Heroic Intervention (hexproof and indestructible) and Flawless Maneuver (indestructible) all save the board in a
   different way; Akroma's Will gives indestructible and protection from each colour. Phasing leaves counters on the permanents.
@@ -176,6 +178,9 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
   {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention or
   Teferi's Protection, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
+- **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
+  Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
+  (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
 - **Teferi's Protection is Approximate** (see `documents/design-teferis-protection-phasing.md`).
 
 ## Mana
