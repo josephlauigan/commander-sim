@@ -250,6 +250,7 @@ have = [
   "Dovin's Veto",
   "Enlightened Tutor",
   "Faeburrow Elder",
+  "Farewell",
   { card = "Fellwar Stone", copies = 2 },
   "Fierce Guardianship",
   "Force of Negation",
@@ -291,7 +292,6 @@ have = [
 ]
 proxy = [
   "Ancient Tomb",
-  "Anguished Unmaking",
   "Bayou",
   "Blightsteel Colossus",
   "Bloodstained Mire",
@@ -683,7 +683,6 @@ cards = [
   "Exotic Orchard",
   "Expedition Map",
   { card = "Exsanguinate", copies = 2 },
-  "Farewell",
   "Flawless Maneuver",
   "Forge Anew",
   "Garth One-Eye",

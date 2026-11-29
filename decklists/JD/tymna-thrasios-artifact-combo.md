@@ -7,7 +7,7 @@ mana into selection, lands and cards. The deck combines fast artifact mana, tuto
 |---|---|
 | **Commanders** | Tymna the Weaver and Thrasios, Triton Hero (Partner; WUBG together) |
 | **Format** | Commander, four seats, 40 life; JD ignores the ban list for this deck only |
-| **Game Changers (17)** | Ancient Tomb, Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Fierce Guardianship, Force of Will, Gifts Ungiven, Imperial Seal, Mana Vault, Mystical Tutor, Necropotence, Teferi's Protection, Thassa's Oracle, The One Ring, Vampiric Tutor, Worldly Tutor |
+| **Game Changers (18)** | Ancient Tomb, Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Farewell, Fierce Guardianship, Force of Will, Gifts Ungiven, Imperial Seal, Mana Vault, Mystical Tutor, Necropotence, Teferi's Protection, Thassa's Oracle, The One Ring, Vampiric Tutor, Worldly Tutor |
 | **Simulator** | Key `tymna_thrasios`; plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice |
 
 ## Strategy
@@ -35,8 +35,10 @@ exile, and the other artifact engines offer a route through a stopped combo atte
 
 **Protection and interaction.** Teferi, Time Raveler restricts opposing spell timing and can bounce an artifact,
 creature or enchantment while drawing a card. Fierce Guardianship counters a noncreature spell and can be free
-while either commander is controlled. Anguished Unmaking exiles a nonland permanent for 3 life. Hold enough mana
-for the chosen answer before committing to a win attempt.
+while either commander is controlled. Farewell ({4}{W}{W}, a sorcery) exiles any mix of all artifacts, all creatures,
+all enchantments and all graveyards: choose only the modes that leave your own board standing, since the deck's
+artifacts and creatures are exposed to the first two. It answers a board that has already been built, not a combo
+that wins the turn it is set up, and white is the deck's lightest colour, so check for two white sources first.
 
 ## Mana
 
@@ -64,9 +66,9 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 
 **Planeswalkers (4).** Karn Liberated, Karn, the Great Creator, Teferi, Time Raveler, Tezzeret, Cruel Captain
 
-**Instants (21).** Anguished Unmaking, Counterspell, Cyclonic Rift, Dark Ritual, Demonic Consultation, Dovin's Veto, Enlightened Tutor, Ephemerate, Fierce Guardianship, Force of Negation, Force of Will, Gifts Ungiven, Mystic Confluence, Mystical Tutor, Reality Shift, Silence, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
+**Instants (20).** Counterspell, Cyclonic Rift, Dark Ritual, Demonic Consultation, Dovin's Veto, Enlightened Tutor, Ephemerate, Fierce Guardianship, Force of Negation, Force of Will, Gifts Ungiven, Mystic Confluence, Mystical Tutor, Reality Shift, Silence, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
 
-**Sorceries (7).** Demonic Tutor, Diabolic Intent, Doomsday, Gitaxian Probe, Grim Tutor, Imperial Seal, Tinker
+**Sorceries (8).** Demonic Tutor, Diabolic Intent, Doomsday, Farewell, Gitaxian Probe, Grim Tutor, Imperial Seal, Tinker
 
 **Lands (30).** Ancient Tomb, Bayou, Bloodstained Mire, Boseiju, Who Endures, Breeding Pool, Cabal Coffers, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hallowed Fountain, Mana Confluence, Marsh Flats, Misty Rainforest, Otawara, Soaring City, Overgrown Tomb, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Temple Garden, Tropical Island, Tundra, Underground River, Underground Sea, Urborg, Tomb of Yawgmoth, Urza's Saga, Verdant Catacombs, Watery Grave, Windswept Heath
 
@@ -74,7 +76,6 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 
 ```
 1 Ancient Tomb
-1 Anguished Unmaking
 1 Arcane Signet
 1 Basalt Monolith
 1 Bayou
@@ -101,6 +102,7 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 1 Ephemerate
 1 Expedition Map
 1 Faeburrow Elder
+1 Farewell
 1 Fellwar Stone
 1 Fierce Guardianship
 1 Flooded Strand
