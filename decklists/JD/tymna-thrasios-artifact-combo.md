@@ -38,7 +38,7 @@ creature or enchantment while drawing a card. Fierce Guardianship counters a non
 while either commander is controlled. Farewell ({4}{W}{W}, a sorcery) exiles any mix of all artifacts, all creatures,
 all enchantments and all graveyards: choose only the modes that leave your own board standing, since the deck's
 artifacts and creatures are exposed to the first two. It answers a board that has already been built, not a combo
-that wins the turn it is set up, and white is the deck's lightest colour, so check for two white sources first.
+that wins the turn it is set up, and white has the fewest land sources (17, against 18 to 20 for the other colours), so check for two white sources first.
 
 ## Mana
 

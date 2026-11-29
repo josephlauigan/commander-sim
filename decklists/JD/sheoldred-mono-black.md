@@ -455,11 +455,12 @@ The deck's instant-speed answers. Everything else is a sorcery.
 | Card | Cost, speed | What to use it on |
 |---|---|---|
 | Infernal Grasp | {1}{B} instant | Any creature, for 2 life: the combo creature (Krenko, Yuriko, Korvold) or an attacker |
+| Snuff Out | {3}{B}, or 4 life with a Swamp, instant | A nonblack creature, with no mana spent: the answer for a tapped-out turn. It cannot target a black creature or a planeswalker |
 | Go for the Throat, Bitter Triumph | {1}{B} instant | A nonartifact creature; a creature or planeswalker (discard a card or pay 3 life) |
 | Foolish Fate | {2}{B} instant | A creature that is attacking, or the combo creature. Extra 3 life loss if you gained life this turn: cast it after a draw |
 | Overkill | {2}{B} instant | The biggest threat, or a creature with regeneration or indestructible (it shrinks, it doesn't destroy). Not a hexproof creature |
 | Sephiroth's Intervention | {3}{B} instant | A creature; the 2 life gained also starts Line 1 if the pieces are out |
-| Deadly Rollick | {3}{B} instant, free while you control a commander | Exile target creature: with Sheoldred out it costs no mana, so it is the answer you can hold on a tapped-out turn. Without her it is four mana |
+| Deadly Rollick | {3}{B} instant, free while you control a commander | Exile target creature: with Sheoldred out it costs no mana, so it is an answer you can hold on a tapped-out turn. Without her it is four mana |
 | Orcish Bowmasters | {1}{B} flash | In response to an opponent's extra draw, or at the end of their turn: 1 damage to any target (an X/1 creature, a player) and an Orc Army for edict fodder |
 | Rooftop Assassin | {3}{B} flash | After blocks and damage: it destroys an opposing creature that was dealt damage this turn and survived. Also a flying lifelink blocker |
 | Vampiric Tutor, Dark Ritual | {B} instant | Vampiric Tutor at their end step so the draw step takes the card; Dark Ritual to pay for an instant above |
@@ -554,15 +555,15 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 Five rocks, Jet Medallion, Dark Ritual and Black Market Connections support the mana plan. Four Game Changers:
 Demonic Tutor, Orcish Bowmasters, The One Ring and Vampiric Tutor.
 
-### Draw, exile and land utility
+### Draw, removal and land utility
 
 Read the Bones ({2}{B}) scries 2, draws two and costs 2 life. Decorum Dissertation ({3}{B}{B}) makes a target player
 draw two and lose 2 life; paradigm allows a free copy in each first main phase after the first resolution. With
 Sheoldred out, targeting an opponent adds her draw-triggered life loss; targeting yourself supplies cards and lifegain.
 Snuff Out destroys a nonblack creature for {3}{B}, or for 4 life instead of mana while you control a Swamp (31 of the
 36 lands are Swamps), so it answers a threat on a turn you tapped out. It can't target a black creature or a planeswalker.
-The Black Gate taps for {B}, enters tapped unless you
-pay 3 life, and can make a creature unblockable by the chosen player with the most life or tied for most life.
+The Black Gate taps for {B}, enters tapped unless you pay 3 life, and can make a creature unblockable by the chosen
+player with the most life or tied for most life.
 
 ## Decklist by type (100)
 
