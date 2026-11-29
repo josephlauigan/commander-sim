@@ -215,6 +215,7 @@ pub fn untap_step(g: &mut Game, p: PlayerId, lock: Option<UntapLock>) {
         apply_lock(g, p, k);
     }
     unwinding_clock(g, p);
+    crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump ends only if it really untapped (Static Orb re-taps)
 }
 
 #[derive(Clone, Copy)]

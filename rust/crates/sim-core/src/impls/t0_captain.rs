@@ -928,7 +928,7 @@ fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-fn sac_active(g: &Game, d: PlayerId) -> Option<PermId> {
+pub fn sac_active(g: &Game, d: PlayerId) -> Option<PermId> {
     match g.t0c.sac {
         Some((q, t, st)) if q == d && st == g.turn_stamp() && live(g, t) => Some(t),
         _ => None,

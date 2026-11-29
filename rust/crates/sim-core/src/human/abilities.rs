@@ -328,33 +328,28 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
-/// the artifacts a Voltaic Key activation can untap: the Key itself (it is tapped by the cost) and every tapped artifact
-/// on the battlefield that p can target
+/// the artifacts a Key activation can untap: the Key itself (it is tapped by the cost) and every tapped artifact on the
+/// battlefield that the Key can legally target (`kr_weaponry::key_target_ok`: not shrouded, hexproof or protected, whoever
+/// controls it)
 fn key_targets(g: &Game, p: PlayerId, key: PermId) -> Vec<PermId> {
+    let _ = p;
     g.players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| {
-            let m = g.perm(x);
-            m.on_bf
-                && !m.phased
-                && (x == key || m.tapped)
-                && engine::values::is_artifact_perm(g, x)
-                && !(m.owner != p && engine::values::untargetable(g, x))
-        })
+        .filter(|&x| (x == key || g.perm(x).tapped) && crate::impls::kr_weaponry::key_target_ok(g, key, x))
         .collect()
 }
 
 /// Voltaic Key: {1}, {T}: untap target artifact (any artifact, the Key itself and an opponent's included). The person
 /// picks the target; the Key is tapped before the {1} is paid so it can't pay its own cost with its untap-chain mana
 fn voltaic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    untap_key(g, p, m, "Voltaic Key", 1)
+    untap_key(g, p, m, "Voltaic Key", crate::impls::kr_weaponry::voltaic_cost(g, p))
 }
 
 /// Galvanic Key (flash): {3}, {T}: untap target artifact, as Voltaic Key's but for {3}
 fn galvanic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    untap_key(g, p, m, "Galvanic Key", 3)
+    untap_key(g, p, m, "Galvanic Key", crate::impls::kr_weaponry::galvanic_cost(g, p))
 }
 
 /// Thran Weaponry: {2}, {T}: all creatures get +2/+2 for as long as it remains tapped. Each activation that resolves while
@@ -369,7 +364,7 @@ fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    if let Some(why) = pay(g, p, 2, "", "Thran Weaponry") {
+    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p), "", "Thran Weaponry") {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost
@@ -436,10 +431,12 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
                 x = y;
             }
         }
-        if g.perm(x).on_bf && g.perm(x).tapped {
+        // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
+        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) {
             g.perm_mut(x).tapped = false;
             crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
             crate::glog!(g, "    {} untaps", g.perm(x).name);
+            engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
         }
         Ok(())
     })?;

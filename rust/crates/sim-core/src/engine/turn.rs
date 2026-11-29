@@ -1339,9 +1339,6 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         y.sick = false;
         y.phased = false;
         y.age += 1;
-        if !nountap {
-            crate::impls::kr_weaponry::untapped(g, m); // Thran Weaponry: its pump ends as it untaps
-        }
     }
     // --- Tiers 4/5 (urza-yawgmoth): Winter Orb, Static Orb, Back to Basics keep some re-tapped; Unwinding Clock
     crate::impls::t45_urza_yawgmoth::untap_step(g, p, orbs);
