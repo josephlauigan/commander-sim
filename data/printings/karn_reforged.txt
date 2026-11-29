@@ -30,6 +30,7 @@
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
 1 Mind Stone (soc) 352
+1 Mishra's Bauble (sld) 2041
 1 Mishra's Workshop (atq) 81
 1 Mithril Coat (ltr) 245
 1 Molecule Man (msc) 9
@@ -59,8 +60,6 @@
 1 Sword of Feast and Famine (acr) 124
 1 Sword of Fire and Ice (2xm) 365
 1 Sword of Forge and Frontier (one) 244
-1 Sword of Truth and Justice (h1r) 32
-1 Sword of War and Peace (plst) 2XM-300
 1 Sword of the Animist (ltc) 355
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238
@@ -82,4 +81,5 @@
 11 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
+1 Worn Powerstone (lcc) 120
 1 Wurmcoil Engine (sld) 1661

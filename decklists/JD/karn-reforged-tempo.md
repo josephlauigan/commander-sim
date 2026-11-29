@@ -46,22 +46,22 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
 
 ### The packages
 
-1. **Fast mana (15 cards).** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Unstable Obelisk,
-   Liquimetal Torque, Thran Dynamo, Mind Stone, Thought Vessel, Everflowing Chalice, Coalition Relic, Fellwar Stone and Solemn
+1. **Fast mana (16 cards).** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Unstable Obelisk,
+   Liquimetal Torque, Thran Dynamo, Mind Stone, Thought Vessel, Everflowing Chalice, Worn Powerstone, Coalition Relic, Fellwar Stone and Solemn
    Simulacrum. Every one is also an artifact for Karn's count. Unwinding Clock untaps the artifacts you control during an opponent's untap step. Unstable Obelisk
    taps for {C} every turn and, late, for {7} and {T} (Karn's mana pays) is sacrificed to destroy any permanent. Liquimetal Torque
    taps for {C} or makes a nonland permanent an artifact until end of turn: Ugin, the Spirit Dragon becomes an artifact and Karn
    grows to 8/8; a person can also aim it at an opponent's permanent while Karn, the Great Creator is out, which stops that
    permanent's activated abilities for the turn. *Chrome Mox, Mox Amber, Arcane
    Signet and Commander's Sphere are not in the list: they cannot make mana with a colourless commander.*
-2. **Cheap artifacts (5).** Ornithopter, Hangarback Walker, Foundry
+2. **Cheap artifacts (6).** Ornithopter, Mishra's Bauble, Hangarback Walker, Foundry
    Inspector, Retrofitter Foundry and Wayfarer's Bauble raise Karn's count for little, and Hangarback
    Walker and Retrofitter Foundry are mana sinks for the Karn mana.
 3. **Card flow and tutors (7).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
    plays the top artifact, Scroll Rack sinks Karn's mana, Sensei's Divining Top finds the next piece,
    Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule),.
-4. **Equipment and threats (16).** Nine Swords and equipment (Fire and Ice, Feast and Famine, Truth and Justice, Forge and
-   Frontier, War and Peace, Buster Sword, Sword of the Animist, Batterskull, Umezawa's Jitte), Shadowspear, Champion's Helm and Whispersilk
+4. **Equipment and threats (14).** Seven Swords and equipment (Fire and Ice, Feast and Famine, Forge and
+   Frontier, Buster Sword, Sword of the Animist, Batterskull, Umezawa's Jitte), Shadowspear, Champion's Helm and Whispersilk
    Cloak (unblockable and shroud), Wurmcoil Engine, Steel Hellkite, Triplicate Titan and Blightsteel
    Colossus. Rogue's Passage ({4}, {T}) makes Karn unblockable too, paid by Karn's mana. Sword of the Animist ({2}, equip {2}
    paid by Karn's mana) gives +1/+1 and, each time the equipped creature attacks, puts a basic land (a Wastes) onto the battlefield tapped:
@@ -143,9 +143,9 @@ reuse a creature for a turn, and disrupt an opposing ability; the Needle supplie
 28 lands: Ancient Tomb, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant,
 Urza's Tower, Hall of Echoes, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Bonders' Enclave, Buried Ruin
 and eleven Wastes. The three Urza lands make {C}{C}{C} together and Urza's Saga fetches an artifact with mana cost {0} or {1} (Sol Ring,
-Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
+Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Mishra's Bauble, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
 Shadowspear, Sensei's Divining Top, Expedition Map, Mycosynth Golem, Retrofitter Foundry). With
-the fifteen mana artifacts, that is 43 mana sources before Karn. Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
+the sixteen mana artifacts, that is 44 mana sources before Karn. Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
 mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Tezzeret and both Ugins), a charge
 counter to Everflowing Chalice, +1/+1 counters to Hangarback Walker, and a lore counter to Urza's Saga. War Room draws for {3} and no life, because Karn has no
 colours. Bonders' Enclave draws for {3} and {T} when you control a creature with power 4 or more (Karn is at least 5/5).
@@ -177,7 +177,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (5).** Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (50).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of Forge and Frontier, Sword of Truth and Justice, Sword of War and Peace, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
+**Artifacts (50).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mishra's Bauble, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of Forge and Frontier, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 
@@ -219,6 +219,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Lotus Petal
 1 Mana Vault
 1 Mind Stone
+1 Mishra's Bauble
 1 Mishra's Workshop
 1 Mithril Coat
 1 Molecule Man
@@ -250,8 +251,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sword of Feast and Famine
 1 Sword of Fire and Ice
 1 Sword of Forge and Frontier
-1 Sword of Truth and Justice
-1 Sword of War and Peace
 1 Sword of the Animist
 1 Tezzeret, Cruel Captain
 1 The Mightstone and Weakstone
@@ -274,6 +273,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Wasteland
 1 Wayfarer's Bauble
 1 Whispersilk Cloak
+1 Worn Powerstone
 1 Wurmcoil Engine
 11 Wastes
 ```

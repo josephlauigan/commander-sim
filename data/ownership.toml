@@ -618,6 +618,7 @@ proxy = [
   "Liquimetal Torque",
   "Lotus Petal",
   "Mind Stone",
+  "Mishra's Bauble",
   "Mishra's Workshop",
   "Mithril Coat",
   "Mox Diamond",
@@ -641,8 +642,6 @@ proxy = [
   "Sword of Fire and Ice",
   "Sword of Forge and Frontier",
   "Sword of the Animist",
-  "Sword of Truth and Justice",
-  "Sword of War and Peace",
   "Thought Vessel",
   "Thran Weaponry",
   "Triplicate Titan",
@@ -652,6 +651,7 @@ proxy = [
   "War Room",
   "Wasteland",
   "Wayfarer's Bauble",
+  "Worn Powerstone",
   "Wurmcoil Engine",
 ]
 missing = [
