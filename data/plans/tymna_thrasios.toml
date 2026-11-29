@@ -67,7 +67,6 @@ else = 62
 cards = ["Urza, Lord High Artificer", "Crucible of Worlds", "Chromatic Lantern"]
 value = 74
 
-# colour, so cast it when the Elder is out or in hand (it is free from the opening hand: the engine plays it on the battlefield then)
 [[prio]]
 cards = ["Basalt Monolith"]
 value = 82
