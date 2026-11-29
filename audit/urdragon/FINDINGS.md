@@ -206,6 +206,6 @@ Package changes below describe Oracle jobs, not measured gains. Size/singleton/c
 
 Ganax, Astral Hunter and Draconic Visitor were already in JD's list, but absent from the base checkout; Twinflame and Sylvan Library still needed removal. Cosmic Cube was already in both lists. The exact final list reconciles these differences; it adds the Treasure/Dragon replacement engine and removes the old copy-spell/library-selection package.
 
-Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+Model status: see `scripts/cardgen audit --mine` (the below-Full cards of the final lists are assigned to the later engine4 packages); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 
 KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).

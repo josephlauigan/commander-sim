@@ -141,6 +141,6 @@ Package changes below describe Oracle jobs, not measured gains. Size/singleton/c
 
 Mycosynth Golem and Hall of Echoes were already in JD's list, but absent from the base checkout. Exact-list reconciliation also applies Hope of Ghirapur => Mycosynth Golem (combat sacrifice protection => artifact-creature affinity) and Strip Mine => Hall of Echoes (land destruction => creature-copy land). Both cuts were present; both incoming cards are Commander-legal, colourless, and fit C.
 
-Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+Model status: see `scripts/cardgen audit --mine` (the below-Full cards of the final lists are assigned to the later engine4 packages); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 
 KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).

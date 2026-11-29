@@ -323,6 +323,6 @@ Package changes below describe Oracle jobs, not measured gains. Size/singleton/c
 
 Tiers t5/t6 are placeholders; JD has not selected matched tiers. Commander rules stay four seats and 40 life. The Spellbook cache (`data/spellbook/tymna_thrasios.json`) was re-fetched for the new list in commit 9d74ef1e. Necropotence is legal in the local catalog; the actual retained banned cards are Mana Crypt, Primeval Titan and Tinker.
 
-Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+Model status: see `scripts/cardgen audit --mine` (the below-Full cards of the final lists are assigned to the later engine4 packages); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 
 KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).
