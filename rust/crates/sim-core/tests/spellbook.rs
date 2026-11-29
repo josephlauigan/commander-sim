@@ -28,6 +28,9 @@ use std::fs;
 /// included combos whose cards are all catalogue pieces but that no line plays, in decks that hold them
 /// (deck key, Spellbook variant id): the audit's list, not to model in this PR
 const KNOWN_GAPS: &[(&str, &str)] = &[
+    ("karn_gilded", "1368-1414-4856"), // List refresh: the same Breach/Petal/Freeze gap already tracked for the other seats.
+    ("urdragon", "618-3908"), // List refresh: Kiki-Jiki/Spark Double entered this list; no catalogue line for their loop.
+    ("urdragon", "618-3908--112"), // Same loop with a template prerequisite in Spellbook.
     ("tymna_thrasios", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
     ("krenko-mono-red-goblins", "38-659-2645"), // Skirk Prospector + Krenko, Mob Boss + Staff of Domination
     ("krenko-mono-red-goblins", "38-659-2816"), // Skirk Prospector + Krenko, Mob Boss + Umbral Mantle
@@ -39,7 +42,7 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("yawgmoth-mono-black-aristocrats", "3240-4050-4314"), // Nether Traitor + Phyrexian Altar + Pawn of Ulamog
     ("yawgmoth-mono-black-aristocrats", "2393-3240-4050"), // Nether Traitor + Phyrexian Altar + Sifter of Skulls
     ("kraum-tymna-blue-breach-midrange", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
-    ("yoshimaru", "1090-2781"),           // Restoration Angel + Felidar Guardian (the guide's Line D, needs a payoff)
+    ("yoshimaru", "1090-2781"), // Restoration Angel + Felidar Guardian (the guide's Line D, needs a payoff)
     ("rograkh-silas-turbo-breach", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
     ("sisay-legends-toolbox", "2364-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Mana Vault
     ("sisay-legends-toolbox", "527-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Selvala, Heart of the Wilds

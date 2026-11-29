@@ -86,7 +86,9 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                     deltas += 1;
                     let expected = match name {
                         "Maelstrom of the Spirit Dragon" => d.has_subtype("dragon") || d.has_kw("changeling"),
-                        "Sarkhan Unbroken" => d.creature && (d.has_subtype("dragon") || d.has_kw("changeling")),
+                        "Sarkhan Unbroken" | "Sarkhan, Dragonsoul" => {
+                            d.creature && (d.has_subtype("dragon") || d.has_kw("changeling"))
+                        }
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
                         _ => panic!("unexpected changed filter: {name} {path}, candidate {}", d.name),
                     };
@@ -99,9 +101,12 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
             eprintln!("{name} | {path} | {} | old/new delta candidates: {deltas}", e["filter"]);
         }
     }
-    // 102: Grim Servant's compiled (wrong) tutor effect was replaced by hand-written card code (dsl = []), so it left the 103
-    assert_eq!(count, 102);
-    assert_eq!(changed, ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken"]);
+    // The new walker adds one Dragon search and World Map adds two land searches.
+    assert_eq!(count, 105);
+    assert_eq!(
+        changed,
+        ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
+    );
     eprintln!("Compared {count} effects against all {} card definitions", g.db.len());
 }
 

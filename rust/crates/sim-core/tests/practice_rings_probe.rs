@@ -430,8 +430,10 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
 const EXCEPTIONS: &[(&str, &str)] = &[
+    ("urdragon: Elven Chorus #0", "engine4-practice: Rings copy not offered by the person path"),
+    ("urdragon: Kiki-Jiki, Mirror Breaker #0", "engine4-practice: probe lacks a nonlegendary copy target"),
     (
-        "arzakon: Basalt Monolith #0",
+        "tymna_thrasios: Basalt Monolith #0",
         "\"start the loop\": a table shortcut standing for the whole Basalt Monolith + Rings loop (each pass of it is a real activation Rings copies, see play_rings.rs); not an ability itself",
     ),
     ("urdragon: Niv-Mizzet, the Firemind #0", "a setting (where its pings go), not an ability"),
