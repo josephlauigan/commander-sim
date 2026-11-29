@@ -6445,8 +6445,8 @@
       },
       "deck": "tymna_thrasios",
       "events": 91,
-      "game_hash": "d0aede3520c07fa9",
-      "hash": "796bc8092b4b1302",
+      "game_hash": "b6f3312498c63971",
+      "hash": "473588316e1049da",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6463,14 +6463,14 @@
       "tier": "t5"
     },
     {
-      "answers": 33,
+      "answers": 29,
       "answers_by_seat": {
-        "tymna_thrasios": 33
+        "tymna_thrasios": 29
       },
       "deck": "tymna_thrasios",
-      "events": 91,
-      "game_hash": "d94524ca8e4a890f",
-      "hash": "939d5ac6de6ac6d6",
+      "events": 82,
+      "game_hash": "a9d7583897e4675f",
+      "hash": "1b880251a91f7a66",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
