@@ -100,7 +100,8 @@ fn the_cardgen_loader_refuses_what_it_should() {
 #[test]
 fn my_decks_format_field_edge_cases() {
     let p = scratch("my_decks");
-    let base = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    let base =
+        std::fs::read_to_string(p.data("my_decks.toml")).unwrap().replace("ignore_bans = true", "format = \"cali\"");
     let try_with = |from: &str, to: &str| {
         std::fs::write(p.data("my_decks.toml"), base.replace(from, to)).unwrap();
         load_my_decks(&p)
@@ -273,7 +274,7 @@ fn each_deck_is_judged_by_its_own_format_by_key_and_by_path() {
             for which in [d.key.clone(), path.to_string_lossy().into_owned()] {
                 let o = dry(&p, &which, &cards);
                 let refused = o.text.contains("banned in Commander: Mana Crypt");
-                assert_eq!(refused, d.format != "cali", "{} {which}: {}", d.key, o.text);
+                assert_eq!(refused, d.format != "cali" && !d.ignore_bans, "{} {which}: {}", d.key, o.text);
             }
         }
     }

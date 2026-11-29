@@ -141,7 +141,7 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
         assert!(probs.is_empty(), "{} {}: {probs:?}", d.tier, d.key);
     }
     let (cmd, _) = formats();
-    let tymna_thrasios = report.iter().find(|(d, ..)| d.key == "tymna_thrasios").unwrap().0.clone();
+    let arzakon = report.iter().find(|(d, ..)| d.key == "tymna_thrasios").unwrap().0.clone();
     let (probs, _) = card_problems(
         &cmd,
         &arzakon.cards,

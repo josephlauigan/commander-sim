@@ -260,6 +260,19 @@ pub fn card_problems(
     gc_claimed: Option<usize>,
     recs: &dyn Fn(&str) -> Option<J>,
 ) -> (Vec<String>, DeckInfo) {
+    card_problems_with_waiver(fmt, cards, commanders, tier, gc_claimed, None, recs)
+}
+
+/// The same checks with an owned deck's optional Rule 0 ban waiver. NotLegal problems remain errors.
+pub fn card_problems_with_waiver(
+    fmt: &FormatDef,
+    cards: &[String],
+    commanders: &[&str],
+    tier: Option<&str>,
+    gc_claimed: Option<usize>,
+    deck: Option<&MyDeck>,
+    recs: &dyn Fn(&str) -> Option<J>,
+) -> (Vec<String>, DeckInfo) {
     let mut probs = vec![];
     let mut names: Vec<&String> = cards.iter().collect();
     names.sort();
@@ -349,8 +362,22 @@ pub fn card_problems(
         }
         None => "?".to_string(),
     };
-    let verdicts: Vec<(&str, Vec<Illegal>)> =
-        rec_of.iter().map(|(n, r)| (n.as_str(), legality_problems(fmt, n, r.as_ref()))).collect();
+    let verdicts: Vec<(&str, Vec<Illegal>)> = rec_of
+        .iter()
+        .map(|(n, r)| {
+            let mut problems = legality_problems(fmt, n, r.as_ref());
+            if deck.is_some_and(|d| {
+                d.ignore_bans
+                    || d.allow_banned.iter().any(|allowed| {
+                        front_face(allowed) == front_face(n)
+                            || r.as_ref().is_some_and(|r| front_face(allowed) == front_face(r.s_or("name")))
+                    })
+            }) {
+                problems.retain(|p| *p != Illegal::Banned);
+            }
+            (n.as_str(), problems)
+        })
+        .collect();
     let banned: Vec<&str> = verdicts.iter().filter(|(_, v)| v.contains(&Illegal::Banned)).map(|(n, _)| *n).collect();
     if !banned.is_empty() {
         probs.push(format!("banned in {}: {}", fmt.name, banned.join(", ")));
@@ -421,7 +448,9 @@ pub fn validate_all(p: &Project, cache: &Cache) -> Result<Vec<(PoolDeck, Vec<Str
         let cmds: Vec<&str> = std::iter::once(d.commander.as_str()).chain(m.commander2.as_deref()).collect();
         let mut probs = structural_problems(&d.cards, &cmds, 100);
         let (p2, info) =
-            card_problems(format_of(&formats, &m.format)?, &d.cards, &cmds, None, None, &|n| cache.get(n).cloned());
+            card_problems_with_waiver(format_of(&formats, &m.format)?, &d.cards, &cmds, None, None, Some(&m), &|n| {
+                cache.get(n).cloned()
+            });
         probs.extend(p2);
         out.push((d, probs, info));
     }
@@ -450,7 +479,7 @@ mod legality_tests {
         legality_problems(fmt, name, Some(&rec(name, scry)))
     }
 
-    /// the 18 names: the Cali Commander ban list (decklists/cali_commander/arzakon-artifact-combo.md)
+    /// the 18 names: the retained Cali Commander ban list (data/formats.toml)
     const CALI_BANNED: [&str; 18] = [
         "Ancestral Recall",
         "Balance",
@@ -593,5 +622,31 @@ mod legality_tests {
         let recs = |n: &str| Some(rec(n, if n == "Black Lotus" { "banned" } else { "legal" }));
         let (p, _) = card_problems(&cmd, &cards, &[], None, None, &recs);
         assert_eq!(p, ["banned in Commander: Black Lotus"]);
+    }
+}
+
+#[cfg(test)]
+mod waiver_tests {
+    use super::*;
+    use crate::jo;
+
+    #[test]
+    fn waivers_never_admit_cards_outside_the_formats_card_pool() {
+        let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        let cards = vec!["Probe".to_string()];
+        for whole in [false, true] {
+            deck.ignore_bans = whole;
+            deck.allow_banned = vec!["Probe".into()];
+            for legality in ["banned", "not_legal", "restricted"] {
+                let rec = jo! {"name" => "Probe", "color_identity" => J::Arr(vec![]),
+                "legalities" => jo!{"commander" => legality}};
+                let (probs, _) =
+                    card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &|_| {
+                        Some(rec.clone())
+                    });
+                assert_eq!(probs.is_empty(), legality == "banned", "{whole} {legality}: {probs:?}");
+            }
+        }
     }
 }
