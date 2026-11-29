@@ -18810,6 +18810,61 @@
    "spell_prio": false
   },
   {
+   "name": "Call of the Conclave",
+   "types": "S",
+   "generic": 0,
+   "pips": "GW",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "token",
+       "n": 1,
+       "pow": 3,
+       "tgh": 3,
+       "keywords": [],
+       "attacking": false,
+       "warrior": false,
+       "types": [
+        "centaur"
+       ],
+       "color": "G"
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GW",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Call of the Ring",
    "types": "E",
    "generic": 1,
@@ -124811,9 +124866,7 @@
    "types": "E",
    "generic": 0,
    "pips": "GW",
-   "tags": {
-    "x": true
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -124825,7 +124878,7 @@
    "ward": 0,
    "identity": "GW",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,

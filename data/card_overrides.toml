@@ -666,6 +666,10 @@ note = "attacks: sacrifice spare fodder for two tokens, damage or cards"
 status = "Full"
 note = "upkeep: the Ring tempts you (the four Ring abilities in order); choosing a Ring-bearer pays 2 life for a card; cast as a value enchantment (prio 50 in impls/sephfs.rs); the upkeep tempt is the engine's ring_tempt"
 
+["Call of the Conclave"]
+status = "Full"
+note = "a 3/3 green Centaur creature token (one creature entering: Trostani gains 3, Doubling Season makes two tokens, Cathars' Crusade and Black Panther trigger, populate copies it)"
+
 ["Canopy Tactician"]
 paths_ok = "compiled: the +1/+1 for your other Elves; dork tag: its {T} mana unit; card code: dyn_mana_perm, that unit's amount (three; mana.rs reads it in place of 1, no extra unit)"
 tags = "pow=3 warrior dork=G"

@@ -48,9 +48,9 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
 | Reset (2) | Sunblast Angel, Austere Command | Two sweepers the deck can cast when it is behind; Austere Command picks two modes, so it can leave the enchantments or your creatures |
-| Tokens and populate (2) | Felidar Retreat, Elspeth Sun's Champion | Tokens for Trostani to copy and for Doubling Season to double: Felidar Retreat makes a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn |
+| Tokens and populate (3) | Call of the Conclave, Felidar Retreat, Elspeth Sun's Champion | Tokens for Trostani to copy and for Doubling Season to double: Call of the Conclave makes a 3/3 Centaur for {G}{W} (the biggest copy for populate), Felidar Retreat a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn |
 | Draw and selection (5) | Guardian Project, Sylvan Library, Follow the Lumarets, Malevolent Rumble, Something Worth Saving | Refill; the creature-heavy list triggers Guardian Project constantly. The three cheap selection spells find a creature, land or permanent (Follow the Lumarets takes two with a life gain that turn); Malevolent Rumble and Something Worth Saving put the other cards into the graveyard, and the deck cannot get them back |
-| Tutors (3) | Green Sun's Zenith, Sterling Grove, Eladamri's Call | Find a creature (Zenith: a green one, X or less), the engine enchantment (Sterling Grove) or any creature (Eladamri's Call) |
+| Tutors (2) | Green Sun's Zenith, Eladamri's Call | Find a creature (Zenith: a green one, X or less) or any creature (Eladamri's Call) |
 | Interaction and protection (8) | Swords to Plowshares, Path to Exile, Generous Gift, Darksteel Mutation, Heroic Intervention, Teferi's Protection, Akroma's Will, Flawless Maneuver | Spot removal, and the four cards that protect the engine from a sweeper or exile (Witch Enchanter, counted with the lands, is the artifact and enchantment answer) |
 
 Plus 35 lands (see "Mana").
@@ -95,6 +95,9 @@ Mentor adds one before each doubling is applied, in the order you choose.
   Faithmender all read it) and draw a card. Doubling Season and Innkeeper's Talent level 3 double the counters put on the land,
   and again the counters that land on the creature (the move removes and puts them), where Branching Evolution and Hardened Scales
   apply too; the life is the number taken off the land. Do not put them on Fabled Passage or Evolving Wilds.
+- **Call of the Conclave** ({G}{W} sorcery) makes a 3/3 Centaur: Trostani gains 3 life when it enters (6 with Doubling Season, which
+  makes two), populate copies it, and each token is a trigger for Cathars' Crusade and Black Panther. A token that is blinked is
+  gone for good, so do not blink it.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
   Doubling Season doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
   Wildwood Scourge grows once for each other creature that gets one).
@@ -116,7 +119,7 @@ counter: it deals 1 damage to any target.*
 - **It needs {1}{W} once and Ballista with two counters,** so one stays after the first ping: with a single counter the
   Ballista dies as the cost is paid and Heliod's trigger has no Ballista to target. Any doubler (Doubling Season,
   Branching Evolution, Innkeeper's Talent level 3, Conclave Mentor) makes each loop a net gain of counters.
-- **Heliod is an enchantment even when it is not a creature,** so Sterling Grove gives it shroud against targeted removal.
+- **Heliod is an enchantment even when it is not a creature,** so a Disenchant or Boseiju can remove it: keep Heroic Intervention or Teferi's Protection up.
 - **Name it before the game:** it is a two-card infinite combo (see "Bracket and Rule 0").
 
 #### Line 4: Craterhoof Behemoth
@@ -153,14 +156,12 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   draws, Kalonian Hydra (X=5) with Doubling Season, Craterhoof (X=8) as the finisher. Do not fetch Wildwood Scourge: it
   enters with X counters and X would be zero.
 - **Eladamri's Call:** any creature: the Ballista or Felidar Sovereign for a win, Emiel when the engine needs the counters.
-- **Sterling Grove:** Doubling Season (it goes on top of the library), then sacrifice the Grove; the Grove also gives your other
-  enchantments shroud while it stays, so keep it unless you need the card.
 
 ### Protecting the engine
 
 - **Doubling Season, Branching Evolution, Cathars' Crusade, Heliod** and the other enchantments are
-  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk. Sterling Grove gives them shroud, which stops
-  targeted removal but not a wipe.
+  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk, and nothing in the deck gives them shroud: protect
+  them with Heroic Intervention, Teferi's Protection or Flawless Maneuver.
 - **Against a sweeper:** Teferi's Protection (cast in response; your permanents phase out and come back in your untap step),
   Heroic Intervention (hexproof and indestructible) and Flawless Maneuver (indestructible) all save the board in a
   different way; Akroma's Will gives indestructible and protection from each colour. Phasing leaves counters on the permanents.
@@ -214,11 +215,11 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
-**Enchantments (10).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sterling Grove, Sylvan Library
+**Enchantments (9).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sylvan Library
 
 **Artifacts (5).** Aetherflux Reservoir, Arcane Signet, Moss Diamond, Sol Ring, Talisman of Unity
 
-**Sorceries (6).** Austere Command, Cartographer's Survey, Cultivate, Follow the Lumarets, Green Sun's Zenith, Malevolent Rumble
+**Sorceries (7).** Austere Command, Call of the Conclave, Cartographer's Survey, Cultivate, Follow the Lumarets, Green Sun's Zenith, Malevolent Rumble
 
 **Instants (10).** Akroma's Will, Eladamri's Call, Ephemerate, Flawless Maneuver, Generous Gift, Heroic Intervention, Path to Exile, Something Worth Saving, Swords to Plowshares, Teferi's Protection
 
@@ -235,6 +236,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Black Panther, Wakandan King
 1 Boseiju, Who Endures
 1 Branching Evolution
+1 Call of the Conclave
 1 Cartographer's Survey
 1 Castle Ardenvale
 1 Cathars' Crusade
@@ -282,7 +284,6 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Sol Ring
 1 Something Worth Saving
 1 Sphere of Safety
-1 Sterling Grove
 1 Sunblast Angel
 1 Sunpearl Kirin
 1 Sunpetal Grove

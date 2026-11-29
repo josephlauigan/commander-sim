@@ -60,6 +60,20 @@ against Anointed Procession, t3 and t4, loose, explain on) is still to run and n
 - **Data not refreshed:** `data/spellbook/trostani.json` still lists four Commander Spellbook near-combos that use Anointed Procession
   (refreshing needs the network and JD's OK). Black Panther's cast priority is the generic `eng` default, unmeasured.
 
+### Call of the Conclave for Sterling Grove (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): a two-mana 3/3 token for the populate and token plan replaces the
+enchantment tutor that also shrouded the engine enchantments. The paired test (Call of the Conclave against Sterling Grove, t3 and t4,
+loose, explain on) is still to run and needs JD's approval.
+- **Model:** the card compiles from its Oracle text (`data/cards.json`: a spell that creates one 3/3 green Centaur token; no card code).
+  `tests/cards_trostani_conclave.rs` checks the token, Trostani's life gain, Doubling Season (two tokens), Cathars' Crusade, Black Panther,
+  populate, and that the AI casts it with a Forest and a Plains and is offered nothing with two Forests.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **What the deck loses (put to JD, not accepted):** the only tutor for Doubling Season and Innkeeper's Talent, and the shroud that
+  protected the engine enchantments and Heliod from targeted removal. After the cut nothing in the deck gives them shroud; Heroic
+  Intervention, Teferi's Protection and Flawless Maneuver cover a targeted removal or a sweeper only if cast in time.
+- **AI:** the cast priority is the generic default for a spell with no tags (unmeasured), so the AI may play it late or hold it for
+  mana a four-drop wants.
+
 ### Guiding Hydra for Beast Whisperer (2026-11-28): modelled, not simulated
 JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the Draw and selection package loses its creature-cast draw
 (six cards to five); Bodies gains an X creature that spreads counters (twelve to thirteen). The paired test (Guiding Hydra against
