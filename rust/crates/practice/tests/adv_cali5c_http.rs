@@ -3,7 +3,9 @@
 //! two browsers, tampered saves loaded through /api/load, hint and review per seat, the Commander two-person JSON, and a
 //! lock-order stress. No deck is named: the Cali deck is the catalog's deck whose own format has two seats, the guest the
 //! first other deck that format admits. Needs a --lan server at a non-loopback address (tests/common/mod.rs), else SKIPPED.
+mod cali_fixture;
 mod common;
+
 use common::*;
 use practice::catalog::MY_DECKS;
 use serde_json::{Value, json};
@@ -14,7 +16,7 @@ use std::time::{Duration, Instant};
 
 macro_rules! lan {
     () => {{
-        let Some(s) = server() else { return };
+        let Some(s) = server_with_cali_deck() else { return };
         if !s.lan || s.remote_addr.is_none() {
             eprintln!("SKIPPED: needs a server started with --lan and a non-loopback address for this computer");
             return;
@@ -172,7 +174,7 @@ fn engine() -> Arc<Engine> {
     static E: OnceLock<Arc<Engine>> = OnceLock::new();
     E.get_or_init(|| {
         let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        Arc::new(Engine::load(&data).expect("load the card data"))
+        Arc::new(Engine::load(cali_fixture::data()).expect("load the card data"))
     })
     .clone()
 }

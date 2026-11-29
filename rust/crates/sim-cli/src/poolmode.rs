@@ -991,7 +991,10 @@ mod tier_tests {
     }
 
     fn sim() -> Sim {
-        Sim::load(crate::play::RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap()
+        let mut sim = Sim::load(crate::play::RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap();
+        // Explicit Cali fixture; JD's owned partner deck now defaults to Commander.
+        sim.engine.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        sim
     }
 
     fn args(s: &str) -> Args {
@@ -1027,7 +1030,10 @@ mod tier_tests {
             }
         }
         let e = deck_tiers(&sim, "tymna_thrasios").unwrap_err();
-        assert!(e.contains("arzakon cannot be played at a Commander table") && e.contains("Cali Commander"), "{e}");
+        assert!(
+            e.contains("tymna_thrasios cannot be played at a Commander table") && e.contains("Cali Commander"),
+            "{e}"
+        );
         assert_eq!(deck_tiers(&sim, "karn_gilded").unwrap(), v(&["t4", "t5"]));
         assert!(
             select_tiers("tymna_thrasios", &v(&["t5", "t6"]), "t6", false).is_ok(),

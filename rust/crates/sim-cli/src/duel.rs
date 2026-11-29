@@ -265,7 +265,10 @@ mod tests {
     use sim_core::settings::{AiMode, Profile};
 
     fn sim() -> Sim {
-        Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap()
+        let mut sim = Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap();
+        // Keep an explicit two-seat fixture for the Cali tests; owned decks now default to Commander.
+        sim.engine.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        sim
     }
 
     /// a seat list as the games read it: key, name, commander and the card list

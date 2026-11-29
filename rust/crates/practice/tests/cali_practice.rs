@@ -18,7 +18,7 @@ const LIMIT: Duration = Duration::from_secs(300);
 const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
 fn engine() -> Arc<Engine> {
-    sess::engine()
+    sess::cali_engine()
 }
 
 /// a deck of yours whose own format has 2 seats, and a tier it is simulated against
@@ -487,7 +487,7 @@ fn the_catalog_lists_the_formats_and_what_each_deck_can_play() {
 
 macro_rules! srv {
     () => {
-        match common::server() {
+        match common::server_with_cali_deck() {
             Some(s) => s,
             None => return,
         }

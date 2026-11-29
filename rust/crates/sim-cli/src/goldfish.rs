@@ -485,7 +485,10 @@ mod tests {
     use sim_core::settings::AiMode;
 
     fn sim() -> Sim {
-        Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap()
+        let mut sim = Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap();
+        // Keep an explicit two-seat fixture for the Cali tests; owned decks now default to Commander.
+        sim.engine.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        sim
     }
 
     /// the log lines in which an inert seat is the actor (casts, plays, activates, attacks, blocks, responds ...):

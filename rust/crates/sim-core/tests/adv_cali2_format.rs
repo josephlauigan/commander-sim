@@ -24,6 +24,8 @@ fn engine_with(name: &str, edit: impl FnOnce(&mut Value)) -> Result<Engine, Stri
         }
     }
     let mut v: Value = serde_json::from_str(&std::fs::read_to_string(real_data().join("decks.json")).unwrap()).unwrap();
+    // This suite exercises an explicit Cali deck, independent of JD's current owned formats.
+    deck_mut(&mut v, "mine", "tymna_thrasios")["format"] = json!("cali");
     edit(&mut v);
     std::fs::write(dir.join("decks.json"), serde_json::to_string(&v).unwrap()).unwrap();
     Engine::load(Path::new(&dir))

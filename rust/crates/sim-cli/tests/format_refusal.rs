@@ -4,10 +4,17 @@
 //! game on stdout. The tier, key and table logic is unit-tested in src/poolmode.rs, src/duel.rs and src/goldfish.rs;
 //! this runs the binary only on paths that exit before a game.
 
+// The two-seat regression fixture is independent of JD's owned Commander formats.
+mod cali_fixture;
+
 use std::process::Command;
 
 fn commander_sim(args: &[&str]) -> (i32, String, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");
+    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim"))
+        .env("COMMANDER_SIM_DATA", cali_fixture::data())
+        .args(args)
+        .output()
+        .expect("run commander-sim");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).into_owned(),
@@ -156,7 +163,7 @@ fn a_pool_deck_with_a_cali_banned_card_is_refused_at_a_cali_table() {
 fn cards_and_swaptest_are_unchanged() {
     let (code, out, err) = commander_sim(&["--deck", "tymna_thrasios", "--cards"]);
     assert_eq!(code, 0, "{out}\n{err}");
-    assert!(out.contains("arzakon:") && out.contains("Mana Crypt"), "{out}");
+    assert!(out.contains("tymna_thrasios:") && out.contains("Mana Crypt"), "{out}");
     let (code, _, err) = commander_sim(&["swaptest", "tymna_thrasios", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
     assert_eq!(code, 1);
     assert!(err.contains("no pool deck"), "{err}");

@@ -3,10 +3,17 @@
 //! Adversarial tests for C3 through the real binary. Only paths that exit before any game is played run here: every call
 //! is a refusal (exit 1 or a usage error) and each asserts that no game text reached stdout.
 
+// Explicit two-seat fixture; repository-owned decks remain Commander.
+mod cali_fixture;
+
 use std::process::Command;
 
 fn sim(args: &[&str]) -> (i32, String, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");
+    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim"))
+        .env("COMMANDER_SIM_DATA", cali_fixture::data())
+        .args(args)
+        .output()
+        .expect("run commander-sim");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).into_owned(),
@@ -153,9 +160,13 @@ fn adv_cali3_a_pool_deck_is_not_a_deck_argument() {
 /// deck inside a list at a Commander table is refused naming tymna_thrasios (and not karn_gilded)
 #[test]
 fn adv_cali3_goldfish_lists_refuse_what_the_table_does_not_admit() {
-    for spec in
-        ["t6", "dack-fayden-white-stax", "karn_gilded,t6", "t6,tymna_thrasios", "arzakon , dack-fayden-white-stax"]
-    {
+    for spec in [
+        "t6",
+        "dack-fayden-white-stax",
+        "karn_gilded,t6",
+        "t6,tymna_thrasios",
+        "tymna_thrasios , dack-fayden-white-stax",
+    ] {
         let err = refused(&["--goldfish", spec, "--format", "cali", "--quiet"], &["--goldfish:", "Tabernacle"]);
         assert!(err.contains("dack-fayden-white-stax"), "{spec}: {err}");
     }
@@ -173,7 +184,7 @@ fn adv_cali3_goldfish_lists_refuse_what_the_table_does_not_admit() {
 }
 
 /// searchtest and swaptest: the tier rule still refuses a tier outside tymna_thrasios's before any game; swaptest takes pool decks
-/// only (arzakon is not one)
+/// only (tymna_thrasios is not one)
 #[test]
 fn adv_cali3_searchtest_and_swaptest_refusals_before_a_game() {
     for t in ["t1", "t2", "t3", "t4"] {

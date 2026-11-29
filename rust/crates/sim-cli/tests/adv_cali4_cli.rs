@@ -2,10 +2,14 @@
 //! Adversarial tests for C4 through the real binary. Only a bad `TABLE_AI` is run: it must stop before any game is
 //! played (the settings are built before the games). No simulation is run.
 
+// The two-seat regression fixture is independent of JD's owned Commander formats.
+mod cali_fixture;
+
 use std::process::Command;
 
 fn run(args: &[&str], table_ai: Option<&str>) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_commander-sim"));
+    c.env("COMMANDER_SIM_DATA", cali_fixture::data());
     c.args(args).env_remove("TABLE_AI");
     if let Some(v) = table_ai {
         c.env("TABLE_AI", v);

@@ -2,6 +2,7 @@
 //! C5a adversarial: the routes (`/api/new`, `/api/state`, `/api/saves`, `/api/options`, `/api/join`), the catalog as
 //! the EXISTING web client reads it, save names, and the terminal client's arguments.
 
+mod cali_fixture;
 mod common;
 #[path = "session_common/mod.rs"]
 mod sess;
@@ -14,7 +15,7 @@ use sim_core::run::Engine;
 
 macro_rules! srv {
     () => {
-        match common::server() {
+        match common::server_with_cali_deck() {
             Some(s) => s,
             None => return,
         }
@@ -56,7 +57,7 @@ fn new(c: &mut common::Client, b: Value) -> (u16, String) {
 #[test]
 fn every_odd_spelling_of_format() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let (cdeck, ctier) = commander_deck(&e);
     let mut c = s.client();
@@ -110,7 +111,7 @@ fn every_odd_spelling_of_format() {
 #[test]
 fn texts_for_a_commander_request_are_as_before() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = commander_deck(&e);
     let keys = pool_keys(&e, &tier).join(", ");
     let mut c = s.client();
@@ -162,7 +163,7 @@ fn texts_for_a_commander_request_are_as_before() {
 #[test]
 fn seat_seats_opponents_and_partner_at_a_cali_table() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let (cdeck, _) = commander_deck(&e);
     let mut c = s.client();
@@ -256,7 +257,7 @@ fn seat_seats_opponents_and_partner_at_a_cali_table() {
 #[test]
 fn the_existing_web_client_request_still_starts_the_cali_deck() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let mut c = s.client();
     let cat = c.get("/api/options").json();
@@ -312,7 +313,7 @@ fn the_existing_web_client_request_still_starts_the_cali_deck() {
 #[test]
 fn the_catalog_the_existing_page_reads() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let mut c = s.client();
     let cat = c.get("/api/options").json();
     let old_deck_keys = [
@@ -372,7 +373,7 @@ fn safe_name(n: &str) -> bool {
 #[test]
 fn state_saves_list_and_save_names_for_both_formats() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let (cdeck, ctier) = commander_deck(&e);
     let mut c = s.client();
@@ -442,7 +443,7 @@ fn state_saves_list_and_save_names_for_both_formats() {
 #[test]
 fn the_autosave_of_a_cali_game_carries_its_format() {
     let s = srv!();
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let mut c = s.client();
     assert_eq!(c.post("/api/new", body(&deck, &tier, json!({"seed": 13}))).status, 200);
@@ -479,7 +480,7 @@ fn a_cali_guest_deck_is_refused_without_destroying_the_hosts_table() {
         eprintln!("SKIPPED: the server is not --lan");
         return;
     }
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (kdeck, ktier) = {
         // a Commander deck for the host, not the first one (the placeholder partner of `open_lobby` is the first
         // deck of MY_DECKS that is not the host's)
@@ -509,7 +510,7 @@ fn a_cali_guest_deck_is_refused_without_destroying_the_hosts_table() {
 
 fn run(args: &[&str]) -> (i32, String, String) {
     let exe = env!("CARGO_BIN_EXE_commander-practice");
-    let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let data = cali_fixture::data();
     let out = std::process::Command::new(exe)
         .args(args)
         .args(["--data", data.to_str().unwrap()])
@@ -544,7 +545,7 @@ fn terminal_arguments() {
         (vec!["--text", "--deck", "tymna_thrasios", "--format", "nope"], "unknown format \"nope\": one of "),
         (
             vec!["--text", "--deck", "tymna_thrasios", "--format", "commander"],
-            "arzakon cannot be played at a Commander table",
+            "tymna_thrasios cannot be played at a Commander table",
         ),
         (vec!["--text", "--deck", "tymna_thrasios", "--format", "Cali"], "unknown format \"Cali\""),
         (vec!["--text", "--deck", "tymna_thrasios", "--format="], "unknown format \"\""),
@@ -574,10 +575,10 @@ fn terminal_arguments() {
 /// panic, and the table it prints has two players at 30 life.
 #[test]
 fn terminal_plays_a_cali_game_with_default_answers() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let (deck, tier) = cali_deck(&e);
     let exe = env!("CARGO_BIN_EXE_commander-practice");
-    let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let data = cali_fixture::data();
     let mut child = std::process::Command::new(exe)
         .args([
             "--text",

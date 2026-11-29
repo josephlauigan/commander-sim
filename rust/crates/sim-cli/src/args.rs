@@ -79,7 +79,7 @@ const OPTS: [Opt; 40] = [
         &[],
         "KEY",
         "the format the run is played in (a key of data/decks.json formats: commander, cali). Default: the deck's own \
-         (data/my_decks.toml `format`: tymna_thrasios plays cali, 1v1 at 30 life). Only a format that admits the deck: \
+         (data/my_decks.toml `format`: owned decks play commander, four seats at 40 life). Only a format that admits the deck: \
          a Cali deck is refused at a Commander table. --calibrate, --realism, --fit, --mulligan-oracle and --vs-tier \
          are not available for a 2-seat format yet",
     ),
@@ -260,7 +260,7 @@ pub fn help() -> String {
           the opponent tiers of a --deck run get one summed line each. It is read from the card data once per run \
           and plays no game.\n";
     s += "\nExamples\n  commander-sim --deck karn_gilded --pool t4 --profile loose --games 960\n  commander-sim --deck karn_gilded \
-          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish tymna_thrasios,t6 --games 2000   (arzakon alone against one inert seat at 30 life, the six Tier 6 decks against three at 40)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
+          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish tymna_thrasios,t6 --games 2000   (tymna_thrasios alone against one inert seat at 30 life, the six Tier 6 decks against three at 40)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
     s
 }
 

@@ -119,11 +119,11 @@ fn s(x: &[&str]) -> Vec<String> {
     x.iter().map(|k| k.to_string()).collect()
 }
 
-/// Every deck of MY_DECKS (arzakon too, at the Commander format: the table of 4 it used to get) x t0..t6 x seeds
+/// Every deck of MY_DECKS (tymna_thrasios too, at the Commander format: the table of 4 it used to get) x t0..t6 x seeds
 /// 1..=40 x every call shape, errors included.
 #[test]
 fn old_and_new_seating_agree_for_every_call_shape() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let mut t = Tally { calls: 0, errors: 0 };
     let mut small_tiers = vec![];
     for tier in TIERS {
@@ -278,7 +278,7 @@ fn old_and_new_seating_agree_for_every_call_shape() {
 /// A Commander table admits every pool deck, so the opponent pool is the same list the old code sorted.
 #[test]
 fn a_commander_table_admits_every_pool_deck() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     for tier in TIERS {
         assert_eq!(pool_keys_in(&e, tier, &e.formats[DEFAULT_FORMAT]), pool_keys(&e, tier), "{tier}");
     }
@@ -288,7 +288,7 @@ fn a_commander_table_admits_every_pool_deck() {
 /// game that cannot be played); the new code says so. Recorded, not a failure: the old behaviour was a bug.
 #[test]
 fn a_tier_with_too_few_decks_is_an_error_not_a_short_table() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     for tier in TIERS {
         let keys = pool_keys(&e, tier);
         if keys.len() >= 3 {
@@ -305,12 +305,12 @@ fn a_tier_with_too_few_decks_is_an_error_not_a_short_table() {
 }
 
 /// Every caller of `choose_seats` (grep over rust/crates): `Session::new` (now `choose_seats_in` with the chosen
-/// format), `tests/play_bot_games.rs` (arzakon at t5) and `tests/commander_practice_fixture.rs` (Commander decks only).
+/// format), `tests/play_bot_games.rs` (tymna_thrasios at t5) and `tests/commander_practice_fixture.rs` (Commander decks only).
 /// `choose_seats` is "the table of the deck's own format": identical to the old function for each Commander deck of
 /// MY_DECKS, and a 2-seat table for the deck whose format has 2 seats.
 #[test]
 fn choose_seats_without_a_format_is_the_decks_own_table() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     let mut cali = vec![];
     for deck in MY_DECKS {
         let fmt = e.format_of(deck);
@@ -342,7 +342,7 @@ fn choose_seats_without_a_format_is_the_decks_own_table() {
 /// 2-person seats too (the save path: a loaded game passes its seats back in).
 #[test]
 fn old_seatings_are_accepted_back_as_exact_seats() {
-    let e = sess::engine();
+    let e = sess::cali_engine();
     for deck in ["karn_gilded", "karn_reforged", "sheoldred", "marchesa", "urdragon"] {
         for tier in ["t1", "t3", "t5", "t6"] {
             for seed in 1..=15u64 {

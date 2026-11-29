@@ -6,10 +6,17 @@
 //! commander` to be reached (a Cali deck is refused at a Commander table); each call below passes it. The `searchtest`
 //! refusals are gone: `searchtest tymna_thrasios` plays a Cali game.
 
+// The two-seat regression fixture is independent of JD's owned Commander formats.
+mod cali_fixture;
+
 use std::process::Command;
 
 fn sim(args: &[&str]) -> (i32, String, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");
+    let out = Command::new(env!("CARGO_BIN_EXE_commander-sim"))
+        .env("COMMANDER_SIM_DATA", cali_fixture::data())
+        .args(args)
+        .output()
+        .expect("run commander-sim");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).into_owned(),
@@ -160,7 +167,7 @@ fn cards_listing_still_works_for_arzakon() {
         args.extend_from_slice(extra);
         let (code, out, err) = sim(&args);
         assert_eq!(code, 0, "{args:?}\n{out}\n{err}");
-        assert!(out.contains("arzakon:") && out.contains("unique cards"), "{args:?}: {out}");
+        assert!(out.contains("tymna_thrasios:") && out.contains("unique cards"), "{args:?}: {out}");
         assert!(out.contains("Mana Crypt"), "{args:?}: {out}");
     }
     // another deck is unaffected

@@ -3,7 +3,9 @@
 //! deck is the deck of MY_DECKS whose own format has 2 seats, the guest is the first other deck the format admits.
 //!
 //! Attack list items covered here: (1) Undo / Try it from either seat at every decision of a short game with a policy the
-//! author did not use (attack with everything, the LAST option everywhere, pass on every stack item, mulligan twice),
+//! author did not mod cali_fixture;
+
+use (attack with everything, the LAST option everywhere, pass on every stack item, mulligan twice),
 //! n larger than the seat's own answers, an answer racing a rewind, two rewinds racing; (2) tampered saves; (3) the
 //! format's refusals of a deck; (6) no game thread left; (7) hint and review per seat.
 
@@ -27,7 +29,7 @@ fn engine() -> Arc<Engine> {
     static E: OnceLock<Arc<Engine>> = OnceLock::new();
     E.get_or_init(|| {
         let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        Arc::new(Engine::load(&data).expect("load the card data"))
+        Arc::new(Engine::load(cali_fixture::data()).expect("load the card data"))
     })
     .clone()
 }
