@@ -18,7 +18,7 @@ const ELESH: &str = "Elesh Norn, Mother of Machines";
 const ASK: &str = "Kyodai: which permanent gains indestructible?";
 
 fn tbl() -> Game {
-    table(&["arzakon", "seph"])
+    table(&["tymna_thrasios", "seph"])
 }
 
 fn live(g: &Game, m: PermId) -> bool {
@@ -86,7 +86,7 @@ fn kyodai_etb_target_gains_indestructible() {
 
 #[test]
 fn ai_picks_a_plan_engine_then_the_most_wanted_permanent_then_a_land() {
-    // the arzakon plan's engines: The One Ring, Mystic Remora, Urza, Crucible of Worlds (Rhystic Study left 2026-11-24)
+    // the tymna_thrasios plan's engines: The One Ring, Mystic Remora, Urza, Crucible of Worlds (Rhystic Study left 2026-11-24)
     let mut g = tbl();
     let elf = perm(&mut g, P0, "Llanowar Elves");
     let remora = perm(&mut g, P0, "Mystic Remora");
@@ -484,5 +484,5 @@ fn leyline_scan_is_skipped_when_no_deck_holds_one() {
     assert!(g.hooks.contains(&l), "the scan would find it");
     assert!(!sim_core::engine::chars::leyline(&g, P0), "the scan did not run");
     let g = tbl();
-    assert!(g.leyline_deck, "the arzakon deck plays Leyline");
+    assert!(g.leyline_deck, "the tymna_thrasios deck plays Leyline");
 }

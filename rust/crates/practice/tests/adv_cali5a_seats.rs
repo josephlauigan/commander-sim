@@ -350,7 +350,7 @@ fn old_seatings_are_accepted_back_as_exact_seats() {
                 let old = old_choose_seats(&e, &base).unwrap();
                 let back = SeatArgs { seats: Some(&old), ..base };
                 assert_eq!(choose_seats(&e, &back).unwrap(), old);
-                let p = SeatArgs { partner: Some("arzakon"), ..base };
+                let p = SeatArgs { partner: Some("tymna_thrasios"), ..base };
                 let old = old_choose_seats(&e, &p).unwrap();
                 assert_eq!(choose_seats(&e, &SeatArgs { seats: Some(&old), ..p }).unwrap(), old);
             }

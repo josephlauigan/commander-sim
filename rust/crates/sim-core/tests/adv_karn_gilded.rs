@@ -16,7 +16,7 @@ const KARN: &str = "Karn, Gilded Guardian";
 const COURIER: &str = "Transguild Courier";
 
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola", "karn"]);
+    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
     g.active = Some(P0);
     g
 }
@@ -356,7 +356,7 @@ fn tax_two_adds_two_to_the_hybrid_price() {
 fn ai_game(lands_spec: &[(&str, usize)], cmd: bool, tax: u32) -> Game {
     let mut g = tbl();
     g.player_mut(P0).turns = 3;
-    g.player_mut(P0).cmd_in_zone = false; // the arzakon deck's own commander would compete for the mana
+    g.player_mut(P0).cmd_in_zone = false; // the tymna_thrasios deck's own commander would compete for the mana
     for (l, n) in lands_spec {
         lands(&mut g, P0, l, *n, false);
     }

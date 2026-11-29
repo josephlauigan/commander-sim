@@ -1,18 +1,6 @@
-# JD's Arzakon Cali Commander artifact-combo deck (decklists/cali_commander/arzakon-artifact-combo.md, key
-# `arzakon`, `kyodai` until 2026-11-23, `thanos` until 2026-11-22; rewritten 2026-11-13 for the Cali list that replaced the artifacts-and-Dragons list; 2026-11-24: Rhystic Study out and Sunpearl Kirin in, so Rhystic Study is removed from the rows below and the Kirin has no row). `arzakon` is not a Tier
-# 6 key (the `thrasios` key took the Tier 6 rules), so the generic pool policy reads this file: `[style]`, `[commander]`,
-# `[key_cards]`, `[[line]]`, `[[wish]]`, `[[prio]]`, `[[hold]]` and `[mulligan]`. The plan: fast mana and Arzakon first,
-# the engines (The One Ring, Mystic Remora, Urza, Crucible), then Basalt Monolith + Rings of Brighthearth
-# into Walking Ballista. Arzakon is the commander (a five-colour planeswalker, {W}{U}{B}{R}{G}, so it needs all five colours and has no flash body),
-# Kyodai, Soul of Kamigawa left the list on 2026-11-23 (his card code, impls/kyodai.rs, stays in the engine). Leyline of the Guildpact
-# (engine/chars.rs, impls/card_models.rs) is card code; the plan only values it, by the Faeburrow Elder. The old commander's card code
-# (impls/t6_thanos.rs) stays in the engine.
-# PROVISIONAL: the style numbers, priorities and keep rule come from the pilot guide in the deck document, not from a
-# paired test (no sims yet). Left out until the engine models them: Tinker into Blightsteel Colossus, Sneak Attack,
-# Staff of Domination + Faeburrow Elder, Thassa's Oracle with Demonic Consultation or Tainted Pact, and Tezzeret, Cruel
-# Captain (the plan has no lines for them), and the 1v1, 30-life Cali rules themselves. The commander value
-# below is provisional (Opus design consult 2026-11-23), not tuned.
-deck = "arzakon"
+# JD's WUBG partner artifact deck; four-player Commander, deck-wide ban waiver.
+# Existing generic rows retained only; commander timing is provisional, not simulated.
+deck = "tymna_thrasios"
 default = "plan"
 engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
 
@@ -23,9 +11,6 @@ temp = 1.0
 aggression = 0.6
 caution = 0.5
 
-# Arzakon, a five-colour planeswalker ({W}{U}{B}{R}{G}, loyalty 4: +2 three damage, -3 a Black Lotus token, -7 wheel),
-# sorcery speed. It needs all five colours, so it comes down on turn 3 only off fast mana and a fixed mana base, and it is
-# the deck's commander.
 # PROVISIONAL: prio 74, turn 3 (Opus design consult 2026-11-23, item 10), not tuned by any sim.
 [commander]
 prio = 74
@@ -64,7 +49,6 @@ cards = ["Meteor Golem"]
 when = ["opp-power>=15"]
 score = 76
 
-# Acceleration and fixing are the first plays; Arzakon and the engines next; the big top end last.
 [[prio]]
 cards = ["Sol Ring", "Mana Crypt", "Mana Vault", "Lotus Petal", "Arcane Signet", "Birds of Paradise",
     "Paradise Druid", "Talisman of Progress",
@@ -72,12 +56,6 @@ cards = ["Sol Ring", "Mana Crypt", "Mana Vault", "Lotus Petal", "Arcane Signet",
 when = ["turn<=4"]
 value = 86
 else = 46
-
-# No [[prio]] row for Dockside Extortionist ({1}{R}, 1/2): it makes one Treasure for each artifact and enchantment the one
-# opponent controls (Cali is 1v1), so 0 to 2 on turn 2 and more later. A plan row would override the card's own priority
-# (impls/dockside.rs: 0 while the opponent has no artifact or enchantment, so the AI holds it; 52 to 77 from one up), and a
-# plan row cannot say "the opponent has an artifact". It needs a red source.
-# PROVISIONAL (2026-11-23): the card's values are a guess, not simulated.
 
 [[prio]]
 cards = ["The One Ring", "Mystic Remora"]
@@ -89,15 +67,7 @@ else = 62
 cards = ["Urza, Lord High Artificer", "Crucible of Worlds", "Chromatic Lantern"]
 value = 74
 
-# Leyline of the Guildpact does nothing alone: it makes the Faeburrow Elder tap for all five colours and every land tap for any
 # colour, so cast it when the Elder is out or in hand (it is free from the opening hand: the engine plays it on the battlefield then)
-[[prio]]
-cards = ["Leyline of the Guildpact"]
-when = ["have:Faeburrow Elder", "out:Faeburrow Elder"]
-value = 76
-else = 48
-
-# The combo pieces: Basalt Monolith first, Rings once it is held (or out); the Ballista is the kill, not a body
 [[prio]]
 cards = ["Basalt Monolith"]
 value = 82

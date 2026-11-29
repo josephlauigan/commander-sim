@@ -316,8 +316,10 @@ mod tests {
     fn a_card_the_deck_rule_ranks_zero_gets_the_warning() {
         let s = sim();
         let (out, inn) = ("Brain Freeze", "Cost of Brilliance");
-        assert!(s.mine["arzakon"].iter().any(|c| c == out) && !s.mine["arzakon"].iter().any(|c| c == inn));
-        let r = rules_at(&s, "arzakon", out, inn, "t5", 500000);
+        assert!(
+            s.mine["tymna_thrasios"].iter().any(|c| c == out) && !s.mine["tymna_thrasios"].iter().any(|c| c == inn)
+        );
+        let r = rules_at(&s, "tymna_thrasios", out, inn, "t5", 500000);
         assert_eq!(r.prio, 0, "{r:?}");
         assert!(r.warns() && !r.response, "{r:?}");
         assert_eq!(

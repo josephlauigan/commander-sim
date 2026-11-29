@@ -32,7 +32,7 @@ const P1: PlayerId = PlayerId(1);
 /// the decks with Rings of Brighthearth (karn, thanos) or Peter Parker's Camera (sauron) first, then the rest: a card
 /// added to any of them later is covered too
 const DECKS: &[&str] =
-    &["karn", "alela", "cloud", "galadriel", "sheoldred", "marchesa", "arzakon", "urdragon", "yshtola"];
+    &["karn", "alela", "cloud", "galadriel", "sheoldred", "marchesa", "tymna_thrasios", "urdragon", "yshtola"];
 
 /// where the ability is used from
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -515,7 +515,7 @@ fn every_ability_a_person_can_use_offers_the_rings_copy() {
 /// outright, so removing them from `DECKS` fails
 #[test]
 fn the_sweep_covers_the_decks_with_rings() {
-    assert!(DECKS.contains(&"karn") && DECKS.contains(&"arzakon"));
+    assert!(DECKS.contains(&"karn") && DECKS.contains(&"tymna_thrasios"));
 }
 
 /// (scan) the permanents of the owned decks whose abilities reach a person through the AI's `options` hook (no person

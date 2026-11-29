@@ -14,7 +14,7 @@ use sim_core::state::Ctx;
 const ARZ: &str = "Arzakon";
 
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola", "karn"]);
+    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
     set_commander(&mut g, P0, ARZ);
     g
 }
@@ -40,7 +40,7 @@ fn inspect_what_the_lotus_token_is_spent_on() {
     let (mut shown, mut tokens_made, mut tokens_spent_same_round, mut tokens_never_spent) = (0, 0, 0, 0);
     for seed in 7000u64..7060 {
         let o = opp[(seed as usize) % opp.len()];
-        let g = play_in(&["arzakon", o], seed, true, AiMode::Adaptive, rules);
+        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         for (i, l) in log.iter().enumerate() {
             if l.contains("uses Arzakon (-3") {
@@ -170,7 +170,7 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
     let mut casts_total = 0;
     for (i, seed) in (900u64..924).enumerate() {
         let o = opp[i % opp.len()];
-        let g = play_in(&["arzakon", o], seed, true, AiMode::Adaptive, rules);
+        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
         let arz: Vec<&String> = log.iter().filter(|l| l.contains("Arzakon")).collect();
@@ -263,10 +263,10 @@ fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
     let mut odd: Vec<String> = vec![];
     for seed in 3000u64..3200 {
         let o = opp[(seed as usize) % opp.len()];
-        if o == "arzakon" {
+        if o == "tymna_thrasios" {
             continue;
         }
-        let g = play_in(&["arzakon", o], seed, true, AiMode::Adaptive, rules);
+        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
         let mut cast = None;
@@ -352,10 +352,10 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
 #[test]
 fn the_old_deck_key_does_not_exist_and_the_new_one_has_arzakon_as_commander() {
     assert!(!decks().iter().any(|d| &*d.key == "kyodai"), "the old key must be gone");
-    let d = deck("arzakon");
+    let d = deck("tymna_thrasios");
     assert_eq!(d.commander, "Arzakon");
-    // Kyodai moved to the urdragon deck: it is not in the arzakon list, and it is in the urdragon list
-    assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the arzakon list");
+    // Kyodai moved to the urdragon deck: it is not in the tymna_thrasios list, and it is in the urdragon list
+    assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the tymna_thrasios list");
     assert!(
         deck("urdragon").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"),
         "Kyodai is a card of the urdragon list"
@@ -403,7 +403,7 @@ fn lookahead_ai_cali_games_still_cast_arzakon() {
     let (mut games, mut cast_games) = (0, 0);
     for seed in 5000u64..5024 {
         let o = opp[(seed as usize) % opp.len()];
-        let g = play_in(&["arzakon", o], seed, true, AiMode::Lookahead, rules);
+        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Lookahead, rules);
         games += 1;
         if g.log.as_ref().unwrap().iter().any(|l| l.contains("casts Arzakon")) {
             cast_games += 1;
@@ -447,7 +447,7 @@ fn tinker_can_sacrifice_the_black_lotus_token() {
 }
 
 #[test]
-fn arzakon_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
+fn tymna_thrasios_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
     for z in [zones::Zone::Gy, zones::Zone::Exile, zones::Zone::Hand, zones::Zone::Lib, zones::Zone::Top] {
         let mut g = tbl();
         colour_lands(&mut g, P0);

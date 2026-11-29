@@ -6,7 +6,7 @@ use std::process::Command;
 
 const ARZAKON: &str = "Arzakon"; // the deck's commander
 const GOLEM: &str = "Meteor Golem"; // a card of the 99, colourless
-const URDRAGON: &str = "The Ur-Dragon"; // five colours, a legendary creature, Commander-legal, in no arzakon list
+const URDRAGON: &str = "The Ur-Dragon"; // five colours, a legendary creature, Commander-legal, in no tymna_thrasios list
 
 fn sim(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");
@@ -31,7 +31,7 @@ fn refused(args: &[&str], must: &[&str]) {
 }
 
 fn swap_cmd(pair: &str) -> Vec<String> {
-    ["--deck", "arzakon", "--pool", "t5", "--games", "2", "--quiet", "--swap-commander", pair]
+    ["--deck", "tymna_thrasios", "--pool", "t5", "--games", "2", "--quiet", "--swap-commander", pair]
         .iter()
         .map(|s| s.to_string())
         .collect()
@@ -47,7 +47,11 @@ fn refused_pair(pair: &str, extra: &[&str], must: &[&str]) {
 #[test]
 fn a_bad_commander_change_is_refused_before_any_game() {
     // the old commander is not the deck's
-    refused_pair(&format!("Sheoldred, the Apocalypse=>{URDRAGON}"), &[], &["is not arzakon's commander", ARZAKON]);
+    refused_pair(
+        &format!("Sheoldred, the Apocalypse=>{URDRAGON}"),
+        &[],
+        &["is not tymna_thrasios's commander", ARZAKON],
+    );
     // a malformed pair, and the same commander
     refused_pair("just a name", &[], &["--swap-commander must look like"]);
     refused_pair(&format!("{ARZAKON}=>{ARZAKON}"), &[], &["is already the commander"]);
@@ -75,14 +79,14 @@ fn a_bad_commander_change_is_refused_before_any_game() {
         &["--swap-commander needs --deck"],
     );
     // a second --swap-commander is a usage error
-    let (code, _, err) = sim(&["--deck", "arzakon", "--swap-commander", "A=>B", "--swap-commander", "C=>D"]);
+    let (code, _, err) = sim(&["--deck", "tymna_thrasios", "--swap-commander", "A=>B", "--swap-commander", "C=>D"]);
     assert_eq!(code, 2, "{err}");
 }
 
 /// a plain `--swap` may not name the deck's commander, out or in; the message points at `--swap-commander`
 #[test]
 fn a_plain_swap_naming_the_commander_is_refused_before_any_game() {
-    let base = ["--deck", "arzakon", "--pool", "t5", "--games", "2", "--quiet", "--swap"];
+    let base = ["--deck", "tymna_thrasios", "--pool", "t5", "--games", "2", "--quiet", "--swap"];
     for pair in [format!("{ARZAKON}=>Sol Ring"), format!("{GOLEM}=>{ARZAKON}")] {
         let args: Vec<&str> = base.iter().copied().chain([pair.as_str()]).collect();
         refused(&args, &[&format!("'{ARZAKON}' is the deck's commander"), "--swap-commander"]);
@@ -97,7 +101,8 @@ fn field<'a>(text: &'a str, label: &str) -> &'a str {
 
 #[test]
 fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_baseline() {
-    let common = ["--deck", "arzakon", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet", "--jobs", "2"];
+    let common =
+        ["--deck", "tymna_thrasios", "--pool", "t5", "--games", "8", "--ai", "adaptive", "--quiet", "--jobs", "2"];
     let (code, plain, err) = sim(&common);
     assert_eq!(code, 0, "{err}\n{plain}");
     let (code, out, err) =
@@ -145,7 +150,7 @@ fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_
 fn no_explain_and_a_combined_swap_work() {
     let (code, out, err) = sim(&[
         "--deck",
-        "arzakon",
+        "tymna_thrasios",
         "--pool",
         "t5",
         "--games",
@@ -173,7 +178,7 @@ fn no_explain_and_a_combined_swap_work() {
 fn the_preflight_reads_the_new_commander() {
     let (code, out, err) = sim(&[
         "--deck",
-        "arzakon",
+        "tymna_thrasios",
         "--pool",
         "t5",
         "--quiet",

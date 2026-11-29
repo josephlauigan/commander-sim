@@ -482,7 +482,7 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
 }
 
 fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc: Sc, want: &str) -> Outcome {
-    let mut g: Game = table(&[key, "seph", "arzakon"]);
+    let mut g: Game = table(&[key, "seph", "tymna_thrasios"]);
     g.log = Some(vec![]);
     g.active = Some(P0);
     g.step = Step::Main1;

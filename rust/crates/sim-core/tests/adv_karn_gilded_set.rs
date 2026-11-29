@@ -25,7 +25,7 @@ const COURIER: &str = "Transguild Courier";
 const NORN_MOM: &str = "Elesh Norn, Mother of Machines";
 
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola"]);
+    let mut g = table(&["tymna_thrasios", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

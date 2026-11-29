@@ -76,7 +76,7 @@ impl Inputs {
         extra.extend(["Black Lotus", "Braingeyser", "Regrowth", "Shivan Dragon"].map(String::from));
         // Arzakon: card code and tests before any deck lists it (2026-11-23)
         extra.insert("Arzakon".to_string());
-        // Dockside Extortionist: modelled and tested before the arzakon deck listed it (2026-11-23; banned in Commander,
+        // Dockside Extortionist: modelled and tested before the tymna_thrasios deck listed it (2026-11-23; banned in Commander,
         // legal in Cali); kept so the record exists whichever deck lists it
         extra.insert("Dockside Extortionist".to_string());
         // the Karn, Gilded Guardian deck (key karn_gilded): its nine cards with no record are modelled before the deck is

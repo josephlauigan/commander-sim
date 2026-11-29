@@ -229,7 +229,7 @@ missing = [
 
 ]
 
-[deck.arzakon]
+[deck.tymna_thrasios]
 confirmed = "2026-11-29"
 have = [
   { card = "Arcane Signet", copies = 5 },

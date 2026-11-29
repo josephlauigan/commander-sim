@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 const SNAP: &str = "Snapcaster Mage";
 
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola", "karn"]);
+    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

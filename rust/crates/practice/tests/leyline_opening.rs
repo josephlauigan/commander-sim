@@ -31,7 +31,7 @@ fn next_request(s: &Arc<Session>, cursor: &mut u64) -> Option<Value> {
 fn a_kept_hand_with_leyline_is_asked_whether_to_begin_with_it() {
     for seed in 1..400u64 {
         let mut o = opts("adaptive");
-        o.deck = "arzakon".into();
+        o.deck = "tymna_thrasios".into();
         o.tier = "t5".into();
         o.seed = Some(seed);
         o.compare = false;
