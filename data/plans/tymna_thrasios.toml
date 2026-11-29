@@ -31,8 +31,14 @@ pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Wa
 # What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
 # nothing is going, Meteor Golem or the Rings when the board can't be beaten.
 [[wish]]
-cards = ["Basalt Monolith", "Rings of Brighthearth"]
+cards = ["Basalt Monolith"]
 when = ["lands+rocks>=3"]
+score = 90
+
+# Rings is not wished once Power Artifact is held or out: it would be a second partner and leave the sink missing.
+[[wish]]
+cards = ["Rings of Brighthearth"]
+when = ["lands+rocks>=3 & not have:Power Artifact"]
 score = 90
 
 # Power Artifact is the Monolith's second partner: a tutor takes it only once the Monolith is held or out and neither partner is
@@ -85,14 +91,17 @@ when = ["have:Basalt Monolith", "out:Basalt Monolith"]
 value = 80
 else = 44
 
-# Power Artifact is cast onto the Monolith: not before it is held or out (0 = hold). The engine does not choose the artifact it
-# enchants (see audit/tymna_thrasios/FINDINGS.md, 2026-11-29 later, second).
+# Power Artifact is an Aura for the Monolith: cast it only once the Monolith is on the battlefield (0 = hold; the Monolith, 82, is cast
+# first and the Aura follows in the same turn). The engine does not choose the artifact it enchants (see audit/tymna_thrasios/FINDINGS.md,
+# 2026-11-29 (later, second)).
 [[prio]]
 cards = ["Power Artifact"]
-when = ["have:Basalt Monolith", "out:Basalt Monolith"]
+when = ["out:Basalt Monolith"]
 value = 80
 else = 0
 
+# NOTE: this hold never takes effect: [key_cards] gives Walking Ballista 70, and the generic path reads that before any [[prio]] row
+# (ai/pool.rs, generic_prio_base). Left as it was; see FINDINGS 2026-11-29 (later, second).
 [[prio]]
 cards = ["Walking Ballista"]
 when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8"]
