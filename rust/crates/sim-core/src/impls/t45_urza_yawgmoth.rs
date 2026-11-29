@@ -296,6 +296,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
                 && g.perm(m).data.int(DataKey::Stun) == 0
             {
                 g.perm_mut(m).tapped = false;
+                crate::impls::kr_weaponry::untapped(g, m); // Thran Weaponry: its pump ends
             }
         }
         for l in g.player(q).lands.clone() {

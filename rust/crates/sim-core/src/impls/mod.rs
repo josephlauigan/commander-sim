@@ -43,6 +43,7 @@ pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's en
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
 pub mod kefka;
 pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
+pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
@@ -252,6 +253,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
+    kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     Ok(r)
 }

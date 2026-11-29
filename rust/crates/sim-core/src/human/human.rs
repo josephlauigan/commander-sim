@@ -151,7 +151,10 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
         let saga = top.controller == q
             && top.name.contains("chapter III")
             && top.ctx.source.is_some_and(|l| g.player(q).lands.contains(&l));
-        let own = super::thanos::oracle_window(g, q, &top) || super::urdragon::camera_window(g, q, &top) || saga;
+        let own = super::thanos::oracle_window(g, q, &top)
+            || super::urdragon::camera_window(g, q, &top)
+            || saga
+            || crate::impls::kr_weaponry::person_window(g, q, &top); // Thran Weaponry with a Key to answer it
         if top.controller == q && mode != "all" && !own {
             return Ok(());
         }
@@ -1458,7 +1461,8 @@ fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
 
 /// the person orders their own simultaneous triggers (which resolves first); the AI keeps the code's order
 /// (Python's `_order_triggers`)
-pub fn order_triggers(g: &mut Game, real: Vec<crate::hooks::Trigger>) -> Res<Vec<crate::hooks::Trigger>> {
+pub fn order_triggers(g: &mut Game, mut real: Vec<crate::hooks::Trigger>) -> Res<Vec<crate::hooks::Trigger>> {
+    crate::impls::kr_weaponry::karn_first(g, &mut real, true); // the AI: Karn's mana before Thran Weaponry's echo
     if real.len() < 2 || !g.humans.any() {
         return Ok(real);
     }

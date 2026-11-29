@@ -61,6 +61,9 @@ pub enum DataKey {
     DruidClass,
     /// Mogg War Marshal's echo was dealt with ('done')
     Echo,
+    /// Thran Weaponry: the activations that resolved while it was tapped (an `Int`; each is +2/+2 for every creature while
+    /// it stays tapped, `impls/kr_weaponry.rs`)
+    Pump,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,
     /// t0-zurgo: a myriad token copy, exiled at end of combat
@@ -1353,6 +1356,8 @@ pub struct Game {
     pub dsl_depth: u32,
     /// creatures with a power/toughness rule of their own (card code; Python's `g.selfpt`)
     pub selfpt: bool,
+    /// a Thran Weaponry activation resolved this game (the gate that turns on the read of its pump, `impls/kr_weaponry.rs`)
+    pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
@@ -1626,6 +1631,7 @@ impl Game {
             dsl_on: false,
             dsl_depth: 0,
             selfpt: false,
+            pump_live: false,
             blocking: vec![],
             fog: None,
             end_combat: false,

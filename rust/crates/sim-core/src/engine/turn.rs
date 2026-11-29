@@ -1329,7 +1329,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             y.age += 1;
             continue;
         }
-        let nountap = card_tag(g, m, Tag::Nountap) || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"));
+        let nountap = card_tag(g, m, Tag::Nountap)
+            || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"))
+            || crate::impls::kr_weaponry::stays_tapped(g, p, m)?; // Thran Weaponry: "you may choose not to untap"
         let y = g.perm_mut(m);
         if !nountap {
             y.tapped = false; // Grim Monolith, Mana Vault; Encrust
@@ -1337,6 +1339,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         y.sick = false;
         y.phased = false;
         y.age += 1;
+        if !nountap {
+            crate::impls::kr_weaponry::untapped(g, m); // Thran Weaponry: its pump ends as it untaps
+        }
     }
     // --- Tiers 4/5 (urza-yawgmoth): Winter Orb, Static Orb, Back to Basics keep some re-tapped; Unwinding Clock
     crate::impls::t45_urza_yawgmoth::untap_step(g, p, orbs);

@@ -917,6 +917,7 @@ pub fn resolve_blocks(
     crate::impls::karn::combat_pumps(g, p, &atk, d, &assign)?; // Mishra's Factory / Foundry pumps
     crate::impls::kr_model::jitte_combat(g, p, &atk, d, &assign)?; // Umezawa's Jitte: counters used in a fight
     crate::impls::karn_cards::hellkite_pump_lethal(g, p, &atk, d, &assign, &to_walker)?; // Steel Hellkite: {2}: +1/+0
+    crate::impls::kr_weaponry::weaponry_pump_lethal(g, p, &atk, d, &assign, &to_walker)?; // Thran Weaponry's loop, for lethal
     if g.humans.any() {
         step_priority(g, "blockers", Some(d), &atk)?; // practice mode: the declare blockers step's priority
         if g.end_combat {

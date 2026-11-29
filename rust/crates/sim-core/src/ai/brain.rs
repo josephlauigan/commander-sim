@@ -1999,7 +1999,9 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
         for c in g.player(p).hand.clone() {
             // flash creatures: in before the next turn's draws
             let d = g.db.get(c);
-            if !((d.creature && d.tag(Tag::Flash)) || (d.perm && !d.land && crate::engine::cast::grants_flash(g, p, c)))
+            if !((d.creature && d.tag(Tag::Flash))
+                || (d.perm && !d.land && crate::engine::cast::grants_flash(g, p, c))
+                || crate::impls::kr_weaponry::flash_eot(g, c)) // Galvanic Key
                 || special(g, c)
                 || !can_pay_now(g, p, c)
                 || (g.cast_checks() && !castable(g, p, c, "hand"))
