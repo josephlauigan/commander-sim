@@ -1,7 +1,9 @@
 //! Adversarial probes for the Arzakon change (reviewer, 2026-11-23). Not the author's tests: each one tries to break a
 //! claim in the handoffs, the guide or the design. Expected results come from Oracle text / the comprehensive rules.
 
+mod deck_fixture;
 mod play_common;
+use deck_fixture::play_in;
 use play_common::*;
 use sim_core::engine::mana::{self, total_mana};
 use sim_core::engine::{cast, zones};
@@ -38,10 +40,17 @@ fn inspect_what_the_lotus_token_is_spent_on() {
     let rules = Rules { life: 30, first_player_draws: false };
     let opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
     let (mut shown, mut tokens_made, mut tokens_spent_same_round, mut tokens_never_spent) = (0, 0, 0, 0);
+    let mut cast_games = 0;
     for seed in 7000u64..7060 {
         let o = opp[(seed as usize) % opp.len()];
+        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
         let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
+        // the Arzakon seat itself (the seat is named Arzakon in the frozen list; an opponent that plays Arzakon from the
+        // Ur-Dragon list does not count)
+        if log.iter().any(|l| l.contains("Arzakon casts Arzakon")) {
+            cast_games += 1;
+        }
         for (i, l) in log.iter().enumerate() {
             if l.contains("uses Arzakon (-3") {
                 tokens_made += 1;
@@ -67,8 +76,9 @@ fn inspect_what_the_lotus_token_is_spent_on() {
         }
     }
     eprintln!(
-        "LOTUS made={tokens_made} spent_soon={tokens_spent_same_round} no_spend_line_in_next_25={tokens_never_spent}"
+        "LOTUS made={tokens_made} spent_soon={tokens_spent_same_round} no_spend_line_in_next_25={tokens_never_spent} cast_games={cast_games}"
     );
+    assert!(cast_games > 0, "the Arzakon seat never cast Arzakon: the test no longer exercises the walker");
 }
 
 #[allow(dead_code)]
@@ -168,8 +178,10 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
     let opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
     let (mut games, mut cast_games, mut plus, mut minus3, mut minus7, mut tokens) = (0, 0, 0, 0, 0, 0);
     let mut casts_total = 0;
+    let mut own_cast_games = 0;
     for (i, seed) in (900u64..924).enumerate() {
         let o = opp[i % opp.len()];
+        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
         let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
@@ -184,6 +196,10 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
         if c > 0 {
             cast_games += 1;
         }
+        // the Arzakon seat itself, not an opponent that plays Arzakon from the Ur-Dragon list
+        if arz.iter().any(|l| l.contains("Arzakon casts Arzakon")) {
+            own_cast_games += 1;
+        }
         plus += arz.iter().filter(|l| l.contains("uses Arzakon (+2")).count();
         minus3 += arz.iter().filter(|l| l.contains("uses Arzakon (-3")).count();
         minus7 += arz.iter().filter(|l| l.contains("uses Arzakon (-7")).count();
@@ -192,6 +208,7 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
     eprintln!(
         "games={games} cast_games={cast_games} casts_total={casts_total} +2={plus} -3={minus3} -7={minus7} lotus_lines={tokens}"
     );
+    assert!(own_cast_games > 0, "the Arzakon seat never cast Arzakon: the test no longer exercises the walker");
 }
 
 // ---------------------------------------------------------------- urdragon package: Courser and Incubator
@@ -260,12 +277,14 @@ fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
     opp.extend(tier("t6"));
     let (mut games, mut cast_games, mut selfhit, mut m7, mut m3, mut p2, mut wins, mut first_rounds) =
         (0, 0, 0, 0, 0, 0, 0, vec![]);
+    let mut own_p2 = 0;
     let mut odd: Vec<String> = vec![];
     for seed in 3000u64..3200 {
         let o = opp[(seed as usize) % opp.len()];
         if o == "tymna_thrasios" {
             continue;
         }
+        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
         let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
@@ -290,6 +309,9 @@ fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
             if l.contains("uses Arzakon (+2") {
                 p2 += 1;
             }
+            if l.contains("Arzakon uses Arzakon (+2") {
+                own_p2 += 1; // the Arzakon seat's own +2, not an opponent playing Arzakon from the Ur-Dragon list
+            }
             if l.contains("invalid") || l.contains("refus") || l.contains("illegal") {
                 odd.push(format!("seed {seed} vs {o}: {l}"));
             }
@@ -312,6 +334,7 @@ fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
         eprintln!("ODD {l}");
     }
     assert_eq!(selfhit, 0, "the AI aimed Arzakon's +2 at itself");
+    assert!(own_p2 > 0, "the Arzakon seat never used its +2: the self-target scan above would be vacuous");
 }
 
 // ---------------------------------------------------------------- data guards
@@ -404,13 +427,18 @@ fn lookahead_ai_cali_games_still_cast_arzakon() {
     let (mut games, mut cast_games) = (0, 0);
     for seed in 5000u64..5024 {
         let o = opp[(seed as usize) % opp.len()];
+        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
         let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Lookahead, rules);
         games += 1;
-        if g.log.as_ref().unwrap().iter().any(|l| l.contains("casts Arzakon")) {
+        if g.log.as_ref().unwrap().iter().any(|l| l.contains("Arzakon casts Arzakon")) {
             cast_games += 1;
         }
     }
     eprintln!("LOOKAHEAD games={games} cast_games={cast_games}");
+    assert!(
+        cast_games > 0,
+        "the Arzakon seat never cast Arzakon in a lookahead game: the test no longer exercises the walker"
+    );
 }
 
 fn names_on_bf(g: &Game, p: PlayerId) -> Vec<String> {
