@@ -24,7 +24,7 @@ fn a_hand_with_lands_ramp_and_a_dragon_is_a_keep() {
     assert!(keeps(&[
         "Taiga",
         "Windswept Heath",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Sol Ring",
         "Terror of the Peaks",
         "Lightning Bolt",
@@ -100,7 +100,7 @@ fn lands_outside_two_to_five_and_one_landers_need_fast_mana() {
     assert!(
         keeps(&[
             "Bayou",
-            "Birds of Paradise",
+            "Delighted Halfling",
             "Llanowar Elves",
             "Terror of the Peaks",
             "Goldspan Dragon",
@@ -133,24 +133,27 @@ fn a_hand_with_nothing_to_do_or_too_little_mana_goes_back() {
     assert!(keeps(&[
         "Tundra",
         "Bayou",
-        "Elvish Mystic",
+        "Llanowar Elves",
         "Nature's Lore",
-        "Three Visits",
+        "Arcane Signet",
         "Lathliss, Dragon Queen",
         "Doubling Season"
     ]));
 }
 
 #[test]
-fn the_plan_is_active_for_the_deck_and_names_the_garth_line() {
+fn the_plan_is_active_for_the_deck_and_holds_the_token_loop_without_an_outlet() {
     let g = tbl();
     let l = plan_data::active(&g, P0).expect("the plan file is read for urdragon");
     assert!(
         l.plan
             .line
             .iter()
-            .any(|x| x.combo.as_deref() == Some("Garth One-Eye + Twinflame + Spark Double + Doubling Season"))
+            .all(|x| x.combo.as_deref() != Some("Garth One-Eye + Twinflame + Spark Double + Doubling Season"))
     );
+    for name in ["Draconic Visitor", "Ganax, Astral Hunter"] {
+        assert!(l.plan.hold.iter().any(|h| h.card == name && !h.when.is_empty()), "{name}");
+    }
     // Twinflame and the wipes must keep their generic rating: no priority rule may name them
     for name in ["Twinflame", "Crux of Fate", "Austere Command", "Decimate", "Lightning Bolt", "Teferi's Protection"] {
         assert!(!l.plan.prio.iter().any(|r| r.cards.iter().any(|c| c == name)), "{name} has a [[prio]] row");
@@ -171,10 +174,10 @@ fn dragonspeaker_shaman_has_one_priority_row_through_turn_six_and_a_low_else() {
 }
 #[test]
 fn a_lone_land_that_cannot_cast_the_dorks_goes_back() {
-    // Tundra makes {W}{U}; Birds and Llanowar Elves need {G}
+    // Tundra makes {W}{U}; Halfling and Llanowar Elves need {G}
     assert!(!keeps(&[
         "Tundra",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Llanowar Elves",
         "Terror of the Peaks",
         "Goldspan Dragon",
@@ -205,11 +208,11 @@ fn the_guides_other_close_keeps_and_the_ramp_the_rule_counts() {
         "Spark Double",
         "Twinflame"
     ]));
-    // two lands plus Three Visits, and a land plus Ancient Tomb, each count as three mana by turn 3
+    // two lands plus Arcane Signet, and a land plus Ancient Tomb, each count as three mana by turn 3
     assert!(keeps(&[
         "Tundra",
         "Bayou",
-        "Three Visits",
+        "Arcane Signet",
         "Terror of the Peaks",
         "Goldspan Dragon",
         "Glorybringer",
@@ -231,7 +234,7 @@ fn the_guides_other_close_keeps_and_the_ramp_the_rule_counts() {
         "Taiga",
         "Sol Ring",
         "Arcane Signet",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Swords to Plowshares"
     ]));
     // a cheap Dragon or a three-mana rock is something to do (both are in the `plays` set)

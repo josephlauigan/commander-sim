@@ -1,6 +1,8 @@
 //! Adversarial probes for Kyodai, Leyline of the Guildpact, hybrid costs and Shape::Alt (written by Sol, 2026-11-22). Oracle
 //! expectations were read from data/scryfall_cache.json. A probe marked `#[ignore = "FAILS: ..."]` is a known gap that is
 //! recorded in the cards' notes in data/card_overrides.toml (it is not a regression); remove the ignore when the gap is fixed.
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;

@@ -3,6 +3,8 @@
 //! Commander by the format's own list (data/formats.toml). The expected results come from that text and the
 //! comprehensive rules, not from what the engine did before. Card code: impls/dockside.rs.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::ai::act::perform;

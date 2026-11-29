@@ -4,6 +4,8 @@
 //! what the engine did before. Card code: impls/karn_gilded.rs. The {2/X} cost is tested in hybrid_mono.rs too; the record
 //! and cost tests here prove the override block's `dsl = []` keeps the {2/X} symbols.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::ai::decks::deck_prio_f;

@@ -621,6 +621,8 @@ fn a_cali_deck_with_arzakon_as_its_commander_loads_and_is_admitted() {
     let e = engine_with("commander", |v| {
         let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_thrasios").unwrap();
         d["commander"] = json!("Arzakon");
+        d["commander2"] = json!(null);
+        d["format"] = json!("cali");
     })
     .unwrap();
     assert!(e.admits("tymna_thrasios", "cali").is_ok());
@@ -707,7 +709,7 @@ fn a_person_chooses_the_plus_two_target_and_cancelling_costs_nothing() {
     let choices = &asked[0].choices;
     assert!(!choices.iter().any(|c| c.starts_with("Arzakon (you")), "never Arzakon itself: {choices:?}");
     assert!(
-        choices.iter().any(|c| c.starts_with("Arzakon (player") && c.contains("(you)")),
+        choices.iter().any(|c| c.starts_with("Tymna/Thrasios (player") && c.contains("(you)")),
         "the person themselves: {choices:?}"
     );
     assert!(choices.iter().any(|c| c.contains("Serra Angel")), "{choices:?}");

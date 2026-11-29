@@ -350,18 +350,19 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
 }
 
 #[test]
-fn the_old_deck_key_does_not_exist_and_the_new_one_has_arzakon_as_commander() {
+fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     assert!(!decks().iter().any(|d| &*d.key == "kyodai"), "the old key must be gone");
     let d = deck("tymna_thrasios");
-    assert_eq!(d.commander, "Arzakon");
-    // Kyodai moved to the urdragon deck: it is not in the tymna_thrasios list, and it is in the urdragon list
-    assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the tymna_thrasios list");
-    assert!(
-        deck("urdragon").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"),
-        "Kyodai is a card of the urdragon list"
-    );
+    assert!(!decks().iter().any(|d| d.key == "arzakon"));
+    assert_eq!(d.commander, "Tymna the Weaver");
+    assert_eq!(d.commander2.as_deref(), Some("Thrasios, Triton Hero"));
+    assert_eq!(d.format, None);
+    assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the partner list");
+    assert!(deck("urdragon").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai remains in urdragon");
     assert_eq!(d.cards.len(), 100);
-    assert_eq!(d.cards.iter().filter(|c| *c == "Arzakon").count(), 1);
+    for name in [&d.commander, d.commander2.as_ref().unwrap()] {
+        assert_eq!(d.cards.iter().filter(|c| *c == name).count(), 1);
+    }
 }
 
 // ---------------------------------------------------------------- Karn (new in the 99) against the table's artifacts

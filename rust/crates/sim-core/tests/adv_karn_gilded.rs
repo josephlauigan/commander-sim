@@ -357,6 +357,7 @@ fn ai_game(lands_spec: &[(&str, usize)], cmd: bool, tax: u32) -> Game {
     let mut g = tbl();
     g.player_mut(P0).turns = 3;
     g.player_mut(P0).cmd_in_zone = false; // the tymna_thrasios deck's own commander would compete for the mana
+    g.player_mut(P0).cmd2_in_zone = false; // neither partner belongs in this isolated Karn casting test
     for (l, n) in lands_spec {
         lands(&mut g, P0, l, *n, false);
     }

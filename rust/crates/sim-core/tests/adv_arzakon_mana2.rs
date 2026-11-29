@@ -1,4 +1,6 @@
 //! Independent probes of dd15c5b0 against Oracle text in the local Scryfall cache.
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;

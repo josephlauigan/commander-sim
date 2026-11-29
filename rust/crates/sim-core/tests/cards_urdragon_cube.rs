@@ -7,6 +7,8 @@
 //! Every test fires the trigger the way the engine does (`combat::attack_triggers`), or holds the queue
 //! (`g.resolving += 1`, change the board, `stack::flush_triggers`) to probe resolution time.
 
+mod deck_fixture;
+use deck_fixture::{table, table_with};
 mod play_common;
 use play_common::*;
 use sim_core::engine::mana::{cost_of, cost_of_free};

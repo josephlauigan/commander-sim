@@ -3,6 +3,8 @@
 //! until end of turn." The enter trigger is card code (`impls/kyodai.rs`); flash, flying and the pump are compiled.
 //! The expected results come from the Oracle text above, not from what the engine did before.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::engine::control::{self, Duration};

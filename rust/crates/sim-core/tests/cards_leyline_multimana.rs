@@ -2,6 +2,8 @@
 //! {C}{C}, Gaea's Cradle) ALSO has the basic types' ability "{T}: Add one mana of any color". Two abilities of one land:
 //! a tap uses one of them, never both (`mana::Shape::Alt`). Each test checks the Oracle text, not the old behaviour.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;

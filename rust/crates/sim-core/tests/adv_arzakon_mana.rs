@@ -1,4 +1,6 @@
 //! Independent adversarial checks against the printed mana abilities.
+mod deck_fixture;
+use deck_fixture::table;
 use sim_core::engine::mana;
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
