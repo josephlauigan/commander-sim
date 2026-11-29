@@ -135,12 +135,12 @@
     "deck": "karn_gilded",
     "partner": null,
     "replay": {
-      "events": 65,
-      "game_hash": "3152663c982cfa0e",
-      "hash": "0abe0c5d27eb9316",
-      "live_answers": 5,
+      "events": 69,
+      "game_hash": "19fc49f89fb80cd8",
+      "hash": "755dc5889d10186d",
+      "live_answers": 7,
       "live_by_seat": {
-        "karn_gilded": 5
+        "karn_gilded": 7
       },
       "over": {
         "how": "timeout",
@@ -152,11 +152,13 @@
       "answers": [
         0,
         {
-          "card": 2,
+          "card": 3,
           "do": "land"
         },
+        0,
         {
-          "do": "pass"
+          "do": "tap",
+          "source": 0
         },
         {
           "do": "pass"
@@ -174,7 +176,10 @@
           "do": "pass"
         },
         {
-          "card": 2,
+          "do": "pass"
+        },
+        {
+          "card": 3,
           "do": "land"
         },
         0,
@@ -211,7 +216,7 @@
           "do": "pass"
         },
         {
-          "card": 2,
+          "card": 3,
           "do": "land"
         },
         {
@@ -225,12 +230,6 @@
         {
           "do": "tap",
           "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
         },
         {
           "do": "pass"
@@ -274,12 +273,12 @@
     "deck": "karn_gilded",
     "partner": "karn_reforged",
     "replay": {
-      "events": 97,
-      "game_hash": "22f14e06fb8f57bd",
-      "hash": "dbe9b3e04fc553b3",
-      "live_answers": 36,
+      "events": 101,
+      "game_hash": "026a548823f82667",
+      "hash": "d934786cb352c574",
+      "live_answers": 38,
       "live_by_seat": {
-        "karn_gilded": 20,
+        "karn_gilded": 22,
         "karn_reforged": 16
       },
       "over": {
@@ -304,6 +303,8 @@
         "karn_gilded",
         "karn_gilded",
         "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
         "karn_reforged",
         "karn_reforged",
         "karn_gilded",
@@ -316,8 +317,6 @@
         "karn_reforged",
         "karn_reforged",
         "karn_reforged",
-        "karn_gilded",
-        "karn_gilded",
         "karn_gilded",
         "karn_gilded"
       ],
@@ -354,8 +353,13 @@
           "do": "pass"
         },
         {
-          "card": 2,
+          "card": 3,
           "do": "land"
+        },
+        0,
+        {
+          "do": "tap",
+          "source": 0
         },
         {
           "do": "pass"
@@ -406,13 +410,8 @@
           "do": "pass"
         },
         {
-          "card": 2,
+          "card": 3,
           "do": "land"
-        },
-        0,
-        {
-          "do": "tap",
-          "source": 0
         }
       ],
       "autopass": {
@@ -6248,14 +6247,14 @@
   },
   "sessions": [
     {
-      "answers": 34,
+      "answers": 36,
       "answers_by_seat": {
-        "karn_gilded": 34
+        "karn_gilded": 36
       },
       "deck": "karn_gilded",
-      "events": 88,
-      "game_hash": "9c1c04932bb00884",
-      "hash": "d5be059c459f4c85",
+      "events": 93,
+      "game_hash": "543a3e19a348959b",
+      "hash": "7cc57954fe1d86f3",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6272,14 +6271,14 @@
       "tier": "t4"
     },
     {
-      "answers": 38,
+      "answers": 39,
       "answers_by_seat": {
-        "karn_gilded": 38
+        "karn_gilded": 39
       },
       "deck": "karn_gilded",
-      "events": 101,
-      "game_hash": "b48f3577bc7836e6",
-      "hash": "a12151cc1fc279e2",
+      "events": 103,
+      "game_hash": "acceffa67279e14a",
+      "hash": "3329de24f6910958",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6494,8 +6493,8 @@
       },
       "deck": "urdragon",
       "events": 96,
-      "game_hash": "6a711afd58a81a4b",
-      "hash": "7af95eb650979b7c",
+      "game_hash": "daeae68c2b860993",
+      "hash": "0b6ed04468d94ad3",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6512,14 +6511,14 @@
       "tier": "t5"
     },
     {
-      "answers": 38,
+      "answers": 36,
       "answers_by_seat": {
-        "urdragon": 38
+        "urdragon": 36
       },
       "deck": "urdragon",
-      "events": 101,
-      "game_hash": "2d18e77a2f7ee723",
-      "hash": "70f171777a1e4e1c",
+      "events": 96,
+      "game_hash": "026d1e959a398c32",
+      "hash": "21418d59324d955b",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6536,15 +6535,15 @@
       "tier": "t5"
     },
     {
-      "answers": 58,
+      "answers": 61,
       "answers_by_seat": {
-        "karn_gilded": 27,
+        "karn_gilded": 30,
         "karn_reforged": 31
       },
       "deck": "karn_gilded",
-      "events": 119,
-      "game_hash": "b16ca6d6e6046507",
-      "hash": "0c47d5f1bd8169d6",
+      "events": 126,
+      "game_hash": "535746cd02929348",
+      "hash": "e275bd6e75cb1276",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6561,14 +6560,14 @@
       "tier": "t4"
     },
     {
-      "answers": 47,
+      "answers": 50,
       "answers_by_seat": {
-        "karn_gilded": 47
+        "karn_gilded": 50
       },
       "deck": "karn_gilded",
-      "events": 127,
-      "game_hash": "44aaebb133f760a6",
-      "hash": "88d17cdd1e5f9e2c",
+      "events": 134,
+      "game_hash": "3a920b5168c25b22",
+      "hash": "4dab79aed94b222a",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6585,14 +6584,14 @@
       "tier": "t6"
     },
     {
-      "answers": 77,
+      "answers": 75,
       "answers_by_seat": {
-        "karn_gilded": 77
+        "karn_gilded": 75
       },
       "deck": "karn_gilded",
-      "events": 231,
-      "game_hash": "5616e744c708bb62",
-      "hash": "d1d049c2d635f12f",
+      "events": 225,
+      "game_hash": "0d46635dc4ca5abd",
+      "hash": "bb1a8c4be5ad8b39",
       "max_rounds": 30,
       "over": {
         "how": "combo",
