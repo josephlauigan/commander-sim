@@ -181,6 +181,8 @@ Package changes below describe Oracle jobs, not measured gains. Size/singleton/c
 - Herd Heirloom => Lotus Petal: lost coloured mana for creatures and large-creature combat draw; gained one-shot any-colour mana. Check: Commander-legal, C fits WUBRG; cut present in base list. Model in: Full ({T}, sacrifice: one mana of any colour).
 - Twitching Doll => Visions of Beyond: lost mana, nest counters and Spider-token conversion; gained one card or three with a twenty-card graveyard. Check: Commander-legal, U fits WUBRG; cut present in base list. Model in: Full (draws three when any graveyard has twenty or more cards, else one).
 
-Model status: see `scripts/cardgen audit --mine` (recorded in `/tmp/handoff/engine4-audit.log`); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
+Data fix found in the final review: `data/carddb.txt` carried a stale hand tag `x` on Sterling Grove ({G}{W}, no X), which would have applied once the card entered an owned deck (card_worth 40, `mana_hungry`, top-of-library filters). The tag is removed; the export differs from the previous one only in that record.
+
+Model status: see `scripts/cardgen audit --mine` (the below-Full cards of the final lists are assigned to the later engine4 packages); Full-auto is compiled, not hand verified. No new plan rows or engine behavior were added.
 
 KB: map; digest for all six base decks; find --name NAME --full --legal any for every named card; nine cache queries with --json --legal any (data 2026-11-22T10:01:57.873+00:00, roles rules-only; ? tags unreviewed).
