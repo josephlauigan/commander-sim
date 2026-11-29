@@ -36,7 +36,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
   so it is not a turn-2 piece.
 - **If he is removed.** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast
   from hand without commander tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud and haste) and Mithril Coat (indestructible) keep him
-  alive; Champion's Helm gives hexproof for equip {1} because he is legendary, and Hammer of Nazahn gives indestructible.
+  alive; Champion's Helm gives hexproof for equip {1} because he is legendary.
   **Darksteel Forge** ({9}) gives every artifact you control indestructible, Karn and the whole artifact board included, against destroy effects
   and lethal damage; Karn's upkeep mana pays for it. None of them stops an exile or bounce wipe. **Nevinyrral's Disk** ({4}, enters
   tapped; {1}, {T}: destroy all artifacts, creatures and enchantments) is a one-sided sweeper only while Darksteel Forge is out:
@@ -81,7 +81,11 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    the Great Creator it locks the opponents' lands, see below), Platinum Angel, Cityscape Leveler, Portal to Phyrexia, Molecule Man ({6}, a legendary 5/5 colourless
    creature: nonland cards in your hand have miracle {0}, so the card you draw first each turn can be cast for {0}; a stuck seven-drop
    drawn that way costs nothing, and Scroll Rack or Sensei's Divining Top can set the top card first; it is a nonartifact spell, so Karn's
-   mana cannot pay for it), Hammer of Nazahn and Steel Overseer.
+   mana cannot pay for it), Quicksilver Amulet and Steel Overseer. Quicksilver Amulet ({4}, {T}: put a creature card from your hand
+   onto the battlefield, at instant speed and without casting it, so a counterspell and cast triggers never see it) is paid by Karn's mana:
+   it puts Blightsteel Colossus, Mycosynth Golem, Triplicate Titan or Cityscape Leveler (which then skips its on-cast trigger) onto the battlefield for
+   {4}. It works only from the hand, so Karn can't be put in with it, and with only 14 other creatures it often has nothing worth casting: keep
+   it for a hand that holds a seven-drop or bigger.
 
 ### How the deck wins
 
@@ -163,7 +167,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (5).** Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (50).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Grim Monolith, Hammer of Nazahn, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mazemind Tome, Mind Stone, Mishra's Bauble, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of Forge and Frontier, Sword of Truth and Justice, Sword of War and Peace, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (50).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mazemind Tome, Mind Stone, Mishra's Bauble, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of Forge and Frontier, Sword of Truth and Justice, Sword of War and Peace, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 
@@ -192,7 +196,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Foundry Inspector
 1 Grim Monolith
 1 Hall of Echoes
-1 Hammer of Nazahn
 1 Hangarback Walker
 1 Inventors' Fair
 1 Karn's Bastion
@@ -221,6 +224,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Pithing Needle
 1 Platinum Angel
 1 Portal to Phyrexia
+1 Quicksilver Amulet
 1 Retrofitter Foundry
 1 Rogue's Passage
 1 Scroll Rack

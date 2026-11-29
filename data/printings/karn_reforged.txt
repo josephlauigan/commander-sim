@@ -18,7 +18,6 @@
 1 Foundry Inspector (fdc) 259
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
-1 Hammer of Nazahn (msc) 286
 1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
 1 Karn's Bastion (onc) 156
