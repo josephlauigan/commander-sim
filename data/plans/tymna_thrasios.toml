@@ -31,9 +31,16 @@ pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Wa
 # What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
 # nothing is going, Meteor Golem or the Rings when the board can't be beaten.
 [[wish]]
-cards = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact"]
+cards = ["Basalt Monolith", "Rings of Brighthearth"]
 when = ["lands+rocks>=3"]
 score = 90
+
+# Power Artifact is the Monolith's second partner: a tutor takes it only once the Monolith is held or out and neither partner is
+# (a wish row's cards score alike and tie in library order, so it cannot share the row above).
+[[wish]]
+cards = ["Power Artifact"]
+when = ["have:Basalt Monolith & not have:Rings of Brighthearth & lands+rocks>=3"]
+score = 85
 
 [[wish]]
 cards = ["Staff of Domination", "Walking Ballista"]
@@ -73,15 +80,22 @@ cards = ["Basalt Monolith"]
 value = 82
 
 [[prio]]
-cards = ["Rings of Brighthearth", "Power Artifact"]
+cards = ["Rings of Brighthearth"]
 when = ["have:Basalt Monolith", "out:Basalt Monolith"]
 value = 80
 else = 44
 
+# Power Artifact is cast onto the Monolith: not before it is held or out (0 = hold). The engine does not choose the artifact it
+# enchants (see audit/tymna_thrasios/FINDINGS.md, 2026-11-29 later, second).
+[[prio]]
+cards = ["Power Artifact"]
+when = ["have:Basalt Monolith", "out:Basalt Monolith"]
+value = 80
+else = 0
+
 [[prio]]
 cards = ["Walking Ballista"]
-when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8",
-    "have:Basalt Monolith & have:Power Artifact & lands<8", "out:Basalt Monolith & have:Power Artifact & lands<8"]
+when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8"]
 value = 0
 
 [[prio]]
