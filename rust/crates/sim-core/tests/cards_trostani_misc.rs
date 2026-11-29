@@ -1,5 +1,5 @@
 //! Trostani deck, Batch C (combat and AI-side cards): Wall of Omens, Elder Gargaroth, Sunblast Angel, Cloudshift,
-//! Aetherflux Reservoir, Castle Ardenvale, and the cards that only needed a test (Beast Whisperer, Eladamri's Call,
+//! Aetherflux Reservoir, Castle Ardenvale, and the cards that only needed a test (Beast Whisperer (a card the deck no longer plays), Eladamri's Call,
 //! Kodama's Reach, Thalia the Survivor, Archon of Absolution, Sphere of Safety). Every expected number is derived from the
 //! card's Oracle text (and the rulings in /tmp/handoff/trostani-opus-design.md), not from what the engine printed.
 //! Card code: impls/trostani_misc.rs; the defender filter is in engine/combat.rs, Cloudshift's scope in ai/pool.rs.

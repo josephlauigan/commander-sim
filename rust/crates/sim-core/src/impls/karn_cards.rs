@@ -1159,7 +1159,7 @@ pub fn ugin_token_left(g: &mut Game, m: PermId) {
 }
 
 fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty()).filter(|&t| pval(g, t) >= 3.0)
+    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty() && !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
 }
 
 fn ugin_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {

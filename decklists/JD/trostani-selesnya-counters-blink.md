@@ -44,7 +44,7 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Ramp (11) | Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Elvish Mystic, Llanowar Elves, Birds of Paradise, Topiary Lecturer, Hardbristle Bandit, Cultivate, Cartographer's Survey | Turn 2-3 mana for the four-to-five-mana engine pieces. Five mana creatures (Topiary Lecturer grows with the counter doublers; Hardbristle Bandit and Birds make any colour), four rocks, Cultivate for basics and Cartographer's Survey for two lands of any type (two landfall triggers with Felidar Retreat) |
 | Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Black Panther | Multiply counters and tokens (Season doubles both, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering, Black Panther puts one on a land for each creature entering and moves the pile onto a creature for {3} with a card and the life) |
 | Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Flickerwisp, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
-| Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Guiding Hydra, Mirri Weatherlight Duelist, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the two Hydras that enter with X counters are the mana sinks that scale with the doublers; Mirri is a 3/2 first striker that limits attackers while she is tapped |
+| Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Guiding Hydra, Mirri Weatherlight Duelist, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; Genesis Hydra, Guiding Hydra and Wildwood Scourge, which enter with X counters, are the mana sinks that scale with the doublers; Mirri is a 3/2 first striker that limits attackers while she is tapped |
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
 | Reset (2) | Sunblast Angel, Austere Command | Two sweepers the deck can cast when it is behind; Austere Command picks two modes, so it can leave the enchantments or your creatures |
@@ -150,9 +150,10 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 
 ### Protecting the engine
 
-- **Doubling Season, Branching Evolution, Cathars' Crusade, Heliod** and the other enchantments are
-  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk, and nothing in the deck gives them shroud: protect
-  them with Heroic Intervention, Teferi's Protection or Flawless Maneuver.
+- **Doubling Season, Branching Evolution, Cathars' Crusade** and the other enchantments are
+  vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk (Heliod is indestructible, so only exile or bounce removes
+  it), and nothing in the deck gives them shroud: protect them with Heroic Intervention or Teferi's Protection (Flawless Maneuver and
+  Akroma's Will give indestructible to creatures only).
 - **Against a sweeper:** Teferi's Protection (cast in response; your permanents phase out and come back in your untap step),
   Heroic Intervention (hexproof and indestructible) and Flawless Maneuver (indestructible) all save the board in a
   different way; Akroma's Will gives indestructible and protection from each colour. Phasing leaves counters on the permanents.
@@ -167,6 +168,9 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
   {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention or
   Teferi's Protection, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
+- **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
+  Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
+  (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
 - **Teferi's Protection is Approximate** (see `documents/design-teferis-protection-phasing.md`).
 
 ## Mana

@@ -1,7 +1,7 @@
 //! Guiding Hydra ({X}{W}, 1/0 Hydra Horror; registered with the Trostani deck, 2026-11-28).
 //!
 //! - "This creature enters with X +1/+1 counters on it": X is the X it was cast with (`DataKey::CastX`); a copy of the permanent
-//!   (a clone, a blink) or a card put onto the battlefield has X = 0 and dies; a copy of the spell keeps X as a 1/0. The counters are a placement, so Doubling Season, Branching Evolution,
+//!   (a clone, a blink) or a card put onto the battlefield has X = 0 and dies; a copy of the spell keeps X and enters with X counters (CR 707.10). The counters are a placement, so Doubling Season, Branching Evolution,
 //!   Conclave Mentor and the other counter effects apply (`trostani_counters::scourge_as` does the same for the Scourge).
 //! - "At the beginning of combat on your turn, you may remove a +1/+1 counter from this creature. If you do, put a +1/+1
 //!   counter on each other creature you control": a trigger (`each_combat`) that goes on the stack, so the table may respond;

@@ -1450,15 +1450,15 @@ fn mirri_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId
     attackers.sort_by_key(|&a| -epow(g, a)); // stable: Python's sorted(list(assign), key=-power)
     let mut used: Option<PermId> = None;
     for a in attackers {
-        let Some(b) = assign.iter().find(|x| x.0 == a).map(|x| x.1) else { continue };
-        if owner(g, b) != d {
-            continue;
-        }
+        let Some(b) = assign.iter().find(|x| x.0 == a && owner(g, x.1) == d).map(|x| x.1) else { continue };
         match used {
             Some(u) if u != b => assign.retain(|x| x.0 != a),
             _ => used = Some(b),
         }
     }
+    // one blocker in all: a creature blocking an attacker the first one does not block, or a second blocker of the same
+    // attacker, leaves the assignment
+    assign.retain(|x| owner(g, x.1) != d || Some(x.1) == used);
     Ok(())
 }
 
