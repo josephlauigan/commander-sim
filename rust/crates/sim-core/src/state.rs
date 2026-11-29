@@ -59,10 +59,11 @@ pub enum DataKey {
     Dovin,
     /// a land made a creature by Druid Class's level 3
     DruidClass,
-    /// Mogg War Marshal's echo was dealt with ('done')
+    /// echo was dealt with: Mogg War Marshal and Urza's Blueprints, `Val::Str("done")`; Thran Weaponry, `Val::Player` of the
+    /// controller it was last handled for (`impls/kr_weaponry.rs`)
     Echo,
-    /// Thran Weaponry: the activations that resolved while it was tapped (an `Int`; each is +2/+2 for every creature while
-    /// it stays tapped, `impls/kr_weaponry.rs`)
+    /// Thran Weaponry: the activations that resolved while it stayed tapped and are still in force, a `Val::List` with one
+    /// `Val::List` of `Val::Perm` for each (the creatures it covers: +2/+2 each while it stays tapped, `impls/kr_weaponry.rs`)
     Pump,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,

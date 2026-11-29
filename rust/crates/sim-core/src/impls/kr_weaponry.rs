@@ -133,6 +133,8 @@ pub fn end_expired(g: &mut Game) {
     for m in ended {
         untapped(g, m);
     }
+    // no record left anywhere: the gates of `boundary` and `weaponry_pt` close again (`resolve_pump` opens them)
+    g.pump_live = g.players.iter().any(|q| q.perms.iter().any(|&m| g.perm(m).data.get(DataKey::Pump).is_some()));
 }
 
 /// the effect of one resolving activation: +2/+2 to the creatures on the battlefield now (a record of which they are) while
@@ -142,14 +144,16 @@ pub fn resolve_pump(g: &mut Game, w: PermId) -> bool {
         crate::glog!(g, "    Thran Weaponry's ability does nothing (it is not tapped)");
         return false;
     }
-    let covered: Vec<Val> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| live(g, m) && g.is_creature(m))
-        .map(Val::Perm)
-        .collect();
+    // creatures on the battlefield now: nonland permanents and lands (a land creature, Dryad Arbor, is only in `lands`; a
+    // token land can be in both lists: no duplicates)
+    let mut covered: Vec<Val> = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        for &m in q.perms.iter().chain(q.lands.iter()) {
+            if live(g, m) && g.is_creature(m) && !covered.contains(&Val::Perm(m)) {
+                covered.push(Val::Perm(m));
+            }
+        }
+    }
     let mut all: Vec<Val> = effects(g, w).to_vec();
     all.push(Val::List(covered));
     let n = all.len();

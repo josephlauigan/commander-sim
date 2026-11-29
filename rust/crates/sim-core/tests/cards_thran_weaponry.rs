@@ -1174,3 +1174,44 @@ fn removal_in_response_to_a_keys_untap_stops_the_loop_before_the_next_activation
     assert_eq!(pump_count(&g, w), 0, "the held activation resolved with Weaponry untapped: nothing");
     assert!(!g.perm(named(&g, P0, GKEY)[0]).tapped, "the Galvanic Key was never used");
 }
+
+// ======================================================== fixes after the final review
+#[test]
+fn land_creatures_on_both_sides_get_the_pump() {
+    let mut g = tbl();
+    let mine = lands(&mut g, P0, "Dryad Arbor", 1, false)[0];
+    let theirs = lands(&mut g, P1, "Dryad Arbor", 1, false)[0];
+    assert!(g.is_creature(mine) && g.is_creature(theirs), "Dryad Arbor is a land creature");
+    let (m0, t0) = (size(&g, mine), size(&g, theirs));
+    let w = tapped_weaponry(&mut g);
+    resolve_pump(&mut g, w);
+    resolve_pump(&mut g, w);
+    assert_eq!(size(&g, mine), (m0.0 + 4, m0.1 + 4), "mine");
+    assert_eq!(size(&g, theirs), (t0.0 + 4, t0.1 + 4), "an opponent's");
+}
+
+#[test]
+fn the_pump_flag_closes_when_the_last_pump_ends_and_a_later_pump_still_works() {
+    let mut g = tbl();
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    assert!(!g.pump_live);
+    let w = tapped_pumped(&mut g, 2);
+    assert!(g.pump_live);
+    untap(&mut g, w);
+    check_state(&mut g).unwrap();
+    assert!(!g.pump_live, "no record left: the cheap path again");
+    assert_eq!(size(&g, c), base);
+    g.perm_mut(w).tapped = true;
+    assert!(resolve_pump(&mut g, w));
+    assert!(g.pump_live);
+    assert_eq!(size(&g, c), (base.0 + 2, base.1 + 2), "a later pump works");
+    // two sources: the flag stays while one still holds a record
+    let w2 = tapped_pumped(&mut g, 1);
+    untap(&mut g, w);
+    check_state(&mut g).unwrap();
+    assert!(g.pump_live, "the second Weaponry still has its pump");
+    zones::die(&mut g, w2, "destroy").unwrap();
+    check_state(&mut g).unwrap();
+    assert!(!g.pump_live, "it left: nothing in force");
+}

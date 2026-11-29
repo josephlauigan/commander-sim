@@ -5579,7 +5579,7 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "{1},{T}: untap an artifact (the best mana rock: net mana), also used in the Monolith loops and, in the Karn, Legacy Reforged deck, as one untap of Thran Weaponry in its lethal loop (impls/kr_weaponry.rs); a person chooses the target (any artifact, an opponent's too, the Key itself, tapped ones only) and Rings of Brighthearth copies it (human/abilities.rs voltaic_key)"
+note = "{1},{T}: untap an artifact (the best mana rock: net mana), also used in the Monolith loops and, in the Karn, Legacy Reforged deck, as one untap of Thran Weaponry in its lethal loop (impls/kr_weaponry.rs). In the Karn, Legacy Reforged and the Tymna/Thrasios decks. A person chooses the target through the handler it shares with Galvanic Key (human/abilities.rs untap_key): a tapped artifact or the Key itself, artifact lands included, an opponent's too, but not one the Key cannot legally target (own and opposing shroud, hexproof, protection); an opposing warded artifact needs its ward paid; the target is re-checked as the ability resolves, a state check follows the untap, costs follow Forensic Gadgeteer, Disruptor Flute and a lost-abilities Key stop it, and Rings of Brighthearth copies it"
 
 ["Vraska, Betrayal's Sting"]
 loyalty = "6"
