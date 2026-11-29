@@ -43,7 +43,7 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 |---|---|---|
 | Ramp (11) | Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Elvish Mystic, Llanowar Elves, Birds of Paradise, Topiary Lecturer, Hardbristle Bandit, Cultivate, Cartographer's Survey | Turn 2-3 mana for the four-to-five-mana engine pieces. Five mana creatures (Topiary Lecturer grows with the counter doublers; Hardbristle Bandit and Birds make any colour), four rocks, Cultivate for basics and Cartographer's Survey for two lands of any type (two landfall triggers with Felidar Retreat) |
 | Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Black Panther | Multiply counters and tokens (Season doubles both, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering, Black Panther puts one on a land for each creature entering and moves the pile onto a creature for {3} with a card and the life) |
-| Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Flickerwisp, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
+| Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Ennis Debate Moderator, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
 | Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Guiding Hydra, Mirri Weatherlight Duelist, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; Genesis Hydra, Guiding Hydra and Wildwood Scourge, which enter with X counters, are the mana sinks that scale with the doublers; Mirri is a 3/2 first striker that limits attackers while she is tapped |
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
@@ -80,7 +80,7 @@ Mentor adds one before each doubling is applied, in the order you choose.
   Doubling Season doubles it again (a creature with three counters ends at nine, not six). A creature with no counters stays
   at none.
 - **Vinelasher Adept** ({4}{G}{G}, 2/4 reach) puts three +1/+1 counters on target creature when it enters: six with Doubling
-  Season, twelve with Branching Evolution as well, and Wildwood Scourge grows once. Restoration Angel, Flickerwisp and Emiel's
+  Season, twelve with Branching Evolution as well, and Wildwood Scourge grows once. Restoration Angel, Ennis and Emiel's
   {3} blink replay it. Its basic landcycling {2} turns it into a land early, so it is rarely a dead card.
 - **Guiding Hydra** ({X}{W}, enters as a 1/0 with X counters) spreads them: at the beginning of combat on your turn it may
   remove one of its own counters to put a +1/+1 counter on each other creature you control. Doubling Season, Branching
@@ -102,6 +102,11 @@ Mentor adds one before each doubling is applied, in the order you choose.
   battlefield, you put the exiled card into your hand, so a blink or a removal spell on the Spirit draws the card. -3 destroys a
   coloured permanent: your own engine enchantments and creatures are coloured too, so choose the target with care. Colourless
   spells cost {2} less (Sol Ring, Arcane Signet, Talisman of Unity and Aetherflux Reservoir).
+- **Ennis, Debate Moderator** ({1}{W}, 1/1) exiles up to one other creature you control when it enters (a token is gone for good, so
+  choose a creature card), and that creature returns under your control at the beginning of the next end step: Trostani gains life for
+  it again, and its enters trigger replays. At your end step Ennis gets a +1/+1 counter if any card was put into exile this turn, two
+  with Doubling Season. It only exiles your own creatures: choose none rather than blink Genesis Hydra, Guiding Hydra or a creature
+  loaded with counters.
 - **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike) makes an opponent block with at most one creature when she
   attacks, and while she is tapped no more than one creature can attack you each combat: attack with her when the board is
   safe, and she then guards your life total through the opponents' turns. She does not enter with counters, so Trostani gains 2.
@@ -127,7 +132,7 @@ Eladamri's Call and Green Sun's Zenith (X=8) find it.
    then Branching Evolution and Doubling Season, then the creatures that enter with counters.
 3. **Emiel's {3} blink** replays a creature's enters trigger and gives another Trostani gain. Good targets: Satyr Wayfinder (a land
    from the top four), The Doctor (a counter on each countered creature), Wall of Omens (a card), Restoration Angel, Sunpearl Kirin and
-   Flickerwisp. Do not blink Genesis Hydra or Guiding Hydra (they return with no counters and die; Genesis Hydra's reveal is a cast trigger, so a blink never repeats it) or a creature loaded with counters.
+   Ennis (its enters trigger exiles another creature of yours). Do not blink Genesis Hydra or Guiding Hydra (they return with no counters and die; Genesis Hydra's reveal is a cast trigger, so a blink never repeats it) or a creature loaded with counters.
 4. **Turn 5+: the life total.** Sit above 40, play Felidar Sovereign and, if the table can't punish a stall, finish with
    Aetherflux Reservoir or a Craterhoof turn.
 5. **Hold the wipes.** Cast Austere Command or Sunblast Angel only when the board is lost. Sunblast Angel destroys all
@@ -205,7 +210,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
-**Creatures (32).** Archangel of Thune, Archon of Absolution, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Guiding Hydra, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Mirri Weatherlight Duelist, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (32).** Archangel of Thune, Archon of Absolution, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Ennis Debate Moderator, Felidar Sovereign, Genesis Hydra, Guiding Hydra, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Mirri Weatherlight Duelist, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (2).** Elspeth Sun's Champion, Ugin the Ineffable
 
@@ -245,6 +250,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Elspeth, Sun's Champion
 1 Elvish Mystic
 1 Emiel the Blessed
+1 Ennis, Debate Moderator
 1 Ephemerate
 1 Evolving Wilds
 1 Exotic Orchard
@@ -252,7 +258,6 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Felidar Retreat
 1 Felidar Sovereign
 1 Flawless Maneuver
-1 Flickerwisp
 1 Follow the Lumarets
 1 Gavony Township
 1 Generous Gift

@@ -107,6 +107,23 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
     Mentor) is asked how to order them once for each other creature, every combat.
   - *A trigger with nothing to do is not put on the stack* (no other creature, or no counter on the Hydra), as for the other cards of this engine.
 
+### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
+JD's choice. A slot-for-slot swap in the Emiel and blink package (mana value 3 to 2, one white pip instead of two). The paired test (Ennis against
+Flickerwisp, t3 and t4, loose, explain on) is still to run and needs JD's approval; it can run in the same paired test as the Mirri and Ugin pairs.
+- **Model:** Ennis has an engine record and needs no card code (`impls/bulk_white.rs`; its own rules are tested in `cards_bulk_white.rs`).
+  `tests/cards_trostani_ennis.rs` checks it beside the deck: the AI casts it with a Plains and a Forest and not with two Forests; Trostani gains 1
+  for Ennis and 4 again when Wall of Omens returns at the end step (and it draws); Doubling Season makes the end-step counter two; the AI
+  never exiles a Guiding Hydra with counters (a blink would return it as a dead 1/0); an opponent's creature is no target.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **What the deck loses (JD's choice; put to JD for the record):** Flickerwisp's flying 3/1 body and its open target: any other permanent, so it could
+  blink the deck's own land (a land entering) or remove an opposing token or blocker for a turn. Ennis only exiles your own creatures.
+- **AI limits (put to JD, not accepted):** the AI blinks a creature with Ennis only when `reenter_value` is at least 1.5, so a creature with a
+  small enters trigger is skipped; it does not weigh Ennis's own counter, and it does not choose a land or a token.
+- **Genesis Hydra is a blink target for the AI (put to JD, not accepted):** `reenter_value` gives it 3 (its reveal), and a Genesis Hydra blinked comes back with
+  X = 0 and, by the Oracle text, dies as a 0/0. The engine keeps it alive because its data has toughness 1 (the Genesis Hydra data defect listed above,
+  waiting on JD's approval). The same value is read by Emiel's, Restoration Angel's and Flickerwisp's AI, so the fix is the data tag, not Ennis. Guiding
+  Hydra, Kalonian Hydra and Wildwood Scourge are valued 0 and are never chosen.
+
 ### Mirri and Ugin for Walking Ballista and Hangarback Walker (2026-11-29): modelled, not simulated
 JD's choice (11/29): take the deck's only infinite out. Package-level change (see `decklists/CHANGELOG.md`): Bodies goes from thirteen to twelve
 (the two cheap X creatures leave; Mirri, a first-strike body that limits attackers, joins), Tokens and populate from three to four (Ugin
