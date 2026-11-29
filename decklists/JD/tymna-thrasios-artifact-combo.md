@@ -18,9 +18,14 @@ activation scries 1, then reveals the top card, putting a land onto the battlefi
 The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list.
 
 **Mana and outlets.** Basalt Monolith with Rings of Brighthearth makes unbounded colourless mana when the loop can
-be started. Thrasios and Staff of Domination provide mana sinks; Walking Ballista provides damage. Faeburrow Elder
-and Staff need the Elder to make at least five mana to sustain their untap loop. This list has four colours and no
-effect making the Elder five colours, so do not count that pair as an independent infinite-mana line.
+be started. Power Artifact on the Monolith is a second partner for it: the untap costs {1} instead of {3}, so each
+cycle nets two colourless mana. Thrasios and Staff of Domination provide mana sinks; Walking Ballista provides damage.
+Faeburrow Elder and Staff of Domination do not loop on their own: the two untaps cost {4} and the Elder makes at most
+four mana with this list's four colours. With Power Artifact on the Staff they do, because the untap of the Elder costs
+{1} and the Staff's own untap costs {1}: the Elder makes three colours or more (white and green, plus blue from Power
+Artifact itself, and black with any black permanent), so each cycle nets one or two mana, in those colours. The
+Staff's draw ability is the outlet. Power Artifact enchants one artifact, so it serves one of the two lines at a time,
+and it is an Aura: removing the Monolith or the Staff takes it too. Cast it at sorcery speed with {U}{U} spare.
 
 **Library wins.** Thassa's Oracle with Demonic Consultation or Tainted Pact is the compact library-exile package.
 Doomsday assembles five cards from library and graveyard, exiles the rest, and costs half your life rounded up;
@@ -60,9 +65,9 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 
 **Creatures (12).** Birds of Paradise, Blightsteel Colossus, Faeburrow Elder, Grand Abolisher, Hangarback Walker, Meteor Golem, Paradise Druid, Primeval Titan, Snapcaster Mage, Thassa's Oracle, Urza, Lord High Artificer, Walking Ballista
 
-**Artifacts (22).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Crucible of Worlds, Expedition Map, Fellwar Stone, Lightning Greaves, Lotus Petal, Mana Crypt, Mana Vault, Mox Opal, Rings of Brighthearth, Sculpting Steel, Sol Ring, Staff of Domination, Talisman of Dominance, Talisman of Progress, The Mightstone and Weakstone, The One Ring, Voltaic Key, World Map
+**Artifacts (21).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Crucible of Worlds, Expedition Map, Fellwar Stone, Lightning Greaves, Lotus Petal, Mana Crypt, Mana Vault, Mox Opal, Rings of Brighthearth, Sculpting Steel, Sol Ring, Staff of Domination, Talisman of Dominance, Talisman of Progress, The One Ring, Voltaic Key, World Map
 
-**Enchantments (2).** Mystic Remora, Necropotence
+**Enchantments (3).** Mystic Remora, Necropotence, Power Artifact
 
 **Planeswalkers (4).** Karn Liberated, Karn, the Great Creator, Teferi, Time Raveler, Tezzeret, Cruel Captain
 
@@ -135,6 +140,7 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 1 Overgrown Tomb
 1 Paradise Druid
 1 Polluted Delta
+1 Power Artifact
 1 Primeval Titan
 1 Reality Shift
 1 Rings of Brighthearth
@@ -155,7 +161,6 @@ The former Cali format remains available to pool decks in `data/formats.toml`; i
 1 Temple Garden
 1 Tezzeret, Cruel Captain
 1 Thassa's Oracle
-1 The Mightstone and Weakstone
 1 The One Ring
 1 Thrasios, Triton Hero
 1 Tinker

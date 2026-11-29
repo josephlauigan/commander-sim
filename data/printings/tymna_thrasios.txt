@@ -75,7 +75,6 @@
 1 Temple Garden (ecl) 351
 1 Tezzeret, Cruel Captain (eoe) 287
 1 Thassa's Oracle (thb) 73
-1 The Mightstone and Weakstone (bro) 238
 1 The One Ring (ltr) 451
 1 Thrasios, Triton Hero (fca) 58
 1 Tinker (plst) ULG-45

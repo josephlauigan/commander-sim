@@ -20,23 +20,24 @@ turn = 3
 "Walking Ballista" = 70
 "Urza, Lord High Artificer" = 74
 
-# Win line: Basalt Monolith + Rings is two cards and then any mana sink: Walking Ballista from hand (a huge X), Staff of
-# Domination on the battlefield (draw to the Ballista) or Urza (the whole library).
+# Win line: Basalt Monolith + Rings (or Power Artifact on the Monolith, 2026-11-29) is two cards and then any mana sink: Walking
+# Ballista from hand (a huge X), Staff of Domination on the battlefield (draw to the Ballista) or Urza (the whole library).
+# Power Artifact on the Staff with Faeburrow Elder is a second loop (the Staff draws); the engine has no line for that one.
 [[line]]
-name = "Basalt Monolith + Rings of Brighthearth + a mana sink"
+name = "Basalt Monolith + Rings of Brighthearth or Power Artifact + a mana sink"
 kind = "combo"
-pieces = [["Basalt Monolith"], ["Rings of Brighthearth"], ["Walking Ballista", "Staff of Domination", "Urza, Lord High Artificer"]]
+pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Walking Ballista", "Staff of Domination", "Urza, Lord High Artificer"]]
 
 # What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
 # nothing is going, Meteor Golem or the Rings when the board can't be beaten.
 [[wish]]
-cards = ["Basalt Monolith", "Rings of Brighthearth"]
+cards = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact"]
 when = ["lands+rocks>=3"]
 score = 90
 
 [[wish]]
 cards = ["Staff of Domination", "Walking Ballista"]
-when = ["out:Basalt Monolith & out:Rings of Brighthearth"]
+when = ["out:Basalt Monolith & out:Rings of Brighthearth", "out:Basalt Monolith & out:Power Artifact"]
 score = 95
 
 [[wish]]
@@ -72,14 +73,15 @@ cards = ["Basalt Monolith"]
 value = 82
 
 [[prio]]
-cards = ["Rings of Brighthearth"]
+cards = ["Rings of Brighthearth", "Power Artifact"]
 when = ["have:Basalt Monolith", "out:Basalt Monolith"]
 value = 80
 else = 44
 
 [[prio]]
 cards = ["Walking Ballista"]
-when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8"]
+when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8",
+    "have:Basalt Monolith & have:Power Artifact & lands<8", "out:Basalt Monolith & have:Power Artifact & lands<8"]
 value = 0
 
 [[prio]]
@@ -111,7 +113,7 @@ protects = ["commander", "The One Ring"]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Worldly Tutor", "Grim Tutor",
     "Tinker"]
 engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
-pieces = ["Basalt Monolith", "Rings of Brighthearth", "Walking Ballista", "Staff of Domination", "Thassa's Oracle",
+pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Thassa's Oracle",
     "Blightsteel Colossus"]
 
 [mulligan]
