@@ -964,7 +964,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-practice: person mill target is pending.
+    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
     "marchesa: Falkenrath Noble (DieOwn, DieOpp)", // engine4-practice: person death-trigger target is pending.
