@@ -976,7 +976,7 @@ const TO_FIX: &[&str] = &[
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "tymna_thrasios: Necropotence (Discard (state only))",
-        "engine4-practice: false alarm; discarded cards are exiled without a choice (discard state only)",
+        "no choice: the discarded card is exiled; the line only matched \"discard a\"",
     ),
     (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",

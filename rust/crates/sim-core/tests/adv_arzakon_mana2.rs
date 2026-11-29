@@ -455,7 +455,8 @@ fn actual_lantern_deck_land_boards_keep_total_mana_and_identity_colours() {
         .collect();
     assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["tymna_thrasios", "atraxa-infect"]);
     for d in affected {
-        let mut g = table(&[&d.key, "karn_gilded"]);
+        // the real list on purpose (not the frozen fixture): this test is about the actual decks
+        let mut g = sim_core::testkit::table(&[&d.key, "karn_gilded"]);
         for n in &d.cards {
             if g.db.get(card(&g, n)).land {
                 lands(&mut g, P0, n, 1, false);
