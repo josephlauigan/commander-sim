@@ -11,7 +11,7 @@ only the cards marked `have` in `data/ownership.toml` are known to be owned; the
   Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
   that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
 - **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
-  Heliod, Sun-Crowned + Walking Ballista loop as the one infinite line (Bracket 3 or 4 per the guide).
+  no infinite line (Bracket 3 per the guide).
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
@@ -73,6 +73,10 @@ loose, explain on) is still to run and needs JD's approval.
   Intervention, Teferi's Protection and Flawless Maneuver cover a targeted removal or a sweeper only if cast in time.
 - **AI:** the cast priority is the generic default for a spell with no tags (unmeasured), so the AI may play it late or hold it for
   mana a four-drop wants.
+- **Adversarial review (Sol):** `tests/adv_trostani_conclave.rs`, 31 tests: 28 pass, 3 are ignored for shared engine defects in
+  `engine/cast.rs` `flashback_grant` (the AI's grant of flashback): it ignores Rule of Law's one-spell limit, casts a sorcery on an
+  opponent's end step, and omits an opponent's noncreature tax on the recast. The red grant is in no list of the deck; the defects are put to
+  JD, not accepted. No defect specific to Call of the Conclave was found.
 
 ### Guiding Hydra for Beast Whisperer (2026-11-28): modelled, not simulated
 JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the Draw and selection package loses its creature-cast draw
@@ -91,14 +95,42 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
   never uses the trigger.
 - **Engine gaps and calls put to JD (not accepted):**
   - *A protective blink kills an X creature.* `ai/pool.rs` (`saves`, `How::Blink`) does not check that the creature survives coming back;
-    Ephemerate and Restoration Angel are protectors in this deck. A Guiding Hydra (and Wildwood Scourge, Walking Ballista, Hangarback
-    Walker's counters) blinked "to save it" returns with no counters; a 1/0 dies. The fix is outside this card's file.
+    Ephemerate and Restoration Angel are protectors in this deck. A Guiding Hydra (and a Wildwood Scourge) blinked "to save it" returns with no counters; a 1/0 dies. The fix is outside this card's file.
   - *Two placements for the entry counters.* The as-enters counters (`scourge_as`, shared with Wildwood Scourge and Kalonian Hydra) are a
     placement separate from the enter step's own counters; with a card that adds counters at the enter step (Wildgrowth Archaic) Conclave
     Mentor or Hardened Scales would add their +1 twice (CR 614.1c and 122.6 say once). No card in this list does that.
   - *One order prompt for each creature.* A person with several counter effects out (Doubling Season, Branching Evolution, Conclave
     Mentor) is asked how to order them once for each other creature, every combat.
   - *A trigger with nothing to do is not put on the stack* (no other creature, or no counter on the Hydra), as for the other cards of this engine.
+
+### Mirri and Ugin for Walking Ballista and Hangarback Walker (2026-11-29): modelled, not simulated
+JD's choice (11/29): take the deck's only infinite out. Package-level change (see `decklists/CHANGELOG.md`): Bodies goes from thirteen to twelve
+(the two cheap X creatures leave; Mirri, a first-strike body that limits attackers, joins), Tokens and populate from three to four (Ugin
+makes a 2/2 Spirit each turn and draws a card when it leaves), planeswalkers from one to two, creatures from 33 to 32. The paired test
+(Mirri and Ugin against Walking Ballista and Hangarback Walker, one package, t3 and t4, loose, explain on) is still to run and needs
+JD's approval.
+- **What the deck loses (put to JD, not accepted):** both two-card infinites (Heliod, Sun-Crowned + Walking Ballista and Archangel of
+  Thune + Walking Ballista, from the Commander Spellbook export of 2026-11-28), its only direct-damage finisher, and both cheap X mana
+  sinks (Genesis Hydra and Guiding Hydra remain, at two mana or more). The Thopters Hangarback Walker left behind (one for each counter,
+  doubled by Doubling Season) also go. The plan file `data/plans/trostani.toml` loses the Heliod + Ballista line and its two tutor
+  wishes; Heliod stays as a key card.
+- **What it gains:** Mirri (3/2 first strike) taxes the attack: an opponent blocks with one creature when she attacks, and while she is
+  tapped only one creature can attack you, which fits a plan that wins on the life total. Ugin ({6}): a 2/2 Spirit and a drawn card for
+  each +1 (a Trostani gain of 2, a token for Doubling Season, Cathars' Crusade, Black Panther and populate), a -3 that destroys a
+  coloured permanent (the AI picks the opposing one worth most and never its own), and {2} off colourless spells.
+- **Model:** both cards have engine records and need no card code (Mirri `impls/legends.rs`, Ugin `impls/karn_cards.rs`; their own
+  abilities are tested in `cards_legends.rs` and `cards_karn_threats.rs`). `tests/cards_trostani_mirri_ugin.rs` checks them beside the
+  deck: the AI casts Mirri with a Forest, a Plains and a third land and Ugin with six lands; Trostani gains 2 for Mirri and for each
+  Spirit; Doubling Season makes two Spirits; Cathars' Crusade and populate; and that Ugin's -3 never aims at the deck's own engine.
+- **Ownership:** both recorded as proxy until JD says whether he owns them.
+- **Spellbook data is stale:** `data/spellbook/trostani.json` (fetched 2026-11-28) still lists the two Walking Ballista combos. Refreshing it
+  needs the network and JD's approval; until then do not read it as the deck's current combos.
+- **Engine limits (not accepted):**
+  - *Ugin's exiled card is tied to the first Spirit only.* With Doubling Season one +1 makes two Spirits; the engine ties the card to the
+    first one (`ugin_plus` reads `toks.first()`), so the second Spirit leaving returns nothing. Whether the rules tie it to both tokens
+    is not checked here.
+  - *The AI's Ugin policy is shared with the Karn decks* (the +1 is worth 1.5, the -3 needs a coloured opposing permanent worth three or
+    more); no Trostani-specific value was set.
 
 ## Engine limits and open decisions (none accepted yet; each needs JD's decision)
 From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).

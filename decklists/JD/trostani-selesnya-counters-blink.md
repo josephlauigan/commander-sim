@@ -12,7 +12,7 @@ table that races it before the life total climbs.
 | | |
 |---|---|
 | **Commander** | Trostani, Selesnya's Voice ({G}{G}{W}{W}, 2/5 Dryad) |
-| **Bracket** | 3 or 4 by table: one Game Changer (Teferi's Protection) and one two-card infinite (Heliod, Sun-Crowned + Walking Ballista, see "How the deck wins") |
+| **Bracket** | 3: one Game Changer (Teferi's Protection) and no infinite combo (see "Bracket and Rule 0") |
 | **Simulator** | deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
 
 ## Strategy
@@ -22,8 +22,8 @@ table that races it before the life total climbs.
 **Trostani, Selesnya's Voice** ({G}{G}{W}{W}, 2/5, Dryad). *Whenever another creature you control enters, you gain life
 equal to that creature's toughness. {1}{G}{W}, {T}: Populate.*
 
-- **The life trigger reads toughness as it resolves.** A creature that enters with counters (Kalonian Hydra, Hangarback
-  Walker, Walking Ballista, Wildwood Scourge) is counted with them, so doubled counters mean doubled life. Elder Gargaroth
+- **The life trigger reads toughness as it resolves.** A creature that enters with counters (Kalonian Hydra, Guiding
+  Hydra, Wildwood Scourge) is counted with them, so doubled counters mean doubled life. Elder Gargaroth
   enters as a 6/6 and gives 6.
 - **Populate copies a creature token you control,** counters excluded: a token copy is a new token with the printed
   characteristics. Doubling Season doubles the copy, and each copy is another creature entering, so
@@ -44,11 +44,11 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Ramp (11) | Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Elvish Mystic, Llanowar Elves, Birds of Paradise, Topiary Lecturer, Hardbristle Bandit, Cultivate, Cartographer's Survey | Turn 2-3 mana for the four-to-five-mana engine pieces. Five mana creatures (Topiary Lecturer grows with the counter doublers; Hardbristle Bandit and Birds make any colour), four rocks, Cultivate for basics and Cartographer's Survey for two lands of any type (two landfall triggers with Felidar Retreat) |
 | Counter engine (6) | Doubling Season, Branching Evolution, Innkeeper's Talent, Conclave Mentor, Cathars' Crusade, Black Panther | Multiply counters and tokens (Season doubles both, Branching doubles +1/+1 counters on your creatures, Innkeeper's Talent doubles every counter at level 3) or add them (Conclave Mentor adds one, Cathars' Crusade puts one on each creature for each creature entering, Black Panther puts one on a land for each creature entering and moves the pile onto a creature for {3} with a card and the life) |
 | Emiel and blink (5) | Emiel the Blessed, Restoration Angel, Flickerwisp, Ephemerate, Sunpearl Kirin | Replay enters triggers and give each creature a new Trostani life gain; Emiel adds a counter to each entering creature for {G/W} |
-| Bodies (13) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Guiding Hydra, Hangarback Walker, Walking Ballista, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the X creatures are mana sinks that scale with the doublers |
+| Bodies (12) | Kalonian Hydra, Wildwood Scourge, Genesis Hydra, Guiding Hydra, Mirri Weatherlight Duelist, Vinelasher Adept, Elder Gargaroth, Satyr Wayfinder, Serra Angel, The Doctor EMH, Tireless Tracker, Wall of Omens | Creatures that enter with counters, grow from them or pay out when they enter; the two Hydras that enter with X counters are the mana sinks that scale with the doublers; Mirri is a 3/2 first striker that limits attackers while she is tapped |
 | Lifegain and wins (6) | Archangel of Thune, Felidar Sovereign, Aetherflux Reservoir, Rhox Faithmender, Heliod Sun-Crowned, Craterhoof Behemoth | Make the life total the clock; Craterhoof finishes a wide board |
 | Pillowfort (3) | Thalia the Survivor, Archon of Absolution, Sphere of Safety | Archon of Absolution and Sphere of Safety make attacking you cost mana while the life total climbs; Thalia is a lifelink body that taxes the opponents' noncreature spells |
 | Reset (2) | Sunblast Angel, Austere Command | Two sweepers the deck can cast when it is behind; Austere Command picks two modes, so it can leave the enchantments or your creatures |
-| Tokens and populate (3) | Call of the Conclave, Felidar Retreat, Elspeth Sun's Champion | Tokens for Trostani to copy and for Doubling Season to double: Call of the Conclave makes a 3/3 Centaur for {G}{W} (the biggest copy for populate), Felidar Retreat a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn |
+| Tokens and populate (4) | Call of the Conclave, Felidar Retreat, Elspeth Sun's Champion, Ugin the Ineffable | Tokens for Trostani to copy and for Doubling Season to double: Call of the Conclave makes a 3/3 Centaur for {G}{W} (the biggest copy for populate), Felidar Retreat a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn, Ugin a 2/2 Spirit a turn that draws the exiled card when it leaves |
 | Draw and selection (5) | Guardian Project, Sylvan Library, Follow the Lumarets, Malevolent Rumble, Something Worth Saving | Refill; the creature-heavy list triggers Guardian Project constantly. The three cheap selection spells find a creature, land or permanent (Follow the Lumarets takes two with a life gain that turn); Malevolent Rumble and Something Worth Saving put the other cards into the graveyard, and the deck cannot get them back |
 | Tutors (2) | Green Sun's Zenith, Eladamri's Call | Find a creature (Zenith: a green one, X or less) or any creature (Eladamri's Call) |
 | Interaction and protection (8) | Swords to Plowshares, Path to Exile, Generous Gift, Darksteel Mutation, Heroic Intervention, Teferi's Protection, Akroma's Will, Flawless Maneuver | Spot removal, and the four cards that protect the engine from a sweeper or exile (Witch Enchanter, counted with the lands, is the artifact and enchantment answer) |
@@ -57,7 +57,7 @@ Plus 35 lands (see "Mana").
 
 ### How the deck wins
 
-Four lines. Lines 1 and 2 are the plan; 3 and 4 finish when the board or the life total is ready.
+Three lines. Lines 1 and 2 are the plan; line 3 finishes when the board is ready.
 
 #### Line 1: the life total
 
@@ -75,8 +75,7 @@ Four lines. Lines 1 and 2 are the plan; 3 and 4 finish when the board or the lif
 as multipliers: a single +1/+1 counter becomes 2 with Season, 4 with Branching, and 8 with the level 3 Talent; Conclave
 Mentor adds one before each doubling is applied, in the order you choose.
 
-- **Entering with counters:** Kalonian Hydra enters with four counters, Guiding Hydra, Hangarback Walker or Walking Ballista with X, and
-  Wildwood Scourge with X. With Doubling Season Kalonian enters with eight; with Season and Branching, sixteen.
+- **Entering with counters:** Kalonian Hydra enters with four counters, Guiding Hydra or Wildwood Scourge with X. With Doubling Season Kalonian enters with eight; with Season and Branching, sixteen.
 - **Kalonian Hydra's attack trigger doubles the counters on each creature you control;** the doubling is put as counters, so
   Doubling Season doubles it again (a creature with three counters ends at nine, not six). A creature with no counters stays
   at none.
@@ -98,6 +97,14 @@ Mentor adds one before each doubling is applied, in the order you choose.
 - **Call of the Conclave** ({G}{W} sorcery) makes a 3/3 Centaur: Trostani gains 3 life when it enters (6 with Doubling Season, which
   makes two), populate copies it, and each token is a trigger for Cathars' Crusade and Black Panther. A token that is blinked is
   gone for good, so do not blink it.
+- **Ugin, the Ineffable** ({6}, loyalty 4) +1 exiles the top card of your library face down and makes a 2/2 Spirit (Trostani gains
+  2 life, populate can copy it, and it is a trigger for Cathars' Crusade and Black Panther); when that Spirit leaves the
+  battlefield, you put the exiled card into your hand, so a blink or a removal spell on the Spirit draws the card. -3 destroys a
+  coloured permanent: your own engine enchantments and creatures are coloured too, so choose the target with care. Colourless
+  spells cost {2} less (Sol Ring, Arcane Signet, Talisman of Unity and Aetherflux Reservoir).
+- **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike) makes an opponent block with at most one creature when she
+  attacks, and while she is tapped no more than one creature can attack you each combat: attack with her when the board is
+  safe, and she then guards your life total through the opponents' turns. She does not enter with counters, so Trostani gains 2.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
   Doubling Season doubles it) or a +1/+1 counter on each creature you control (the doublers apply, and
   Wildwood Scourge grows once for each other creature that gets one).
@@ -106,26 +113,10 @@ Mentor adds one before each doubling is applied, in the order you choose.
 - **Counters are lost when a creature is blinked or bounced:** blink the creature with an enters trigger and few counters,
   not Kalonian Hydra.
 
-#### Line 3: Heliod, Sun-Crowned + Walking Ballista
-
-**Heliod, Sun-Crowned** ({2}{W}): *Whenever you gain life, put a +1/+1 counter on target creature or enchantment you
-control. {1}{W}: Another target creature gains lifelink until end of turn.* **Walking Ballista** ({X}{X}): *Remove a +1/+1
-counter: it deals 1 damage to any target.*
-
-1. With Ballista holding at least two counters, pay {1}{W}: Ballista gains lifelink until end of turn.
-2. Remove a counter and ping an opponent. Lifelink gains you 1 life, Heliod puts a counter on Ballista, and the Ballista is
-   back where it started. Repeat for as much damage as the table has life.
-
-- **It needs {1}{W} once and Ballista with two counters,** so one stays after the first ping: with a single counter the
-  Ballista dies as the cost is paid and Heliod's trigger has no Ballista to target. Any doubler (Doubling Season,
-  Branching Evolution, Innkeeper's Talent level 3, Conclave Mentor) makes each loop a net gain of counters.
-- **Heliod is an enchantment even when it is not a creature,** so a Disenchant or Boseiju can remove it: keep Heroic Intervention or Teferi's Protection up.
-- **Name it before the game:** it is a two-card infinite combo (see "Bracket and Rule 0").
-
-#### Line 4: Craterhoof Behemoth
+#### Line 3: Craterhoof Behemoth
 
 **Craterhoof Behemoth** ({5}{G}{G}{G}): *Haste. When it enters, creatures you control gain trample and get +X/+X until end
-of turn, where X is the number of creatures you control.* Elspeth, Sun's Champion's three Soldiers (six with Doubling Season), Trostani's populate and Hangarback Walker's Thopters fill the board.
+of turn, where X is the number of creatures you control.* Elspeth, Sun's Champion's three Soldiers (six with Doubling Season), Trostani's populate and Ugin's Spirits fill the board.
 Eladamri's Call and Green Sun's Zenith (X=8) find it.
 
 ### Game plan
@@ -136,7 +127,7 @@ Eladamri's Call and Green Sun's Zenith (X=8) find it.
    then Branching Evolution and Doubling Season, then the creatures that enter with counters.
 3. **Emiel's {3} blink** replays a creature's enters trigger and gives another Trostani gain. Good targets: Satyr Wayfinder (a land
    from the top four), The Doctor (a counter on each countered creature), Wall of Omens (a card), Restoration Angel, Sunpearl Kirin and
-   Flickerwisp. Do not blink Walking Ballista, Genesis Hydra or Guiding Hydra (they return with no counters and die; Genesis Hydra's reveal is a cast trigger, so a blink never repeats it) or a creature loaded with counters.
+   Flickerwisp. Do not blink Genesis Hydra or Guiding Hydra (they return with no counters and die; Genesis Hydra's reveal is a cast trigger, so a blink never repeats it) or a creature loaded with counters.
 4. **Turn 5+: the life total.** Sit above 40, play Felidar Sovereign and, if the table can't punish a stall, finish with
    Aetherflux Reservoir or a Craterhoof turn.
 5. **Hold the wipes.** Cast Austere Command or Sunblast Angel only when the board is lost. Sunblast Angel destroys all
@@ -155,7 +146,7 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 - **Green Sun's Zenith:** the green creature the board is missing: Elder Gargaroth (X=5) for a body that gains life or
   draws, Kalonian Hydra (X=5) with Doubling Season, Craterhoof (X=8) as the finisher. Do not fetch Wildwood Scourge: it
   enters with X counters and X would be zero.
-- **Eladamri's Call:** any creature: the Ballista or Felidar Sovereign for a win, Emiel when the engine needs the counters.
+- **Eladamri's Call:** any creature: Felidar Sovereign for a win, Emiel when the engine needs the counters.
 
 ### Protecting the engine
 
@@ -169,8 +160,8 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 
 ## What the simulator cannot do yet
 
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/trostani.toml` holds the Heliod
-  and Ballista line and priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/trostani.toml` holds the
+  priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
   Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
   Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
   and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
@@ -200,9 +191,8 @@ tapped and makes {G} only, and Talisman of Unity, {G} or {W} for 1 damage to you
 
 ## Bracket and Rule 0
 
-Bracket 3 or 4, by what the table allows: one Game Changer (Teferi's Protection) and one two-card infinite, Heliod,
-Sun-Crowned + Walking Ballista (a late-game combo with no way to start it early). Commander Spellbook also lists Archangel of Thune + Walking Ballista for this list (`data/spellbook/trostani.json`); check its steps before you name it at a table. There are no extra turns and no mass
-land destruction. Tell the table before the game about the infinite and Aetherflux Reservoir (50 damage for 50 life, as often as the
+Bracket 3: one Game Changer (Teferi's Protection) and no two-card infinite combo. There are no extra turns and no mass
+land destruction. Tell the table before the game about Aetherflux Reservoir (50 damage for 50 life, as often as the
 life total allows), that the deck has two sweepers (Austere Command and Sunblast Angel) it only casts when behind, and that Archon of
 Absolution and Sphere of Safety make attacking you cost mana.
 
@@ -211,9 +201,9 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
-**Creatures (33).** Archangel of Thune, Archon of Absolution, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Guiding Hydra, Hangarback Walker, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Walking Ballista, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (32).** Archangel of Thune, Archon of Absolution, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Felidar Sovereign, Flickerwisp, Genesis Hydra, Guiding Hydra, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Mirri Weatherlight Duelist, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
-**Planeswalkers (1).** Elspeth Sun's Champion
+**Planeswalkers (2).** Elspeth Sun's Champion, Ugin the Ineffable
 
 **Enchantments (9).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sylvan Library
 
@@ -266,7 +256,6 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Green Sun's Zenith
 1 Guardian Project
 1 Guiding Hydra
-1 Hangarback Walker
 1 Hardbristle Bandit
 1 Heliod, Sun-Crowned
 1 Heroic Intervention
@@ -274,6 +263,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Kalonian Hydra
 1 Llanowar Elves
 1 Malevolent Rumble
+1 Mirri, Weatherlight Duelist
 1 Moss Diamond
 1 Path of Ancestry
 1 Path to Exile
@@ -297,8 +287,8 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Tireless Tracker
 1 Topiary Lecturer
 1 Trostani, Selesnya's Voice
+1 Ugin, the Ineffable
 1 Vinelasher Adept
-1 Walking Ballista
 1 Wall of Omens
 1 Wildwood Scourge
 1 Witch Enchanter // Witch-Blessed Meadow

@@ -586,6 +586,11 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
     let cards = deck["cards"].as_array_mut().unwrap();
     let cut = cards.iter().position(|c| c == "Sterling Grove").expect("the cut was in the pre-swap deck");
     cards[cut] = json!(CALL);
+    // later swaps on the same deck (trostani-mirri): Walking Ballista for Mirri, Hangarback Walker for Ugin
+    for (out, into) in [("Walking Ballista", "Mirri, Weatherlight Duelist"), ("Hangarback Walker", "Ugin, the Ineffable")] {
+        let at = cards.iter().position(|c| c == out).expect("the later cut was in the pre-swap deck");
+        cards[at] = json!(into);
+    }
     cards.sort_by(|a, b| a.as_str().cmp(&b.as_str()));
     assert_eq!(data, expected, "all other deck records, including the pool, must remain unchanged");
 }
