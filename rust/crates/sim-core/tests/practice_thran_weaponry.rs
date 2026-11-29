@@ -687,3 +687,245 @@ fn a_person_with_a_galvanic_key_only_in_hand_gets_priority_on_their_own_activati
     assert_eq!(size(&g, c), (base.0 + 4, base.1 + 4));
     let _ = (card_name, epow, etgh);
 }
+
+// ======================================================== fixes after the second review
+fn spy(g: &mut Game, inner: Arc<ScriptHuman>, f: impl Fn(&Game, &Request) + Send + Sync + 'static) {
+    g.humans.add(P0, Arc::new(Spy { inner, f: Box::new(f) }));
+}
+
+// ---- N7: no priority between a completed untap effect and the state check
+#[test]
+fn a_rings_copy_of_tezzerets_untap_ends_the_pump_and_kills_before_the_copies_priority_prompt() {
+    let mut g = tbl();
+    let c = token(&mut g, P0, 1);
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    g.perm_mut(w).tapped = true;
+    sim_core::impls::kr_weaponry::resolve_pump(&mut g, w);
+    perm(&mut g, P1, "Elesh Norn, Grand Cenobite"); // -2/-2: the pumped creature is 1/1 overall
+    assert!(g.perm(c).on_bf);
+    perm(&mut g, P0, "Rings of Brighthearth");
+    let t = perm(&mut g, P0, "Tezzeret the Seeker");
+    pool(&mut g, P0, &[('C', 2)]); // the Rings copy
+    let seen: Arc<std::sync::Mutex<Vec<(String, bool)>>> = Arc::new(std::sync::Mutex::new(vec![]));
+    let s2 = seen.clone();
+    let a = use_json(&g, t);
+    let n = AtomicUsize::new(0);
+    let inner = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if r.kind == "priority" {
+            let i = n.fetch_add(1, Ordering::SeqCst);
+            return Answer::Action(if i == 0 { a.clone() } else { json!({"do": "pass"}) });
+        }
+        if r.prompt.ends_with(": which ability?") {
+            return Answer::Pick(r.choices.iter().position(|c| c.contains("untap")).unwrap_or(0));
+        }
+        Answer::Pick(0)
+    }));
+    spy(&mut g, inner, move |g, r| {
+        if r.kind == "priority" {
+            s2.lock().unwrap().push((r.prompt.clone(), g.perm(c).on_bf));
+        }
+    });
+    main_phase(&mut g);
+    let seen = seen.lock().unwrap().clone();
+    let copies =
+        seen.iter().find(|(p, _)| p.contains("The copy of")).unwrap_or_else(|| panic!("no copies prompt: {seen:?}"));
+    assert!(!copies.1, "dead before the copies prompt: {seen:?}");
+    assert!(!g.perm(c).on_bf);
+}
+
+// ---- N5: artifact lands are targets
+#[test]
+fn the_key_menu_lists_artifact_lands_too() {
+    let mut g = tbl();
+    let key = perm(&mut g, P0, GKEY);
+    let cit = lands(&mut g, P0, "Darksteel Citadel", 1, true)[0];
+    let plain = lands(&mut g, P0, "Wastes", 1, true)[0];
+    pool(&mut g, P0, &[('C', 3)]);
+    let a = use_json(&g, key);
+    let h = person(&mut g, vec![a], "{3}, {T}", |r| {
+        if r.prompt == "Galvanic Key: untap which artifact?" {
+            assert!(r.choices.iter().any(|c| c.contains("Darksteel Citadel")), "{:?}", r.choices);
+            assert!(
+                r.choices.iter().all(|c| !c.contains("Wastes")),
+                "a nonartifact land is no target: {:?}",
+                r.choices
+            );
+            r.choices.iter().position(|c| c.contains("Darksteel Citadel"))
+        } else {
+            None
+        }
+    });
+    main_phase(&mut g);
+    assert!(prompts(&h).iter().any(|p| p == "Galvanic Key: untap which artifact?"));
+    assert!(!g.perm(cit).tapped, "the artifact land untapped");
+    assert!(g.perm(plain).tapped);
+    // an opposing artifact land is a target too, and an untapped one is not listed (only tapped artifacts and the Key)
+    let mut g = tbl();
+    let key = perm(&mut g, P0, GKEY);
+    let theirs = lands(&mut g, P1, "Darksteel Citadel", 1, true)[0];
+    lands(&mut g, P0, "Darksteel Citadel", 1, false); // untapped: not offered
+    pool(&mut g, P0, &[('C', 3)]);
+    let a = use_json(&g, key);
+    person(&mut g, vec![a], "{3}, {T}", |r| {
+        if r.prompt == "Galvanic Key: untap which artifact?" {
+            assert_eq!(r.choices.iter().filter(|c| c.contains("Darksteel Citadel")).count(), 1, "{:?}", r.choices);
+            r.choices.iter().position(|c| c.contains("Darksteel Citadel"))
+        } else {
+            None
+        }
+    });
+    main_phase(&mut g);
+    assert!(!g.perm(theirs).tapped, "an opponent's artifact land");
+}
+
+// ---- N6: ward
+#[test]
+fn a_key_on_an_opposing_warded_artifact_pays_the_ward_or_does_nothing() {
+    for (pays, untapped) in [(true, true), (false, false)] {
+        let mut g = tbl();
+        let key = perm(&mut g, P0, GKEY);
+        let cube = perm(&mut g, P1, "Cosmic Cube"); // ward {2}
+        g.perm_mut(cube).tapped = true;
+        pool(&mut g, P0, &[('C', 5)]); // {3} for the Key, {2} for the ward
+        let a = use_json(&g, key);
+        let h = person(&mut g, vec![a], "{3}, {T}", move |r| {
+            if r.prompt == "Galvanic Key: untap which artifact?" {
+                r.choices.iter().position(|c| c.contains("Cosmic Cube"))
+            } else if r.prompt.contains("ward") {
+                Some(if pays { 0 } else { 1 })
+            } else {
+                None
+            }
+        });
+        main_phase(&mut g);
+        assert!(prompts(&h).iter().any(|p| p.contains("ward")), "{:?}", prompts(&h));
+        assert_eq!(!g.perm(cube).tapped, untapped, "ward {}", if pays { "paid" } else { "declined" });
+        assert_eq!(pool_total(&g, P0), if pays { 0 } else { 2 });
+        assert!(g.perm(key).tapped, "the Key's cost was paid either way");
+    }
+}
+
+// ---- N4: Disruptor Flute in practice
+#[test]
+fn a_disruptor_flute_stops_the_persons_activations_without_a_payment() {
+    for name in [W, VKEY, GKEY] {
+        let mut g = tbl();
+        let m = perm(&mut g, P0, name);
+        g.perm_mut(m).data.set(DataKey::Echo, Val::Player(P0));
+        let f = perm(&mut g, P1, "Disruptor Flute");
+        let c = card(&g, name);
+        g.flutes.push((f, c));
+        let ring = perm(&mut g, P0, "Sol Ring");
+        g.perm_mut(ring).tapped = true;
+        pool(&mut g, P0, &[('C', 3)]);
+        let a = use_json(&g, m);
+        let h = person(&mut g, vec![a], "{", |_| None);
+        main_phase(&mut g);
+        assert!(!g.perm(m).tapped, "{name}: not activated");
+        assert_eq!(pool_total(&g, P0), 3, "{name}: nothing paid");
+        assert!(h.told_kind("invalid").iter().any(|t| t.contains("Disruptor Flute")), "{name}: {:?}", h.told());
+    }
+}
+
+// ---- the shroud test with a prompt and a legal-target control
+#[test]
+fn the_key_menu_is_asked_and_leaves_out_a_shrouded_weaponry_but_lists_it_when_nothing_shrouds_it() {
+    for (cloaked, listed) in [(true, false), (false, true)] {
+        let mut g = tbl();
+        let w = perm(&mut g, P0, W);
+        g.perm_mut(w).tapped = true;
+        if cloaked {
+            let cloak = perm(&mut g, P0, "Whispersilk Cloak");
+            g.perm_mut(cloak).attached = Some(w);
+        }
+        let ring = perm(&mut g, P0, "Sol Ring");
+        g.perm_mut(ring).tapped = true;
+        let key = perm(&mut g, P0, GKEY);
+        pool(&mut g, P0, &[('C', 3)]);
+        let a = use_json(&g, key);
+        let h = person(&mut g, vec![a], "{3}, {T}", move |r| {
+            if r.prompt == "Galvanic Key: untap which artifact?" {
+                assert_eq!(r.choices.iter().any(|c| c.contains(W)), listed, "{:?}", r.choices);
+                r.choices.iter().position(|c| c.contains("Sol Ring"))
+            } else {
+                None
+            }
+        });
+        main_phase(&mut g);
+        assert!(prompts(&h).iter().any(|p| p == "Galvanic Key: untap which artifact?"), "the menu must be asked");
+        assert!(!g.perm(ring).tapped, "the Key resolved on the legal target");
+    }
+}
+
+// ---- Rings copies of the corrected pump: a creature entering between the original and its copy
+#[test]
+fn a_rings_copy_covers_the_creatures_there_when_it_resolves_not_those_of_the_first_activation() {
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).data.set(DataKey::Echo, Val::Player(P0));
+    perm(&mut g, P0, "Rings of Brighthearth");
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    pool(&mut g, P0, &[('C', 4)]);
+    let a = use_json(&g, w);
+    person(&mut g, vec![a], "{2}, {T}", |_| Some(0));
+    main_phase(&mut g);
+    assert_eq!(pump_count(&g, w), 2);
+    assert_eq!(
+        size(&g, c),
+        (base.0 + 4, base.1 + 4),
+        "both the copy and the original covered the creature that was there"
+    );
+    let late = token(&mut g, P1, 2);
+    assert_eq!(size(&g, late), base, "a creature that enters after both gets nothing");
+}
+
+// ---- F10: the target is re-checked as the ability resolves (a real response from the table)
+#[test]
+fn an_opposing_artifact_that_phases_out_in_response_is_not_untapped() {
+    for (respond, untapped) in [(true, false), (false, true)] {
+        let mut g = tbl();
+        let key = perm(&mut g, P0, GKEY);
+        let signet = perm(&mut g, P1, "Arcane Signet");
+        g.perm_mut(signet).tapped = true;
+        pool(&mut g, P0, &[('C', 3)]);
+        g.player_mut(P1).hand.clear();
+        hand(&mut g, P1, &["Teferi's Protection"]);
+        pool(&mut g, P1, &[('W', 1), ('C', 2)]);
+        let done = std::sync::Mutex::new(false);
+        let h1 = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if r.kind == "priority" {
+                let mut d = done.lock().unwrap();
+                if respond && !*d && r.prompt.contains("activates Galvanic Key") {
+                    *d = true;
+                    return Answer::Action(json!({"do": "cast", "card": 0}));
+                }
+                return Answer::Action(json!({"do": "pass"}));
+            }
+            Answer::Pick(0)
+        }));
+        h1.set_autopass("all");
+        g.humans.add(P1, h1.clone());
+        let a = use_json(&g, key);
+        person(&mut g, vec![a], "{3}, {T}", |r| {
+            if r.prompt == "Galvanic Key: untap which artifact?" {
+                r.choices.iter().position(|c| c.contains("Arcane Signet"))
+            } else {
+                None
+            }
+        });
+        main_phase(&mut g);
+        assert!(g.perm(key).tapped, "the Key's cost was paid");
+        assert_eq!(pool_total(&g, P0), 0);
+        assert_eq!(
+            !g.perm(signet).tapped,
+            untapped,
+            "Teferi's Protection {}",
+            if respond { "cast: phased out, not untapped" } else { "not cast: untapped" }
+        );
+        if respond {
+            assert!(g.perm(signet).phased, "the response happened: {:?}", h1.told());
+        }
+    }
+}

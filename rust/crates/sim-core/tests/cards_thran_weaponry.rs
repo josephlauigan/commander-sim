@@ -865,3 +865,312 @@ fn a_flash_galvanic_key_in_hand_that_is_castable_but_cannot_activate_is_not_cast
     assert_eq!(pump_count(&g, w), 0);
     assert_eq!(g.player(P0).hand.len(), 1);
 }
+
+// ======================================================== fixes after the second review
+/// Weaponry, the named untappers, `wastes` Wastes and a plain 4-power attacker (not the commander): the defender's life is
+/// set by the test to what `n` pumps of +2 reach
+fn plain_table(keys: &[&str], wastes: usize) -> (Game, PermId, PermId) {
+    let (mut g, _karn, w) = loop_table(keys, wastes);
+    let a = token(&mut g, P0, 4);
+    (g, w, a)
+}
+
+fn set_life_for(g: &mut Game, a: PermId, pumps: i32) {
+    let l = epow(g, a) + 2 * pumps;
+    g.player_mut(P1).life = l;
+}
+
+fn spent(g: &Game) -> usize {
+    g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count()
+}
+
+// ---- N1: a Key cast in the loop keeps its {T} for its own cost
+#[test]
+fn a_flashed_in_key_cannot_pay_mana_and_also_be_tapped_for_its_own_cost() {
+    // Urza and nine Treasures; every artifact but Weaponry is tapped (so Urza's "tap an artifact" can only use the new Key);
+    // Galvanic Key in hand: {2} + ({2} cast + {3}) + {2} = nine Treasures, all of them
+    let (mut g, _karn, w) = loop_table(&[], 0);
+    perm(&mut g, P0, "Urza, Lord High Artificer");
+    for m in g.player(P0).perms.clone() {
+        if m != w {
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    zones::add_treasure(&mut g, P0, 9).unwrap();
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    let a = token(&mut g, P0, 4);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2, "two activations");
+    let key = named(&g, P0, GKEY);
+    assert_eq!(key.len(), 1);
+    assert!(g.perm(key[0]).tapped, "the Key was tapped once, as its cost");
+    assert_eq!(
+        g.player(P0).treasures,
+        0,
+        "all nine mana were spent: the Key did not pay for itself with its own Urza mana"
+    );
+}
+
+// ---- N2: a hand Key must be usable once it is out
+#[test]
+fn a_hand_key_that_would_enter_tapped_or_could_not_target_weaponry_is_not_counted() {
+    // Blind Obedience: artifacts the opponents control enter tapped, so the Key can't pay {T}
+    let (mut g, w, a) = plain_table(&[], 9);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    perm(&mut g, P1, "Blind Obedience");
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0, "no plan");
+    assert_eq!(spent(&g), 0, "nothing spent");
+    assert_eq!(g.player(P0).hand.len(), 1);
+    // control: the same position without the enchantment is played out
+    let (mut g, w, a) = plain_table(&[], 9);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+    // a shrouded Weaponry (Whispersilk Cloak): the hand Key could not target it
+    let (mut g, w, a) = plain_table(&[], 9);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    let cloak = perm(&mut g, P0, "Whispersilk Cloak");
+    g.perm_mut(cloak).attached = Some(w);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0);
+    assert_eq!(spent(&g), 0);
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
+
+// ---- N3: loss prevention the engine applies
+#[test]
+fn the_ai_does_not_loop_against_angels_grace_phyrexian_unlife_or_serras_emblem_but_commander_kills_stay() {
+    let life_loop = |setup: &dyn Fn(&mut Game)| -> i64 {
+        let (mut g, w, a) = plain_table(&[VKEY, GKEY], 10);
+        set_life_for(&mut g, a, 3);
+        setup(&mut g);
+        attack(&mut g, &[a], &[]);
+        assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped) || pump_count(&g, w) == 0);
+        pump_count(&g, w)
+    };
+    assert_eq!(life_loop(&|_| {}), 3, "control");
+    assert_eq!(
+        life_loop(&|g| {
+            let st = g.turn_stamp();
+            g.player_mut(P1).flag_turn.insert(sim_core::sym::intern("stax_grace"), st);
+        }),
+        0,
+        "Angel's Grace is active"
+    );
+    assert_eq!(
+        life_loop(&|g| {
+            perm(g, P1, "Phyrexian Unlife");
+        }),
+        0,
+        "Phyrexian Unlife: the life branch is refused"
+    );
+    assert_eq!(
+        life_loop(&|g| {
+            token(g, P1, 1);
+            g.player_mut(P1).emblems.push("serra");
+        }),
+        0,
+        "Serra's emblem: damage can't take the life below 1"
+    );
+    // commander damage still works under Unlife
+    let (mut g, karn, w) = loop_table(&[VKEY], 10);
+    perm(&mut g, P1, "Phyrexian Unlife");
+    g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 2;
+    attack(&mut g, &[karn], &[]);
+    assert_eq!(pump_count(&g, w), 1, "21 commander damage is a loss Unlife does not stop");
+    // but not under Angel's Grace
+    let (mut g, karn, w) = loop_table(&[VKEY], 10);
+    let st = g.turn_stamp();
+    g.player_mut(P1).flag_turn.insert(sim_core::sym::intern("stax_grace"), st);
+    g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 2;
+    attack(&mut g, &[karn], &[]);
+    assert_eq!(pump_count(&g, w), 0, "Angel's Grace stops both");
+}
+
+// ---- N4: Disruptor Flute
+#[test]
+fn a_disruptor_flute_naming_weaponry_or_a_key_stops_their_activations_in_the_ai_plan() {
+    let name_it = |g: &mut Game, n: &str| {
+        let f = perm(g, P1, "Disruptor Flute");
+        let c = card(g, n);
+        g.flutes.push((f, c));
+    };
+    let (mut g, w, a) = plain_table(&[VKEY], 10);
+    set_life_for(&mut g, a, 1);
+    name_it(&mut g, W);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0, "Weaponry's abilities can't be activated");
+    assert_eq!(spent(&g), 0, "nothing paid");
+    let (mut g, w, a) = plain_table(&[VKEY], 10);
+    set_life_for(&mut g, a, 2);
+    name_it(&mut g, VKEY);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0, "a named Voltaic Key is no untapper: one activation is not enough");
+    // a Galvanic Key in hand that the Flute names is not cast
+    let (mut g, w, a) = plain_table(&[], 10);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    name_it(&mut g, GKEY);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0);
+    assert_eq!(g.player(P0).hand.len(), 1);
+    // control: nothing named
+    let (mut g, w, a) = plain_table(&[VKEY], 10);
+    set_life_for(&mut g, a, 2);
+    perm(&mut g, P1, "Disruptor Flute");
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+}
+
+// ---- F4: control history
+#[test]
+fn echo_is_due_again_after_a_steal_and_return_and_a_lapsed_echo_does_not_come_back() {
+    // steal and return before the next upkeep
+    let mut g = tbl();
+    lands(&mut g, P0, "Wastes", 4, false);
+    let w = perm(&mut g, P0, W);
+    perm(&mut g, P0, KARN);
+    perm(&mut g, P0, VKEY);
+    upkeep(&mut g); // paid; marked for P0
+    assert!(g.perm(w).on_bf);
+    assert!(gain_control(&mut g, P1, w, Duration::Permanent));
+    assert!(gain_control(&mut g, P0, w, Duration::Permanent));
+    // P0 has no mana now and the Key is gone: echo must be asked again and is not paid
+    for l in g.player(P0).lands.clone() {
+        g.perm_mut(l).tapped = true;
+    }
+    g.player_mut(P0).mana.set_art(0);
+    let vk = named(&g, P0, VKEY)[0];
+    zones::die(&mut g, vk, "destroy").unwrap();
+    upkeep(&mut g);
+    assert!(!g.perm(w).on_bf, "it came under P0's control again: echo again, unpaid");
+    // abilities off at the first eligible upkeep: no echo then, and none when they come back
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).neutered = true;
+    upkeep(&mut g);
+    assert!(g.perm(w).on_bf, "no echo trigger without the ability");
+    g.perm_mut(w).neutered = false;
+    upkeep(&mut g);
+    assert!(g.perm(w).on_bf, "it did not come under P0's control since their last upkeep: no late echo");
+    // control: a Weaponry that was never handled is asked at its first upkeep with abilities
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    upkeep(&mut g);
+    assert!(!g.perm(w).on_bf, "sacrificed: no Key, no Karn");
+    // phased out across the upkeep counts the same
+    let mut g = tbl();
+    let w = perm(&mut g, P0, W);
+    g.perm_mut(w).phased = true;
+    upkeep(&mut g);
+    g.perm_mut(w).phased = false;
+    upkeep(&mut g);
+    assert!(g.perm(w).on_bf);
+}
+
+// ---- planner refresh
+#[test]
+fn a_planner_forecast_that_untaps_weaponry_does_not_revive_its_pump_on_a_later_tap() {
+    let mut g = tbl();
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    let w = tapped_pumped(&mut g, 1);
+    sim_core::ai::planner::next_turn(&mut g, P0).unwrap();
+    assert!(!g.perm(w).tapped, "the forecast untapped it");
+    g.perm_mut(w).tapped = true; // tapped again for mana in the forecast
+    assert_eq!(size(&g, c), base);
+    assert_eq!(pump_count(&g, w), 0);
+}
+
+// ---- two Weaponries, and a creature that leaves and returns
+#[test]
+fn two_weaponries_stack_independently_and_a_creature_that_returns_is_a_new_object() {
+    let mut g = tbl();
+    let c = token(&mut g, P1, 2);
+    let base = size(&g, c);
+    let (w1, w2) = (tapped_weaponry(&mut g), tapped_weaponry(&mut g));
+    resolve_pump(&mut g, w1);
+    resolve_pump(&mut g, w2);
+    resolve_pump(&mut g, w2);
+    assert_eq!(size(&g, c), (base.0 + 6, base.1 + 6), "three activations on two sources");
+    untap(&mut g, w2);
+    check_state(&mut g).unwrap();
+    assert_eq!(size(&g, c), (base.0 + 2, base.1 + 2), "only the first source's effect is left");
+    // a creature that dies and a new one entering is not covered by the old record
+    zones::die(&mut g, c, "destroy").unwrap();
+    let d = token(&mut g, P1, 2);
+    assert_eq!(size(&g, d), base, "a new object");
+}
+
+// ---- F9/N2: a real removal spell from the table, in the Key's windows
+/// P1 is a person with Swords to Plowshares and {W} in the pool: they cast it on P0's plain attacker the first time they
+/// get priority with a prompt containing `when`
+fn p1_swords_when(g: &mut Game, when: &'static str) -> Arc<ScriptHuman> {
+    g.player_mut(P1).hand.clear();
+    hand(g, P1, &["Swords to Plowshares"]);
+    g.player_mut(P1).pool.add('W', 1);
+    let done = Mutex::new(false);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            let mut d = done.lock().unwrap();
+            if !*d && r.prompt.contains(when) {
+                *d = true;
+                return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        match r.choices.iter().position(|c| c.contains("Token")) {
+            Some(i) => Answer::Pick(i),
+            None => Answer::Pick(0),
+        }
+    }));
+    h.set_autopass("all");
+    g.humans.add(P1, h.clone());
+    h
+}
+
+#[test]
+fn removal_in_response_to_the_flash_key_spell_stops_the_loop_before_the_keys_activation_is_paid() {
+    let (mut g, w, a) = plain_table(&[], 9);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    p1_swords_when(&mut g, "casts Galvanic Key");
+    attack(&mut g, &[a], &[]);
+    assert!(!g.perm(a).on_bf, "the only free attacker was exiled in response");
+    let key = named(&g, P0, GKEY);
+    assert_eq!(key.len(), 1, "the Key spell resolved");
+    assert!(!g.perm(key[0]).tapped, "its activation was not paid for: the attack was no longer lethal");
+    assert_eq!(spent(&g), 4, "{{2}} for the first activation and {{2}} for the Key, nothing more");
+    // control: with no response the whole loop is paid for
+    let (mut g, w2, a) = plain_table(&[], 9);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w2), 2);
+    assert_eq!(spent(&g), 9);
+    let _ = w;
+}
+
+#[test]
+fn removal_in_response_to_a_keys_untap_stops_the_loop_before_the_next_activation_is_paid() {
+    let (mut g, w, a) = plain_table(&[VKEY, GKEY], 10);
+    set_life_for(&mut g, a, 3); // three activations
+    p1_swords_when(&mut g, "activates Voltaic Key");
+    attack(&mut g, &[a], &[]);
+    assert!(!g.perm(a).on_bf, "exiled in response to the first untap");
+    assert_eq!(spent(&g), 3, "{{2}} + {{1}}: the loop paid for nothing after the response");
+    assert_eq!(pump_count(&g, w), 0, "the held activation resolved with Weaponry untapped: nothing");
+    assert!(!g.perm(named(&g, P0, GKEY)[0]).tapped, "the Galvanic Key was never used");
+}
