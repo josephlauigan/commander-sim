@@ -84,7 +84,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    mana cannot pay for it), Quicksilver Amulet and Steel Overseer. Quicksilver Amulet ({4}, {T}: put a creature card from your hand
    onto the battlefield, at instant speed and without casting it, so a counterspell and cast triggers never see it) is paid by Karn's mana:
    it puts Blightsteel Colossus, Mycosynth Golem, Triplicate Titan or Cityscape Leveler (which then skips its on-cast trigger) onto the battlefield for
-   {4}. It works only from the hand, so Karn can't be put in with it, and with only 14 other creatures it often has nothing worth casting: keep
+   {4}. It works only from the hand (not the command zone: after Command Beacon returns Karn to your hand it can put him in), and with only 14 other creatures it often has nothing worth casting: keep
    it for a hand that holds a seven-drop or bigger.
 
 ### How the deck wins
