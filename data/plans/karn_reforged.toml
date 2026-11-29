@@ -44,23 +44,10 @@ cards = ["Mycosynth Golem"]
 when = ["hand:golem_followups>=1"]
 value = 84
 
-# Thran Weaponry package (2026-11-29, PROVISIONAL: untuned by any sim). Galvanic Key has no tags the profile reads, so it was
-# never cast without a row, and Thran Weaponry's derived priority casts it with no untapper to use it. The two Keys are cheap
-# artifacts: cast once Karn is out (his upkeep mana pays them), below the mana and the threats (Voltaic Key keeps its derived
-# priority before that). Weaponry (cost {4}, echo {4}) is worth casting only as the finisher of the pump loop, so only with
-# Karn out and an untapper in hand or on the battlefield, else not at all (`else = 0`); the AI pays the echo under the same
-# condition and only the lethal loop of impls/kr_weaponry.rs activates it.
-[[prio]]
-cards = ["Voltaic Key", "Galvanic Key"]
-when = ["commander-out"]
-value = 45
-
-[[prio]]
-cards = ["Thran Weaponry"]
-when = ["commander-out & (hand:untappers>=1 | bf:untappers>=1)"]
-value = 40
-else = 0
+# Thran Weaponry package (2026-11-29, PROVISIONAL: untuned by any sim): no plan rows. The cast values of Thran Weaponry (40 with
+# Karn on the battlefield and a Key on the battlefield or in the real hand, else 0) and of Galvanic Key (45 with Karn out) are card
+# code (impls/kr_weaponry.rs `weaponry_prio`, `galvanic_prio`), because the plan conditions `hand:` and `commander-out` count
+# exiled cards staged in the hand and a phased-out commander. Voltaic Key keeps its derived priority (it is in another deck too).
 
 [sets]
-untappers = ["Voltaic Key", "Galvanic Key"]
 golem_followups = ["Blightsteel Colossus", "Wurmcoil Engine", "Cityscape Leveler", "Hangarback Walker", "Solemn Simulacrum", "Duplicant", "Foundry Inspector", "Karn, Legacy Reforged", "Ornithopter", "Platinum Angel", "Steel Hellkite", "Steel Overseer", "Triplicate Titan"]
