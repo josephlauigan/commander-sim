@@ -36,12 +36,12 @@
 //! does not spend a Key as a mana source (Voltaic Key's untap chain). Nothing else is done with Weaponry: a pump that
 //! is not lethal is never activated.
 
-use crate::cards::CardDb;
+use crate::cards::{CardDb, Colors};
 use crate::engine::combat::{poison_hit, tap_sick};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::stack::{abilities_answered, ability_run, drop_held, hold_ability, settle_held, trigger_window};
 use crate::engine::values::{
-    cmd_dmg_by, colors_of, epow, hand_proper, is_artifact_perm, protected_from, shielded, untargetable,
+    cmd_dmg_by, colors_of, epow, hand_proper, is_artifact_perm, protected_from, shielded, stopped, untargetable,
     untargetable_by_its_controller,
 };
 use crate::engine::zones::die;
@@ -87,6 +87,7 @@ pub fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
         && !g.perm(m).tapped
         && !g.perm(m).neutered
         && !tap_sick(g, m)
+        && !stopped(g, g.perm(m).name) // Disruptor Flute names it (its activation is not a spell: no tax)
         && !crate::cardcode::ability_locked(g, m, p)
 }
 
@@ -227,15 +228,17 @@ fn release(g: &mut Game, held: Vec<PermId>) {
     }
 }
 
-fn payable(g: &mut Game, p: PlayerId, n: u32, keep: &[PermId]) -> bool {
-    let held = hold_down(g, keep);
+fn payable(g: &mut Game, p: PlayerId, n: u32) -> bool {
+    let keep = reserved(g, p);
+    let held = hold_down(g, &keep);
     let ok = can_pay(g, p, n, "", false);
     release(g, held);
     ok
 }
 
-fn pay_guarded(g: &mut Game, p: PlayerId, n: u32, keep: &[PermId]) -> Res<bool> {
-    let held = hold_down(g, keep);
+fn pay_guarded(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
+    let keep = reserved(g, p); // computed now: a Key cast a moment ago is on the battlefield and keeps its {T} for its own cost
+    let held = hold_down(g, &keep);
     let ok = if can_pay(g, p, n, "", false) { pay(g, p, n, "", false) } else { Ok(false) };
     release(g, held);
     ok
@@ -266,8 +269,7 @@ fn echo_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             Some("Thran Weaponry: pay its echo cost {4}? (otherwise sacrifice it)".to_string()),
         )?
     } else {
-        let keep = reserved(g, p);
-        holds_untapper(g, p) && karn_out(g, p) && pay_guarded(g, p, ECHO, &keep)?
+        holds_untapper(g, p) && karn_out(g, p) && pay_guarded(g, p, ECHO)?
     };
     if pays {
         crate::glog!(g, "    {} pays {{4}} for Thran Weaponry's echo", name);
@@ -320,23 +322,35 @@ pub fn karn_first(g: &Game, real: &mut [Trigger], on_top: bool) {
 }
 
 // ================================================================== targets, locks and a person's priority
-/// can Key `src` (its controller's) target artifact `t`: on the battlefield and phased in, an artifact, and not shrouded, hexproof
-/// (an opponent's) or protected from the Key (its own controller's own shroud, Whispersilk Cloak or Lightning Greaves too)
-pub fn key_target_ok(g: &Game, src: PermId, t: PermId) -> bool {
+/// can a Key of `controller` (of these colours) target artifact `t`: on the battlefield and phased in, an artifact, and not
+/// shrouded, hexproof (an opponent's) or protected from the Key (its own controller's own shroud, Whispersilk Cloak or
+/// Lightning Greaves too)
+fn target_ok(g: &Game, controller: PlayerId, colors: Colors, t: PermId) -> bool {
     if !live(g, t) || !is_artifact_perm(g, t) {
         return false;
     }
-    if g.perm(t).owner == g.perm(src).owner {
-        !untargetable_by_its_controller(g, t, colors_of(g, src))
+    if g.perm(t).owner == controller {
+        !untargetable_by_its_controller(g, t, colors)
     } else {
-        !(untargetable(g, t) || protected_from(g, t, colors_of(g, src)))
+        !(untargetable(g, t) || protected_from(g, t, colors))
     }
+}
+
+/// can Key `src` (its controller's) target artifact `t` (`target_ok`)
+pub fn key_target_ok(g: &Game, src: PermId, t: PermId) -> bool {
+    target_ok(g, g.perm(src).owner, colors_of(g, src), t)
+}
+
+/// a Galvanic Key (card `c`) that p cast from hand could target Weaponry `w` once it is out
+fn hand_target_ok(g: &Game, p: PlayerId, c: CardId, w: PermId) -> bool {
+    target_ok(g, p, g.db.get(c).colors, w)
 }
 
 /// would a Galvanic Key that p cast from hand be unable to activate when it entered: a lock that names it (Pithing Needle) or
 /// stops artifacts' abilities (Collector Ouphe, Karn, the Great Creator, Grand Abolisher, Myrel, Abeyance, split second)
 fn hand_key_locked(g: &Game, p: PlayerId) -> bool {
     if crate::impls::t6_stax::needle_stops(g, GALVANIC)
+        || stopped(g, GALVANIC) // Disruptor Flute
         || (g.locks_used && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g)))
     {
         return true;
@@ -363,7 +377,8 @@ fn hand_key(g: &Game, p: PlayerId) -> Option<CardId> {
     let (gn, pips) = cost_of(g, p, c);
     (can_pay_spell(g, p, c, gn, &pips, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
-        && !hand_key_locked(g, p))
+        && !hand_key_locked(g, p)
+        && !crate::engine::repl::enters_tapped(g, p, None)) // an artifact entering tapped (Blind Obedience) can't pay {T}
     .then_some(c)
 }
 
@@ -431,7 +446,7 @@ fn untappers(g: &Game, p: PlayerId, w: PermId) -> Vec<Ut> {
             out.push(Ut::Key(m, galvanic_cost(g, p)));
         }
     }
-    if let Some(c) = hand_key(g, p) {
+    if let Some(c) = hand_key(g, p).filter(|&c| hand_target_ok(g, p, c, w)) {
         let (gn, pips) = cost_of(g, p, c);
         out.push(Ut::Hand(c, gn + pips.chars().count() as u32 + galvanic_cost(g, p)));
     }
@@ -469,11 +484,15 @@ fn dmg_to_player(g: &Game, p: PlayerId, d: PlayerId, a: PermId, extra: i32) -> i
 /// life is locked: Flare of Fortitude, Teferi's Protection), or the commander among them reaches 21 commander damage
 /// (which a life lock does not stop). Never against a player who can't lose (Platinum Angel, Herald of Eternal Dawn)
 fn lethal_with(g: &Game, p: PlayerId, d: PlayerId, free: &[PermId], extra: i32) -> bool {
-    if shielded(g, d) || crate::impls::t0_giada::cant_lose(g, d) {
+    if shielded(g, d) || crate::impls::t0_giada::cant_lose(g, d) || crate::impls::t6_stax::grace_active(g, d) {
         return false;
     }
     let total: i32 = free.iter().map(|&a| dmg_to_player(g, p, d, a, extra)).fold(0, i32::saturating_add);
-    (!g.player(d).life_locked && total >= g.player(d).life)
+    // the life branch: not under a life lock, Phyrexian Unlife (0 or less life is no loss; refused conservatively) or Serra's
+    // emblem (damage can't take the life below 1)
+    let mut dealt = total;
+    let floored = crate::impls::alela::serra_floor(g, d, &mut dealt);
+    (!g.player(d).life_locked && !crate::impls::tymna_cards::unlife(g, d) && !floored && dealt >= g.player(d).life)
         || free
             .iter()
             .any(|&a| g.perm(a).is_cmd && cmd_dmg_by(g, d, p, a).saturating_add(dmg_to_player(g, p, d, a, extra)) >= 21)
@@ -483,7 +502,6 @@ fn lethal_with(g: &Game, p: PlayerId, d: PlayerId, free: &[PermId], extra: i32) 
 /// legal payment (Weaponry and the Keys stay untapped to pay their own {T})
 fn plan(g: &mut Game, p: PlayerId, d: PlayerId, w: PermId, free: &[PermId]) -> Option<(u32, Vec<Ut>)> {
     let ups = untappers(g, p, w);
-    let keep = reserved(g, p);
     let mut cost = weaponry_cost(g, p);
     for k in 0..=ups.len() {
         if k > 0 {
@@ -491,14 +509,16 @@ fn plan(g: &mut Game, p: PlayerId, d: PlayerId, w: PermId, free: &[PermId]) -> O
         }
         let n = 1 + k as u32;
         if lethal_with(g, p, d, free, 2 * n as i32) {
-            return payable(g, p, cost, &keep).then(|| (n, ups[..k].to_vec()));
+            return payable(g, p, cost).then(|| (n, ups[..k].to_vec()));
         }
     }
     None
 }
 
-/// Weaponry `w` is untapped in response to the activation just put on the stack, with `u`. True if it untapped
-fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, keep: &[PermId]) -> Res<bool> {
+/// Weaponry `w` is untapped in response to the activation just put on the stack, with `u`. True if it untapped. `still` asks
+/// whether the planned pump still kills: it is asked after a Key has been cast (the table may have answered the spell) and
+/// before the Key's activation is paid for
+fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, still: &dyn Fn(&Game) -> bool) -> Res<bool> {
     let k = match u {
         Ut::Key(k, _) => k,
         Ut::Hand(c, _) => {
@@ -507,13 +527,13 @@ fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, keep: &[PermId]) ->
                 return Ok(false);
             }
             match g.player(p).perms.iter().copied().find(|&m| named(g, m, GALVANIC) && ready(g, p, m)) {
-                Some(k) => k,
-                None => return Ok(false),
+                Some(k) if still(g) => k,
+                _ => return Ok(false), // not out, not usable, or the attack changed while it was cast: spend nothing more
             }
         }
     };
     let cost = if named(g, k, VOLTAIC) { voltaic_cost(g, p) } else { galvanic_cost(g, p) };
-    if !ready(g, p, k) || !key_target_ok(g, k, w) || !pay_guarded(g, p, cost, keep)? {
+    if !ready(g, p, k) || !key_target_ok(g, k, w) || !pay_guarded(g, p, cost)? {
         return Ok(false);
     }
     g.perm_mut(k).tapped = true; // the cost
@@ -572,16 +592,17 @@ pub fn weaponry_pump_lethal(
         2 * n,
         2 * n
     );
-    let keep = reserved(g, p);
+    let pump = 2 * n as i32;
+    let still = |g: &Game| g.player(d).alive && lethal_with(g, p, d, &free_of(g), pump);
     let answered = abilities_answered(g, Some(p));
     let mut held: Vec<Option<u32>> = vec![];
     let r = (|| -> Res {
         for i in 0..n as usize {
             // a response may have changed the attack: spend nothing more if the planned pump no longer kills
-            if i > 0 && (!g.player(d).alive || !lethal_with(g, p, d, &free_of(g), 2 * n as i32)) {
+            if i > 0 && !still(g) {
                 break;
             }
-            if !ready(g, p, w) || !pay_guarded(g, p, weaponry_cost(g, p), &keep)? {
+            if !ready(g, p, w) || !pay_guarded(g, p, weaponry_cost(g, p))? {
                 break;
             }
             g.perm_mut(w).tapped = true; // the cost
@@ -593,7 +614,7 @@ pub fn weaponry_pump_lethal(
                 None
             });
             if let Some(&u) = ups.get(i)
-                && !use_untapper(g, p, w, u, &keep)?
+                && !use_untapper(g, p, w, u, &still)?
             {
                 break; // it stays tapped: what is on the stack resolves
             }
@@ -617,6 +638,40 @@ pub fn weaponry_pump_lethal(
         drop_held(g, id); // an error cut the loop short
     }
     r
+}
+
+// ================================================================== echo history
+/// permanent `m` is changing hands (called where control changes: `control::note_phase_holder`, the steal effects): a Thran
+/// Weaponry's echo is due again for its new controller, however often it was handled before
+pub fn control_changed(g: &mut Game, m: PermId) {
+    if named(g, m, WEAPONRY) {
+        g.perm_mut(m).data.remove(DataKey::Echo);
+    }
+}
+
+/// p's upkeep (after its upkeep triggers were queued): a Weaponry of p's whose abilities are off or that is phased out had
+/// no echo trigger at this upkeep, and it can no longer come under p's control "since the beginning of p's last upkeep" at
+/// the next one: mark it handled for p. Only the permanents with card code (`Game::hooks`) are visited
+pub fn echo_lapse(g: &mut Game, p: PlayerId) {
+    let lapsed: Vec<PermId> = g
+        .hooks
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf && x.owner == p && (x.phased || x.neutered) && named(g, m, WEAPONRY)
+        })
+        .collect();
+    for m in lapsed {
+        g.perm_mut(m).data.set(DataKey::Echo, Val::Player(p));
+    }
+}
+
+/// a completed ability effect (and each of its copies) is done: with a Weaponry pump in the game, the duration cleanup and
+/// the state-based actions run before anyone gets priority (Rings of Brighthearth copies, walker abilities, Tezzeret's
+/// untap); a no-op in every game where no pump has resolved
+pub fn boundary(g: &mut Game) -> Res {
+    if g.pump_live { crate::engine::life::check_state(g) } else { Ok(()) }
 }
 
 // ================================================================== registration

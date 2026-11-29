@@ -1309,6 +1309,7 @@ pub fn resolve_blocks(
                             })
                             .collect();
                         for x in arts {
+                            crate::impls::kr_weaponry::control_changed(g, x);
                             g.player_mut(d).perms.retain(|&y| y != x);
                             let px = g.perm_mut(x);
                             px.owner = p;

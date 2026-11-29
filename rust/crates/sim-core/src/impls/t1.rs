@@ -1535,6 +1535,7 @@ fn roil(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let q = g.perm(m).owner;
+    crate::impls::kr_weaponry::control_changed(g, m);
     g.player_mut(q).perms.retain(|&x| x != m);
     let x = g.perm_mut(m);
     x.owner = p;

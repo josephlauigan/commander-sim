@@ -906,12 +906,14 @@ pub fn ability_run_w(
     };
     for _ in 0..r.copies {
         eff(g, true)?;
+        crate::impls::kr_weaponry::boundary(g)?; // a Weaponry pump that ended is cleaned up before anyone gets priority
     }
     if r.copies > 0 && r.resolves {
         crate::human::human::copies_priority(g, p, name)?;
     }
     if r.resolves {
         eff(g, false)?;
+        crate::impls::kr_weaponry::boundary(g)?;
     }
     Ok(r.resolves)
 }

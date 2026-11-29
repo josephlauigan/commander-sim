@@ -333,12 +333,19 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 /// controls it)
 fn key_targets(g: &Game, p: PlayerId, key: PermId) -> Vec<PermId> {
     let _ = p;
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| (x == key || g.perm(x).tapped) && crate::impls::kr_weaponry::key_target_ok(g, key, x))
-        .collect()
+    let mut out: Vec<PermId> = vec![];
+    // nonland permanents and lands (an artifact land is in `lands`; a token land can be in both: no duplicates)
+    for q in g.players.iter().filter(|q| q.alive) {
+        for &x in q.perms.iter().chain(q.lands.iter()) {
+            if (x == key || g.perm(x).tapped)
+                && crate::impls::kr_weaponry::key_target_ok(g, key, x)
+                && !out.contains(&x)
+            {
+                out.push(x);
+            }
+        }
+    }
+    out
 }
 
 /// Voltaic Key: {1}, {T}: untap target artifact (any artifact, the Key itself and an opponent's included). The person
@@ -359,6 +366,9 @@ fn galvanic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).neutered {
         return Ok(Some("Thran Weaponry has lost its abilities.".into()));
+    }
+    if engine::values::stopped(g, "Thran Weaponry") {
+        return Ok(Some("Disruptor Flute: Thran Weaponry's activated abilities can't be activated.".into()));
     }
     // `creature: true`: an artifact animated this turn (Karn, the Great Creator) is summoning sick and cannot pay {T}
     if let Some(why) = tap_ok(g, m, true) {
@@ -392,6 +402,9 @@ fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res<Why> {
     if g.perm(m).neutered {
         return Ok(Some(format!("{what} has lost its abilities.")));
+    }
+    if engine::values::stopped(g, what) {
+        return Ok(Some(format!("Disruptor Flute: {what}'s activated abilities can't be activated.")));
     }
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
@@ -432,7 +445,8 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
             }
         }
         // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
-        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) {
+        // an opposing artifact with ward: the Key's controller pays it or the ability is countered
+        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)? {
             g.perm_mut(x).tapped = false;
             crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
             crate::glog!(g, "    {} untaps", g.perm(x).name);
