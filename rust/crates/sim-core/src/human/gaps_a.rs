@@ -11,6 +11,8 @@
 //! - **Thanos, the Mad Titan**: the power-up; odd or even is chosen as it resolves (`t6_thanos::thanos_go`).
 //! - **Scion of the Ur-Dragon**: {2}; the person searches for the Dragon permanent card as the ability resolves.
 //! - **Dragon's Hoard**, **Faerie Mastermind**, **Ranger-Captain of Eos**.
+//! - **Quicksilver Amulet** (Karn, Legacy Reforged): {4}, {T}, at instant speed; the creature is chosen as the ability
+//!   resolves, and may be none (`karn_cards::amulet_put`).
 //!
 //! Never reached for an AI seat: `cards::abilities` is only asked for a person's permanent.
 
@@ -97,6 +99,9 @@ pub fn abilities(g: &Game, _p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
             "{R}: put a creature card from your hand onto the battlefield (it gains haste; sacrifice it at the beginning of the next end step)",
             sneak_person,
         )],
+        "Quicksilver Amulet" => {
+            vec![ability("{4}, {T}: put a creature card from your hand onto the battlefield", amulet_person)]
+        }
         "Dragon's Hoard" => vec![ability("{T}, remove a gold counter: draw a card", hoard_draw)],
         "Faerie Mastermind" => vec![ability("{3}{U}: each player draws a card", mastermind_draw)],
         "Ranger-Captain of Eos" => {
@@ -476,6 +481,49 @@ fn sneak_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 None,
             )? {
                 mine::sneak_put(g, p, cs[i])?;
+            }
+            Ok(())
+        },
+    )?;
+    Ok(None)
+}
+
+/// Quicksilver Amulet: "{4}, {T}: You may put a creature card from your hand onto the battlefield." Any time the person
+/// has priority. Refused while it is tapped, with fewer than {4} in the pool or with no creature card in hand; the
+/// creature is chosen as the ability resolves, and the person may choose none.
+fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if let Some(why) = tap_ok(g, m, false) {
+        return Ok(Some(why));
+    }
+    if !g.player(p).hand.iter().any(|&c| g.db.get(c).creature) {
+        return Ok(Some("You have no creature card in your hand.".into()));
+    }
+    if let Some(why) = pay(g, p, 4, "", "Quicksilver Amulet") {
+        return Ok(Some(why));
+    }
+    g.perm_mut(m).tapped = true; // the cost
+    crate::glog!(g, "  {} activates Quicksilver Amulet", pname(g, p));
+    stack::ability_run(
+        g,
+        p,
+        Some(m),
+        None,
+        "put a creature card from your hand onto the battlefield",
+        None,
+        None,
+        |g| {
+            let cs: Vec<_> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+            let labels: Vec<_> = cs.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+            if let Some(i) = choices::choose(
+                g,
+                p,
+                "choose",
+                "Quicksilver Amulet: put which creature card from your hand onto the battlefield?",
+                &labels,
+                Some("none"),
+                None,
+            )? {
+                crate::impls::karn_cards::amulet_put(g, p, cs[i])?;
             }
             Ok(())
         },
