@@ -35,6 +35,14 @@
 //! make three activations. While the plan and the payments run, the untappers are held tapped so the mana engine
 //! does not spend a Key as a mana source (Voltaic Key's untap chain). Nothing else is done with Weaponry: a pump that
 //! is not lethal is never activated.
+//!
+//! **The gate** (JD, 2026-11-30): the pump stays on every creature, the surviving opponents' too, until Weaponry untaps, so
+//! the loop starts only if (1) the defender is the last living opponent (the kill ends the game), or (2) the AI controls an
+//! Unwinding Clock (it untaps Weaponry in each other player's untap step), or (3) a Key on the battlefield can be held back:
+//! the plan then has one untap fewer (two Keys: two activations, +4/+4), the held Key's mana is kept in reserve, and
+//! `end_of_combat` (from `combat::combat`, after the damage) untaps Weaponry with it, so the pump ends before any opponent's
+//! turn. Otherwise nothing is done. Limit: if the held-back Key is countered or removed, or Weaponry is gone, the pump stays
+//! until Weaponry untaps in its controller's untap step.
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::combat::{poison_hit, tap_sick};
@@ -503,10 +511,20 @@ fn lethal_with(g: &Game, p: PlayerId, d: PlayerId, free: &[PermId], extra: i32) 
 }
 
 /// the number of activations that kill `d` and the untaps they need, the cheapest that does, if the mana pays for it as one
-/// legal payment (Weaponry and the Keys stay untapped to pay their own {T})
-fn plan(g: &mut Game, p: PlayerId, d: PlayerId, w: PermId, free: &[PermId]) -> Option<(u32, Vec<Ut>)> {
-    let ups = untappers(g, p, w);
-    let mut cost = weaponry_cost(g, p);
+/// legal payment (Weaponry and the Keys stay untapped to pay their own {T}). `held`: a Key kept out of the plan, with the
+/// mana for its untap in reserve, to end the pump after combat damage
+fn plan(
+    g: &mut Game,
+    p: PlayerId,
+    d: PlayerId,
+    w: PermId,
+    free: &[PermId],
+    held: Option<(PermId, u32)>,
+) -> Option<(u32, Vec<Ut>)> {
+    let mut ups = untappers(g, p, w);
+    ups.retain(|u| !matches!((u, held), (Ut::Key(m, _), Some((h, _))) if *m == h));
+    let reserve = held.map_or(0, |h| h.1);
+    let mut cost = weaponry_cost(g, p) + reserve;
     for k in 0..=ups.len() {
         if k > 0 {
             cost += weaponry_cost(g, p) + ups[k - 1].cost();
@@ -536,6 +554,11 @@ fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, still: &dyn Fn(&Gam
             }
         }
     };
+    activate_key(g, p, k, w)
+}
+
+/// Key `k` is activated (cost paid, tapped) to untap Weaponry `w`; true if `w` untapped
+fn activate_key(g: &mut Game, p: PlayerId, k: PermId, w: PermId) -> Res<bool> {
     let cost = if named(g, k, VOLTAIC) { voltaic_cost(g, p) } else { galvanic_cost(g, p) };
     if !ready(g, p, k) || !key_target_ok(g, k, w) || !pay_guarded(g, p, cost)? {
         return Ok(false);
@@ -552,6 +575,35 @@ fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, still: &dyn Fn(&Gam
         Ok(())
     })?;
     Ok(live(g, w) && !g.perm(w).tapped)
+}
+
+/// p controls an Unwinding Clock (it untaps p's artifacts in each other player's untap step)
+fn clock_out(g: &Game, p: PlayerId) -> bool {
+    g.player(p).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && named(g, m, "Unwinding Clock"))
+}
+
+/// the end of p's combat: a Key held back by the loop untaps Weaponry, so the pump ends before any opponent's turn (it
+/// does nothing if the Key was countered or removed, or Weaponry is gone: the pump then stays until Weaponry untaps)
+pub fn end_of_combat(g: &mut Game, p: PlayerId) -> Res {
+    if !g.pump_live || crate::human::is_human(g, p) || g.over {
+        return Ok(());
+    }
+    let held: Vec<(PermId, PermId)> = g
+        .player(p)
+        .perms
+        .iter()
+        .filter_map(|&w| match g.perm(w).data.get(DataKey::PumpEnd) {
+            Some(Val::Perm(k)) if named(g, w, WEAPONRY) => Some((w, *k)),
+            _ => None,
+        })
+        .collect();
+    for (w, k) in held {
+        g.perm_mut(w).data.remove(DataKey::PumpEnd);
+        if live(g, w) && g.perm(w).tapped && g.perm(w).owner == p {
+            activate_key(g, p, k, w)?;
+        }
+    }
+    Ok(())
 }
 
 /// p's AI, once blocks are declared: pump with Thran Weaponry when the unblocked damage then kills `d` (see the module
@@ -586,7 +638,19 @@ pub fn weaponry_pump_lethal(
     if free.is_empty() || lethal_with(g, p, d, &free, 0) {
         return Ok(()); // nothing to push through, or already lethal
     }
-    let Some((n, ups)) = plan(g, p, d, w, &free) else { return Ok(()) };
+    // the pump stays on every creature until Weaponry untaps: it may be started only if the kill ends the game (d is the last
+    // opponent), Unwinding Clock ends it in each opponent's untap step, or a Key is held back to untap Weaponry after
+    // combat damage (one activation fewer)
+    let unrestricted = g.opps(p).all(|q| q == d) || clock_out(g, p);
+    let hold_back = if unrestricted {
+        None
+    } else {
+        // the cheapest Key on the battlefield: its untap needs the least mana in reserve
+        let h = untappers(g, p, w).into_iter().find_map(|u| if let Ut::Key(m, c) = u { Some((m, c)) } else { None });
+        let Some(h) = h else { return Ok(()) };
+        Some(h)
+    };
+    let Some((n, ups)) = plan(g, p, d, w, &free, hold_back) else { return Ok(()) };
     crate::glog!(
         g,
         "    {} uses Thran Weaponry for lethal: {} activation{} (+{}/+{})",
@@ -599,7 +663,7 @@ pub fn weaponry_pump_lethal(
     let pump = 2 * n as i32;
     let still = |g: &Game| g.player(d).alive && lethal_with(g, p, d, &free_of(g), pump);
     let answered = abilities_answered(g, Some(p));
-    let mut held: Vec<Option<u32>> = vec![];
+    let mut held: Vec<Option<u32>> = vec![]; // the activations on the stack
     let r = (|| -> Res {
         for i in 0..n as usize {
             // a response may have changed the attack: spend nothing more if the planned pump no longer kills
@@ -640,6 +704,9 @@ pub fn weaponry_pump_lethal(
     })();
     for id in held.into_iter().flatten() {
         drop_held(g, id); // an error cut the loop short
+    }
+    if let (Some((k, _)), true) = (hold_back, pump_count(g, w) > 0) {
+        g.perm_mut(w).data.set(DataKey::PumpEnd, Val::Perm(k)); // `end_of_combat` untaps Weaponry with it
     }
     r
 }

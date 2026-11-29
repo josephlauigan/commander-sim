@@ -1742,6 +1742,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             Ok(())
         })();
         let r = r.and_then(|_| crate::impls::t0_zurgo::end_of_combat(g, p)); // t0-zurgo: myriad tokens are exiled
+        let r = r.and_then(|_| crate::impls::kr_weaponry::end_of_combat(g, p)); // Thran Weaponry: a held-back Key ends the pump
         g.in_combat.clear();
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen

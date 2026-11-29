@@ -65,6 +65,8 @@ pub enum DataKey {
     /// Thran Weaponry: the activations that resolved while it stayed tapped and are still in force, a `Val::List` with one
     /// `Val::List` of `Val::Perm` for each (the creatures it covers: +2/+2 each while it stays tapped, `impls/kr_weaponry.rs`)
     Pump,
+    /// Thran Weaponry: the Key (`Val::Perm`) the AI's loop held back to untap it at the end of combat and end the pump
+    PumpEnd,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,
     /// t0-zurgo: a myriad token copy, exiled at end of combat

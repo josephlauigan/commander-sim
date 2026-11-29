@@ -19,6 +19,7 @@ use std::sync::{Arc, Mutex};
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
+const P3: PlayerId = PlayerId(3);
 
 const W: &str = "Thran Weaponry";
 const VKEY: &str = "Voltaic Key";
@@ -373,6 +374,9 @@ fn loop_table(keys: &[&str], wastes: usize) -> (Game, PermId, PermId) {
     }
     lands(&mut g, P0, "Wastes", wastes, false);
     g.player_mut(P0).mana.set_art(0);
+    // P1 is the last opponent alive: the kill ends the game, so the AI's gate lets it loop (the gate has its own tests)
+    g.player_mut(P2).alive = false;
+    g.player_mut(P3).alive = false;
     (g, karn, w)
 }
 
@@ -1214,4 +1218,85 @@ fn the_pump_flag_closes_when_the_last_pump_ends_and_a_later_pump_still_works() {
     zones::die(&mut g, w2, "destroy").unwrap();
     check_state(&mut g).unwrap();
     assert!(!g.pump_live, "it left: nothing in force");
+}
+
+// ======================================================== the gate on the AI's loop (F-d, JD 2026-11-30)
+/// the loop table with all three opponents alive
+fn pod(keys: &[&str], wastes: usize) -> (Game, PermId, PermId) {
+    let (mut g, w, a) = plain_table(keys, wastes);
+    g.player_mut(P2).alive = true;
+    g.player_mut(P3).alive = true;
+    (g, w, a)
+}
+
+#[test]
+fn with_other_opponents_alive_the_ai_loops_with_one_untap_held_back_and_ends_the_pump_after_combat() {
+    // two Keys, +4 is lethal: two activations, the Voltaic Key held back, the Galvanic Key in the loop
+    let (mut g, w, a) = pod(&[VKEY, GKEY], 10);
+    let c = token(&mut g, P2, 2); // a surviving opponent's creature
+    let base = size(&g, c);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2, "two activations, not three");
+    assert_eq!(size(&g, c), (base.0 + 4, base.1 + 4), "during combat the pump is on every creature");
+    assert_eq!(
+        spent(&g),
+        7,
+        "{{2}} + {{3}} + {{2}} in the loop; the {{1}} for the held-back Voltaic Key is still there"
+    );
+    assert!(!g.perm(named(&g, P0, VKEY)[0]).tapped, "the held-back Key is untouched");
+    // after the combat damage the held-back Key untaps Weaponry
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert!(!g.perm(w).tapped, "Weaponry untapped");
+    assert_eq!(pump_count(&g, w), 0);
+    assert_eq!(size(&g, c), base, "the surviving opponents' creatures are back to normal before their turns");
+    assert!(g.perm(named(&g, P0, VKEY)[0]).tapped, "the held-back Key was used");
+    assert_eq!(spent(&g), 8, "its {{1}} was paid");
+}
+
+#[test]
+fn with_other_opponents_alive_and_no_second_untap_the_ai_does_not_loop() {
+    // one Key only: it must be held back, so two activations are not available
+    let (mut g, w, a) = pod(&[VKEY], 10);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0);
+    assert_eq!(spent(&g), 0);
+    // a plan that needs three activations with two Keys is out of budget as well
+    let (mut g, w, a) = pod(&[VKEY, GKEY], 10);
+    set_life_for(&mut g, a, 3);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 0, "lethal only with all three activations");
+    assert_eq!(spent(&g), 0);
+    // one Key held back and one activation is lethal alone: it loops once and the Key ends the pump
+    let (mut g, w, a) = pod(&[VKEY], 10);
+    set_life_for(&mut g, a, 1);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 1);
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 0);
+    assert!(!g.perm(w).tapped);
+}
+
+#[test]
+fn with_unwinding_clock_out_the_ai_loops_with_every_untapper_and_holds_nothing_back() {
+    let (mut g, w, a) = pod(&[VKEY, GKEY], 10);
+    perm(&mut g, P0, "Unwinding Clock");
+    set_life_for(&mut g, a, 3);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 3, "all three activations");
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 3, "nothing held back: the Clock ends it in the next untap step");
+    // as the next opponent's untap step begins, it does
+    turn::step_start(&mut g, P1).unwrap();
+    assert_eq!(pump_count(&g, w), 0);
+}
+
+#[test]
+fn the_last_opponent_alive_is_always_looped_with_every_untapper() {
+    let (mut g, w, a) = plain_table(&[VKEY, GKEY], 10);
+    set_life_for(&mut g, a, 3);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 3);
+    assert!(!g.perm(named(&g, P0, VKEY)[0]).tapped || g.perm(w).tapped);
 }

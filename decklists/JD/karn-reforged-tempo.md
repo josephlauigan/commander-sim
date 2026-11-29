@@ -93,7 +93,8 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    the two Keys can untap it twice, so three activations (+6/+6) for about {10}, and a Key can untap the other Key, but that only restores one
    untap for each one spent. Use it only after blockers are declared with Karn unblocked (Whispersilk Cloak, Rogue's Passage): it pumps every
    creature, so before blocks it grows the blockers, and left tapped through the opponents' turns it grows their attackers. Play it with
-   Unwinding Clock out, which untaps Weaponry at the next opponent's untap step and ends the pump, or hold back one untap to end it yourself.
+   Unwinding Clock out, which untaps Weaponry at the next opponent's untap step and ends the pump, or hold back one untap to end it yourself. The AI loops only when
+   it kills the last opponent, or with Clock out, or with one untap held back to end the pump after combat damage.
    Echo is paid at the next upkeep: order Karn's mana trigger first and pay it with his mana. Removal on Weaponry in response makes every
    pending activation do nothing.
 
