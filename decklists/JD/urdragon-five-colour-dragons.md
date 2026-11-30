@@ -26,8 +26,7 @@ What it does once it attacks:
   and adds another combat. Every combat is another Ur-Dragon attack trigger.
 - **Protection** from the deck: **Scion of Draco** gives every creature of a colour vigilance, hexproof, lifelink, first
   strike or trample, and The Ur-Dragon is all five. **Dragonlord Ojutai** has hexproof while it is untapped.
-  **Fierce Guardianship** is free while you control a commander. **Mithril Coat** makes a legendary creature
-  indestructible and **Giver of Runes** gives one creature protection from a colour (both below). **Delighted Halfling** and
+  **Fierce Guardianship** is free while you control a commander. **Giver of Runes** gives one creature protection from a colour (below). **Delighted Halfling** and
   **Cavern of Souls** (name Dragon) make the Dragons uncounterable, and **Rhythm of the Wild** does the same for every creature spell you cast.
 
 - **A second cast costs {2} more per previous cast.** It is a nine-mana commander, so a recast is ten or more. Protect
@@ -111,7 +110,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
   graveyard each turn.
 
 - **Lightning Bolt, Fact or Fiction:** the spells package. Bolt is cheap removal or reach; Fact or Fiction is the four-mana instant for a pile of cards.
-- **Dragonspeaker Shaman, Mithril Coat, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting The Ur-Dragon out earlier and Protecting and refilling).
+- **Dragonspeaker Shaman, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting The Ur-Dragon out earlier and Protecting and refilling).
 
 ### Game plan
 
@@ -121,7 +120,7 @@ mana for Fierce Guardianship or a free spell on the opponent's turn when you hol
 
 **Hold up or go?** Go when the table has no sweeper in sight and you hold protection, or when an opponent is about to win.
 Hold the Dragons in hand when an opponent has shown a board wipe, and rely on Fierce Guardianship (it counters a
-noncreature wipe), Smaug the Impenetrable (indestructible, so it survives a destroy wipe), Mithril Coat flashed onto a legendary creature and the cheap haste
+noncreature wipe), Smaug the Impenetrable (indestructible, so it survives a destroy wipe) and the cheap haste
 Dragons.
 
 ### Mulligans
@@ -154,8 +153,6 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 - **Free spells:** Fierce Guardianship (counter a noncreature spell) costs nothing while you control a commander, which
   is any turn after The Ur-Dragon lands.
-- **Mithril Coat** (flash) makes a legendary creature indestructible: in response to a destroy effect or a destroy wipe, or at an opponent's end step. It does not stop exile, bounce, -X/-X or
-  a sacrifice. Answer a wipe that does not destroy with Fierce Guardianship, or do not commit the Dragons.
 - **Giver of Runes** ({T}) gives another creature protection from a colour until end of turn: held up on an opponent's turn it answers a targeted removal spell or a block. A wipe that does not target goes through it.
 - **Dragonlord Ojutai** has hexproof while it is untapped (itself only). **Scion of Draco** gives your blue creatures
   hexproof, and The Ur-Dragon is all five colours.
@@ -164,7 +161,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 ### Interaction
 
-- **Removal:** Swords to Plowshares, Path to Exile, Lightning Bolt (3 damage to any target), Chaos Warp (any permanent, random replacement).
+- **Removal:** Swords to Plowshares, Path to Exile, Lightning Bolt (3 damage to any target), Chaos Warp (any permanent, random replacement), Return to Dust (exile an artifact or enchantment, two when cast in your main phase).
 
 ### Matchups (Tier 5)
 
@@ -173,9 +170,9 @@ The matchup notes are expectations, not measured.
 | Opponent type | What to do |
 |---|---|
 | Fast combo (Kinnan, Yawgmoth, Zur) | Hold Fierce Guardianship; kill the commander with Swords or Path; go over the top with a hasty Dragon on turn 5 |
-| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz and Tiamat rebuild; Mithril Coat, flashed in on a legendary creature, saves that one from a destroy wipe |
+| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz and Tiamat rebuild |
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours |
-| Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp answers the key one |
+| Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Return to Dust answers the key one (Return to Dust takes two in your main phase) |
 | Stax / Blood Moon | Under Blood Moon every land here makes only {R} (there is no basic), so lean on the rocks and dorks for the other colours; cast Dromoka to dodge counterspells; Cavern of Souls names Dragon |
 
 ### Common mistakes
@@ -215,11 +212,11 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Creatures (34).** Ancient Copper Dragon, Avacyn's Pilgrim, Combat Celebrant, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat
 
-**Artifacts (10).** Arcane Signet, Cosmic Cube, Mithril Coat, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
+**Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
 **Enchantments (6).** Doubling Season, Dragon Tempest, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
-**Instants (9).** Chaos Warp, Fact or Fiction, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
+**Instants (10).** Chaos Warp, Fact or Fiction, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
 
 **Sorceries (4).** Crux of Fate, Demonic Tutor, Jeska's Will, Nature's Lore
 
@@ -278,7 +275,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Marsh Flats
 1 Miirym, Sentinel Wyrm
 1 Minas Tirith
-1 Mithril Coat
 1 Morophon, the Boundless
 1 Mox Jasper
 1 Nature's Lore
@@ -291,6 +287,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Polluted Delta
 1 Ragavan, Nimble Pilferer
 1 Relic of Sauron
+1 Return to Dust
 1 Rhystic Study
 1 Rhythm of the Wild
 1 Rivaz of the Claw

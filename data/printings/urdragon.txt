@@ -39,7 +39,6 @@
 1 Marsh Flats (mh2) 437
 1 Miirym, Sentinel Wyrm (sld) 2500
 1 Minas Tirith (hoc) 49
-1 Mithril Coat (hoc) 43
 1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
 1 Nature's Lore (fic) 311
