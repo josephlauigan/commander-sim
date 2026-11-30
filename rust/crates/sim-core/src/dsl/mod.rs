@@ -2246,13 +2246,28 @@ fn discard_typed(g: &Game, p: PlayerId, t: &str) -> Vec<CardId> {
     g.player(p).hand.iter().copied().filter(|&c| ok(c)).collect()
 }
 
-fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
+/// the mana of an activated ability's cost as p pays it from `src` (the activating permanent, not a card whose ability it
+/// borrows): (generic, coloured symbols). An artifact's activated abilities cost less: {1} for each Forensic Gadgeteer p
+/// controls and {2} for each Power Artifact on `src`, together never under one mana (`act_cost`). An {X} cost is left
+/// alone (the X is chosen first, and paying less must not lower it). Power Artifact reduces only the plain generic part:
+/// a cost with a hybrid, Phyrexian or other symbol among its coloured ones gets Gadgeteer's reduction as before and no more.
+pub fn ability_mana(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> (u32, String) {
     let (mut gn, pips) = cost.mana.as_deref().map(crate::engine::cast::parse_cost).unwrap_or((0, String::new()));
-    let x = g.perm(src);
-    // Forensic Gadgeteer: an artifact's activated abilities cost {1} less, never under {1} (an {X} cost is left alone)
-    if gn > 0 && cost.x.is_none() && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
-        gn = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, (!pips.is_empty()) as u32);
+    // an artifact by its printed types (a permanent that is one only through an effect is the named limit)
+    if gn > 0 && cost.x.is_none() && g.perm(src).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
+        let colored = (!pips.is_empty()) as u32;
+        gn = if pips.chars().all(|c| "WUBRGC".contains(c)) {
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, gn, colored)
+        } else {
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, colored)
+        };
     }
+    (gn, pips)
+}
+
+fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
+    let (gn, pips) = ability_mana(g, p, src, cost);
+    let x = g.perm(src);
     // CR 302.6: a sick creature without haste (printed, granted, Greaves, Shang-Chi, Elixir) can't pay a {T} cost
     if cost.tap == Some(true) && (x.tapped || crate::engine::combat::tap_sick(g, src)) {
         return Ok(false);
@@ -2572,16 +2587,39 @@ pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)>
         if *sorcery == Some(true) && g.active != Some(p) {
             continue;
         }
-        out.push((format!("{}: {}", cost_text(cost), effects_text(effects)), i as u16));
+        out.push((
+            format!(
+                "{}: {}{}",
+                cost_text(g, p, src, cost),
+                effects_text(effects),
+                crate::impls::power_artifact::label_note(g, src)
+            ),
+            i as u16,
+        ));
     }
     out
 }
 
-/// "{2}, {T}, sacrifice it" from a compiled cost
-fn cost_text(cost: &model::Cost) -> String {
+/// the mana p pays for src's compiled ability `idx` now, as text ("{1}"): the cost after every reduction (Forensic
+/// Gadgeteer, Power Artifact), for a prompt that names it. None: no such activated ability, or it has no mana in its cost.
+pub fn ability_mana_text(g: &Game, p: PlayerId, src: PermId, idx: u16) -> Option<String> {
+    let cd = g.perm(src).cd?;
+    let ab = abilities(g, cd);
+    let Ability::Activated { cost, .. } = ab.get(idx as usize)? else { return None };
+    cost.mana.as_ref()?;
+    let (gn, pips) = ability_mana(g, p, src, cost);
+    Some(crate::human::mana::cost_text(gn, &pips))
+}
+
+/// "{2}, {T}, sacrifice it" from a compiled cost: the printed mana, or while a Power Artifact is on `src` the mana after it
+fn cost_text(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> String {
     let mut parts = vec![];
     if let Some(m) = cost.mana.as_deref() {
-        let (gn, pips) = crate::engine::cast::parse_cost(m);
+        let (gn, pips) = if crate::impls::power_artifact::count_on(g, src) > 0 {
+            ability_mana(g, p, src, cost)
+        } else {
+            crate::engine::cast::parse_cost(m)
+        };
         let xs = "{X}".repeat(cost.x.unwrap_or(0) as usize);
         let mut s = if gn > 0 || (pips.is_empty() && xs.is_empty()) { format!("{{{gn}}}") } else { String::new() };
         s.insert_str(0, &xs);

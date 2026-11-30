@@ -66,6 +66,24 @@ pub fn count_on(g: &Game, m: PermId) -> u32 {
     auras_on(g, m).len() as u32
 }
 
+/// the mana the Power Artifacts on m save on an activation (printed `generic`), on top of Forensic Gadgeteer's: 0 with none.
+/// For a threshold the AI sets above an activation's cost ("eight mana to untap and recast"): it moves down by this much
+pub fn saved(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) -> u32 {
+    use crate::impls::t45_urza_yawgmoth::{act_cost, artifact_cost};
+    artifact_cost(g, p, generic, colored).saturating_sub(act_cost(g, p, m, generic, colored))
+}
+
+/// the generic cost to show for one of m's activated abilities in a label: the cost after the reductions when a Power
+/// Artifact is on m, else the printed cost (a label with no Power Artifact is what it always was, Gadgeteer's included)
+pub fn shown_cost(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) -> u32 {
+    if count_on(g, m) == 0 { generic } else { crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, generic, colored) }
+}
+
+/// the text a label of one of m's activated abilities ends with while a Power Artifact is on m
+pub fn label_note(g: &Game, m: PermId) -> &'static str {
+    if count_on(g, m) == 0 { "" } else { " (reduced by Power Artifact)" }
+}
+
 /// the most mana a Power Artifact would save on one of m's activated abilities: its compiled abilities' generic costs
 /// (an {X} cost is never reduced), and the hand-coded ones the engine plays (Walking Ballista's {4} counter)
 fn reducible(g: &Game, m: PermId) -> u32 {

@@ -331,13 +331,44 @@ fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
-/// Staff of Domination: {1}: untap it, {5}, {T}: draw a card, again and again with mana to spare
+/// the indices of Staff of Domination's "{1}: untap it" and "{5}, {T}: draw a card" among its compiled abilities, found by
+/// what they are (the cost as printed, the effect), never by the text of a label: a label shows the cost after reductions
+fn staff_abilities(g: &Game, m: PermId) -> Option<(u16, u16)> {
+    use crate::dsl::model::Ability;
+    let cd = g.perm(m).cd?;
+    let (mut untap, mut draw) = (None, None);
+    for (i, a) in g.db.get(cd).abilities.iter().enumerate() {
+        let Ability::Activated { cost, effects, .. } = a else { continue };
+        let Some((gn, pips)) = cost.mana.as_deref().map(crate::engine::cast::parse_cost) else { continue };
+        let [e] = effects.as_slice() else { continue };
+        let plain = pips.is_empty() && cost.x.is_none();
+        match (e.kind.as_str(), gn, cost.tap) {
+            ("untap", 1, t) if plain && t != Some(true) => untap = Some(i as u16),
+            ("draw", 5, Some(true)) if plain => draw = Some(i as u16),
+            _ => {}
+        }
+    }
+    Some((untap?, draw?))
+}
+
+/// the cost text of Staff's untap and its draw as p pays them now ("{1}", "{5}"; reduced by Forensic Gadgeteer, Power Artifact)
+fn staff_costs(g: &Game, p: PlayerId, m: PermId) -> (String, String) {
+    let text = |i: Option<u16>, printed: &str| {
+        i.and_then(|i| crate::dsl::ability_mana_text(g, p, m, i)).unwrap_or_else(|| printed.to_string())
+    };
+    let ids = staff_abilities(g, m);
+    (text(ids.map(|x| x.0), "{1}"), text(ids.map(|x| x.1), "{5}"))
+}
+
+/// Staff of Domination: {1}: untap it, {5}, {T}: draw a card, again and again with mana to spare (each cost as the game
+/// charges it now: Forensic Gadgeteer and Power Artifact take mana off)
 fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let abil = crate::dsl::human_abilities(g, p, m);
-    let find = |pre: &str, post: &str| abil.iter().find(|a| a.0.starts_with(pre) && a.0.ends_with(post)).map(|a| a.1);
-    let (Some(untap), Some(draw)) = (find("{1}:", "untap"), find("{5}, {T}:", "draw")) else {
+    let ids = staff_abilities(g, m).filter(|&(u, d)| abil.iter().any(|a| a.1 == u) && abil.iter().any(|a| a.1 == d));
+    let Some((untap, draw)) = ids else {
         return Ok(Some("Staff of Domination's abilities aren't available.".into()));
     };
+    let (c_untap, c_draw) = staff_costs(g, p, m);
     let room = g.player(p).library.len().saturating_sub(1) as u32; // never the last card
     if room == 0 {
         return Ok(Some("Your library is nearly empty.".into()));
@@ -348,7 +379,7 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         g,
         p,
         "choose",
-        "Staff of Domination: draw how many cards ({1} untap, then {5}, {T} each time)?",
+        &format!("Staff of Domination: draw how many cards ({c_untap} untap, then {c_draw}, {{T}} each time)?"),
         &labels,
         Some("cancel"),
         None,
@@ -382,7 +413,9 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         drawn += before.saturating_sub(g.player(p).library.len()) as u32;
     }
     if drawn == 0 {
-        return Ok(Some("Can't activate Staff of Domination: it costs {1} to untap and {5} to draw.".into()));
+        return Ok(Some(format!(
+            "Can't activate Staff of Domination: it costs {c_untap} to untap and {c_draw} to draw."
+        )));
     }
     crate::glog!(
         g,
@@ -416,12 +449,12 @@ fn key_targets(g: &Game, p: PlayerId, key: PermId) -> Vec<PermId> {
 /// Voltaic Key: {1}, {T}: untap target artifact (any artifact, the Key itself and an opponent's included). The person
 /// picks the target; the Key is tapped before the {1} is paid so it can't pay its own cost with its untap-chain mana
 fn voltaic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    untap_key(g, p, m, "Voltaic Key", crate::impls::kr_weaponry::voltaic_cost(g, p))
+    untap_key(g, p, m, "Voltaic Key", crate::impls::kr_weaponry::voltaic_cost(g, p, m))
 }
 
 /// Galvanic Key (flash): {3}, {T}: untap target artifact, as Voltaic Key's but for {3}
 fn galvanic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    untap_key(g, p, m, "Galvanic Key", crate::impls::kr_weaponry::galvanic_cost(g, p))
+    untap_key(g, p, m, "Galvanic Key", crate::impls::kr_weaponry::galvanic_cost(g, p, m))
 }
 
 /// Thran Weaponry: {2}, {T}: all creatures get +2/+2 for as long as it remains tapped. Each activation that resolves while
@@ -439,7 +472,7 @@ fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p), "", "Thran Weaponry") {
+    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p, m), "", "Thran Weaponry") {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost
@@ -654,17 +687,27 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
         out.push(ability("start the loop: infinite colourless mana (Power Artifact)", pa_loop));
     }
     if &*d.name == "Staff of Domination" {
-        out.push(ability("draw N cards: untap for {1}, draw for {5} and tapping it, again and again", staff_draw));
+        let (u, w) = staff_costs(g, p, m);
+        out.push(ability(
+            format!("draw N cards: untap for {u}, draw for {w} and tapping it, again and again"),
+            staff_draw,
+        ));
     }
     // a Key or Weaponry that lost its abilities (Tishana's Tidebinder) offers nothing
+    // (a Power Artifact on it shows in the cost; Forensic Gadgeteer's discount is charged and not shown, as it always was)
+    let note = crate::impls::power_artifact::label_note(g, m);
+    let shown = |n: u32| crate::impls::power_artifact::shown_cost(g, p, m, n, 0);
     if &*d.name == "Voltaic Key" && !g.perm(m).neutered {
-        out.push(ability("{1}, {T}: untap target artifact", voltaic_key));
+        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(1), note), voltaic_key));
     }
     if &*d.name == "Galvanic Key" && !g.perm(m).neutered {
-        out.push(ability("{3}, {T}: untap target artifact", galvanic_key));
+        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(3), note), galvanic_key));
     }
     if &*d.name == "Thran Weaponry" && !g.perm(m).neutered {
-        out.push(ability("{2}, {T}: all creatures get +2/+2 for as long as it remains tapped", weaponry));
+        out.push(ability(
+            format!("{{{}}}, {{T}}: all creatures get +2/+2 for as long as it remains tapped{}", shown(2), note),
+            weaponry,
+        ));
     }
     if &*d.name == "Gleaming Splendor" {
         out.push(ability("{2}{W}: two target players each draw a card", splendor));
