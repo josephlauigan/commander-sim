@@ -4,9 +4,10 @@
 //! next draw wins. Mill is the deck's main plan; this is the backup, so the line is offered only when it wins now.
 //!
 //! The Oracle line of the Tymna/Thrasios deck ("Thassa's Oracle + Demonic Consultation / Tainted Pact" in
-//! `combos::BASE`, `t6_combos_extra::cast_exiler`) is a different line and is not touched: it casts the same two cards
-//! through `cast_card` and exiles the library itself. These cards have no `resolve` hook here, so a cast resolves as it
-//! always did (nothing happens on resolution) and this line applies the card's effect right after the spell resolved.
+//! `combos::BASE`, `t6_combos_extra::cast_exiler`) is a different line: it casts the same two cards through `cast_card`.
+//! Both lines share the spells' own resolution (`resolve_exile_spell`, a `resolve` hook, so a copy of the spell and a stack
+//! rebuilt by the look-ahead resolve it too): it does something only under the mark one of the two lines leaves in
+//! `Player::combo_turn`, and a cast outside both resolves as it always did (nothing).
 //!
 //! **The AI line** (a `hand_options` entry of both cards, offered in the AI's own main phases at utility
 //! `LINE_UTILITY`; the choice among the cards of the line is `best_plan`):
@@ -15,10 +16,15 @@
 //!   their next draw and the line risks the outlet for nothing);
 //! - an exile spell in the real hand (`values::hand_proper`: a staged exile card is not one): Demonic Consultation, or
 //!   Tainted Pact when no two cards of the library share a name; cheapest first, the first that works;
-//! - a winning draw in the same main phase: Jace's +1 (no mana), else Brainstorm or Visions of Beyond (the real hand);
+//! - a winning draw in the same main phase: Jace's +1 (no mana, and not under an ability lock: Pithing Needle, Phyrexian
+//!   Revoker, `cardcode::ability_locked`), else Brainstorm or Visions of Beyond (the real hand);
 //! - the whole line is played on a copy of the game with the opponents' hands removed (the Breach line's dry run) and
 //!   the copy ends with p the winner: that checks locks, Void Mirror and the like (`castable`), and that the mana pays
-//!   for both spells together, as the engine would pay them.
+//!   for both spells together, as the engine would pay them. Every library of the copy is put in a canonical order first,
+//!   so what the offer depends on is not the order of a library the AI cannot see (an opponent's Rhystic Study draw).
+//!
+//! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
+//! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.
 //!
 //! I chose the draw spell in the same main phase over casting the exile spell in the upkeep: the whole line runs in one
 //! priority passage of the AI's own turn, every card is checked at the moment it is cast, and the table gets one answer
@@ -27,9 +33,10 @@
 //!
 //! **At resolution** the outlet is read again: with it, the library is exiled (Consultation names a card that is not in
 //! it, Pact declines every card); without it (removed in response) Pact takes the first card and stops, and Consultation
-//! names the best card it can still find below the six it exiles, so the library is not exiled for nothing, and the line
-//! ends. If the exile spell is countered the line ends. The two cards are never cast any other way in this deck: no tags,
-//! no plan row, so the generic casting code values them at 0.
+//! names the best card of its library by worth, chosen from the set of cards (never from their order, which it does not
+//! know) before the six are exiled: the card may be among the six, and then the library goes with it. The line ends. After a
+//! counter the game is read again before the draw is given up on: a copy of the spell (Jin-Gitaxias) may have exiled the
+//! library. The two cards are never cast any other way in this deck: a plan row holds them at cast value 0.
 //!
 //! A person casting either card is handled by `human::thanos::resolve_spell` (they name the card, or decline each
 //! card), which does not depend on this file.
@@ -49,6 +56,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, Step};
+use crate::sym::Sym;
 
 pub const CONSULT: &str = "Demonic Consultation";
 pub const PACT: &str = "Tainted Pact";
@@ -56,15 +64,16 @@ const BRAINSTORM: &str = "Brainstorm";
 const VISIONS: &str = "Visions of Beyond";
 const JACE: &str = "Jace, Wielder of Mysteries";
 /// the line's name, for the once-a-turn mark (`Player::combo_turn`)
-const LINE: &str = "self-deck win (Laboratory Maniac or Jace, Demonic Consultation or Tainted Pact)";
+pub const LINE: &str = "self-deck win (Laboratory Maniac or Jace, Demonic Consultation or Tainted Pact)";
 
+/// PROVISIONAL: the importance of a spell that wins the game if it resolves, as the table's counter decisions read it
+const WIN_IMP: f64 = 9.0;
 /// PROVISIONAL: the line's utility among the main-phase options: above the Breach line's 15, since it wins this turn
 pub const LINE_UTILITY: f64 = 20.0;
+/// the most sources `hold_back` keeps for the draw: its mana, never more than this (a draw costs one to three here)
+const HOLD_MAX: usize = 4;
 /// cards exiled before Demonic Consultation starts to reveal
 const CONSULT_SIX: usize = 6;
-/// PROVISIONAL: what each card exiled above the named one costs, on `card_worth`'s 0-90 scale (no outlet left: the library
-/// is the plan's last resource, so the card named is the best one near the top)
-const DEPTH_COST: f64 = 0.5;
 
 fn name(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -118,20 +127,17 @@ pub fn pact(g: &mut Game, p: PlayerId, take: bool) {
     crate::glog!(g, "    Tainted Pact: the library is empty ({} cards exiled)", seen.len());
 }
 
-/// the card the AI names with Demonic Consultation when the outlet is gone: the best card it can still reach, below the six
-/// cards that are exiled first (a card in those six is exiled with the rest and would exile the whole library), the nearest
-/// to the top preferred: each card exiled above it costs `DEPTH_COST` of the 0-90 card worth (PROVISIONAL). None when the
-/// library is not deeper than the six.
+/// the card the AI names with Demonic Consultation when the outlet is gone: the best card of its library by `card_worth`. The
+/// name is chosen before the six cards are exiled and from what the player knows (its deck list less the cards it has seen
+/// elsewhere: the SET of names in the library), never from the order of the library, which it does not know: the card named
+/// can be one of the six, and then the rest of the library follows it. Ties go to the first name alphabetically. None for an
+/// empty library.
 fn name_to_find(g: &Game, p: PlayerId) -> Option<String> {
-    let lib = &g.player(p).library;
-    let deep = lib.len().checked_sub(CONSULT_SIX)?;
-    lib[..deep]
-        .iter()
-        .rev()
-        .enumerate()
-        .map(|(depth, &c)| (card_worth(g, p, c, false) - DEPTH_COST * depth as f64, c))
-        .max_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, c)| name(g, c).to_string())
+    let mut names: Vec<(&str, f64)> =
+        g.player(p).library.iter().map(|&c| (name(g, c), card_worth(g, p, c, false))).collect();
+    names.sort_by(|a, b| a.0.cmp(b.0));
+    names.dedup_by(|a, b| a.0 == b.0);
+    names.into_iter().max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(a.0))).map(|(n, _)| n.to_string())
 }
 
 /// the effect of the exile spell `consult` (Consultation, else Pact) as it resolves for the AI: the outlet is read now
@@ -215,7 +221,11 @@ fn draws(g: &Game, p: PlayerId) -> Vec<Draw> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| name(g, c) == JACE)
+            x.on_bf
+                && !x.phased
+                && !x.neutered
+                && x.cd.is_some_and(|c| name(g, c) == JACE)
+                && !crate::cardcode::ability_locked(g, m, p) // Pithing Needle, Phyrexian Revoker, Arrest ...
         })
         .map(Draw::Jace)
         .collect();
@@ -230,6 +240,9 @@ fn draws(g: &Game, p: PlayerId) -> Vec<Draw> {
 
 /// Jace's +1 through his own options (loyalty, once a turn, locks), as the AI would pick it. False if it cannot be used.
 fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
+    if crate::cardcode::ability_locked(g, m, p) {
+        return Ok(false); // the lock the options hook of a permanent is behind (`brain::hook_options`)
+    }
     for o in crate::impls::common::walker_options(g, m, p, Some(false))? {
         if o.label.ends_with("+1")
             && let Some(Action::Ability { src, f, arg }) = o.act
@@ -250,30 +263,40 @@ fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec
     if units_after_cast(g, p, first, &units).is_some_and(|left| plan_pay(g, &left, g2, &p2).is_some()) {
         return Some(vec![]);
     }
+    // a set of sources that pays for `second` alone is never needed larger than the mana `second` costs (each source in a
+    // minimal set pays at least one), and the smaller the set the more is left for `first`: try the sets by size up to that
     let held: Vec<usize> =
         (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
-    if held.len() > 14 {
-        return None;
-    }
-    let mut masks: Vec<u32> = (1..1u32 << held.len()).collect();
-    masks.sort_by_key(|m| m.count_ones());
-    for mask in masks {
-        let (mut mine, mut rest) = (vec![], vec![]);
-        for (k, &i) in held.iter().enumerate() {
-            if mask >> k & 1 == 1 { mine.push(units[i]) } else { rest.push(units[i]) }
+    let most = (g2 as usize + p2.chars().count()).min(HOLD_MAX);
+    let mut sets: Vec<Vec<usize>> = vec![vec![]];
+    for _ in 1..=most {
+        let mut next = vec![];
+        for set in &sets {
+            let from = set.last().map_or(0, |&i| held.iter().position(|&h| h == i).map_or(0, |k| k + 1));
+            for k in from..held.len() {
+                let mut t = set.clone();
+                t.push(held[k]);
+                next.push(t);
+            }
         }
-        let others = units.iter().enumerate().filter(|(i, _)| !held.contains(i)).map(|(_, u)| *u);
-        rest.extend(others);
-        if plan_pay(g, &mine, g2, &p2).is_some() && units_after_cast(g, p, first, &rest).is_some() {
-            return Some(
-                mine.iter()
-                    .filter_map(|u| match u.src {
-                        Source::Land(m) | Source::Perm(m) => Some(m),
-                        _ => None,
-                    })
-                    .collect(),
-            );
+        if next.is_empty() {
+            break;
         }
+        for set in &next {
+            let mine: Vec<_> = set.iter().map(|&i| units[i]).collect();
+            let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !set.contains(i)).map(|(_, u)| *u).collect();
+            if plan_pay(g, &mine, g2, &p2).is_some() && units_after_cast(g, p, first, &rest).is_some() {
+                return Some(
+                    mine.iter()
+                        .filter_map(|u| match u.src {
+                            Source::Land(m) | Source::Perm(m) => Some(m),
+                            _ => None,
+                        })
+                        .collect(),
+                );
+            }
+        }
+        sets = next;
     }
     None
 }
@@ -298,10 +321,17 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
     cast_card(g, p, c, "hand", Ctx::default())
 }
 
-/// play the line: the exile spell, its effect as it resolves, then the draw. True when something happened (the turn's state
+/// the mark of the line this turn (`Player::combo_turn`): the exile spell's resolution reads it (`resolve_exile_spell`), and the
+/// line is not started twice
+fn mark(g: &mut Game, p: PlayerId) {
+    let turns = g.player(p).turns;
+    g.player_mut(p).combo_turn = Some((turns, LINE));
+}
+
+/// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),
+/// then the draw if the library is empty with the outlet still out. True when something happened (the turn's state
 /// changed); the winner is read from the game. Each spell goes through the normal counter window.
 fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
-    let consult = name(g, plan.exiler) == CONSULT;
     let keep = match plan.draw {
         Draw::Spell(d) => match hold_back(g, p, plan.exiler, d) {
             Some(keep) => keep,
@@ -309,15 +339,14 @@ fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
         },
         Draw::Jace(_) => vec![],
     };
-    if !cast_spell(g, p, plan.exiler, &keep)? {
-        return Ok(!hand_proper(g, p).contains(&plan.exiler)); // countered: the card is spent; not payable: nothing happened
+    mark(g, p);
+    let cast = cast_spell(g, p, plan.exiler, &keep)?;
+    if !cast && hand_proper(g, p).contains(&plan.exiler) {
+        return Ok(false); // not payable or not castable: nothing happened
     }
-    if g.over {
-        return Ok(true);
-    }
-    resolve_exiler(g, p, consult);
+    // countered or not, the game decides: a copy of the spell (Jin-Gitaxias) may have exiled the library, and the outlet may be gone
     if g.over || !g.player(p).alive || !repl::labman(g, p) || !g.player(p).library.is_empty() {
-        return Ok(true); // the outlet was removed in response: the card took a card and stopped
+        return Ok(true);
     }
     match plan.draw {
         Draw::Jace(_) => {
@@ -340,6 +369,11 @@ fn dry_run(g: &mut Game, p: PlayerId, plan: Plan) -> bool {
     for q in g2.opps(p).collect::<Vec<_>>() {
         let n = g2.player(q).hand.len();
         g2.player_mut(q).hand = vec![island; n];
+    }
+    // what the AI cannot know, the order of any library (an opponent's Rhystic Study draws, a mill, a response drawn into),
+    // must not decide the offer: every library is put in one canonical order, a function of its cards only
+    for pl in &mut g2.players {
+        pl.library.sort_unstable();
     }
     run_line(&mut g2, p, plan).is_ok() && g2.winner == Some(p)
 }
@@ -392,9 +426,51 @@ fn line_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     Ok(r)
 }
 
+// ------------------------------------------------------------------ the spells' own resolution and importance
+/// the combo the Oracle line of the Tymna/Thrasios deck runs under (`Player::combo_turn`, set by `combos::attempt_run`)
+const ORACLE_LINE: &str = "Thassa's Oracle + Demonic Consultation / Tainted Pact";
+
+/// `resolve` of Demonic Consultation and Tainted Pact for an AI seat (a person's is `human::thanos::resolve_spell`, which runs
+/// first): it is the spell's own resolution, so a copy of the spell (Jin-Gitaxias, Progress Tyrant) and a stack rebuilt by the
+/// look-ahead resolve it too. It does something only inside one of the two lines the AI plays (the marks in `combo_turn`):
+/// - this line: `resolve_exiler`, with the outlet read now;
+/// - the Oracle line: the library is exiled whole (the Oracle's trigger is the win);
+/// anywhere else it resolves as it always did here (nothing: the cards are never cast otherwise).
+fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let turns = g.player(p).turns;
+    match g.player(p).combo_turn {
+        Some((t, LINE)) if t == turns => resolve_exiler(g, p, name(g, c) == CONSULT),
+        Some((t, ORACLE_LINE)) if t == turns => {
+            let lib = std::mem::take(&mut g.player_mut(p).library);
+            g.player_mut(p).exile.extend(lib);
+            crate::glog!(g, "    {} exiles its library", g.player(p).name);
+        }
+        _ => {}
+    }
+    Ok("gy")
+}
+
+/// how much the table wants to counter Demonic Consultation or Tainted Pact (`spell_imp`): with a live outlet its caster's next
+/// draw wins (a win spell: 9), else nothing, as before the spells had a resolution. Only public state is read: the battlefield
+fn exile_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
+    if repl::labman(g, p) { WIN_IMP } else { 0.0 }
+}
+
+/// the same for Brainstorm and Visions of Beyond (`spell_imp`): with a live outlet and an empty library the draw wins; else the
+/// generic 4.0 that a hand-written draw spell has (`pool::spell_importance_generic`)
+fn draw_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
+    if repl::labman(g, p) && g.player(p).library.is_empty() { WIN_IMP } else { 4.0 }
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     for n in [CONSULT, PACT] {
-        r.card(db, n)?.hand_options = Some(exiler_options);
+        let c = r.card(db, n)?;
+        c.hand_options = Some(exiler_options);
+        c.resolve = Some(resolve_exile_spell);
+        c.spell_imp = Some(exile_imp);
+    }
+    for n in [BRAINSTORM, VISIONS] {
+        r.card(db, n)?.spell_imp = Some(draw_imp);
     }
     Ok(())
 }

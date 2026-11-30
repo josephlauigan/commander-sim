@@ -10,6 +10,7 @@ use sim_core::ai::{act, brain};
 use sim_core::hooks::Action;
 use sim_core::ids::CardId;
 use sim_core::impls::karn_gilded::{DECKING, WIN, reenter_bonus};
+use sim_core::impls::karn_gilded_selfdeck::LINE;
 use sim_core::state::{Step, TurnStamp};
 use std::sync::{Arc, Mutex};
 
@@ -363,23 +364,46 @@ fn outlet_removed_in_response_to_the_pact_takes_a_card_and_stops() {
     assert!(g.player(P0).exile.is_empty() || g.player(P0).exile.iter().all(|&c| c != top));
 }
 
-/// the same for Consultation: it names the best card below the six it exiles and puts it into the hand
+/// the same for Consultation: the outlet is gone as it resolves, so it names a card it knows its library holds (a name, chosen
+/// before the six are exiled), and puts it into the hand if it is among the cards below the six: no outcome is guaranteed
 #[test]
-fn outlet_removed_in_response_to_consultation_finds_a_card() {
+fn outlet_removed_in_response_to_consultation_names_a_card_and_stops() {
     let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
     let len = g.player(P0).library.len();
     p1_removal_when(&mut g, "Swords to Plowshares", &[('W', 1)], "Demonic Consultation", MANIAC);
     assert!(line(&mut g).is_some());
     assert!(go(&mut g));
     assert!(perms_named(&g, P0, MANIAC).is_empty(), "Maniac was exiled in response");
-    assert!(!g.over && g.player(P0).alive, "no loss: {:?}", g.log);
+    assert!(!g.over && g.player(P0).alive, "no loss yet: {:?}", g.log);
     let pl = g.player(P0);
-    assert!(pl.library.len() >= len / 2, "the library was not exiled: {} of {len} left", pl.library.len());
-    assert_eq!(pl.hand.len(), 2, "Brainstorm and the named card");
-    assert!(pl.hand.contains(&card(&g, BRAINSTORM)));
-    let from_library = len - pl.library.len() - 1; // the named card went to the hand
-    assert!(from_library >= 6, "the six, then the cards above the named one: {from_library}");
+    assert!(pl.hand.contains(&card(&g, BRAINSTORM)), "no draw spell was cast");
+    let found = pl.hand.len() == 2;
+    let from_library = len - pl.library.len() - usize::from(found);
+    assert!(from_library >= 6, "at least the six were exiled: {from_library}");
     assert_eq!(pl.exile.len(), from_library + 1, "those cards and the Maniac Swords exiled");
+    assert!(
+        found || pl.library.is_empty(),
+        "the card named is found, or it was among the six and the library went with it"
+    );
+}
+
+/// the card named without an outlet is a function of the library's cards, not of their order (the AI does not know the order):
+/// the same library in two orders, the same name
+#[test]
+fn the_name_consultation_gets_without_an_outlet_does_not_depend_on_the_library_order() {
+    let named = |reverse: bool| -> String {
+        let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+        if reverse {
+            g.player_mut(P0).library.reverse();
+        }
+        p1_removal_when(&mut g, "Swords to Plowshares", &[('W', 1)], "Demonic Consultation", MANIAC);
+        assert!(go(&mut g));
+        let l = g.log.as_ref().unwrap().iter().find(|l| l.contains(" names ")).expect("a name was chosen").clone();
+        l.split(" names ").nth(1).unwrap().to_string()
+    };
+    let (a, b) = (named(false), named(true));
+    assert_eq!(a, b, "only the order of the library differs");
+    assert!(!a.starts_with("a card that is not"), "the outlet was gone: a card of the library is named");
 }
 
 /// Jace removed in response to the Pact (Jace is the only outlet): the same
@@ -423,6 +447,173 @@ fn a_countered_exile_spell_ends_the_line() {
     assert_eq!(g.player(P0).library.len(), len, "nothing was exiled");
     assert!(g.player(P0).hand.contains(&card(&g, BRAINSTORM)), "Brainstorm was not cast");
     assert!(g.player(P0).gy.contains(&card(&g, CONSULT)), "Consultation was countered");
+}
+
+// ------------------------------------------------------------------ the response window of the exile spell
+/// P1 is an AI holding Counterspell with two untapped Islands: no person at the table, no Oracle line. The exile spell of a
+/// player with a live outlet is a win spell: the table's counter decision gets its window and uses it (a counter is a
+/// probability, `ai::wants_counter`: over twenty seeds it happens often, and every time it happens the line is stopped)
+#[test]
+fn an_ai_opponent_gets_its_window_on_the_exile_spell_and_counters_it() {
+    let mut countered = 0;
+    for seed in 1..=20u64 {
+        let mut g = table_with(&["karn_gilded", "sheoldred"], seed, 40);
+        g.active = Some(P0);
+        g.step = Step::Main1;
+        g.player_mut(P0).hand.clear();
+        g.log = Some(vec![]);
+        perm(&mut g, P0, JACE);
+        hand(&mut g, P0, &[CONSULT]);
+        lands(&mut g, P0, "Swamp", 1, false);
+        g.player_mut(P1).hand.clear();
+        hand(&mut g, P1, &["Counterspell"]);
+        lands(&mut g, P1, "Island", 2, false);
+        assert!(!g.humans.any(), "an AI-only table");
+        let len = g.player(P0).library.len();
+        assert!(line(&mut g).is_some());
+        assert!(go(&mut g));
+        if g.player(P1).gy.contains(&card(&g, "Counterspell")) {
+            countered += 1;
+            assert!(g.player(P0).gy.contains(&card(&g, CONSULT)), "Consultation was countered");
+            assert_eq!(g.player(P0).library.len(), len, "nothing was exiled");
+            assert!(!g.over);
+        } else {
+            assert!(won(&g), "no counter: the line wins: {:?}", g.log);
+        }
+    }
+    assert!(countered >= 5, "the table countered {countered} times in 20 games");
+}
+
+/// what the table reads, all of it public: the exile spell is a win spell only with a live outlet, a draw spell only with the
+/// outlet and an empty library
+#[test]
+fn the_importance_of_the_line_spells_is_read_from_the_board() {
+    use sim_core::engine::cast::spell_imp;
+    use sim_core::state::Ctx;
+    let imp = |g: &Game, n: &str| spell_imp(g, P0, card(g, n), &Ctx::default()).0;
+    let g = setup("", &[CONSULT, PACT, BRAINSTORM, "Visions of Beyond"], 1, 1);
+    for n in [CONSULT, PACT] {
+        assert_eq!(imp(&g, n), 0.0, "{n} with no outlet: as before");
+    }
+    for n in [BRAINSTORM, "Visions of Beyond"] {
+        assert_eq!(imp(&g, n), 4.0, "{n}: an ordinary draw spell");
+    }
+    let mut g = setup(MANIAC, &[CONSULT, PACT, BRAINSTORM, "Visions of Beyond"], 1, 1);
+    for n in [CONSULT, PACT] {
+        assert!(imp(&g, n) >= 9.0, "{n} with an outlet");
+    }
+    assert_eq!(imp(&g, BRAINSTORM), 4.0, "a library full of cards: an ordinary draw");
+    g.player_mut(P0).library.clear();
+    for n in [BRAINSTORM, "Visions of Beyond"] {
+        assert!(imp(&g, n) >= 9.0, "{n}: the draw from an empty library wins");
+    }
+    let o = perms_named(&g, P0, MANIAC)[0];
+    g.perm_mut(o).phased = true;
+    assert_eq!(imp(&g, BRAINSTORM), 4.0, "a phased-out outlet wins nothing");
+}
+
+// ------------------------------------------------------------------ Jace under an ability lock
+/// a Pithing Needle naming Jace: his +1 cannot be activated (his static replacement still works: he is an outlet)
+fn needle_on_jace(g: &mut Game) {
+    let n = perm(g, P1, "Pithing Needle");
+    let c = card(g, JACE);
+    g.perm_mut(n).data.set(sim_core::state::DataKey::Imprint, sim_core::state::Val::Card(c));
+}
+
+#[test]
+fn a_locked_jace_is_no_draw() {
+    let mut g = setup(JACE, &[CONSULT], 0, 1);
+    assert!(line(&mut g).is_some(), "control: Jace's +1 is the draw");
+    needle_on_jace(&mut g);
+    assert_eq!(line(&mut g), None, "the Needle stops the +1, the only draw: {:?}", labels(&mut g));
+    assert_eq!(casts_of(&mut g, &[CONSULT]), Vec::<String>::new());
+}
+
+/// with a draw spell that can be paid for, a locked Jace is still the outlet and the spell is the draw
+#[test]
+fn a_locked_jace_is_still_an_outlet_for_a_draw_spell() {
+    let mut g = setup(JACE, &[CONSULT, BRAINSTORM], 1, 1);
+    needle_on_jace(&mut g);
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+    assert!(!log_has(&g, "uses Jace, Wielder of Mysteries"), "the +1 was never activated");
+}
+
+/// Phyrexian Revoker names Jace the same way
+#[test]
+fn a_revoker_on_jace_is_the_same_lock() {
+    let mut g = setup(JACE, &[CONSULT], 0, 1);
+    let n = perm(&mut g, P1, "Phyrexian Revoker");
+    let c = card(&g, JACE);
+    g.perm_mut(n).data.set(sim_core::state::DataKey::Imprint, sim_core::state::Val::Card(c));
+    assert_eq!(line(&mut g), None);
+}
+
+// ------------------------------------------------------------------ the effect is the spell's resolution
+/// Jin-Gitaxias, Progress Tyrant copies the Pact; the table counters the original. The copy resolved first and exiled the
+/// library: the line carries on with the draw and wins
+#[test]
+fn a_copy_of_the_pact_exiles_the_library_when_the_original_is_countered() {
+    let mut g = setup(MANIAC, &[PACT, BRAINSTORM], 1, 2);
+    perm(&mut g, P0, "Jin-Gitaxias, Progress Tyrant");
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Counterspell"]);
+    g.player_mut(P1).pool.add('U', 2);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" && r.prompt.contains("casts Tainted Pact") {
+            return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+        }
+        if r.kind == "priority" {
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        Answer::Pick(0)
+    }));
+    h.set_autopass("all");
+    g.humans.add(P1, h.clone());
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "the original was countered: {:?}", g.log);
+    assert!(g.player(P0).library.is_empty(), "the copy exiled the library");
+    assert!(won(&g), "and the draw followed: {:?}", g.log);
+}
+
+/// the look-ahead's rebuilt stack resolves the spell through the same resolution: the Consultation on the stack of a copied game,
+/// settled, exiles the library of a player in the line (and does nothing for a seat that is not)
+#[test]
+fn a_rebuilt_stack_resolves_the_exile_spell() {
+    use sim_core::state::{Ctx, StackItem, StackKind};
+    let item = |g: &Game, c: &str| StackItem {
+        id: 1,
+        controller: P0,
+        card: Some(card(g, c)),
+        ctx: Ctx::default(),
+        zone: "hand",
+        imp: 0.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: c.to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    };
+    for name in [CONSULT, PACT] {
+        let mut g = setup(MANIAC, &[], 0, 0);
+        let turns = g.player(P0).turns;
+        g.player_mut(P0).combo_turn = Some((turns, LINE));
+        let i = item(&g, name);
+        g.stack.push(i);
+        sim_core::engine::stack::settle_stack(&mut g).unwrap();
+        assert!(g.player(P0).library.is_empty(), "{name} exiled the library");
+    }
+    // no mark: a cast that is not part of any line resolves as it always did (nothing)
+    let mut g = setup(MANIAC, &[], 0, 0);
+    let len = g.player(P0).library.len();
+    let i = item(&g, CONSULT);
+    g.stack.push(i);
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).library.len(), len);
 }
 
 // ------------------------------------------------------------------ the Oracle line is another line
@@ -546,6 +737,37 @@ fn karn_is_not_cast_when_his_draw_would_deck_without_an_outlet() {
     assert_eq!(prio(&mut g, 1), 0.0);
 }
 
+/// Roaming Throne naming Golem gives Karn's enter trigger one more instance, which the cast guard has to see: white and black
+/// artifacts make two draws, doubled four, from three cards
+#[test]
+fn karn_is_not_cast_when_roaming_throne_doubles_a_draw_that_would_deck_him() {
+    use sim_core::ai::decks::deck_prio_f;
+    let prio = |g: &mut Game, lib: usize| -> f64 {
+        library_of(g, lib);
+        deck_prio_f(g, P0, card(g, KARN))
+    };
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    tokens(&mut g, "WB");
+    assert!(prio(&mut g, 3) > 0.0, "control, no Throne: two draws leave a card");
+    let t = perm(&mut g, P0, "Roaming Throne");
+    g.perm_mut(t).data.set(sim_core::state::DataKey::Ctype, sim_core::state::Val::Str("golem"));
+    assert_eq!(prio(&mut g, 3), 0.0, "Throne: two instances of two draws, the fourth is from an empty library");
+}
+
+/// an opposing Elesh Norn blanks his trigger: nothing is drawn, so nothing decks (the guard reads the real dispatch)
+#[test]
+fn karn_is_cast_when_his_draw_is_blanked() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    tokens(&mut g, "WB");
+    library_of(&mut g, 1);
+    assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "control: the draw decks");
+    perm(&mut g, P1, "Elesh Norn, Mother of Machines");
+    assert!(deck_prio_f(&g, P0, card(&g, KARN)) > 0.0, "nothing is drawn under the Norn");
+}
+
 /// the whole thing in the engine: Karn enters with an outlet and a small library, and the draws win; without it the AI loses
 #[test]
 fn karns_enter_draw_wins_with_an_outlet_and_decks_without() {
@@ -560,4 +782,41 @@ fn karns_enter_draw_wins_with_an_outlet_and_decks_without() {
     library_of(&mut g, 1);
     perm(&mut g, P0, KARN);
     assert!(g.player(P0).decked || !g.player(P0).alive, "without an outlet the draw from an empty library loses");
+}
+
+// ------------------------------------------------------------------ what the offer costs and what it may depend on
+/// the worst case of the mana search: both spells need the one dual land, thirteen other sources pay for nothing the draw needs.
+/// (Before the search was bounded by the draw's mana it tried up to 16,383 sets of sources: 5 ms for each offer, in this build.)
+#[test]
+fn the_worst_mana_search_is_cheap() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 0, 0);
+    lands(&mut g, P0, "Underground Sea", 1, false);
+    lands(&mut g, P0, "Plains", 13, false);
+    assert_eq!(line(&mut g), None, "{{B}} and {{U}} both need the one Sea");
+    let t = std::time::Instant::now();
+    for _ in 0..20 {
+        assert_eq!(line(&mut g), None);
+    }
+    let each = t.elapsed() / 20;
+    eprintln!("worst-case offer: {each:?}");
+    assert!(each < std::time::Duration::from_millis(100), "an offer took {each:?}");
+}
+
+/// the dry run does not read the order of any library: an opponent's Rhystic Study draws the top card of a library the AI cannot
+/// see, and that card may be an answer. The same cards in two orders, the same offer
+#[test]
+fn the_offer_does_not_depend_on_the_order_of_an_opponents_library() {
+    let offered = |top: bool| -> bool {
+        let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+        perm(&mut g, P1, "Rhystic Study");
+        lands(&mut g, P1, "Island", 2, false);
+        let c = take(&mut g, P1, "Counterspell");
+        if top {
+            g.player_mut(P1).library.push(c);
+        } else {
+            g.player_mut(P1).library.insert(0, c);
+        }
+        line(&mut g).is_some()
+    };
+    assert_eq!(offered(true), offered(false), "only the order of an opponent's library differs");
 }

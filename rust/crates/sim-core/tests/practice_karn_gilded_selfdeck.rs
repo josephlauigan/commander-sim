@@ -167,24 +167,54 @@ fn outlet_removed_in_response_the_person_takes_a_card_instead() {
     assert_eq!(g.player(P0).hand.len(), 2, "Brainstorm and the card the Pact took");
 }
 
-/// what practice mode offers for the two cards: both are castable instants in the main phase with no Oracle in sight,
-/// with or without an outlet (the person decides whether the cast is wise), and each is a spell that can be answered
+/// what practice mode does with the two cards: both are castable instants in the main phase with no Oracle in sight, with or
+/// without an outlet (the person decides whether the cast is wise): the mana is spent, the card leaves the hand and ends in the
+/// graveyard, and the person is asked what the card asks (the name; each card of the Pact). The table answers it: P1, a person
+/// too, is asked for a response to the spell
 #[test]
 fn the_person_can_cast_either_card_in_the_main_phase_with_or_without_an_outlet() {
     for outlet in [None, Some(MANIAC), Some(JACE)] {
-        for name in [CONSULT, PACT] {
+        for (name, cost, asks) in [(CONSULT, 1, "name a card"), (PACT, 2, "Tainted Pact:")] {
             let mut g = tbl();
             if let Some(o) = outlet {
                 perm(&mut g, P0, o);
             }
             let c = hand(&mut g, P0, &[name])[0];
             pool(&mut g, P0, &[('B', 1), ('C', 1)]);
+            let before = pool_total(&g, P0);
+            let gy = g.player(P0).gy.len();
             let h = Arc::new(ScriptHuman::from_fn(|r| {
-                if r.prompt.contains("name a card") { Answer::Pick(1) } else { Answer::Pick(0) }
+                if r.prompt.contains("name a card") {
+                    Answer::Pick(1)
+                } else if is_priority(r) {
+                    pass_a()
+                } else {
+                    Answer::Pick(0)
+                }
             }));
             h.set_autopass("all");
-            g.humans.add(P0, h);
+            g.humans.add(P0, h.clone());
+            let seen = Arc::new(Mutex::new(vec![]));
+            let s2 = seen.clone();
+            let h1 = Arc::new(ScriptHuman::from_fn(move |r| {
+                if r.kind == "priority" {
+                    s2.lock().unwrap().push(r.prompt.clone());
+                    return pass_a();
+                }
+                Answer::Pick(0)
+            }));
+            h1.set_autopass("stack");
+            g.humans.add(P1, h1);
             assert_eq!(cast(&mut g, P0, c, "hand").unwrap(), None, "{name} with {outlet:?}: nothing refuses the cast");
+            assert_eq!(before - pool_total(&g, P0), cost, "{name}: its mana was spent");
+            assert!(!g.player(P0).hand.contains(&c), "{name} left the hand");
+            assert_eq!(g.player(P0).gy.len(), gy + 1, "{name} resolved into the graveyard");
+            assert!(h.asked().iter().any(|r| r.prompt.contains(asks)), "{name}: the person was asked: {asks}");
+            assert!(
+                seen.lock().unwrap().iter().any(|p| p.contains(name)),
+                "{name}: the table was asked for a response: {:?}",
+                seen.lock().unwrap()
+            );
         }
     }
 }
