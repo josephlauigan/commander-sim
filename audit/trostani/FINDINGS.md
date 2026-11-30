@@ -252,7 +252,7 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
   mana to other four-drops. The card code in `trostani_misc.rs` still lists it; no other deck's list is affected.
 
 **Waivers JD approved (2026-11-27)**
-- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the tymna_thrasios and karn_gilded decks. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
+- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the tymna_thrasios and karn_gilded decks (and to the pool decks that play it). The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
   and upkeep-win holds). Same-seed drift checks stand in for re-baselines where the card changes no other deck.
 
 ## Effects on other decks (to verify before the PR is final)
