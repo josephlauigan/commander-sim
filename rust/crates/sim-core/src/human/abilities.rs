@@ -272,16 +272,26 @@ fn basalt_loop(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
 /// untap from the pool and lands. Not offered when the Monolith is locked, phased out, stripped of its abilities or
 /// cannot tap (`power_artifact::loop_valid`).
 fn pa_loop_ready(g: &Game, p: PlayerId) -> Option<(PermId, PermId, u32)> {
+    pa_loop_pair(g, p, None)
+}
+
+/// `pa_loop_ready`, preferring the pair the person clicked: a pair that has `clicked` in it (the Monolith, or the Aura on
+/// it) when that one can start, else the first that can
+fn pa_loop_pair(g: &Game, p: PlayerId, clicked: Option<PermId>) -> Option<(PermId, PermId, u32)> {
+    let mut found = None;
     for &mono in &g.player(p).perms {
         for pa in crate::impls::power_artifact::auras_on(g, mono) {
             if let Some(need) = crate::impls::power_artifact::loop_valid(g, p, pa, mono)
                 && (need == 0 || mana::available(g, p) >= need)
             {
-                return Some((pa, mono, need));
+                if clicked.is_none_or(|c| c == mono || c == pa) {
+                    return Some((pa, mono, need));
+                }
+                found.get_or_insert((pa, mono, need));
             }
         }
     }
-    None
+    found
 }
 
 /// Power Artifact on a Basalt Monolith or Grim Monolith: unbounded colourless mana as a table shortcut, as Rings' is. The
@@ -289,8 +299,8 @@ fn pa_loop_ready(g: &Game, p: PlayerId) -> Option<(PermId, PermId, u32)> {
 /// Monolith is tapped, give the table its window (an ability on the stack, the Stifle-type answers, removal on a piece),
 /// check the Aura, the Monolith's controller and its locks again, then take the {C} the person asks for, the Monolith
 /// left tapped as the real loop leaves it.
-fn pa_loop(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
-    let Some((pa, mono, need)) = pa_loop_ready(g, p) else {
+fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let Some((pa, mono, need)) = pa_loop_pair(g, p, Some(m)) else {
         return Ok(Some(
             "The loop needs a Power Artifact on your Basalt Monolith or Grim Monolith that can tap and untap now."
                 .into(),
