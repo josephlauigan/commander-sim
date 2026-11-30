@@ -1075,10 +1075,9 @@ fn the_persons_loop_stops_when_a_piece_is_removed_in_response() {
 }
 
 #[test]
-fn the_persons_loop_stops_when_the_monolith_changes_hands_or_is_locked_in_the_window() {
-    // BUG-REPRODUCING against a patch without the recheck, for the two changes that no removal makes: the predicate the
-    // recheck is made of (`loop_valid`) refuses a Monolith under another player's control and a locked one, and the
-    // shortcut offers nothing once it does
+fn the_shortcut_is_not_offered_for_a_monolith_that_changed_hands() {
+    // BUG-REPRODUCING (nothing offers the Aura's shortcut on the parent): the offer follows `loop_valid`, which refuses a
+    // Monolith under another player's control (the control and lock cases of the recheck are `loop_valid`'s, tested above)
     let mut g = pa_table();
     let basalt = perm(&mut g, P0, "Basalt Monolith");
     aura_on(&mut g, P0, basalt);
