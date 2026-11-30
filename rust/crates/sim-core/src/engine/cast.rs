@@ -891,16 +891,21 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     let mut ctx = ctx;
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && zone != "copy"
-        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+        && ctx.target.is_none()
     {
-        // an Aura whose host is a target (Power Artifact) reaching here with no legal one chosen (a free cast, or one by
-        // card code that did not ask): choose it now, before anything leaves its zone; with none the card is not cast
+        // an Aura whose host is a target (Power Artifact) reaching here with no target chosen (a free cast, or one by card
+        // code that did not ask): choose it now, before anything leaves its zone; with none the card is not cast. (A target
+        // that was chosen and is gone by now, an artifact that paid for the spell, is not chosen again: the spell goes on
+        // the stack with it and fizzles as it resolves.)
         ctx.target = if crate::human::is_human(g, p) {
             crate::human::choices::aura_cast_target(g, p, c, spec, false)?
         } else {
             crate::impls::common::ai_cast_host(g, p, c, spec)
         };
         if ctx.target.is_none() {
+            // what the payment spent is not the next spell's
+            let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
+            let _ = std::mem::take(&mut g.treasure_paid);
             return Ok(false);
         }
     }
