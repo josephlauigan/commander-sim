@@ -50,8 +50,8 @@ missing payoff, protection or outlet according to the current board, rather than
 ## Limits
 
 The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
-hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's existing
-card-code decking guard still needs the separately assigned outlet update. No performance claim is made for this list.
+hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
+decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
 
 ## Mana
 
