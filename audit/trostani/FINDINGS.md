@@ -118,11 +118,15 @@ loose, explain on) is not run and needs JD's approval.
   `cards_trostani_prayer.rs`: the AI casts it with four lands (one white) at a worthy target and holds it with none or without white; Archangel of Thune sees one gain event; the
   exiled card returns when Prayer leaves.
 - **Engine changes:** (1) `data/card_overrides.toml` gives Prayer of Binding the tags `rem=exile tgt=nl flash` (as Cast Out), so the AI's removal logic treats it as removal; before it
-  carried only `flash`. (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`holds_exile` in `impls/yoshimaru_p6.rs`): it had scored Prayer of Binding 3.0 and would
-  return it, handing the opponent's card back. The change also applies to the Arzakon deck (it plays Kirin); a same-seed check of arzakon is not run and needs JD's approval.
+  carried only `flash`, and without the tags the AI cast it with nothing worth exiling (checked: the test `the_ai_holds_prayer_when_nothing_is_worth_exiling` fails without them). The tags
+  had three side effects, handled: the enters census row for Prayer of Binding joined the Oblivion Ring and Cast Out rows (`enters_census_double_allow.txt`); a person's cast no longer asks for a
+  spell target (`human/legal.rs` `spell_targets` returns none for Prayer: it is cast with no target and its enters trigger asks, and a person may take no permanent and still gain 2); (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`common::holds_live_exile`, used in `impls/yoshimaru_p6.rs`: the `DataKey::Oring` list has an entry whose exiled object is still in exile): it had scored Prayer of Binding 3.0 and would
+  return it, handing the opponent's card back. The change also applies to the Arzakon deck (it plays Kirin); a same-seed check of arzakon is not run and needs JD's approval. (3) Fixes from Sol's review (`adv_trostani_prayer.rs`): Prayer exiles nothing when it left the
+  battlefield before its trigger resolved (the duration is over); it does not take an animated land; a person's choice is exiled whatever its AI value is (`common::oring_exile_min`).
+- **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family): see the list below.
 - **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
   code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap); in practice mode the human
-  target list for Prayer does not apply Tymna's hexproof-from filter.
+  target list for Prayer does not apply Tymna's hexproof-from filter (the AI path does).
 - **Spellbook:** two near-combos in `data/spellbook/trostani.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
 
 ### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
@@ -226,6 +230,13 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T19 (the deck reaches it): the same hook restricts only the opponent she attacks, not each opponent in a split attack (ignored test `mirri_attack_trigger_restricts_each_opponent_in_a_split_attack`).
 - T20 (the deck reaches it): the generic creature tutor resolver (`impls/t3.rs`, Green Sun's Zenith) ends in the graveyard, not shuffled back into the library (ignored test
   `creature_tutor_shuffles_itself_back_after_finding_a_creature`). Fixing it changes every deck that plays the card, so it needs same-seed checks first.
+- T21 (put to JD, not accepted): the AI never casts Prayer of Binding at an opponent's end step or to stop a lethal attacker, though it has flash (ignored tests
+  `ai_uses_flash_prayer_at_opponents_end_step`, `ai_uses_flash_prayer_to_stop_a_lethal_attacker` in `adv_trostani_prayer.rs`): `brain.rs` takes instant or flashed sorcery removal for those
+  windows and flash creatures, not a flash noncreature permanent. It casts Prayer in its own main phase only.
+- T22 (put to JD, not accepted): Sunpearl Kirin's AI still returns a Detention Sphere that holds an opposing card (Sphere stores its links in `DataKey::Held`, not `Oring`; ignored test
+  `kirin_does_not_release_a_card_held_by_detention_sphere`). Neither deck that plays Kirin (trostani, arzakon) plays Detention Sphere. Not every `Held` is a hostage (Ugin's Spirit holds its own card), so the guard needs a per-card rule.
+- T23 (put to JD, not accepted): the shared Oblivion Ring helper (`common::oring_exile`) takes an animated opposing land, and the same helper skips a lower-value target a person chose, for
+  every card in its family; the Prayer of Binding fixes below cover only Prayer. Other decks' cards (Oblivion Ring, Banishing Light, Cast Out, Grasp of Fate and the like) are unchanged.
 
 **AI gaps no batch built**
 - Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,

@@ -469,30 +469,44 @@ fn prayer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "exile a permanent; gain 2 life", Some(5.0))? {
         return Ok(());
     }
-    if human_of(g, o).is_some() {
-        let w = Colors::from_letters("W");
-        let cands: Vec<PermId> = g
-            .opps(o)
-            .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && !protected_from(g, x, w))
-            .collect();
-        let t = if cands.is_empty() {
-            None
+    // "until this enchantment leaves the battlefield": if it left before the trigger resolved the duration is over and nothing is exiled
+    if g.perm(src).on_bf && g.perm(src).owner == o {
+        use crate::impls::common::{is_land_object, oring_exile, oring_exile_min};
+        if human_of(g, o).is_some() {
+            let w = Colors::from_letters("W");
+            let cands: Vec<PermId> = g
+                .opps(o)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&x| {
+                    !g.perm(x).phased && !untargetable(g, x) && !protected_from(g, x, w) && !is_land_object(g, x)
+                })
+                .collect();
+            let t = if cands.is_empty() {
+                None
+            } else {
+                cards::pick_perm(
+                    g,
+                    o,
+                    "target",
+                    "Prayer of Binding: exile which nonland permanent an opponent controls?",
+                    &cands,
+                    Some("no target"),
+                )?
+            };
+            if let Some(t) = t {
+                // a person's choice is exiled whatever the AI would think it is worth
+                oring_exile_min(g, src, o, |_, x| x == t, false, false, f64::NEG_INFINITY)?;
+            }
         } else {
-            cards::pick_perm(
+            oring_exile(
                 g,
+                src,
                 o,
-                "target",
-                "Prayer of Binding: exile which nonland permanent an opponent controls?",
-                &cands,
-                Some("no target"),
-            )?
-        };
-        if let Some(t) = t {
-            crate::impls::common::oring_exile(g, src, o, |_, x| x == t, false, false)?;
+                |g, x| !is_land_object(g, x) && (!g.perm(x).token || g.is_creature(x)),
+                false,
+                false,
+            )?;
         }
-    } else {
-        crate::impls::common::oring_exile(g, src, o, |g, x| !g.perm(x).token || g.is_creature(x), false, false)?;
     }
     gain(g, o, 2)
 }

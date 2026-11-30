@@ -333,6 +333,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     if !t.has(Tag::Rem) {
         return None;
     }
+    if &*d.name == "Prayer of Binding" {
+        return None; // the enchantment is cast with no target: its enters trigger asks for the permanent (and it may take none)
+    }
     let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let mut out = vec![];

@@ -582,6 +582,20 @@ pub fn oring_exile(
     per_opponent: bool,
     creature_only: bool,
 ) -> Res {
+    oring_exile_min(g, src, p, pred, per_opponent, creature_only, 1.0)
+}
+
+/// `oring_exile` with the AI's worth threshold given: the best candidate is exiled only when its `pval` is at least `min_value`
+/// (a person's explicit choice passes `f64::NEG_INFINITY`: any legal target they pick is exiled)
+pub fn oring_exile_min(
+    g: &mut Game,
+    src: PermId,
+    p: PlayerId,
+    pred: impl Fn(&Game, PermId) -> bool,
+    per_opponent: bool,
+    creature_only: bool,
+    min_value: f64,
+) -> Res {
     let src_cd = g.perm(src).cd;
     let pips = colors_of(g, src); // Leyline of the Guildpact recolours the Ring
     let groups: Vec<Vec<PlayerId>> =
@@ -601,7 +615,7 @@ pub fn oring_exile(
             })
             .collect();
         if let Some(best) = max_by(&cands, |m| pval(g, m))
-            && pval(g, best) >= 1.0
+            && pval(g, best) >= min_value
         {
             targets.push(best);
         }
@@ -649,6 +663,20 @@ pub fn linked(g: &Game, e: &Val) -> Option<(CardId, PlayerId, usize)> {
     let Some(Val::Int(id)) = v.get(2) else { return None };
     let i = g.player(*q).exile.find(crate::engine::exile::ExileId(*id as u32))?;
     Some((*cd, *q, i))
+}
+
+/// the permanent is a land: a land card on the battlefield or an animated land (its stand-in lives in `perms` and its land in `lands`)
+pub fn is_land_object(g: &Game, m: PermId) -> bool {
+    g.players.iter().any(|q| q.lands.contains(&m))
+        || g.perm(m).cd.is_some_and(|c| g.db.get(c).land)
+        || g.animated.iter().any(|a| a.1 == m)
+        || g.perm(m).ttypes.contains(&"land")
+}
+
+/// the permanent holds a card that is still in exile until it leaves the battlefield (an Oblivion Ring family exile whose
+/// object has not moved on): returning the permanent would free that card
+pub fn holds_live_exile(g: &Game, m: PermId) -> bool {
+    matches!(g.perm(m).data.get(DataKey::Oring), Some(Val::List(v)) if v.iter().any(|e| linked(g, e).is_some()))
 }
 
 /// common.oring_return: src left the battlefield: what it exiled returns (an effect ending, not a trigger)
