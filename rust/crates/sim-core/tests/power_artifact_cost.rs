@@ -1252,7 +1252,8 @@ fn the_hellkite_x_ability_is_paid_as_chosen_with_an_aura_on_it() {
 
 #[test]
 fn two_auras_on_one_host_are_one_floor_in_a_real_payment() {
-    // BUG-REPRODUCING: {5} on the parent. {5} less {4} is {1}, never nothing
+    // PRESERVATION against 328bd85a (it passed there: a coverage gap the review named; against the Unit 1 tip it is
+    // BUG-REPRODUCING, {5} there). {5} less {4} is {1}, never nothing
     let mut g = pa_table();
     let staff = perm(&mut g, P0, "Staff of Domination");
     aura_on(&mut g, P0, staff);
@@ -1270,7 +1271,8 @@ fn two_auras_on_one_host_are_one_floor_in_a_real_payment() {
 
 #[test]
 fn a_sculpting_steel_copy_of_an_enchanted_artifact_is_not_enchanted() {
-    // BUG-REPRODUCING by construction (new API): the copy is its own permanent and pays the printed cost
+    // PRESERVATION against 328bd85a (a coverage gap the review named; against the Unit 1 tip it cannot compile, new API):
+    // the copy is its own permanent and pays the printed cost
     let mut g = pa_table();
     let staff = perm(&mut g, P0, "Staff of Domination");
     aura_on(&mut g, P0, staff);

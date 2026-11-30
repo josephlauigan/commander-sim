@@ -823,7 +823,8 @@ fn a_power_artifact_on_weaponry_makes_the_loop_cheaper() {
 
 #[test]
 fn the_ai_loop_pays_an_enchanted_galvanic_keys_reduced_untap_and_voltaic_keys_stays_one() {
-    // BUG-REPRODUCING for the Galvanic Key ({3} -> {1}: two activations cost 2 + 1 + 2 = 5 instead of 7); Voltaic Key's {1}
+    // BUG-REPRODUCING against the Unit 1 tip for the Galvanic Key ({3} -> {1}: two activations cost 2 + 1 + 2 = 5 instead of 7;
+    // it passes on 328bd85a: a coverage gap the review named); Voltaic Key's {1}
     // stays {1}, so that half is PRESERVATION (five lands pay for two activations with or without the Aura)
     let aura_on_key = |g: &mut Game, key: PermId| {
         g.attach_to = Some(key);
@@ -846,8 +847,8 @@ fn the_ai_loop_pays_an_enchanted_galvanic_keys_reduced_untap_and_voltaic_keys_st
         attack(&mut g, &[karn], &[]);
         assert_eq!(pump_count(&g, w), pumps, "{key_name}, Aura {aura}, {lands} mana");
         if pumps == 2 {
-            let used = if key_name == GKEY { 5 } else { 5 };
-            assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), used);
+            // 2 + 1 + 2 with the reduced Galvanic Key or a Voltaic Key: all five lands
+            assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 5);
         }
     }
 }
