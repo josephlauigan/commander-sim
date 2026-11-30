@@ -102,8 +102,8 @@ fn enchant_artifact(g: &Game, p: PlayerId, choices: &[String]) -> Option<Value> 
     Some(out(
         format!("Put it on your {name}."),
         vec![
-            "Power Artifact takes {2} off each activated ability of the enchanted artifact (never under one mana); for now the game applies that to the Monolith loop's start only. It is worth most on an artifact you activate again and again.".into(),
-            "A Basalt Monolith first: with the Aura, its loop nets {C}{C} each time round, and the \"start the loop\" shortcut starts it for {1} when it is tapped. A Grim Monolith next (the shortcut starts a tapped one for {2}). Untapping by hand still costs the printed {3} or {4}: the reduction is only in the shortcut for now.".into(),
+            "Power Artifact takes {2} off each activated ability of the enchanted artifact (never under one mana): {3} becomes {1}, {4} becomes {2}, {1} stays {1}. The game charges the reduced cost when you activate, and shows it in the ability's label. It is worth most on an artifact you activate again and again.".into(),
+            "A Basalt Monolith first: its untap costs {1}, so each tap and untap nets {C}{C}; the \"start the loop\" shortcut starts that loop for {1} when it is tapped, or for nothing when it is untapped. A Grim Monolith next ({4} becomes {2}, a net {C} each time round; the shortcut starts a tapped one for {2}). You can also tap and untap by hand at the reduced cost. Not reduced yet: an {X} ability, and a few hand-coded artifacts of other decks.".into(),
             "It targets, so it fizzles if the artifact is gone when it resolves, and it goes to the graveyard if the artifact leaves.".into(),
         ],
         json!(idx),
