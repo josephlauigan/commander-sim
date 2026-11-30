@@ -218,3 +218,28 @@ fn the_person_can_cast_either_card_in_the_main_phase_with_or_without_an_outlet()
         }
     }
 }
+
+/// T8 (N3): the AI's plan menu is not offered to a person: with an outlet and a draw spell the cast of Consultation is the plain
+/// cast, with no "which?" between it and the AI's line
+#[test]
+fn a_person_is_not_offered_the_ais_self_deck_line() {
+    let mut g = tbl();
+    perm(&mut g, P0, MANIAC);
+    let c = hand(&mut g, P0, &[CONSULT, BRAINSTORM])[0];
+    pool(&mut g, P0, &[('B', 1), ('U', 1)]);
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        if r.prompt.contains("name a card") {
+            Answer::Pick(0)
+        } else if is_priority(r) {
+            pass_a()
+        } else {
+            Answer::Pick(0)
+        }
+    }));
+    h.set_autopass("all");
+    g.humans.add(P0, h.clone());
+    let alts = sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap();
+    assert!(alts.is_empty(), "no alternative cast for a person: {alts:?}");
+    assert_eq!(cast(&mut g, P0, c, "hand").unwrap(), None);
+    assert!(!h.asked().iter().any(|r| r.prompt.contains("which")), "no menu: {:?}", h.asked());
+}

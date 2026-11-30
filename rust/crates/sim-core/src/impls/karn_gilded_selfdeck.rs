@@ -63,6 +63,8 @@ pub const PACT: &str = "Tainted Pact";
 const BRAINSTORM: &str = "Brainstorm";
 const VISIONS: &str = "Visions of Beyond";
 const JACE: &str = "Jace, Wielder of Mysteries";
+/// engine steps the dry run may take (the line planner's own budget for a play)
+const DRY_WORK: u64 = 4_000;
 /// the line's name, for the once-a-turn mark (`Player::combo_turn`)
 pub const LINE: &str = "self-deck win (Laboratory Maniac or Jace, Demonic Consultation or Tainted Pact)";
 
@@ -70,8 +72,6 @@ pub const LINE: &str = "self-deck win (Laboratory Maniac or Jace, Demonic Consul
 const WIN_IMP: f64 = 9.0;
 /// PROVISIONAL: the line's utility among the main-phase options: above the Breach line's 15, since it wins this turn
 pub const LINE_UTILITY: f64 = 20.0;
-/// the most sources `hold_back` keeps for the draw: its mana, never more than this (a draw costs one to three here)
-const HOLD_MAX: usize = 4;
 /// cards exiled before Demonic Consultation starts to reveal
 const CONSULT_SIX: usize = 6;
 
@@ -254,39 +254,40 @@ fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
 }
 
 /// the permanents to keep untapped while `first` is paid so that `second` can be paid afterwards (the engine pays the generic
-/// part of a cost with whichever source it ranks first, which can be the only source of the next spell's colour): empty when
-/// the natural payment leaves `second` payable, None when no split of the mana pays for both. Only lands and permanents can be
-/// held back; a pool, a Treasure or a hand card is spent as the engine says.
+/// part of a cost with whichever source it ranks first, which can be the only source of the next spell's colour). Empty when
+/// the natural payment leaves `second` payable, None when no reservation does. Only the colour of `second` needs protecting
+/// (generic mana is the same from any source), so only sets of as many sources as it has coloured pips are tried (one source
+/// for Brainstorm and Visions of Beyond: n sets for n sources), and a set is good when `first` can be paid from the rest and
+/// `second` then from the set together with what `first` leaves: the way `cast_spell` pays. Only lands and permanents can be
+/// held back. The cases this does not model (mana restricted to a spell type, a source that makes more than it is asked for,
+/// a per-spell tax that changes the price of `second` once `first` is cast) decline the line: the dry run, which pays for real,
+/// is the authority.
 fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
     let units = mana_units(g, p, false);
     let (g2, p2) = cost_of(g, p, second);
     if units_after_cast(g, p, first, &units).is_some_and(|left| plan_pay(g, &left, g2, &p2).is_some()) {
         return Some(vec![]);
     }
-    // a set of sources that pays for `second` alone is never needed larger than the mana `second` costs (each source in a
-    // minimal set pays at least one), and the smaller the set the more is left for `first`: try the sets by size up to that
     let held: Vec<usize> =
         (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
-    let most = (g2 as usize + p2.chars().count()).min(HOLD_MAX);
-    // (sets are lists of places in `held`, increasing)
-    let mut sets: Vec<Vec<usize>> = vec![vec![]];
-    for _ in 1..=most {
+    let mut sets: Vec<Vec<usize>> = vec![vec![]]; // lists of places in `held`, increasing
+    for _ in 0..p2.chars().count() {
         let mut next = vec![];
         for set in &sets {
             let from = set.last().map_or(0, |&k| k + 1);
             next.extend((from..held.len()).map(|k| set.iter().copied().chain([k]).collect::<Vec<usize>>()));
         }
-        if next.is_empty() {
-            break;
-        }
         for set in &next {
             let chosen: Vec<usize> = set.iter().map(|&k| held[k]).collect();
-            let mine: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
             let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !chosen.contains(i)).map(|(_, u)| *u).collect();
-            if plan_pay(g, &mine, g2, &p2).is_some() && units_after_cast(g, p, first, &rest).is_some() {
+            let Some(left) = units_after_cast(g, p, first, &rest) else { continue };
+            let mut for_second: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
+            for_second.extend(left);
+            if plan_pay(g, &for_second, g2, &p2).is_some() {
                 return Some(
-                    mine.iter()
-                        .filter_map(|u| match u.src {
+                    chosen
+                        .iter()
+                        .filter_map(|&i| match units[i].src {
                             Source::Land(m) | Source::Perm(m) => Some(m),
                             _ => None,
                         })
@@ -319,13 +320,6 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
     cast_card(g, p, c, "hand", Ctx::default())
 }
 
-/// the mark of the line this turn (`Player::combo_turn`): the exile spell's resolution reads it (`resolve_exile_spell`), and the
-/// line is not started twice
-fn mark(g: &mut Game, p: PlayerId) {
-    let turns = g.player(p).turns;
-    g.player_mut(p).combo_turn = Some((turns, LINE));
-}
-
 /// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),
 /// then the draw if the library is empty with the outlet still out. True when something happened (the turn's state
 /// changed); the winner is read from the game. Each spell goes through the normal counter window.
@@ -337,8 +331,12 @@ fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
         },
         Draw::Jace(_) => vec![],
     };
-    mark(g, p);
-    let cast = cast_spell(g, p, plan.exiler, &keep)?;
+    // the intent of the resolution hook, for the cast of the exile spell only (and so for a copy of it and a rebuilt stack
+    // made inside it): restored on every way out of the cast
+    let prev = g.exile_intent.replace((p, plan.exiler));
+    let cast = cast_spell(g, p, plan.exiler, &keep);
+    g.exile_intent = prev;
+    let cast = cast?;
     if !cast && hand_proper(g, p).contains(&plan.exiler) {
         return Ok(false); // not payable or not castable: nothing happened
     }
@@ -362,16 +360,19 @@ fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
 
 /// the whole line on a copy of the game where the opponents have no cards to answer with: does p win?
 fn dry_run(g: &mut Game, p: PlayerId, plan: Plan) -> bool {
+    // an unopposed copy, as the line planner plays its own (`planner::copy`): no look-ahead, nobody but p takes priority, and
+    // its own budget of engine steps (an `OutOfWork` is no offer). The preflight is of locks, counters on the table and mana;
+    // what the table would answer with cards the AI cannot see is the real cast's risk, not its question. Opponents' hands
+    // are Islands besides, so nothing of theirs is read.
     let mut g2 = crate::ai::search::clone(g);
+    g2.in_search = true;
+    g2.plan_for = Some(p);
+    g2.board_cap = None;
+    g2.work_cap = g2.work + DRY_WORK;
     let island = g2.db.id("Island").unwrap();
     for q in g2.opps(p).collect::<Vec<_>>() {
         let n = g2.player(q).hand.len();
         g2.player_mut(q).hand = vec![island; n];
-    }
-    // what the AI cannot know, the order of any library (an opponent's Rhystic Study draws, a mill, a response drawn into),
-    // must not decide the offer: every library is put in one canonical order, a function of its cards only
-    for pl in &mut g2.players {
-        pl.library.sort_unstable();
     }
     run_line(&mut g2, p, plan).is_ok() && g2.winner == Some(p)
 }
@@ -395,7 +396,8 @@ fn best_plan(g: &mut Game, p: PlayerId) -> Option<Plan> {
 
 /// the `hand_options` of Demonic Consultation and Tainted Pact: the line, offered by the card the plan casts
 fn exiler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !gate(g, p) {
+    // the AI's plan menu: a person's seat is not offered it (their cast menu would list it beside the plain cast)
+    if post.is_none() || crate::human::is_human(g, p) || !gate(g, p) {
         return Ok(vec![]);
     }
     match best_plan(g, p) {
@@ -425,24 +427,14 @@ fn line_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ the spells' own resolution and importance
-/// the combo the Oracle line of the Tymna/Thrasios deck runs under (`Player::combo_turn`, set by `combos::attempt_run`)
-const ORACLE_LINE: &str = "Thassa's Oracle + Demonic Consultation / Tainted Pact";
-
 /// `resolve` of Demonic Consultation and Tainted Pact for an AI seat (a person's is `human::thanos::resolve_spell`, which runs
 /// first): it is the spell's own resolution, so a copy of the spell (Jin-Gitaxias, Progress Tyrant) and a stack rebuilt by the
-/// look-ahead resolve it too. It does something only inside one of the two lines the AI plays (the marks in `combo_turn`):
-/// this line: `resolve_exiler`, with the outlet read now; the Oracle line: the library is exiled whole (the Oracle's trigger
-/// is the win); anywhere else it resolves as it always did here (nothing: the cards are never cast otherwise).
+/// look-ahead inside the cast resolve it too. It acts only while `Game::exile_intent` names this controller and this card,
+/// which `run_line` sets around the cast of the exile spell of this line; anywhere else (the Oracle combo, a flashback grant, a
+/// plain cast, another controller after a Commandeer) it resolves as it always did: nothing.
 fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let turns = g.player(p).turns;
-    match g.player(p).combo_turn {
-        Some((t, LINE)) if t == turns => resolve_exiler(g, p, name(g, c) == CONSULT),
-        Some((t, ORACLE_LINE)) if t == turns => {
-            let lib = std::mem::take(&mut g.player_mut(p).library);
-            g.player_mut(p).exile.extend(lib);
-            crate::glog!(g, "    {} exiles its library", g.player(p).name);
-        }
-        _ => {}
+    if g.exile_intent == Some((p, c)) {
+        resolve_exiler(g, p, name(g, c) == CONSULT);
     }
     Ok("gy")
 }

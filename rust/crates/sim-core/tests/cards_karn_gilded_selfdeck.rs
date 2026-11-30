@@ -578,12 +578,10 @@ fn a_copy_of_the_pact_exiles_the_library_when_the_original_is_countered() {
     assert!(won(&g), "and the draw followed: {:?}", g.log);
 }
 
-/// the look-ahead's rebuilt stack resolves the spell through the same resolution: the Consultation on the stack of a copied game,
-/// settled, exiles the library of a player in the line (and does nothing for a seat that is not)
-#[test]
-fn a_rebuilt_stack_resolves_the_exile_spell() {
+/// a StackItem for `c` of P0's, as the look-ahead rebuilds one
+fn stack_item(g: &Game, c: &str) -> sim_core::state::StackItem {
     use sim_core::state::{Ctx, StackItem, StackKind};
-    let item = |g: &Game, c: &str| StackItem {
+    StackItem {
         id: 1,
         controller: P0,
         card: Some(card(g, c)),
@@ -597,20 +595,147 @@ fn a_rebuilt_stack_resolves_the_exile_spell() {
         passed: vec![],
         countered: false,
         countered_by: None,
-    };
+    }
+}
+
+/// the look-ahead's rebuilt stack resolves the spell through the same resolution: the Consultation on the stack of a copied game,
+/// settled, exiles the library when the line is casting it (`exile_intent`), and does nothing under a bare attempt mark
+#[test]
+fn a_rebuilt_stack_resolves_the_exile_spell_under_the_intent_only() {
     for name in [CONSULT, PACT] {
         let mut g = setup(MANIAC, &[], 0, 0);
-        let turns = g.player(P0).turns;
-        g.player_mut(P0).combo_turn = Some((turns, LINE));
-        let i = item(&g, name);
+        g.exile_intent = Some((P0, card(&g, name)));
+        let i = stack_item(&g, name);
         g.stack.push(i);
         sim_core::engine::stack::settle_stack(&mut g).unwrap();
         assert!(g.player(P0).library.is_empty(), "{name} exiled the library");
     }
-    // no mark: a cast that is not part of any line resolves as it always did (nothing)
-    let mut g = setup(MANIAC, &[], 0, 0);
+    // the attempt record of the line, an Oracle attempt's record, and the intent of another card or another seat: nothing
+    let turns = |g: &Game| g.player(P0).turns;
+    for (mark, intent) in [
+        (Some(LINE), None),
+        (Some("Thassa's Oracle + Demonic Consultation / Tainted Pact"), None),
+        (None, Some((P1, CONSULT))),
+        (None, Some((P0, PACT))),
+    ] {
+        let mut g = setup(MANIAC, &[], 0, 0);
+        let len = g.player(P0).library.len();
+        let t = turns(&g);
+        g.player_mut(P0).combo_turn = mark.map(|m| (t, m));
+        g.exile_intent = intent.map(|(p, n)| (p, card(&g, n)));
+        let i = stack_item(&g, CONSULT);
+        g.stack.push(i);
+        sim_core::engine::stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.player(P0).library.len(), len, "{mark:?} {intent:?}: resolves as it always did");
+    }
+}
+
+// ------------------------------------------------------------------ nothing leaks out of the line's cast
+/// P1 is a person with Counterspell and {U}{U}: they counter the first spell of theirs prompt containing `when`
+fn p1_counters(g: &mut Game, when: &'static str) {
+    g.player_mut(P1).hand.clear();
+    hand(g, P1, &["Counterspell"]);
+    g.player_mut(P1).pool.add('U', 2);
+    let done = Mutex::new(false);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            let mut d = done.lock().unwrap();
+            if !*d && r.prompt.contains(when) {
+                *d = true;
+                return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        Answer::Pick(0)
+    }));
+    h.set_autopass("all");
+    g.humans.add(P1, h);
+}
+
+/// pay for and cast `name` from P0's hand the plain way (a flashback grant, a tutor cast: nothing of the line)
+fn plain_cast(g: &mut Game, name: &str) {
+    let c = card(g, name);
+    let (gn, pips) = sim_core::engine::mana::cost_of(g, P0, c);
+    assert!(sim_core::engine::mana::pay_spell(g, P0, c, gn, &pips, false).unwrap());
+    let resolved = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    assert!(resolved, "the plain cast resolved: {:?}", g.log);
+}
+
+/// T1: an Oracle attempt whose Consultation was countered leaves its record in `combo_turn`; a Pact cast the plain way later
+/// that turn, with no outlet and no Oracle win pending, must not exile the library
+#[test]
+fn a_stopped_oracle_attempt_arms_nothing() {
+    use sim_core::impls::combos;
+    let mut g = table(&["kraum-tymna-blue-breach-midrange", "seph"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.log = Some(vec![]);
+    g.player_mut(P0).hand.clear();
+    lands(&mut g, P0, "Island", 2, false);
+    lands(&mut g, P0, "Swamp", 4, false);
+    hand(&mut g, P0, &["Thassa's Oracle", CONSULT, PACT]);
+    p1_counters(&mut g, "casts Demonic Consultation");
+    let i = combos::combo_index("Oracle + Demonic Consultation").unwrap();
+    assert!(combos::attempt(&mut g, P0, i as i64).unwrap());
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "the Consultation was countered: {:?}", g.log);
+    assert!(g.player(P0).combo_turn.is_some(), "the attempt is recorded");
     let len = g.player(P0).library.len();
-    let i = item(&g, CONSULT);
+    assert!(len > 0 && !g.over);
+    plain_cast(&mut g, PACT);
+    assert_eq!(g.player(P0).library.len(), len, "a plain Pact does what it always did here: nothing");
+}
+
+/// T2: the line with its exile spell countered, then the other exile spell cast the plain way the same turn with the outlet
+/// live: the line's record does not make it exile the library
+#[test]
+fn a_countered_line_arms_nothing() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM, PACT], 1, 3);
+    p1_counters(&mut g, "casts Demonic Consultation");
+    let len = g.player(P0).library.len();
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "countered: {:?}", g.log);
+    assert_eq!(g.player(P0).library.len(), len);
+    plain_cast(&mut g, PACT);
+    assert_eq!(g.player(P0).library.len(), len, "the Pact, cast outside the line, did nothing");
+    assert!(!g.over);
+}
+
+/// T3: the Oracle combo with Jin-Gitaxias (the copy resolves, the original is countered) is what it was on main: the combo
+/// stops and the library is whole, the AI does not deck itself
+#[test]
+fn the_oracle_combo_ignores_a_copy_of_its_exile_spell_as_on_main() {
+    use sim_core::impls::combos;
+    let mut g = table(&["kraum-tymna-blue-breach-midrange", "seph"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.log = Some(vec![]);
+    g.player_mut(P0).hand.clear();
+    lands(&mut g, P0, "Island", 2, false);
+    lands(&mut g, P0, "Swamp", 2, false);
+    perm(&mut g, P0, "Jin-Gitaxias, Progress Tyrant");
+    hand(&mut g, P0, &["Thassa's Oracle", PACT]);
+    let lib: Vec<_> = ["Sol Ring", "Counterspell", "Brainstorm"].iter().map(|n| card(&g, n)).collect();
+    g.player_mut(P0).library = lib;
+    p1_counters(&mut g, "casts Tainted Pact");
+    let i = combos::combo_index("Oracle + Demonic Consultation").unwrap();
+    assert!(combos::attempt(&mut g, P0, i as i64).unwrap());
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "the original Pact was countered: {:?}", g.log);
+    assert!(!g.over && g.player(P0).alive);
+    assert_eq!(g.player(P0).library.len(), 3, "the copy did nothing here, as on main: the library is whole");
+}
+
+/// T4: the look-ahead's counter playout settles the stack of a copy of the game: an Oracle-line Consultation on it does nothing
+/// there, as on main (no intent, only the combo's record)
+#[test]
+fn a_counter_playout_of_the_oracle_line_does_not_exile_the_library() {
+    let mut g = table(&["kraum-tymna-blue-breach-midrange", "seph"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    let t = g.player(P0).turns;
+    g.player_mut(P0).combo_turn = Some((t, "Thassa's Oracle + Demonic Consultation / Tainted Pact"));
+    let len = g.player(P0).library.len();
+    let i = stack_item(&g, CONSULT);
     g.stack.push(i);
     sim_core::engine::stack::settle_stack(&mut g).unwrap();
     assert_eq!(g.player(P0).library.len(), len);
@@ -768,6 +893,89 @@ fn karn_is_cast_when_his_draw_is_blanked() {
     assert!(deck_prio_f(&g, P0, card(&g, KARN)) > 0.0, "nothing is drawn under the Norn");
 }
 
+/// Sol's board: five colours among his other artifacts, Panharmonicon, Gandalf the White, the AI's own Elesh Norn, Starfield
+/// Vocalist and Roaming Throne naming Golem give six instances of a five-card draw: thirty cards from a library of twenty-six
+fn six_instance_board() -> Game {
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    tokens(&mut g, "WUBRG");
+    for n in ["Panharmonicon", "Gandalf the White", "Elesh Norn, Mother of Machines", "Starfield Vocalist"] {
+        perm(&mut g, P0, n);
+    }
+    let t = perm(&mut g, P0, "Roaming Throne");
+    g.perm_mut(t).data.set(sim_core::state::DataKey::Ctype, sim_core::state::Val::Str("golem"));
+    g
+}
+
+/// T6: the library is within what the board lets him draw, so the forecast runs and sees thirty draws
+#[test]
+fn karn_is_not_cast_when_six_instances_draw_more_than_twenty_five_cards() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = six_instance_board();
+    library_of(&mut g, 26);
+    assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "thirty draws from twenty-six cards");
+}
+
+/// control: above what the board lets him draw nothing is forecast and he is cast
+#[test]
+fn karn_is_cast_when_the_library_is_beyond_what_the_board_lets_him_draw() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = six_instance_board();
+    library_of(&mut g, 60);
+    assert!(deck_prio_f(&g, P0, card(&g, KARN)) > 0.0);
+}
+
+/// T6b: a forecast that cannot be played (the copy runs out of steps) with the library within the bound is a draw that decks
+/// him: the guard fails closed
+#[test]
+fn karn_is_not_cast_when_the_forecast_cannot_be_played() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    tokens(&mut g, "WB");
+    // a Throne naming another type: the board allows two instances of two draws (bound 4), he really draws two
+    let t = perm(&mut g, P0, "Roaming Throne");
+    g.perm_mut(t).data.set(sim_core::state::DataKey::Ctype, sim_core::state::Val::Str("elf"));
+    library_of(&mut g, 4);
+    assert!(
+        deck_prio_f(&g, P0, card(&g, KARN)) > 0.0,
+        "control: within the bound, the forecast runs and leaves two cards"
+    );
+    g.board_cap = Some(0); // the copy inherits it: out of steps at its first tick
+    assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "an unplayable forecast within the bound counts as decking");
+}
+
+/// T9 (N2): the generic "do not draw yourself out" rule of a deck without a hand AI ignores a live outlet in karn_gilded only
+#[test]
+fn a_live_outlet_lifts_the_dont_draw_yourself_out_rule_in_karn_gilded_only() {
+    use sim_core::ai::brain::{Situation, card_utility};
+    const VISIONS: &str = "Visions of Beyond";
+    let util = |g: &mut Game| -> Option<f64> {
+        let c = card(g, VISIONS);
+        let s = Situation::new(g, P0);
+        card_utility(g, P0, &s, c)
+    };
+    let mut g = setup(MANIAC, &[VISIONS], 1, 0);
+    library_of(&mut g, 3);
+    assert!(util(&mut g).is_some(), "Maniac live, three cards: the draw can win");
+    let mut g = setup("", &[VISIONS], 1, 0);
+    library_of(&mut g, 3);
+    assert_eq!(util(&mut g), None, "no outlet: still not cast");
+    let o = perm(&mut g, P0, MANIAC);
+    g.perm_mut(o).phased = true;
+    assert_eq!(util(&mut g), None, "a phased-out outlet is none");
+    // another deck (a pool deck with its own Laboratory Maniac): unchanged, whatever its outlet
+    let mut g = table(&["chulane-bant-value-combo", "sheoldred"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    perm(&mut g, P0, MANIAC);
+    hand(&mut g, P0, &[VISIONS]);
+    lands(&mut g, P0, "Island", 1, false);
+    library_of(&mut g, 3);
+    assert_eq!(util(&mut g), None, "another deck: the rule is as it was");
+}
+
 /// the whole thing in the engine: Karn enters with an outlet and a small library, and the draws win; without it the AI loses
 #[test]
 fn karns_enter_draw_wins_with_an_outlet_and_decks_without() {
@@ -784,29 +992,59 @@ fn karns_enter_draw_wins_with_an_outlet_and_decks_without() {
     assert!(g.player(P0).decked || !g.player(P0).alive, "without an outlet the draw from an empty library loses");
 }
 
-// ------------------------------------------------------------------ what the offer costs and what it may depend on
-/// the worst case of the mana search: both spells need the one dual land, thirteen other sources pay for nothing the draw needs.
-/// (Before the search was bounded by the draw's mana it tried up to 16,383 sets of sources: 5 ms for each offer, in this build.)
+// ------------------------------------------------------------------ what the offer may depend on, what it costs
+/// both spells need the one dual land: no split pays for both, the line is declined (thirteen other sources, no draw for them)
 #[test]
-fn the_worst_mana_search_is_cheap() {
+fn the_worst_mana_case_is_declined() {
     let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 0, 0);
     lands(&mut g, P0, "Underground Sea", 1, false);
     lands(&mut g, P0, "Plains", 13, false);
     assert_eq!(line(&mut g), None, "{{B}} and {{U}} both need the one Sea");
-    let t = std::time::Instant::now();
-    for _ in 0..20 {
-        assert_eq!(line(&mut g), None);
-    }
-    let each = t.elapsed() / 20;
-    eprintln!("worst-case offer: {each:?}");
-    assert!(each < std::time::Duration::from_millis(100), "an offer took {each:?}");
 }
 
-/// the dry run does not read the order of any library: an opponent's Rhystic Study draws the top card of a library the AI cannot
-/// see, and that card may be an answer. The same cards in two orders, the same offer
+/// T7: four taxes make the spells {4}{B} and {4}{U}: the one Island has to be kept for Brainstorm while nine Llanowar Wastes pay
+/// for Consultation (a split a cap on the held sources could not find)
+#[test]
+fn a_taxed_draw_is_still_paid_for_with_the_one_blue_source_held_back() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 0);
+    lands(&mut g, P0, "Llanowar Wastes", 9, false);
+    for n in ["Sphere of Resistance", "Thorn of Amethyst", "Thalia, Guardian of Thraben", "Vryn Wingmare"] {
+        perm(&mut g, P1, n);
+    }
+    assert!(line(&mut g).is_some(), "{:?}", labels(&mut g));
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+}
+
+/// the offer is a preflight of locks, counters on the table and mana: nothing the table holds or draws is read. Sol's two
+/// states with the same public information (an opponent's library of three, a hand of one): the Counterspell is in the
+/// library in one and in the hand in the other, Rhystic Study out, two Islands open. Offered in both, whatever the seed
+#[test]
+fn the_offer_does_not_depend_on_where_an_opponents_hidden_cards_are() {
+    for seed in 1..=20u64 {
+        for in_library in [true, false] {
+            let mut g = table_with(&["karn_gilded", "sheoldred"], seed, 40);
+            g.active = Some(P0);
+            g.step = Step::Main1;
+            g.player_mut(P0).hand.clear();
+            perm(&mut g, P0, JACE);
+            hand(&mut g, P0, &[CONSULT]);
+            lands(&mut g, P0, "Swamp", 1, false);
+            perm(&mut g, P1, "Rhystic Study");
+            lands(&mut g, P1, "Island", 2, false);
+            let (counter, island) = (card(&g, "Counterspell"), card(&g, "Island"));
+            let (aw, sig) = (card(&g, "Adarkar Wastes"), card(&g, "Arcane Signet"));
+            g.player_mut(P1).hand = vec![if in_library { island } else { counter }];
+            g.player_mut(P1).library = vec![aw, sig, if in_library { counter } else { island }];
+            assert!(line(&mut g).is_some(), "seed {seed}, Counterspell in the library: {in_library}");
+        }
+    }
+}
+
+/// the same cards in two orders: the offer is there in both (it was only compared before, which two absent offers satisfy)
 #[test]
 fn the_offer_does_not_depend_on_the_order_of_an_opponents_library() {
-    let offered = |top: bool| -> bool {
+    for top in [true, false] {
         let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
         perm(&mut g, P1, "Rhystic Study");
         lands(&mut g, P1, "Island", 2, false);
@@ -816,7 +1054,6 @@ fn the_offer_does_not_depend_on_the_order_of_an_opponents_library() {
         } else {
             g.player_mut(P1).library.insert(0, c);
         }
-        line(&mut g).is_some()
-    };
-    assert_eq!(offered(true), offered(false), "only the order of an opponent's library differs");
+        assert!(line(&mut g).is_some(), "Counterspell on top: {top}");
+    }
 }

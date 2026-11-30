@@ -87,6 +87,25 @@ fn extra_live(g: &Game, src: PermId) -> usize {
         + crate::impls::t45_heliod_zur::prodigy_extra(g, src)
 }
 
+/// An upper bound on the additional instances `extra_live` gives any one source of `p`'s: each live permanent of p's that
+/// can supply one (Roaming Throne, Delney, Harmonic Prodigy, a Cloud that doubles; keep it in step with `extra_live`), counted
+/// once. For a forecast that has no source to ask yet (a card about to enter).
+pub fn source_extra_ceiling(g: &Game, p: PlayerId) -> usize {
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && matches!(
+                    x.name,
+                    "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
+                )
+        })
+        .count()
+}
+
 /// Everything a leave must remember, before battlefield membership or attachments change.
 /// A wipe records all sources at its first leave, including listeners that survive it (CR 603.10a).
 pub fn note_leaving(g: &mut Game, m: PermId) {

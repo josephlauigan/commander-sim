@@ -162,13 +162,9 @@ fn cast_exiler(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !cast {
         return Ok(false);
     }
-    // the spell's own resolution exiled the library (`karn_gilded_selfdeck::resolve_exile_spell`, under this combo's mark in
-    // `combo_turn`); if it did not (a seat the hook does not serve), it is done here, once
-    if !g.player(p).library.is_empty() {
-        let lib = std::mem::take(&mut g.player_mut(p).library);
-        g.player_mut(p).exile.extend(lib);
-        crate::glog!(g, "    {} exiles its library", g.player(p).name);
-    }
+    let lib = std::mem::take(&mut g.player_mut(p).library);
+    g.player_mut(p).exile.extend(lib);
+    crate::glog!(g, "    {} exiles its library", g.player(p).name);
     Ok(true)
 }
 
