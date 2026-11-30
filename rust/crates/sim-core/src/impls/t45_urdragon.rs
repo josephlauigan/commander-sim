@@ -39,8 +39,8 @@
 //! - Scion of Draco: costs {2} less per basic land type among your lands; your creatures have vigilance (white),
 //!   hexproof (blue), lifelink (black), first strike (red) and trample (green).
 //! - Scion of the Ur-Dragon: {2} at an opponent's end of turn with Rivaz out and no Dragon in the graveyard: the best
-//!   Dragon creature card from the library into the graveyard (Rivaz casts it next turn). Left out: Scion becoming a
-//!   copy.
+//!   Dragon creature card from the library into the graveyard (Rivaz casts it next turn), and Scion becomes a copy of it
+//!   until end of turn. JD's `urdragon` seat (Scion is its commander) uses `t6_scion::urdragon_options` instead.
 //! - Twinflame Tyrant: damage from your sources to opponents and their permanents is doubled (combat::fiery).
 //! - Ureni of the Unwritten: enters or attacks: the top eight; the best Dragon creature card among them onto the
 //!   battlefield, the rest to the bottom in a random order.
@@ -89,7 +89,7 @@ const RIVAZ: &str = "Rivaz of the Claw";
 const THRONE: &str = "Roaming Throne";
 const DRACO: &str = "Scion of Draco";
 const SCION: &str = "Scion of the Ur-Dragon";
-const TIAMAT: &str = "Tiamat";
+pub(crate) const TIAMAT: &str = "Tiamat";
 pub const TYRANT: &str = "Twinflame Tyrant";
 const URENI: &str = "Ureni of the Unwritten";
 const INCUBATOR: &str = "Urza's Incubator";
@@ -123,7 +123,7 @@ pub fn dragon_card(g: &Game, c: CardId) -> bool {
     d.has_subtype("dragon") || d.has_kw("changeling")
 }
 
-fn dragon_creature_card(g: &Game, c: CardId) -> bool {
+pub(crate) fn dragon_creature_card(g: &Game, c: CardId) -> bool {
     g.db.get(c).creature && dragon_card(g, c)
 }
 
@@ -298,7 +298,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 
 /// what putting nonland permanent card c onto the battlefield saves or adds, against a land's 3 (1.5 from six lands):
 /// its mana value (the mana not spent), a bomb's rating, a creature's size, a mana rock's mana
-fn free_worth(g: &Game, c: CardId) -> f64 {
+pub(crate) fn free_worth(g: &Game, c: CardId) -> f64 {
     let d = g.db.get(c);
     let rock = d.tags.str(crate::tag::Tag::Rock).and_then(|r| r.split(':').next()?.parse::<f64>().ok()).unwrap_or(0.0);
     d.cmc as f64 + d.bomb as f64 + d.pow as f64 / 2.0 + rock
@@ -920,6 +920,9 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let cs: Vec<CardId> = g.player(p).gy.clone().into_iter().filter(|&c| dragon_creature_card(g, c)).collect();
     let mut ok = vec![];
     for c in cs {
+        if crate::impls::t6_scion::copy_clash(g, p, c) {
+            continue; // Scion is a copy of this legendary card this turn: the legend rule would take one
+        }
         let (gn, pips) = cost_of(g, p, c);
         g.pay_for = Some(c);
         let can = can_pay_spell(g, p, c, gn, &pips, false);
@@ -1010,8 +1013,16 @@ fn draco_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// cast it on your next turn
 fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if &*g.player(p).key == "scion" {
-        // --- scion: the retired Scion deck (a test seat) copies the Dragon; the urdragon key that did too left 2026-11-05
+        // --- scion: the retired Scion deck (a test seat) copies the Dragon
         return crate::impls::t6_scion::scion_options(g, src, p, post);
+    }
+    // --- urdragon: Scion of the Ur-Dragon is JD's commander (2026-11-30): copies on its own turn, a reanimation target
+    // at the end of the turn before its own; the Rivaz branch below is unchanged
+    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+        let o = crate::impls::t6_scion::urdragon_options(g, src, p, post)?;
+        if post.is_some() || !o.is_empty() {
+            return Ok(o);
+        }
     }
     if post.is_some() || p != owner(g, src) || !live(g, src) || g.active == Some(p) || named(g, p, RIVAZ).is_empty() {
         return Ok(vec![]);

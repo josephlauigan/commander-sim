@@ -19,30 +19,41 @@
 //! casts is copied once per spell cast before it this turn. A storm card (Brain Freeze) gets this as a second storm
 //! trigger: its copies mill 3 each, on the targets after the ones its own storm uses.
 //!
-//! The Scion AI (`scion_options`, decks `scion` and `urdragon`; the pool's Ur-Dragon decks keep their Rivaz use):
+//! The Scion AI (`scion_options`, deck `scion`; the pool's Ur-Dragon decks keep their Rivaz use, and JD's `urdragon`
+//! seat, where Scion is the commander, has `urdragon_options` below):
 //! before combat on its own turn, with {2} spare and Scion able to attack, become Ancient Copper Dragon (a d20 of Treasures when it
 //! connects); with Copper gone and a Treasure to feed it, Korvold. Prismari is fetched only as a step of the storm line
 //! (`t6_combos_scion.rs`), where its storm wins the game.
 
 use crate::cards::CardDb;
+use crate::engine::cast::castable;
 use crate::engine::cast::copy_spell;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::{can_pay, cost_of, next_turn_mana, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
+use crate::engine::values::{epow, has_type};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::intern;
+use crate::tag::Tag;
 
 pub const SCION: &str = "Scion of the Ur-Dragon";
 pub const PRISMARI: &str = "Prismari, the Inspiration";
 pub const COPPER: &str = "Ancient Copper Dragon";
 pub const KORVOLD: &str = "Korvold, Fae-Cursed King";
+pub const GNAWBONE: &str = "Old Gnawbone";
 
 /// the Dragons the AI fetches, by option argument
 const FETCH: [&str; 3] = [COPPER, KORVOLD, PRISMARI];
+
+/// the Dragons the `urdragon` seat copies to attack, in the order they are compared (a tie goes to the earlier name)
+const URD_COPY: [&str; 4] = [super::t45_urdragon::UR_DRAGON, COPPER, GNAWBONE, KORVOLD];
+
+/// the `Tag::Rean` kinds `ai/pool.rs` casts (the reanimation spells the `urdragon` seat bins a target for)
+const REAN_KINDS: [&str; 4] = ["animate", "reanimate", "evil", "zombify"];
 
 fn live(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf && !g.perm(m).phased
@@ -137,7 +148,7 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     Ok(true)
 }
 
-/// the AI's Scion activation (decks `scion` and `urdragon`): precombat on its own turn, Scion untapped and able to attack, {2}
+/// the AI's Scion activation (deck `scion`): precombat on its own turn, Scion untapped and able to attack, {2}
 /// spare: Ancient Copper Dragon (its combat damage makes a d20 of Treasures); with Copper gone and a Treasure for
 /// Korvold's attack trigger to sacrifice, Korvold (a card per sacrifice). Prismari only as a step of the storm line.
 pub fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -172,6 +183,207 @@ pub fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
 fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let name = FETCH[(arg as usize).min(FETCH.len() - 1)];
     activate(g, src, p, &[name])
+}
+
+// ------------------------------------------------------------------ the `urdragon` seat (Scion is its commander)
+// Scion copies a Dragon on its own turn before combat, and bins a reanimation target: at the end step before its turn
+// (a legendary one too: the copy has ended by then) or, for a nonlegendary one only, in its own main phase (a legendary
+// card put onto the battlefield while Scion is a copy of it would meet the legend rule and send Scion to the command zone).
+
+/// permanent m is a creature of p's that could attack now
+fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
+    let x = g.perm(m);
+    live(g, m) && g.is_creature(m) && x.owner == p && !x.tapped && !crate::engine::combat::tap_sick(g, m) && !x.noatk
+}
+
+/// p has a live permanent named `name` (a legendary copy target already there is skipped: the legend rule)
+fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
+    g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == name))
+}
+
+/// what The Ur-Dragon's attack trigger would put onto the battlefield from the hand now (as `ur_attack` picks it): a
+/// land 1.5, else `free_worth`
+fn drop_worth(g: &Game, p: PlayerId) -> f64 {
+    let cs: Vec<CardId> = g
+        .player(p)
+        .hand
+        .iter()
+        .copied()
+        .filter(|&c| g.db.get(c).land || (g.db.get(c).perm && !g.db.get(c).has_subtype("aura")))
+        .collect();
+    match super::t45_urdragon::ur_pick(g, p, &cs) {
+        None => 0.0,
+        Some(c) if g.db.get(c).land => 1.5,
+        Some(c) => super::t45_urdragon::free_worth(g, c),
+    }
+}
+
+/// the first reanimation spell in p's hand that `ai/pool.rs` casts, and its kind (none under Soulless Jailer)
+pub fn rean_spell(g: &Game, p: PlayerId) -> Option<(CardId, &'static str)> {
+    if crate::impls::t45_winota::jailed(g) {
+        return None;
+    }
+    g.player(p).hand.iter().copied().find_map(|c| {
+        let k = g.db.get(c).tags.str(Tag::Rean)?;
+        (REAN_KINDS.contains(&k) && castable(g, p, c, "hand")).then(|| (c, intern(k)))
+    })
+}
+
+/// the Dragon creature card in p's library worth putting into the graveyard for a spell of this kind: what
+/// `decks::rean_targets` would list (bomb value 4 or more), life-filtered for Reanimate; never Tiamat (her search is "if
+/// you cast it"); a legendary card only if `legendary_ok`, and not one p already controls
+pub fn rean_pick(g: &Game, p: PlayerId, kind: &str, legendary_ok: bool) -> Option<(CardId, f64)> {
+    let mut best: Option<(CardId, f64)> = None;
+    for &c in &g.player(p).library {
+        let d = g.db.get(c);
+        if !super::t45_urdragon::dragon_creature_card(g, c) || &*d.name == super::t45_urdragon::TIAMAT {
+            continue;
+        }
+        let leg = d.tag(Tag::Leg);
+        if (leg && (!legendary_ok || controls_named(g, p, &d.name)))
+            || (kind == "reanimate" && g.player(p).life - (d.cmc as i32) < 12)
+        {
+            continue;
+        }
+        let v = crate::ai::seph_bval(g, p, c);
+        if v >= 4.0 && best.is_none_or(|b| v > b.1) {
+            best = Some((c, v));
+        }
+    }
+    best
+}
+
+/// the best card a reanimation spell of this kind could take from a graveyard now
+fn gy_best(g: &Game, p: PlayerId, kind: &str) -> f64 {
+    crate::ai::decks::rean_targets(g, p, kind).first().map_or(0.0, |x| x.0)
+}
+
+/// the `urdragon` seat's Scion is a copy of this legendary card now: putting the card itself onto the battlefield would
+/// meet the legend rule
+pub fn copy_clash(g: &Game, p: PlayerId, c: CardId) -> bool {
+    super::t45_urdragon_combos::urdragon_seat(g, p)
+        && g.db.get(c).tag(Tag::Leg)
+        && g.player(p)
+            .perms
+            .iter()
+            .any(|&m| live(g, m) && is_copy(g, m) && g.perm(m).cd.is_some_and(|x| cname(g, x) == cname(g, c)))
+}
+
+/// The `urdragon` seat's Scion (JD's commander), for the hook on its card (`t45_urdragon::scion_options`).
+/// - Main 1 or 2 of its own turn, {2} spare: (a) before combat with Scion able to attack, the best copy of The Ur-Dragon,
+///   Ancient Copper Dragon, Old Gnawbone or Korvold; (b) with a reanimation spell in hand and its {2} more, a nonlegendary
+///   target into the graveyard. The better of the two; (a) on a tie.
+/// - The end-of-turn window before its turn: with a reanimation spell in hand and no graveyard target within 1.0 of the
+///   best one in the library, that target (a legendary one too) into the graveyard.
+pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let x = g.perm(src);
+    if x.owner != p
+        || !live(g, src)
+        || !x.cd.is_some_and(|c| cname(g, c) == SCION)
+        || is_copy(g, src)
+        || g.opps(p).next().is_none()
+        || !can_pay(g, p, 2, "", false)
+        || crate::engine::repl::no_graveyard(g, p)
+    {
+        return Ok(vec![]);
+    }
+    let bin = |g: &Game, spell: CardId, t: CardId| {
+        format!("Scion of the Ur-Dragon: {} into the graveyard (for {})", cname(g, t), cname(g, spell))
+    };
+    let Some(post) = post else {
+        // the end-of-turn window before p's turn
+        if g.active == Some(p) {
+            return Ok(vec![]);
+        }
+        let Some((spell, kind)) = rean_spell(g, p) else { return Ok(vec![]) };
+        if next_turn_mana(g, p) < g.db.get(spell).cmc {
+            return Ok(vec![]);
+        }
+        let Some((t, v)) = rean_pick(g, p, kind, true) else { return Ok(vec![]) };
+        if v <= gy_best(g, p, kind) + 1.0 {
+            return Ok(vec![]);
+        }
+        let label = bin(g, spell, t);
+        return Ok(vec![Opt {
+            utility: 3.0,
+            label,
+            act: Some(Action::Ability { src, f: urd_go, arg: t.0 as i64 | (2 << 16) }),
+        }]);
+    };
+    if g.active != Some(p) {
+        return Ok(vec![]);
+    }
+    let attack_ready = post == false && !g.perm(src).tapped && !crate::engine::combat::tap_sick(g, src);
+    // (a) the copy to attack with
+    let mut copy: Option<(f64, Opt)> = None;
+    if attack_ready {
+        for name in URD_COPY {
+            let Some(card) = dragon_in_lib(g, p, name) else { continue };
+            if controls_named(g, p, name) {
+                continue;
+            }
+            let others: Vec<PermId> =
+                g.player(p).perms.iter().copied().filter(|&m| m != src && ready(g, p, m)).collect();
+            let u = match name {
+                COPPER => 4.0,
+                GNAWBONE => {
+                    let power: i32 = 7 + others.iter().map(|&m| epow(g, m).max(0)).sum::<i32>();
+                    (4.0 * power as f64 / 10.5).min(6.0)
+                }
+                KORVOLD => {
+                    if g.player(p).treasures < 1 {
+                        continue;
+                    }
+                    2.0
+                }
+                _ => {
+                    let n = 1 + others.iter().filter(|&&m| has_type(g, m, "dragon")).count();
+                    3.0 + 0.75 * n as f64 + 0.25 * drop_worth(g, p).min(8.0)
+                }
+            };
+            if copy.as_ref().is_none_or(|b| u > b.0) {
+                let act = Some(Action::Ability { src, f: urd_go, arg: card.0 as i64 });
+                copy = Some((u, Opt { utility: u, label: format!("Scion of the Ur-Dragon: become {name}"), act }));
+            }
+        }
+    }
+    // (b) a nonlegendary reanimation target into the graveyard now
+    let mut now: Option<(f64, Opt)> = None;
+    if let Some((spell, kind)) = rean_spell(g, p) {
+        let (cg, cp) = cost_of(g, p, spell);
+        if can_pay(g, p, 2 + cg, &cp, false)
+            && let Some((t, v)) = rean_pick(g, p, kind, false)
+            && v > gy_best(g, p, kind) + 1.0
+        {
+            let u = 0.6 * v + if attack_ready { 0.5 } else { 0.0 };
+            let label = bin(g, spell, t);
+            now = Some((
+                u,
+                Opt { utility: u, label, act: Some(Action::Ability { src, f: urd_go, arg: t.0 as i64 | (1 << 16) }) },
+            ));
+        }
+    }
+    Ok(match (copy, now) {
+        (Some(a), Some(b)) => vec![if b.0 > a.0 { b.1 } else { a.1 }],
+        (Some(o), None) | (None, Some(o)) => vec![o.1],
+        (None, None) => vec![],
+    })
+}
+
+/// `urdragon_options`' activation: arg is the Dragon's card id, with 0, 1 or 2 above bit 16 for a copy to attack, a bin
+/// now or a bin at the end step (the stat)
+fn urd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId((arg & 0xffff) as u16);
+    let name = cname(g, c).to_string();
+    if dragon_in_lib(g, p, &name).is_none() {
+        return Ok(false);
+    }
+    let ok = activate(g, src, p, &[&name])?;
+    if ok {
+        let kind = ["copy", "bin_now", "bin_eot"][((arg >> 16) as usize).min(2)];
+        g.player_mut(p).stat(intern(&format!("scion|urd|{kind}")), 1);
+    }
+    Ok(ok)
 }
 
 /// Prismari: an instant or sorcery its controller casts has storm (one copy per spell cast before it this turn)
