@@ -318,14 +318,6 @@ pub fn commander_out(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| g.perm(m).is_cmd && !g.perm(m).phased)
 }
 
-/// does p control a Swamp (a land with the Swamp subtype, or named Swamp)? Snuff Out's alternative cost needs one.
-pub fn swamp_land(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| {
-        let d = g.db.get(g.perm(l).card());
-        d.has_subtype("swamp") || &*d.name == "Swamp"
-    })
-}
-
 /// is `m` the second commander (Partner) of its controller `p`?
 fn is_second_cmd(g: &Game, p: PlayerId, m: PermId) -> bool {
     g.perm(m).cd.is_some() && g.perm(m).cd == g.player(p).cmd2

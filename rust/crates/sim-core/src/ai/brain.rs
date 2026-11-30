@@ -736,7 +736,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
 }
 
 fn swamp_land(g: &Game, p: PlayerId) -> bool {
-    crate::engine::values::swamp_land(g, p)
+    g.player(p).lands.iter().any(|&l| {
+        let d = g.db.get(g.perm(l).card());
+        d.has_subtype("swamp") || &*d.name == "Swamp"
+    })
 }
 
 /// sacrifice fodder for removal costs: creatures that are tokens or no bomb
