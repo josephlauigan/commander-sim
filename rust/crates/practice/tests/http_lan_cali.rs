@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 macro_rules! lan {
     () => {{
-        let Some(s) = server() else { return };
+        let Some(s) = server_with_cali_deck() else { return };
         if !s.lan || s.remote_addr.is_none() {
             eprintln!("SKIPPED: needs a server started with --lan and a non-loopback address for this computer");
             return;

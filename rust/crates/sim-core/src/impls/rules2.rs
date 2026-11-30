@@ -1294,6 +1294,7 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         && on(g, p, src)
         && wishes(g, src) > 0
     {
+        crate::impls::kr_weaponry::control_changed(g, src);
         g.player_mut(p).perms.retain(|&x| x != src);
         g.perm_mut(src).owner = q;
         g.player_mut(q).perms.push(src);

@@ -1,14 +1,16 @@
 //! Card code for the other cards of the karn_gilded deck that had no record (E5): Infinite Guideline Station, Breya,
-//! Etherium Shaper, Gold-Forged Thopteryx, The Reaper, King No More, Dread Tiller, Herd Heirloom and Twitching Doll.
+//! Etherium Shaper, Gold-Forged Thopteryx, The Reaper, King No More, Dread Tiller, Herd Heirloom and Twitching Doll, and
+//! (2026-11-27) Reaper King's destroy trigger, with the AI valuations the other cards read (`reaper_king_bonus`).
 //! Transguild Courier (out of the deck since 2026-11-25, in no deck now) keeps only its data (its colours are
 //! `NamedFx::SelfAllColors`), and Shorikai, Genesis Engine's ability is compiled (the `dsl` of its override in
 //! data/card_overrides.toml), so neither has code here. The audit verdicts are in
 //! data/card_overrides.toml; each function's doc comment says how the card is modeled and what is left out.
 //!
-//! One path per card: every card here has `dsl = []` in its override.
+//! One path per card: every card here has `dsl = []` in its override, except Reaper King, whose anthem is the compiled
+//! `dsl` and whose destroy trigger is the code.
 //!
-//! - **Triggers** (Station's and Breya's enter triggers, Station's attack trigger, The Reaper's two, Dread Tiller's two)
-//!   go on the stack through `trigger_window`, so an opponent's Elesh Norn blanks them and the doublers repeat them.
+//! - **Triggers** (Station's and Breya's enter triggers, Station's attack trigger, The Reaper's two, Dread Tiller's two, Reaper
+//!   King's) go on the stack through `trigger_window`, so an opponent's Elesh Norn blanks them and the doublers repeat them.
 //! - **Activated abilities** (Station, Breya's modal ability, Herd Heirloom's second ability, Twitching Doll's
 //!   sacrifice) are `Opt`s of the card's `options` hook: the AI picks them by utility and a person gets them through the
 //!   same hook, with their own choice of target, mode or creature where the AI would pick by value.
@@ -796,6 +798,429 @@ fn tiller_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     Ok(())
 }
 
+// ================================================================== Reaper King
+const REAPER_KING: &str = "Reaper King";
+const SCARECROW: &str = "scarecrow";
+
+// "Other Scarecrows you control get +1/+1" is compiled (the `anthem` of its override); the destroy trigger is card code.
+//
+// **The AI** (PROVISIONAL: no constant here has been tuned by a sim). The target is picked when the trigger is put on the
+// stack, before its window, as the Tiller's is:
+//  1. an opposing nonland permanent, the worth (`rk_worth`) highest: `pval`, plus a piece of a combo the catalogue says is
+//     live (`RK_COMBO` times the progress), a stax or lock piece (`RK_STAX`), an opposing commander (`RK_COMMANDER`, and
+//     `RK_TOP_COMMANDER` more for the one of the opponent whose board is worth most), an untapped mana creature in the
+//     first `RK_DORK_ROUNDS` rounds (`RK_DORK`), a creature with a -1/-1 counter when p's Reaper (`RK_STEAL`: it takes
+//     the creature) or Tiller (`RK_TILLER_LAND`: it puts a land) is out; a creature that comes back (undying, Mikaeus)
+//     is worth less than nothing. Indestructible, hexproof, shroud, protection from a colour of the source, and a ward the
+//     AI can't pay are never targets;
+//  2. when the best of those is worth under `RK_FLOOR` (the floor of `removal::etb_removal_pick`), the land of the opponent
+//     closest to winning that is worth most (`rk_land_worth`: a key land, a land that makes two or more mana, the only
+//     source of a colour its owner's identity needs) of any opponent, closest to winning first, if any is worth anything, else
+//     that nonland, else any land;
+//  3. an opposing permanent that is a legal target but indestructible (the destroy does nothing: the mandatory target before
+//     any permanent of the AI's own);
+//  4. only when no opposing permanent is a legal target (the trigger is mandatory): own-side, in this order, a Fire Crystal
+//     copy marked `CopySac`, an indestructible permanent of ours, our token worth least, our land worth least, our
+//     nonland worth least; Reaper King itself only after all of those, and our commander Karn last of all ("never Karn while anything else is
+//     legal").
+// A person is asked and must pick a legal target, any permanent (their own and lands too); there is no decline.
+
+/// an opposing commander
+const RK_COMMANDER: f64 = 3.0;
+/// more for the commander of the opponent whose board is worth most (`threat`)
+const RK_TOP_COMMANDER: f64 = 12.0;
+/// a piece of a combo the catalogue models, times the progress of its owner's closest combo (0 to 1)
+const RK_COMBO: f64 = 6.0;
+/// a stax or lock piece (Rhystic Study, Smothering Tithe, Mystic Remora, Tabernacle, Static Orb effects ...)
+const RK_STAX: f64 = 3.0;
+/// an untapped mana creature, in the first `RK_DORK_ROUNDS` rounds
+const RK_DORK: f64 = 1.5;
+const RK_DORK_ROUNDS: u32 = 3;
+/// a creature with a -1/-1 counter, with p's The Reaper (its share of the creature's `pval`) or Dread Tiller out
+const RK_STEAL: f64 = 0.8;
+const RK_TILLER_LAND: f64 = 1.5;
+/// the best nonland worth under this: a land is destroyed instead (`etb_removal_pick`'s floor)
+const RK_FLOOR: f64 = 2.0;
+/// the land worths: a key land or a land that makes two or more mana; the only land that makes a colour its owner needs
+const RK_LAND_KEY: f64 = 5.0;
+const RK_LAND_SOLE: f64 = 4.0;
+/// the share of the destroyed permanent's worth that the valuations (`reaper_king_bonus`) count, as `FC_REMOVAL` does
+const RK_VALUE: f64 = FC_REMOVAL;
+
+/// the stax and lock tags (`RK_STAX`)
+const RK_STAX_TAGS: [Tag; 8] =
+    [Tag::Rhystic, Tag::Tithe, Tag::Remora, Tag::Tabernacle, Tag::Clamp, Tag::Lantern, Tag::Nountap, Tag::Nomax];
+
+/// a Scarecrow permanent now (a changeling is none: the engine has no "scarecrow" among its all-types list)
+fn is_scarecrow(g: &Game, m: PermId) -> bool {
+    g.is_creature(m) && crate::engine::chars::has_subtype(g, m, SCARECROW)
+}
+
+/// a creature card with the Scarecrow type
+fn is_scarecrow_card(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.creature && d.subtypes.iter().any(|s| &**s == SCARECROW)
+}
+
+/// may p's Reaper King `src` target t: on the battlefield, not phased out, no shroud, hexproof (the keyword, a Helm ...)
+/// stops only an opponent's, no protection from a colour of the source (a Reaper King is every colour, so any protection
+/// from a colour stops it; a copy has its copy's colours), no hexproof from a colour of it
+fn rk_legal(g: &Game, o: PlayerId, src: PermId, t: PermId) -> bool {
+    let cols = colors_of(g, src);
+    crate::impls::vondam_elspeth::may_target(g, o, t)
+        && !protected_from(g, t, cols)
+        && (g.perm(t).owner == o || !crate::impls::tymna_cards::hexproof_from(g, t, cols))
+}
+
+/// every permanent, land or not, that p may target (p's own and the opponents')
+fn rk_all_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    let mut v = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        for &t in q.perms.iter().chain(q.lands.iter()) {
+            if !v.contains(&t) && rk_legal(g, o, src, t) {
+                v.push(t);
+            }
+        }
+    }
+    v
+}
+
+fn is_land_perm(g: &Game, t: PermId) -> bool {
+    g.player(g.perm(t).owner).lands.contains(&t)
+}
+
+/// an opposing permanent the AI may destroy: legal, destructible, its ward affordable
+fn rk_opp_ok(g: &Game, o: PlayerId, src: PermId, t: PermId) -> bool {
+    let q = g.perm(t).owner;
+    q != o
+        && rk_legal(g, o, src, t)
+        && !crate::engine::values::indestructible(g, t)
+        && !(is_land_perm(g, t) && crate::dsl::lands_have_kw(g, q, "indestructible"))
+        && crate::engine::ward::ward_affordable(g, o, t, 0, "")
+}
+
+/// the opposing nonland permanents the AI may destroy
+fn rk_opp_perms(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    g.opps(o).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&t| rk_opp_ok(g, o, src, t)).collect()
+}
+
+/// the opposing lands the AI may destroy, the opponents' in the order of who is closest to winning (`combo_progress`, then the
+/// worth of the board, `threat`): one list for each opponent that has a legal one
+fn rk_opp_lands(g: &Game, o: PlayerId, src: PermId) -> Vec<Vec<PermId>> {
+    let mut opps: Vec<(PlayerId, f64)> = g
+        .opps(o)
+        .filter(|&q| g.player(q).alive)
+        .map(|q| (q, crate::cardcode::combo_progress(g, q) * 100.0 + crate::engine::values::threat(g, o, q)))
+        .collect();
+    opps.sort_by(|a, b| b.1.total_cmp(&a.1));
+    opps.into_iter()
+        .map(|(q, _)| {
+            g.player(q).lands.iter().copied().filter(|&l| g.perm(l).cd.is_some() && rk_opp_ok(g, o, src, l)).collect()
+        })
+        .filter(|v: &Vec<PermId>| !v.is_empty())
+        .collect()
+}
+
+/// the opposing permanents that are legal targets but that the destroy does nothing to (indestructible; a legal target all
+/// the same, unlike hexproof, shroud or protection): the mandatory target before any permanent of the AI's own
+fn rk_harmless(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    g.opps(o)
+        .flat_map(|q| g.player(q).perms.iter().chain(g.player(q).lands.iter()).copied().collect::<Vec<_>>())
+        .filter(|&t| {
+            g.perm(t).owner != o
+                && rk_legal(g, o, src, t)
+                && crate::engine::ward::ward_affordable(g, o, t, 0, "")
+                && (crate::engine::values::indestructible(g, t)
+                    || (is_land_perm(g, t) && crate::dsl::lands_have_kw(g, g.perm(t).owner, "indestructible")))
+        })
+        .collect()
+}
+
+/// what destroying opposing nonland permanent t is worth to o's AI (see the section's doc)
+fn rk_worth(g: &Game, o: PlayerId, t: PermId) -> f64 {
+    let x = g.perm(t);
+    let q = x.owner;
+    let mut v = pval(g, t);
+    if g.is_creature(t) && tiller_returns(g, t) {
+        return -v; // it dies and comes back with a +1/+1 counter: a gift, not a kill
+    }
+    if let Some(cd) = x.cd {
+        let d = g.db.get(cd);
+        if crate::cardcode::is_combo_piece(g, cd) {
+            v += RK_COMBO * crate::cardcode::combo_progress(g, q);
+        }
+        if RK_STAX_TAGS.iter().any(|&t| d.tag(t)) {
+            v += RK_STAX;
+        }
+        if x.is_cmd || g.player(q).is_commander(cd) {
+            v += RK_COMMANDER;
+            let top = g.opps(o).filter(|&r| g.player(r).alive).max_by(|&a, &b| {
+                crate::engine::values::threat(g, o, a).total_cmp(&crate::engine::values::threat(g, o, b))
+            });
+            if top == Some(q) {
+                v += RK_TOP_COMMANDER;
+            }
+        }
+        if g.round <= RK_DORK_ROUNDS && !x.tapped && g.is_creature(t) && d.tag(Tag::Dork) {
+            v += RK_DORK;
+        }
+    }
+    if g.is_creature(t) && x.plus < 0 {
+        // the Reaper takes it (once each turn), the Tiller puts a land: the counter was put before this trigger resolved
+        let st = g.turn_stamp();
+        let reaper = g.player(o).perms.iter().any(|&m| {
+            live(g, m)
+                && !g.perm(m).neutered
+                && card_name_of(g, m) == Some(REAPER)
+                && g.perm(m).data.get(DataKey::Used) != Some(&Val::Stamp(st))
+        });
+        if reaper && !x.token {
+            v += RK_STEAL * pval(g, t);
+        }
+        if g.player(o).perms.iter().any(|&m| live(g, m) && !g.perm(m).neutered && card_name_of(g, m) == Some(TILLER)) {
+            v += RK_TILLER_LAND;
+        }
+    }
+    v
+}
+
+/// what destroying opposing land l is worth to o's AI: a key land or a land that makes two or more mana, the only land of
+/// its owner that makes a colour of the owner's identity
+fn rk_land_worth(g: &Game, l: PermId) -> f64 {
+    let q = g.perm(l).owner;
+    let Some(cd) = g.perm(l).cd else { return 0.0 };
+    let d = g.db.get(cd);
+    let mut v = 0.0;
+    if crate::impls::lands::KEY_LANDS.contains(&&*d.name) || d.tags.int(Tag::Amt).unwrap_or(1) >= 2 {
+        v += RK_LAND_KEY;
+    }
+    let mine = crate::engine::mana::land_colors_now(g, q, l);
+    let others = g
+        .player(q)
+        .lands
+        .iter()
+        .filter(|&&y| y != l)
+        .fold(Colors::NONE, |a, &y| a.union(crate::engine::mana::land_colors_now(g, q, y)));
+    let ident = g.player(q).ident;
+    v + RK_LAND_SOLE * "WUBRG".chars().filter(|&c| ident.has(c) && mine.has(c) && !others.has(c)).count() as f64
+}
+
+/// the AI's pick among the opposing permanents: (the permanent, its worth to the valuations), None when it has no legal
+/// opposing target: a useful one (a nonland worth the floor, else the land of the opponent closest to winning that is worth
+/// something, any opponent's, else the best nonland, else any land), then a legal target that the destroy does nothing to (worth 0)
+fn rk_opp_pick(g: &Game, o: PlayerId, src: PermId) -> Option<(PermId, f64)> {
+    let perms = rk_opp_perms(g, o, src);
+    let best = max_by(&perms, |t| rk_worth(g, o, t)).map(|t| (t, rk_worth(g, o, t)));
+    if best.is_some_and(|b| b.1 >= RK_FLOOR) {
+        return best;
+    }
+    let lands = rk_opp_lands(g, o, src);
+    for ls in &lands {
+        if let Some(l) = max_by(ls, |l| rk_land_worth(g, l)).filter(|&l| rk_land_worth(g, l) > 0.0) {
+            return Some((l, rk_land_worth(g, l)));
+        }
+    }
+    if best.is_some_and(|b| b.1 > 0.0) {
+        return best;
+    }
+    if let Some(l) = lands.first().and_then(|ls| max_by(ls, |l| rk_land_worth(g, l))) {
+        return Some((l, rk_land_worth(g, l)));
+    }
+    // a nonland that comes back stronger (negative worth) only after every other opposing choice
+    rk_harmless(g, o, src).first().map(|&t| (t, 0.0)).or(best)
+}
+
+/// the AI's own-side fallback, when no opposing permanent is a legal target (see the section's doc): the lowest rank, then
+/// the least worth. `all`: the legal targets
+fn rk_own_pick(g: &Game, o: PlayerId, src: PermId, all: &[PermId]) -> Option<PermId> {
+    let mine: Vec<PermId> = all.iter().copied().filter(|&t| g.perm(t).owner == o).collect();
+    let rank = |t: PermId| -> (u8, f64) {
+        let x = g.perm(t);
+        if x.is_cmd || card_name_of(g, t) == Some(crate::impls::karn_gilded::KARN_GILDED) {
+            return (6, 0.0); // never Karn while anything else is legal
+        }
+        if t == src {
+            return (5, 0.0); // Reaper King itself, after everything but Karn
+        }
+        if x.data.truthy(DataKey::CopySac) {
+            return (0, 0.0);
+        }
+        if crate::engine::values::indestructible(g, t) {
+            return (1, pval(g, t));
+        }
+        if x.token && !is_land_perm(g, t) {
+            return (2, pval(g, t));
+        }
+        if is_land_perm(g, t) {
+            // the colours of the identity that only this land makes, and a key land
+            let mut w = rk_land_worth(g, t);
+            w += g.perm(t).cd.map_or(0.0, |c| g.db.get(c).tags.int(Tag::Amt).unwrap_or(1) as f64 * 0.1);
+            return (3, w);
+        }
+        (4, pval(g, t))
+    };
+    mine.iter()
+        .copied()
+        .fold(None, |b: Option<(PermId, (u8, f64))>, t| {
+            let r = rank(t);
+            match b {
+                Some((_, br)) if (br.0, br.1) <= (r.0, r.1) => b,
+                _ => Some((t, r)),
+            }
+        })
+        .map(|b| b.0)
+}
+
+/// "Whenever another Scarecrow you control enters, destroy target permanent." The enter event of a Scarecrow (a creature
+/// with the Scarecrow type) that p controls, not Reaper King itself: a cast, a Birthing Pod fetch, a blink, a Fire Crystal
+/// or Cursed Mirror copy (the copied card's types), a Scarecrow taken from an opponent. It is a stack trigger (the
+/// dispatcher blanks it under an opposing Elesh Norn or Hushbringer and repeats it under Gandalf or p's own Norn, since
+/// Dread Tiller and The Reaper are artifacts), the target chosen before its window and the trigger resolving even if
+/// Reaper King left meanwhile (the ability exists apart from its source). The destroy is `removal::apply_removal`
+/// (indestructible, the owner's protection response, ward, the removal taxes), or `fixes::destroy_land` for a land; one of
+/// p's own permanents is destroyed by `apply_removal_rest`, since p's own hexproof does not stop it (shroud and
+/// protection do, in `rk_legal`). A person is asked for any legal permanent and has no way to decline.
+fn reaper_king_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+    if m == src || !is_scarecrow(g, m) {
+        return Ok(());
+    }
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if owner(g, m) != o {
+        return Ok(());
+    }
+    let all = rk_all_targets(g, o, src);
+    if all.is_empty() {
+        return Ok(());
+    }
+    const NAME: &str = "destroy target permanent";
+    if g.trig_probe {
+        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
+        return trigger_window(g, o, Some(src), NAME, Some(7.0)).map(|_| ());
+    }
+    let target = if human(g, o) {
+        let prompt = "Reaper King: destroy which permanent?";
+        crate::human::cards::pick_perm(g, o, "target", prompt, &all, None)?.unwrap_or(all[0])
+    } else {
+        match rk_opp_pick(g, o, src) {
+            Some((t, _)) => t,
+            None => rk_own_pick(g, o, src, &all).unwrap_or(all[0]),
+        }
+    };
+    if !trigger_window(g, o, Some(src), NAME, Some(7.0))? {
+        return Ok(());
+    }
+    if !rk_legal(g, o, src, target) {
+        return Ok(()); // the target is gone or no longer legal: the ability does nothing
+    }
+    let q = owner(g, target);
+    let cd = g.perm(src).cd;
+    crate::glog!(g, "    {}: destroy {} ({})", REAPER_KING, g.perm(target).name, pname(g, q));
+    if is_land_perm(g, target) {
+        if q != o && !crate::engine::ward::pay_ward(g, o, target)? {
+            return Ok(());
+        }
+        crate::impls::fixes::destroy_land(g, q, target)?;
+    } else if q != o {
+        let prev = g.rem_src.replace(src);
+        let r = crate::engine::removal::apply_removal(g, Some(o), target, "destroy", cd);
+        g.rem_src = prev;
+        r?;
+    } else {
+        // p's own permanent: a Phantasmal Image is sacrificed whoever targets it; indestructible does nothing
+        crate::impls::t6_copies::image_targeted(g, target)?;
+        if g.perm(target).on_bf && !crate::engine::values::indestructible(g, target) {
+            let prev = g.rem_src.replace(src);
+            let r = crate::engine::removal::apply_removal_rest(g, Some(o), target, intern("destroy"), cd);
+            g.rem_src = prev;
+            r?;
+        }
+    }
+    g.bf_ver += 1;
+    check_state(g)
+}
+
+/// p's Reaper King that is out and working (not phased out, not neutered)
+fn rk_of(g: &Game, p: PlayerId) -> Option<PermId> {
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && !g.perm(m).neutered && card_name_of(g, m) == Some(REAPER_KING))
+}
+
+/// what one trigger of p's Reaper King is worth to p's AI now: `RK_VALUE` times the worth of the opposing permanent it would
+/// destroy (a land by its land worth), 0 without a Reaper King of p's out or an opposing target; read by the valuations of a
+/// blink, a Pod fetch, a Fire Crystal copy and a Cursed Mirror copy of a Scarecrow
+pub fn reaper_king_value(g: &Game, p: PlayerId) -> f64 {
+    let Some(src) = rk_of(g, p) else { return 0.0 };
+    rk_opp_pick(g, p, src).map_or(0.0, |(_, w)| RK_VALUE * w.max(0.0))
+}
+
+/// the instances of Reaper King's trigger a Scarecrow card entering under p's control would make: 0 under an opposing Elesh
+/// Norn or Hushbringer, else one, and one more for each of p's Elesh Norn and Gandalf the White when the card is an artifact
+/// or legendary (the entering permanent is not known yet: an artifact token's count, which Gandalf gives to both)
+fn rk_times(g: &Game, p: PlayerId, c: CardId) -> u32 {
+    if crate::engine::hooks::enter_blanked(g, p, None) || crate::engine::repl::hushed(g) {
+        return 0;
+    }
+    let d = g.db.get(c);
+    let extra = if d.types.has(Types::ARTIFACT) || d.tag(Tag::Leg) {
+        crate::engine::hooks::enter_copies(g, p, None)
+    } else {
+        0
+    };
+    1 + extra
+}
+
+/// what a Scarecrow card `c` entering under p's control is worth to p's AI through its Reaper King: the instances of the
+/// trigger times `reaper_king_value`; 0 for any other card (the AI valuations of a blink, a Pod fetch, a Fire Crystal or Cursed
+/// Mirror copy add it)
+pub fn reaper_king_bonus(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    if !is_scarecrow_card(g, c) {
+        return 0.0;
+    }
+    let v = reaper_king_value(g, p);
+    if v == 0.0 { 0.0 } else { v * rk_times(g, p, c) as f64 }
+}
+
+/// `reaper_king_bonus` for a permanent of any side: what a copy of m (or blinking p's m) is worth through p's Reaper King
+pub fn reaper_king_bonus_perm(g: &Game, p: PlayerId, m: PermId) -> f64 {
+    match g.perm(m).cd {
+        Some(c) if is_scarecrow(g, m) && m_not_rk(g, p, m) => reaper_king_bonus(g, p, c),
+        _ => 0.0,
+    }
+}
+
+/// Reaper King's own entering does not trigger it (it is "another" Scarecrow), so a blink of p's Reaper King itself gains
+/// nothing from it; a copy of it entering does (the real one sees it)
+fn m_not_rk(g: &Game, p: PlayerId, m: PermId) -> bool {
+    !(g.perm(m).owner == p && card_name_of(g, m) == Some(REAPER_KING) && rk_of(g, p) == Some(m))
+}
+
+/// may p's Birthing Pod put card c onto the battlefield: any card but Thassa's Oracle, which enters with a library the trigger
+/// does not empty only to waste the combo piece. The Oracle is allowed only when its own trigger wins: the search takes it out
+/// of the library first, so the cards left must be at most the devotion to blue it then has (the permanents p keeps, the
+/// sacrificed creature's blue gone, plus its own {U}{U}). Demonic Consultation or Tainted Pact in hand is not a route: the AI
+/// does not cast them in response to a Pod fetch (a named limit)
+pub fn pod_target_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
+    pod_target_ok_after(g, p, c, None)
+}
+
+/// `pod_target_ok` with the creature the Pod sacrifices, whose devotion to blue is gone when the Oracle's trigger resolves
+pub fn pod_target_ok_after(g: &Game, p: PlayerId, c: CardId, sacrificed: Option<PermId>) -> bool {
+    if &*g.db.get(c).name != ORACLE {
+        return true;
+    }
+    let lost = sacrificed
+        .filter(|&m| !g.perm(m).phased)
+        .and_then(|m| g.perm(m).cd)
+        .filter(|&cd| g.db.get(cd).perm)
+        .map_or(0, |cd| g.db.get(cd).devotion_to("U"));
+    let devotion = crate::impls::combos::oracle_devotion(g, p).saturating_sub(lost);
+    let left = g.player(p).library.len().saturating_sub(1); // the search takes the Oracle out first
+    left <= devotion + 2
+}
+
 // ================================================================== Herd Heirloom
 const HEIRLOOM: &str = "Herd Heirloom";
 /// the end-of-turn mark of a creature Herd Heirloom's second ability gave "whenever this creature deals combat damage to
@@ -1180,6 +1605,8 @@ fn blink_worth_for_copy(g: &Game, p: PlayerId, y: PermId) -> f64 {
 ///    - any other card: `ai::card_etb_value` (Bowmasters 2.5, Baleful Strix's draw 1.5, a card-code or compiled enters
 ///      trigger at least 1.5);
 ///    - a token with no card record: 0.
+///    Then, for a Scarecrow (Dread Tiller, The Reaper, Reaper King itself) with p's Reaper King out: `reaper_king_value` times the
+///    instances (`times`), added to whatever the card is worth otherwise.
 /// 4. The body, only at the end-of-turn window and not for a legendary copy (the real card stays): `FC_BODY` per point of
 ///    power, times 1.5 flying, at most `FC_BODY_CAP`.
 pub fn copy_value(g: &Game, p: PlayerId, _src: PermId, m: PermId, at_eot: bool) -> f64 {
@@ -1276,13 +1703,16 @@ pub fn copy_value(g: &Game, p: PlayerId, _src: PermId, m: PermId, at_eot: bool) 
             kept.max(0.0) * times
         }
     };
+    // Reaper King: a Scarecrow's copy (a copy of Reaper King itself too: the real one sees it enter) makes it destroy, once for
+    // each instance of its trigger
+    let rk = if is_scarecrow_card(g, cd) { reaper_king_value(g, p) * times } else { 0.0 };
     let body = if legendary || !at_eot {
         0.0
     } else {
         let fly = if x.fly || crate::dsl::has_kw(g, m, "flying") { 1.5 } else { 1.0 };
         (FC_BODY * epow(g, m).max(0) as f64 * fly).min(FC_BODY_CAP)
     };
-    etb + body
+    etb + body + rk
 }
 
 /// the creatures the Crystal can copy and what each copy is worth now, the best first (ties: the older, `born`). In a main
@@ -1464,6 +1894,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(tiller_etb);
     c.dies = Some(tiller_dies);
     c.self_dies = Some(tiller_dies);
+    let c = r.card(db, REAPER_KING)?;
+    c.etb = Some(reaper_king_etb);
+    c.tokens_enter = Some(crate::engine::hooks::queue_etb_per_token); // a created Scarecrow token enters too (CR 603.6a)
+    *c = c.enter_queues(crate::hooks::Event::TokensEnter);
     r.card(db, HEIRLOOM)?.options = Some(heirloom_options);
     let c = r.card(db, DOLL)?;
     c.on_tap_perm = Some(doll_tap);

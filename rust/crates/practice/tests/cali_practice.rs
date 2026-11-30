@@ -2,6 +2,7 @@
 //! profile): one person against one AI opponent, through the session API and the routes. The decks are found in
 //! decks.json by their format, never by name.
 
+mod cali_fixture;
 mod common;
 #[path = "session_common/mod.rs"]
 mod sess;
@@ -18,7 +19,7 @@ const LIMIT: Duration = Duration::from_secs(300);
 const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
 fn engine() -> Arc<Engine> {
-    sess::engine()
+    sess::cali_engine()
 }
 
 /// a deck of yours whose own format has 2 seats, and a tier it is simulated against
@@ -367,7 +368,7 @@ fn a_cali_save_carries_its_format_and_reloads_to_the_same_decision() {
     let e = engine();
     let (deck, tier) = cali_deck(&e);
     // the bot answers 20 requests and stops at the 21st; how many requests a round holds depends on the list (mana
-    // sources to tap), so the game gets room for 20 answers whatever the list: at 3 rounds the arzakon list's game on
+    // sources to tap), so the game gets room for 20 answers whatever the list: at 3 rounds the tymna_thrasios list's game on
     // this seed ended after 19 requests, with no request left to wait at
     let mut o = options(&e, &deck, &tier, 7);
     o.max_rounds = 10;
@@ -438,8 +439,7 @@ fn a_save_of_a_cali_deck_without_a_format_is_refused_not_converted() {
 #[test]
 fn the_catalog_lists_the_formats_and_what_each_deck_can_play() {
     let e = engine();
-    let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let cat = practice::catalog::catalog(&data).unwrap();
+    let cat = practice::catalog::catalog(cali_fixture::data()).unwrap();
     let keys: Vec<&str> = cat["formats"].as_array().unwrap().iter().map(|f| f["key"].as_str().unwrap()).collect();
     assert_eq!(keys, ["commander", "cali"]);
     let cali = &cat["formats"][1];
@@ -487,7 +487,7 @@ fn the_catalog_lists_the_formats_and_what_each_deck_can_play() {
 
 macro_rules! srv {
     () => {
-        match common::server() {
+        match common::server_with_cali_deck() {
             Some(s) => s,
             None => return,
         }

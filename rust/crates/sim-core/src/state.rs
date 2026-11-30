@@ -59,8 +59,14 @@ pub enum DataKey {
     Dovin,
     /// a land made a creature by Druid Class's level 3
     DruidClass,
-    /// Mogg War Marshal's echo was dealt with ('done')
+    /// echo was dealt with: Mogg War Marshal and Urza's Blueprints, `Val::Str("done")`; Thran Weaponry, `Val::Player` of the
+    /// controller it was last handled for (`impls/kr_weaponry.rs`)
     Echo,
+    /// Thran Weaponry: the activations that resolved while it stayed tapped and are still in force, a `Val::List` with one
+    /// `Val::List` of `Val::Perm` for each (the creatures it covers: +2/+2 each while it stays tapped, `impls/kr_weaponry.rs`)
+    Pump,
+    /// Thran Weaponry: the Key (`Val::Perm`) the AI's loop held back to untap it at the end of combat and end the pump
+    PumpEnd,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,
     /// t0-zurgo: a myriad token copy, exiled at end of combat
@@ -214,6 +220,8 @@ pub enum DataKey {
     Vanish,
     /// --- card-models-2: Shifting Woodland is a copy of a permanent card until end of turn (its own card is in `phys`)
     WoodlandCopy,
+    /// Hall of Echoes is temporarily a creature copy, with its physical land in `phys`.
+    HallCopy,
     /// --- card-models-3: the cipher cards encoded on this creature (a list of `Val::Card`; `card_models3::cipher_hit`)
     Cipher,
     /// --- card-models-3: a battle's defense counters (`card_models3::battle_enter`)
@@ -574,6 +582,9 @@ pub struct Player {
     pub cmd2_in_zone: bool,
     pub tax2: u32,
     pub cmd2_dmg: [i32; MAX_SEATS],
+    /// Draconic Visitor's iterative replacement: nested Treasure creation queues the next batch.
+    pub visitor_busy: bool,
+    pub visitor_pending: u32,
     pub treasures: u32,
     /// how many of `treasures` are tapped (Tataru Taru, "artifacts enter tapped"): they untap in the owner's untap step,
     /// make no mana until then (the ability needs {T}) but can still be sacrificed to a cost
@@ -674,8 +685,8 @@ pub struct Player {
     /// the cards drawn this turn (valid while `draw_st` is this turn), in the order drawn: Sylvan Library's "drawn this
     /// turn" for a person (`human::triggers_t1::sylvan_library`)
     pub drawn_cards: Vec<CardId>,
-    /// this turn's first draw (miracle)
-    pub miracle: Option<(TurnStamp, CardId)>,
+    /// this turn's first draw (miracle), with the miracle cost Molecule Man granted it at the draw (`Some(0)`; None: no grant)
+    pub miracle: Option<(TurnStamp, CardId, Option<u32>)>,
     /// Urabrask, Heretic Praetor: the next draw this turn is exiled instead
     pub urabrask: Option<TurnStamp>,
     /// the turn this player last scried or surveilled (Desperate Futurescribe)
@@ -893,6 +904,8 @@ impl Player {
             cmd2_in_zone: false,
             tax2: 0,
             cmd2_dmg: [0; MAX_SEATS],
+            visitor_busy: false,
+            visitor_pending: 0,
             treasures: 0,
             tapped_treasures: 0,
             clues: 0,
@@ -1346,6 +1359,8 @@ pub struct Game {
     pub dsl_depth: u32,
     /// creatures with a power/toughness rule of their own (card code; Python's `g.selfpt`)
     pub selfpt: bool,
+    /// a Thran Weaponry activation resolved this game (the gate that turns on the read of its pump, `impls/kr_weaponry.rs`)
+    pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
@@ -1493,6 +1508,9 @@ pub struct Game {
     pub karn_anim: Vec<(PlayerId, PermId, i32, i32)>,
     /// a combo's last pieces are being cast (combos.attempt): Thassa's Oracle waits for the exile spell
     pub combo_spell: bool,
+    /// the self-deck line (`impls::karn_gilded_selfdeck`) is casting this exile spell for this player: its resolution, and a
+    /// copy's, does the card's effect (set around the cast and restored after, like `combo_spell`)
+    pub exile_intent: Option<(PlayerId, CardId)>,
     /// practice mode: a batch of tokens or a loop is making a person's "deals damage to any target" triggers (Terror of
     /// the Peaks ...): the person is asked once whether to aim them all at one target (`human::choices::DamageBatch`)
     pub damage_batch: Option<crate::human::choices::DamageBatch>,
@@ -1619,6 +1637,7 @@ impl Game {
             dsl_on: false,
             dsl_depth: 0,
             selfpt: false,
+            pump_live: false,
             blocking: vec![],
             fog: None,
             end_combat: false,
@@ -1688,6 +1707,7 @@ impl Game {
             animated: vec![],
             karn_anim: vec![],
             combo_spell: false,
+            exile_intent: None,
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner

@@ -545,7 +545,12 @@ pub fn run(project: &Project, which: &str, list_text: &str, opts: &Options) -> R
     let cards: Vec<String> = counts.iter().flat_map(|(n, k)| std::iter::repeat_n(n.clone(), *k)).collect();
     let cmds: Vec<&str> = std::iter::once(commander.as_str()).chain(commander2.as_deref()).collect();
     problems.extend(decks::structural_problems(&cards, &cmds, 100)); // every problem at once, not only the first
-    problems.extend(decks::card_problems(fmt, &cards, &cmds, tier.as_deref(), None, &|n| recs.get(n).cloned()).0);
+    problems.extend(
+        decks::card_problems_with_waiver(fmt, &cards, &cmds, tier.as_deref(), None, my_deck.as_ref(), &|n| {
+            recs.get(n).cloned()
+        })
+        .0,
+    );
     if !problems.is_empty() {
         say!("Not updated: the new list for {} has problems:", path.file_name().unwrap().to_string_lossy());
         for p in &problems {

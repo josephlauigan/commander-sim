@@ -46,7 +46,6 @@ Goblin Ringleader | [exhausted] The successive revealed library slices contain d
 Grasp of Fate | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Grinding Station | [idempotent] Its may-untap trigger sees an already untapped Station; all standard artifact entrants leave it untapped.
 Guardian Project | [fixture] The cast Serra Angel shares its name with a fixture creature; tokens do not qualify, so the nontoken distinct-name condition is never met.
-Hammer of Nazahn | [idempotent] hammer_etb attaches the same entering Equipment to the same best creature on both instances; repeating that attachment adds no final state change.
 Hero's Blade | [fixture] No standard observer entrant is legendary; the legendary-creature attach guard is not exercised.
 Heroic Return | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.
 Hydroelectric Specimen // Hydroelectric Laboratory | [fixture] No single-target instant or sorcery is waiting on the stack for the entry trigger to redirect; its land face is not the tested entry.
@@ -79,7 +78,6 @@ Ob Nixilis, the Fallen | [nonlinear] The extra drain re-evaluates threat and sel
 Oblivion Ring | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Ondu Spiritdancer | [fixture] The standard observer entrants contain no enchantment; their constellation/enchantment-enter condition is not exercised (the own-entry path remains checked).
 Orcish Bowmasters | [nonlinear] The first amass instance creates the Army, while the extra adds a counter to that Army; removal targeting can also switch seats, so final token and removal metrics are nonlinear.
-Perigee Beckoner | [nonlinear] The AI can put the extra counter/pump on the copier creature instead of the original target; sentinel state is deliberately normalized out of the census.
 Petrified Hamlet | [idempotent] The mixed land hook chooses the same land name on each instance; naming is idempotent.
 Phyrexian Delver | [nonlinear] The extra reanimation/exile chooses a creature with a different mana value/power, so the linked life change differs from the first instance.
 Polluted Bonds | [fixture] Every standard observer land belongs to the observer's controller; the opponent-controlled land guard is not exercised.
@@ -91,6 +89,7 @@ Prison Sentence | [nonlinear] The mixed Aura helper repeats scry 2; the retained
 Puresteel Paladin | [fixture] The standard observer entrants contain neither an Aura nor an Equipment; the cast-Aura or Equipment-enter guard is not exercised.
 Purphoros, God of the Forge | [fixture] Its own entry has no Oracle enters trigger; its self-entry classification sees devotion/body bookkeeping. The observer creature and token paths exercise the actual another-creature trigger.
 Reanimate | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.
+Reaper King | [fixture] The standard observer entrants include no Scarecrow, so the trigger is not exercised in the census; its additional instances under Elesh Norn, Gandalf the White and both are tested in tests/cards_reaper_king.rs.
 Reclamation Sage | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Rest in Peace | [exhausted] rip_etb exiles every graveyard on its first instance; the extra has no cards left to exile.
 Retreat to Coralhelm | [idempotent] The landfall hook chooses untap on the same land; the extra instance finds the chosen land untapped.

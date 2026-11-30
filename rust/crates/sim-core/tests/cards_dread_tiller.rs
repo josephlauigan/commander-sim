@@ -25,7 +25,7 @@ const WARDED: &str = "Unflinching Hortimancer"; // a 2/1 with ward {1}
 
 /// P0 (five colours) and P1: P0's turn, main phase one, an empty hand
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola"]);
+    let mut g = table(&["tymna_thrasios", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

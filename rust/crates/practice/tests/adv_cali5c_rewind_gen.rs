@@ -3,6 +3,8 @@
 //! live decision at once reads the closed generation of the game before the rewind, answers Cancel and ends the game: the
 //! session then shows `over` (or `over closed`) right after `reset` instead of the decision it rewound to.
 
+mod cali_fixture;
+
 use practice::session::{MY_DECKS, Options, Session};
 use serde_json::{Value, json};
 use sim_core::run::Engine;
@@ -30,7 +32,7 @@ fn next(s: &Arc<Session>, cursor: &mut u64) -> Value {
 #[test]
 fn a_rewind_always_ends_at_a_decision_never_at_a_stale_over() {
     let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let e = Arc::new(Engine::load(&data).expect("load the card data"));
+    let e = Arc::new(Engine::load(cali_fixture::data()).expect("load the card data"));
     let deck = MY_DECKS.iter().find(|k| e.format_of(k).seats == 2).expect("a 2-seat deck").to_string();
     let fmt = e.format_of(&deck).key.clone();
     let guest = MY_DECKS.iter().find(|k| **k != deck && e.admits(k, &fmt).is_ok()).expect("a guest deck").to_string();

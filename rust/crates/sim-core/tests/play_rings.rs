@@ -298,7 +298,7 @@ fn a_fetch_lands_copy_fetches_a_second_land() {
 #[test]
 fn karns_bastions_copy_proliferates_again() {
     let run = |rings: bool| {
-        let mut g = table(&["arzakon", "cloud"]);
+        let mut g = table(&["tymna_thrasios", "cloud"]);
         let bastion = lands(&mut g, P0, "Karn's Bastion", 1, false)[0];
         let walker = perm(&mut g, P0, "Arzakon");
         g.perm_mut(walker).loyalty = Some(4);

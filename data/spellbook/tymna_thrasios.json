@@ -1,13 +1,14 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-25",
-  "deck": "arzakon",
+  "fetched": "2026-11-29",
+  "deck": "tymna_thrasios",
   "commanders": [
-    "Arzakon"
+    "Tymna the Weaver",
+    "Thrasios, Triton Hero"
   ],
-  "request_sha256": "bdcbfa17c244a0f903410c0cc68df5647915401140f615636ed093493e14ea2c",
-  "identity": "WUBRG",
+  "request_sha256": "83059546f323af143d9254c4cb95f80851c879dc171e8e43e9bec8ce9520f3be",
+  "identity": "GWUB",
   "included": [
     {
       "id": "742-1295",
@@ -33,7 +34,7 @@
       "mana": "{U}{U}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 151946
+      "popularity": 152524
     },
     {
       "id": "1295-3093",
@@ -59,41 +60,7 @@
       "mana": "{1}{U}{U}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 133264
-    },
-    {
-      "id": "1368-1414-4856",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lotus Petal",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brain Freeze",
-          "zones": [
-            "H",
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite mill"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least six other cards in your graveyard, plus an additional four cards if Brain Freeze is in your graveyard.",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 120509
+      "popularity": 133705
     },
     {
       "id": "4131-4235",
@@ -119,7 +86,33 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 54667
+      "popularity": 54924
+    },
+    {
+      "id": "1295-3189",
+      "cards": [
+        {
+          "name": "Doomsday",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Thassa's Oracle",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.\nYou have at least three devotion to blue.",
+      "mana": "{U}{U}{B}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 14760
     },
     {
       "id": "570-2645",
@@ -149,7 +142,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4091
+      "popularity": 4122
     }
   ],
   "included_by_changing_commanders": [],
@@ -180,46 +173,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 371321,
+      "popularity": 373178,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "1368-3518-4856",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lion's Eye Diamond",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brain Freeze",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite colored mana",
-        "Near-infinite mill"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least six other cards in hand and/or graveyard.",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 97671,
-      "missing": [
-        "Lion's Eye Diamond"
       ]
     },
     {
@@ -248,7 +204,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 79307,
+      "popularity": 79645,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -277,7 +233,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 68000,
+      "popularity": 68400,
       "missing": [
         "Forsaken Monument"
       ]
@@ -308,7 +264,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 53868,
+      "popularity": 54149,
       "missing": [
         "Heliod, Sun-Crowned"
       ]
@@ -337,41 +293,45 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 46949,
+      "popularity": 47064,
       "missing": [
         "Kinnan, Bonder Prodigy"
       ]
     },
     {
-      "id": "1368-3698--44",
+      "id": "1170-4761-5034",
       "cards": [
         {
-          "name": "Underworld Breach",
+          "name": "Teferi, Time Raveler",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Grinding Station",
+          "name": "Displacer Kitten",
           "zones": [
             "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
           ]
         }
       ],
       "results": [
-        "Infinite self-mill",
-        "Near-infinite mana among colors of legendary creatures and planeswalkers you control"
+        "Infinite card draw",
+        "Near-infinite colorless mana"
       ],
-      "requires": [
-        "Artifact Castable for {0} that survives"
-      ],
+      "requires": [],
       "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
+      "mana": "{1}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 41919,
+      "popularity": 46747,
       "missing": [
-        "Grinding Station"
+        "Displacer Kitten"
       ]
     },
     {
@@ -398,7 +358,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38265,
+      "popularity": 38408,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -431,7 +391,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 38048,
+      "popularity": 38256,
       "missing": [
         "Priest of Titania"
       ]
@@ -464,7 +424,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 34479,
+      "popularity": 34663,
       "missing": [
         "Elvish Archdruid"
       ]
@@ -497,7 +457,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 33066,
+      "popularity": 33232,
       "missing": [
         "Marwyn, the Nurturer"
       ]
@@ -530,9 +490,78 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29214,
+      "popularity": 29377,
       "missing": [
         "Circle of Dreams Druid"
+      ]
+    },
+    {
+      "id": "1170-3363-4761",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27726,
+      "missing": [
+        "Displacer Kitten"
+      ]
+    },
+    {
+      "id": "1170-2364-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 27538,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -559,7 +588,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 26792,
+      "popularity": 26893,
       "missing": [
         "Forensic Gadgeteer"
       ]
@@ -588,7 +617,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 26113,
+      "popularity": 26252,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -621,9 +650,45 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 24537,
+      "popularity": 24723,
       "missing": [
         "Selvala, Heart of the Wilds"
+      ]
+    },
+    {
+      "id": "1170-4009-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Opal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least two artifacts.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 23385,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -648,7 +713,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23084,
+      "popularity": 23125,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -677,7 +742,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19253,
+      "popularity": 19332,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -706,42 +771,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 15283,
+      "popularity": 15345,
       "missing": [
         "Nyxbloom Ancient"
-      ]
-    },
-    {
-      "id": "1902-2645",
-      "cards": [
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Wirewood Channeler",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Wirewood Channeler does not have summoning sickness. There are at least five Elves on the battlefield.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 15117,
-      "missing": [
-        "Wirewood Channeler"
       ]
     },
     {
@@ -772,9 +804,42 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15076,
+      "popularity": 15192,
       "missing": [
         "Bloom Tender"
+      ]
+    },
+    {
+      "id": "1902-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wirewood Channeler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colored mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Wirewood Channeler does not have summoning sickness. There are at least five Elves on the battlefield.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 15184,
+      "missing": [
+        "Wirewood Channeler"
       ]
     },
     {
@@ -801,38 +866,9 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14830,
+      "popularity": 14879,
       "missing": [
         "Laboratory Maniac"
-      ]
-    },
-    {
-      "id": "1295-3189",
-      "cards": [
-        {
-          "name": "Doomsday",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Thassa's Oracle",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou have at least three devotion to blue.",
-      "mana": "{U}{U}{B}{B}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 14714,
-      "missing": [
-        "Doomsday"
       ]
     },
     {
@@ -859,7 +895,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 13995,
+      "popularity": 14012,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -891,7 +927,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13099,
+      "popularity": 13228,
       "missing": [
         "Archangel of Thune"
       ]
@@ -922,7 +958,7 @@
       "mana": "{8}{U}{U}{U}{U}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 12901,
+      "popularity": 12944,
       "missing": [
         "Enter the Infinite"
       ]
@@ -951,7 +987,7 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12540,
+      "popularity": 12644,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -978,7 +1014,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12257,
+      "popularity": 12308,
       "missing": [
         "Mikaeus, the Unhallowed"
       ]
@@ -1011,7 +1047,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12185,
+      "popularity": 12290,
       "missing": [
         "Metalworker"
       ]
@@ -1047,7 +1083,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12175,
+      "popularity": 12234,
       "missing": [
         "Everflowing Chalice"
       ]
@@ -1074,7 +1110,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12081,
+      "popularity": 12087,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -1103,7 +1139,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11170,
+      "popularity": 11235,
       "missing": [
         "Power Artifact"
       ]
@@ -1132,38 +1168,9 @@
       "mana": "{G}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 10486,
+      "popularity": 10521,
       "missing": [
         "Hermit Druid"
-      ]
-    },
-    {
-      "id": "2713-4131",
-      "cards": [
-        {
-          "name": "Zirda, the Dawnwaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Basalt Monolith",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 10332,
-      "missing": [
-        "Zirda, the Dawnwaker"
       ]
     },
     {
@@ -1191,38 +1198,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10332,
+      "popularity": 10415,
       "missing": [
         "Freed from the Real"
-      ]
-    },
-    {
-      "id": "4131-4684",
-      "cards": [
-        {
-          "name": "Basalt Monolith",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mesmeric Orb",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 10156,
-      "missing": [
-        "Mesmeric Orb"
       ]
     },
     {
@@ -1249,9 +1227,65 @@
       "mana": "{5}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10137,
+      "popularity": 10241,
       "missing": [
         "Leveler"
+      ]
+    },
+    {
+      "id": "4131-4684",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mesmeric Orb",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10208,
+      "missing": [
+        "Mesmeric Orb"
+      ]
+    },
+    {
+      "id": "1999-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Master Transmuter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10118,
+      "missing": [
+        "Master Transmuter"
       ]
     },
     {
@@ -1279,36 +1313,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10068,
+      "popularity": 10092,
       "missing": [
         "Aetherflux Reservoir"
-      ]
-    },
-    {
-      "id": "1999-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Master Transmuter",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{U} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10060,
-      "missing": [
-        "Master Transmuter"
       ]
     },
     {
@@ -1335,7 +1342,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 9939,
+      "popularity": 9993,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -1366,7 +1373,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9817,
+      "popularity": 9882,
       "missing": [
         "Cleric Class"
       ]
@@ -1395,7 +1402,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 9696,
+      "popularity": 9722,
       "missing": [
         "Laboratory Maniac"
       ]
@@ -1424,41 +1431,9 @@
       "mana": "{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9560,
+      "popularity": 9597,
       "missing": [
         "Jace, Wielder of Mysteries"
-      ]
-    },
-    {
-      "id": "570-2011",
-      "cards": [
-        {
-          "name": "Najeela, the Blade-Blossom",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Faeburrow Elder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste",
-        "Infinite combat phases",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Najeela and Faeburrow Elder do not have summoning sickness.\nYou control a blue and a black permanent.\nOpponents can not block and kill creatures you control.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 9116,
-      "missing": [
-        "Najeela, the Blade-Blossom"
       ]
     },
     {
@@ -1492,38 +1467,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8845,
+      "popularity": 8918,
       "missing": [
         "Metalworker"
-      ]
-    },
-    {
-      "id": "1024-5364",
-      "cards": [
-        {
-          "name": "Leyline of the Guildpact",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Coalition Victory",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one land.\nYou control at least one creature.",
-      "mana": "{3}{W}{U}{B}{R}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 8445,
-      "missing": [
-        "Coalition Victory"
       ]
     },
     {
@@ -1550,7 +1496,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8187,
+      "popularity": 8219,
       "missing": [
         "Ad Nauseam"
       ]
@@ -1583,7 +1529,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7884,
+      "popularity": 7924,
       "missing": [
         "Karametra's Acolyte"
       ]
@@ -1612,7 +1558,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7709,
+      "popularity": 7757,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -1645,7 +1591,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7533,
+      "popularity": 7573,
       "missing": [
         "Kami of Whispered Hopes"
       ]
@@ -1687,36 +1633,9 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 7478,
+      "popularity": 7531,
       "missing": [
         "Forsaken Monument"
-      ]
-    },
-    {
-      "id": "147-5144",
-      "cards": [
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ephemerate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "There are legal target(s) for Ephemerate.",
-      "mana": "{1}{R}{R}{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7422,
-      "missing": [
-        "Dualcaster Mage"
       ]
     },
     {
@@ -1746,7 +1665,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7280,
+      "popularity": 7328,
       "missing": [
         "Mind Over Matter"
       ]
@@ -1779,7 +1698,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7092,
+      "popularity": 7129,
       "missing": [
         "Gyre Sage"
       ]
@@ -1808,101 +1727,44 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 7086,
+      "popularity": 7105,
       "missing": [
         "Jace, Wielder of Mysteries"
       ]
     },
     {
-      "id": "2645-6410",
+      "id": "1170-4131-4761",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Teferi, Time Raveler",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Howlsquad Heavy",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite red mana",
-        "Infinite card draw",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Howlsquad Heavy does not have summoning sickness. You have max speed. You control at least five Goblins.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6900,
-      "missing": [
-        "Howlsquad Heavy"
-      ]
-    },
-    {
-      "id": "1571-2560",
-      "cards": [
-        {
-          "name": "Blightsteel Colossus",
+          "name": "Displacer Kitten",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Chandra's Ignition",
+          "name": "Basalt Monolith",
           "zones": [
             "H"
           ]
         }
       ],
       "results": [
-        "Each opponent loses the game"
+        "Infinite card draw"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "R",
+      "mana": "{3}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 6663,
+      "popularity": 6206,
       "missing": [
-        "Chandra's Ignition"
-      ]
-    },
-    {
-      "id": "693-1368",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Path of the Pyromancer",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite rummaging",
-        "Near-infinite red mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least five cards in hand.\nYou have at least three additional cards in your graveyard.",
-      "mana": "{4}{R}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5678,
-      "missing": [
-        "Path of the Pyromancer"
+        "Displacer Kitten"
       ]
     },
     {
@@ -1946,7 +1808,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5655,
+      "popularity": 5684,
       "missing": [
         "Clock of Omens"
       ]
@@ -1973,7 +1835,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 5348,
+      "popularity": 5366,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -2003,9 +1865,46 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5264,
+      "popularity": 5311,
       "missing": [
         "Pemmin's Aura"
+      ]
+    },
+    {
+      "id": "617-1283-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chromatic Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana",
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5200,
+      "missing": [
+        "Chromatic Orrery"
       ]
     },
     {
@@ -2042,46 +1941,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5155,
+      "popularity": 5178,
       "missing": [
         "Myr Welder"
-      ]
-    },
-    {
-      "id": "617-1283-4235",
-      "cards": [
-        {
-          "name": "Voltaic Key",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rings of Brighthearth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chromatic Orrery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana",
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5146,
-      "missing": [
-        "Chromatic Orrery"
       ]
     },
     {
@@ -2108,7 +1970,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4746,
+      "popularity": 4760,
       "missing": [
         "Blade of Selves"
       ]
@@ -2137,7 +1999,7 @@
       "mana": "{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 4448,
+      "popularity": 4508,
       "missing": [
         "Thought Lash"
       ]
@@ -2183,9 +2045,36 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 4247,
+      "popularity": 4293,
       "missing": [
         "Clock of Omens"
+      ]
+    },
+    {
+      "id": "3903-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Knowledge Pool",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4221,
+      "missing": [
+        "Knowledge Pool"
       ]
     },
     {
@@ -2212,7 +2101,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4055,
+      "popularity": 4079,
       "missing": [
         "Crackdown Construct"
       ]
@@ -2248,7 +2137,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4029,
+      "popularity": 4066,
       "missing": [
         "The Eternity Elevator"
       ]
@@ -2277,7 +2166,7 @@
       "mana": "{1}{U}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 3833,
+      "popularity": 3863,
       "missing": [
         "Paradigm Shift"
       ]
@@ -2310,7 +2199,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3823,
+      "popularity": 3829,
       "missing": [
         "Viridian Joiner"
       ]
@@ -2339,7 +2228,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 3526,
+      "popularity": 3547,
       "missing": [
         "Mana Reflection"
       ]
@@ -2378,7 +2267,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3342,
+      "popularity": 3351,
       "missing": [
         "Myr Welder"
       ]
@@ -2417,7 +2306,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3339,
+      "popularity": 3343,
       "missing": [
         "Trazyn the Infinite"
       ]
@@ -2444,7 +2333,7 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3334,
+      "popularity": 3338,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -2477,7 +2366,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3050,
+      "popularity": 3069,
       "missing": [
         "Sanctum Weaver"
       ]
@@ -2512,9 +2401,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3011,
+      "popularity": 3023,
       "missing": [
         "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "553-3591",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{W} each turn",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2713,
+      "missing": [
+        "Approach of the Second Sun"
       ]
     },
     {
@@ -2541,7 +2459,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2654,
+      "popularity": 2668,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -2575,42 +2493,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2547,
+      "popularity": 2576,
       "missing": [
         "Brigid, Clachan's Heart // Brigid, Doun's Mind"
-      ]
-    },
-    {
-      "id": "2645-6266",
-      "cards": [
-        {
-          "name": "Redshift, Rocketeer Chief",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite card draw",
-        "Infinite mana creatures you control can produce",
-        "Infinite colored mana that can only be spent to activate abilities"
-      ],
-      "requires": [],
-      "prerequisites": "Redshift, Rocketeer Chief does not have summoning sickness. Redshift, Rocketeer Chief has power 5 or greater.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2545,
-      "missing": [
-        "Redshift, Rocketeer Chief"
       ]
     },
     {
@@ -2639,7 +2524,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2475,
+      "popularity": 2496,
       "missing": [
         "Light of Promise"
       ]
@@ -2672,36 +2557,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2412,
+      "popularity": 2437,
       "missing": [
         "Arbor Adherent"
-      ]
-    },
-    {
-      "id": "2548-5141",
-      "cards": [
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Obliterate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{8}{R}{R}{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 2386,
-      "missing": [
-        "Obliterate"
       ]
     },
     {
@@ -2734,7 +2592,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2367,
+      "popularity": 2375,
       "missing": [
         "Emiel the Blessed"
       ]
@@ -2763,7 +2621,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2279,
+      "popularity": 2278,
       "missing": [
         "Cephalid Illusionist"
       ]
@@ -2792,39 +2650,9 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2130,
-      "missing": [
-        "Zethi, Arcane Blademaster"
-      ]
-    },
-    {
-      "id": "3765-5141",
-      "cards": [
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Worldfire",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Each opponent's life total becomes 1",
-        "Exile all permanents opponents control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{8}{R}{R}{R}{W}",
-      "bracket": "R",
-      "legal": true,
       "popularity": 2127,
       "missing": [
-        "Worldfire"
+        "Zethi, Arcane Blademaster"
       ]
     },
     {
@@ -2851,7 +2679,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2099,
+      "popularity": 2117,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -2878,7 +2706,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2083,
+      "popularity": 2080,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -2946,9 +2774,36 @@
       "mana": "{1}{U}{U}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2038,
+      "popularity": 2036,
       "missing": [
         "Divining Witch"
+      ]
+    },
+    {
+      "id": "1725-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Omen Machine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1967,
+      "missing": [
+        "Omen Machine"
       ]
     },
     {
@@ -2979,7 +2834,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1895,
+      "popularity": 1909,
       "missing": [
         "Bighorner Rancher"
       ]
@@ -3014,7 +2869,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1874,
+      "popularity": 1883,
       "missing": [
         "Voltaic Construct"
       ]
@@ -3047,7 +2902,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1799,
+      "popularity": 1822,
       "missing": [
         "Deathbloom Ritualist"
       ]
@@ -3080,7 +2935,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1775,
+      "popularity": 1792,
       "missing": [
         "Overgrown Battlement"
       ]
@@ -3119,7 +2974,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1750,
+      "popularity": 1759,
       "missing": [
         "Myr Welder"
       ]
@@ -3152,7 +3007,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1736,
+      "popularity": 1751,
       "missing": [
         "Axebane Guardian"
       ]
@@ -3187,7 +3042,7 @@
       "mana": "{10}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1717,
+      "popularity": 1727,
       "missing": [
         "Doubling Cube"
       ]
@@ -3220,7 +3075,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1676,
+      "popularity": 1685,
       "missing": [
         "Heronblade Elite"
       ]
@@ -3253,7 +3108,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1624,
+      "popularity": 1656,
       "missing": [
         "Topiary Lecturer"
       ]
@@ -3282,9 +3137,46 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1568,
+      "popularity": 1573,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "407-943-4235",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deserted Temple",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cabal Coffers",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite black mana",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least six Swamps.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1561,
+      "missing": [
+        "Deserted Temple"
       ]
     },
     {
@@ -3315,7 +3207,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1529,
+      "popularity": 1538,
       "missing": [
         "Kydele, Chosen of Kruphix"
       ]
@@ -3351,7 +3243,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1520,
+      "popularity": 1533,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -3380,7 +3272,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1448,
+      "popularity": 1457,
       "missing": [
         "Spellbinder"
       ]
@@ -3411,7 +3303,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1402,
+      "popularity": 1440,
       "missing": [
         "The Destined White Mage"
       ]
@@ -3446,7 +3338,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1357,
+      "popularity": 1358,
       "missing": [
         "Training Grounds"
       ]
@@ -3475,39 +3367,9 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1324,
+      "popularity": 1338,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "3542-3593",
-      "cards": [
-        {
-          "name": "Sneak Attack",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Palinchron",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana lands you control can produce",
-        "Infinite untap of lands you control"
-      ],
-      "requires": [],
-      "prerequisites": "You control up to seven lands that can tap to produce at least {2}{U}{U}{R}",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 1316,
-      "missing": [
-        "Palinchron"
       ]
     },
     {
@@ -3538,7 +3400,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1295,
+      "popularity": 1299,
       "missing": [
         "Cradle Clearcutter"
       ]
@@ -3567,42 +3429,9 @@
       "mana": "{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1269,
+      "popularity": 1276,
       "missing": [
         "Mirror of Fate"
-      ]
-    },
-    {
-      "id": "2645-5704",
-      "cards": [
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Leafkin Avenger",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite card draw",
-        "Infinite mana creatures you control can produce",
-        "Infinite green mana"
-      ],
-      "requires": [],
-      "prerequisites": "Leafkin Avenger does not have summoning sickness. You control at least five creatures with power 4 or greater.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1146,
-      "missing": [
-        "Leafkin Avenger"
       ]
     },
     {
@@ -3633,7 +3462,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1140,
+      "popularity": 1139,
       "missing": [
         "Magus of the Coffers"
       ]
@@ -3664,7 +3493,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1118,
+      "popularity": 1127,
       "missing": [
         "Sunbond"
       ]
@@ -3696,7 +3525,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1109,
+      "popularity": 1116,
       "missing": [
         "High Alert"
       ]
@@ -3723,7 +3552,7 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1088,
+      "popularity": 1094,
       "missing": [
         "Meticulous Excavation"
       ]
@@ -3752,9 +3581,38 @@
       "mana": "{U}{U} and six {B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1006,
+      "popularity": 1011,
       "missing": [
         "Doomsday Excruciator"
+      ]
+    },
+    {
+      "id": "1624-3591",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 997,
+      "missing": [
+        "Near-Death Experience"
       ]
     },
     {
@@ -3826,9 +3684,38 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 953,
+      "popularity": 954,
       "missing": [
         "Lethal Vapors"
+      ]
+    },
+    {
+      "id": "742-8266",
+      "cards": [
+        {
+          "name": "Fblthp, Impossibly Lost",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Demonic Consultation",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "You control a creature that doesn't have summoning sickness and that cannot be blocked by an opponent.",
+      "mana": "{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 924,
+      "missing": [
+        "Fblthp, Impossibly Lost"
       ]
     },
     {
@@ -3861,7 +3748,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 911,
+      "popularity": 912,
       "missing": [
         "Heartstone"
       ]
@@ -3893,7 +3780,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 887,
+      "popularity": 889,
       "missing": [
         "Vhal, Candlekeep Researcher"
       ]
@@ -3922,7 +3809,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 877,
+      "popularity": 886,
       "missing": [
         "Vigean Graftmage"
       ]
@@ -3955,72 +3842,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 864,
+      "popularity": 880,
       "missing": [
         "Mona Lisa, Science Geek"
-      ]
-    },
-    {
-      "id": "742-8266",
-      "cards": [
-        {
-          "name": "Fblthp, Impossibly Lost",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Demonic Consultation",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "You control a creature that doesn't have summoning sickness and that cannot be blocked by an opponent.",
-      "mana": "{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 855,
-      "missing": [
-        "Fblthp, Impossibly Lost"
-      ]
-    },
-    {
-      "id": "2645-5343",
-      "cards": [
-        {
-          "name": "Bigger on the Inside",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Infinite cascade with mana value equal to the next spell you cast",
-        "Infinite colored mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Bigger on the Inside attached to Staff of Domination.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 848,
-      "missing": [
-        "Bigger on the Inside"
       ]
     },
     {
@@ -4054,7 +3878,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 816,
+      "popularity": 825,
       "missing": [
         "Astral Cornucopia"
       ]
@@ -4085,7 +3909,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 792,
+      "popularity": 807,
       "missing": [
         "Spider-Man, Peter Parker"
       ]
@@ -4112,7 +3936,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 783,
+      "popularity": 787,
       "missing": [
         "Balancing Act"
       ]
@@ -4145,72 +3969,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 763,
+      "popularity": 779,
       "missing": [
         "The Notary Hobbits"
       ]
     },
     {
-      "id": "3245-7439",
+      "id": "2057-3591",
       "cards": [
         {
-          "name": "Yavimaya Bloomsage // Channel",
+          "name": "Ashiok, Wicked Manipulator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exsanguinate",
+          "name": "Necropotence",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "{B}{B}{G}{G}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 751,
-      "missing": [
-        "Yavimaya Bloomsage // Channel"
-      ]
-    },
-    {
-      "id": "2645-4747",
-      "cards": [
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Alena, Kessig Trapper",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce",
-        "Infinite red mana"
-      ],
-      "requires": [],
-      "prerequisites": "Alena does not have summoning sickness.\nA creature with power five or greater has entered the battlefield this turn.",
       "mana": "",
-      "bracket": "S",
+      "bracket": "P",
       "legal": true,
-      "popularity": 725,
+      "popularity": 724,
       "missing": [
-        "Alena, Kessig Trapper"
+        "Ashiok, Wicked Manipulator"
       ]
     },
     {
@@ -4244,7 +4032,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 705,
+      "popularity": 710,
       "missing": [
         "Empowered Autogenerator"
       ]
@@ -4277,7 +4065,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 684,
+      "popularity": 686,
       "missing": [
         "Accomplished Alchemist"
       ]
@@ -4306,7 +4094,7 @@
       "mana": "{4}{U}{U}{U}{B} the first turn, with {3}{U}{U}{U} each extra turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 673,
+      "popularity": 677,
       "missing": [
         "Timestream Navigator"
       ]
@@ -4362,38 +4150,9 @@
       "mana": "{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 628,
+      "popularity": 633,
       "missing": [
         "Phyrexian Devourer"
-      ]
-    },
-    {
-      "id": "4274-5141",
-      "cards": [
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Apocalypse",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Exile all permanents opponents control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{R}{R}{R}{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 625,
-      "missing": [
-        "Apocalypse"
       ]
     },
     {
@@ -4426,7 +4185,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 560,
+      "popularity": 567,
       "missing": [
         "Monk Gyatso"
       ]
@@ -4456,38 +4215,39 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 553,
+      "popularity": 558,
       "missing": [
         "Sword of the Paruns"
       ]
     },
     {
-      "id": "661-2723",
+      "id": "3693-5017",
       "cards": [
         {
-          "name": "Blazing Sunsteel",
+          "name": "Urban Daggertooth",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Sculpting Steel",
+          "name": "Walking Ballista",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage"
+        "Infinite +1/+1 counters on a creature",
+        "Infinite proliferate"
       ],
       "requires": [],
-      "prerequisites": "Blazing Sunsteel and Sculpting Steel attached to an indestructible creature you control.\nYou have a way to deal damage to the indestructible creature.",
+      "prerequisites": "Urban Daggertooth has at least one +1/+1 counter.\nWalking Ballista has at least two +1/+1 counters.",
       "mana": "",
-      "bracket": "S",
+      "bracket": "O",
       "legal": true,
-      "popularity": 552,
+      "popularity": 551,
       "missing": [
-        "Blazing Sunsteel"
+        "Urban Daggertooth"
       ]
     },
     {
@@ -4517,36 +4277,6 @@
       "popularity": 550,
       "missing": [
         "Legion Loyalty"
-      ]
-    },
-    {
-      "id": "3693-5017",
-      "cards": [
-        {
-          "name": "Urban Daggertooth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite proliferate"
-      ],
-      "requires": [],
-      "prerequisites": "Urban Daggertooth has at least one +1/+1 counter.\nWalking Ballista has at least two +1/+1 counters.",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 545,
-      "missing": [
-        "Urban Daggertooth"
       ]
     },
     {
@@ -4580,7 +4310,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 540,
+      "popularity": 549,
       "missing": [
         "The Enigma Jewel // Locus of Enlightenment"
       ]
@@ -4611,7 +4341,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 488,
+      "popularity": 497,
       "missing": [
         "Heroic Feast"
       ]
@@ -4644,7 +4374,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 483,
+      "popularity": 487,
       "missing": [
         "Selvala, Eager Trailblazer"
       ]
@@ -4679,77 +4409,6 @@
       ]
     },
     {
-      "id": "1295-4059",
-      "cards": [
-        {
-          "name": "Dance with Calamity",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Thassa's Oracle",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{7}{U}{U}{R}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 442,
-      "missing": [
-        "Dance with Calamity"
-      ]
-    },
-    {
-      "id": "1368-1414-3075-4856",
-      "cards": [
-        {
-          "name": "Mizzix of the Izmagnus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brain Freeze",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Lotus Petal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite mill"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least one experience counter.\nYou have a storm count of at least one.",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 419,
-      "missing": [
-        "Mizzix of the Izmagnus"
-      ]
-    },
-    {
       "id": "2645-6479",
       "cards": [
         {
@@ -4777,7 +4436,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 416,
+      "popularity": 418,
       "missing": [
         "Rainveil Rejuvenator"
       ]
@@ -4834,7 +4493,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 372,
+      "popularity": 377,
       "missing": [
         "Vedalken Mastermind"
       ]
@@ -4861,38 +4520,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 333,
+      "popularity": 338,
       "missing": [
         "Essence Reliquary"
-      ]
-    },
-    {
-      "id": "1571-4989",
-      "cards": [
-        {
-          "name": "Duke Ulder Ravengard",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blightsteel Colossus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Each opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents are unable to block and kill your creatures.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 333,
-      "missing": [
-        "Duke Ulder Ravengard"
       ]
     },
     {
@@ -4917,7 +4547,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 318,
+      "popularity": 319,
       "missing": [
         "Umbilicus"
       ]
@@ -4944,36 +4574,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 306,
+      "popularity": 303,
       "missing": [
         "Keeper of the Nine Gales"
-      ]
-    },
-    {
-      "id": "3363-4933",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Blood Clock",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 302,
-      "missing": [
-        "Blood Clock"
       ]
     },
     {
@@ -5004,9 +4607,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 299,
+      "popularity": 302,
       "missing": [
         "Harabaz Druid"
+      ]
+    },
+    {
+      "id": "3363-4933",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Blood Clock",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 301,
+      "missing": [
+        "Blood Clock"
       ]
     },
     {
@@ -5037,7 +4667,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 283,
+      "popularity": 289,
       "missing": [
         "Doc Samson, Super Psychiatrist"
       ]
@@ -5077,7 +4707,7 @@
       "mana": "{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 276,
+      "popularity": 277,
       "missing": [
         "Grand Architect"
       ]
@@ -5106,36 +4736,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 254,
+      "popularity": 257,
       "missing": [
         "Wake Thrasher"
-      ]
-    },
-    {
-      "id": "492-2580",
-      "cards": [
-        {
-          "name": "Lethal Vapors",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pithing Needle",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "\"Lethal Vapors\" chosen with Pithing Needle.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 229,
-      "missing": [
-        "Lethal Vapors"
       ]
     },
     {
@@ -5160,7 +4763,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 210,
+      "popularity": 211,
       "missing": [
         "Enduring Renewal"
       ]
@@ -5189,9 +4792,42 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 207,
+      "popularity": 209,
       "missing": [
         "Cephalid Aristocrat"
+      ]
+    },
+    {
+      "id": "2645-8190",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Loot, the Nexus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colored mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least five creatures with different powers.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 202,
+      "missing": [
+        "Loot, the Nexus"
       ]
     },
     {
@@ -5225,42 +4861,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 196,
+      "popularity": 197,
       "missing": [
         "Nyx Lotus"
       ]
     },
     {
-      "id": "2645-8190",
+      "id": "1295-2679",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Sacred Guide",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Loot, the Nexus",
+          "name": "Thassa's Oracle",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce"
+        "Win the game"
       ],
       "requires": [],
-      "prerequisites": "You control at least five creatures with different powers.",
-      "mana": "",
+      "prerequisites": "There are no white cards in library.",
+      "mana": "{1}{W}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 188,
+      "popularity": 191,
       "missing": [
-        "Loot, the Nexus"
+        "Sacred Guide"
       ]
     },
     {
@@ -5293,35 +4925,6 @@
       ]
     },
     {
-      "id": "1295-2679",
-      "cards": [
-        {
-          "name": "Sacred Guide",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thassa's Oracle",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "There are no white cards in library.",
-      "mana": "{1}{W}{U}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 188,
-      "missing": [
-        "Sacred Guide"
-      ]
-    },
-    {
       "id": "1912-4131-5089",
       "cards": [
         {
@@ -5351,45 +4954,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 126,
+      "popularity": 125,
       "missing": [
         "Biomancer's Familiar"
-      ]
-    },
-    {
-      "id": "617-4235-4851",
-      "cards": [
-        {
-          "name": "Voltaic Key",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rings of Brighthearth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Timeless Lotus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite mana artifacts you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 122,
-      "missing": [
-        "Timeless Lotus"
       ]
     },
     {
@@ -5447,7 +5014,7 @@
       "mana": "{6} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 115,
+      "popularity": 114,
       "missing": [
         "Heidar, Rimewind Master"
       ]
@@ -5503,9 +5070,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 111,
+      "popularity": 110,
       "missing": [
         "Mephidross Vampire"
+      ]
+    },
+    {
+      "id": "1363-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tradewind Rider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tradewind Rider does not have summoning sickness.\nYou control at least two other untapped creatures.",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 99,
+      "missing": [
+        "Tradewind Rider"
       ]
     },
     {
@@ -5536,68 +5130,6 @@
       ]
     },
     {
-      "id": "1363-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Tradewind Rider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Tradewind Rider does not have summoning sickness.\nYou control at least two other untapped creatures.",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 96,
-      "missing": [
-        "Tradewind Rider"
-      ]
-    },
-    {
-      "id": "1366-1368-1414",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Glimpse the Unthinkable",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Lotus Petal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least three additional cards in your graveyard.",
-      "mana": "{U/B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 93,
-      "missing": [
-        "Glimpse the Unthinkable"
-      ]
-    },
-    {
       "id": "1111-3363",
       "cards": [
         {
@@ -5622,33 +5154,6 @@
       "popularity": 83,
       "missing": [
         "Temporal Adept"
-      ]
-    },
-    {
-      "id": "492-524",
-      "cards": [
-        {
-          "name": "Aether Storm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pithing Needle",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "\"Aether Storm\" chosen with Pithing Needle.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 73,
-      "missing": [
-        "Aether Storm"
       ]
     },
     {
@@ -5689,33 +5194,6 @@
       ]
     },
     {
-      "id": "3363-4780",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Tolarian Sentinel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Tolarian Sentinel does not have summoning sickness.\nYou have at least one card in hand.",
-      "mana": "{4}{U} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 37,
-      "missing": [
-        "Tolarian Sentinel"
-      ]
-    },
-    {
       "id": "3363-5278",
       "cards": [
         {
@@ -5743,6 +5221,33 @@
       ]
     },
     {
+      "id": "3363-4780",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tolarian Sentinel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Tolarian Sentinel does not have summoning sickness.\nYou have at least one card in hand.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 36,
+      "missing": [
+        "Tolarian Sentinel"
+      ]
+    },
+    {
       "id": "3363-6248",
       "cards": [
         {
@@ -5767,41 +5272,6 @@
       "popularity": 35,
       "missing": [
         "Phenomenon Investigators"
-      ]
-    },
-    {
-      "id": "2092-4131-5089",
-      "cards": [
-        {
-          "name": "Basalt Monolith",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Agatha of the Vile Cauldron",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "Basalt Monolith does not have summoning sickness.\nAgatha of the Vile Cauldron has power 1 or greater.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 31,
-      "missing": [
-        "Agatha of the Vile Cauldron"
       ]
     },
     {
@@ -5862,7 +5332,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 19,
+      "popularity": 20,
       "missing": [
         "Five Hundred Year Diary"
       ]
@@ -5889,7 +5359,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 17,
+      "popularity": 18,
       "missing": [
         "Shi'ar Soldier"
       ]
@@ -5916,7 +5386,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 13,
+      "popularity": 14,
       "missing": [
         "Cache Raiders"
       ]
@@ -6108,70 +5578,6 @@
       ]
     },
     {
-      "id": "914-4790",
-      "cards": [
-        {
-          "name": "Dino DNA",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "E"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite copies of cards exiled with Dino DNA",
-        "Infinite creature tokens",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
-      "mana": "{6}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Dino DNA"
-      ]
-    },
-    {
-      "id": "914-2232",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Cloudstone Curio",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken nonartifact creature.\nOpponents control a number of artifacts and/or enchantments equal to or greater than three plus the mana value of the additional nonartifact creature card.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Cloudstone Curio"
-      ]
-    },
-    {
       "id": "74-617-1306",
       "cards": [
         {
@@ -6301,102 +5707,16 @@
       ]
     },
     {
-      "id": "914-2136-2645",
+      "id": "1170-1306-4761",
       "cards": [
         {
-          "name": "Orthion, Hero of Lavabrink",
+          "name": "Teferi, Time Raveler",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite creature tokens with haste",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce",
-        "Infinite Treasure tokens",
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite copies of creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Orthion does not have summoning sickness.\nOpponents control at least six artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Orthion, Hero of Lavabrink"
-      ]
-    },
-    {
-      "id": "618-914-2645",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite copies of most creatures you control with haste",
-        "Infinite creature tokens with haste",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Kiki-Jiki, Mirror Breaker"
-      ]
-    },
-    {
-      "id": "1306-1368-3698",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grinding Station",
+          "name": "Displacer Kitten",
           "zones": [
             "B"
           ]
@@ -6404,12 +5724,12 @@
         {
           "name": "Mana Crypt",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [
-        "Infinite self-mill",
+        "Infinite card draw",
         "Near-infinite colorless mana"
       ],
       "requires": [],
@@ -6419,738 +5739,7 @@
       "legal": false,
       "popularity": 0,
       "missing": [
-        "Grinding Station"
-      ]
-    },
-    {
-      "id": "1172-3245",
-      "cards": [
-        {
-          "name": "Channel",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Exsanguinate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{B}{B}{G}{G}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Channel"
-      ]
-    },
-    {
-      "id": "914-5626",
-      "cards": [
-        {
-          "name": "Chthonian Nightmare",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least two energy counters.\nOpponents control at least four artifacts and/or enchantments.\nYou control another nontoken creature with mana value 4 or less.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Chthonian Nightmare"
-      ]
-    },
-    {
-      "id": "914-1522",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Disappear",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least eight artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Disappear"
-      ]
-    },
-    {
-      "id": "914-1350",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Meticulous Excavation",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least six artifacts and/or enchantmanets.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Meticulous Excavation"
-      ]
-    },
-    {
-      "id": "914-3504",
-      "cards": [
-        {
-          "name": "Mercurial Pretender",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
-      "mana": "{4}{U}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Mercurial Pretender"
-      ]
-    },
-    {
-      "id": "914-2429",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Revel in Riches",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Revel in Riches"
-      ]
-    },
-    {
-      "id": "914-2047",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Mechanized Production",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
-      "mana": "{3}{U}{U}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Mechanized Production"
-      ]
-    },
-    {
-      "id": "568-914",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Capsize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least nine artifacts and/or enchantments.",
-      "mana": "{5}{U}{U}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Capsize"
-      ]
-    },
-    {
-      "id": "215-914",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Temur Sabertooth",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Temur Sabertooth"
-      ]
-    },
-    {
-      "id": "914-1409",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Deadeye Navigator",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Deadeye Navigator paired with Dockside Extortionist. Your opponents control at least two artifacts and/or enchantments.",
-      "mana": "{1}{U}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Deadeye Navigator"
-      ]
-    },
-    {
-      "id": "914-3089",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Barrin, Master Wizard",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least six artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Barrin, Master Wizard"
-      ]
-    },
-    {
-      "id": "914-3423",
-      "cards": [
-        {
-          "name": "Aegis Automaton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least 8 artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Aegis Automaton"
-      ]
-    },
-    {
-      "id": "1368-4808-4856",
-      "cards": [
-        {
-          "name": "Brain Freeze",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Black Lotus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite colored mana",
-        "Near-infinite mill"
-      ],
-      "requires": [],
-      "prerequisites": "You've cast a spell this turn.\nYou have three or more other cards in your graveyard.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Black Lotus"
-      ]
-    },
-    {
-      "id": "914-3036-3593",
-      "cards": [
-        {
-          "name": "Sneak Attack",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Wizard Mentor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least two artifacts and/or enchantments.",
-      "mana": "{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Wizard Mentor"
-      ]
-    },
-    {
-      "id": "876-914-3036",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Wizard Mentor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Lightning Greaves",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Wizard Mentor"
-      ]
-    },
-    {
-      "id": "876-914-1914",
-      "cards": [
-        {
-          "name": "Cowardice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lightning Greaves",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Opponents control at least two artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Cowardice"
-      ]
-    },
-    {
-      "id": "914-1368-1745",
-      "cards": [
-        {
-          "name": "Lord of the Forsaken",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite colored mana",
-        "Near-infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Opponents control at least four artifacts and/or enchantments.\nYou have at least three other cards in your graveyard.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Lord of the Forsaken"
-      ]
-    },
-    {
-      "id": "914-3368-5144",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ephemerate",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Reiterate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least seven artifacts and/or enchantments.",
-      "mana": "{4}{R}{R}{W}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Reiterate"
-      ]
-    },
-    {
-      "id": "914-4013-4131",
-      "cards": [
-        {
-          "name": "Basalt Monolith",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite colorless mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least four artifacts and/or enchantments.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "914-5900",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lilysplash Mentor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
-      "mana": "{1}{G}{U}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Lilysplash Mentor"
-      ]
-    },
-    {
-      "id": "914-4499",
-      "cards": [
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
-      "mana": "{3}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Emiel the Blessed"
-      ]
-    },
-    {
-      "id": "914-1368-2555-4856",
-      "cards": [
-        {
-          "name": "Death Match",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dockside Extortionist",
-          "zones": [
-            "H",
-            "G"
-          ]
-        },
-        {
-          "name": "Brain Freeze",
-          "zones": [
-            "H",
-            "G"
-          ]
-        },
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Near-infinite colored mana",
-        "Near-infinite mill",
-        "Near-infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "If Dockside Extortionist and/or Brain Freeze are in your graveyard, you have an additional three cards in your graveyard for each one.\nOpponents control at least five artifacts and/or enchantments.",
-      "mana": "{1}{R}",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Death Match"
+        "Displacer Kitten"
       ]
     }
   ]

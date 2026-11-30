@@ -110,7 +110,7 @@ fn adv1_default_profile_go_rules_is_is_t6_for_every_key_seat_and_constructor() {
 #[test]
 fn adv1b_real_data_every_deck_plays_commanders_profile_except_the_cali_decks() {
     let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let e = sim_core::run::Engine::load(&dir).unwrap();
+    let mut e = sim_core::run::Engine::load(&dir).unwrap();
     assert!(!e.decks.is_empty());
     let mut cali_seen = 0;
     for k in e.decks.keys() {
@@ -123,7 +123,11 @@ fn adv1b_real_data_every_deck_plays_commanders_profile_except_the_cali_decks() {
             assert_eq!(f.ai, TableAi::COMMANDER, "{k}");
         }
     }
-    assert!(cali_seen >= 1, "a deck plays cali");
+    assert_eq!(cali_seen, 0, "the owned decks now all default to Commander");
+    // Preserve the Cali profile check with explicit test metadata.
+    e.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+    assert_eq!(e.format_of("tymna_thrasios").key, "cali");
+    assert_eq!(e.format_of("tymna_thrasios").ai, CALI);
     // a key that is no deck: Commander
     assert_eq!(e.format_of("no-such-deck").ai, TableAi::COMMANDER);
     assert_eq!(Format::commander().ai, TableAi::COMMANDER);

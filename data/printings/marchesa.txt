@@ -1,0 +1,82 @@
+1 Accursed Marauder (mh3) 80
+1 An Offer You Can't Refuse (fdn) 311
+1 Animate Dead (plst) EMA-78
+1 Arcane Denial (all) 22a
+1 Arcane Signet (msc) 191
+1 Arnim Zola, Bio-Fanatic (msh) 319
+1 Ashnod's Altar (chr) 92
+1 Badlands (3ed) 282
+1 Barad-dûr (ltr) 425
+1 Bastion of Remembrance (iko) 73
+1 Bedevil (brc) 121
+1 Bitter Triumph (soa) 26
+1 Black Market Connections (msc) 155
+1 Blasphemous Act (soc) 238
+1 Blood Artist (2x2) 352
+1 Blood Crypt (trk) 278
+1 Bloodstained Mire (mh3) 352
+1 Bolas's Citadel (plg21) 3
+1 Carrier Thrall (bfz) 106
+1 Carrion Feeder (mh1) 81
+1 Command Tower (scd) 297
+1 Counterspell (fdc) 61
+1 Crumbling Necropolis (ddh) 74
+1 Deadly Dispute (sld) 2091
+1 Demonic Tutor (cmm) 696
+1 Diabolic Tutor (m14) 95
+1 Drowned Catacomb (trc) 525
+1 Entomb (dmr) 426
+1 Falkenrath Noble (j25) 441
+1 Fatal Push (fca) 9
+1 Gonti, Lord of Luxury (pkld) 84p
+1 Grave Pact (cmm) 639
+1 Grave Titan (sld) 223
+1 Gravecrawler (tdc) 93
+1 Grim Servant (mh3) 97
+1 Grim Tutor (m21) 315
+1 Imperial Seal (2x2) 354
+3 Island (3ed) 297
+1 Lash of the Balrog (ltr) 408
+1 Luxury Suite (msc) 252
+1 Marchesa, the Black Rose (2x2) 382
+1 Mayhem Devil (eoc) 121
+1 Mikaeus, the Unhallowed (cmm) 675
+1 Mindbreak Trap (mar) 11
+1 Morphic Pool (trc) 540
+2 Mountain (tdm) 290
+1 Nim Deathmantle (2x2) 309
+1 Path of Ancestry (fic) 411
+1 Pawn of Ulamog (c17) 120
+1 Phyrexian Altar (2x2) 396
+1 Phyrexian Delver (inv) 115
+1 Phyrexian Tower (usg) 322
+1 Plaguecrafter (plst) GRN-82
+1 Polluted Delta (mh3) 224
+1 Priest of Gix (plst) DDE-7
+1 Propaganda (tmp) 80
+1 Rakdos Signet (gk2) 76
+1 Reanimate (mar) 20
+1 Sauron, the Necromancer (ltr) 310
+1 Scalding Tarn (mh2) 439
+1 Shivan Reef (m15) 246
+1 Skullclamp (sld) 1663
+1 Sol Ring (slz) 356
+1 Steam Vents (rvr) 298
+1 Sulfur Falls (isd) 248
+9 Swamp (3ed) 300
+1 Talisman of Dominance (mic) 164
+1 Talisman of Indulgence (trc) 507
+1 Terminate (dmc) 172
+1 Triskelion (dmr) 389
+1 Underground River (wc98) bs362
+1 Underground Sea (3ed) 290
+1 Unsummon (fdn) 599
+1 Vampire Socialite (mid) 249
+1 Victimize (mh3) 413
+1 Viscera Seer (soc) 229
+1 Volcanic Island (3ed) 291
+1 Walking Ballista (fic) 371
+1 Watery Grave (trk) 306
+1 Woe Strider (clb) 774
+1 Yawgmoth, Thran Physician (fca) 11
+1 Zulaport Cutthroat (sld) 1982

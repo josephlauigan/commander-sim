@@ -1,0 +1,7 @@
+disk: 1203G
+commit: 214ab4f6ff8548c6b8d3f9d7cdd84db7af2a25e7
+start: 2026-11-29T17:17:17-07:00
+build exit 0
+run1 (Amulet) done: 2026-11-29T18:28:51-07:00 exit=0
+run2 (Weaponry package) done: 2026-11-29T19:46:57-07:00 exit=0
+ALL SIMS DONE

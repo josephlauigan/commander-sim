@@ -83,6 +83,7 @@ Pyretic Charge | [fixture] Extra opposing Elesh body changes AI choices or their
 Raise the Palisade | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Rampaging Baloths | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Reanimate | [fixture] This nonpermanent control returns Grave Titan, whose Zombie ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.
+Reaper King | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another Scarecrow you control enters, destroy target permanent. (The standard entrants include no Scarecrow; the trigger, its Elesh Norn blanking and its doublers are tested in tests/cards_reaper_king.rs.)
 Reckless Fireweaver | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever an artifact you control enters, this creature deals 1 damage to each opponent.
 Retreat to Coralhelm | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Retreat to Hagra | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.

@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 const LIMIT: Duration = Duration::from_secs(300);
 
 fn engine() -> Arc<Engine> {
-    sess::engine()
+    sess::cali_engine()
 }
 
 fn cali_deck(e: &Engine) -> (String, String) {

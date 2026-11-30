@@ -87,6 +87,25 @@ fn extra_live(g: &Game, src: PermId) -> usize {
         + crate::impls::t45_heliod_zur::prodigy_extra(g, src)
 }
 
+/// An upper bound on the additional instances `extra_live` gives any one source of `p`'s: each live permanent of p's that
+/// can supply one (Roaming Throne, Delney, Harmonic Prodigy, a Cloud that doubles; keep it in step with `extra_live`), counted
+/// once. For a forecast that has no source to ask yet (a card about to enter).
+pub fn source_extra_ceiling(g: &Game, p: PlayerId) -> usize {
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && matches!(
+                    x.name,
+                    "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
+                )
+        })
+        .count()
+}
+
 /// Everything a leave must remember, before battlefield membership or attachments change.
 /// A wipe records all sources at its first leave, including listeners that survive it (CR 603.10a).
 pub fn note_leaving(g: &mut Game, m: PermId) {
@@ -277,11 +296,12 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
 }
 
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
-    let batch = apnap(g, batch);
+    let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
     let copier = |g: &Game, q: PlayerId| camera_ready(g, q) || crate::impls::t12_brago_meren::resonator_ready(g, q);
     if !abilities_answered(g, None) && !batch.iter().any(|t| copier(g, t.controller)) {
         // nobody could respond: as before the stack, in order (a late trigger last in its controller's group)
+        crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
         for t in &late_order(g, batch, true) {
             if g.over {
                 break;
@@ -932,12 +952,14 @@ pub fn ability_run_w(
     };
     for _ in 0..r.copies {
         eff(g, true)?;
+        crate::impls::kr_weaponry::boundary(g)?; // a Weaponry pump that ended is cleaned up before anyone gets priority
     }
     if r.copies > 0 && r.resolves {
         crate::human::human::copies_priority(g, p, name)?;
     }
     if r.resolves {
         eff(g, false)?;
+        crate::impls::kr_weaponry::boundary(g)?;
     }
     Ok(r.resolves)
 }
@@ -1002,6 +1024,36 @@ pub fn stack_window(g: &mut Game, p: PlayerId, item: StackItem) -> Res<bool> {
     remove_item(g, id);
     r?;
     Ok(!countered)
+}
+
+/// --- kr-weaponry: an ability of `src` goes on the stack and its controller keeps priority (no round of it yet, so the
+/// ability can be answered with more of its own before anyone else acts): Thran Weaponry's loop puts every activation
+/// on the stack, untapping it in response to each one. The ability resolves when the caller settles it (`settle_held`),
+/// top item first. Returns its id.
+pub fn hold_ability(g: &mut Game, p: PlayerId, src: PermId, name: &str, imp: f64) -> u32 {
+    let card = g.perm(src).cd;
+    let full = format!("{}: {name}", src_name(g, Some(src)));
+    let it =
+        new_item(g, p, card, Ctx { source: Some(src), ..Ctx::default() }, "ability", imp, StackKind::Ability, full);
+    let id = it.id;
+    g.stack_pushes = g.stack_pushes.max(id);
+    g.stack.push(it);
+    id
+}
+
+/// --- kr-weaponry: everyone gets priority with the held ability `id` (on top of the stack) and it leaves the stack. True if
+/// it was not countered (the caller carries out its effect), as `stack_window` says.
+pub fn settle_held(g: &mut Game, p: PlayerId, id: u32) -> Res<bool> {
+    let r = priority(g, id, p);
+    let countered = item_countered(g, id);
+    remove_item(g, id);
+    r?;
+    Ok(!countered)
+}
+
+/// --- kr-weaponry: a held ability that is still on the stack leaves it (a loop cut short by an error)
+pub fn drop_held(g: &mut Game, id: u32) {
+    remove_item(g, id);
 }
 
 fn item_countered(g: &Game, id: u32) -> bool {
@@ -1894,6 +1946,9 @@ pub fn settle_stack(g: &mut Game) -> Res {
     if !g.trig_queue.is_empty() && !g.over {
         flush_triggers(g)?;
     }
+    // a copy made inside the cast of the self-deck line's exile spell carries `exile_intent` for the stack it inherited, which
+    // is now settled: the Rust call that would restore it is not in the copy, so the copy's own turn goes on without it
+    g.exile_intent = None;
     Ok(())
 }
 

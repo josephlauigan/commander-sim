@@ -15,7 +15,7 @@ use sim_core::state::Game;
 /// a game whose seat 0 is `deck`, with exactly this hand (taken from the library; the rest stays shuffled)
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["sheoldred", "urdragon", "arzakon", "karn_gilded"];
+    let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let (mut g, _) =
@@ -129,7 +129,7 @@ fn kraum_six_lands_fit_no_row_and_are_sent_back() {
 #[test]
 fn thanos_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
     let (mut g, p) = game_with(
-        "arzakon",
+        "tymna_thrasios",
         &[
             "Sol Ring",
             "Mana Vault",
@@ -178,9 +178,9 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
             "Sokenzan, Crucible of Defiance",
             "Lightning Bolt",
             "Chaos Warp",
-            "Nibelheim Aflame",
+            "Summon: Bahamut",
             "Rhystic Study",
-            "Twinflame",
+            "Rhythm of the Wild",
             "Doubling Season",
         ],
     );
@@ -197,13 +197,14 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
     );
     assert!(rule.contains("Sokenzan"), "{rule}");
     assert!(!has(&h, "2 to 5 lands"), "{h}");
-    assert!(has(&h, "Line:"), "{h}");
+    // JD's final list dropped the plan's combo line (no Garth line), so there is no line to name or be short of
+    assert!(!has(&h, "Line:"), "{h}");
 }
 
 #[test]
 fn thanos_one_lander_with_too_little_fast_mana_goes_back() {
     let (mut g, p) = game_with(
-        "arzakon",
+        "tymna_thrasios",
         &[
             "Command Tower",
             "Sol Ring",
@@ -230,7 +231,7 @@ fn thanos_one_lander_with_too_little_fast_mana_goes_back() {
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
 /// longer offers the deck, so the seat is built the way the engine tests build theirs
 fn cloud_game_with(hand: &[&str]) -> (Game, PlayerId) {
-    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "urdragon", "arzakon"]);
+    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "urdragon", "tymna_thrasios"]);
     let p = PlayerId(0);
     for n in hand {
         let i = g
@@ -297,10 +298,10 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Underground Sea",
             "Rhystic Study",
             "Counterspell",
-            "Farewell",
-            "Exsanguinate",
-            "Sanguine Bond",
-            "Necropotence",
+            "Wrath of God",
+            "Stroke of Genius",
+            "Sphinx's Tutelage",
+            "Brainstorm", // (Sword of Fire and Ice left the deck on 11-29; a seventh nonland card keeps the one-lander)
         ],
     );
     let h = hint(&mut g, p);
@@ -309,7 +310,15 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
     assert!(lines(&h)[0].contains("no keep table of its own") && lines(&h)[0].contains("2 to 5 lands"), "{h}");
     let (mut g, p) = game_with(
         "sheoldred",
-        &["Swamp", "Swamp", "Demonic Tutor", "Dark Ritual", "Gray Merchant of Asphodel", "Sign in Blood", "Night's Whisper"],
+        &[
+            "Swamp",
+            "Swamp",
+            "Demonic Tutor",
+            "Dark Ritual",
+            "Gray Merchant of Asphodel",
+            "Read the Bones",
+            "Night's Whisper",
+        ],
     );
     let h = hint(&mut g, p);
     verdict_unchanged(&mut g, p, &h);
@@ -322,8 +331,10 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 #[test]
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
-    for deck in ["arzakon", "karn_gilded", "sheoldred", "marchesa", "urdragon", "kraum-tymna-blue-breach-midrange"] {
-        let others = ["sheoldred", "urdragon", "arzakon", "karn_gilded"];
+    for deck in
+        ["tymna_thrasios", "karn_gilded", "sheoldred", "marchesa", "urdragon", "kraum-tymna-blue-breach-midrange"]
+    {
+        let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {
@@ -361,7 +372,7 @@ fn the_verdict_is_keeps_hand_over_many_hands() {
 fn the_bottom_choice_says_why() {
     let (mut g, p) = game_with(
         "karn_gilded",
-        &["Tundra", "Plateau", "Bayou", "Sol Ring", "Swords to Plowshares", "Farewell", "Consecrated Sphinx"],
+        &["Tundra", "Plateau", "Bayou", "Sol Ring", "Swords to Plowshares", "Wrath of God", "Consecrated Sphinx"],
     );
     let r = req("Your opening hand (6 to keep). If you keep, you put 1 card(s) on the bottom.");
     let h = advisor::hint(&mut g, p, &r);
@@ -425,7 +436,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "Tundra",
             "Tropical Island",
             "Lightning Bolt",
-            "Nibelheim Aflame",
+            "Summon: Bahamut",
             "Rhystic Study",
             "Doubling Season",
         ],

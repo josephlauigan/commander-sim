@@ -121,7 +121,7 @@ loose, explain on) is not run and needs JD's approval.
   carried only `flash`, and without the tags the AI cast it with nothing worth exiling (checked: the test `the_ai_holds_prayer_when_nothing_is_worth_exiling` fails without them). The tags
   had three side effects, handled: the enters census row for Prayer of Binding joined the Oblivion Ring and Cast Out rows (`enters_census_double_allow.txt`); a person's cast no longer asks for a
   spell target (`human/legal.rs` `spell_targets` returns none for Prayer: it is cast with no target and its enters trigger asks, and a person may take no permanent and still gain 2); (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`common::holds_live_exile`, used in `impls/yoshimaru_p6.rs`: the `DataKey::Oring` list has an entry whose exiled object is still in exile): it had scored Prayer of Binding 3.0 and would
-  return it, handing the opponent's card back. The change also applies to the Arzakon deck (it plays Kirin); a same-seed check of arzakon is not run and needs JD's approval. (3) Fixes from Sol's review (`adv_trostani_prayer.rs`): Prayer exiles nothing when it left the
+  return it, handing the opponent's card back. No other deck on main plays Kirin (the Arzakon deck, which did, became `tymna_thrasios` without it), so no other deck's play changes and no same-seed check is needed. (3) Fixes from Sol's review (`adv_trostani_prayer.rs`): Prayer exiles nothing when it left the
   battlefield before its trigger resolved (the duration is over); it does not take an animated land; a person's choice is exiled whatever its AI value is (`common::oring_exile_min`).
 - **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family), T24 (a combo-response cast does not aim Prayer's trigger): see the list below. The human target list for Prayer now applies the hexproof-from and colour checks the AI path uses.
 - **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
@@ -234,7 +234,7 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
   windows and flash creatures, not a flash noncreature permanent. So Prayer is cast in the AI's own main phase, and (because of the `rem` and `flash` tags, Opus's reading of
   `combos.rs` `interrupted`, `brain.rs` `instant_removal` and `hold_value`; not run) in response to an opposing combo's key piece.
 - T22 (put to JD, not accepted): Sunpearl Kirin's AI still returns a Detention Sphere that holds an opposing card (Sphere stores its links in `DataKey::Held`, not `Oring`; ignored test
-  `kirin_does_not_release_a_card_held_by_detention_sphere`). Neither deck that plays Kirin (trostani, arzakon) plays Detention Sphere. Not every `Held` is a hostage (Ugin's Spirit holds its own card), so the guard needs a per-card rule.
+  `kirin_does_not_release_a_card_held_by_detention_sphere`). The only deck that plays Kirin (trostani) does not play Detention Sphere. Not every `Held` is a hostage (Ugin's Spirit holds its own card), so the guard needs a per-card rule.
 - T23 (put to JD, not accepted): the shared Oblivion Ring helper (`common::oring_exile`) takes an animated opposing land, and the same helper skips a lower-value target a person chose, for
   every card in its family; the Prayer of Binding fixes above cover only Prayer. Other decks' cards (Oblivion Ring, Banishing Light, Cast Out, Journey to Nowhere, Grasp of Fate,
   Detention Sphere and the like) are unchanged, and in practice mode (a) a person cannot cast one with no legal target (`human/legal.rs` `spell_targets`, `human/human.rs`) and (b) the target a person picks at the cast
@@ -252,14 +252,14 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
   mana to other four-drops. The card code in `trostani_misc.rs` still lists it; no other deck's list is affected.
 
 **Waivers JD approved (2026-11-27)**
-- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the arzakon and karn_gilded decks. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
+- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the tymna_thrasios and karn_gilded decks. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
   and upkeep-win holds). Same-seed drift checks stand in for re-baselines where the card changes no other deck.
 
 ## Effects on other decks (to verify before the PR is final)
 - The Aetherflux Reservoir shot changes `karn_reforged`: re-baseline it.
 - Same-seed checks on the integrated branch: prosper t4 and sisay t6 (Emiel's token path), aurelia t3 (token batching).
 - Wildwood Scourge, Cathars' Crusade, Branching Evolution, Mentor and the late-key rule change no other deck.
-- Sunpearl Kirin's AI guard (`common::holds_live_exile`, 2026-11-29) also runs in arzakon: same-seed check of arzakon t5 against the parent, expected identical (that deck holds no Oblivion Ring family permanent).
+- Sunpearl Kirin's AI guard (`common::holds_live_exile`, 2026-11-29) runs only in this deck: no other deck on main plays Kirin (the Arzakon deck became `tymna_thrasios` without it), so there is no same-seed check to make.
 These are sims: they need JD's approval and run under the coordinator.
 
 ## Changes to the engine's practice mode (2026-11-27 to 11-28)

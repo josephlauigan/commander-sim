@@ -3,6 +3,8 @@
 //! land type in addition to their other types." Each test checks the Oracle text, not what the engine did before. The
 //! hybrid cost (paying and casting it) is `cards_hybrid_cost.rs`; these tests put Leyline on the battlefield directly.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -20,7 +22,7 @@ fn all() -> Colors {
 
 /// a three-seat table with Leyline on P0's battlefield
 fn game() -> Game {
-    table(&["arzakon", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
+    table(&["tymna_thrasios", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
 }
 
 fn with_leyline() -> (Game, PermId) {

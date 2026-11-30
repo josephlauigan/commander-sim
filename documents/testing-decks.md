@@ -25,7 +25,7 @@ Each deck plays only the opponent tiers listed for it in `data/my_decks.toml` (`
 | Decks | Tiers |
 | --- | --- |
 | urdragon | t5 |
-| arzakon | t5-t6 |
+| tymna_thrasios | t5-t6 |
 | sheoldred, marchesa, trostani | t3-t4 |
 | karn_gilded, karn_reforged | t4-t5 |
 

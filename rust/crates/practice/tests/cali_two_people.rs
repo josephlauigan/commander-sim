@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 const LIMIT: Duration = Duration::from_secs(300);
 
 fn engine() -> Arc<Engine> {
-    sess::engine()
+    sess::cali_engine()
 }
 
 /// (the Cali deck, the guest's deck)

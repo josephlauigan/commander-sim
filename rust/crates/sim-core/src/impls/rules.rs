@@ -1380,11 +1380,13 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)? || !controls(g, q, t) {
         return Ok(());
     }
+    crate::impls::kr_weaponry::control_changed(g, t);
     g.player_mut(q).perms.retain(|&x| x != t);
     g.perm_mut(t).owner = p;
     g.player_mut(p).perms.push(t);
     g.perm_mut(t).sick = true;
     if let Some(&x) = mine.first() {
+        crate::impls::kr_weaponry::control_changed(g, x);
         g.player_mut(p).perms.retain(|&y| y != x);
         g.perm_mut(x).owner = q;
         g.player_mut(q).perms.push(x);

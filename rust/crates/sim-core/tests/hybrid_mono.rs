@@ -75,7 +75,10 @@ fn karn_record() {
 fn no_other_card_gained_a_two_hybrid() {
     let g = tbl();
     let n = (0..g.db.len() as u16).filter(|&i| g.db.get(sim_core::ids::CardId(i)).hybrid.contains('2')).count();
-    assert_eq!(n, 3, "Karn, The Reaper, Spectral Procession (Wildgrowth Archaic's override states its own cost)");
+    assert_eq!(
+        n, 4,
+        "Karn, Reaper King, The Reaper, Spectral Procession (Wildgrowth Archaic's override states its own cost)"
+    );
 }
 
 // ======================================================== the cost

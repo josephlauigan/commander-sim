@@ -1356,7 +1356,12 @@ fn bond(g: &Game, p: PlayerId) -> Ready {
 /// exile the library, then Oracle wins; both are spells (counterable)
 fn oracle(g: &Game, p: PlayerId) -> Ready {
     let o = in_hand(g, p, "Thassa's Oracle");
-    let t = any_hand(g, p, &["Demonic Consultation", "Tainted Pact"]);
+    let t = any_hand(g, p, &["Demonic Consultation", "Tainted Pact"]).or_else(|| {
+        // flashback until end of turn (Snapcaster Mage): the exile spell cast from the graveyard (`t6_combos_extra::cast_exiler`)
+        crate::impls::snapcaster::marked(g, p)
+            .into_iter()
+            .find(|&c| matches!(name_of(g, c), "Demonic Consultation" | "Tainted Pact"))
+    });
     let (Some(o), Some(t)) = (o, t) else { return NOT_READY() };
     if name_of(g, t) == "Tainted Pact" {
         let lib = &g.player(p).library;

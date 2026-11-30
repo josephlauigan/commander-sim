@@ -10,7 +10,7 @@ use crate::hooks::Registry;
 
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
-pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, the `arzakon` deck's commander
+pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)
 pub mod bites;
 pub mod blue_cards;
 pub mod breach_line; // --- aragorn-ai (2026-11-06): the Underworld Breach line, restored for every deck
@@ -24,8 +24,9 @@ pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
 pub mod combos;
 pub mod common;
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
+pub mod draconic_visitor;
 pub mod fixes;
 pub mod galadriel;
 pub mod garland;
@@ -33,13 +34,18 @@ pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
 pub mod green_cards;
+pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
+pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
+pub mod hall_echoes;
 pub mod karn;
 pub mod karn_cards;
 pub mod karn_engines;
 pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's enter trigger
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
+pub mod karn_gilded_selfdeck; // --- karn_gilded (2026-11-29): the self-deck backup win
 pub mod kefka;
 pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
+pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
@@ -50,6 +56,7 @@ pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephi
 pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
+pub mod mycosynth_golem;
 pub mod newcards_b;
 pub mod partials;
 pub mod rules;
@@ -58,6 +65,7 @@ pub mod sephfs;
 pub mod sephfs_cards;
 pub mod sheoldred;
 pub mod smaug;
+pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
 pub mod sorin; // --- Sorin, Vengeful Bloodlord: lifelink on your turn, +2 and -X (Yoshimaru/Tymna deck)
 pub mod sweepers;
 pub mod t0_anikthea;
@@ -125,7 +133,6 @@ pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
 pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
 pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
-pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
 pub mod tymna_cards;
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
@@ -143,6 +150,8 @@ pub mod zur; // --- urdragon-combos: the Ur-Dragon deck's three infinite combos 
 pub fn registry(db: &CardDb) -> Result<Registry, String> {
     let mut r = Registry::new(db);
     common::register(&mut r, db)?;
+    hall_echoes::register(&mut r, db)?;
+    mycosynth_golem::register(&mut r, db)?;
     t1::register(&mut r, db)?;
     t2::register(&mut r, db)?;
     t3::register(&mut r, db)?;
@@ -246,9 +255,13 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     kyodai::register(&mut r, db)?; // --- thanos: Kyodai's enter trigger
     arzakon::register(&mut r, db)?; // --- arzakon: Arzakon
     dockside::register(&mut r, db)?; // --- arzakon: Dockside Extortionist
+    snapcaster::register(&mut r, db)?; // --- arzakon: Snapcaster Mage
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
+    karn_gilded_selfdeck::register(&mut r, db)?; // --- karn_gilded: Demonic Consultation, Tainted Pact
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
+    kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
+    grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     trostani_counters::register(&mut r, db)?; // --- trostani: batch A
     trostani_life::register(&mut r, db)?; // --- trostani: batch B
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C

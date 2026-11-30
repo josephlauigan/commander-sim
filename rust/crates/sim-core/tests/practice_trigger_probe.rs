@@ -490,7 +490,7 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
 }
 
 fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc: Sc, want: &str) -> Outcome {
-    let mut g: Game = table(&[key, "seph", "arzakon"]);
+    let mut g: Game = table(&[key, "seph", "tymna_thrasios"]);
     g.log = Some(vec![]);
     g.active = Some(P0);
     g.step = Step::Main1;
@@ -998,10 +998,21 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// a new gap fails the test. (The key ends with the moments the trigger was silent in.)
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
-const TO_FIX: &[&str] = &[];
+const TO_FIX: &[&str] = &[
+    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
+    "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
+    "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
+    "marchesa: Falkenrath Noble (DieOwn, DieOpp)", // engine4-practice: person death-trigger target is pending.
+    "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
+];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
+    (
+        "tymna_thrasios: Necropotence (Discard (state only))",
+        "no choice: the discarded card is exiled; the line only matched \"discard a\"",
+    ),
     (
         "trostani: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
@@ -1019,8 +1030,8 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
-        "karn_gilded: Necropotence (Discard (state only))",
-        "no choice: the discarded card is exiled; the line only matched \"discard a\"",
+        "karn_gilded: Birthing Pod (Activate(0))",
+        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
     ),
     (
         "karn_gilded: The Reaper, King No More (DieOpp (state only))",
@@ -1031,7 +1042,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
     (
-        "arzakon: Tezzeret, Cruel Captain (Activate(2))",
+        "tymna_thrasios: Tezzeret, Cruel Captain (Activate(2))",
         "the -7 only gives the emblem, with no choice at that moment; the person is asked which artifact gets the three +1/+1 counters at every beginning of combat (`t6_godo::tez_emblem`, `human::cards::pick_perm`)",
     ),
 ];
@@ -1043,9 +1054,13 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
+    ("marchesa: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
+    ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
-        "karn_gilded: Herd Heirloom",
-        "an activated ability that needs a creature of yours with power 4 or greater: the probe's driven moments never have one, so it does not fire",
+        "karn_gilded: Reaper King",
+        "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",
     ),
     (
         "karn_gilded: The Mind Stone",

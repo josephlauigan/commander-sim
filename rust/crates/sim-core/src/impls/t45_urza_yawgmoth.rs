@@ -215,6 +215,7 @@ pub fn untap_step(g: &mut Game, p: PlayerId, lock: Option<UntapLock>) {
         apply_lock(g, p, k);
     }
     unwinding_clock(g, p);
+    crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump ends only if it really untapped (Static Orb re-taps)
 }
 
 #[derive(Clone, Copy)]
@@ -296,6 +297,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
                 && g.perm(m).data.int(DataKey::Stun) == 0
             {
                 g.perm_mut(m).tapped = false;
+                crate::impls::kr_weaponry::untapped(g, m); // Thran Weaponry: its pump ends
             }
         }
         for l in g.player(q).lands.clone() {

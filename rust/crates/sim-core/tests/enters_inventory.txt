@@ -117,6 +117,7 @@ Diplomatic Immunity | Etb | S
 Docent of Perfection // Final Iteration | Etb | S
 Dockside Extortionist | Etb | T | | a triggered ability on the stack (a window to respond; X is counted as it resolves)
 Doomwake Giant | Etb | T
+Dragon Tempest | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Dragon Tempest | Etb | T
 Dragon's Hoard | Etb | T
 Dragonlord Silumgar | Etb | T
@@ -190,6 +191,7 @@ Godo, Bandit Warlord | Etb | T
 Gonti, Lord of Luxury | Etb | T
 Grasp of Fate | Etb | T
 Gravblade Heavy | Etb | S |  | a state registration (size rule)
+Grim Servant | Etb | T | | a triggered ability on the stack (devotion counted as it resolves)
 Grinding Station | Etb | T
 Grishnákh, Brash Instigator | Etb | T
 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun | Etb | T
@@ -335,6 +337,8 @@ Radiant Solar | Etb | T
 Ral and the Implicit Maze | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 Rancor | Etb | S
 Reality Acid | Etb | S
+Reaper King | Etb | T | | a triggered ability on the stack: destroy target permanent when another Scarecrow you control enters (the target is chosen as it goes on the stack)
+Reaper King | TokensEnter | T | | enter_queues: queues its real Etb triggers once per created Scarecrow token
 Reckless Fireweaver | Etb | T
 Reckless Fireweaver | TokenCreated | T
 Recruiter of the Guard | Etb | T
@@ -359,6 +363,7 @@ Sakashima's Protege | Etb | S
 Samurai's Katana | Etb | T
 Satoru, the Infiltrator | Etb | T
 Scarlet Spider, Kaine | Etb | T
+Scourge of Valkas | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Scourge of Valkas | Etb | T
 Scute Swarm | Landfall | T
 Secluded Courtyard | Etb | S
@@ -380,6 +385,7 @@ Silverblade Paladin | Etb | T
 Skycoach Conductor // All Aboard | Etb | S |  | enters prepared
 Smaug, Wicked Worm | Etb | T
 Snake Umbra | Etb | S
+Snapcaster Mage | Etb | T
 Solitude | Etb | T
 Soul Enervation | Etb | T
 Soul of Windgrace | Etb | T

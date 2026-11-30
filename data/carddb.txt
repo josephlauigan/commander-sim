@@ -299,7 +299,7 @@ Skyshroud Claim|S|3G|lr=2
 Spectator Seating|L|-|c=RW
 Undergrowth Stadium|L|-|c=BG
 Spire of Industry|L|-|c=A
-Sterling Grove|E|GW|x
+Sterling Grove|E|GW|
 Sun Titan|C|4WW|pow=6 vig suntitan
 Sylvan Library|E|1G|eng=1
 Talisman of Dominance|A|2|rock=1:UB

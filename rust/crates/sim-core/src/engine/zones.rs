@@ -29,8 +29,23 @@ fn is_keyspell(g: &Game, c: CardId) -> bool {
 }
 
 // ------------------------------------------------------------------ drawing
-/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`.
+/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`. A first card of the turn that a
+/// static grant gave a miracle cost (Molecule Man) opens its cast window once the whole draw has finished.
 pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
+    let mut reveal = None;
+    if let Err(e) = draw_cards(g, p, n, step, &mut reveal) {
+        if reveal.is_some() {
+            g.player_mut(p).miracle = None; // a stop mid-draw: the grant must not outlive the draw (`cost_of` reads {0})
+        }
+        return Err(e);
+    }
+    if let Some(c) = reveal {
+        crate::impls::partials::miracle_window(g, p, c)?;
+    }
+    Ok(())
+}
+
+fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option<CardId>) -> Res {
     for k in 0..n {
         if !g.player(p).alive {
             return Ok(());
@@ -95,11 +110,17 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
         let c = pl.library.pop().unwrap();
         pl.hand.push(c);
         pl.drawn_cards.push(c);
-        if pl.draw_n == 1 {
-            pl.miracle = Some((st, c));
+        let first = pl.draw_n == 1;
+        if first {
+            pl.miracle = Some((st, c, None));
         }
         let new = pl.seen.insert(c); // --- ai-flow: new to the player (the flow stats)
         pl.stat("cards_drawn", 1);
+        if first && let Some(cost) = crate::impls::partials::miracle_cost(g, p, c) {
+            // Molecule Man: the grant is checked as the card is drawn; its cast window opens when the draw is done
+            g.player_mut(p).miracle = Some((st, c, Some(cost)));
+            *reveal = Some(c);
+        }
         crate::gf_audit::draw(g, p, c); // --- ai-audit
         crate::t6stats::flow_draw(g, p, step && k == 0, new); // --- ai-flow
         if has(g, p, Tag::Ironman) && crate::human::is_human(g, p) {
@@ -191,6 +212,7 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
 /// card c goes to owner o's graveyard; Blightsteel Colossus is revealed and shuffled into o's library instead ("if it
 /// would be put into a graveyard from anywhere": milled, discarded or countered; from the battlefield `to_zone_card`)
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
+    crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
     if crate::impls::karn_cards::shuffles_back(g, c) {
         crate::glog!(
             g,
@@ -219,6 +241,7 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
             continue;
         }
         g.player_mut(p).gy.push(c);
+        crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
         if is_keyspell(g, c) {
             let pl = g.player_mut(p);
@@ -305,6 +328,11 @@ impl Tokens {
 
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
 pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermId>> {
+    if (spec.data.truthy(DataKey::Artifact) || spec.types.contains(&"artifact"))
+        && crate::impls::draconic_visitor::active(g, p)
+    {
+        return crate::impls::draconic_visitor::replace(g, p, spec.n);
+    }
     let mut out = vec![];
     let mut n = repl::tokens(g, p, spec.n); // the tokens step: doublers
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
@@ -2326,6 +2354,9 @@ pub fn make_artifact_tokens(g: &mut Game, p: PlayerId, kind: Sym, n: i32) -> Res
 pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32, tapped: bool) -> Res {
     if n <= 0 {
         return Ok(());
+    }
+    if crate::impls::draconic_visitor::active(g, p) {
+        return crate::impls::draconic_visitor::replace(g, p, n as u32).map(|_| ());
     }
     // u32 then i32 a third of its range: Manufactor's three kinds still sum inside it (the doublers are capped)
     let n = (n as u32).saturating_mul(repl::token_mult(g, p)).min(i32::MAX as u32 / 3) as i32;

@@ -99,3 +99,17 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, SMAUG)?.attack = Some(smaug_attack);
     Ok(())
 }
+
+/// Smaug the Impenetrable's noncombat-damage trigger. Called with damage actually dealt, including when
+/// indestructible keeps it alive. This is not entering or token creation until the trigger resolves.
+pub fn impenetrable_damaged(g: &mut Game, m: PermId, n: i32) -> Res {
+    let x = g.perm(m);
+    if n <= 0 || !x.on_bf || x.phased || x.neutered || x.name != "Smaug the Impenetrable" {
+        return Ok(());
+    }
+    let p = x.owner;
+    if trigger_window(g, p, Some(m), "create Treasures for noncombat damage", Some(4.0))? {
+        crate::engine::zones::add_treasure(g, p, n)?;
+    }
+    Ok(())
+}
