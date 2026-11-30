@@ -122,6 +122,13 @@ pub type HostOkFn = fn(&Game, PlayerId, PermId) -> bool;
 /// host_pick(g, p, the Aura): the deck's own choice of host (Y'shtola's Curiosity)
 pub type HostPickFn = fn(&mut Game, PlayerId, PermId) -> Res<Option<PermId>>;
 
+/// what an Aura enchants (its "Enchant ..." line): a creature, or (Power Artifact) an artifact
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Host {
+    Creature,
+    Artifact,
+}
+
 /// An Aura's static effects (Python's `AURA[name]` dict).
 #[derive(Debug, Clone, Copy)]
 pub struct AuraSpec {
@@ -149,6 +156,12 @@ pub struct AuraSpec {
     pub host_dies: Option<AuraEtbFn>,
     /// `host_dies` also runs when the enchanted creature is exiled (Kaya's Ghostform)
     pub host_exiled: bool,
+    /// what it enchants: `Creature` for every Aura but Power Artifact
+    pub host: Host,
+    /// its host is a target chosen as the spell is cast (CR 303.4a, 601.2c): checked again as the spell resolves, and the
+    /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
+    /// Power Artifact)
+    pub cast_target: bool,
 }
 
 /// common.aura's defaults
@@ -167,6 +180,8 @@ pub const AURA: AuraSpec = AuraSpec {
     host_pick: None,
     host_dies: None,
     host_exiled: false,
+    host: Host::Creature,
+    cast_target: false,
 };
 
 /// common.aura: register an Aura (its static effects, and the enter hook that attaches it)
@@ -184,28 +199,107 @@ pub fn aura_spec(g: &Game, c: CardId) -> Option<&'static AuraSpec> {
     g.registry.get(c)?.aura
 }
 
+/// the current type of m is the kind of permanent spec's Aura enchants (an artifact by its current types: an artifact
+/// creature such as Walking Ballista counts; a creature by `is_creature`)
+pub fn host_kind_ok(g: &Game, spec: &AuraSpec, m: PermId) -> bool {
+    match spec.host {
+        Host::Creature => g.is_creature(m),
+        Host::Artifact => crate::engine::values::is_artifact_perm(g, m),
+    }
+}
+
+/// "can be attached now": m may carry an Aura of spec with these colours: it is on the battlefield, not phased out, the
+/// right kind, not the Aura itself, and without protection from the Aura. Hexproof and shroud do not matter (nothing
+/// is targeted when an Aura is put onto the battlefield, CR 303.4f)
+pub fn can_attach_host(g: &Game, spec: &AuraSpec, colors: Colors, aura: Option<PermId>, m: PermId) -> bool {
+    let x = g.perm(m);
+    x.on_bf && !x.phased && Some(m) != aura && host_kind_ok(g, spec, m) && !protected_from(g, m, colors)
+}
+
+/// "can be targeted by this spell now": `can_attach_host`, and no hexproof, shroud or colour-specific hexproof that stops
+/// a spell of `caster`'s with these colours (hexproof stops an opponent's spell only; shroud and a Greaves stop its own
+/// controller's too)
+pub fn can_target_host(g: &Game, spec: &AuraSpec, caster: PlayerId, colors: Colors, m: PermId) -> bool {
+    can_attach_host(g, spec, colors, None, m)
+        && if g.perm(m).owner == caster {
+            !crate::engine::values::untargetable_by_its_controller(g, m, colors)
+        } else {
+            !untargetable(g, m) && !crate::impls::tymna_cards::hexproof_from(g, m, colors)
+        }
+}
+
+/// the permanents Aura card c, cast by p, could target now (p's first, then the others'; the spell's current colours
+/// are the card's)
+pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<PermId> {
+    let colors = g.db.get(c).colors;
+    let order = std::iter::once(p).chain(g.players.iter().map(|q| q.id).filter(|&q| q != p));
+    order
+        .filter(|&q| g.player(q).alive)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| can_target_host(g, spec, p, colors, m))
+        .collect()
+}
+
+/// the target chosen for flagged Aura spell c is still legal for `caster` (the spell's controller as it resolves)
+pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec, t: Option<PermId>) -> bool {
+    t.is_some_and(|t| can_target_host(g, spec, caster, g.db.get(c).colors, t))
+}
+
+/// the AI's choice for a flagged Aura spell it is about to cast: one of its own permanents (a pure function of the
+/// game state: the Aura permanent does not exist yet)
+pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
+    let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+    crate::impls::power_artifact::best_host(g, &cands)
+}
+
+/// the flagged-Aura spec of card c, if its host is a target chosen as it is cast
+pub fn cast_target_spec(g: &Game, c: CardId) -> Option<&'static AuraSpec> {
+    aura_spec(g, c).filter(|s| s.cast_target)
+}
+
+/// can p cast Aura card c as far as its host goes: a flagged Aura needs a legal target (a person: any artifact; the AI:
+/// one of its own that it would pick). Any other card: true
+pub fn cast_host_available(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let Some(spec) = cast_target_spec(g, c) else { return true };
+    if crate::human::is_human(g, p) {
+        !cast_hosts(g, p, c, spec).is_empty()
+    } else {
+        ai_cast_host(g, p, c, spec).is_some()
+    }
+}
+
 /// common.human_aura_host: practice mode: the person picks the creature an Aura enchants (theirs, or any for an Aura
 /// that can go either way)
 pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res<Option<PermId>> {
     let cast = g.last_cast_etb && !g.aura_put;
-    let mut cands: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && m != a).collect();
+    let colors = g.perm(a).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
+    let mut cands: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased && m != a)
+        .collect();
     if spec.target != "own" {
         cands.extend(
             g.opps(p)
                 .flat_map(|q| g.player(q).perms.iter().copied())
-                .filter(|&m| g.is_creature(m) && !g.perm(m).phased),
+                .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased),
         );
     }
     cands.retain(|&m| !(cast && g.perm(m).owner != p && untargetable(g, m)));
+    if spec.cast_target {
+        cands.retain(|&m| can_attach_host(g, spec, colors, Some(a), m)); // protection stops an Aura put onto it too
+    }
     if cands.is_empty() {
         return Ok(None);
     }
+    let noun = if spec.host == Host::Artifact { "artifact" } else { "creature" };
     cards::pick_perm(
         g,
         p,
         "target",
-        &format!("{}: enchant which creature?", g.db.get(g.perm(a).cd.unwrap()).name),
+        &format!("{}: enchant which {noun}?", g.db.get(g.perm(a).cd.unwrap()).name),
         &cands,
         None,
     )
@@ -217,6 +311,18 @@ fn spec_of(g: &Game, a: PermId) -> Option<&'static AuraSpec> {
 
 /// common.own_host: the creature an Aura should go on: the commander in a voltron deck, else the best creature
 pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId>) -> Option<PermId> {
+    if spec.host == Host::Artifact {
+        // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
+        let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
+        let cands: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| can_attach_host(g, spec, colors, aura_perm, m))
+            .collect();
+        return crate::impls::power_artifact::best_host(g, &cands);
+    }
     let mut cands: Vec<PermId> = g
         .player(p)
         .perms
@@ -247,14 +353,31 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
 }
 
 /// common._aura_etb: the Aura src entered: it enchants the creature it was put onto (g.attach_to), else the best
-/// host; with none it goes to the graveyard
+/// host; with none it goes to the graveyard. An Aura whose host is a target chosen as it was cast (`cast_target`) goes
+/// on that target; one put onto the battlefield with a host named for it must have a legal one and never picks another
 fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let Some(spec) = spec_of(g, src) else { return Ok(()) };
     let mut host = g.attach_to;
-    if host.is_none_or(|h| !g.perm(h).on_bf) {
+    if spec.cast_target {
+        let colors = g.perm(src).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
+        let legal = |g: &Game, h: PermId| can_attach_host(g, spec, colors, Some(src), h);
+        let human = human_of(g, owner(g, src)).is_some();
+        host = if g.last_cast_etb && !g.aura_put {
+            // the spell resolved (it was checked just before it entered): it goes where it was aimed
+            g.cast_target.filter(|&h| legal(g, h))
+        } else if let Some(h) = host {
+            // put onto the battlefield with a host named for it: that one or none
+            Some(h).filter(|&h| legal(g, h))
+        } else if human {
+            // put onto the battlefield with no host named: the person picks one (nothing is targeted)
+            human_aura_host(g, owner(g, src), spec, src)?
+        } else {
+            own_host(g, owner(g, src), spec, Some(src))
+        };
+    } else if host.is_none_or(|h| !g.perm(h).on_bf) {
         host = None;
         let human = human_of(g, owner(g, src)).is_some();
         if human {

@@ -619,6 +619,7 @@ fn card_if<'a>(r: &'a mut Registry, db: &CardDb, name: &str) -> Result<Option<&'
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     crate::impls::tymna_partners::register(r, db)?;
+    crate::impls::power_artifact::register(r, db)?;
     if let Some(c) = card_if(r, db, THRASIOS)? {
         c.options = Some(thrasios_options);
     }
