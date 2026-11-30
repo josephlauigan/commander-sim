@@ -1015,8 +1015,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
-    ("karn_gilded: Hall of Heliod's Generosity", "engine4-practice: no choice fired in the driven moments"),
-    ("karn_gilded: Sterling Grove", "engine4-practice: no choice fired in the driven moments"),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
     ("marchesa: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),

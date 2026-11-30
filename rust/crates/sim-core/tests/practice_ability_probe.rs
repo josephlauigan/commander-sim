@@ -180,8 +180,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "karn_gilded: Hall of Heliod's Generosity", // engine4-practice: no person activation in the driven state.
-    "karn_gilded: Sterling Grove",              // engine4-practice: no person activation in the driven state.
     "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
     "marchesa: Nicol Bolas, Dragon-God",        // engine4-walkers: no person activation in the driven state.
     "marchesa: Reassembling Skeleton",          // engine4-practice: no person activation in the driven state.
