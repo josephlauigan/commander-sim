@@ -685,8 +685,9 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     let aura_route = cmb.name == crate::impls::power_artifact::COMBO
         && keys.first().is_some_and(|&k| crate::impls::power_artifact::is_aura(g, k));
     let keys: Vec<PermId> = keys.into_iter().filter(|&k| g.perm(k).on_bf).collect();
-    let still_valid =
-        |g: &Game| !aura_route || (keys.len() == 2 && crate::impls::power_artifact::loop_valid(g, p, keys[0], keys[1]).is_some());
+    let still_valid = |g: &Game| {
+        !aura_route || (keys.len() == 2 && crate::impls::power_artifact::loop_valid(g, p, keys[0], keys[1]).is_some())
+    };
     if interrupted(g, p, &keys)? || !still_valid(g) {
         crate::glog!(g, "    ...{} is stopped", cmb.name);
         g.player_mut(p).stat("combo_stopped", 1);
@@ -1269,9 +1270,8 @@ const SINK_TUTORS: [&str; 3] = ["Recruiter of the Guard", "Demonic Tutor", "Diab
 ///   untapped Monolith starts from its own mana; a tapped one needs the reduced untap from elsewhere.
 /// - Rings of Brighthearth on Basalt Monolith, as before (the Rings route is unchanged).
 fn power_artifact(g: &Game, p: PlayerId) -> Ready {
-    let named = |n: &str| -> Vec<PermId> {
-        g.player(p).perms.iter().copied().filter(|&m| on_bf_with_id(g, m, n)).collect()
-    };
+    let named =
+        |n: &str| -> Vec<PermId> { g.player(p).perms.iter().copied().filter(|&m| on_bf_with_id(g, m, n)).collect() };
     let monos: Vec<PermId> = named("Basalt Monolith").into_iter().chain(named("Grim Monolith")).collect();
     if monos.is_empty() {
         return NOT_READY();

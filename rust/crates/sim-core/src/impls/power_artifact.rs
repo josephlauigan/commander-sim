@@ -71,7 +71,8 @@ pub fn count_on(g: &Game, m: PermId) -> u32 {
 fn reducible(g: &Game, m: PermId) -> u32 {
     use crate::dsl::model::Ability;
     let Some(c) = g.perm(m).cd else { return 0 };
-    let saved = |generic: u32, coloured: bool| generic - generic.saturating_sub(2).max(u32::from(!coloured).min(generic));
+    let saved =
+        |generic: u32, coloured: bool| generic - generic.saturating_sub(2).max(u32::from(!coloured).min(generic));
     let mut best = if &*g.db.get(c).name == "Walking Ballista" { saved(4, false) } else { 0 };
     for a in g.db.get(c).abilities.iter() {
         if let Ability::Activated { cost, .. } = a

@@ -314,13 +314,8 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
     if spec.host == Host::Artifact {
         // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
         let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
-        let cands: Vec<PermId> = g
-            .player(p)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| can_attach_host(g, spec, colors, aura_perm, m))
-            .collect();
+        let cands: Vec<PermId> =
+            g.player(p).perms.iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
         return crate::impls::power_artifact::best_host(g, &cands);
     }
     let mut cands: Vec<PermId> = g

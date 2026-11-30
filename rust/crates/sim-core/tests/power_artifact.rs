@@ -6,6 +6,7 @@
 //! Each test says in its first comment line what kind it is:
 //! - BUG-REPRODUCING: fails on the parent commit (f6d980e6, Power Artifact with no Aura code at all);
 //! - PRESERVATION: passes on both, and pins what must not change.
+//!
 //! How the first kind were shown to fail is in the handoff (`/tmp/handoff/pa-u1.md`).
 
 mod play_common;
@@ -31,7 +32,7 @@ fn person(g: &mut Game, first: Option<Value>, f: impl Fn(&Request) -> Option<Ans
         P0,
         Arc::new(ScriptHuman::from_fn(move |r: &Request| {
             l2.lock().unwrap().push(format!("{}: {} {:?}", r.kind, r.prompt, r.choices));
-            if &*r.kind == "priority" {
+            if r.kind == "priority" {
                 return match first.lock().unwrap().take() {
                     Some(a) => Answer::Action(a),
                     None => Answer::Action(json!({"do": "pass"})),
@@ -40,7 +41,7 @@ fn person(g: &mut Game, first: Option<Value>, f: impl Fn(&Request) -> Option<Ans
             if let Some(a) = f(r) {
                 return a;
             }
-            if &*r.kind == "attack" || &*r.kind == "block" { Answer::Picks(vec![]) } else { Answer::Pick(0) }
+            if r.kind == "attack" || r.kind == "block" { Answer::Picks(vec![]) } else { Answer::Pick(0) }
         })),
     );
     log
@@ -180,7 +181,7 @@ fn only_artifacts_it_can_target_are_offered() {
     hand(&mut g, P0, &["Power Artifact"]);
     pool(&mut g, P0, &[('U', 2)]);
     let first = cast_last(&g);
-    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then(|| Answer::Decline));
+    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then_some(Answer::Decline));
     run(&mut g);
     let q = dump(&log);
     let line = q.lines().find(|l| l.contains("enchant which artifact")).unwrap_or_else(|| panic!("not asked: {q}"));
@@ -201,7 +202,7 @@ fn backing_out_of_the_target_leaves_the_card_and_the_mana() {
     pool(&mut g, P0, &[('U', 2)]);
     let c = pa_card(&g);
     let first = cast_last(&g);
-    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then(|| Answer::Decline));
+    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then_some(Answer::Decline));
     run(&mut g);
     assert!(asked(&log, "enchant which artifact"), "{}", dump(&log));
     assert!(g.player(P0).hand.contains(&c), "the card stays in hand");
@@ -247,7 +248,9 @@ fn a_creature_artifact_is_a_host() {
     hand(&mut g, P0, &["Power Artifact"]);
     pool(&mut g, P0, &[('U', 2)]);
     let first = cast_last(&g);
-    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then(|| text(r, "Walking Ballista")));
+    let log = person(&mut g, Some(first), |r| {
+        r.prompt.contains("enchant which artifact").then(|| text(r, "Walking Ballista"))
+    });
     run(&mut g);
     assert!(asked(&log, "Walking Ballista"), "{}", dump(&log));
     assert_eq!(attached_to(&g, P0), Some(ballista));
@@ -494,7 +497,11 @@ fn sigardas_aid_offers_it_on_an_artifact_only_board_and_not_without_an_artifact(
     lands(&mut g, P0, "Island", 2, false);
     let s = Situation::new(&g, P0);
     let o = sim_core::ai::pool::special_options(&mut g, P0, &s, None).unwrap();
-    assert!(o.iter().any(|x| x.label.contains("Power Artifact (flash)")), "{:?}", o.iter().map(|x| &x.label).collect::<Vec<_>>());
+    assert!(
+        o.iter().any(|x| x.label.contains("Power Artifact (flash)")),
+        "{:?}",
+        o.iter().map(|x| &x.label).collect::<Vec<_>>()
+    );
     // PRESERVATION half: with a creature but no artifact it is not offered (it could not be cast)
     let mut g = pa_table();
     perm(&mut g, P0, "Sigarda's Aid");
@@ -516,7 +523,7 @@ fn rancor_still_asks_which_creature_and_attaches_as_before() {
     hand(&mut g, P0, &["Rancor"]);
     pool(&mut g, P0, &[('G', 1)]);
     let first = cast_last(&g);
-    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which creature").then(|| Answer::Pick(0)));
+    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which creature").then_some(Answer::Pick(0)));
     run(&mut g);
     assert!(asked(&log, "Rancor: enchant which creature?"), "{}", dump(&log));
     let r = perms_named(&g, P0, "Rancor")[0];
@@ -738,7 +745,11 @@ fn the_start_cost_helper_adds_gadgeteer_and_the_aura_with_one_floor() {
     assert_eq!(act_cost(&g, P0, basalt, 1, 0), 1, "never under one mana");
     assert_eq!(act_cost(&g, P0, basalt, 2, 0), 1);
     assert_eq!(act_cost(&g, P0, basalt, 0, 0), 0, "no mana in it: unchanged");
-    assert_eq!(act_cost(&g, P0, basalt, 2, 1), 0, "{{2}}{{G}}: the coloured part stays, so the generic part can reach 0");
+    assert_eq!(
+        act_cost(&g, P0, basalt, 2, 1),
+        0,
+        "{{2}}{{G}}: the coloured part stays, so the generic part can reach 0"
+    );
     perm(&mut g, P0, "Forensic Gadgeteer");
     assert_eq!(act_cost(&g, P0, basalt, 3, 0), 1, "one floor, not 0: {{3}} - 1 - 2 is still {{1}}");
     assert_eq!(act_cost(&g, P0, basalt, 4, 0), 1);
