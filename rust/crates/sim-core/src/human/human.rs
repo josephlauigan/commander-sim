@@ -283,7 +283,12 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
-        (legal::instant_speed(g, q, c) && d.cmc <= have && !d.land)
+        (legal::instant_speed(g, q, c)
+            && (d.cmc <= have
+                || (d.tag(Tag::Snuff)
+                    && legal::spell_alt_label(g, q, c).is_some()
+                    && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
+            && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
     }) {
         return true;

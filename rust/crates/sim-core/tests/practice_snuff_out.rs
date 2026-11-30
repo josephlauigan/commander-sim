@@ -309,6 +309,49 @@ fn snuff_out_does_not_count_a_phased_out_swamp() {
     assert_eq!(g.player(P0).life, 40);
 }
 
+// ------------------------------------------------------------------ the window to respond
+
+fn opponent_ability_on_stack(g: &mut Game) {
+    use sim_core::state::{Ctx, StackItem, StackKind};
+    let c = hand(g, P1, &["Sol Ring"])[0];
+    let i = g.player(P1).hand.iter().position(|&x| x == c).unwrap();
+    g.player_mut(P1).hand.remove(i);
+    g.stack_pushes += 1;
+    g.stack.push(StackItem {
+        id: g.stack_pushes,
+        controller: P1,
+        card: Some(c),
+        ctx: Ctx::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Ability,
+        name: "Sol Ring ability".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+}
+
+#[test]
+fn snuff_out_gives_the_window_to_an_opponents_ability_with_only_a_swamp_open() {
+    // default auto-pass ("respond"): a window only when the person could do something: the 4 life is something
+    let mut g = table_with_snuff("Swamp");
+    g.active = Some(P1);
+    opponent_ability_on_stack(&mut g);
+    let h = seat(&mut g, P0, vec![pass()]);
+    sim_core::human::human::stack_priority(&mut g, P0).unwrap();
+    assert!(asked(&h).iter().any(|a| a.contains("priority")), "the person is asked; asked {:?}", asked(&h));
+    // no Swamp, no mana: nothing to do, no window
+    let mut g = table_with_snuff("Mountain");
+    g.active = Some(P1);
+    opponent_ability_on_stack(&mut g);
+    let h = seat(&mut g, P0, vec![pass()]);
+    sim_core::human::human::stack_priority(&mut g, P0).unwrap();
+    assert!(asked(&h).is_empty(), "no window; asked {:?}", asked(&h));
+}
+
 // ------------------------------------------------------------------ the AI keeps its own rule
 
 #[test]
