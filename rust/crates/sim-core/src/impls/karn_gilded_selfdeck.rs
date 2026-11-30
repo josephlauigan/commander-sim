@@ -23,8 +23,11 @@
 //! - the whole line is played on an unopposed copy of the game (as the line planner plays its own: `plan_for`, no
 //!   look-ahead, a budget of engine steps; the opponents' hands are Islands besides) and the copy ends with p the winner:
 //!   that checks locks, Chalice of the Void and the like (`castable`), and that the mana pays for both spells together, as
-//!   the engine would pay them. Nothing the table holds or draws is read: what it would answer with cards the AI cannot
-//!   see is the real cast's risk, not the preflight's question.
+//!   the engine would pay them. Opponents' priority responses are suppressed (`plan_for`), so what the table would answer
+//!   with cards the AI cannot see is the real cast's risk, not the preflight's question. Not suppressed: the automatic
+//!   hand-response hooks of cards an opponent draws during the copy (`cast::on_cast`, `hand_opp_cast`: a Twincast-like
+//!   drawn off Rhystic Study copies the spell on its own), so an opponent holding Rhystic Study and such a copier in its
+//!   library can still make the offer depend on that hidden card (named in the handoff).
 //!
 //! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
 //! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.

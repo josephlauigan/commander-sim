@@ -1919,6 +1919,9 @@ pub fn settle_stack(g: &mut Game) -> Res {
     if !g.trig_queue.is_empty() && !g.over {
         flush_triggers(g)?;
     }
+    // a copy made inside the cast of the self-deck line's exile spell carries `exile_intent` for the stack it inherited, which
+    // is now settled: the Rust call that would restore it is not in the copy, so the copy's own turn goes on without it
+    g.exile_intent = None;
     Ok(())
 }
 

@@ -689,16 +689,44 @@ fn a_stopped_oracle_attempt_arms_nothing() {
 /// live: the line's record does not make it exile the library
 #[test]
 fn a_countered_line_arms_nothing() {
-    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM, PACT], 1, 3);
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM, PACT], 1, 4);
     p1_counters(&mut g, "casts Demonic Consultation");
     let len = g.player(P0).library.len();
     assert!(line(&mut g).is_some());
     assert!(go(&mut g));
     assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "countered: {:?}", g.log);
     assert_eq!(g.player(P0).library.len(), len);
+    assert!(g.exile_intent.is_none(), "the intent ended with the cast");
+    // the same card, recast from the graveyard the plain way (the card Flashback): nothing
+    sim_core::engine::cast::flashback_grant(&mut g, P0).unwrap();
+    assert!(!g.player(P0).gy.contains(&card(&g, CONSULT)), "the Consultation was recast");
+    assert_eq!(g.player(P0).library.len(), len, "the same card, outside the line, did nothing");
     plain_cast(&mut g, PACT);
     assert_eq!(g.player(P0).library.len(), len, "the Pact, cast outside the line, did nothing");
     assert!(!g.over);
+}
+
+/// S1: a copy made inside the line's cast (the look-ahead's counter search clones the game at the counter window) inherits
+/// `exile_intent` for the stack it inherited; once that stack is settled the copy's own turn goes on without it, so the same
+/// card recast later in the copy (a flashback grant, a plain cast) does nothing
+#[test]
+fn a_counter_search_copy_drops_the_intent_when_its_inherited_stack_settles() {
+    let mut g = setup(MANIAC, &[], 0, 2);
+    let pact = card(&g, PACT);
+    g.exile_intent = Some((P0, pact)); // the line is casting the Pact
+    let mut g2 = sim_core::ai::search::clone(&mut g); // the copy of the counter window
+    assert_eq!(g2.exile_intent, Some((P0, pact)), "the copy has it for the stack it inherited");
+    let mut it = stack_item(&g2, PACT);
+    it.countered = true; // the playout where the table counters the original
+    g2.stack.push(it);
+    sim_core::engine::stack::settle_stack(&mut g2).unwrap();
+    assert!(g2.exile_intent.is_none(), "settled: the copy's own turn has no permission");
+    assert!(g2.player(P0).gy.contains(&pact), "the countered original is in the graveyard");
+    let len = g2.player(P0).library.len();
+    sim_core::engine::cast::flashback_grant(&mut g2, P0).unwrap();
+    assert!(!g2.player(P0).gy.contains(&pact), "the same card was recast later in the copy");
+    assert_eq!(g2.player(P0).library.len(), len, "and did nothing");
+    assert_eq!(g.exile_intent, Some((P0, pact)), "the real game's own restore is untouched");
 }
 
 /// T3: the Oracle combo with Jin-Gitaxias (the copy resolves, the original is countered) is what it was on main: the combo
@@ -914,6 +942,32 @@ fn karn_is_not_cast_when_six_instances_draw_more_than_twenty_five_cards() {
     let mut g = six_instance_board();
     library_of(&mut g, 26);
     assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "thirty draws from twenty-six cards");
+}
+
+/// S2: other entry listeners draw as he enters: Guardian Project draws for a creature with a new name. One blue artifact (the
+/// Sculptor), no outlet, two cards: Karn draws one and the Project one, leaving none
+#[test]
+fn karn_is_not_cast_when_another_listener_draws_with_him_and_empties_the_library() {
+    use sim_core::ai::decks::deck_prio_f;
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    perm(&mut g, P0, "Etherium Sculptor");
+    perm(&mut g, P0, "Guardian Project");
+    library_of(&mut g, 2);
+    assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "one card each from Karn and the Project");
+    // control: more cards than the board lets both draw
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    perm(&mut g, P0, "Etherium Sculptor");
+    perm(&mut g, P0, "Guardian Project");
+    library_of(&mut g, 12);
+    assert!(deck_prio_f(&g, P0, card(&g, KARN)) > 0.0);
+    // and with no artifact at all the Project alone is still read
+    let mut g = tbl();
+    set_commander(&mut g, P0, KARN);
+    perm(&mut g, P0, "Guardian Project");
+    library_of(&mut g, 1);
+    assert_eq!(deck_prio_f(&g, P0, card(&g, KARN)), 0.0, "Karn draws nothing, the Project draws the last card");
 }
 
 /// control: above what the board lets him draw nothing is forecast and he is cast

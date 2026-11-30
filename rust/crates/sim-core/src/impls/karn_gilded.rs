@@ -36,7 +36,8 @@
 //! so a blink or a copy whose draws outnumber the library is worth `WIN`, and one that leaves a few cards is worth its cards.
 //! Karn's own cast has the same guard (`karn_prio`): no outlet, no Oracle line and a library no larger than his draw (counted
 //! by entering him on an unopposed copy of the game, so the trigger count is the real dispatch's, Roaming Throne's extra
-//! included; run only when the library is within the bound the board gives, and failing closed), and the AI does not cast him.
+//! included; run only when the library is within the bound his own trigger gets from the board plus an allowance for each
+//! other entry listener of the player's, and failing closed), and the AI does not cast him.
 //!
 //! Limits: a Cursed Mirror or Metamorph never copies a commander, so there is no copy to blink; the AI does not cast him
 //! at instant speed under Gandalf; the Oracle exception is only for p's own main phase (at an end step the next draw comes
@@ -257,18 +258,51 @@ fn forecast_entry(g: &Game, p: PlayerId, karn: CardId) -> Option<(usize, bool)> 
 /// five), once for the trigger and each additional time the event copiers give it (`enters_trigger_times`, which counts them
 /// for an artifact token) and the source extras that could apply to him (`stack::source_extra_ceiling`).
 fn draw_bound(g: &Game, p: PlayerId, colours: usize) -> usize {
-    let times = crate::engine::hooks::enters_trigger_times(g, p, None, None) as usize;
-    colours * (times + crate::engine::stack::source_extra_ceiling(g, p))
+    colours * instances(g, p)
 }
 
-/// the AI's cast priority (see the module doc): 0 when his own enter draw would leave no card in the library (a loss at the
-/// next draw, or at once), unless an outlet is on the battlefield or the Oracle line covers it. The forecast runs only when
-/// the library is no larger than the bound of what he can draw; a forecast that cannot be played then counts as a draw that
-/// decks him (the guard fails closed)
+/// how many times a trigger of his entering can happen at most, by the board (see `draw_bound`)
+fn instances(g: &Game, p: PlayerId) -> usize {
+    crate::engine::hooks::enters_trigger_times(g, p, None, None) as usize
+        + crate::engine::stack::source_extra_ceiling(g, p)
+}
+
+/// p's other live permanents that can act when a creature enters under p's control: a card with an enters hook (Guardian
+/// Project draws a card for a creature with a new name) or a compiled triggered ability. Their draws are not Karn's own, so
+/// `draw_bound` does not cover them.
+fn entry_listeners(g: &Game, p: PlayerId) -> usize {
+    use crate::dsl::model::Ability;
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && !x.neutered
+                && x.cd.is_some_and(|c| {
+                    g.registry.get(c).is_some_and(|i| i.handles(crate::hooks::Event::Etb))
+                        || g.db.get(c).abilities.iter().any(|a| matches!(a, Ability::Triggered { .. }))
+                })
+        })
+        .count()
+}
+
+/// how many cards at most each such listener is allowed to take, per instance, in the bound of the forecast: as many as a
+/// trigger of his own (a card for each of five colours). The listeners' real draws are not bounded by anything the board
+/// shows; the forecast measures them whenever the library is within this allowance, which is a board-derived guess, not a proof.
+const LISTENER_DRAWS: usize = 5;
+
+/// the AI's cast priority (see the module doc): 0 when his own enter draw (and what the player's other entry listeners draw
+/// as he enters) would leave no card in the library (a loss at the next draw, or at once), unless an outlet is on the
+/// battlefield or the Oracle line covers it. The forecast runs only when the library is no larger than the most the board lets
+/// his trigger and the listeners draw; a forecast that cannot be played then counts as a draw that decks him (the guard fails
+/// closed)
 fn karn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let colours = colour_set(g, p, None).count() as i32;
     let library = g.player(p).library.len();
-    if colours > 0 && !crate::engine::repl::labman(g, p) && library <= draw_bound(g, p, colours as usize) {
+    let bound = draw_bound(g, p, colours as usize) + entry_listeners(g, p) * LISTENER_DRAWS * instances(g, p);
+    if bound > 0 && library <= bound && !crate::engine::repl::labman(g, p) {
         match forecast_entry(g, p, c) {
             Some((n, overdrew)) if overdrew || (n > 0 && library <= n && !oracle_covers(g, p, n, library)) => return 0,
             Some(_) => {}
