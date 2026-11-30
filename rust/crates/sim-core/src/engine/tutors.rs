@@ -72,6 +72,7 @@ pub const REVEALS: &[&str] = &[
     "Trinket Mage",
     "Trophy Mage",
     "Vibrance",
+    "Vinelasher Adept",
     "Weathered Wayfarer",
     "Worldly Tutor",
 ];

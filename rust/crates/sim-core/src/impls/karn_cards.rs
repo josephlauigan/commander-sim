@@ -1133,6 +1133,7 @@ pub(crate) fn ugin_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     match toks.first() {
         Some(&tok) => {
             g.player_mut(p).exile.push(c);
+            crate::impls::bulk_white::note_card_exiled(g, p); // Ennis's end-step counter counts it
             // the Spirit holds the card: "when that token leaves the battlefield" (`ugin_token_left`, from zones::leave),
             // whether it dies, is exiled or bounced, and whether or not Ugin is still there
             g.perm_mut(tok).data.set(DataKey::Held, Val::List(vec![Val::Player(p), Val::Card(c)]));
@@ -1159,7 +1160,7 @@ pub fn ugin_token_left(g: &mut Game, m: PermId) {
 }
 
 fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty()).filter(|&t| pval(g, t) >= 3.0)
+    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty() && !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
 }
 
 fn ugin_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {

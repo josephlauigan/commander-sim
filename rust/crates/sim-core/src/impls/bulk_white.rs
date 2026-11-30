@@ -424,6 +424,12 @@ pub fn note_exile(g: &mut Game, m: PermId) {
     flag_now(g, o, "white_exiled_card");
 }
 
+/// a card of p's was put into exile this turn from somewhere other than the battlefield (Ugin's +1 exiles the top of the library): it
+/// counts for Ennis's end-step counter, as the Oracle text says "one or more cards were put into exile this turn"
+pub fn note_card_exiled(g: &mut Game, p: PlayerId) {
+    flag_now(g, p, "white_exiled_card");
+}
+
 fn exiled_this_turn(g: &Game) -> bool {
     g.players.iter().any(|q| flag_is_now(g, q.id, "white_exiled_card"))
 }

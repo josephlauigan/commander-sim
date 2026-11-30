@@ -170,8 +170,8 @@ fn ai_choice(g: &Game, p: PlayerId, src: PermId) -> Option<Back> {
     let mut best: Option<(Back, f64)> = None;
     for m in g.player(p).perms.iter().copied().filter(|&m| m != src && nonland(g, p, m, src)) {
         let x = g.perm(m);
-        if x.is_cmd {
-            continue;
+        if x.is_cmd || super::common::holds_live_exile(g, m) {
+            continue; // returning an Oblivion Ring family permanent frees the card it holds
         }
         let score = if x.token {
             let v = 1.5 - pval(g, m);

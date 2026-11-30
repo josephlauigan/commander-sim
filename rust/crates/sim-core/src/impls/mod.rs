@@ -35,6 +35,7 @@ pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
 pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
+pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
 pub mod hall_echoes;
 pub mod karn;
 pub mod karn_cards;
@@ -128,6 +129,10 @@ pub mod t6_thanos; // --- thanos
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
+pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
+pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
+pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
+pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
 pub mod tymna_cards;
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
@@ -257,5 +262,10 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
     kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
+    trostani_counters::register(&mut r, db)?; // --- trostani: batch A
+    trostani_life::register(&mut r, db)?; // --- trostani: batch B
+    trostani_misc::register(&mut r, db)?; // --- trostani: batch C
+    trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
+    guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
     Ok(r)
 }

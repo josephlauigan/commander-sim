@@ -327,6 +327,9 @@ impl Human for Probe {
             }
             "attack" => Answer::Picks((0..req.choices.len()).collect()),
             "block" => Answer::Picks(vec![]),
+            // Genesis Hydra's cast trigger reveals the top X cards: X = 3 (the three Equipment `equipment_on_top` puts there),
+            // so the person has something to choose from
+            _ if req.prompt.starts_with("Genesis Hydra: choose X") => Answer::Pick(3),
             _ if req.prompt.ends_with(": which ability?") => {
                 let mut n = self.n_abil.lock().unwrap();
                 *n = (*n).max(req.choices.len());
@@ -419,6 +422,11 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
                 life::gain(g, P0, 1).unwrap();
                 let c = sim_core::testkit::take(g, P0, "Blood Artist");
                 g.player_mut(P0).gy.push(c);
+            }
+            // a second Treefolk to put the counters on: the person picks the target when there is a choice
+            ("Treebeard, Gracious Host", Sc::GainLife) => {
+                let t = token(g, P0, 2);
+                g.perm_mut(t).ttypes.push("treefolk");
             }
             // an ability of the person's that Rings of Brighthearth copies (karn.rs: monolith)
             ("Rings of Brighthearth", Sc::UseAbility) => {
@@ -548,6 +556,12 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
     }
     let m = if land {
         lands(&mut g, P0, put, 1, false)[0]
+    } else if key == "trostani" && put == "Genesis Hydra" && sc == Sc::Main1 {
+        // "when you cast this spell": the Hydra is cast from the person's hand (after the land drop), not put onto the
+        // battlefield; the Elves stand in for it as the card that must stay on the battlefield
+        let c = take(&mut g, P0, put);
+        g.player_mut(P0).hand.insert(1, c);
+        e0
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
         g.last_x = 6;
@@ -557,6 +571,16 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
             P0,
             c,
             sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() },
+        )
+        .unwrap()
+    } else if put == "Guiding Hydra" {
+        // cast with X = 3: it enters with three counters (a card put onto the battlefield enters with none and dies as a 1/0)
+        let c = take(&mut g, P0, put);
+        sim_core::engine::zones::enter(
+            &mut g,
+            P0,
+            c,
+            sim_core::engine::zones::Enter { x: 3, sick: false, was_cast: true, ..Default::default() },
         )
         .unwrap()
     } else if put == "Jocasta, Automaton Avenger" {
@@ -664,7 +688,18 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
                 let victim = if g.perm(e1).on_bf { e1 } else { b1 };
                 zones::die(&mut g, victim, destroy)?
             }
-            Sc::SacOwn => zones::die(&mut g, b0, intern("sac"))?,
+            Sc::SacOwn => {
+                zones::die(&mut g, b0, intern("sac"))?;
+                if name == "Tireless Tracker" {
+                    // "whenever you sacrifice a Clue": the person cracks one (human/tokens.rs fires this)
+                    let what = sim_core::hooks::Sacrificed::Token("Clue");
+                    sim_core::engine::hooks::fire_trigger(
+                        &mut g,
+                        sim_core::hooks::Event::Sacrifice,
+                        sim_core::hooks::Call::Sacrifice { p: P0, what },
+                    )?;
+                }
+            }
             Sc::GainLife => life::gain(&mut g, P0, 3)?,
             Sc::LoseLife => life::lose_life(&mut g, P0, 2, Some(P1), intern("other"), None)?,
             Sc::OppLife => {
@@ -977,6 +1012,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "tymna_thrasios: Necropotence (Discard (state only))",
         "no choice: the discarded card is exiled; the line only matched \"discard a\"",
+    ),
+    (
+        "trostani: Tireless Tracker (SacOwn)",
+        "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",

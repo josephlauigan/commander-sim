@@ -398,12 +398,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         if has(g, p, Tag::Crusade) {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
             let n = k * find(g, p, Tag::Crusade).len() as i32 * copies;
-            for m in g.player(p).perms.clone() {
-                if g.is_creature(m) {
-                    let x = g.perm_mut(m);
-                    x.plus = (x.plus + n).min(999);
-                }
-            }
+            repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
@@ -444,9 +439,17 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
     if k > 0 && !g.hooks.is_empty() {
         // a person's "damage to any target" trigger of each token (Terror of the Peaks): asked once for the batch
         let batch = out.len() > 1 && crate::human::choices::batch_begin(g, p);
+        // every hook's triggers for these tokens are put on the stack together, so one that resolves late (Trostani)
+        // goes after the others (Emiel's counter) whichever hook was queued first
+        g.resolving += 1;
         let r = fire_trigger(g, Event::TokensEnter, Call::Tokens { p, toks: out.clone() }); // Plumecreed Mentor
+        g.resolving -= 1;
         crate::human::choices::batch_end(g, batch);
         r?;
+    }
+    // what Cathars' Crusade and Wildwood Scourge queued without flushing goes on the stack at the end of the creation
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(out)
 }
@@ -550,12 +553,7 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
         if has(g, p, Tag::Crusade) {
             let n = find(g, p, Tag::Crusade).len() as i32 * (1 + hooks::enter_copies(g, p, Some(m)) as i32);
-            for x in g.player(p).perms.clone() {
-                if g.is_creature(x) {
-                    let y = g.perm_mut(x);
-                    y.plus = (y.plus + n).min(999);
-                }
-            }
+            repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(m)) as i32;
@@ -1440,7 +1438,11 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     if repl::enters_tapped(g, p, Some(m)) {
         g.perm_mut(m).tapped = true;
     }
+    let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
     cardcode::as_enters(g, p, m)?; // naming a creature type
+    if entered > 0 && g.perm(m).on_bf {
+        repl::scourge_grows(g, m); // counters it enters with are counters put on it (CR 122.6): Wildwood Scourge
+    }
     let st = g.turn_stamp();
     g.entered.retain(|e| e.0 == st);
     g.entered.push((st, m));
@@ -1460,7 +1462,7 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         {
             f(g, m, p, m)?;
         }
-        return Ok(m);
+        return held_triggers_go(g, m);
     }
     if creature {
         creature_entered(g, p, m)?;
@@ -1477,6 +1479,15 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         let r = fire_trigger(g, Event::Etb, Call::Etb { p, m });
         g.last_cast_etb = false;
         r?;
+    }
+    held_triggers_go(g, m)
+}
+
+/// the end of an entry at top level: what it queued without flushing (Wildwood Scourge's trigger for counters it entered with,
+/// or put by Cathars' Crusade) goes on the stack now (CR 603.3); inside a spell or ability the flush at its end does it
+fn held_triggers_go(g: &mut Game, m: PermId) -> Res<PermId> {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(m)
 }
@@ -2016,11 +2027,37 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         Some("wayfinder") => {
             let n = g.player(p).library.len().min(4);
             let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
+            if !top.is_empty() {
+                // "reveal the top four cards of your library": the whole table sees them
+                let names: Vec<&str> = top.iter().map(|&c| g.db.get(c).name.as_ref()).collect();
+                crate::glog!(
+                    g,
+                    "    {} reveals the top {} cards of their library: {}",
+                    g.player(p).name,
+                    top.len(),
+                    names.join(", ")
+                );
+            }
             // the titania deck leaves its fetch lands in the graveyard, where Titania returns them
             let keep_fetch = crate::impls::titania::is_deck(g.player(p).key);
-            if let Some(i) = top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F))) {
+            if crate::human::is_human(g, p) {
+                // "you may put a land card from among them into your hand": the person picks one, or none
+                let lands: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).land).collect();
+                let prompt = "Satyr Wayfinder: put which land card into your hand?";
+                if let Some(l) = crate::human::gaps_t2::pick_card(g, p, &lands, prompt, Some("none"))?
+                    && let Some(i) = top.iter().position(|&c| c == l)
+                {
+                    top.remove(i);
+                    g.player_mut(p).hand.push(l);
+                    g.player_mut(p).seen.insert(l);
+                    crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
+                }
+            } else if let Some(i) =
+                top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F)))
+            {
                 let l = top.remove(i);
                 g.player_mut(p).hand.push(l);
+                crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
             }
             for c in top {
                 g.player_mut(p).gy.push(c);
@@ -2219,21 +2256,13 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
             ];
             let k = crate::human::choices::choose_one(g, p, "choose", "Felidar Retreat: choose a mode", &labels)?;
             if k == 0 {
-                make_tokens(g, p, Tokens::new(1, 2))?;
+                crate::impls::trostani_misc::retreat_cat(g, p)?;
             } else {
-                for m in g.player(p).perms.clone() {
-                    if g.is_creature(m) {
-                        repl::put_plus(g, m, 1);
-                        let x = g.perm_mut(m);
-                        if !x.eot_kw.contains(&"vigilance") {
-                            x.eot_kw.push("vigilance");
-                        }
-                    }
-                }
+                crate::impls::trostani_misc::retreat_counter_mode(g, p)?;
             }
             continue;
         }
-        make_tokens(g, p, Tokens::new(1, 2))?; // Felidar Retreat: 2/2 Cat per land
+        crate::impls::trostani_misc::retreat_ai(g, p)?; // Felidar Retreat: the AI chooses a mode (Cat, or counters)
     }
     let lands = g.player(p).lands.clone();
     let fields = lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).tag(Tag::Fotd)).count();

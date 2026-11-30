@@ -582,6 +582,20 @@ pub fn oring_exile(
     per_opponent: bool,
     creature_only: bool,
 ) -> Res {
+    oring_exile_min(g, src, p, pred, per_opponent, creature_only, 1.0)
+}
+
+/// `oring_exile` with the AI's worth threshold given: the best candidate is exiled only when its `pval` is at least `min_value`
+/// (a person's explicit choice passes `f64::NEG_INFINITY`: any legal target they pick is exiled)
+pub fn oring_exile_min(
+    g: &mut Game,
+    src: PermId,
+    p: PlayerId,
+    pred: impl Fn(&Game, PermId) -> bool,
+    per_opponent: bool,
+    creature_only: bool,
+    min_value: f64,
+) -> Res {
     let src_cd = g.perm(src).cd;
     let pips = colors_of(g, src); // Leyline of the Guildpact recolours the Ring
     let groups: Vec<Vec<PlayerId>> =
@@ -601,7 +615,7 @@ pub fn oring_exile(
             })
             .collect();
         if let Some(best) = max_by(&cands, |m| pval(g, m))
-            && pval(g, best) >= 1.0
+            && pval(g, best) >= min_value
         {
             targets.push(best);
         }
@@ -649,6 +663,20 @@ pub fn linked(g: &Game, e: &Val) -> Option<(CardId, PlayerId, usize)> {
     let Some(Val::Int(id)) = v.get(2) else { return None };
     let i = g.player(*q).exile.find(crate::engine::exile::ExileId(*id as u32))?;
     Some((*cd, *q, i))
+}
+
+/// the permanent is a land: a land card on the battlefield or an animated land (its stand-in lives in `perms` and its land in `lands`)
+pub fn is_land_object(g: &Game, m: PermId) -> bool {
+    g.players.iter().any(|q| q.lands.contains(&m))
+        || g.perm(m).cd.is_some_and(|c| g.db.get(c).land)
+        || g.animated.iter().any(|a| a.1 == m)
+        || g.perm(m).ttypes.contains(&"land")
+}
+
+/// the permanent holds a card that is still in exile until it leaves the battlefield (an Oblivion Ring family exile whose
+/// object has not moved on): returning the permanent would free that card
+pub fn holds_live_exile(g: &Game, m: PermId) -> bool {
+    matches!(g.perm(m).data.get(DataKey::Oring), Some(Val::List(v)) if v.iter().any(|e| linked(g, e).is_some()))
 }
 
 /// common.oring_return: src left the battlefield: what it exiled returns (an effect ending, not a trigger)
@@ -2737,7 +2765,8 @@ fn privileged(g: &Game, src: Src, m: PermId, k: Sym) -> bool {
 
 /// Sterling Grove (Full): sacrificed late to put an enchantment on top
 fn grove(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(true) || !can_pay(g, p, 1, "", false) {
+    // (a person may use it at any time {1} is payable, at instant speed: only the AI waits for its second main phase)
+    if (post != Some(true) && !crate::human::is_human(g, p)) || !can_pay(g, p, 1, "", false) {
         return Ok(vec![]);
     }
     if !g.player(p).library.iter().any(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)) {
@@ -2758,7 +2787,14 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)).collect();
-    let Some(c) = max_by(&cs, |c| card_worth(g, p, c, false)) else {
+    let pick = if crate::human::is_human(g, p) {
+        // a person chooses which enchantment (or fails to find one)
+        let prompt = "Sterling Grove: search for which enchantment?";
+        crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("none"))?
+    } else {
+        max_by(&cs, |c| card_worth(g, p, c, false))
+    };
+    let Some(c) = pick else {
         shuffle_library(g, p); // (Aven Mindcensor: maybe none in the top four)
         return Ok(true);
     };
@@ -3262,6 +3298,10 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
             crate::dsl::fire(g, "proliferate", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
         }
         crate::impls::card_models2::voidwing_return(g, p)?; // --- card-models-2: from the graveyard
+    }
+    // what the counters triggered (Wildwood Scourge) goes on the stack at the end of the proliferate, at top level
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
 }

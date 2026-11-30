@@ -1,0 +1,272 @@
+# Trostani, Selesnya's Voice (key `trostani`): findings
+
+The deck's living list of strengths and weaknesses and what was tested.
+
+**List:** `decklists/JD/trostani-selesnya-counters-blink.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
+slots (34 lands and one modal double-faced card) and 64 spells; no Game Changers). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
+only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
+
+## Plan (what the deck is meant to do)
+- **Engine:** mana first, then Trostani or Emiel, then the counter multipliers (Doubling Season, Branching Evolution,
+  Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
+  that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
+- **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
+  no two-card infinite (Bracket 3 per the guide).
+
+## Strengths and weaknesses
+Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
+
+## Tested
+
+### Baseline, registered list before the 2026-11-27 swaps (loose profile, the deck's own tiers)
+| | t3 | t4 |
+|---|---|---|
+| Win rate (4-player baseline 25%) | 14.7% | 18.6% |
+
+Recorded from the 2026-11-27 session. The output files (`/tmp/handoff/trostani-baseline-t3.txt` and `-t4.txt`) were lost when
+`/tmp/handoff` was cleared, so the game counts and seed are not recorded here. Re-run before quoting this number.
+
+### The nine swaps of 2026-11-27: not simulated
+Eight swaps plus Vinelasher Adept for Verdant Sun's Avatar (`decklists/CHANGELOG.md` has each pair, the package-level change
+and the ownership). JD's choice, not simulated. The paired test of the swapped list against the baseline is still to run
+and needs JD's approval.
+
+### Black Panther, Wakandan King for Anointed Procession (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the second token doubler goes, a two-drop that stores a counter on a
+land for every creature that enters and cashes the pile in for {3} (life and a card) comes in. The paired test (Black Panther
+against Anointed Procession, t3 and t4, loose, explain on) is still to run and needs JD's approval.
+- **Model** (`impls/trostani_panther.rs`, `tests/cards_trostani_panther.rs`): the enters trigger for each creature and each creature
+  token; the counter goes through the counter effects (Doubling Season and Innkeeper's Talent level 3 double it, Branching
+  Evolution does not: a land is no creature); {3} moves all counters (a removal and a placement: every counter effect applies to what
+  lands on the creature, Solemnity stops it; the Bioshift ruling and CR 122.5), gains the number removed, draws a card,
+  and grows a Wildwood Scourge. The AI puts the counter on the land with the most (not Fabled Passage or Evolving Wilds while another land can take it) and
+  mines at an opponent's end step onto its best creature; a person picks the land and the creature at any time.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **Rules calls put to JD (not accepted):**
+  - *Life is the number removed from the land,* not the number placed: with Doubling Season, 3 come off the land, 6 land on the
+    creature, you gain 3 ("that much" refers to the counters moved; a judge could read 6). No official ruling for the card was found.
+  - *Opponent's Vorinclex halving a 1-counter move to 0:* the move still happens (one counter removed, 1 life, a card); only a
+    prohibition (Solemnity) stops it.
+  - Settled, not decisions: placement effects apply to the counters that land (CR 122.5; the Bioshift ruling), Rhox Faithmender doubles
+    the life, Wildwood Scourge sees the counters as put, Solemnity stops the move.
+- **Engine limit, put to JD (not accepted):** `Perm.plus` is the only store for a land's +1/+1 counters. `impls::lands::animate` does not
+  carry a land's `plus` onto the creature that stands in for it, and `revert_animated` writes back only Raging Ravine's store, so
+  Survey counters put on an animated land's stand-in are lost when it ends; proliferate reads `DataKey::Counters` only, so it cannot
+  proliferate them. No card in this list animates a land or proliferates. The fix is in `lands.rs` (outside the Panther's file).
+- **AI limit, put to JD (not accepted):** the AI mines at every opponent's end step while any land is loaded and {3} is spare (so for
+  one or two counters at a time, which works against the guide's "pile them up" advice). It never mines in its own turn (to make a
+  bigger attacker or to reach a Felidar Sovereign or Aetherflux Reservoir total) and never holds the pile on the land because the
+  table has a sweeper, though the counters are safe there and lost on a creature.
+- **Data not refreshed:** `data/spellbook/trostani.json` still lists four Commander Spellbook near-combos that use Anointed Procession
+  (refreshing needs the network and JD's OK). Black Panther's cast priority is the generic `eng` default, unmeasured.
+
+### Call of the Conclave for Sterling Grove (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): a two-mana 3/3 token for the populate and token plan replaces the
+enchantment tutor that also shrouded the engine enchantments. The paired test (Call of the Conclave against Sterling Grove, t3 and t4,
+loose, explain on) is still to run and needs JD's approval.
+- **Model:** the card compiles from its Oracle text (`data/cards.json`: a spell that creates one 3/3 green Centaur token; no card code).
+  `tests/cards_trostani_conclave.rs` checks the token, Trostani's life gain, Doubling Season (two tokens), Cathars' Crusade, Black Panther,
+  populate, and that the AI casts it with a Forest and a Plains and is offered nothing with two Forests.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **What the deck loses (put to JD, not accepted):** the only tutor for Doubling Season and Innkeeper's Talent, and the shroud that
+  protected the engine enchantments and Heliod from targeted removal. After the cut nothing in the deck gives them shroud; Heroic
+  Intervention and Teferi's Protection cover an enchantment against targeted removal or a sweeper only if cast in time (Flawless Maneuver
+  and Akroma's Will protect creatures only). The plan file's tutor wish for Doubling Season and Branching Evolution now finds only Emiel: neither
+  tutor left (Green Sun's Zenith, Eladamri's Call) can fetch an enchantment.
+- **Sterling Grove's record:** re-exporting after it left the deck changed its `data/cards.json` record (`tags` from `{"x": true}` to `{}`, `source`
+  from "manual" to "pool"); no deck plays it now, so sims are unaffected.
+- **AI (put to JD, not accepted):** the cast priority is the generic default for a spell with no tags (unmeasured), so the AI may play it late or hold it for
+  mana a four-drop wants.
+- **Adversarial review (Sol):** `tests/adv_trostani_conclave.rs`, 31 tests: 28 pass, 3 are ignored for shared engine defects in
+  `engine/cast.rs` `flashback_grant` (the AI's grant of flashback): it ignores Rule of Law's one-spell limit, casts a sorcery on an
+  opponent's end step, and omits an opponent's noncreature tax on the recast. The red grant is in no list of the deck; the defects are put to
+  JD, not accepted. No defect specific to Call of the Conclave was found.
+
+### Guiding Hydra for Beast Whisperer (2026-11-28): modelled, not simulated
+JD's choice. Package-level change (see `decklists/CHANGELOG.md`): the Draw and selection package loses its creature-cast draw
+(six cards to five); Bodies gains an X creature that spreads counters (twelve to thirteen). The paired test (Guiding Hydra against
+Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's approval.
+- **Model** (`impls/guiding_hydra.rs`, `tests/cards_trostani_guiding.rs`): base 1/0 (the data's `pow=1 tgh=0` come from Scryfall; no
+  override tags, so the Genesis Hydra defect does not repeat); it enters with X counters as a placement (the doublers apply; a copy
+  or a card put onto the battlefield has X = 0 and dies); at the beginning of combat on its controller's turn (`each_combat`, so a
+  trigger the table may respond to) it may remove a counter and put one on each other creature its controller has (each its own
+  placement; Wildwood Scourge grows once for each other non-Hydra creature). A person is asked yes or no at resolution. The AI casts it
+  with up to five spare mana (priority 30 like the Scourge, only with three or more mana in total, so X is 2 or more unless an opponent's tax on creature spells cuts it) and uses the trigger when the others get at least two
+  counters in all (one counter for one is a wash) and its own toughness stays above zero, deciding again as the trigger resolves.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **AI limit, put to JD (not accepted):** the AI decides each combat on counter totals only: it does not weigh who attacks, so it may
+  spread counters to creatures that stay home, and it does not hold the Hydra's counters for a sweeper. A Hydra kept at one counter
+  never uses the trigger.
+- **Engine gaps and calls put to JD (not accepted):**
+  - *A protective blink kills an X creature.* `ai/pool.rs` (`saves`, `How::Blink`) does not check that the creature survives coming back;
+    Ephemerate and Restoration Angel are protectors in this deck. A Guiding Hydra (and a Wildwood Scourge) blinked "to save it" returns with no counters; a 1/0 dies. The fix is outside this card's file.
+  - *Two placements for the entry counters.* The as-enters counters (`scourge_as` for Wildwood Scourge and Guiding Hydra, `kalonian_as` for Kalonian Hydra) are a
+    placement separate from the enter step's own counters; with a card that adds counters at the enter step (Wildgrowth Archaic) Conclave
+    Mentor or Hardened Scales would add their +1 twice (CR 614.1c and 122.6 say once). No card in this list does that.
+  - *One order prompt for each creature.* A person with several counter effects out (Doubling Season, Branching Evolution, Conclave
+    Mentor) is asked how to order them once for each other creature, every combat.
+  - *A trigger with nothing to do is not put on the stack* (no other creature, or no counter on the Hydra), as for the other cards of this engine.
+
+### Prayer of Binding for Teferi's Protection (2026-11-29): modelled, not simulated
+JD's choice. Package-level (protection to removal; Opus's read of the guide and the code is in `/tmp/handoff/trostani-opus-prayer-plan.md`): engine protection goes from four cards
+to three and removal from four to five; the deck now has no Game Changers (bracket stays 3). The paired test (Prayer of Binding against Teferi's Protection, t3 and t4,
+loose, explain on) is not run and needs JD's approval.
+- **Loss (accepted by JD 11/29):** Teferi's Protection was the only answer to an exile, bounce or -X/-X sweeper (Farewell, an overloaded Cyclonic Rift, Toxic Deluge: one or two of
+  each in the t3 and t4 pods by a rough count of the pool lists), the only shield against lethal damage and drain or combo wins, and with Heroic Intervention one of two cards protecting
+  the non-creature permanents. Heroic Intervention, Flawless Maneuver and Akroma's Will still cover destroy sweepers (Blasphemous Act, Austere Command).
+- **Model:** Prayer of Binding is Full (`impls/zur.rs`, the Oblivion Ring helpers): exile the best opposing nonland permanent until it leaves, gain 2. Tests in
+  `cards_trostani_prayer.rs`: the AI casts it with four lands (one white) at a worthy target and holds it with none or without white; Archangel of Thune sees one gain event; the
+  exiled card returns when Prayer leaves.
+- **Engine changes:** (1) `data/card_overrides.toml` gives Prayer of Binding the tags `rem=exile tgt=nl flash` (as Cast Out), so the AI's removal logic treats it as removal; before it
+  carried only `flash`, and without the tags the AI cast it with nothing worth exiling (checked: the test `the_ai_holds_prayer_when_nothing_is_worth_exiling` fails without them). The tags
+  had three side effects, handled: the enters census row for Prayer of Binding joined the Oblivion Ring and Cast Out rows (`enters_census_double_allow.txt`); a person's cast no longer asks for a
+  spell target (`human/legal.rs` `spell_targets` returns none for Prayer: it is cast with no target and its enters trigger asks, and a person may take no permanent and still gain 2); (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`common::holds_live_exile`, used in `impls/yoshimaru_p6.rs`: the `DataKey::Oring` list has an entry whose exiled object is still in exile): it had scored Prayer of Binding 3.0 and would
+  return it, handing the opponent's card back. No other deck on main plays Kirin (the Arzakon deck, which did, became `tymna_thrasios` without it), so no other deck's play changes and no same-seed check is needed. (3) Fixes from Sol's review (`adv_trostani_prayer.rs`): Prayer exiles nothing when it left the
+  battlefield before its trigger resolved (the duration is over); it does not take an animated land; a person's choice is exiled whatever its AI value is (`common::oring_exile_min`).
+- **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family), T24 (a combo-response cast does not aim Prayer's trigger): see the list below. The human target list for Prayer now applies the hexproof-from and colour checks the AI path uses.
+- **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
+  code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap).
+- **Spellbook:** two near-combos in `data/spellbook/trostani.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
+
+### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
+JD's choice. A slot-for-slot swap in the Emiel and blink package (mana value 3 to 2, one white pip instead of two). The paired test (Ennis against
+Flickerwisp, t3 and t4, loose, explain on) is still to run and needs JD's approval; it can run in the same paired test as the Mirri and Ugin pairs.
+- **Model:** Ennis has an engine record and needs no card code (`impls/bulk_white.rs`; its own rules are tested in `cards_bulk_white.rs`).
+  `tests/cards_trostani_ennis.rs` checks it beside the deck: the AI casts it with a Plains and a Forest and not with two Forests; Trostani gains 1
+  for Ennis and 4 again when Wall of Omens returns at the end step (and it draws); Doubling Season makes the end-step counter two; the AI
+  never exiles a Guiding Hydra with counters (a blink would return it as a dead 1/0); an opponent's creature is no target.
+- **Ownership:** recorded as proxy until JD says whether he owns it.
+- **What the deck loses (JD's choice; put to JD for the record):** Flickerwisp's flying 3/1 body and its open target: any other permanent, so it could
+  blink the deck's own land (a land entering) or remove an opposing token or blocker for a turn. Ennis only exiles your own creatures.
+- **Exile counting (put to JD, not accepted):** Ennis's end-step counter counts a permanent that went to exile from the battlefield and, since this branch, Ugin's
+  +1 (`bulk_white::note_card_exiled`); cards exiled from the hand, the graveyard or the stack (foretell, flashback, graveyard hate) still do not count, though the
+  Oracle text says "one or more cards were put into exile this turn". The AI never exiles a token with Ennis (it is valued 0), so it never cashes an Ugin Spirit that way.
+- **AI limits (put to JD, not accepted):** the AI blinks a creature with Ennis only when `reenter_value` is at least 1.5, so a creature with a
+  small enters trigger is skipped; it does not weigh Ennis's own counter, and it does not choose a land or a token.
+- **Genesis Hydra is a blink target for the AI (put to JD, not accepted):** `reenter_value` gives it 3 (its reveal), and a Genesis Hydra blinked comes back with
+  X = 0 and, by the Oracle text, dies as a 0/0. The engine keeps it alive because its data has toughness 1 (the Genesis Hydra data defect listed below,
+  waiting on JD's approval). The same value is read by Emiel's and Restoration Angel's AI (and Flickerwisp's, in the decks that play it), so the fix is the data tag, not Ennis. Guiding
+  Hydra, Kalonian Hydra and Wildwood Scourge are valued 0 and are never chosen.
+
+### Mirri and Ugin for Walking Ballista and Hangarback Walker (2026-11-29): modelled, not simulated
+JD's choice (11/29): take the deck's only infinite out. Package-level change (see `decklists/CHANGELOG.md`): Bodies goes from thirteen to twelve
+(the two cheap X creatures leave; Mirri, a first-strike body that limits attackers, joins), Tokens and populate from three to four (Ugin
+makes a 2/2 Spirit each turn and puts a card into your hand when it leaves), planeswalkers from one to two, creatures from 33 to 32. The paired test
+(Mirri and Ugin against Walking Ballista and Hangarback Walker, one package, t3 and t4, loose, explain on) is still to run and needs
+JD's approval.
+- **What the deck loses (JD's choice; put to JD for the record):** both two-card infinites (Heliod, Sun-Crowned + Walking Ballista and Archangel of
+  Thune + Walking Ballista with Heliod's lifelink, from the Commander Spellbook export of 2026-11-28), its repeatable damage outlet (Aetherflux Reservoir's 50 damage for 50 life
+  stays), and both cheap X mana sinks (Genesis Hydra, Guiding Hydra and Wildwood Scourge remain, from two mana up). The Thopters Hangarback Walker left behind (one for each counter,
+  doubled by Doubling Season) also go. The plan file `data/plans/trostani.toml` loses the Heliod + Ballista line and its two tutor
+  wishes; Heliod stays as a key card.
+- **What it gains:** Mirri (3/2 first strike) taxes the attack: each opponent blocks with at most one creature when she attacks, and while she is
+  tapped only one creature can attack you, which fits a plan that wins on the life total. Ugin ({6}): a 2/2 Spirit and, when the Spirit leaves, the exiled card in your hand for
+  each +1 (a Trostani gain of 2, a token for Doubling Season, Cathars' Crusade, Black Panther and populate), a -3 that destroys a
+  coloured permanent (the AI picks the opposing one worth most and never its own), and {2} off colourless spells.
+- **Model:** both cards have engine records and need no card code (Mirri `impls/legends.rs`, Ugin `impls/karn_cards.rs`; their own
+  abilities are tested in `cards_legends.rs` and `cards_karn_threats.rs`). `tests/cards_trostani_mirri_ugin.rs` checks them beside the
+  deck: the AI casts Mirri with a Forest, a Plains and a third land and Ugin with six lands; Trostani gains 2 for Mirri and for each
+  Spirit; Doubling Season makes two Spirits; Cathars' Crusade and populate; and that Ugin's -3 never aims at the deck's own engine.
+- **Ownership:** both recorded as proxy until JD says whether he owns them.
+- **Mirri is Partial in this deck until T18 and T19 are fixed or JD accepts them (put to JD, not accepted).** Her override note still says Full. The AI limits: the
+  opponents' block AI does not know her restriction, so the hook trims the blocks to the blocker of the highest-power attacker, not the defender's best single
+  block; and the Trostani attack AI weighs neither her block cap nor the value of her staying tapped, so it may keep her home as a blocker. A fix for T18 and T19
+  together would record the restriction as a per-combat flag set by her attack trigger, not as a hook tied to her being on the battlefield.
+- **The Ugin AI fix changes karn_reforged (put to JD):** `ugin_target` now skips an indestructible permanent (`impls/karn_cards.rs`), so karn_reforged
+  (Ugin is in its list, tiers t4 and t5) games change whenever an opponent has an indestructible coloured permanent. It needs a same-seed drift check of
+  karn_reforged t4 and t5, which needs JD's approval; the override note (`data/card_overrides.toml`, Ugin) should add "not an indestructible one" at the next
+  approved export. No other deck plays Ugin or Mirri.
+- **Adversarial review (Sol):** `tests/adv_trostani_mirri.rs`, 25 tests. Two defects were fixed on this branch: Mirri's cap left a second blocker on the same
+  attacker (`impls/legends.rs`), and the AI's Ugin spent its last loyalty on -3 against an indestructible permanent (`impls/karn_cards.rs`). Three stay
+  ignored and are tickets T18-T20 (put to JD, not accepted). No same-turn infinite was found among the 100 cards; a repeatable value loop across end
+  steps exists (Restoration Angel and Ennis: the Angel blinks Ennis, Ennis exiles the Angel until the next end step, where it returns and blinks Ennis again), once per end step and not infinite.
+- **Spellbook data is stale:** `data/spellbook/trostani.json` (fetched 2026-11-28) still lists the two Walking Ballista combos. Refreshing it
+  needs the network and JD's approval; until then do not read it as the deck's current combos.
+- **Engine limits (not accepted):**
+  - *Ugin's exiled card is tied to the first Spirit only.* With Doubling Season one +1 makes two Spirits; the engine ties the card to the
+    first one (`ugin_plus` reads `toks.first()`), so the second Spirit leaving returns nothing. Whether the rules tie it to both tokens
+    is not checked here.
+  - *The AI's Ugin policy is shared with the Karn decks* (the +1 is worth 1.5, the -3 needs a coloured opposing permanent worth three or
+    more); no Trostani-specific value was set.
+
+## Engine limits and open decisions (none accepted yet; each needs JD's decision)
+From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).
+
+**Limits put to JD**
+- **Hushbringer / Torpor Orb and Panharmonicon with Wildwood Scourge.** Whether counters put on a creature as it enters count as
+  "caused by entering" is an open rules question; the engine keeps the current behaviour until JD rules. (The deck holds no
+  Panharmonicon.)
+- **Branching Evolution cap.** Seventeen copies stop at 2^16, mirroring the accepted counter multiplier cap of 65536. The deck
+  has one copy.
+- **Cloudshift in practice mode.** A person can't spend the card with no creature to target (shared `human/legal.rs`
+  `spell_targets` ignores compiled blink targets), and blinking a token exiles it for good. No sim effect: the AI never blinks
+  tokens.
+- **Genesis Hydra data (found 2026-11-28).** `data/cards.json` has it at 0/1, Scryfall 0/0 (the override's `tags = "xtutor"`
+  drops the auto-tagged `tgh=0`), so every Hydra is X/(X+1) and survives a blink. The fix is one tag and a `cardgen export`,
+  waiting on JD's approval. `hydra_x_zero_dies_as_a_zero_zero` stays ignored until then.
+
+**Pre-existing engine tickets (none of the 75 cards reaches them today)**
+- T1: replacement effects can revive a zero-counter placement when two "+1" effects stack.
+- T2: above six counter modifiers, effects apply in the order found, not the best order.
+- T3: the changeling type list lacks Hydra.
+- T4: the subtype reader ignores face-down creatures.
+- T5: no general last-known information: a dying creature loses its equipped bonus before its dies trigger reads it.
+- T6: the no-response trigger path reads intervening-if conditions at call time, not at the start of the upkeep.
+- T7: the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key.
+- T8: block triggers bypass the trigger-copier extras (Roaming Throne).
+- T9: Sphere of Safety counts itself but not a phased enchantment.
+- T10 (found 2026-11-28 by the Guiding Hydra review): a non-lethal Dismember does not apply its -5/-5 (`engine/removal.rs` handles a shrink only by
+  killing when it is already lethal); `tests/adv_trostani_guiding.rs` `real_response_shrinking_source_changes_ai_decision` stays ignored until it is fixed.
+- T11: the AI's flashback grant (`engine/cast.rs` `flashback_grant`) ignores Rule of Law's one-spell limit (ignored test `granting_flashback_under_rule_of_law_cannot_cast_a_second_spell`).
+- T12: the same grant casts a sorcery on an opponent's end step (ignored test `granting_flashback_on_an_opponents_end_step_does_not_cast_the_sorcery`).
+- T13: the same grant omits an opponent's noncreature tax on the recast (ignored test `flashback_recast_pays_the_opponents_noncreature_tax_too`). T11-T13: no card in the trostani deck grants flashback.
+- T14 (the deck reaches it): a protective blink (Ephemerate, Restoration Angel) of an X creature that returns with no counters is not checked in `ai/pool.rs`.
+- T15 (the deck reaches it): the as-enters counters are a second placement beside the enter step's own (shared `scourge_as`).
+- T16 (the deck reaches it): a person with several counter effects is asked the order once for each creature the Guiding Hydra's trigger touches.
+- T17 (the deck reaches it): a trigger with nothing to do (no other creature, or no counter) is not put on the stack, so a person cannot respond to it.
+- T18 (the deck reaches it): Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it ends if
+  she leaves before blockers (ignored test `mirri_attack_trigger_survives_her_leaving_before_blockers` in `tests/adv_trostani_mirri.rs`).
+- T19 (the deck reaches it): the same hook restricts only the opponent she attacks, not each opponent in a split attack (ignored test `mirri_attack_trigger_restricts_each_opponent_in_a_split_attack`).
+- T20 (the deck reaches it): the generic creature tutor resolver (`impls/t3.rs`, Green Sun's Zenith) ends in the graveyard, not shuffled back into the library (ignored test
+  `creature_tutor_shuffles_itself_back_after_finding_a_creature`). Fixing it changes every deck that plays the card, so it needs same-seed checks first.
+- T21 (put to JD, not accepted): the AI never casts Prayer of Binding at an opponent's end step or to stop a lethal attacker, though it has flash (ignored tests
+  `ai_uses_flash_prayer_at_opponents_end_step`, `ai_uses_flash_prayer_to_stop_a_lethal_attacker` in `adv_trostani_prayer.rs`): `brain.rs` takes instant or flashed sorcery removal for those
+  windows and flash creatures, not a flash noncreature permanent. So Prayer is cast in the AI's own main phase, and (because of the `rem` and `flash` tags, Opus's reading of
+  `combos.rs` `interrupted`, `brain.rs` `instant_removal` and `hold_value`; not run) in response to an opposing combo's key piece.
+- T22 (put to JD, not accepted): Sunpearl Kirin's AI still returns a Detention Sphere that holds an opposing card (Sphere stores its links in `DataKey::Held`, not `Oring`; ignored test
+  `kirin_does_not_release_a_card_held_by_detention_sphere`). The only deck that plays Kirin (trostani) does not play Detention Sphere. Not every `Held` is a hostage (Ugin's Spirit holds its own card), so the guard needs a per-card rule.
+- T23 (put to JD, not accepted): the shared Oblivion Ring helper (`common::oring_exile`) takes an animated opposing land, and the same helper skips a lower-value target a person chose, for
+  every card in its family; the Prayer of Binding fixes above cover only Prayer. Other decks' cards (Oblivion Ring, Banishing Light, Cast Out, Journey to Nowhere, Grasp of Fate,
+  Detention Sphere and the like) are unchanged, and in practice mode (a) a person cannot cast one with no legal target (`human/legal.rs` `spell_targets`, `human/human.rs`) and (b) the target a person picks at the cast
+  is ignored: `oring_etb` has no human branch, so the AI picks for them. Fixing any of it changes other decks' cards and needs same-seed checks.
+- T24 (put to JD, not accepted): when the AI casts Prayer in response to an opposing combo (the `rem` and `flash` tags let `combos.rs` `interrupted` do that), the cast's target (the key piece) is
+  not what Prayer's enters trigger uses: it takes the highest-value opposing permanent, so the combo can go ahead with the removal spent elsewhere (Cast Out has the same gap). Opus's reading of the code; no test
+  (`interrupted` is private and `ai::combo_interrupted` takes instants only). The fix is in the card code: the interrupt's target has to reach the trigger (`g.cast_target` is restored before it resolves).
+
+**AI gaps no batch built**
+- Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,
+  populate) is not built.
+- Austere Command: a known gap in the AI's mode choice, listed by the 2026-11-27 session; its exact cause is not recorded
+  here, so look at the card code before quoting it.
+- Anointed Procession (cut 2026-11-28 for Black Panther) had the lowest cast priority of the engine cards (32) and lost its turn's
+  mana to other four-drops. The card code in `trostani_misc.rs` still lists it; no other deck's list is affected.
+
+**Waivers JD approved (2026-11-27)**
+- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the tymna_thrasios and karn_gilded decks (and to the pool decks that play it). The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
+  and upkeep-win holds). Same-seed drift checks stand in for re-baselines where the card changes no other deck.
+
+## Effects on other decks (to verify before the PR is final)
+- The Aetherflux Reservoir shot changes `karn_reforged`: re-baseline it.
+- Same-seed checks on the integrated branch: prosper t4 and sisay t6 (Emiel's token path), aurelia t3 (token batching).
+- Wildwood Scourge, Cathars' Crusade, Branching Evolution, Mentor and the late-key rule change no other deck.
+- Sunpearl Kirin's AI guard (`common::holds_live_exile`, 2026-11-29) runs only in this deck: no other deck on main plays Kirin (the Arzakon deck became `tymna_thrasios` without it), so there is no same-seed check to make.
+These are sims: they need JD's approval and run under the coordinator.
+
+## Changes to the engine's practice mode (2026-11-27 to 11-28)
+- A person now chooses the card for Follow the Lumarets, Malevolent Rumble, Something Worth Saving, Satyr Wayfinder, Scout the
+  City and Genesis Hydra; the AI's choices are unchanged (checked against the parent's rules, with the RNG state, on three seeds).
+- Follow the Lumarets shows a person all four looked cards privately and reveals the taken card to the table. Genesis Hydra
+  and Satyr Wayfinder log the revealed top cards; the taken cards are logged for people and the AI alike.
+- Test-fixture exception: `enters_census_double_allow.txt` has a row for Vinelasher Adept. With the census's own Elesh Norn on
+  the table the Elesh is the best creature and takes both counter instances (six counters), which the census normalises out;
+  the doubling is correct.
