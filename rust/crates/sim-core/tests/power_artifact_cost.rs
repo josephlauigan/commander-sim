@@ -1293,3 +1293,33 @@ fn an_equipment_with_a_coloured_equip_cost_is_not_reduced() {
     aura_on(&mut g, P0, pb);
     assert_eq!(cloud::equip_cost_full(&g, P0, pb, cloud_c, 2), 1, "{{W}} stays {{W}}");
 }
+
+#[test]
+fn a_persons_quicksilver_amulet_costs_two_with_the_aura_and_the_label_says_so() {
+    // BUG-REPRODUCING (fails on e768bf20: the person paid {4} and the label said {4}, while the AI paid {2}); with no Aura
+    // nothing changes (the label and the charge are the printed {4})
+    for (aura, cost, label) in [
+        (true, 2, "{2}, {T}: put a creature card from your hand onto the battlefield (reduced by Power Artifact)"),
+        (false, 4, "{4}, {T}: put a creature card from your hand onto the battlefield"),
+    ] {
+        for (n, ok) in [(cost, true), (cost - 1, false)] {
+            let mut g = table_of(KARN);
+            let am = perm(&mut g, P0, "Quicksilver Amulet");
+            hand(&mut g, P0, &["Duplicant"]);
+            if aura {
+                aura_on(&mut g, P0, am);
+            }
+            let ls = labels(&mut g, am);
+            assert!(ls.iter().any(|l| l == label), "{ls:?}");
+            pool(&mut g, P0, &[('C', n)]);
+            use_it(&mut g, am, "put a creature card", |_| None);
+            assert_eq!(g.perm(am).tapped, ok, "aura {aura}, {n} mana");
+            assert_eq!(pool_total(&g, P0), if ok { 0 } else { n });
+            assert_eq!(
+                !perms_named(&g, P0, "Duplicant").is_empty(),
+                ok,
+                "the creature is put in only when it was paid"
+            );
+        }
+    }
+}

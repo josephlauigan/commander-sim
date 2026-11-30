@@ -392,7 +392,9 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         Some(choices::yes_no(
             g,
             p,
-            "Rings of Brighthearth: pay {2} to copy each draw ability (two cards for each {5}, {T})?",
+            &format!(
+                "Rings of Brighthearth: pay {{2}} to copy each draw ability (two cards for each {c_draw}, {{T}})?"
+            ),
         )?)
     } else {
         None

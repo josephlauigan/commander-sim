@@ -56,7 +56,7 @@ fn sorcery(g: &Game, p: PlayerId, what: &str) -> Why {
 }
 
 /// the abilities of p's permanent m named `nm` that this file provides, or None
-pub fn abilities(g: &Game, _p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermAbility>> {
+pub fn abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermAbility>> {
     Some(match nm {
         "Garth One-Eye" => vec![ability(
             "{T}: choose a card name (Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus), create a copy and cast it",
@@ -101,7 +101,12 @@ pub fn abilities(g: &Game, _p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
         )],
         "Quicksilver Amulet" if g.perm(m).neutered => vec![], // it has lost its abilities (Tishana's Tidebinder)
         "Quicksilver Amulet" => {
-            vec![ability("{4}, {T}: put a creature card from your hand onto the battlefield", amulet_person)]
+            let n = crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0); // what is charged (Gadgeteer, Power Artifact)
+            let note = crate::impls::power_artifact::label_note(g, p, m, 4, 0);
+            vec![ability(
+                format!("{{{n}}}, {{T}}: put a creature card from your hand onto the battlefield{note}"),
+                amulet_person,
+            )]
         }
         "Dragon's Hoard" => vec![ability("{T}, remove a gold counter: draw a card", hoard_draw)],
         "Faerie Mastermind" => vec![ability("{3}{U}: each player draws a card", mastermind_draw)],
@@ -490,7 +495,8 @@ fn sneak_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 /// Quicksilver Amulet: "{4}, {T}: You may put a creature card from your hand onto the battlefield." Any time the person
-/// has priority. Refused while it is tapped, with fewer than {4} in the pool or with no creature card in hand; the
+/// has priority (the {4} is less with a Power Artifact on it or a Forensic Gadgeteer: `act_cost`). Refused while it is
+/// tapped, with too little in the pool or with no creature card in hand; the
 /// creature is chosen as the ability resolves, and the person may choose none.
 fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).neutered {
@@ -503,7 +509,8 @@ fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !crate::engine::values::hand_proper(g, p).iter().any(|&c| g.db.get(c).creature) {
         return Ok(Some("You have no creature card in your hand.".into()));
     }
-    if let Some(why) = pay(g, p, 4, "", "Quicksilver Amulet") {
+    let cost = crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0);
+    if let Some(why) = pay(g, p, cost, "", "Quicksilver Amulet") {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost
