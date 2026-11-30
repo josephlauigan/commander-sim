@@ -23,7 +23,7 @@
 //! - the whole line is played on an unopposed copy of the game (as the line planner plays its own: `plan_for`, no
 //!   look-ahead, a budget of engine steps; the opponents' hands are Islands besides) and the copy ends with p the winner:
 //!   that checks locks, Chalice of the Void and the like (`castable`), and that the mana pays for both spells together, as
-//!   the engine would pay them. Nothing the table holds or may draw is read: its priority responses are suppressed
+//!   the engine would pay them. Nothing hidden that the table holds or may draw is read: its priority responses are suppressed
 //!   (`plan_for`), and its hands and libraries are Islands in the copy (their sizes kept), so a card it draws there (Rhystic
 //!   Study, a cast trigger) is no hidden card and nothing unseen can reach a hand-response hook. What the table would
 //!   answer with cards the AI cannot see is the real cast's risk, not the preflight's question. The AI's own library is
