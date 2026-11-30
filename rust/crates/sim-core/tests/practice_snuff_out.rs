@@ -352,6 +352,70 @@ fn snuff_out_gives_the_window_to_an_opponents_ability_with_only_a_swamp_open() {
     assert!(asked(&h).is_empty(), "no window; asked {:?}", asked(&h));
 }
 
+/// the person answers the window with a cast of card 0 (then passes) and picks the Elves as the target
+fn window_person(g: &mut Game) -> std::sync::Arc<ScriptHuman> {
+    let first = std::sync::Mutex::new(true);
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if r.kind == "priority" && std::mem::take(&mut *first.lock().unwrap()) {
+            return Answer::Action(json!({"do": "cast", "card": 0}));
+        }
+        if r.kind == "priority" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        match r.choices.iter().position(|c| c.contains("Llanowar Elves")) {
+            Some(i) => Answer::Pick(i),
+            None => Answer::Pick(0),
+        }
+    }));
+    g.humans.add(P0, h.clone());
+    h
+}
+
+#[test]
+fn snuff_out_is_cast_through_the_window_for_4_life() {
+    // respond -> apply -> cast: an opponent's ability on the stack, default auto-pass, one Swamp, no mana
+    let mut g = table_with_snuff("Swamp");
+    g.active = Some(P1);
+    opponent_ability_on_stack(&mut g);
+    let life = g.player(P0).life;
+    let h = window_person(&mut g);
+    sim_core::human::human::stack_priority(&mut g, P0).unwrap();
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "destroyed; asked {:?} told {:?}", asked(&h), told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life - 4, 0), "4 life, no mana");
+    assert!(in_gy(&g, P0, "Snuff Out") && !in_hand(&g, P0, "Snuff Out"));
+}
+
+#[test]
+fn snuff_out_gives_no_window_without_a_nonblack_target() {
+    // the legal-target condition of `can_respond`: only a black creature on the table
+    let mut g = table(&["sheoldred", "seph"]);
+    hand(&mut g, P0, &["Snuff Out"]);
+    lands(&mut g, P0, "Swamp", 1, false);
+    perm(&mut g, P1, "Grave Titan");
+    g.active = Some(P1);
+    opponent_ability_on_stack(&mut g);
+    let h = seat(&mut g, P0, vec![pass()]);
+    sim_core::human::human::stack_priority(&mut g, P0).unwrap();
+    assert!(asked(&h).is_empty(), "no window; asked {:?}", asked(&h));
+}
+
+#[test]
+fn snuff_out_gives_no_window_at_3_life_or_with_a_locked_life_total() {
+    for locked in [false, true] {
+        let mut g = table_with_snuff("Swamp");
+        g.active = Some(P1);
+        if locked {
+            g.player_mut(P0).life_locked = true;
+        } else {
+            g.player_mut(P0).life = 3;
+        }
+        opponent_ability_on_stack(&mut g);
+        let h = seat(&mut g, P0, vec![pass()]);
+        sim_core::human::human::stack_priority(&mut g, P0).unwrap();
+        assert!(asked(&h).is_empty(), "no window (locked: {locked}); asked {:?}", asked(&h));
+    }
+}
+
 // ------------------------------------------------------------------ the AI keeps its own rule
 
 #[test]
