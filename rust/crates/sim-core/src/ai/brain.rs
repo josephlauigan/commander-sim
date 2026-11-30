@@ -371,7 +371,12 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
-    if !main && pl.library.len() < 8 && draws_cards(g, c) {
+    // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)
+    if !main
+        && pl.library.len() < 8
+        && draws_cards(g, c)
+        && !(pl.key == "karn_gilded" && crate::engine::repl::labman(g, p))
+    {
         return None; // don't draw yourself out
     }
     if !main && d.tag(Tag::Ctr) && !d.creature {

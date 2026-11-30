@@ -21,8 +21,7 @@ repeat the engine. Develop coloured artifacts and a payoff before using a large 
 **Draw-to-mill package.** Psychic Corrosion mills each opponent for two per card you draw. Sphinx's Tutelage and
 Teferi's Tutelage each target one opponent for two per draw; Sphinx's repeats when the milled pair are nonlands
 sharing a colour, and Teferi's loots on entry. Bruvac the Grandiloquent doubles opposing mill. Visions of Beyond
-draws three when any graveyard has at least twenty cards, otherwise one; Stroke of Genius draws X for a target player.
-Sterling Grove gives your other enchantments shroud and can be sacrificed to put an enchantment on top of the library.
+draws three when any graveyard has at least twenty cards, otherwise one; Stroke of Genius draws X for a target player; Brainstorm draws three for {U}, three triggers of each engine.
 
 **Burst mill.** Maddening Cacophony mills each opponent for eight, or half their library rounded up when kicked.
 Bruvac doubles that rounded-up amount, enough to empty each opposing library unless another replacement intervenes.
@@ -33,31 +32,37 @@ library retains one card. An empty library alone does not cause a loss: an oppon
 a win. Jace also mills two and draws with +1. Keep an outlet protected before committing to draws that would empty
 your own library. The outlets can be removed in response to an attempt, so reserve protection.
 
+**Self-deck backup.** This is the backup win, not the main plan. With an outlet on the battlefield, Demonic Consultation
+({B}, naming a card that is not in your library) or Tainted Pact ({1}{B}, declining each card: the list is singleton
+with no basic lands, so no name repeats) exiles your whole library, and your next draw wins: Brainstorm, Stroke of
+Genius, Visions of Beyond, Jace's +1 or the draw step. Both are instants. Hold protection first (Teferi, Time Raveler,
+Force of Will, Counterspell). After the exile your mill engines get no more draws, so cast it only with an outlet in
+play and a draw ready. If the outlet is removed in response, take a card with Tainted Pact and stop, or name a card that
+is in your library with Consultation.
+
 **Graveyard and storm package.** Underworld Breach gives nonland graveyard cards escape by exiling three other cards.
 Brain Freeze mills three per storm copy; Lotus Petal supplies a cheap spell and mana. Count graveyard fuel and mana
 before using this package: do not assume the three cards alone guarantee a loop in every game state.
 
-**Combat and recovery.** Karn, the coloured artifact creatures, equipment and blink creatures retain a combat route.
-Hall of Heliod's Generosity puts an enchantment from the graveyard on top of the library. Use the tutors to find a
+**Combat and recovery.** Karn, the coloured artifact creatures and blink creatures retain a combat route. Use the tutors to find a
 missing payoff, protection or outlet according to the current board, rather than to assemble a departed win line.
 
 ## Limits
 
 The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
-hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's existing
-card-code decking guard still needs the separately assigned outlet update. No performance claim is made for this list.
+hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
+decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
 
 ## Mana
 
-34 lands and 65 noncommander spells. Leyline fixes lands while present; the original duals, shocks and fetches must
+33 lands and 66 noncommander spells. Leyline fixes lands while present; the original duals, shocks and fetches must
 still cast spells without it. Lotus Petal supplies one burst of mana. Jidoor enters tapped and taps for {U}; casting
-Overture first exiles it with permission to play the land later. Hall of Heliod's Generosity taps for {C} and requires
-{1}{W} to recover an enchantment. Keep early coloured mana and an engine or tutor; avoid keeping only expensive payoffs.
+Overture first exiles it with permission to play the land later. Keep early coloured mana and an engine or tutor; avoid keeping only expensive payoffs.
 
 ## Bracket and Rule 0
 
-Disclose the 11 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package and the empty-library
-win replacements. These are the current packages; simulations have not evaluated this final list.
+Disclose the 11 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package, the empty-library
+win replacements and the self-deck backup with Demonic Consultation and Tainted Pact. These are the current packages; simulations have not evaluated this final list.
 
 ## Decklist by type (100)
 
@@ -65,17 +70,17 @@ win replacements. These are the current packages; simulations have not evaluated
 
 **Creatures (22).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, Solitude, The Reaper, King No More, Yoshimaru, Ever Faithful
 
-**Enchantments (9).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Sphinx's Tutelage, Sterling Grove, Teferi's Tutelage, Teleportation Circle, Underworld Breach
+**Enchantments (8).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Sphinx's Tutelage, Teferi's Tutelage, Teleportation Circle, Underworld Breach
 
-**Artifacts (13).** Arcane Signet, Birthing Pod, Coalition Relic, Conjurer's Closet, Cursed Mirror, Infinite Guideline Station, Lotus Petal, Sol Ring, Sword of Fire and Ice, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
+**Artifacts (12).** Arcane Signet, Birthing Pod, Coalition Relic, Conjurer's Closet, Cursed Mirror, Infinite Guideline Station, Lotus Petal, Sol Ring, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
 
-**Instants (14).** Akroma's Will, Anguished Unmaking, Brain Freeze, Counterspell, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Stroke of Genius, Swords to Plowshares, Teferi's Protection, Vampiric Tutor, Visions of Beyond
+**Instants (17).** Akroma's Will, Anguished Unmaking, Brain Freeze, Brainstorm, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Stroke of Genius, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Visions of Beyond
 
 **Sorceries (5).** Demonic Tutor, Imperial Seal, Maddening Cacophony, Ringsight, Wrath of God
 
 **Planeswalkers (2).** Jace, Wielder of Mysteries, Teferi, Time Raveler
 
-**Lands (34).** Arid Mesa, Badlands, Battlefield Forge, Bayou, Blood Crypt, Breeding Pool, Caves of Koilos, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hall of Heliod's Generosity, Hallowed Fountain, Jidoor, Aristocratic Capital // Overture, Mana Confluence, Marsh Flats, Mistrise Village, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Reliquary Tower, Sacred Foundry, Savannah, Scrubland, Steam Vents, Taiga, Temple Garden, Tropical Island, Tundra, Underground Sea, Volcanic Island, Watery Grave, Wooded Foothills
+**Lands (33).** Arid Mesa, Badlands, Battlefield Forge, Bayou, Blood Crypt, Breeding Pool, Caves of Koilos, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hallowed Fountain, Jidoor, Aristocratic Capital // Overture, Mana Confluence, Marsh Flats, Mistrise Village, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Reliquary Tower, Sacred Foundry, Savannah, Scrubland, Steam Vents, Taiga, Temple Garden, Tropical Island, Tundra, Underground Sea, Volcanic Island, Watery Grave, Wooded Foothills
 
 ## Import list (100)
 
@@ -91,6 +96,7 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Birthing Pod
 1 Blood Crypt
 1 Brain Freeze
+1 Brainstorm
 1 Breeding Pool
 1 Breya, Etherium Shaper
 1 Bruvac the Grandiloquent
@@ -102,6 +108,7 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Consecrated Sphinx
 1 Counterspell
 1 Cursed Mirror
+1 Demonic Consultation
 1 Demonic Tutor
 1 Dread Tiller
 1 Elesh Norn, Mother of Machines
@@ -116,7 +123,6 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Gleaming Splendor
 1 Godless Shrine
 1 Gold-Forged Thopteryx
-1 Hall of Heliod's Generosity
 1 Hallowed Fountain
 1 Imperial Seal
 1 Infinite Guideline Station
@@ -154,11 +160,10 @@ win replacements. These are the current packages; simulations have not evaluated
 1 Solitude
 1 Sphinx's Tutelage
 1 Steam Vents
-1 Sterling Grove
 1 Stroke of Genius
-1 Sword of Fire and Ice
 1 Swords to Plowshares
 1 Taiga
+1 Tainted Pact
 1 Teferi's Protection
 1 Teferi's Tutelage
 1 Teferi, Time Raveler

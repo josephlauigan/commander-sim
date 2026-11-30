@@ -135,12 +135,12 @@
     "deck": "karn_gilded",
     "partner": null,
     "replay": {
-      "events": 69,
-      "game_hash": "19fc49f89fb80cd8",
-      "hash": "755dc5889d10186d",
-      "live_answers": 7,
+      "events": 65,
+      "game_hash": "d1338a09f1368cc8",
+      "hash": "b80c8923c638e14a",
+      "live_answers": 5,
       "live_by_seat": {
-        "karn_gilded": 7
+        "karn_gilded": 5
       },
       "over": {
         "how": "timeout",
@@ -152,7 +152,7 @@
       "answers": [
         0,
         {
-          "card": 3,
+          "card": 0,
           "do": "land"
         },
         0,
@@ -179,13 +179,8 @@
           "do": "pass"
         },
         {
-          "card": 3,
+          "card": 1,
           "do": "land"
-        },
-        0,
-        {
-          "do": "tap",
-          "source": 0
         },
         {
           "do": "tap",
@@ -230,6 +225,12 @@
         {
           "do": "tap",
           "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
         },
         {
           "do": "pass"
@@ -273,12 +274,12 @@
     "deck": "karn_gilded",
     "partner": "karn_reforged",
     "replay": {
-      "events": 101,
-      "game_hash": "be6f2a85f17045a8",
-      "hash": "954ecf629065a89e",
-      "live_answers": 38,
+      "events": 97,
+      "game_hash": "e4becc1f492395ee",
+      "hash": "f3bfcc6a2a9c9ae5",
+      "live_answers": 36,
       "live_by_seat": {
-        "karn_gilded": 22,
+        "karn_gilded": 20,
         "karn_reforged": 16
       },
       "over": {
@@ -353,7 +354,7 @@
           "do": "pass"
         },
         {
-          "card": 3,
+          "card": 0,
           "do": "land"
         },
         0,
@@ -410,7 +411,7 @@
           "do": "pass"
         },
         {
-          "card": 3,
+          "card": 1,
           "do": "land"
         }
       ],
@@ -6247,14 +6248,14 @@
   },
   "sessions": [
     {
-      "answers": 36,
+      "answers": 27,
       "answers_by_seat": {
-        "karn_gilded": 36
+        "karn_gilded": 27
       },
       "deck": "karn_gilded",
-      "events": 93,
-      "game_hash": "543a3e19a348959b",
-      "hash": "7cc57954fe1d86f3",
+      "events": 72,
+      "game_hash": "14438bafe0716acb",
+      "hash": "39bbfd4348c719cb",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6271,14 +6272,14 @@
       "tier": "t4"
     },
     {
-      "answers": 39,
+      "answers": 37,
       "answers_by_seat": {
-        "karn_gilded": 39
+        "karn_gilded": 37
       },
       "deck": "karn_gilded",
-      "events": 103,
-      "game_hash": "acceffa67279e14a",
-      "hash": "3329de24f6910958",
+      "events": 99,
+      "game_hash": "cd1fb4e30aa95298",
+      "hash": "4bb13f8a0ebfd7a4",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6535,15 +6536,15 @@
       "tier": "t5"
     },
     {
-      "answers": 61,
+      "answers": 58,
       "answers_by_seat": {
-        "karn_gilded": 30,
+        "karn_gilded": 27,
         "karn_reforged": 31
       },
       "deck": "karn_gilded",
-      "events": 126,
-      "game_hash": "3ebb958489375902",
-      "hash": "86a9c5c13f438f0a",
+      "events": 119,
+      "game_hash": "a3e77eb1fad35c27",
+      "hash": "8a51499c4b40d44d",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6565,9 +6566,9 @@
         "karn_gilded": 50
       },
       "deck": "karn_gilded",
-      "events": 134,
-      "game_hash": "3a920b5168c25b22",
-      "hash": "4dab79aed94b222a",
+      "events": 130,
+      "game_hash": "19e7025688a036bb",
+      "hash": "f3779196553802b1",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6584,14 +6585,14 @@
       "tier": "t6"
     },
     {
-      "answers": 75,
+      "answers": 70,
       "answers_by_seat": {
-        "karn_gilded": 75
+        "karn_gilded": 70
       },
       "deck": "karn_gilded",
-      "events": 225,
-      "game_hash": "0d46635dc4ca5abd",
-      "hash": "bb1a8c4be5ad8b39",
+      "events": 214,
+      "game_hash": "8f9b4dc3b3d8589e",
+      "hash": "659cd2c96557a569",
       "max_rounds": 30,
       "over": {
         "how": "combo",

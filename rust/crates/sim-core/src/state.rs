@@ -1508,6 +1508,9 @@ pub struct Game {
     pub karn_anim: Vec<(PlayerId, PermId, i32, i32)>,
     /// a combo's last pieces are being cast (combos.attempt): Thassa's Oracle waits for the exile spell
     pub combo_spell: bool,
+    /// the self-deck line (`impls::karn_gilded_selfdeck`) is casting this exile spell for this player: its resolution, and a
+    /// copy's, does the card's effect (set around the cast and restored after, like `combo_spell`)
+    pub exile_intent: Option<(PlayerId, CardId)>,
     /// practice mode: a batch of tokens or a loop is making a person's "deals damage to any target" triggers (Terror of
     /// the Peaks ...): the person is asked once whether to aim them all at one target (`human::choices::DamageBatch`)
     pub damage_batch: Option<crate::human::choices::DamageBatch>,
@@ -1704,6 +1707,7 @@ impl Game {
             animated: vec![],
             karn_anim: vec![],
             combo_spell: false,
+            exile_intent: None,
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner
