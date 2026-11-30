@@ -177,3 +177,14 @@ JD's decision after asking whether Thran Weaponry could go in and how to untap i
 - **Spellbook:** `data/spellbook/karn_reforged.json` was not re-fetched.
 
 KB: find --name for Thran Weaponry, Voltaic Key, Galvanic Key, Clock of Omens, Unwinding Clock, Sword of War and Peace, Sword of Truth and Justice, Mazemind Tome (data 2026-11-22, roles rules-only; role tags unreviewed); Opus consults /tmp/handoff/kr-weaponry-opus.md and /tmp/handoff/kr-weaponry-cuts2-opus.md; Scryfall rulings and first-printing lookups by card name, read-only, 2026-11-29.
+
+## 2026-11-29 (later, third): paired tests of the Amulet and the Weaponry package (loose, t4 and t5, 3,000 games per list per tier)
+
+Raw output, commands and limits: `audit/karn_reforged-amulet-weaponry-paired-2026-11-29/` (binary at `214ab4f6`). The new list is the baseline and the old cards are the variant, so a plus means the old cards did better.
+- **Weaponry package (Voltaic Key, Galvanic Key, Thran Weaponry) against Sword of War and Peace, Sword of Truth and Justice and Mazemind Tome:** t4 20.3% -> 22.8% (+2.5, paired noise +-1.7): the old cards are ahead, and it holds after allowing for the four comparisons run, with an uncertain size (about +1 to +4); t5 20.7% -> 20.9% (+0.2): no difference. The old cards drew about half a card more per game and their combat-damage triggers show up.
+- **Why the package may measure behind:** Thran Weaponry was cast in about 24% (t4) and 22% (t5) of the games it was drawn in, so it was on the battlefield in about 4% of games; the AI casts it only with Karn out and a Key (cast value 40, untuned; the gate, not the value, explains most of the stuck rate). The old cards were each cast in about 15-16% of games. The output cannot show whether the pump won any game.
+- **Quicksilver Amulet against Hammer of Nazahn:** t4 20.3% -> 21.7% (+1.4, +-1.3): does not survive the four-comparison correction and no axis moved; t5 +0.1. No clear difference, at most a small edge to the Hammer at t4. The Amulet was cast in 68% and 65% of its draws, first cast about round 7.
+- **Not measured:** how often the Weaponry loop fired and won (no counter in the output; needs a run, JD's approval); the Amulet's activations. The AI's use of both is provisional and untuned, so this is the model's play of the cards, not a verdict on the real cards.
+- **Report faults seen (cosmetic):** the "Reading it" block says "both profiles" with one profile run; the game-plan label is blank for this deck and the axis is the Karn, the Great Creator + Mycosynth Lattice lock attempt.
+
+KB: find --name --full --legal any for Quicksilver Amulet, Hammer of Nazahn, Thran Weaponry, Voltaic Key, Galvanic Key, Sword of War and Peace, Sword of Truth and Justice, Mazemind Tome, Karn, Legacy Reforged, Unwinding Clock (data 2026-11-22, roles rules-only; role tags unreviewed); Opus read of the outputs /tmp/handoff/kr-paired-opus.md.
