@@ -705,7 +705,7 @@ fn the_rings_route_needs_its_five_mana_and_an_unattached_aura_does_not_stand_in_
 
 #[test]
 fn the_aura_route_works_on_grim_with_both_monoliths_out() {
-    // BUG-REPRODUCING: today the first Monolith (the tapped Basalt, no mana) hides the usable pair
+    // PRESERVATION (Sol 10: a patch that only adds an attachment test after the first match would break it)
     let (mut g, basalt) = combo_board();
     g.perm_mut(basalt).tapped = true;
     let grim = perm(&mut g, P0, "Grim Monolith");
