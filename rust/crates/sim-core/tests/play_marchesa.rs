@@ -5,6 +5,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::human::cards;
+use sim_core::human::human::{AbilityKind, abilities_of};
 use sim_core::state::DataKey;
 
 // ------------------------------------------------------------------ Spells
@@ -78,6 +79,61 @@ fn ashnods_altar_makes_colourless() {
     assert_eq!(pool_total(&g, P0), 2);
     let titan = card(&g, "Grave Titan");
     assert!(g.player(P0).gy.contains(&titan));
+}
+
+#[test]
+fn phyrexian_altar_makes_one_mana_of_any_colour() {
+    let mut g = table(&["seph", "cloud"]);
+    perm(&mut g, P0, "Phyrexian Altar");
+    perm(&mut g, P0, "Grave Titan");
+    main(&mut g, P0, vec![act(json!({"do": "use", "perm": 0})), pick(0), by_text("Grave Titan")]);
+    assert_eq!(pool_total(&g, P0), 1);
+    assert_eq!(g.player(P0).pool.m[6], 1);
+    let titan = card(&g, "Grave Titan");
+    assert!(g.player(P0).gy.contains(&titan));
+}
+
+/// pick the choice that names P1 as a player (a damage target)
+fn the_opponent() -> F {
+    Box::new(|r| {
+        let i = r.choices.iter().position(|x| x.contains("(player") && !x.contains("(you)")).expect("a player target");
+        Answer::Pick(i)
+    })
+}
+
+#[test]
+fn goblin_bombardment_pings_the_player_you_choose() {
+    let mut g = table(&["seph", "cloud", "kefka"]);
+    perm(&mut g, P0, "Goblin Bombardment");
+    let rat = perm(&mut g, P0, "Burglar Rat");
+    let (l0, l1, l2) = (g.player(P0).life, g.player(P1).life, g.player(P2).life);
+    main(&mut g, P0, vec![act(json!({"do": "use", "perm": 0})), pick(0), the_opponent(), by_text("Burglar")]);
+    assert!(!g.player(P0).perms.contains(&rat));
+    assert_eq!((g.player(P0).life, g.player(P1).life, g.player(P2).life), (l0, l1 - 1, l2));
+}
+
+#[test]
+fn goblin_bombardment_kills_a_one_toughness_creature() {
+    let mut g = table(&["seph", "cloud"]);
+    perm(&mut g, P0, "Goblin Bombardment");
+    perm(&mut g, P0, "Burglar Rat");
+    let elves = perm(&mut g, P1, "Llanowar Elves");
+    main(&mut g, P0, vec![act(json!({"do": "use", "perm": 0})), pick(0), by_text("Llanowar"), by_text("Burglar")]);
+    assert!(!g.player(P1).perms.contains(&elves));
+    let card = card(&g, "Llanowar Elves");
+    assert!(g.player(P1).gy.contains(&card));
+}
+
+#[test]
+fn goblin_bombardment_needs_a_creature() {
+    let mut g = table(&["seph", "cloud"]);
+    let b = perm(&mut g, P0, "Goblin Bombardment");
+    let list = abilities_of(&mut g, P0, b).unwrap();
+    let (label, kind) =
+        list.into_iter().find(|(l, _)| l.contains("sacrifice a creature")).expect("the ability is listed");
+    assert!(label.contains("1 damage to any target"), "{label}");
+    let AbilityKind::Extra(act) = kind else { panic!("not an extra ability") };
+    assert_eq!(act(&mut g, P0, b).unwrap().as_deref(), Some("You have no creature to sacrifice."));
 }
 
 #[test]
