@@ -326,6 +326,7 @@ Plumecreed Mentor | Etb | T
 Plumecreed Mentor | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
 Polluted Bonds | Landfall | T
 Portal to Phyrexia | Etb | T
+Power Artifact | Etb | S
 Prayer of Binding | Etb | T
 Preston, the Vanisher | Etb | T
 Primeval Titan | Etb | T
