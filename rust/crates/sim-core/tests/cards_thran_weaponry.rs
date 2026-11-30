@@ -1220,7 +1220,7 @@ fn the_pump_flag_closes_when_the_last_pump_ends_and_a_later_pump_still_works() {
     assert!(!g.pump_live, "it left: nothing in force");
 }
 
-// ======================================================== the gate on the AI's loop (F-d, JD 2026-11-30)
+// ======================================================== the gate on the AI's loop (F-d, JD 2026-11-29)
 /// the loop table with all three opponents alive
 fn pod(keys: &[&str], wastes: usize) -> (Game, PermId, PermId) {
     let (mut g, w, a) = plain_table(keys, wastes);
@@ -1298,5 +1298,100 @@ fn the_last_opponent_alive_is_always_looped_with_every_untapper() {
     set_life_for(&mut g, a, 3);
     attack(&mut g, &[a], &[]);
     assert_eq!(pump_count(&g, w), 3);
-    assert!(!g.perm(named(&g, P0, VKEY)[0]).tapped || g.perm(w).tapped);
+    for k in [VKEY, GKEY] {
+        assert!(g.perm(named(&g, P0, k)[0]).tapped, "{k} was used in the loop");
+    }
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 3, "nothing was held back: the game ends with the kill");
+}
+
+// ---- fixes after the gate review
+/// the pod table without Karn as an attacker (he stays tapped): one plain 4-power attacker for P0
+fn pod_for_combat(keys: &[&str], wastes: usize) -> (Game, PermId, PermId, PermId) {
+    let (mut g, w, a) = pod(keys, wastes);
+    for m in g.player(P0).perms.clone() {
+        if card_name(&g, m) == Some(KARN) {
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    let c = token(&mut g, P2, 2); // a surviving opponent's creature
+    (g, w, a, c)
+}
+
+#[test]
+fn a_whole_combat_loops_and_the_held_back_key_ends_the_pump_before_the_surviving_opponents_turns() {
+    let (mut g, w, a, c) = pod_for_combat(&[VKEY, GKEY], 10);
+    let base = size(&g, c);
+    set_life_for(&mut g, a, 2);
+    g.active = Some(P0);
+    g.step = sim_core::state::Step::Combat;
+    g.forced_attack = Some((P1, "all"));
+    combat::combat(&mut g, P0).unwrap();
+    assert!(!g.player(P1).alive, "the pump killed P1: {:?}", g.player(P1).life);
+    assert!(!g.perm(w).tapped, "the held-back Key untapped Weaponry at the end of combat");
+    assert_eq!(pump_count(&g, w), 0);
+    assert!(g.perm(named(&g, P0, VKEY)[0]).tapped, "the held-back Voltaic Key was used");
+    assert_eq!(size(&g, c), base, "a surviving opponent's creature is back to normal");
+}
+
+#[test]
+fn a_hand_galvanic_key_cast_in_a_hold_back_loop_and_a_second_galvanic_key_is_not_the_held_one() {
+    // Voltaic Key held back, the Galvanic Key cast from hand in the loop: {2} + {2} + {3} + {2} + {1} reserved
+    let (mut g, w, a) = pod(&[VKEY], 10);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+    assert!(!g.perm(named(&g, P0, VKEY)[0]).tapped, "the held Key was not used in the loop");
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 0);
+    assert!(g.perm(named(&g, P0, VKEY)[0]).tapped);
+    // a Galvanic Key on the battlefield is the held one; a second one is cast from hand and is the one used in the loop
+    let (mut g, w, a) = pod(&[GKEY], 12);
+    g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &[GKEY]);
+    set_life_for(&mut g, a, 2);
+    let old = named(&g, P0, GKEY)[0];
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+    assert!(!g.perm(old).tapped, "the held Galvanic Key was not the one cast-and-used");
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 0, "the held Key ended the pump");
+    assert!(g.perm(old).tapped);
+}
+
+#[test]
+fn a_held_key_that_was_tapped_or_a_mark_left_by_a_pump_that_ended_does_nothing() {
+    // the held Key is tapped before the end of combat (a payment, an effect): the pump stays, the mark is cleared
+    let (mut g, w, a) = pod(&[VKEY, GKEY], 10);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+    g.perm_mut(named(&g, P0, VKEY)[0]).tapped = true;
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(pump_count(&g, w), 2, "nothing could end it");
+    assert!(g.perm(w).data.get(DataKey::PumpEnd).is_none(), "the mark is cleared");
+    // a pump that ended some other way takes its mark with it: a later loop that holds nothing back spends nothing on it
+    let (mut g, w, a) = pod(&[VKEY, GKEY], 10);
+    set_life_for(&mut g, a, 2);
+    attack(&mut g, &[a], &[]);
+    g.perm_mut(w).tapped = false; // untapped by some other effect
+    check_state(&mut g).unwrap();
+    assert!(g.perm(w).data.get(DataKey::PumpEnd).is_none(), "the pump is gone and so is its mark");
+    for k in [VKEY, GKEY] {
+        g.perm_mut(named(&g, P0, k)[0]).tapped = false;
+    }
+    for l in g.player(P0).lands.clone() {
+        g.perm_mut(l).tapped = false;
+    }
+    perm(&mut g, P0, "Unwinding Clock"); // the next loop is under condition 2 and holds nothing back
+    let b = token(&mut g, P0, 4);
+    set_life_for(&mut g, b, 1); // one activation is lethal: no Key in the plan
+    attack(&mut g, &[b], &[]);
+    assert_eq!(pump_count(&g, w), 1);
+    let before = spent(&g);
+    sim_core::impls::kr_weaponry::end_of_combat(&mut g, P0).unwrap();
+    assert_eq!(spent(&g), before, "no mana went on an old mark");
+    assert_eq!(pump_count(&g, w), 1, "the Clock ends it at the next untap step");
 }

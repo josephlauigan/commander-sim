@@ -36,7 +36,7 @@
 //! does not spend a Key as a mana source (Voltaic Key's untap chain). Nothing else is done with Weaponry: a pump that
 //! is not lethal is never activated.
 //!
-//! **The gate** (JD, 2026-11-30): the pump stays on every creature, the surviving opponents' too, until Weaponry untaps, so
+//! **The gate** (JD, 2026-11-29): the pump stays on every creature, the surviving opponents' too, until Weaponry untaps, so
 //! the loop starts only if (1) the defender is the last living opponent (the kill ends the game), or (2) the AI controls an
 //! Unwinding Clock (it untaps Weaponry in each other player's untap step), or (3) a Key on the battlefield can be held back:
 //! the plan then has one untap fewer (two Keys: two activations, +4/+4), the held Key's mana is kept in reserve, and
@@ -116,6 +116,7 @@ pub fn pump_count(g: &Game, m: PermId) -> i64 {
 /// `m` untapped: every pump of Thran Weaponry ends ("for as long as it remains tapped"), at once. Called where the Keys,
 /// Unwinding Clock and a new activation untap or tap it; every other untap is caught by `end_expired`
 pub fn untapped(g: &mut Game, m: PermId) {
+    g.perm_mut(m).data.remove(DataKey::PumpEnd); // a Key held back to end this pump has nothing left to end
     if g.perm_mut(m).data.remove(DataKey::Pump).is_some() {
         g.bf_ver += 1;
     }
@@ -544,11 +545,19 @@ fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, still: &dyn Fn(&Gam
     let k = match u {
         Ut::Key(k, _) => k,
         Ut::Hand(c, _) => {
-            // the Galvanic Key is cast with flash first (the table may counter it)
+            // the Galvanic Key is cast with flash first (the table may counter it); the one that came out is the Key to use,
+            // not a Galvanic Key that was already on the battlefield (the one held back, say)
+            let before: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| named(g, m, GALVANIC)).collect();
             if !crate::ai::act::perform(g, p, &Action::Cast { card: c, zone: None })? {
                 return Ok(false);
             }
-            match g.player(p).perms.iter().copied().find(|&m| named(g, m, GALVANIC) && ready(g, p, m)) {
+            match g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .find(|&m| named(g, m, GALVANIC) && !before.contains(&m) && ready(g, p, m))
+            {
                 Some(k) if still(g) => k,
                 _ => return Ok(false), // not out, not usable, or the attack changed while it was cast: spend nothing more
             }
