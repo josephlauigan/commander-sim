@@ -1075,7 +1075,7 @@ fn n4_the_opponent_counters_the_exile_spell_under_lookahead_and_loose() {
         for seed in 1..=40u64 {
             let mut g = table_with(&["karn_gilded", "sheoldred"], seed, 40);
             let mut st = Settings::new(Profile::Loose, AiMode::Lookahead, 1.0);
-            st.rules = g.settings.rules.clone();
+            st.rules = g.settings.rules;
             g.settings = Arc::new(st);
             g.active = Some(P0);
             g.step = Step::Main1;
