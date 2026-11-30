@@ -576,6 +576,16 @@ fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if g.db.get(c).tag(Tag::Freecmd) && engine::values::commander_out(g, p) {
         return engine::altcost::pay_tax(g, p, c);
     }
+    if g.db.get(c).tag(Tag::Snuff) {
+        // Snuff Out: 4 life with a Swamp (a person may pay it at 4 life or more); the cost increases still apply
+        if !engine::altcost::pay_tax(g, p, c)? {
+            return Ok(false);
+        }
+        engine::life::lose_life(g, p, 4, Some(p), "life", None)?;
+        let name = card_name(g, c);
+        crate::glog!(g, "  {} pays 4 life for {name}", name_of(g, p));
+        return Ok(true);
+    }
     let name = card_name(g, c);
     if matches!(name.as_str(), "Snapback" | "Misdirection") {
         let blues: Vec<CardId> =
