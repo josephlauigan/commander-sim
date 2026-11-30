@@ -362,8 +362,9 @@ fn the_draw_n_action_with_the_aura_draws_two_cards_for_seven_mana() {
 
 #[test]
 fn the_draw_n_action_with_gadgeteer_alone_is_found_and_costs_four() {
-    // PRESERVATION: a Forensic Gadgeteer already reduces the compiled abilities; the lookup must still find the two
-    // abilities (it found them by label text before this unit, by their structure now)
+    // BUG-REPRODUCING for the prompt only (it hard-coded {5} on the parent); the draws and the pool are PRESERVATION:
+    // a Forensic Gadgeteer already reduces the compiled abilities, and the lookup must still find the two abilities
+    // (it found them by label text before this unit, by their structure now)
     let mut g = pa_table();
     let staff = perm(&mut g, P0, "Staff of Domination");
     perm(&mut g, P0, "Forensic Gadgeteer");
