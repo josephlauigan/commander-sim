@@ -34,7 +34,8 @@
 //! casts the Oracle once the library is that low). An outlet on the battlefield (Laboratory Maniac or Jace, Wielder of Mysteries:
 //! `repl::labman`, live, not phased out, abilities on) lifts the guard: a draw from an empty library wins instead of losing,
 //! so a blink or a copy whose draws outnumber the library is worth `WIN`, and one that leaves a few cards is worth its cards.
-//! Karn's own cast has the same guard (`karn_prio`): no outlet, no Oracle line and a library no larger than his draw, and
+//! Karn's own cast has the same guard (`karn_prio`): no outlet, no Oracle line and a library no larger than his draw (counted
+//! by entering him on a copy of the game, so the trigger count is the real dispatch's, Roaming Throne's extra included), and
 //! the AI does not cast him.
 //!
 //! Limits: a Cursed Mirror or Metamorph never copies a commander, so there is no copy to blink; the AI does not cast him
@@ -223,16 +224,45 @@ fn oracle_covers(g: &Game, p: PlayerId, n: usize, library: usize) -> bool {
         && library - n <= crate::impls::combos::oracle_devotion(g, p) + 2
 }
 
-/// the AI's cast priority (see the module doc): 0 when his own enter draw would leave no card in the library (a loss at
-/// the next draw, or at once), unless an outlet is on the battlefield or the Oracle line covers it
-fn karn_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let colours = colour_set(g, p, None).count() as usize;
-    let n = colours * crate::engine::hooks::enters_trigger_times(g, p, None, None) as usize;
+/// The most cards his enter draw can take (five colours, each trigger instance the doublers add counted in the forecast): a
+/// library larger than this is never at risk, so the forecast below is not made
+const KARN_DRAW_BOUND: usize = 25;
+
+/// What Karn entering under p's control would do to p's library: (cards drawn, whether a draw came from an empty library).
+/// Played on a copy of the game, so the trigger count is the real dispatch's (Panharmonicon-likes by what he is, an opposing
+/// Elesh Norn or Hushbringer, a source extra such as Roaming Throne naming Golem) and nothing real is changed. The
+/// opponents' hands are not read (they hold Islands in the copy). None if the copy could not be played.
+fn forecast_entry(g: &Game, p: PlayerId, karn: CardId) -> Option<(usize, bool)> {
+    let mut g2 = g.clone(); // (a copy never has people in it: `control::Humans`)
+    g2.log = None;
+    g2.audit = None;
+    let island = g2.db.id("Island")?;
+    for q in g2.opps(p).collect::<Vec<_>>() {
+        let n = g2.player(q).hand.len();
+        g2.player_mut(q).hand = vec![island; n];
+    }
+    let before = g2.player(p).library.len();
+    let enter = crate::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() };
+    crate::engine::zones::enter(&mut g2, p, karn, enter).ok()?;
+    let pl = g2.player(p);
+    let won = g2.over && g2.winner == Some(p);
+    Some((before.saturating_sub(pl.library.len()), !won && (pl.decked || !pl.alive)))
+}
+
+/// the AI's cast priority (see the module doc): 0 when his own enter draw would leave no card in the library (a loss at the
+/// next draw, or at once), unless an outlet is on the battlefield or the Oracle line covers it
+fn karn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let colours = colour_set(g, p, None).count() as i32;
     let library = g.player(p).library.len();
-    if n > 0 && library <= n && !crate::engine::repl::labman(g, p) && !oracle_covers(g, p, n, library) {
+    if colours > 0
+        && library <= KARN_DRAW_BOUND
+        && !crate::engine::repl::labman(g, p)
+        && let Some((n, overdrew)) = forecast_entry(g, p, c)
+        && (overdrew || (n > 0 && library <= n && !oracle_covers(g, p, n, library)))
+    {
         return 0;
     }
-    PRIO_BASE + PRIO_STEP * colours as i32
+    PRIO_BASE + PRIO_STEP * colours
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
