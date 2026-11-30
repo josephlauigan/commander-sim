@@ -23,11 +23,11 @@
 //! - the whole line is played on an unopposed copy of the game (as the line planner plays its own: `plan_for`, no
 //!   look-ahead, a budget of engine steps; the opponents' hands are Islands besides) and the copy ends with p the winner:
 //!   that checks locks, Chalice of the Void and the like (`castable`), and that the mana pays for both spells together, as
-//!   the engine would pay them. Opponents' priority responses are suppressed (`plan_for`), so what the table would answer
-//!   with cards the AI cannot see is the real cast's risk, not the preflight's question. Not suppressed: the automatic
-//!   hand-response hooks of cards an opponent draws during the copy (`cast::on_cast`, `hand_opp_cast`: a Twincast-like
-//!   drawn off Rhystic Study copies the spell on its own), so an opponent holding Rhystic Study and such a copier in its
-//!   library can still make the offer depend on that hidden card (named in the handoff).
+//!   the engine would pay them. Nothing the table holds or may draw is read: its priority responses are suppressed
+//!   (`plan_for`), and its hands and libraries are Islands in the copy (their sizes kept), so a card it draws there (Rhystic
+//!   Study, a cast trigger) is no hidden card and nothing unseen can reach a hand-response hook. What the table would
+//!   answer with cards the AI cannot see is the real cast's risk, not the preflight's question. The AI's own library is
+//!   left as it is (Pact's duplicate check reads it).
 //!
 //! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
 //! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.
@@ -379,6 +379,10 @@ fn dry_run(g: &mut Game, p: PlayerId, plan: Plan) -> bool {
     for q in g2.opps(p).collect::<Vec<_>>() {
         let n = g2.player(q).hand.len();
         g2.player_mut(q).hand = vec![island; n];
+        // their libraries too (their size kept): a card drawn during the copy (Rhystic Study, a cast trigger) is then no hidden
+        // card, so nothing unseen reaches a hand-response hook (`cast::on_cast`, `hand_opp_cast`: a Twincast-like)
+        let l = g2.player(q).library.len();
+        g2.player_mut(q).library = vec![island; l];
     }
     run_line(&mut g2, p, plan).is_ok() && g2.winner == Some(p)
 }

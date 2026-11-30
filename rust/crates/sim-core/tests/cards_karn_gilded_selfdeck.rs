@@ -729,6 +729,18 @@ fn a_counter_search_copy_drops_the_intent_when_its_inherited_stack_settles() {
     assert_eq!(g.exile_intent, Some((P0, pact)), "the real game's own restore is untouched");
 }
 
+/// the same copy taken inside the cast with nothing pending (an empty stack and queue): the look-ahead's continuation clears the
+/// permission too
+#[test]
+fn a_copy_with_nothing_pending_drops_the_intent_when_it_plays_on() {
+    let mut g = setup(MANIAC, &[], 0, 0);
+    g.exile_intent = Some((P0, card(&g, PACT)));
+    let mut g2 = sim_core::ai::search::clone(&mut g);
+    g2.work_cap = g2.work + 2_000; // (it need not finish its turns: the permission is cleared first)
+    let _ = sim_core::ai::search::play_on(&mut g2, P0, None);
+    assert!(g2.exile_intent.is_none());
+}
+
 /// T3: the Oracle combo with Jin-Gitaxias (the copy resolves, the original is countered) is what it was on main: the combo
 /// stops and the library is whole, the AI does not deck itself
 #[test]
@@ -1091,6 +1103,34 @@ fn the_offer_does_not_depend_on_where_an_opponents_hidden_cards_are() {
             g.player_mut(P1).hand = vec![if in_library { island } else { counter }];
             g.player_mut(P1).library = vec![aw, sig, if in_library { counter } else { island }];
             assert!(line(&mut g).is_some(), "seed {seed}, Counterspell in the library: {in_library}");
+        }
+    }
+}
+
+/// Sol's S3 states: an opponent with Rhystic Study, Laboratory Maniac, Young Pyromancer, Talrand and two open Islands, a hand of
+/// one card and a library of two; the Twincast is the second card of the library in one state and the card in the hand in the
+/// other (the same public information). A Twincast drawn during the dry run would copy Visions of Beyond by its own hand hook
+/// (no priority is involved) and empty its owner's library on a draw with its own Maniac: the offer is there in both states
+#[test]
+fn the_offer_does_not_depend_on_a_copier_among_an_opponents_hidden_cards() {
+    for seed in 1..=20u64 {
+        for in_library in [true, false] {
+            let mut g = table_with(&["karn_gilded", "sheoldred"], seed, 40);
+            g.active = Some(P0);
+            g.step = Step::Main1;
+            g.player_mut(P0).hand.clear();
+            perm(&mut g, P0, MANIAC);
+            hand(&mut g, P0, &[CONSULT, "Visions of Beyond"]);
+            lands(&mut g, P0, "Swamp", 1, false);
+            lands(&mut g, P0, "Island", 1, false);
+            for n in ["Rhystic Study", MANIAC, "Young Pyromancer", "Talrand, Sky Summoner"] {
+                perm(&mut g, P1, n);
+            }
+            lands(&mut g, P1, "Island", 2, false);
+            let (twincast, island) = (card(&g, "Twincast"), card(&g, "Island"));
+            g.player_mut(P1).hand = vec![if in_library { island } else { twincast }];
+            g.player_mut(P1).library = vec![if in_library { twincast } else { island }, island];
+            assert!(line(&mut g).is_some(), "seed {seed}, Twincast in the library: {in_library}");
         }
     }
 }
