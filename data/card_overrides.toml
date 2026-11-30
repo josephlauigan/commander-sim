@@ -4544,7 +4544,7 @@ tags = "rem=destroy tgt=c snuff"
 dsl = []
 add_tags = ["nonblack"]
 status = "Full"
-note = "free for 4 life with a Swamp; destroys a nonblack creature"
+note = "free for 4 life with a Swamp (the AI pays it above 12 life; a person is offered it at 4 life or more); destroys a nonblack creature"
 
 ["Sokenzan, Crucible of Defiance"]
 status = "Full"

@@ -4,6 +4,10 @@ What the simulator has taught us about this deck: strengths, weaknesses, and wha
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs Sheoldred's matched
 tiers (t3, t4) unless noted. Older tests: README.md in this folder.
 
+## 2026-11-29 (later): Snuff Out for a person
+
+A person casting Snuff Out in practice mode could not pay its alternative cost: with a Swamp and no mana the cast was refused, and with mana the choice of 4 life was never offered (only the AI paid it). Fixed: a person who controls a Swamp and has at least 4 life is offered "pay 4 life instead" (a choice beside the mana cost when both can be paid; cost increases such as Thalia still apply), and the life is lost only when the cast goes ahead. The AI is unchanged (it still pays only above 12 life). Tests: `rust/crates/sim-core/tests/practice_snuff_out.rs`. No simulation was run.
+
 ## 2026-11-27: Painful Lesson => Diamond Mare (JD's choice, not simulated)
 
 **Not slot-for-slot (a package change).** Out: Painful Lesson ({2}{B} sorcery: target player draws two cards and loses 2 life; a proxy in this deck). In: Diamond Mare ({2} artifact creature, Horse 1/3: *as it enters, choose a color; whenever you cast a spell of the chosen color, you gain 1 life*; JD owns it; commander-legal, colourless so it fits the deck's black identity, not a Game Changer). The Opus consult (`/tmp/handoff/opus-diamond-mare.md`) recommended cutting Vault Plunderer, an owned card, and rated Painful Lesson the stronger of the two: with Sheoldred out it is two draws at the lowest-life opponent, 6 life (4 from the draws and 2 from the spell), against 3 for Vault Plunderer (one draw and 1 life). JD chose to cut Painful Lesson, a proxy, so the cut is the stronger card.
