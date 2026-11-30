@@ -1,0 +1,552 @@
+//! Karn, Gilded Guardian: the self-deck backup win (impls/karn_gilded_selfdeck.rs) and Karn's decking guard with an outlet
+//! (impls/karn_gilded.rs). Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield, then Demonic Consultation or
+//! Tainted Pact exiles the library and a draw wins. The expected results come from the Oracle text of the five cards and the
+//! brief (`/tmp/handoff/kg-selfdeck-brief.md`), not from what the engine did before. A person's casts are in
+//! `practice_karn_gilded_selfdeck.rs`; the Oracle line of the Tymna/Thrasios deck keeps its own tests.
+
+mod play_common;
+use play_common::*;
+use sim_core::ai::{act, brain};
+use sim_core::hooks::Action;
+use sim_core::ids::CardId;
+use sim_core::impls::karn_gilded::{DECKING, WIN, reenter_bonus};
+use sim_core::state::{Step, TurnStamp};
+use std::sync::{Arc, Mutex};
+
+const MANIAC: &str = "Laboratory Maniac";
+const JACE: &str = "Jace, Wielder of Mysteries";
+const CONSULT: &str = "Demonic Consultation";
+const PACT: &str = "Tainted Pact";
+const BRAINSTORM: &str = "Brainstorm";
+const KARN: &str = "Karn, Gilded Guardian";
+
+/// P0 plays the karn_gilded deck in its first main phase with an empty hand; P1 plays another deck (a full library)
+fn tbl() -> Game {
+    let mut g = table(&["karn_gilded", "sheoldred"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    g.log = Some(vec![]);
+    g
+}
+
+/// the line's own option, if the AI offers it now
+fn line(g: &mut Game) -> Option<String> {
+    brain::main_options(g, P0, false)
+        .unwrap()
+        .into_iter()
+        .find(|o| o.label.starts_with("self-deck win"))
+        .map(|o| o.label)
+}
+
+/// perform the line's option the way the AI does
+fn go(g: &mut Game) -> bool {
+    let opts = brain::main_options(g, P0, false).unwrap();
+    let o = opts.iter().find(|o| o.label.starts_with("self-deck win")).expect("the line is offered");
+    act::perform(g, P0, o.act.as_ref().unwrap()).unwrap()
+}
+
+/// the labels of the AI's options (for a failure message)
+fn labels(g: &mut Game) -> Vec<String> {
+    brain::main_options(g, P0, false).unwrap().iter().map(|o| o.label.clone()).collect()
+}
+
+/// P0's casts of these two cards among the AI's options
+fn casts_of(g: &mut Game, names: &[&str]) -> Vec<String> {
+    brain::main_options(g, P0, false)
+        .unwrap()
+        .into_iter()
+        .filter(|o| matches!(&o.act, Some(Action::Cast { card, .. }) if names.contains(&&*g.db.get(*card).name)))
+        .map(|o| o.label)
+        .collect()
+}
+
+/// `outlet` on the battlefield, `cards` in hand, `islands` Islands and `swamps` Swamps untapped
+fn setup(outlet: &str, cards: &[&str], islands: usize, swamps: usize) -> Game {
+    let mut g = tbl();
+    if !outlet.is_empty() {
+        perm(&mut g, P0, outlet);
+    }
+    hand(&mut g, P0, cards);
+    lands(&mut g, P0, "Island", islands, false);
+    lands(&mut g, P0, "Swamp", swamps, false);
+    g
+}
+
+fn log_has(g: &Game, s: &str) -> bool {
+    g.log.as_ref().unwrap().iter().any(|l| l.contains(s))
+}
+
+fn won(g: &Game) -> bool {
+    g.over && g.winner == Some(P0)
+}
+
+// ------------------------------------------------------------------ the two wins
+#[test]
+fn maniac_consultation_brainstorm_wins() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Demonic Consultation"));
+    assert!(go(&mut g));
+    assert!(won(&g), "the draw from the empty library wins\n{:?}", g.log);
+    assert!(
+        g.player(P0).library.is_empty(),
+        "Consultation named a card that is not in the library: all of it is exiled"
+    );
+    assert!(g.player(P0).exile.len() > 90);
+    assert_eq!(g.wintype, Some("Laboratory Maniac"));
+    assert!(g.player(P0).gy.contains(&card(&g, CONSULT)) && g.player(P0).gy.contains(&card(&g, BRAINSTORM)));
+}
+
+#[test]
+fn jace_pact_and_his_own_plus_one_win() {
+    let mut g = setup(JACE, &[PACT], 0, 2);
+    assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Tainted Pact"));
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+    assert!(log_has(&g, "uses Jace, Wielder of Mysteries (+1)"), "the draw was Jace's +1");
+    assert!(g.player(P0).library.is_empty());
+}
+
+/// Jace's +1 is spent this turn: the draw is Brainstorm, paid for with the mana left after the Pact ({1}{B} then {U})
+#[test]
+fn jace_pact_brainstorm_when_the_plus_one_is_spent() {
+    let mut g = setup(JACE, &[PACT, BRAINSTORM], 1, 2);
+    let jace = perms_named(&g, P0, JACE)[0];
+    g.perm_mut(jace).loyalty = Some(5);
+    g.perm_mut(jace).loyalty_used = Some(TurnStamp { round: g.round, active: Some(P0) });
+    assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Tainted Pact"));
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+    assert!(!log_has(&g, "uses Jace, Wielder of Mysteries"), "no second activation");
+    assert!(g.player(P0).gy.contains(&card(&g, BRAINSTORM)));
+}
+
+#[test]
+fn visions_of_beyond_is_a_draw_too() {
+    let mut g = setup(MANIAC, &[CONSULT, "Visions of Beyond"], 1, 1);
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+}
+
+/// both cards in hand: the cheaper (Consultation, {B}) is the one cast, and the Pact stays in hand
+#[test]
+fn consultation_is_cast_before_the_pact() {
+    let mut g = setup(MANIAC, &[PACT, CONSULT, BRAINSTORM], 1, 2);
+    assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Demonic Consultation"));
+    assert!(go(&mut g));
+    assert!(won(&g));
+    assert!(!g.player(P0).gy.contains(&card(&g, PACT)), "the Pact was not cast");
+}
+
+/// a Pact is the line only when its library has no repeated name: with a repeat the Consultation is cast instead
+#[test]
+fn pact_is_not_cast_with_a_repeated_name_in_the_library() {
+    let mut g = setup(JACE, &[PACT], 0, 2);
+    let top = *g.player(P0).library.last().unwrap();
+    g.player_mut(P0).library.insert(0, top); // two cards of one name
+    assert_eq!(line(&mut g), None, "Pact would stop at the first repeat: {:?}", labels(&mut g));
+    hand(&mut g, P0, &[CONSULT]);
+    assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Demonic Consultation"), "Consultation does not care");
+}
+
+// ------------------------------------------------------------------ not without the pieces
+/// no outlet: neither card is cast, as a line or as a tutor or a draw spell, with mana for everything
+#[test]
+fn never_cast_without_an_outlet() {
+    let mut g = setup("", &[CONSULT, PACT, BRAINSTORM], 3, 3);
+    assert_eq!(line(&mut g), None);
+    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new(), "no plain cast either: {:?}", labels(&mut g));
+    // Jace in hand (not on the battlefield) is not an outlet either
+    let mut g = setup("", &[CONSULT, JACE, BRAINSTORM], 4, 3);
+    assert_eq!(line(&mut g), None);
+    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new());
+}
+
+/// an outlet and the cards, but no card of the deck is cast as a plain tutor even then
+#[test]
+fn never_cast_without_a_winning_draw() {
+    // no draw spell at all
+    let mut g = setup(MANIAC, &[CONSULT, PACT], 3, 3);
+    assert_eq!(line(&mut g), None);
+    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new());
+    // a draw spell, but the mana pays for one of the two spells only
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 0, 1);
+    assert_eq!(line(&mut g), None, "{{B}} and {{U}} from one Swamp");
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 0);
+    assert_eq!(line(&mut g), None, "no {{B}}");
+    // the same hand with the mana: the line is on (the checks above are not vacuous)
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    assert!(line(&mut g).is_some());
+}
+
+/// a card exiled with a play-it-from-exile permission is staged in `hand`, but it is not in the real hand
+#[test]
+fn a_staged_exile_card_is_not_a_draw_spell_or_an_exile_spell() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    let b = card(&g, BRAINSTORM);
+    g.player_mut(P0).impulse.push(b);
+    assert_eq!(line(&mut g), None, "Brainstorm is in exile");
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    let c = card(&g, CONSULT);
+    g.player_mut(P0).impulse.push(c);
+    assert_eq!(line(&mut g), None, "Consultation is in exile");
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    let c = card(&g, CONSULT);
+    g.player_mut(P0).impulse_long.push((c, 99));
+    assert_eq!(line(&mut g), None, "a long-lived impulse card is in exile too");
+}
+
+/// a Maniac or Jace that is phased out, or has lost its abilities, is not an outlet
+#[test]
+fn a_phased_out_outlet_or_one_without_abilities_does_not_count() {
+    for outlet in [MANIAC, JACE] {
+        let cards: &[&str] = &[CONSULT, BRAINSTORM];
+        let mut g = setup(outlet, cards, 1, 1);
+        assert!(line(&mut g).is_some(), "{outlet} alone is an outlet");
+        let mut g = setup(outlet, cards, 1, 1);
+        let m = perms_named(&g, P0, outlet)[0];
+        g.perm_mut(m).phased = true;
+        assert_eq!(line(&mut g), None, "{outlet} phased out");
+        assert_eq!(casts_of(&mut g, &[CONSULT]), Vec::<String>::new());
+        let mut g = setup(outlet, cards, 1, 1);
+        let m = perms_named(&g, P0, outlet)[0];
+        g.perm_mut(m).neutered = true;
+        assert_eq!(line(&mut g), None, "{outlet} with no abilities");
+    }
+    // Jace phased out is no draw either: with a Maniac as the outlet the draw is Brainstorm, not his +1
+    let mut g = setup(MANIAC, &[CONSULT], 1, 1);
+    let j = perm(&mut g, P0, JACE);
+    g.perm_mut(j).phased = true;
+    assert_eq!(line(&mut g), None, "a phased-out Jace has no +1 to use");
+}
+
+/// the exile spell cannot be cast: Silence on the table (no noncreature spells)
+#[test]
+fn not_when_the_exile_spell_cannot_be_cast() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    assert!(line(&mut g).is_some());
+    g.locks_used = true;
+    g.silence = Some((g.turn_stamp(), P1));
+    assert_eq!(line(&mut g), None);
+    // Rule of Law: one spell each turn, so the exile spell and Brainstorm cannot both be cast; Jace's +1 is not a spell
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    perm(&mut g, P1, "Rule of Law");
+    assert_eq!(line(&mut g), None, "the second spell is locked");
+    let mut g = setup(JACE, &[CONSULT], 0, 1);
+    perm(&mut g, P1, "Rule of Law");
+    assert!(line(&mut g).is_some(), "Jace's +1 is an ability: one spell is enough");
+}
+
+/// Void Mirror counters a spell paid with no coloured mana: the exile spell and Brainstorm are paid with {B} and {U}, so it
+/// stops nothing; Chalice of the Void with one counter counters both (mana value 1), with two counters it counters the Pact
+#[test]
+fn cast_counters_on_the_table_are_read_from_how_the_spells_are_paid() {
+    let chalice = |g: &mut Game, x: i64| {
+        let m = perm(g, P1, "Chalice of the Void");
+        g.perm_mut(m).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(x));
+    };
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    perm(&mut g, P1, "Void Mirror");
+    assert!(line(&mut g).is_some(), "coloured mana is spent: the Mirror counters nothing");
+    assert!(go(&mut g));
+    assert!(won(&g), "{:?}", g.log);
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    chalice(&mut g, 1);
+    assert_eq!(line(&mut g), None, "Consultation and Brainstorm both have mana value 1");
+    let mut g = setup(JACE, &[PACT], 0, 2);
+    chalice(&mut g, 1);
+    assert!(line(&mut g).is_some(), "the Pact has mana value 2 and Jace's +1 is no spell");
+    let mut g = setup(JACE, &[PACT], 0, 2);
+    chalice(&mut g, 2);
+    assert_eq!(line(&mut g), None, "the Pact would be countered");
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    chalice(&mut g, 2);
+    assert!(line(&mut g).is_some(), "mana value 1 is spared at two counters");
+}
+
+/// when every opponent's library is already empty the mill route wins at their next draw: the line is not started
+#[test]
+fn not_when_the_mill_route_has_already_won() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    assert!(line(&mut g).is_some());
+    g.player_mut(P1).library.clear();
+    assert_eq!(line(&mut g), None, "every opponent is out of cards: keep the mill");
+    // one opponent with cards left: the mill is not forced
+    let mut g = table(&["karn_gilded", "sheoldred", "kefka"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    perm(&mut g, P0, MANIAC);
+    hand(&mut g, P0, &[CONSULT, BRAINSTORM]);
+    lands(&mut g, P0, "Island", 1, false);
+    lands(&mut g, P0, "Swamp", 1, false);
+    g.player_mut(P1).library.clear();
+    assert!(line(&mut g).is_some(), "the third seat still has a library");
+}
+
+#[test]
+fn only_in_the_own_main_phase() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    g.step = Step::Combat;
+    assert_eq!(line(&mut g), None);
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    g.active = Some(P1);
+    assert_eq!(line(&mut g), None);
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    g.player_mut(P0).library.clear();
+    assert_eq!(line(&mut g), None, "nothing to exile");
+}
+
+// ------------------------------------------------------------------ the table answers
+/// P1 is a person holding `removal` with `mana` in the pool: they cast it on the permanent whose label contains `target` the
+/// first time they get priority with a prompt containing `when`
+fn p1_removal_when(
+    g: &mut Game,
+    removal: &'static str,
+    mana: &[(char, u32)],
+    when: &'static str,
+    target: &'static str,
+) -> Arc<ScriptHuman> {
+    g.player_mut(P1).hand.clear();
+    hand(g, P1, &[removal]);
+    for &(k, n) in mana {
+        g.player_mut(P1).pool.add(k, n);
+    }
+    let done = Mutex::new(false);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            let mut d = done.lock().unwrap();
+            if !*d && r.prompt.contains(when) {
+                *d = true;
+                return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        match r.choices.iter().position(|c| c.contains(target)) {
+            Some(i) => Answer::Pick(i),
+            None => Answer::Pick(0),
+        }
+    }));
+    h.set_autopass("all");
+    g.humans.add(P1, h.clone());
+    h
+}
+
+/// the outlet is exiled in response to the Pact: the Pact takes the first card and stops; nothing is exiled for nothing,
+/// Brainstorm stays in hand, and the AI has not lost
+#[test]
+fn outlet_removed_in_response_to_the_pact_takes_a_card_and_stops() {
+    let mut g = setup(MANIAC, &[PACT, BRAINSTORM], 1, 2);
+    let len = g.player(P0).library.len();
+    let top = *g.player(P0).library.last().unwrap();
+    let h = p1_removal_when(&mut g, "Swords to Plowshares", &[('W', 1)], "Tainted Pact", MANIAC);
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(h.asked().iter().any(|r| r.prompt.contains("Tainted Pact")), "the table had its window");
+    assert!(perms_named(&g, P0, MANIAC).is_empty(), "Maniac was exiled in response");
+    assert!(!g.over && g.player(P0).alive, "no loss: {:?}", g.log);
+    assert_eq!(g.player(P0).library.len(), len - 1, "one card exiled and taken");
+    assert!(g.player(P0).hand.contains(&top), "the Pact took the top card");
+    assert!(g.player(P0).hand.contains(&card(&g, BRAINSTORM)), "no draw spell was cast into a library with cards");
+    assert!(g.player(P0).exile.is_empty() || g.player(P0).exile.iter().all(|&c| c != top));
+}
+
+/// the same for Consultation: it names the best card below the six it exiles and puts it into the hand
+#[test]
+fn outlet_removed_in_response_to_consultation_finds_a_card() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    let len = g.player(P0).library.len();
+    p1_removal_when(&mut g, "Swords to Plowshares", &[('W', 1)], "Demonic Consultation", MANIAC);
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(perms_named(&g, P0, MANIAC).is_empty(), "Maniac was exiled in response");
+    assert!(!g.over && g.player(P0).alive, "no loss: {:?}", g.log);
+    let pl = g.player(P0);
+    assert!(pl.library.len() >= len / 2, "the library was not exiled: {} of {len} left", pl.library.len());
+    assert_eq!(pl.hand.len(), 2, "Brainstorm and the named card");
+    assert!(pl.hand.contains(&card(&g, BRAINSTORM)));
+    let from_library = len - pl.library.len() - 1; // the named card went to the hand
+    assert!(from_library >= 6, "the six, then the cards above the named one: {from_library}");
+    assert_eq!(pl.exile.len(), from_library + 1, "those cards and the Maniac Swords exiled");
+}
+
+/// Jace removed in response to the Pact (Jace is the only outlet): the same
+#[test]
+fn jace_removed_in_response_to_the_pact_stops_the_line() {
+    let mut g = setup(JACE, &[PACT], 0, 2);
+    let len = g.player(P0).library.len();
+    p1_removal_when(&mut g, "Anguished Unmaking", &[('W', 2), ('B', 1)], "Tainted Pact", "Jace");
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(!g.over && g.player(P0).alive);
+    assert_eq!(perms_named(&g, P0, JACE).len(), 0, "Jace was exiled in response");
+    assert_eq!(g.player(P0).library.len(), len - 1, "the Pact took a card and stopped");
+}
+
+/// the exile spell is countered: the line ends with the library whole and the outlet still out
+#[test]
+fn a_countered_exile_spell_ends_the_line() {
+    let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 1, 1);
+    let len = g.player(P0).library.len();
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Counterspell"]);
+    g.player_mut(P1).pool.add('U', 2);
+    let done = Mutex::new(false);
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            let mut d = done.lock().unwrap();
+            if !*d && r.prompt.contains("Demonic Consultation") {
+                *d = true;
+                return Answer::Action(serde_json::json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(serde_json::json!({"do": "pass"}));
+        }
+        Answer::Pick(0)
+    }));
+    h.set_autopass("all");
+    g.humans.add(P1, h);
+    assert!(line(&mut g).is_some());
+    assert!(go(&mut g));
+    assert!(!g.over, "{:?}", g.log);
+    assert_eq!(g.player(P0).library.len(), len, "nothing was exiled");
+    assert!(g.player(P0).hand.contains(&card(&g, BRAINSTORM)), "Brainstorm was not cast");
+    assert!(g.player(P0).gy.contains(&card(&g, CONSULT)), "Consultation was countered");
+}
+
+// ------------------------------------------------------------------ the Oracle line is another line
+/// the Tymna/Thrasios deck's Thassa's Oracle + Consultation / Pact line plays as it did: the new line is not offered (no outlet)
+/// and the combo still wins through its own steps
+#[test]
+fn the_oracle_line_of_the_tymna_deck_is_untouched() {
+    use sim_core::impls::combos;
+    let mut g = table(&["kraum-tymna-blue-breach-midrange", "seph"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.log = Some(vec![]);
+    g.player_mut(P0).hand.clear();
+    lands(&mut g, P0, "Island", 2, false);
+    lands(&mut g, P0, "Swamp", 2, false);
+    hand(&mut g, P0, &["Thassa's Oracle", CONSULT, BRAINSTORM]);
+    assert_eq!(line(&mut g), None, "no outlet in the Oracle deck");
+    let i = combos::combo_index("Oracle + Demonic Consultation").unwrap();
+    assert!(combos::ready_to_go(&g, P0, i));
+    assert!(combos::attempt(&mut g, P0, i as i64).unwrap());
+    assert!(won(&g), "{:?}", g.log);
+    assert!(!log_has(&g, "self-deck"));
+    assert!(g.player(P0).library.is_empty());
+}
+
+// ------------------------------------------------------------------ Karn's decking guard
+/// one coloured artifact creature token of P0's for each letter of `cols`: that many colours among Karn's other artifacts
+fn tokens(g: &mut Game, cols: &str) {
+    use sim_core::cards::Colors;
+    use sim_core::engine::zones::{self, Tokens};
+    for ch in cols.chars() {
+        let spec = Tokens {
+            types: vec!["thopter", "artifact"],
+            color: Some(Colors::from_letters(&ch.to_string())),
+            sick: false,
+            ..Tokens::new(1, 1)
+        };
+        zones::make_tokens(g, P0, spec).unwrap();
+    }
+}
+
+/// Karn on the battlefield as P0's commander, put down before any artifact (his trigger draws nothing), then `cols` coloured
+/// artifact tokens: his re-entering draws that many cards
+fn karn_with(g: &mut Game, cols: &str) -> PermId {
+    set_commander(g, P0, KARN);
+    let m = perm(g, P0, KARN);
+    g.player_mut(P0).cmd_in_zone = false;
+    g.perm_mut(m).is_cmd = true;
+    tokens(g, cols);
+    m
+}
+
+fn library_of(g: &mut Game, n: usize) {
+    g.player_mut(P0).library.truncate(n);
+}
+
+/// no outlet: the guard is as it was (a draw that leaves three or fewer is a blink the AI does not make)
+#[test]
+fn the_guard_still_blocks_a_blink_that_would_deck_without_an_outlet() {
+    let mut g = tbl();
+    let k = karn_with(&mut g, "WB");
+    library_of(&mut g, 5);
+    assert_eq!(reenter_bonus(&g, P0, k, false), Some(DECKING));
+    library_of(&mut g, 1);
+    assert_eq!(reenter_bonus(&g, P0, k, false), Some(DECKING));
+}
+
+/// an outlet on the battlefield: more draws than cards is a win, and a draw that leaves a few cards is just a draw
+#[test]
+fn an_outlet_lets_the_winning_draw_through() {
+    for outlet in [MANIAC, JACE] {
+        for (lib, want) in [(1, WIN), (0, WIN), (5, 3.0), (3, 3.0)] {
+            let mut g = tbl();
+            let k = karn_with(&mut g, "WB");
+            perm(&mut g, P0, outlet);
+            library_of(&mut g, lib);
+            // two draws: more than one card or an empty library wins; five or three cards left no floor to keep
+            assert_eq!(reenter_bonus(&g, P0, k, false), Some(want), "{outlet}, library {lib}");
+        }
+    }
+}
+
+/// an outlet that is phased out or without abilities lifts nothing
+#[test]
+fn a_dead_outlet_lifts_nothing_from_the_guard() {
+    for how in ["phased", "neutered"] {
+        let mut g = tbl();
+        let k = karn_with(&mut g, "WB");
+        let o = perm(&mut g, P0, MANIAC);
+        match how {
+            "phased" => g.perm_mut(o).phased = true,
+            _ => g.perm_mut(o).neutered = true,
+        }
+        library_of(&mut g, 1);
+        assert_eq!(reenter_bonus(&g, P0, k, false), Some(DECKING), "{how}");
+    }
+}
+
+/// Karn's own cast (his card-code priority): no outlet and a library no larger than his draw is a loss, so he is not cast
+#[test]
+fn karn_is_not_cast_when_his_draw_would_deck_without_an_outlet() {
+    use sim_core::ai::decks::deck_prio_f;
+    let prio = |g: &mut Game, lib: usize| -> f64 {
+        library_of(g, lib);
+        let c: CardId = card(g, KARN);
+        deck_prio_f(g, P0, c)
+    };
+    // two colours among his other artifacts: two cards
+    let mut g = tbl();
+    tokens(&mut g, "WB");
+    assert!(prio(&mut g, 3) > 0.0, "two draws leave a card");
+    assert_eq!(prio(&mut g, 2), 0.0, "two draws take the whole library");
+    assert_eq!(prio(&mut g, 1), 0.0, "the second draw is from an empty library");
+    // an outlet: he is worth casting again, and his draw wins
+    perm(&mut g, P0, MANIAC);
+    assert!(prio(&mut g, 2) > 0.0);
+    assert!(prio(&mut g, 1) > 0.0);
+    // the outlet phased out: no
+    let o = perms_named(&g, P0, MANIAC)[0];
+    g.perm_mut(o).phased = true;
+    assert_eq!(prio(&mut g, 1), 0.0);
+}
+
+/// the whole thing in the engine: Karn enters with an outlet and a small library, and the draws win; without it the AI loses
+#[test]
+fn karns_enter_draw_wins_with_an_outlet_and_decks_without() {
+    let mut g = tbl();
+    perm(&mut g, P0, MANIAC);
+    tokens(&mut g, "WB");
+    library_of(&mut g, 1);
+    perm(&mut g, P0, KARN); // his trigger draws two: the second draw is from an empty library
+    assert!(won(&g), "{:?}", g.log);
+    let mut g = tbl();
+    tokens(&mut g, "WB");
+    library_of(&mut g, 1);
+    perm(&mut g, P0, KARN);
+    assert!(g.player(P0).decked || !g.player(P0).alive, "without an outlet the draw from an empty library loses");
+}

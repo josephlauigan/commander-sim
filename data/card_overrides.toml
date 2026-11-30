@@ -1159,7 +1159,7 @@ note = "{C}, or any colour for a legendary spell"
 
 ["Demonic Consultation"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "two lines. (1) Combo piece of Thassa's Oracle + Demonic Consultation / Tainted Pact: assembly, casting and responses are simulated; the loop itself resolves as its result. (2) The karn_gilded deck's self-deck backup win (impls/karn_gilded_selfdeck.rs, a hand_options line; the plan row keeps its cast value 0 so it is never a plain tutor): with Laboratory Maniac or Jace, Wielder of Mysteries live on the battlefield (repl::labman: not phased out, abilities on), a winning draw payable with the mana left (Jace's +1, Brainstorm or Visions of Beyond in the real hand) and an opponent whose library is not already empty, the AI casts it in its own main phase (a dry run on a copy of the game with the opponents' hands removed must win first), names a card that is not in the library as it resolves (all of it is exiled) and draws. The outlet is read again at resolution: if it was removed in response, it names the best card below the six it exiles, puts it into the hand and stops. A person casts it in practice mode and names the card (human::thanos). Limits: the AI casts it only in its own main phase with the draw in the same phase (never at the end of an opponent's turn or the upkeep); Stroke of Genius, Karn re-entering and the draw step are not used as the winning draw; the AI casts no protection for the line, so an answer to the draw spell that removes the outlet loses the game, as at the table"
 
 ["Demonlord Belzenlok"]
 tags = "leg pow=6 fly trample bomb=6"
@@ -4926,7 +4926,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "cast only in the Thassa's Oracle combo (needs a library with no duplicate names); combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "two lines. (1) Combo piece of Thassa's Oracle + Demonic Consultation / Tainted Pact (needs a library with no duplicate names): assembly, casting and responses are simulated; the loop itself resolves as its result. (2) The karn_gilded deck's self-deck backup win (impls/karn_gilded_selfdeck.rs, a hand_options line; the plan row keeps its cast value 0 so it is never a plain tutor or draw): the same conditions as Demonic Consultation, plus a library with no two cards of one name (the deck has 100 unique names and no basic lands) and {1}{B} left with the draw's mana; the AI declines every card, so the whole library is exiled, and draws. Consultation is cast first when both can be. The outlet is read again at resolution: if it was removed in response, the AI takes the first card and stops. A person casts it in practice mode and takes or declines each card, or declines the rest in one answer (human::thanos). Limits: as Demonic Consultation's"
 
 ["Tajic, Legion's Edge"]
 tags = "leg human pow=3 tgh=2 haste"
