@@ -665,7 +665,6 @@ cards = [
   "Notion Thief",
   "Path to Exile",
   { card = "Plaza of Heroes", copies = 2 },
-  "Prayer of Binding",
   "Puresteel Paladin",
   "Read the Bones",
   "Silence the Echo",
@@ -696,7 +695,7 @@ cards = [
 ]
 
 [deck.trostani]
-# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow and the nine cards of the 11/27 swaps: `have`) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed. 2026-11-28: Black Panther, Wakandan King replaces Anointed Procession (JD's choice); proxy until JD says whether he owns it. 2026-11-28: Guiding Hydra replaces Beast Whisperer (JD's choice); proxy until JD says whether he owns it. 2026-11-28: Call of the Conclave replaces Sterling Grove (JD's choice); proxy until JD says whether he owns it.
+# 2026-11-27: registered from JD's list. Ownership is not confirmed: every card is recorded as proxy (JD owns Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow and the nine cards of the 11/27 swaps: `have`) (the Karn, Legacy Reforged precedent) until JD marks which ones he has; the deck is unconfirmed. 2026-11-28: Black Panther, Wakandan King replaces Anointed Procession (JD's choice); proxy until JD says whether he owns it. 2026-11-28: Guiding Hydra replaces Beast Whisperer (JD's choice); proxy until JD says whether he owns it. 2026-11-28: Call of the Conclave replaces Sterling Grove (JD's choice); proxy until JD says whether he owns it. 2026-11-29 (JD): Prayer of Binding (his spare copy, now `have`) replaces Teferi's Protection (a proxy, now out).
 have = [
   "Cartographer's Survey",
   "Follow the Lumarets",
@@ -708,6 +707,7 @@ have = [
   "Topiary Lecturer",
   "Vinelasher Adept",
   "Felidar Retreat",
+  "Prayer of Binding",
   "Witch Enchanter // Witch-Blessed Meadow",
 ]
 proxy = [
@@ -767,7 +767,6 @@ proxy = [
   "Swords to Plowshares",
   "Sylvan Library",
   "Talisman of Unity",
-  "Teferi's Protection",
   "Temple Garden",
   "Thalia, the Survivor",
   "The Doctor, EMH",

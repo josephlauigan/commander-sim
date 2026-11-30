@@ -6,13 +6,13 @@ to each creature that enters and blinks creatures to replay their enters trigger
 toughness of every other creature entering, so the more counters a creature enters with, the more life it gives. The life
 total is the win condition: Archangel of Thune turns each gain into counters on the whole team, Felidar Sovereign wins at 40
 life, Aetherflux Reservoir spends 50 life as 50 damage, and Craterhoof Behemoth ends a wide
-board. It is weak to a sweeper cast before the engine is out, to exile effects on Trostani and Doubling Season, and to a
+board. It is weak to a sweeper cast before the engine is out, to exile effects on Trostani and Doubling Season, to an exile, bounce or -X/-X sweeper (nothing answers one), and to a
 table that races it before the life total climbs.
 
 | | |
 |---|---|
 | **Commander** | Trostani, Selesnya's Voice ({G}{G}{W}{W}, 2/5 Dryad) |
-| **Bracket** | 3: one Game Changer (Teferi's Protection) and no two-card infinite combo (see "Bracket and Rule 0") |
+| **Bracket** | 3: no Game Changers and no two-card infinite combo (see "Bracket and Rule 0") |
 | **Simulator** | deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
 
 ## Strategy
@@ -32,8 +32,9 @@ equal to that creature's toughness. {1}{G}{W}, {T}: Populate.*
 - **Rhox Faithmender doubles every gain,** and Archangel of Thune and Heliod, Sun-Crowned trigger once per gain event, not
   per point, so one big gain is worth the same counters as one small one.
 - **If she dies,** recast her from the command zone; the deck keeps working without her, at a lower life total. Her five
-  toughness makes her hard to damage out, so the threats are exile, bounce and "destroy" effects: Heroic Intervention,
-  Flawless Maneuver (free while you control a commander) and Teferi's Protection cover them.
+  toughness makes her hard to damage out, so the threats are exile, bounce and "destroy" effects: Heroic Intervention
+  (hexproof stops targeted exile and bounce, indestructible stops destroy), Flawless Maneuver (free while you control a commander) and
+  Akroma's Will (destroy effects only) cover them.
 
 ### The packages
 
@@ -51,7 +52,7 @@ Each package has a job. The 64 spells split as follows (Trostani is the 100th ca
 | Tokens and populate (4) | Call of the Conclave, Felidar Retreat, Elspeth Sun's Champion, Ugin the Ineffable | Tokens for Trostani to copy and for Doubling Season to double: Call of the Conclave makes a 3/3 Centaur for {G}{W} (the biggest copy for populate), Felidar Retreat a 2/2 Cat Beast on each land drop (or a +1/+1 counter on each creature), Elspeth three Soldiers a turn, Ugin a 2/2 Spirit a turn that draws the exiled card when it leaves |
 | Draw and selection (5) | Guardian Project, Sylvan Library, Follow the Lumarets, Malevolent Rumble, Something Worth Saving | Refill; the creature-heavy list triggers Guardian Project constantly. The three cheap selection spells find a creature, land or permanent (Follow the Lumarets takes two with a life gain that turn); Malevolent Rumble and Something Worth Saving put the other cards into the graveyard, and the deck cannot get them back |
 | Tutors (2) | Green Sun's Zenith, Eladamri's Call | Find a creature (Zenith: a green one, X or less) or any creature (Eladamri's Call) |
-| Interaction and protection (8) | Swords to Plowshares, Path to Exile, Generous Gift, Darksteel Mutation, Heroic Intervention, Teferi's Protection, Akroma's Will, Flawless Maneuver | Spot removal, and the four cards that protect the engine from a sweeper or exile (Witch Enchanter, counted with the lands, is the artifact and enchantment answer) |
+| Interaction and protection (8) | Swords to Plowshares, Path to Exile, Generous Gift, Darksteel Mutation, Heroic Intervention, Prayer of Binding, Akroma's Will, Flawless Maneuver | Spot removal (Prayer of Binding is a flash enchantment that exiles any opposing nonland permanent until it leaves, and gains 2), and the three cards that protect the engine from a sweeper or exile (Witch Enchanter, counted with the lands, is the artifact and enchantment answer) |
 
 Plus 35 lands (see "Mana").
 
@@ -157,11 +158,11 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 
 - **Doubling Season, Branching Evolution, Cathars' Crusade** and the other enchantments are
   vulnerable to Boseiju-style effects, Austere Command and Nevinyrral's Disk (Heliod is indestructible, so only exile or bounce removes
-  it), and nothing in the deck gives them shroud: protect them with Heroic Intervention or Teferi's Protection (Flawless Maneuver and
+  it), and nothing in the deck gives them shroud: protect them with Heroic Intervention (Flawless Maneuver and
   Akroma's Will give indestructible to creatures only).
-- **Against a sweeper:** Teferi's Protection (cast in response; your permanents phase out and come back in your untap step),
-  Heroic Intervention (hexproof and indestructible) and Flawless Maneuver (indestructible) all save the board in a
-  different way; Akroma's Will gives indestructible and protection from each colour. Phasing leaves counters on the permanents.
+- **Against a sweeper:** Heroic Intervention (hexproof and indestructible) and Flawless Maneuver (indestructible) save the board from a
+  destroy sweeper; Akroma's Will gives indestructible and protection from each colour. Nothing answers an exile, bounce or -X/-X
+  sweeper (Farewell, an overloaded Cyclonic Rift, Toxic Deluge), and nothing shields the deck from lethal damage or a drain or combo win.
 - **Boseiju, Who Endures** answers a problem artifact, enchantment or nonbasic land from the hand for {1}{G} (one less for each legendary creature you control).
 
 ## What the simulator cannot do yet
@@ -171,15 +172,15 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
   Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
   and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
-  {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention or
-  Teferi's Protection, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
+  {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
 - **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
   Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
   (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
 - **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
   her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
   Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
-- **Teferi's Protection is Approximate** (see `documents/design-teferis-protection-phasing.md`).
+- **Prayer of Binding's AI:** the AI casts it when an opposing nonland permanent is worth exiling and holds it otherwise; it does not weigh the card it holds when
+  choosing what to protect or what to destroy, so an opponent's removal of the enchantment frees that card.
 
 ## Mana
 
@@ -203,7 +204,7 @@ tapped and makes {G} only, and Talisman of Unity, {G} or {W} for 1 damage to you
 
 ## Bracket and Rule 0
 
-Bracket 3: one Game Changer (Teferi's Protection) and no two-card infinite combo. There are no extra turns and no mass
+Bracket 3: no Game Changers and no two-card infinite combo. There are no extra turns and no mass
 land destruction. Tell the table before the game about Aetherflux Reservoir (50 damage for 50 life, as often as the
 life total allows), that the deck has two sweepers (Austere Command and Sunblast Angel) it only casts when behind, and that Archon of
 Absolution and Sphere of Safety make attacking you cost mana.
@@ -217,13 +218,13 @@ Absolution and Sphere of Safety make attacking you cost mana.
 
 **Planeswalkers (2).** Elspeth Sun's Champion, Ugin the Ineffable
 
-**Enchantments (9).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Sphere of Safety, Sylvan Library
+**Enchantments (10).** Branching Evolution, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Innkeeper's Talent, Prayer of Binding, Sphere of Safety, Sylvan Library
 
 **Artifacts (5).** Aetherflux Reservoir, Arcane Signet, Moss Diamond, Sol Ring, Talisman of Unity
 
 **Sorceries (7).** Austere Command, Call of the Conclave, Cartographer's Survey, Cultivate, Follow the Lumarets, Green Sun's Zenith, Malevolent Rumble
 
-**Instants (10).** Akroma's Will, Eladamri's Call, Ephemerate, Flawless Maneuver, Generous Gift, Heroic Intervention, Path to Exile, Something Worth Saving, Swords to Plowshares, Teferi's Protection
+**Instants (9).** Akroma's Will, Eladamri's Call, Ephemerate, Flawless Maneuver, Generous Gift, Heroic Intervention, Path to Exile, Something Worth Saving, Swords to Plowshares
 
 ## Import list (100)
 
@@ -279,6 +280,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Moss Diamond
 1 Path of Ancestry
 1 Path to Exile
+1 Prayer of Binding
 1 Restoration Angel
 1 Rhox Faithmender
 1 Satyr Wayfinder
@@ -292,7 +294,6 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Swords to Plowshares
 1 Sylvan Library
 1 Talisman of Unity
-1 Teferi's Protection
 1 Temple Garden
 1 Thalia, the Survivor
 1 The Doctor, EMH

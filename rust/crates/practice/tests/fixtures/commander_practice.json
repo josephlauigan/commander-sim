@@ -6446,8 +6446,8 @@
       },
       "deck": "trostani",
       "events": 81,
-      "game_hash": "17e143de55b73c0d",
-      "hash": "2cf64a3f14bb1009",
+      "game_hash": "c580f098049dfe58",
+      "hash": "832806d00f3c4668",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -6470,8 +6470,8 @@
       },
       "deck": "trostani",
       "events": 71,
-      "game_hash": "40965438420ddc54",
-      "hash": "aa7e0ec039d30ee0",
+      "game_hash": "9ec31c5971871efb",
+      "hash": "6b734e748c210ef5",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

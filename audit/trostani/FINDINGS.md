@@ -3,7 +3,7 @@
 The deck's living list of strengths and weaknesses and what was tested.
 
 **List:** `decklists/JD/trostani-selesnya-counters-blink.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
-slots (34 lands and one modal double-faced card) and 64 spells; one Game Changer). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
+slots (34 lands and one modal double-faced card) and 64 spells; no Game Changers). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
 only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
 
 ## Plan (what the deck is meant to do)
@@ -106,6 +106,24 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
   - *One order prompt for each creature.* A person with several counter effects out (Doubling Season, Branching Evolution, Conclave
     Mentor) is asked how to order them once for each other creature, every combat.
   - *A trigger with nothing to do is not put on the stack* (no other creature, or no counter on the Hydra), as for the other cards of this engine.
+
+### Prayer of Binding for Teferi's Protection (2026-11-29): modelled, not simulated
+JD's choice. Package-level (protection to removal; Opus's read of the guide and the code is in `/tmp/handoff/trostani-opus-prayer-plan.md`): engine protection goes from four cards
+to three and removal from four to five; the deck now has no Game Changers (bracket stays 3). The paired test (Prayer of Binding against Teferi's Protection, t3 and t4,
+loose, explain on) is not run and needs JD's approval.
+- **Loss (accepted by JD 11/29):** Teferi's Protection was the only answer to an exile, bounce or -X/-X sweeper (Farewell, an overloaded Cyclonic Rift, Toxic Deluge: one or two of
+  each in the t3 and t4 pods by a rough count of the pool lists), the only shield against lethal damage and drain or combo wins, and with Heroic Intervention one of two cards protecting
+  the non-creature permanents. Heroic Intervention, Flawless Maneuver and Akroma's Will still cover destroy sweepers (Blasphemous Act, Austere Command).
+- **Model:** Prayer of Binding is Full (`impls/zur.rs`, the Oblivion Ring helpers): exile the best opposing nonland permanent until it leaves, gain 2. Tests in
+  `cards_trostani_prayer.rs`: the AI casts it with four lands (one white) at a worthy target and holds it with none or without white; Archangel of Thune sees one gain event; the
+  exiled card returns when Prayer leaves.
+- **Engine changes:** (1) `data/card_overrides.toml` gives Prayer of Binding the tags `rem=exile tgt=nl flash` (as Cast Out), so the AI's removal logic treats it as removal; before it
+  carried only `flash`. (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`holds_exile` in `impls/yoshimaru_p6.rs`): it had scored Prayer of Binding 3.0 and would
+  return it, handing the opponent's card back. The change also applies to the Arzakon deck (it plays Kirin); a same-seed check of arzakon is not run and needs JD's approval.
+- **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
+  code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap); in practice mode the human
+  target list for Prayer does not apply Tymna's hexproof-from filter.
+- **Spellbook:** two near-combos in `data/spellbook/trostani.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
 
 ### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
 JD's choice. A slot-for-slot swap in the Emiel and blink package (mana value 3 to 2, one white pip instead of two). The paired test (Ennis against
@@ -211,14 +229,14 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 
 **AI gaps no batch built**
 - Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,
-  Teferi's Protection, populate) is not built.
+  populate) is not built.
 - Austere Command: a known gap in the AI's mode choice, listed by the 2026-11-27 session; its exact cause is not recorded
   here, so look at the card code before quoting it.
 - Anointed Procession (cut 2026-11-28 for Black Panther) had the lowest cast priority of the engine cards (32) and lost its turn's
   mana to other four-drops. The card code in `trostani_misc.rs` still lists it; no other deck's list is affected.
 
 **Waivers JD approved (2026-11-27)**
-- Teferi's Protection stays Approximate. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
+- Teferi's Protection left this deck on 2026-11-29 (Prayer of Binding); its Approximate waiver still applies to the arzakon and karn_gilded decks. The Aetherflux Reservoir AI takes the 50-life shot (with target-legality, can-it-kill
   and upkeep-win holds). Same-seed drift checks stand in for re-baselines where the card changes no other deck.
 
 ## Effects on other decks (to verify before the PR is final)

@@ -11,7 +11,7 @@ use crate::flow::Res;
 use crate::hooks::{Registry, Src};
 use crate::human::{Target, choices, legal};
 use crate::ids::{PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{DataKey, Game, Val};
 
 const KIRIN: &str = "Sunpearl Kirin";
 
@@ -164,14 +164,19 @@ fn empty_trigger(g: &mut Game, p: PlayerId, src: Src) -> Res {
     Ok(())
 }
 
+/// the permanent holds a card in exile until it leaves the battlefield (Oblivion Ring, Prayer of Binding and the like)
+fn holds_exile(g: &Game, m: PermId) -> bool {
+    matches!(g.perm(m).data.get(DataKey::Oring), Some(Val::List(v)) if !v.is_empty())
+}
+
 /// the AI's choice (see `kirin_etb`): the highest score, the replay value of a permanent (at least 2) or what a token's
 /// card is worth over the token (1.5 less its worth, when positive and more than half a card)
 fn ai_choice(g: &Game, p: PlayerId, src: PermId) -> Option<Back> {
     let mut best: Option<(Back, f64)> = None;
     for m in g.player(p).perms.iter().copied().filter(|&m| m != src && nonland(g, p, m, src)) {
         let x = g.perm(m);
-        if x.is_cmd {
-            continue;
+        if x.is_cmd || holds_exile(g, m) {
+            continue; // returning an Oblivion Ring family permanent frees the card it holds
         }
         let score = if x.token {
             let v = 1.5 - pval(g, m);
