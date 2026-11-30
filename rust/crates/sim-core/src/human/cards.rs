@@ -367,7 +367,18 @@ fn target_labels(g: &Game, p: PlayerId, tg: &[Target]) -> Vec<String> {
 /// a copy of an ability that does damage to a target (Rings of Brighthearth, Peter Parker's Camera) chooses its target
 /// anew from everything damage can hit; "keep the target" (or no other target) keeps `t`
 pub(super) fn new_damage_target(g: &Game, p: PlayerId, prompt: &str, t: Target) -> Res<Target> {
-    let tg = choices::damage_targets(g, p, Default::default());
+    new_damage_target_from(g, p, prompt, t, Default::default())
+}
+
+/// `new_damage_target` for a coloured source: a creature with protection from that colour is not offered
+pub(super) fn new_damage_target_from(
+    g: &Game,
+    p: PlayerId,
+    prompt: &str,
+    t: Target,
+    colours: crate::cards::Colors,
+) -> Res<Target> {
+    let tg = choices::damage_targets(g, p, colours);
     if tg.is_empty() {
         return Ok(t);
     }
@@ -805,7 +816,8 @@ fn bombardment(_g: &Game) -> Vec<PermAbility> {
         if cre.is_empty() {
             return Ok(Some("You have no creature to sacrifice.".into()));
         }
-        let tg = choices::damage_targets(g, p, Default::default());
+        let red = crate::engine::values::colors_of(g, m); // a red source: protection from red makes a target illegal
+        let tg = choices::damage_targets(g, p, red);
         let labels = target_labels(g, p, &tg);
         let Some(k) = pick(g, p, "target", "Goblin Bombardment: 1 damage to which target?", &labels)? else {
             return Ok(None);
@@ -820,7 +832,13 @@ fn bombardment(_g: &Game) -> Vec<PermAbility> {
         let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
         crate::engine::stack::ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, is_copy| {
             let t = if is_copy {
-                new_damage_target(g, p, "The copy of Goblin Bombardment's ability: 1 damage to which target?", tg[k])?
+                new_damage_target_from(
+                    g,
+                    p,
+                    "The copy of Goblin Bombardment's ability: 1 damage to which target?",
+                    tg[k],
+                    red,
+                )?
             } else {
                 tg[k]
             };

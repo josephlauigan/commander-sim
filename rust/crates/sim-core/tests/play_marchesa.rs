@@ -125,6 +125,30 @@ fn goblin_bombardment_kills_a_one_toughness_creature() {
 }
 
 #[test]
+fn goblin_bombardment_cannot_target_a_creature_with_protection_from_red() {
+    // Goblin Bombardment is a red source: a creature with protection from red (Apostle's Blessing) is not a legal target
+    let mut g = table(&["seph", "cloud"]);
+    perm(&mut g, P0, "Goblin Bombardment");
+    let rat = perm(&mut g, P0, "Burglar Rat");
+    let elves = perm(&mut g, P1, "Llanowar Elves");
+    g.perm_mut(elves).eot_kw.push("pro_R");
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let spy_seen = seen.clone();
+    let spy: F = Box::new(move |r| {
+        if r.prompt.starts_with("Goblin Bombardment: 1 damage") {
+            *spy_seen.lock().unwrap() = r.choices.clone();
+        }
+        Answer::Decline // cancel at the target pick: nothing is sacrificed
+    });
+    main(&mut g, P0, vec![act(json!({"do": "use", "perm": 0})), pick(0), spy]);
+    let offered = seen.lock().unwrap().clone();
+    assert!(!offered.is_empty(), "the target prompt was reached");
+    assert!(offered.iter().any(|x| x.contains("Burglar")), "an unprotected creature is offered: {offered:?}");
+    assert!(!offered.iter().any(|x| x.contains("Llanowar")), "protection from red: not offered: {offered:?}");
+    assert!(g.player(P0).perms.contains(&rat), "cancelling pays no cost");
+}
+
+#[test]
 fn goblin_bombardment_needs_a_creature() {
     let mut g = table(&["seph", "cloud"]);
     let b = perm(&mut g, P0, "Goblin Bombardment");
