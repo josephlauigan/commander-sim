@@ -114,6 +114,7 @@ fn snuff_out_at_4_or_5_life_is_the_persons_choice() {
     let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves")]);
     assert!(!in_hand(&g, P0, "Snuff Out"), "cast; told {:?} asked {:?}", told(&h), asked(&h));
     assert_eq!(g.player(P0).life, 0, "paid 4 of 4");
+    assert!(!g.player(P0).alive, "a player at 0 life is out of the game");
 }
 
 #[test]
@@ -140,7 +141,8 @@ fn snuff_out_with_a_cost_increase_needs_the_tax_in_mana() {
 fn snuff_out_cancelled_at_the_target_choice_pays_nothing() {
     let mut g = table_with_snuff("Swamp");
     let life = g.player(P0).life;
-    main(&mut g, P0, vec![cast0(), cancel()]);
+    let h = main(&mut g, P0, vec![cast0(), cancel()]);
+    assert!(asked(&h).iter().any(|a| a.contains("Snuff Out: choose a target")), "the target prompt: {:?}", asked(&h));
     assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life, 0), "nothing paid");
     assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"));
     // with mana, also cancelling at "how do you pay?" (after the target)
@@ -155,12 +157,156 @@ fn snuff_out_cancelled_at_the_target_choice_pays_nothing() {
 fn snuff_out_offers_only_nonblack_creatures() {
     let mut g = table_with_snuff("Swamp");
     perm(&mut g, P1, "Grave Titan"); // black
+    let life = g.player(P0).life;
     let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves")]);
     let t: Vec<_> = h.asked().into_iter().filter(|r| r.prompt.contains("choose a target")).collect();
     assert_eq!(t.len(), 1, "asked {:?}", asked(&h));
     assert_eq!(t[0].choices.len(), 2, "only the Elves, and cancel: {:?}", t[0].choices);
     assert!(t[0].choices[0].contains("Llanowar Elves"), "{:?}", t[0].choices);
     assert!(has_perm(&g, P1, "Grave Titan"));
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "the chosen target died; told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, life - 4, "4 life paid");
+    assert!(in_gy(&g, P0, "Snuff Out"));
+}
+
+// ------------------------------------------------------------------ K'rrik: the {B} is not paid, so nothing is asked
+
+const KRRIK: &str = "K'rrik, Son of Yawgmoth";
+
+fn never_asked_about_phyrexian(h: &ScriptHuman) -> bool {
+    !asked(h).iter().any(|a| a.contains("with mana or life"))
+}
+
+#[test]
+fn krrik_snuff_out_for_4_life_costs_exactly_4_and_asks_nothing_more() {
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P0, KRRIK);
+    let life = g.player(P0).life;
+    // a trap answer: a cancel at any prompt after the life is paid would leave the card in hand
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves"), cancel()]);
+    assert!(never_asked_about_phyrexian(&h), "asked {:?}", asked(&h));
+    assert!(!has_perm(&g, P1, "Llanowar Elves") && in_gy(&g, P0, "Snuff Out"), "told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, life - 4, "exactly 4 life (no 2 more for the {{B}})");
+    assert_eq!(pool_total(&g, P0), 0);
+}
+
+#[test]
+fn krrik_snuff_out_with_a_cost_increase_pays_the_tax_and_4_life_and_asks_nothing_more() {
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P0, KRRIK);
+    perm(&mut g, P1, "Thalia, Guardian of Thraben");
+    pool(&mut g, P0, &[('R', 1)]);
+    let life = g.player(P0).life;
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves"), cancel()]);
+    assert!(never_asked_about_phyrexian(&h), "asked {:?}", asked(&h));
+    assert!(!has_perm(&g, P1, "Llanowar Elves") && in_gy(&g, P0, "Snuff Out"), "told {:?}", told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life - 4, 0), "4 life and the {{1}} tax");
+}
+
+#[test]
+fn krrik_snuff_out_cancelled_before_anything_is_paid_leaves_everything() {
+    // the prompts left are the target and "how do you pay?": a cancel at either pays nothing
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P0, KRRIK);
+    perm(&mut g, P1, "Thalia, Guardian of Thraben");
+    pool(&mut g, P0, &[('R', 1)]);
+    let life = g.player(P0).life;
+    main(&mut g, P0, vec![cast0(), cancel()]);
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life, 1));
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"));
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P0, KRRIK);
+    pool(&mut g, P0, &[('B', 5)]);
+    let life = g.player(P0).life;
+    main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves"), cancel()]);
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life, 5));
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"));
+}
+
+/// preservation: K'rrik with the generic mana but no black mana: {3} and 2 life for the {B} is still a way to pay, not
+/// forced into the 4 life alternative
+#[test]
+fn krrik_snuff_out_may_still_pay_the_generic_mana_and_2_life_for_the_black() {
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P0, KRRIK);
+    pool(&mut g, P0, &[('R', 3)]);
+    let life = g.player(P0).life;
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves"), by_text("pay {3}{B}")]);
+    assert!(asked(&h).iter().any(|a| a.contains("Snuff Out: how do you pay?")), "asked {:?}", asked(&h));
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "told {:?}", told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life - 2, 0), "{{3}} and 2 life");
+}
+
+// ------------------------------------------------------------------ a life total that can't change
+
+#[test]
+fn snuff_out_with_a_locked_life_total_is_not_a_free_cast() {
+    // Flare of Fortitude, Teferi's Protection: life_locked; losing life changes nothing, so the 4 life can't be paid
+    let mut g = table_with_snuff("Swamp");
+    g.player_mut(P0).life_locked = true;
+    let life = g.player(P0).life;
+    let h = main(&mut g, P0, vec![cast0()]);
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"), "refused; told {:?}", told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life, 0));
+    // with mana only the mana way is offered
+    let mut g = table_with_snuff("Swamp");
+    g.player_mut(P0).life_locked = true;
+    pool(&mut g, P0, &[('B', 5)]);
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves")]);
+    assert!(!asked(&h).iter().any(|a| a.contains("how do you pay")), "no choice: {:?}", asked(&h));
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "cast for mana; told {:?}", told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (life, 1), "{{3}}{{B}} paid");
+}
+
+#[test]
+fn snuff_out_with_a_locked_life_total_and_a_cost_increase_spends_nothing() {
+    // the {1} tax is not paid for an alternative whose life can't be paid
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P1, "Thalia, Guardian of Thraben");
+    pool(&mut g, P0, &[('R', 1)]);
+    g.player_mut(P0).life_locked = true;
+    let h = main(&mut g, P0, vec![cast0()]);
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"), "refused; told {:?}", told(&h));
+    assert_eq!((g.player(P0).life, pool_total(&g, P0)), (40, 1), "nothing spent");
+}
+
+// ------------------------------------------------------------------ the Swamp must be one now
+
+#[test]
+fn snuff_out_counts_a_land_that_is_a_swamp_now_urborg() {
+    let mut g = table_with_snuff("Urborg, Tomb of Yawgmoth");
+    let life = g.player(P0).life;
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves")]);
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "Urborg is a Swamp; told {:?} asked {:?}", told(&h), asked(&h));
+    assert_eq!(g.player(P0).life, life - 4);
+}
+
+#[test]
+fn snuff_out_does_not_count_a_swamp_dual_under_blood_moon() {
+    let mut g = table_with_snuff("Godless Shrine");
+    perm(&mut g, P1, "Blood Moon");
+    let life = g.player(P0).life;
+    let h = main(&mut g, P0, vec![cast0()]);
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"), "refused; told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, life);
+}
+
+#[test]
+fn snuff_out_counts_a_basic_swamp_under_blood_moon() {
+    let mut g = table_with_snuff("Swamp");
+    perm(&mut g, P1, "Blood Moon");
+    let h = main(&mut g, P0, vec![cast0(), by_text("Llanowar Elves")]);
+    assert!(!has_perm(&g, P1, "Llanowar Elves"), "a basic Swamp keeps its type; told {:?}", told(&h));
+}
+
+#[test]
+fn snuff_out_does_not_count_a_phased_out_swamp() {
+    let mut g = table_with_snuff("Swamp");
+    let l = g.player(P0).lands[0];
+    g.perm_mut(l).phased = true;
+    let h = main(&mut g, P0, vec![cast0()]);
+    assert!(in_hand(&g, P0, "Snuff Out") && has_perm(&g, P1, "Llanowar Elves"), "refused; told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, 40);
 }
 
 // ------------------------------------------------------------------ the AI keeps its own rule
@@ -177,4 +323,24 @@ fn the_ai_still_casts_snuff_out_for_4_life_with_a_swamp_above_12_life() {
     assert_eq!(g.player(P0).life, life - 4);
     assert_eq!(pool_total(&g, P0), 0);
     assert!(in_gy(&g, P0, "Snuff Out"));
+}
+
+/// preservation: the AI's Swamp test is the printed one, as it was (the person's is the current one)
+#[test]
+fn the_ai_keeps_its_printed_swamp_test() {
+    // Godless Shrine under Blood Moon is a Mountain now, but printed a Swamp: the AI still pays the 4 life
+    let mut g = table(&["sheoldred", "seph"]);
+    let c = hand(&mut g, P0, &["Snuff Out"])[0];
+    lands(&mut g, P0, "Godless Shrine", 1, false);
+    perm(&mut g, P1, "Blood Moon");
+    let elves = perm(&mut g, P1, "Llanowar Elves");
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[elves], 0, None).unwrap());
+    assert_eq!(g.player(P0).life, 36);
+    // Urborg is a Swamp now, but printed no Swamp: the AI still does not use it
+    let mut g = table(&["sheoldred", "seph"]);
+    let c = hand(&mut g, P0, &["Snuff Out"])[0];
+    lands(&mut g, P0, "Urborg, Tomb of Yawgmoth", 1, false);
+    let elves = perm(&mut g, P1, "Llanowar Elves");
+    assert!(!sim_core::ai::brain::cast_removal(&mut g, P0, c, &[elves], 0, None).unwrap());
+    assert_eq!(g.player(P0).life, 40);
 }
