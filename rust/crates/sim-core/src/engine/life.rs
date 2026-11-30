@@ -269,6 +269,7 @@ pub fn check_state(g: &mut Game) -> Res {
             crate::engine::zones::lands_entered(g, q)?; // a land put onto the battlefield without landfall's path
         }
     }
+    crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
     sba_toughness(g)?;
     sba_legend(g)?;
     sba_moon_saga(g)?;

@@ -606,6 +606,7 @@ pub fn next_turn(g: &mut Game, p: PlayerId) -> Res<Option<CardId>> {
         }
         x.sick = false;
     }
+    crate::impls::kr_weaponry::end_expired(g); // a Thran Weaponry pump that ended in this forecast stays ended
     let mut drew = None;
     if !crate::engine::values::has(g, p, Tag::Necro) && !crate::cardcode::skip_draw(g, p) {
         let top = known_top(g, p);
@@ -908,6 +909,7 @@ fn window_of(mut w: Game, p: PlayerId) -> Game {
         }
         w.player_mut(q).tapped_treasures = 0;
     }
+    crate::impls::kr_weaponry::end_expired(&mut w); // a Thran Weaponry pump that ended in this forecast stays ended
     w
 }
 

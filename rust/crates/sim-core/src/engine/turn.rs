@@ -772,6 +772,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
     }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Upkeep, Call::Player { p })?;
+        crate::impls::kr_weaponry::echo_lapse(g, p); // a Thran Weaponry with no abilities or phased out had no echo trigger now
     }
     cardcode::gy_upkeep(g)?;
     crate::impls::t6_copies::vanishing_upkeep(g, p)?; // --- card-models-2: vanishing (Flesh Duplicate)
@@ -1329,7 +1330,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             y.age += 1;
             continue;
         }
-        let nountap = card_tag(g, m, Tag::Nountap) || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"));
+        let nountap = card_tag(g, m, Tag::Nountap)
+            || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"))
+            || crate::impls::kr_weaponry::stays_tapped(g, p, m)?; // Thran Weaponry: "you may choose not to untap"
         let y = g.perm_mut(m);
         if !nountap {
             y.tapped = false; // Grim Monolith, Mana Vault; Encrust

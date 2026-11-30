@@ -328,48 +328,105 @@ fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
-/// the artifacts a Voltaic Key activation can untap: the Key itself (it is tapped by the cost) and every tapped artifact
-/// on the battlefield that p can target
+/// the artifacts a Key activation can untap: the Key itself (it is tapped by the cost) and every tapped artifact on the
+/// battlefield that the Key can legally target (`kr_weaponry::key_target_ok`: not shrouded, hexproof or protected, whoever
+/// controls it)
 fn key_targets(g: &Game, p: PlayerId, key: PermId) -> Vec<PermId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| {
-            let m = g.perm(x);
-            m.on_bf
-                && !m.phased
-                && (x == key || m.tapped)
-                && engine::values::is_artifact_perm(g, x)
-                && !(m.owner != p && engine::values::untargetable(g, x))
-        })
-        .collect()
+    let _ = p;
+    let mut out: Vec<PermId> = vec![];
+    // nonland permanents and lands (an artifact land is in `lands`; a token land can be in both: no duplicates)
+    for q in g.players.iter().filter(|q| q.alive) {
+        for &x in q.perms.iter().chain(q.lands.iter()) {
+            if (x == key || g.perm(x).tapped)
+                && crate::impls::kr_weaponry::key_target_ok(g, key, x)
+                && !out.contains(&x)
+            {
+                out.push(x);
+            }
+        }
+    }
+    out
 }
 
 /// Voltaic Key: {1}, {T}: untap target artifact (any artifact, the Key itself and an opponent's included). The person
 /// picks the target; the Key is tapped before the {1} is paid so it can't pay its own cost with its untap-chain mana
 fn voltaic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, false) {
+    untap_key(g, p, m, "Voltaic Key", crate::impls::kr_weaponry::voltaic_cost(g, p))
+}
+
+/// Galvanic Key (flash): {3}, {T}: untap target artifact, as Voltaic Key's but for {3}
+fn galvanic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    untap_key(g, p, m, "Galvanic Key", crate::impls::kr_weaponry::galvanic_cost(g, p))
+}
+
+/// Thran Weaponry: {2}, {T}: all creatures get +2/+2 for as long as it remains tapped. Each activation that resolves while
+/// it is tapped adds its own +2/+2 (`kr_weaponry::resolve_pump`); one that resolves with it untapped does nothing. The
+/// person holds priority on their own activation when they hold a ready Key (`kr_weaponry::person_window`): a Key
+/// activated in response untaps Weaponry and it can be activated again, every activation resolving with it tapped
+fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if g.perm(m).neutered {
+        return Ok(Some("Thran Weaponry has lost its abilities.".into()));
+    }
+    if engine::values::stopped(g, "Thran Weaponry") {
+        return Ok(Some("Disruptor Flute: Thran Weaponry's activated abilities can't be activated.".into()));
+    }
+    // `creature: true`: an artifact animated this turn (Karn, the Great Creator) is summoning sick and cannot pay {T}
+    if let Some(why) = tap_ok(g, m, true) {
+        return Ok(Some(why));
+    }
+    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p), "", "Thran Weaponry") {
+        return Ok(Some(why));
+    }
+    g.perm_mut(m).tapped = true; // the cost
+    crate::impls::kr_weaponry::untapped(g, m); // it was untapped: a pump left from before has ended
+    crate::glog!(g, "  {} activates Thran Weaponry", g.player(p).name);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        "all creatures get +2/+2 while it stays tapped",
+        Some(7.0),
+        None,
+        0.0,
+        |g, _is_copy| {
+            crate::impls::kr_weaponry::resolve_pump(g, m);
+            Ok(())
+        },
+    )?;
+    Ok(None)
+}
+
+/// "{N}, {T}: untap target artifact" of the Voltaic Key and the Galvanic Key. Refused (nothing spent) when the Key is tapped,
+/// has lost its abilities, is a summoning-sick animated artifact or the pool is short
+fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res<Why> {
+    if g.perm(m).neutered {
+        return Ok(Some(format!("{what} has lost its abilities.")));
+    }
+    if engine::values::stopped(g, what) {
+        return Ok(Some(format!("Disruptor Flute: {what}'s activated abilities can't be activated.")));
+    }
+    if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true;
-    let problem = mana::cost_problem(g, p, 1, "");
+    let problem = mana::cost_problem(g, p, cost, "");
     g.perm_mut(m).tapped = false;
     if let Some(why) = problem {
-        return Ok(Some(format!("Can't activate Voltaic Key. {why}")));
+        return Ok(Some(format!("Can't activate {what}. {why}")));
     }
     let cands = key_targets(g, p, m);
     let Some(t) =
-        super::cards::pick_perm(g, p, "target", "Voltaic Key: untap which artifact?", &cands, Some("cancel"))?
+        super::cards::pick_perm(g, p, "target", &format!("{what}: untap which artifact?"), &cands, Some("cancel"))?
     else {
         return Ok(None);
     };
     g.perm_mut(m).tapped = true;
-    if let Some(why) = pay(g, p, 1, "", "Voltaic Key") {
+    if let Some(why) = pay(g, p, cost, "", what) {
         g.perm_mut(m).tapped = false;
         return Ok(Some(why));
     }
-    crate::glog!(g, "  {} activates Voltaic Key: untap {}", g.player(p).name, g.perm(t).name);
+    crate::glog!(g, "  {} activates {what}: untap {}", g.player(p).name, g.perm(t).name);
     let nm = format!("untap {}", g.perm(t).name);
     stack::ability_run_w(g, p, Some(m), None, &nm, None, Some(t), 0.0, |g, is_copy| {
         let mut x = t;
@@ -380,16 +437,20 @@ fn voltaic_key(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 g,
                 p,
                 "target",
-                "Voltaic Key (copy): untap which artifact?",
+                &format!("{what} (copy): untap which artifact?"),
                 &cands,
                 Some("keep the target"),
             )? {
                 x = y;
             }
         }
-        if g.perm(x).on_bf && g.perm(x).tapped {
+        // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
+        // an opposing artifact with ward: the Key's controller pays it or the ability is countered
+        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)? {
             g.perm_mut(x).tapped = false;
+            crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
             crate::glog!(g, "    {} untaps", g.perm(x).name);
+            engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
         }
         Ok(())
     })?;
@@ -526,8 +587,15 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     if &*d.name == "Staff of Domination" {
         out.push(ability("draw N cards: untap for {1}, draw for {5} and tapping it, again and again", staff_draw));
     }
-    if &*d.name == "Voltaic Key" {
+    // a Key or Weaponry that lost its abilities (Tishana's Tidebinder) offers nothing
+    if &*d.name == "Voltaic Key" && !g.perm(m).neutered {
         out.push(ability("{1}, {T}: untap target artifact", voltaic_key));
+    }
+    if &*d.name == "Galvanic Key" && !g.perm(m).neutered {
+        out.push(ability("{3}, {T}: untap target artifact", galvanic_key));
+    }
+    if &*d.name == "Thran Weaponry" && !g.perm(m).neutered {
+        out.push(ability("{2}, {T}: all creatures get +2/+2 for as long as it remains tapped", weaponry));
     }
     if &*d.name == "Gleaming Splendor" {
         out.push(ability("{2}{W}: two target players each draw a card", splendor));

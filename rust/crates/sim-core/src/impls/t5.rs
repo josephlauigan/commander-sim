@@ -1032,6 +1032,7 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     tutor(g, p, "any", "Wishclaw Talisman")?;
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let opp = max_by(&opps, |q| threat(g, p, q)).unwrap();
+    crate::impls::kr_weaponry::control_changed(g, src);
     g.player_mut(p).perms.retain(|&x| x != src);
     g.perm_mut(src).owner = opp;
     g.player_mut(opp).perms.push(src);

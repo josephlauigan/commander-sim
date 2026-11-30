@@ -4677,7 +4677,7 @@ fn sneak_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
         .collect()
 }
 
-fn sneak_worth(g: &Game, p: PlayerId, c: CardId) -> f64 {
+pub(crate) fn sneak_worth(g: &Game, p: PlayerId, c: CardId) -> f64 {
     if &*g.db.get(c).name == "Blightsteel Colossus" && g.opps(p).next().is_some() {
         return 100.0;
     }

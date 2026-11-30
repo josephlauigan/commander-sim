@@ -917,6 +917,7 @@ pub fn resolve_blocks(
     crate::impls::karn::combat_pumps(g, p, &atk, d, &assign)?; // Mishra's Factory / Foundry pumps
     crate::impls::kr_model::jitte_combat(g, p, &atk, d, &assign)?; // Umezawa's Jitte: counters used in a fight
     crate::impls::karn_cards::hellkite_pump_lethal(g, p, &atk, d, &assign, &to_walker)?; // Steel Hellkite: {2}: +1/+0
+    crate::impls::kr_weaponry::weaponry_pump_lethal(g, p, &atk, d, &assign, &to_walker)?; // Thran Weaponry's loop, for lethal
     if g.humans.any() {
         step_priority(g, "blockers", Some(d), &atk)?; // practice mode: the declare blockers step's priority
         if g.end_combat {
@@ -1308,6 +1309,7 @@ pub fn resolve_blocks(
                             })
                             .collect();
                         for x in arts {
+                            crate::impls::kr_weaponry::control_changed(g, x);
                             g.player_mut(d).perms.retain(|&y| y != x);
                             let px = g.perm_mut(x);
                             px.owner = p;
@@ -1740,6 +1742,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             Ok(())
         })();
         let r = r.and_then(|_| crate::impls::t0_zurgo::end_of_combat(g, p)); // t0-zurgo: myriad tokens are exiled
+        let r = r.and_then(|_| crate::impls::kr_weaponry::end_of_combat(g, p)); // Thran Weaponry: a held-back Key ends the pump
         g.in_combat.clear();
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen

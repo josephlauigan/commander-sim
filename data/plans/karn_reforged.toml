@@ -44,5 +44,10 @@ cards = ["Mycosynth Golem"]
 when = ["hand:golem_followups>=1"]
 value = 84
 
+# Thran Weaponry package (2026-11-29, PROVISIONAL: untuned by any sim): no plan rows. The cast values of Thran Weaponry (40 with
+# Karn on the battlefield and a Key on the battlefield or in the real hand, else 0) and of Galvanic Key (45 with Karn out) are card
+# code (impls/kr_weaponry.rs `weaponry_prio`, `galvanic_prio`), because the plan conditions `hand:` and `commander-out` count
+# exiled cards staged in the hand and a phased-out commander. Voltaic Key keeps its derived priority (it is in another deck too).
+
 [sets]
 golem_followups = ["Blightsteel Colossus", "Wurmcoil Engine", "Cityscape Leveler", "Hangarback Walker", "Solemn Simulacrum", "Duplicant", "Foundry Inspector", "Karn, Legacy Reforged", "Ornithopter", "Platinum Angel", "Steel Hellkite", "Steel Overseer", "Triplicate Titan"]

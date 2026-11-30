@@ -18,7 +18,6 @@
 1 Foundry Inspector (fdc) 259
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
-1 Hammer of Nazahn (msc) 286
 1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
 1 Karn's Bastion (onc) 156
@@ -30,7 +29,6 @@
 1 Liquimetal Torque (sld) 2559
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
-1 Mazemind Tome (brr) 30
 1 Mind Stone (soc) 352
 1 Mishra's Bauble (sld) 2041
 1 Mishra's Workshop (atq) 81
@@ -62,8 +60,6 @@
 1 Sword of Feast and Famine (acr) 124
 1 Sword of Fire and Ice (2xm) 365
 1 Sword of Forge and Frontier (one) 244
-1 Sword of Truth and Justice (h1r) 32
-1 Sword of War and Peace (plst) 2XM-300
 1 Sword of the Animist (ltc) 355
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238

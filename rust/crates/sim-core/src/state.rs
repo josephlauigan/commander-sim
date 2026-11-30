@@ -59,8 +59,14 @@ pub enum DataKey {
     Dovin,
     /// a land made a creature by Druid Class's level 3
     DruidClass,
-    /// Mogg War Marshal's echo was dealt with ('done')
+    /// echo was dealt with: Mogg War Marshal and Urza's Blueprints, `Val::Str("done")`; Thran Weaponry, `Val::Player` of the
+    /// controller it was last handled for (`impls/kr_weaponry.rs`)
     Echo,
+    /// Thran Weaponry: the activations that resolved while it stayed tapped and are still in force, a `Val::List` with one
+    /// `Val::List` of `Val::Perm` for each (the creatures it covers: +2/+2 each while it stays tapped, `impls/kr_weaponry.rs`)
+    Pump,
+    /// Thran Weaponry: the Key (`Val::Perm`) the AI's loop held back to untap it at the end of combat and end the pump
+    PumpEnd,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,
     /// t0-zurgo: a myriad token copy, exiled at end of combat
@@ -1353,6 +1359,8 @@ pub struct Game {
     pub dsl_depth: u32,
     /// creatures with a power/toughness rule of their own (card code; Python's `g.selfpt`)
     pub selfpt: bool,
+    /// a Thran Weaponry activation resolved this game (the gate that turns on the read of its pump, `impls/kr_weaponry.rs`)
+    pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
@@ -1626,6 +1634,7 @@ impl Game {
             dsl_on: false,
             dsl_depth: 0,
             selfpt: false,
+            pump_live: false,
             blocking: vec![],
             fog: None,
             end_combat: false,
