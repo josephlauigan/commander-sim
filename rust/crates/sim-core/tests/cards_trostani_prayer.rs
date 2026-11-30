@@ -135,3 +135,28 @@ fn kirin_may_still_return_a_prayer_that_holds_nothing() {
     perm(&mut g, P0, KIRIN);
     assert!(!g.perm(pr).on_bf, "an empty Prayer is worth replaying");
 }
+
+/// a person is offered only permanents Prayer can exile: a permanent with hexproof from white is not in the list
+#[test]
+fn a_person_is_not_offered_a_permanent_with_hexproof_from_white() {
+    use std::sync::{Arc, Mutex};
+    let mut g = tbl();
+    let niv = perm(&mut g, P1, NIV);
+    g.perm_mut(niv).eot_kw.push("hx_W");
+    let wall = perm(&mut g, P1, WALL);
+    let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+    let copy = seen.clone();
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        copy.lock().unwrap().extend(r.choices.iter().map(ToString::to_string));
+        r.choices.iter().position(|s| s.contains("Wall")).map_or(Answer::Decline, Answer::Pick)
+    }));
+    g.humans.add(P0, h);
+    perm(&mut g, P0, PRAYER);
+    let offered = seen.lock().unwrap().clone();
+    assert!(offered.iter().any(|s| s.contains("Wall")), "the Wall is offered: {offered:?}");
+    assert!(!offered.iter().any(|s| s.contains("Niv")), "hexproof from white: not offered: {offered:?}");
+    assert!(!g.perm(wall).on_bf && g.perm(niv).on_bf, "the chosen Wall is exiled and the Dragon stays");
+}

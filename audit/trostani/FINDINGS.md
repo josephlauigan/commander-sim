@@ -123,10 +123,9 @@ loose, explain on) is not run and needs JD's approval.
   spell target (`human/legal.rs` `spell_targets` returns none for Prayer: it is cast with no target and its enters trigger asks, and a person may take no permanent and still gain 2); (2) Sunpearl Kirin's AI skips a permanent that holds an exiled card (`common::holds_live_exile`, used in `impls/yoshimaru_p6.rs`: the `DataKey::Oring` list has an entry whose exiled object is still in exile): it had scored Prayer of Binding 3.0 and would
   return it, handing the opponent's card back. The change also applies to the Arzakon deck (it plays Kirin); a same-seed check of arzakon is not run and needs JD's approval. (3) Fixes from Sol's review (`adv_trostani_prayer.rs`): Prayer exiles nothing when it left the
   battlefield before its trigger resolved (the duration is over); it does not take an animated land; a person's choice is exiled whatever its AI value is (`common::oring_exile_min`).
-- **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family): see the list below.
+- **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family), T24 (a combo-response cast does not aim Prayer's trigger): see the list below. The human target list for Prayer now applies the hexproof-from and colour checks the AI path uses.
 - **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
-  code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap); in practice mode the human
-  target list for Prayer does not apply Tymna's hexproof-from filter (the AI path does).
+  code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap).
 - **Spellbook:** two near-combos in `data/spellbook/trostani.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
 
 ### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
@@ -232,11 +231,17 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
   `creature_tutor_shuffles_itself_back_after_finding_a_creature`). Fixing it changes every deck that plays the card, so it needs same-seed checks first.
 - T21 (put to JD, not accepted): the AI never casts Prayer of Binding at an opponent's end step or to stop a lethal attacker, though it has flash (ignored tests
   `ai_uses_flash_prayer_at_opponents_end_step`, `ai_uses_flash_prayer_to_stop_a_lethal_attacker` in `adv_trostani_prayer.rs`): `brain.rs` takes instant or flashed sorcery removal for those
-  windows and flash creatures, not a flash noncreature permanent. It casts Prayer in its own main phase only.
+  windows and flash creatures, not a flash noncreature permanent. So Prayer is cast in the AI's own main phase, and (because of the `rem` and `flash` tags, Opus's reading of
+  `combos.rs` `interrupted`, `brain.rs` `instant_removal` and `hold_value`; not run) in response to an opposing combo's key piece.
 - T22 (put to JD, not accepted): Sunpearl Kirin's AI still returns a Detention Sphere that holds an opposing card (Sphere stores its links in `DataKey::Held`, not `Oring`; ignored test
   `kirin_does_not_release_a_card_held_by_detention_sphere`). Neither deck that plays Kirin (trostani, arzakon) plays Detention Sphere. Not every `Held` is a hostage (Ugin's Spirit holds its own card), so the guard needs a per-card rule.
 - T23 (put to JD, not accepted): the shared Oblivion Ring helper (`common::oring_exile`) takes an animated opposing land, and the same helper skips a lower-value target a person chose, for
-  every card in its family; the Prayer of Binding fixes below cover only Prayer. Other decks' cards (Oblivion Ring, Banishing Light, Cast Out, Grasp of Fate and the like) are unchanged.
+  every card in its family; the Prayer of Binding fixes above cover only Prayer. Other decks' cards (Oblivion Ring, Banishing Light, Cast Out, Journey to Nowhere, Grasp of Fate,
+  Detention Sphere and the like) are unchanged, and in practice mode (a) a person cannot cast one with no legal target (`human/legal.rs` `spell_targets`, `human/human.rs`) and (b) the target a person picks at the cast
+  is ignored: `oring_etb` has no human branch, so the AI picks for them. Fixing any of it changes other decks' cards and needs same-seed checks.
+- T24 (put to JD, not accepted): when the AI casts Prayer in response to an opposing combo (the `rem` and `flash` tags let `combos.rs` `interrupted` do that), the cast's target (the key piece) is
+  not what Prayer's enters trigger uses: it takes the highest-value opposing permanent, so the combo can go ahead with the removal spent elsewhere (Cast Out has the same gap). Opus's reading of the code; no test
+  (`interrupted` is private and `ai::combo_interrupted` takes instants only). The fix is in the card code: the interrupt's target has to reach the trigger (`g.cast_target` is restored before it resolves).
 
 **AI gaps no batch built**
 - Emiel the Blessed: the AI pays for the counter whenever it can; the designed mana reserve (for Heroic Intervention,
@@ -254,6 +259,7 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - The Aetherflux Reservoir shot changes `karn_reforged`: re-baseline it.
 - Same-seed checks on the integrated branch: prosper t4 and sisay t6 (Emiel's token path), aurelia t3 (token batching).
 - Wildwood Scourge, Cathars' Crusade, Branching Evolution, Mentor and the late-key rule change no other deck.
+- Sunpearl Kirin's AI guard (`common::holds_live_exile`, 2026-11-29) also runs in arzakon: same-seed check of arzakon t5 against the parent, expected identical (that deck holds no Oblivion Ring family permanent).
 These are sims: they need JD's approval and run under the coordinator.
 
 ## Changes to the engine's practice mode (2026-11-27 to 11-28)

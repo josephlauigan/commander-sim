@@ -473,12 +473,16 @@ fn prayer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if g.perm(src).on_bf && g.perm(src).owner == o {
         use crate::impls::common::{is_land_object, oring_exile, oring_exile_min};
         if human_of(g, o).is_some() {
-            let w = Colors::from_letters("W");
+            let pips = crate::engine::values::colors_of(g, src); // Leyline of the Guildpact recolours the enchantment
             let cands: Vec<PermId> = g
                 .opps(o)
                 .flat_map(|q| g.player(q).perms.iter().copied())
                 .filter(|&x| {
-                    !g.perm(x).phased && !untargetable(g, x) && !protected_from(g, x, w) && !is_land_object(g, x)
+                    !g.perm(x).phased
+                        && !untargetable(g, x)
+                        && !protected_from(g, x, pips)
+                        && !crate::impls::tymna_cards::hexproof_from(g, x, pips)
+                        && !is_land_object(g, x)
                 })
                 .collect();
             let t = if cands.is_empty() {

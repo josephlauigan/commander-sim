@@ -34,7 +34,7 @@ equal to that creature's toughness. {1}{G}{W}, {T}: Populate.*
 - **If she dies,** recast her from the command zone; the deck keeps working without her, at a lower life total. Her five
   toughness makes her hard to damage out, so the threats are exile, bounce and "destroy" effects: Heroic Intervention
   (hexproof stops targeted exile and bounce, indestructible stops destroy), Flawless Maneuver (free while you control a commander) and
-  Akroma's Will (destroy effects only) cover them.
+  Akroma's Will (indestructible, and protection from each colour with Trostani out) cover them.
 
 ### The packages
 
@@ -179,8 +179,9 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 - **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
   her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
   Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
-- **Prayer of Binding's AI:** the AI casts it when an opposing nonland permanent is worth exiling and holds it otherwise; it does not weigh the card it holds when
-  choosing what to protect or what to destroy, so an opponent's removal of the enchantment frees that card.
+- **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step
+  or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing
+  what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
 
 ## Mana
 
