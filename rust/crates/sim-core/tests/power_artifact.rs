@@ -600,9 +600,10 @@ fn a_spell_that_aims_at_a_permanent_keeps_its_zero_importance_and_its_affected_p
 }
 
 #[test]
-fn an_opponent_with_a_counterspell_answers_the_aimed_aura_as_it_would_the_bare_one() {
-    // BUG-REPRODUCING: today an aimed Aura reads as worth nothing to everyone but its target's controller, so a
-    // counterspell is never held for it; here the opponent (Counterspell, {U}{U} open) is the one deciding
+fn an_opponent_with_a_counterspell_counters_the_aimed_aura_in_at_least_four_of_twelve_games() {
+    // BUG-REPRODUCING (a lower bound, not a comparison with a bare cast): an aimed Aura used to read as worth nothing to
+    // everyone but its target's controller, so a counterspell was never held for it; here the opponent (Counterspell, {U}{U}
+    // open) is the one deciding, across 12 seeds
     let mut countered = 0;
     for seed in 1..=12u64 {
         let mut g = table_with(&[TYMNA, "seph"], seed, 40);
@@ -775,7 +776,8 @@ fn the_start_cost_helper_adds_gadgeteer_and_the_aura_with_one_floor() {
 }
 
 #[test]
-fn the_ai_combo_run_wins_with_the_aura_on_the_monolith_and_stops_when_it_is_taken_away() {
+fn loop_valid_is_true_on_the_monolith_and_false_once_the_aura_moves_is_locked_or_changes_hands() {
+    // (predicates only: the combo's run is `the_ai_loop_wins_when_nobody_answers_it` and the window tests below)
     // BUG-REPRODUCING (the last half): today a Monolith with any Power Artifact wins
     let (mut g, basalt) = combo_board();
     aura_on(&mut g, P0, basalt);
@@ -1086,4 +1088,48 @@ fn the_shortcut_is_not_offered_for_a_monolith_that_changed_hands() {
     g.perm_mut(basalt).owner = P1;
     g.player_mut(P1).perms.push(basalt);
     assert!(!loop_labels(&mut g, basalt).iter().any(|l| l == LOOP), "not hers any more");
+}
+
+// ======================================================== after the final review
+/// the AI's own main phase (option generation, the plan rows, `do_cast`), as the turn loop runs it
+fn ai_main_phase(g: &mut Game) {
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).turns = 4; // (the generic commander policy waits until turn two)
+    g.round = 4;
+    sim_core::ai::brain::main(g, P0, false).unwrap();
+}
+
+#[test]
+fn the_ais_main_phase_casts_it_on_basalt_once_basalt_is_out_and_holds_it_before() {
+    // BUG-REPRODUCING (the first half: today it is cast and enters attached to nothing; the hold is the plan row
+    // `[[prio]] Power Artifact when out:Basalt Monolith`, preserved)
+    let mut g = pa_table();
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    perm(&mut g, P0, "Sol Ring");
+    let c = hand(&mut g, P0, &["Power Artifact"])[0];
+    lands(&mut g, P0, "Island", 2, false);
+    ai_main_phase(&mut g);
+    assert!(!g.player(P0).hand.contains(&c), "it was cast");
+    assert_eq!(attached_to(&g, P0), Some(basalt), "and aimed at Basalt, not Sol Ring");
+    // no Monolith yet (an artifact to enchant, and the mana): the plan row holds it
+    let mut g = pa_table();
+    perm(&mut g, P0, "Sol Ring");
+    let c = hand(&mut g, P0, &["Power Artifact"])[0];
+    lands(&mut g, P0, "Island", 2, false);
+    ai_main_phase(&mut g);
+    assert!(g.player(P0).hand.contains(&c), "held until the Monolith is out");
+    assert!(perms_named(&g, P0, "Power Artifact").is_empty());
+}
+
+#[test]
+fn the_ai_does_not_aim_it_at_an_artifact_that_sacrifices_itself_for_mana() {
+    // BUG-REPRODUCING (against a patch without the ranking): a Lotus Petal on the table with a Sol Ring
+    let mut g = pa_table();
+    perm(&mut g, P0, "Lotus Petal");
+    let sol = perm(&mut g, P0, "Sol Ring");
+    let c = hand(&mut g, P0, &["Power Artifact"])[0];
+    lands(&mut g, P0, "Island", 2, false);
+    assert!(do_cast(&mut g, P0, c, None).unwrap());
+    assert_eq!(attached_to(&g, P0), Some(sol));
 }
