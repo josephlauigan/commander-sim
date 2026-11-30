@@ -957,7 +957,7 @@ fn the_ais_protection_equipment_pays_one_for_whispersilk_cloak_with_the_aura() {
     assert_eq!(o.len(), 1);
     assert!(run_opt(&mut g, o.into_iter().next().unwrap(), P0));
     assert_eq!(tapped_lands(&g, P0), 0);
-    assert_eq!(g.perm(greaves).attached.is_some(), true);
+    assert!(g.perm(greaves).attached.is_some());
 }
 
 // ======================================================== 8. the Keys and Thran Weaponry
