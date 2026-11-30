@@ -31,7 +31,11 @@
 //! `enters_trigger_times` (Gandalf, a Norn of p's own double it, an opposing one blanks it). The guard leaves
 //! `LIBRARY_FLOOR` cards in the library, except in p's own main phase with Thassa's Oracle castable in hand and the draws
 //! no larger than the library, and the library within the Oracle's reach: the draw then does not lose first (`oracle_prio`
-//! casts the Oracle once the library is that low).
+//! casts the Oracle once the library is that low). An outlet on the battlefield (Laboratory Maniac or Jace, Wielder of Mysteries:
+//! `repl::labman`, live, not phased out, abilities on) lifts the guard: a draw from an empty library wins instead of losing,
+//! so a blink or a copy whose draws outnumber the library is worth `WIN`, and one that leaves a few cards is worth its cards.
+//! Karn's own cast has the same guard (`karn_prio`): no outlet, no Oracle line and a library no larger than his draw, and
+//! the AI does not cast him.
 //!
 //! Limits: a Cursed Mirror or Metamorph never copies a commander, so there is no copy to blink; the AI does not cast him
 //! at instant speed under Gandalf; the Oracle exception is only for p's own main phase (at an end step the next draw comes
@@ -112,6 +116,8 @@ fn karn_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 pub const LIBRARY_FLOOR: usize = 3;
 /// the value of a blink that would deck p: far below any gain
 pub const DECKING: f64 = -20.0;
+/// the value of a draw that wins: an outlet on the battlefield and more cards to draw than the library holds
+pub const WIN: f64 = 20.0;
 /// the value of blinking a Karn p controls but does not own: he returns to his owner, who draws
 pub const STOLEN: f64 = -5.0;
 /// what a card that stays in hand is worth (`mine::etb_value`'s Draw rate)
@@ -161,7 +167,12 @@ pub fn reenter_with_room(g: &Game, p: PlayerId, m: PermId, room: impl FnOnce() -
 /// (None: all of them)
 fn draw_worth(g: &Game, p: PlayerId, n: usize, room: Option<usize>) -> f64 {
     let library = g.player(p).library.len();
-    if library <= n + LIBRARY_FLOOR && !oracle_covers(g, p, n, library) {
+    if crate::engine::repl::labman(g, p) {
+        // an outlet: the draw from an empty library wins, so the floor does not apply (the Oracle exception is not needed)
+        if n > library {
+            return WIN;
+        }
+    } else if library <= n + LIBRARY_FLOOR && !oracle_covers(g, p, n, library) {
         return DECKING;
     }
     if crate::impls::doomsday::active(g, p) {
@@ -212,9 +223,16 @@ fn oracle_covers(g: &Game, p: PlayerId, n: usize, library: usize) -> bool {
         && library - n <= crate::impls::combos::oracle_devotion(g, p) + 2
 }
 
-/// the AI's cast priority (see the module doc)
+/// the AI's cast priority (see the module doc): 0 when his own enter draw would leave no card in the library (a loss at
+/// the next draw, or at once), unless an outlet is on the battlefield or the Oracle line covers it
 fn karn_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    PRIO_BASE + PRIO_STEP * colour_set(g, p, None).count() as i32
+    let colours = colour_set(g, p, None).count() as usize;
+    let n = colours * crate::engine::hooks::enters_trigger_times(g, p, None, None) as usize;
+    let library = g.player(p).library.len();
+    if n > 0 && library <= n && !crate::engine::repl::labman(g, p) && !oracle_covers(g, p, n, library) {
+        return 0;
+    }
+    PRIO_BASE + PRIO_STEP * colours as i32
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
