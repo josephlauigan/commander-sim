@@ -4,16 +4,17 @@
 1 Avacyn's Pilgrim (isd) 170
 1 Badlands (3ed) 282
 1 Bayou (3ed) 283
-1 Birds of Paradise (blc) 81
 1 Blood Crypt (rvr) 292
 1 Cavern of Souls (lci) 269
 1 Chaos Warp (fic) 291
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
+1 Cosmic Cube (msh) 312
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
 1 Demonic Tutor (cmm) 150
-1 Doubling Season (fdn) 428
+1 Doubling Season (wot) 81
+1 Draconic Visitor (fra) 368
 1 Dragon Tempest (fdc) 150
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Ojutai (slc) 2015
@@ -23,31 +24,26 @@
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
-1 Ganax, Astral Hunter (clb) 176
-1 Garth One-Eye (mh2) 420
+1 Ganax, Astral Hunter (clb) 504
 1 Giver of Runes (mh1) 13
 1 Glorybringer (tdc) 215
 1 Goldspan Dragon (soc) 245
-1 Hellkite Tyrant (fic) 295
+1 Hellkite Tyrant (rvr) 428
 1 Jeska's Will (soa) 109
 1 Kura, the Boundless Sky (neo) 200
 1 Kyodai, Soul of Kamigawa (neo) 407
-1 Lathliss, Dragon Queen (fdc) 7
+1 Lathliss, Dragon Queen (fdn) 627
 1 Lightning Bolt (sld) 86
-1 Llanowar Elves (fdn) 227
+1 Llanowar Elves (4ed) 261
 1 Maelstrom of the Spirit Dragon (tdm) 326
-1 Mana Vault (3ed) 263
 1 Marsh Flats (mh2) 437
 1 Miirym, Sentinel Wyrm (sld) 2500
 1 Minas Tirith (hoc) 49
-1 Mithril Coat (hoc) 43
-1 Morophon, the Boundless (m3c) 157
+1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
 1 Nature's Lore (fic) 311
-1 Nibelheim Aflame (fin) 339
-1 Nicol Bolas, the Ravager (sld) 1158
 1 Niv-Mizzet, the Firemind (p30a) 14
-1 Old Gnawbone (afr) 197
+1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (blc) 147
@@ -58,13 +54,11 @@
 1 Rhythm of the Wild (pza) 12
 1 Rivaz of the Claw (dmu) 215
 1 Sacred Foundry (unf) 285
-1 Sapphire Medallion (mh3) 349
 1 Savannah (3ed) 285
 1 Scalding Tarn (mh2) 439
 1 Scion of Draco (mh2) 323
 1 Scourge of Valkas (sld) 1490
 1 Scrubland (3ed) 286
-1 Shivan Dragon (slc) 1993
 1 Smaug the Impenetrable (hoc) 9
 1 Smaug the Magnificent (hob) 229
 1 Sokenzan, Crucible of Defiance (prm) 98131
@@ -75,7 +69,6 @@
 1 Sulfurous Springs (prm) 103478
 1 Summon: Bahamut (fin) 356
 1 Swords to Plowshares (cst) 54
-1 Sylvan Library (5ed) 329
 1 Taiga (3ed) 287
 1 Talisman of Curiosity (pip) 245
 1 Talisman of Hierarchy (h1r) 36
@@ -83,16 +76,12 @@
 1 The One Ring (hoc) 44
 1 The Theorist, Jace Beleren (fra) 363
 1 The Ur-Dragon (sld) 11
-1 Three Visits (msc) 181
 1 Thundermaw Hellkite (scd) 164
 1 Tiamat (afr) 298
 1 Tropical Island (3ed) 288
 1 Tundra (3ed) 289
-1 Twinflame (soc) 258
-1 Tymna the Weaver (fca) 18
 1 Underground Sea (3ed) 290
 1 Urza's Incubator (dmr) 453
-1 Utvara Hellkite (rvr) 431
 1 Vampiric Tutor (dmr) 108
 1 Volcanic Island (3ed) 291
 1 Windswept Heath (mh3) 360

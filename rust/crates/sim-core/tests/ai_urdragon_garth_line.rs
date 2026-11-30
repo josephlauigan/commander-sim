@@ -1,6 +1,8 @@
 //! The Ur-Dragon deck's card-code fixes, guarded to the `urdragon` seat: The Ur-Dragon's free drop never puts Tiamat
 //! onto the battlefield (its "if you cast it" search would be lost), Twinflame is held while the Garth line is alive,
 //! and Spark Double copies Garth when the rest of the line is near. Every other seat plays as before.
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::ai::brain::main_options;
@@ -422,7 +424,7 @@ fn twinflame_row_20_ready_overrides_lethal() {
 
 #[test]
 fn twinflame_row_21_other_seats_are_unchanged() {
-    for key in ["aragorn", "yshtola", "arzakon"] {
+    for key in ["aragorn", "yshtola", "tymna_thrasios"] {
         let mut g = row01(key);
         fair(&mut g, false);
     }

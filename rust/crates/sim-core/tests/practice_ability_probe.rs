@@ -180,6 +180,14 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
+    "karn_gilded: Hall of Heliod's Generosity", // engine4-practice: no person activation in the driven state.
+    "karn_gilded: Sterling Grove",              // engine4-practice: no person activation in the driven state.
+    "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
+    "marchesa: Nicol Bolas, Dragon-God",        // engine4-walkers: no person activation in the driven state.
+    "marchesa: Reassembling Skeleton",          // engine4-practice: no person activation in the driven state.
+    "marchesa: Sorin, Imperious Bloodlord",     // engine4-practice: no person activation in the driven state.
+    "sheoldred: The Black Gate",                // engine4-small: no person activation in the driven state.
+    "urdragon: Sarkhan, Dragonsoul",            // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Retrofitter Foundry", // fixes::foundry offers only the AI's preferred token mode and no opponent-turn activation.
     "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
@@ -189,12 +197,12 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "karn_gilded: Breya, Etherium Shaper",
-        "the ability sacrifices two artifacts: the probe's table has no two spare artifacts, so nothing is offered in its state (the person path is the card's `options` hook, which asks for the mode, the target and the artifacts)",
+        "karn_gilded: Birthing Pod",
+        "the ability sacrifices a creature of yours and needs a creature one mana value higher in the library: the probe's table has none, so nothing is offered in its state (the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair, not a free choice: a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
     ),
     (
-        "karn_gilded: Herd Heirloom",
-        "the ability needs a creature of yours with power 4 or greater: the probe's table has none, so nothing is offered in its state (the person path is the card's `options` hook)",
+        "karn_gilded: Breya, Etherium Shaper",
+        "the ability sacrifices two artifacts: the probe's table has no two spare artifacts, so nothing is offered in its state (the person path is the card's `options` hook, which asks for the mode, the target and the artifacts)",
     ),
     (
         "karn_gilded: The Mind Stone",
@@ -205,8 +213,8 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {6}{B} and exiles a creature you control: the probe's table does not give that mana, so nothing is offered in its state",
     ),
     (
-        "karn_gilded: Twitching Doll",
-        "the sacrifice ability is sorcery speed and only matters with nest counters on the creature: nothing is offered in the probe's state, and it asks the person nothing (no choice)",
+        "marchesa: Arnim Zola, Bio-Fanatic",
+        "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
 ];
 

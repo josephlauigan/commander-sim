@@ -600,6 +600,12 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         }
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };
+    if g.db.get(c).tag(Tag::Ctr) {
+        // named limit: a counterspell given flashback is never cast as a counter (counters are cast from the hand only)
+        return Some(format!(
+            "{name} counters a spell: casting it from the graveyard as a counter is not supported (counters are cast from the hand only)."
+        ));
+    }
     if !instant_speed(g, p, c)
         && let Some(why) = sorcery_timing(g, p)
     {

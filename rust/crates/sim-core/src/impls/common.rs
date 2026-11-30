@@ -1161,7 +1161,8 @@ fn sifter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// Approximate: Spawn token; its sacrifice-for-mana is not modeled
 fn pawn(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if dies_guard(g, src, m, true, false, true, "create a Spawn")?
+    // "this creature or another NONTOKEN creature you control dies": only the "another" clause has the token limit
+    if dies_guard(g, src, m, m != src, false, true, "create a Spawn")?
         && (human_of(g, owner(g, src)).is_none()
             || choices::yes_no(g, owner(g, src), "Pawn of Ulamog: create a 0/1 Eldrazi Spawn token?")?)
     {
@@ -3947,7 +3948,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Grim Haruspex")?.dies = Some(haruspex);
     r.card(db, "Midnight Reaper")?.dies = Some(reaper);
     r.card(db, "Sifter of Skulls")?.dies = Some(sifter);
-    r.card(db, "Pawn of Ulamog")?.dies = Some(pawn);
+    // "this creature or another nontoken creature you control dies": a dying permanent no longer hears the `dies` event
+    // (`leave` took it out of the hooks), so its own death is the `self_dies` slot
+    let c = r.card(db, "Pawn of Ulamog")?;
+    c.dies = Some(pawn);
+    c.self_dies = Some(pawn);
     r.card(db, "Requiem Angel")?.dies = Some(requiem);
     r.card(db, "Dark Prophecy")?.dies = Some(prophecy);
     r.card(db, "Vindictive Vampire")?.dies = Some(vindictive);

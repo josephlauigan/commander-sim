@@ -18,6 +18,10 @@ use crate::state::Game;
 
 /// topdeck.mv_mode: Yuriko decks stack high mana values on top once Yuriko can connect
 pub fn mv_mode(g: &Game, p: PlayerId) -> bool {
+    // Molecule Man out: the first card drawn is cast for {0}, so the biggest card goes on top (Scroll Rack, Top, scry)
+    if crate::impls::partials::molecule_man_out(g, p) {
+        return true;
+    }
     let pl = g.player(p);
     if plans::config(pl.key).top_pref != Some("mv") {
         return false;

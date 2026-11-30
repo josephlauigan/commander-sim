@@ -1,4 +1,6 @@
 //! Klauth's spell-only kept mana and Rivaz's independent graveyard permission and cast trigger.
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::engine::pool::{Keep, Key, Kind, Pool, Restr};

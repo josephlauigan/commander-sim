@@ -5,6 +5,8 @@
 //! life, so both are killable and the check proves the first in seat order, seat 1. A huge grudge makes seat 2 the
 //! defender the heuristic prefers, and the heuristic's own split (`split_attack`) keeps all the attackers on a defender
 //! they kill: without the commitment seat 2 dies and seat 1 lives. The look-ahead is off (the test game's default).
+mod deck_fixture;
+use deck_fixture::{table, table_with};
 mod play_common;
 use play_common::*;
 use sim_core::ai::act::perform;

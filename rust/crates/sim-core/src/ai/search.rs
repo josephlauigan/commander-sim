@@ -112,6 +112,11 @@ pub fn clone(g: &mut Game) -> Game {
     let mut g2 = g.clone();
     g.log = log;
     g.audit = audit; // --- ai-audit
+    // A playout owns a new call stack: no Visitor driver is running in the copy.
+    for p in &mut g2.players {
+        p.visitor_busy = false;
+        p.visitor_pending = 0;
+    }
     g2.cur_cast = None;
     g2.resolving = 0;
     g2.trig_probe = false;

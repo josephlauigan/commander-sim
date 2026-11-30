@@ -1,0 +1,164 @@
+# JD's WUBG partner artifact deck; four-player Commander, deck-wide ban waiver.
+# Existing generic rows retained only; commander timing is provisional, not simulated.
+deck = "tymna_thrasios"
+default = "plan"
+engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
+
+# The deck plans to have its commander down on turn 3 and then play value, not a goldfish combo: pool defaults for temperature, a little
+# above the pool's attack, less caution than the pool's 0.5 only while ahead on mana.
+[style]
+temp = 1.0
+aggression = 0.6
+caution = 0.5
+
+# PROVISIONAL: prio 74, turn 3 (Opus design consult 2026-11-23, item 10), not tuned by any sim.
+[commander]
+prio = 74
+turn = 3
+
+[key_cards]
+"Walking Ballista" = 70
+"Urza, Lord High Artificer" = 74
+
+# Win line: Basalt Monolith + Rings (or Power Artifact on the Monolith, 2026-11-29) is two cards and then any mana sink: Walking
+# Ballista from hand (a huge X), Staff of Domination on the battlefield (draw to the Ballista) or Urza (the whole library).
+# Power Artifact on the Staff with Faeburrow Elder is a second loop (the Staff draws); the engine has no line for that one.
+[[line]]
+name = "Basalt Monolith + Rings of Brighthearth or Power Artifact + a mana sink"
+kind = "combo"
+pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Walking Ballista", "Staff of Domination", "Urza, Lord High Artificer"]]
+
+# What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
+# nothing is going, Meteor Golem or the Rings when the board can't be beaten.
+[[wish]]
+cards = ["Basalt Monolith"]
+when = ["lands+rocks>=3"]
+score = 90
+
+# Rings is not wished once Power Artifact is held or out: it would be a second partner and leave the sink missing.
+[[wish]]
+cards = ["Rings of Brighthearth"]
+when = ["lands+rocks>=3 & not have:Power Artifact"]
+score = 90
+
+# Power Artifact is the Monolith's second partner: a tutor takes it only once the Monolith is held or out and neither partner is
+# (a wish row's cards score alike and tie in library order, so it cannot share the row above).
+[[wish]]
+cards = ["Power Artifact"]
+when = ["have:Basalt Monolith & not have:Rings of Brighthearth & lands+rocks>=3"]
+score = 85
+
+[[wish]]
+cards = ["Staff of Domination", "Walking Ballista"]
+when = ["out:Basalt Monolith & out:Rings of Brighthearth", "out:Basalt Monolith & out:Power Artifact"]
+score = 95
+
+[[wish]]
+cards = ["The One Ring"]
+when = ["turn<=3"]
+score = 80
+
+[[wish]]
+cards = ["Meteor Golem"]
+when = ["opp-power>=15"]
+score = 76
+
+[[prio]]
+cards = ["Sol Ring", "Mana Crypt", "Mana Vault", "Lotus Petal", "Arcane Signet", "Birds of Paradise",
+    "Paradise Druid", "Talisman of Progress",
+    "Mox Opal", "Chrome Mox", "Fellwar Stone"]
+when = ["turn<=4"]
+value = 86
+else = 46
+
+[[prio]]
+cards = ["The One Ring", "Mystic Remora"]
+when = ["turn<=6"]
+value = 78
+else = 62
+
+[[prio]]
+cards = ["Urza, Lord High Artificer", "Crucible of Worlds", "Chromatic Lantern"]
+value = 74
+
+[[prio]]
+cards = ["Basalt Monolith"]
+value = 82
+
+[[prio]]
+cards = ["Rings of Brighthearth"]
+when = ["have:Basalt Monolith", "out:Basalt Monolith"]
+value = 80
+else = 44
+
+# Power Artifact is an Aura for the Monolith: cast it only once the Monolith is on the battlefield (0 = hold; the Monolith, 82, is cast
+# first and the Aura follows in the same turn). The engine does not choose the artifact it enchants (see audit/tymna_thrasios/FINDINGS.md,
+# 2026-11-29 (later, second)).
+[[prio]]
+cards = ["Power Artifact"]
+when = ["out:Basalt Monolith"]
+value = 80
+else = 0
+
+# NOTE: this hold never takes effect: [key_cards] gives Walking Ballista 70, and the generic path reads that before any [[prio]] row
+# (ai/pool.rs, generic_prio_base). Left as it was; see FINDINGS 2026-11-29 (later, second).
+[[prio]]
+cards = ["Walking Ballista"]
+when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8"]
+value = 0
+
+[[prio]]
+cards = ["Walking Ballista"]
+when = ["lands>=6"]
+value = 56
+else = 40
+
+[[prio]]
+cards = ["Hangarback Walker", "Primeval Titan"]
+value = 68
+
+# No row for Karn Liberated ({7}, in since 2026-11-23 for Kyodai): the plan has no row for Tezzeret or Karn, the Great Creator
+# either, so it is left to the generic rating (not checked how that rates a seven-mana planeswalker).
+
+# The top end: after the board is built
+[[prio]]
+cards = ["Meteor Golem"]
+when = ["lands+rocks>=7"]
+value = 66
+else = 20
+
+[[hold]]
+card = "Teferi's Protection"
+protects = ["commander", "The One Ring"]
+
+# The guide's keep rule: 2-5 lands (a lone land only with three fast pieces), mana by turn 2-3, and something to do.
+[sets]
+tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Worldly Tutor", "Grim Tutor",
+    "Tinker"]
+engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
+pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Thassa's Oracle",
+    "Blightsteel Colossus"]
+
+[mulligan]
+fast_mana = true
+
+[[mulligan.rule]]
+when = ["hand-lands>=6"]
+keep = false
+
+[[mulligan.rule]]
+when = ["hand-lands=0"]
+keep = false
+
+[[mulligan.rule]]
+when = ["hand-lands=1 & fast<3"]
+keep = false
+
+# nothing to do: no tutor, engine or combo piece
+[[mulligan.rule]]
+when = ["hand:tutors=0 & hand:engines=0 & hand:pieces=0"]
+keep = false
+
+[[mulligan.rule]]
+when = ["mana<2"]
+keep = false

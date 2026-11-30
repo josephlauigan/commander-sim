@@ -29,7 +29,7 @@ const DRAGON: &str = "Glorybringer"; // a 4/4
 const CARYATID: &str = "Sylvan Caryatid"; // 0/3 hexproof
 
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola"]);
+    let mut g = table(&["tymna_thrasios", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

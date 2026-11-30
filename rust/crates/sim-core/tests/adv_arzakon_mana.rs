@@ -1,4 +1,6 @@
 //! Independent adversarial checks against the printed mana abilities.
+mod deck_fixture;
+use deck_fixture::table;
 use sim_core::engine::mana;
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
@@ -7,7 +9,7 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn game() -> Game {
-    table(&["arzakon", "karn_gilded"])
+    table(&["tymna_thrasios", "karn_gilded"])
 }
 
 #[test]

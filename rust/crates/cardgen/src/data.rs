@@ -369,9 +369,13 @@ pub struct MyDeck {
     pub tiers: Vec<String>,
     /// the key of its format in formats.toml ("commander" when my_decks.toml names none)
     pub format: String,
+    /// Rule 0 waivers affect bans only, never card-pool legality or deck structure.
+    pub allow_banned: Vec<String>,
+    pub ignore_bans: bool,
 }
 
-const MY_DECK_KEYS: [&str; 7] = ["file", "name", "commander", "commander2", "ident", "tiers", "format"];
+const MY_DECK_KEYS: [&str; 9] =
+    ["file", "name", "commander", "commander2", "ident", "tiers", "format", "allow_banned", "ignore_bans"];
 
 pub fn load_my_decks(p: &Project) -> Result<Vec<MyDeck>, String> {
     let path = p.data("my_decks.toml");
@@ -403,6 +407,24 @@ pub fn load_my_decks(p: &Project) -> Result<Vec<MyDeck>, String> {
                 formats.iter().map(|f| f.key.as_str()).collect::<Vec<_>>().join(", ")
             ));
         }
+        let allow_banned = match v.get("allow_banned") {
+            None => vec![],
+            Some(a) => a
+                .as_array()
+                .ok_or(format!("{} [{key}]: allow_banned must be a list of names", path.display()))?
+                .iter()
+                .map(|n| {
+                    n.as_str()
+                        .filter(|n| !n.trim().is_empty())
+                        .map(|n| n.trim().to_string())
+                        .ok_or(format!("{} [{key}]: allow_banned must contain non-empty names", path.display()))
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        };
+        let ignore_bans = match v.get("ignore_bans") {
+            None => false,
+            Some(b) => b.as_bool().ok_or(format!("{} [{key}]: ignore_bans must be a boolean", path.display()))?,
+        };
         out.push(MyDeck {
             key: key.clone(),
             file: get("file")?,
@@ -412,6 +434,8 @@ pub fn load_my_decks(p: &Project) -> Result<Vec<MyDeck>, String> {
             ident: get("ident")?,
             tiers: get_tiers(v, key, &path)?,
             format,
+            allow_banned,
+            ignore_bans,
         });
     }
     Ok(out)

@@ -18,6 +18,18 @@ pub fn engine() -> Arc<Engine> {
     .clone()
 }
 
+/// Explicit two-seat metadata for the Cali regression tests, independent of the owned deck formats.
+pub fn cali_engine() -> Arc<Engine> {
+    static E: OnceLock<Arc<Engine>> = OnceLock::new();
+    E.get_or_init(|| {
+        let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let mut e = Engine::load(&data).expect("load the card data");
+        e.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        Arc::new(e)
+    })
+    .clone()
+}
+
 pub fn opts(ai: &str) -> Options {
     let mut o = Options::new(engine(), "karn_gilded", "t1");
     o.seed = Some(4242);

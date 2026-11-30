@@ -513,7 +513,7 @@ fn extra_turn_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// miracle {1}{U}: Temporal Mastery was this turn's first card drawn
 fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let Some((st, mc)) = g.player(p).miracle else { return Ok(vec![]) };
+    let Some((st, mc, _)) = g.player(p).miracle else { return Ok(vec![]) };
     if post.is_none() || st != g.turn_stamp() || mc != c || !g.player(p).hand.contains(&c) {
         return Ok(vec![]);
     }

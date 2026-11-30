@@ -214,6 +214,8 @@ pub enum DataKey {
     Vanish,
     /// --- card-models-2: Shifting Woodland is a copy of a permanent card until end of turn (its own card is in `phys`)
     WoodlandCopy,
+    /// Hall of Echoes is temporarily a creature copy, with its physical land in `phys`.
+    HallCopy,
     /// --- card-models-3: the cipher cards encoded on this creature (a list of `Val::Card`; `card_models3::cipher_hit`)
     Cipher,
     /// --- card-models-3: a battle's defense counters (`card_models3::battle_enter`)
@@ -574,6 +576,9 @@ pub struct Player {
     pub cmd2_in_zone: bool,
     pub tax2: u32,
     pub cmd2_dmg: [i32; MAX_SEATS],
+    /// Draconic Visitor's iterative replacement: nested Treasure creation queues the next batch.
+    pub visitor_busy: bool,
+    pub visitor_pending: u32,
     pub treasures: u32,
     /// how many of `treasures` are tapped (Tataru Taru, "artifacts enter tapped"): they untap in the owner's untap step,
     /// make no mana until then (the ability needs {T}) but can still be sacrificed to a cost
@@ -674,8 +679,8 @@ pub struct Player {
     /// the cards drawn this turn (valid while `draw_st` is this turn), in the order drawn: Sylvan Library's "drawn this
     /// turn" for a person (`human::triggers_t1::sylvan_library`)
     pub drawn_cards: Vec<CardId>,
-    /// this turn's first draw (miracle)
-    pub miracle: Option<(TurnStamp, CardId)>,
+    /// this turn's first draw (miracle), with the miracle cost Molecule Man granted it at the draw (`Some(0)`; None: no grant)
+    pub miracle: Option<(TurnStamp, CardId, Option<u32>)>,
     /// Urabrask, Heretic Praetor: the next draw this turn is exiled instead
     pub urabrask: Option<TurnStamp>,
     /// the turn this player last scried or surveilled (Desperate Futurescribe)
@@ -893,6 +898,8 @@ impl Player {
             cmd2_in_zone: false,
             tax2: 0,
             cmd2_dmg: [0; MAX_SEATS],
+            visitor_busy: false,
+            visitor_pending: 0,
             treasures: 0,
             tapped_treasures: 0,
             clues: 0,

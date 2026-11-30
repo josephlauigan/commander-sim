@@ -180,6 +180,14 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
     if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
+        if g.perm(m).name == "Smaug the Impenetrable"
+            && let Some(n) = dmg_amount(kind, "dmg")
+            && !repl::no_damage(g, m)
+            && !repl::tajic_prevents(g, m)
+            && (actor == Some(owner) || actor.is_none() || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
+        {
+            crate::impls::smaug::impenetrable_damaged(g, m, n)?;
+        }
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
         return Ok(());
     }
@@ -219,6 +227,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {
         crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer
+        crate::impls::smaug::impenetrable_damaged(g, m, n)?;
     }
     g.last_removed = Some((g.perm(m).cd, owner, kind, actor));
     if let Some(a) = actor {

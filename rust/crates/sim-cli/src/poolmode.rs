@@ -973,7 +973,7 @@ mod tier_tests {
         let want: [(&str, &[&str], Option<&str>); 6] = [
             ("sheoldred", &["t3", "t4"], None), // JD 10/18 bands: 1 t5, 2 t3-t4, 3 t3, 4 t1-t3
             ("marchesa", &["t3", "t4"], None),
-            ("arzakon", &["t5", "t6"], Some("cali")), // JD 11/23: Cali Commander, matched tiers t5 and t6
+            ("tymna_thrasios", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("urdragon", &["t5"], None),
             ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
             ("karn_reforged", &["t4", "t5"], None),
@@ -991,7 +991,10 @@ mod tier_tests {
     }
 
     fn sim() -> Sim {
-        Sim::load(crate::play::RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap()
+        let mut sim = Sim::load(crate::play::RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap();
+        // Explicit Cali fixture; JD's owned partner deck now defaults to Commander.
+        sim.engine.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        sim
     }
 
     fn args(s: &str) -> Args {
@@ -1004,29 +1007,38 @@ mod tier_tests {
     fn a_cali_deck_is_played_at_its_own_format_and_refused_at_a_commander_table() {
         let mut sim = sim();
         assert_eq!(
-            tier_plan(&sim, &args("--deck arzakon --pool all")).unwrap().per_deck,
-            [("arzakon".to_string(), v(&["t5", "t6"]))]
+            tier_plan(&sim, &args("--deck tymna_thrasios --pool all")).unwrap().per_deck,
+            [("tymna_thrasios".to_string(), v(&["t5", "t6"]))]
         );
         for pool in ["t5", "t6"] {
-            let plan = tier_plan(&sim, &args(&format!("--deck arzakon --pool {pool}"))).unwrap();
-            assert_eq!(plan.per_deck, [("arzakon".to_string(), v(&[pool]))]);
+            let plan = tier_plan(&sim, &args(&format!("--deck tymna_thrasios --pool {pool}"))).unwrap();
+            assert_eq!(plan.per_deck, [("tymna_thrasios".to_string(), v(&[pool]))]);
         }
-        assert!(tier_plan(&sim, &args("--deck arzakon --pool t1")).is_err(), "a tier outside its own needs --any-tier");
-        assert!(tier_plan(&sim, &args("--deck arzakon --pool t1 --any-tier")).is_ok());
+        assert!(
+            tier_plan(&sim, &args("--deck tymna_thrasios --pool t1")).is_err(),
+            "a tier outside its own needs --any-tier"
+        );
+        assert!(tier_plan(&sim, &args("--deck tymna_thrasios --pool t1 --any-tier")).is_ok());
         sim.set_format("commander").unwrap();
         for pool in ["t5", "t6", "all", "t1"] {
             for any in ["", " --any-tier"] {
-                let e = tier_plan(&sim, &args(&format!("--deck arzakon --pool {pool}{any}"))).err().unwrap();
+                let e = tier_plan(&sim, &args(&format!("--deck tymna_thrasios --pool {pool}{any}"))).err().unwrap();
                 assert!(
-                    e.contains("Cali Commander") && e.contains("arzakon") && e.contains("(--format)"),
+                    e.contains("Cali Commander") && e.contains("tymna_thrasios") && e.contains("(--format)"),
                     "{pool}{any}: {e}"
                 );
             }
         }
-        let e = deck_tiers(&sim, "arzakon").unwrap_err();
-        assert!(e.contains("arzakon cannot be played at a Commander table") && e.contains("Cali Commander"), "{e}");
+        let e = deck_tiers(&sim, "tymna_thrasios").unwrap_err();
+        assert!(
+            e.contains("tymna_thrasios cannot be played at a Commander table") && e.contains("Cali Commander"),
+            "{e}"
+        );
         assert_eq!(deck_tiers(&sim, "karn_gilded").unwrap(), v(&["t4", "t5"]));
-        assert!(select_tiers("arzakon", &v(&["t5", "t6"]), "t6", false).is_ok(), "the tier rule alone is unchanged");
+        assert!(
+            select_tiers("tymna_thrasios", &v(&["t5", "t6"]), "t6", false).is_ok(),
+            "the tier rule alone is unchanged"
+        );
     }
 
     /// `--all-decks` leaves the deck out with a note and plays the other four with their tiers unchanged
@@ -1043,10 +1055,10 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
         assert_eq!(plan.skipped.len(), 1);
-        assert_eq!(plan.skipped[0].0, "arzakon");
+        assert_eq!(plan.skipped[0].0, "tymna_thrasios");
         assert!(plan.skipped[0].1.contains("Cali Commander"), "{:?}", plan.skipped);
         assert_eq!(plan.tiers, v(&["t3", "t4", "t5"]));
-        // one tier: the decks that play it, arzakon still out (t6 has no deck of yours left)
+        // one tier: the decks that play it, tymna_thrasios still out (t6 has no deck of yours left)
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
@@ -1074,7 +1086,7 @@ mod tier_tests {
             assert_eq!(not_in_matrix(&sim, key).is_some(), own == "cali", "{key} ({own})");
         }
         sim.set_format("commander").unwrap();
-        assert_eq!(MINE.iter().filter(|k| deck_tiers(&sim, k).is_err()).collect::<Vec<_>>(), [&"arzakon"]);
+        assert_eq!(MINE.iter().filter(|k| deck_tiers(&sim, k).is_err()).collect::<Vec<_>>(), [&"tymna_thrasios"]);
         // a pool deck is a Commander deck
         assert!(sim.pool.iter().all(|d| deck_tiers(&sim, &d.key).is_ok()));
     }
@@ -1090,7 +1102,7 @@ mod tier_tests {
         let kept_out: Vec<&str> =
             sim.pool.iter().filter(|d| sim.engine.admits(&d.key, "cali").is_err()).map(|d| d.key.as_str()).collect();
         assert_eq!(kept_out, ["dack-fayden-white-stax"]);
-        assert!(sim.engine.admits("arzakon", "commander").is_err());
+        assert!(sim.engine.admits("tymna_thrasios", "commander").is_err());
         assert!(sim.engine.admits("karn_gilded", "nowhere").is_err());
     }
 }

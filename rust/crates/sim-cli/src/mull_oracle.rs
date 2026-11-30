@@ -446,7 +446,13 @@ mod tests {
                 let tries = opening_tries(&e.db, &e.registry, &ctx.settings, seed, &ctx.seats);
                 let last = tries.last().unwrap();
                 if last.keeps {
-                    assert_eq!(last.hand, a.hand, "{key} {seed}: the kept hand");
+                    // the real setup then lets a kept Leyline of the Guildpact begin on the battlefield
+                    // (`opening_hand_actions`), so the hand it plays from is the kept seven without it
+                    let mut kept = last.hand.clone();
+                    if let Some(ley) = e.db.id("Leyline of the Guildpact").filter(|c| !a.hand.contains(c)) {
+                        kept.retain(|&c| c != ley);
+                    }
+                    assert_eq!(kept, a.hand, "{key} {seed}: the kept hand");
                     assert_eq!(a.stats.get("mull_n").copied().unwrap_or(0), last.tries, "{key} {seed}");
                 } else {
                     assert_eq!(tries.len(), 2);

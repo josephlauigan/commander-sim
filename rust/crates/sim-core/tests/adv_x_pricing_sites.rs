@@ -148,7 +148,7 @@ fn hand_matrix(name: &str, med: &str, post: Option<bool>, cap: i32) {
             let pips = g.db.get(c).pips.to_string();
             basics(&mut g, &pips, n);
             let available = brute(&g, c, 1);
-            for o in opts(&mut g, c, post) {
+            if let Some(o) = opts(&mut g, c, post).into_iter().next() {
                 let x = numbers(&o.label)[0];
                 assert_eq!(x, available.min(cap), "{name}/{n}/{mode}: {}", o.label);
                 let (gn, paid_pips) = mana::cost_of_x(&g, P, c, x);
@@ -166,7 +166,6 @@ fn hand_matrix(name: &str, med: &str, post: Option<bool>, cap: i32) {
                 assert_eq!(tapped(&g), spent - untapped, "wrong payment: {name}/{n}/{mode}, X={x}");
                 assert_eq!(g.player(P).life, 40 - life + life_effect, "life: {name}/{n}/{mode}");
                 exercised += 1;
-                break; // these cards expose one X plan; do not execute a second stale plan
             }
         }
     }
@@ -453,14 +452,13 @@ fn crackle_three_symbols_and_comet_multikicker_payment_matrix() {
                 } else {
                     opts(&mut g, c, Some(false))
                 };
-                for o in oo.iter().filter(|o| o.label.starts_with(name)) {
+                if let Some(o) = oo.iter().find(|o| o.label.starts_with(name)) {
                     let ns = numbers(&o.label);
                     let raw = if name == "Crackle with Power" { 3 * ns[0] } else { ns[0] + ns[1] };
                     let (gn, pips) = mana::cost_of_x(&g, P, c, raw);
                     assert!(run(&mut g, o), "{name}/{n}/{mode}");
                     assert_eq!(tapped(&g), gn + pips.len() as u32, "{name}/{n}/{mode}");
                     assert!(!g.player(Q).alive);
-                    break;
                 }
             }
         }

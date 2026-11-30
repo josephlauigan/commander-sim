@@ -55,6 +55,60 @@ fn cards_name(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
 }
 
+// ------------------------------------------------------------------ Cosmic Cube
+/// a plain message to the person at p
+fn tell_info(g: &Game, p: PlayerId, text: &str) {
+    if let Some(h) = super::human_of(g, p) {
+        h.tell(p, intern("info"), text);
+    }
+}
+
+/// Cosmic Cube's trigger for a person: shown the top six cards (`top`, top first), asked which spell with mana value
+/// `cap` or less to cast without paying its mana cost, or none. Offered: the nonland cards within the cap that no lock
+/// stops and whose cost increase (`mana::cost_of_free`: Grand Arbiter Augustin IV, Aura of Silence) the person can pay.
+/// A chosen card asks for its target and any additional cost (`triggers_t1::free_cast`, which returns the costs for the
+/// caller to pay), then to pay the increase, which is paid here. None: nothing is cast (nothing chosen, the target prompt
+/// cancelled, the increase declined), so all six go to the bottom.
+pub fn cube_choose(
+    g: &mut Game,
+    p: PlayerId,
+    top: &[CardId],
+    cap: i32,
+) -> Res<Option<(CardId, Ctx, super::specs::Costs)>> {
+    let names: Vec<String> = top.iter().map(|&c| cards_name(g, c).to_string()).collect();
+    tell_info(g, p, &format!("Cosmic Cube: you look at {}.", names.join(", ")));
+    let ok: Vec<CardId> = top
+        .iter()
+        .copied()
+        .filter(|&c| {
+            let d = g.db.get(c);
+            if d.land || d.cmc as i32 > cap || !crate::engine::cast::castable(g, p, c, "lib") {
+                return false;
+            }
+            let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
+            n == 0 || mana::can_tap_to_pay(g, p, n, "")
+        })
+        .collect();
+    if ok.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = ok.iter().map(|&c| choices::card_label(g, c)).collect();
+    let prompt = format!("Cosmic Cube: cast a spell with mana value {cap} or less without paying its mana cost?");
+    let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cast nothing"), None)? else {
+        return Ok(None);
+    };
+    let c = ok[k];
+    let Some((ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(None) };
+    let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
+    if n > 0 {
+        let q = format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {} free?", cards_name(g, c));
+        if !mana::pay_tax_ask(g, p, n, "a cost increase", Some(q))? {
+            return Ok(None);
+        }
+    }
+    Ok(Some((c, ctx, costs)))
+}
+
 // ------------------------------------------------------------------ the Helm loop: repeat the attack
 fn repeat_key() -> Sym {
     intern("ur_repeat")

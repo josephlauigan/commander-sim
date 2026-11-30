@@ -12,14 +12,14 @@ use std::path::{Path, PathBuf};
 pub const FILES: [(&str, &str, &str); 6] = [
     ("sheoldred", "JD", "sheoldred-mono-black.md"),
     ("marchesa", "JD", "marchesa-grixis-sacrifice-recursion.md"),
-    ("arzakon", "cali_commander", "arzakon-artifact-combo.md"),
+    ("tymna_thrasios", "JD", "tymna-thrasios-artifact-combo.md"),
     ("urdragon", "JD", "urdragon-five-colour-dragons.md"),
     ("karn_gilded", "JD", "karn-gilded-guardian.md"),
     ("karn_reforged", "JD", "karn-reforged-tempo.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 6] = ["sheoldred", "marchesa", "arzakon", "urdragon", "karn_gilded", "karn_reforged"];
+pub const MINE: [&str; 6] = ["sheoldred", "marchesa", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 

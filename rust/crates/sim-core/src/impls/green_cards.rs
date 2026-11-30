@@ -957,7 +957,10 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
         return 0;
     }
     if *zone == "gy" {
-        let fb = g.db.get(c).tags.str(Tag::Fb).unwrap_or("");
+        let Some(fb) = g.db.get(c).tags.str(Tag::Fb) else {
+            let (gn, pips) = cost_of(g, p, c); // flashback until end of turn (Snapcaster Mage): its mana cost
+            return gn + pips.chars().count() as u32;
+        };
         let (n, rest) = parse_cost(fb);
         return n + rest.chars().count() as u32;
     }

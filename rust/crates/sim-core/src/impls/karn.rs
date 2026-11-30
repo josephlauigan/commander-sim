@@ -135,17 +135,23 @@ fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if human {
-        let labels = vec!["Draw two cards".to_string(), "Target creature gets -5/-5 until end of turn".to_string()];
-        let k = crate::human::choices::choose_one(g, p, "mode", "The Mightstone and Weakstone: choose one", &labels)?;
-        if k == 1 {
-            let all: Vec<PermId> = g
-                .players
-                .iter()
-                .flat_map(|q| q.perms.clone())
-                .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
-                .collect();
-            if let Some(t) = crate::human::cards::pick_perm(g, p, "target", "-5/-5 on which creature?", &all, None)? {
-                return shrink5(g, p, t);
+        // a targeted mode can only be chosen with a legal target (CR 601.2c): with no creature on the table the person
+        // has only "draw two cards" (asking them to pick a target among none would panic in `pick_perm`)
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .flat_map(|q| q.perms.clone())
+            .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
+            .collect();
+        if !all.is_empty() {
+            let labels = vec!["Draw two cards".to_string(), "Target creature gets -5/-5 until end of turn".to_string()];
+            let k =
+                crate::human::choices::choose_one(g, p, "mode", "The Mightstone and Weakstone: choose one", &labels)?;
+            if k == 1 {
+                if let Some(t) = crate::human::cards::pick_perm(g, p, "target", "-5/-5 on which creature?", &all, None)?
+                {
+                    return shrink5(g, p, t);
+                }
             }
         }
         return draw(g, p, 2, false);

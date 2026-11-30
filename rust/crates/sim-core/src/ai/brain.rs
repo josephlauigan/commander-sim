@@ -366,7 +366,7 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     // --- b1a: a card the plan holds (a `[[hold]]` row whose `when` holds) is cast in response, never proactively. Only
     // a card with a DSL is affected: it gets the DSL-value fallback below, the source of the proactive casts; a card
     // without one has no such value (every row of the plan files today: Teferi's Protection, Eerie Interlude)
-    if d.has_dsl() && super::plan_data::held_back(g, p, c) {
+    if (d.has_dsl() || crate::impls::draconic_visitor::piece(&d.name)) && super::plan_data::held_back(g, p, c) {
         return None;
     }
     let main = is_main(hand_key(g, p));
@@ -624,7 +624,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         {
             return Ok(false);
         }
-        parse_cost(d.tags.str(Tag::Fb).unwrap_or(""))
+        match d.tags.str(Tag::Fb) {
+            Some(fb) => parse_cost(fb),
+            // flashback given until end of turn (Snapcaster Mage): the card's mana cost
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
@@ -1257,6 +1261,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             act: Some(Action::Cast { card: c, zone: Some("gy") }),
         });
     }
+    // flashback until end of turn (Snapcaster Mage), at the card's mana cost
+    o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
         if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {
@@ -1443,6 +1449,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         }
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
+        }
+        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
+            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
         }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
