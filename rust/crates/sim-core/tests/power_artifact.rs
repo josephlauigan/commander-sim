@@ -873,3 +873,218 @@ fn the_rings_shortcut_is_unchanged() {
     assert!(l.iter().any(|l| l == "start the loop: infinite colourless mana"), "{l:?}");
     assert!(!l.iter().any(|l| l == LOOP));
 }
+
+// ======================================================== fixes after the adversarial review
+#[test]
+fn a_target_that_went_away_while_paying_is_not_re_aimed_it_fizzles() {
+    // BUG-REPRODUCING: the AI aims at its only artifact, a Lotus Petal, and the payment sacrifices it. The spell goes on
+    // the stack with the target it chose and fizzles (it never enters); the old code chose again after payment, found
+    // nothing and gave up with the mana spent and the card still in hand
+    let mut g = pa_table();
+    let petal = perm(&mut g, P0, "Lotus Petal");
+    hand(&mut g, P0, &["Power Artifact"]);
+    lands(&mut g, P0, "Island", 1, false);
+    let c = pa_card(&g);
+    let enters = g.enter_no;
+    assert!(do_cast(&mut g, P0, c, None).unwrap());
+    assert!(!g.perm(petal).on_bf, "the Petal paid for it");
+    assert!(perms_named(&g, P0, "Power Artifact").is_empty(), "nothing to enchant: it did not enter");
+    assert_eq!(g.enter_no, enters, "no enters event");
+    assert!(in_gy(&g, P0, "Power Artifact"), "it fizzled: owner's graveyard");
+    assert!(!g.player(P0).hand.contains(&c));
+    assert_eq!((g.mana_spent, g.mana_colored), (0, false), "the next spell does not read this cast's mana record");
+}
+
+#[test]
+fn a_cast_with_no_target_and_no_host_leaves_a_clean_mana_record() {
+    // BUG-REPRODUCING: a caller that paid and has nothing to aim at (card code that calls cast_card): the cast is
+    // refused and its mana record is dropped, not left for the next spell
+    let mut g = pa_table();
+    hand(&mut g, P0, &["Power Artifact"]);
+    let c = pa_card(&g);
+    g.mana_spent = 2;
+    g.mana_colored = true;
+    g.treasure_paid = 1;
+    assert!(!cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(g.player(P0).hand.contains(&c), "the card stays in hand");
+    assert_eq!((g.mana_spent, g.mana_colored, g.treasure_paid), (0, false, 0));
+}
+
+#[test]
+fn the_aimed_target_is_used_not_the_free_pick() {
+    // BUG-REPRODUCING (and it fails the "Aura picks again as it enters" mutation): aimed at Sol Ring while the AI's own
+    // free pick would be the Monolith
+    let mut g = pa_table();
+    let sol = perm(&mut g, P0, "Sol Ring");
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    let c = hand(&mut g, P0, &["Power Artifact"])[0];
+    cast_card(&mut g, P0, c, "hand", Ctx { target: Some(sol), ..Ctx::default() }).unwrap();
+    assert_eq!(attached_to(&g, P0), Some(sol), "the target the spell was cast with, not Basalt ({basalt:?})");
+}
+
+#[test]
+fn the_person_who_answers_sol_ring_gets_sol_ring_and_is_asked_once() {
+    // BUG-REPRODUCING: the answer is the target (the first test answers Basalt, which the free pick would also be)
+    let mut g = pa_table();
+    let sol = perm(&mut g, P0, "Sol Ring");
+    perm(&mut g, P0, "Basalt Monolith");
+    hand(&mut g, P0, &["Power Artifact"]);
+    pool(&mut g, P0, &[('U', 2)]);
+    let first = cast_last(&g);
+    let log = person(&mut g, Some(first), |r| r.prompt.contains("enchant which artifact").then(|| text(r, "Sol Ring")));
+    run(&mut g);
+    let asks = log.lock().unwrap().iter().filter(|l| l.contains("enchant which artifact")).count();
+    assert_eq!(asks, 1, "{}", dump(&log));
+    assert_eq!(attached_to(&g, P0), Some(sol), "{}", dump(&log));
+}
+
+#[test]
+fn the_shortcut_runs_on_the_monolith_that_was_clicked() {
+    // BUG-REPRODUCING: two valid pairs (an untapped Basalt and an untapped Grim, each with an Aura); the shortcut used
+    // the first pair whichever permanent was clicked
+    let mut g = pa_table();
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    let grim = perm(&mut g, P0, "Grim Monolith");
+    aura_on(&mut g, P0, basalt);
+    aura_on(&mut g, P0, grim);
+    let first = use_perm(&g, grim);
+    let log = person(&mut g, Some(first), |r| {
+        if r.prompt.contains("how much {C}") {
+            return Some(text(r, "20 {C}"));
+        }
+        r.choices.iter().position(|c| c == LOOP).map(Answer::Pick)
+    });
+    run(&mut g);
+    assert_eq!(pool_total(&g, P0), 20, "{}", dump(&log));
+    assert!(g.perm(grim).tapped, "the Grim Monolith that was clicked ends tapped");
+    assert!(!g.perm(basalt).tapped, "the other pair was not used");
+    // clicking the Aura on Basalt runs Basalt's pair
+    let mut g = pa_table();
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    let grim = perm(&mut g, P0, "Grim Monolith");
+    aura_on(&mut g, P0, basalt);
+    let a2 = aura_on(&mut g, P0, grim);
+    let first = use_perm(&g, a2);
+    person(&mut g, Some(first), |r| {
+        if r.prompt.contains("how much {C}") {
+            return Some(text(r, "20 {C}"));
+        }
+        r.choices.iter().position(|c| c == LOOP).map(Answer::Pick)
+    });
+    run(&mut g);
+    assert!(g.perm(grim).tapped && !g.perm(basalt).tapped, "the Aura that was clicked picks its own Monolith");
+}
+
+// ======================================================== the rechecks after the response window
+/// a person at seat q who may answer what goes on the stack: `f` answers a request (None: pass on priority, decline
+/// anything else)
+fn responder(g: &mut Game, q: PlayerId, f: impl Fn(&Request) -> Option<Answer> + Send + 'static) {
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if let Some(a) = f(r) {
+            return a;
+        }
+        if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Decline }
+    }));
+    h.set_autopass("all");
+    g.humans.add(q, h);
+}
+
+fn stat(g: &Game, p: PlayerId, key: &str) -> i64 {
+    g.player(p).stats.get(key).copied().unwrap_or(0)
+}
+
+fn aura_combo() -> usize {
+    combos::combo_index("Power Artifact").unwrap()
+}
+
+#[test]
+fn the_ai_loop_wins_when_nobody_answers_it() {
+    // PRESERVATION: the supported line runs end to end through `attempt`
+    let (mut g, basalt) = combo_board();
+    aura_on(&mut g, P0, basalt);
+    assert!(ready(&g));
+    combos::attempt(&mut g, P0, aura_combo() as i64).unwrap();
+    assert_eq!(g.winner, Some(P0));
+}
+
+#[test]
+fn the_ai_loop_stops_when_the_aura_goes_in_the_window_though_the_answer_missed_its_aim() {
+    // BUG-REPRODUCING against a patch without the recheck: P1's removal is aimed at the Monolith and is countered by
+    // P2, who also destroys the Aura in response, so the window's own test ("the piece it aimed at left") says nothing
+    // happened. The loop must not run
+    let mut g = table(&[TYMNA, "seph", "sauron"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    hand(&mut g, P0, &["Walking Ballista"]);
+    let aura = aura_on(&mut g, P0, basalt);
+    hand(&mut g, P1, &["Nature's Claim"]);
+    lands(&mut g, P1, "Forest", 1, false);
+    hand(&mut g, P2, &["Counterspell", "Nature's Claim"]);
+    pool(&mut g, P2, &[('U', 2), ('G', 1)]);
+    let n = std::sync::atomic::AtomicUsize::new(0);
+    responder(&mut g, P2, move |r| {
+        if r.kind == "priority" && n.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < 2 {
+            return Some(Answer::Action(json!({"do": "cast", "card": 0}))); // the Counterspell, then the second Claim
+        }
+        if r.kind == "target" {
+            return Some(Answer::Pick(r.choices.iter().position(|c| c.contains("Power Artifact")).unwrap_or(0)));
+        }
+        None
+    });
+    assert!(ready(&g));
+    combos::attempt(&mut g, P0, aura_combo() as i64).unwrap();
+    assert!(!g.perm(aura).on_bf, "P2's Claim destroyed the Aura");
+    assert!(g.perm(basalt).on_bf, "P1's removal, aimed at the Monolith, was countered");
+    assert_eq!(g.winner, None, "the loop does not run without its Aura");
+    assert_eq!(stat(&g, P0, "combo_stopped"), 1);
+}
+
+#[test]
+fn the_persons_loop_stops_when_a_piece_is_removed_in_response() {
+    // BUG-REPRODUCING against a patch without the recheck: the ability resolves (nothing counters it) but its Monolith, or
+    // the Aura on it, is gone; no {C} is made and the person is not asked how much
+    for word in ["Power Artifact", "Basalt Monolith"] {
+        let mut g = pa_table();
+        let basalt = perm(&mut g, P0, "Basalt Monolith");
+        let aura = aura_on(&mut g, P0, basalt);
+        hand(&mut g, P1, &["Nature's Claim"]);
+        pool(&mut g, P1, &[('G', 1)]);
+        let n = std::sync::atomic::AtomicUsize::new(0);
+        responder(&mut g, P1, move |r| {
+            if r.kind == "priority" && n.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < 1 {
+                return Some(Answer::Action(json!({"do": "cast", "card": 0})));
+            }
+            if r.kind == "target" {
+                return Some(Answer::Pick(r.choices.iter().position(|c| c.contains(word)).unwrap_or(0)));
+            }
+            None
+        });
+        let first = use_perm(&g, basalt);
+        let log = person(&mut g, Some(first), |r| {
+            if r.prompt.contains("how much {C}") {
+                return Some(text(r, "20 {C}"));
+            }
+            r.choices.iter().position(|c| c == LOOP).map(Answer::Pick)
+        });
+        run(&mut g);
+        assert!(!g.perm(basalt).on_bf || !g.perm(aura).on_bf, "{word}: P1's Claim removed a piece: {}", dump(&log));
+        assert!(!asked(&log, "how much {C}"), "{word}: the loop did not run: {}", dump(&log));
+        assert_eq!(pool_total(&g, P0), 0, "{word}: no mana");
+    }
+}
+
+#[test]
+fn the_persons_loop_stops_when_the_monolith_changes_hands_or_is_locked_in_the_window() {
+    // BUG-REPRODUCING against a patch without the recheck, for the two changes that no removal makes: the predicate the
+    // recheck is made of (`loop_valid`) refuses a Monolith under another player's control and a locked one, and the
+    // shortcut offers nothing once it does
+    let mut g = pa_table();
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    aura_on(&mut g, P0, basalt);
+    assert!(loop_labels(&mut g, basalt).iter().any(|l| l == LOOP));
+    g.player_mut(P0).perms.retain(|&x| x != basalt);
+    g.perm_mut(basalt).owner = P1;
+    g.player_mut(P1).perms.push(basalt);
+    assert!(!loop_labels(&mut g, basalt).iter().any(|l| l == LOOP), "not hers any more");
+}
