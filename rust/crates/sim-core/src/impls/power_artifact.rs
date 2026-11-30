@@ -7,15 +7,18 @@
 //! host (`common::aura_fall`). A person is asked "enchant which artifact?" before paying; the AI aims it at one of its
 //! own artifacts: a Basalt Monolith, else a Grim Monolith, else the artifact with the largest reducible activated cost.
 //!
-//! The {2} reduction itself is `t45_urza_yawgmoth::act_cost` (the helper takes the activating permanent). Unit 1 uses it
-//! for one thing: the start cost of the Monolith loop (`loop_valid`, read by the combo ready check
-//! `combos::power_artifact` and by the person's shortcut `human::abilities::pa_loop`). The loop itself stays a gated
-//! shortcut: the table gets its window and the pieces are checked again after it.
+//! The {2} reduction itself is `t45_urza_yawgmoth::act_cost` (the helper takes the activating permanent): every payment of
+//! an activated ability of an artifact charges it for the permanent that activates (Forensic Gadgeteer's {1} each and {2}
+//! for each Power Artifact on it, one floor of one mana): the compiled abilities (`dsl::ability_mana`), the Staff's draw
+//! action, the hand-coded artifacts of the Karn deck for a person and the AI, equip, Thran Weaponry and the Keys. The loop
+//! itself stays a gated shortcut (`loop_valid`, read by the combo ready check `combos::power_artifact` and by the person's
+//! shortcut `human::abilities::pa_loop`): the table gets its window and the pieces are checked again after it.
 //!
-//! Not modelled yet (the card's status stays Partial): the reduction is not wired into the payment of any other
-//! activation (the DSL path, the hand-coded Karn artifacts, the Keys, equip); a host that stops being an artifact is
-//! not detached by a state-based action (the reduction simply stops counting it: `count_on` checks the current type);
-//! an {X} activation is never reduced.
+//! Not modelled (the card's status stays below Full): an {X} cost and a cost with a hybrid or Phyrexian symbol are never
+//! reduced; a compiled ability of a permanent that is an artifact only through an effect keeps the printed-type check; a
+//! host that stops being an artifact is not detached by a state-based action (the reduction simply stops counting it:
+//! `count_on` checks the current type); the AI never pays Walking Ballista's {4}; the hand-coded artifacts of other decks
+//! keep what they had (see the card note in `data/card_overrides.toml`).
 
 use crate::cards::CardDb;
 use crate::engine::values::{is_artifact_perm, pval};

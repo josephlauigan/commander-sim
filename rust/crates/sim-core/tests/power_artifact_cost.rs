@@ -755,6 +755,33 @@ fn the_ais_retrofitter_untap_costs_one_and_the_servo_one() {
 }
 
 #[test]
+fn a_person_untaps_retrofitter_foundry_for_one_with_the_aura_through_the_same_option() {
+    // BUG-REPRODUCING: on the parent the untap is {3} and listed only with five mana. A person gets the card code's option
+    // (the AI's, paid from the pool, and listed under the same spare-mana threshold on the lands): with the Aura, three
+    // lands list it and one mana from the pool pays
+    let mut g = table_of(KARN);
+    let f = perm(&mut g, P0, "Retrofitter Foundry");
+    g.perm_mut(f).tapped = true;
+    aura_on(&mut g, P0, f);
+    lands(&mut g, P0, "Island", 3, false);
+    pool(&mut g, P0, &[('C', 1)]);
+    person(&mut g, None, |_| None);
+    let ls = labels(&mut g, f);
+    assert!(ls.iter().any(|l| l.contains("Retrofitter Foundry untap")), "listed with three lands: {ls:?}");
+    use_it(&mut g, f, "Retrofitter Foundry untap", |_| None);
+    assert!(!g.perm(f).tapped, "untapped");
+    assert_eq!(pool_total(&g, P0), 0, "{{1}} paid");
+    // without the Aura: three lands do not list it (five), whatever the pool holds, and nothing is spent
+    let mut g = table_of(KARN);
+    let f = perm(&mut g, P0, "Retrofitter Foundry");
+    g.perm_mut(f).tapped = true;
+    lands(&mut g, P0, "Island", 3, false);
+    pool(&mut g, P0, &[('C', 3)]);
+    person(&mut g, None, |_| None);
+    assert!(labels(&mut g, f).iter().all(|l| !l.contains("untap")), "not listed with three");
+}
+
+#[test]
 fn the_ais_batterskull_returns_for_one_with_the_aura_and_the_threshold_moves_with_it() {
     // BUG-REPRODUCING: {3} and eight mana on the parent: with six lands and the Aura it is offered now
     for (aura, cost, from) in [(true, 1, 6), (false, 3, 8)] {
