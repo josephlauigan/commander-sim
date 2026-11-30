@@ -942,11 +942,14 @@ pub fn hellkite_pump_lethal(
     };
     let dmg: i32 = atk.iter().filter(|&&m| unblocked(g, m)).map(|&m| epow(g, m).max(0)).sum();
     let need = g.player(d).life - dmg;
-    let pump = crate::impls::t45_urza_yawgmoth::act_cost(g, p, h, 2, 0); // {2}, less with a Power Artifact on it
-    if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / pump {
+    let pump_cost = |g: &Game| crate::impls::t45_urza_yawgmoth::act_cost(g, p, h, 2, 0); // {2}, less with a Power Artifact on it
+    if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / pump_cost(g)
+    {
         return Ok(()); // already lethal, or the pumps can't reach it
     }
     for _ in 0..need {
+        // the table answers between pumps (an Aura destroyed in response): each pump costs what it costs now
+        let pump = pump_cost(g);
         if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)? {
             break;
         }

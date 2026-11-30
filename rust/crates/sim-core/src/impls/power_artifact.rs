@@ -82,9 +82,11 @@ pub fn shown_cost(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) 
     if count_on(g, m) == 0 { generic } else { crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, generic, colored) }
 }
 
-/// the text a label of one of m's activated abilities ends with while a Power Artifact is on m
-pub fn label_note(g: &Game, m: PermId) -> &'static str {
-    if count_on(g, m) == 0 { "" } else { " (reduced by Power Artifact)" }
+/// the text a label of one of m's activated abilities ends with when a Power Artifact makes it cost less: only then (an
+/// Aura on a Voltaic Key, or on an ability it cannot reduce, changes nothing and says nothing). `generic` is the printed
+/// generic cost, `colored` the part that stays
+pub fn label_note(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) -> &'static str {
+    if saved(g, p, m, generic, colored) == 0 { "" } else { " (reduced by Power Artifact)" }
 }
 
 /// the most mana a Power Artifact would save on one of m's activated abilities: its compiled abilities' generic costs

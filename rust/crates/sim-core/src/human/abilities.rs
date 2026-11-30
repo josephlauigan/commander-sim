@@ -695,17 +695,17 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     }
     // a Key or Weaponry that lost its abilities (Tishana's Tidebinder) offers nothing
     // (a Power Artifact on it shows in the cost; Forensic Gadgeteer's discount is charged and not shown, as it always was)
-    let note = crate::impls::power_artifact::label_note(g, m);
+    let note = |n: u32| crate::impls::power_artifact::label_note(g, p, m, n, 0);
     let shown = |n: u32| crate::impls::power_artifact::shown_cost(g, p, m, n, 0);
     if &*d.name == "Voltaic Key" && !g.perm(m).neutered {
-        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(1), note), voltaic_key));
+        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(1), note(1)), voltaic_key));
     }
     if &*d.name == "Galvanic Key" && !g.perm(m).neutered {
-        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(3), note), galvanic_key));
+        out.push(ability(format!("{{{}}}, {{T}}: untap target artifact{}", shown(3), note(3)), galvanic_key));
     }
     if &*d.name == "Thran Weaponry" && !g.perm(m).neutered {
         out.push(ability(
-            format!("{{{}}}, {{T}}: all creatures get +2/+2 for as long as it remains tapped{}", shown(2), note),
+            format!("{{{}}}, {{T}}: all creatures get +2/+2 for as long as it remains tapped{}", shown(2), note(2)),
             weaponry,
         ));
     }

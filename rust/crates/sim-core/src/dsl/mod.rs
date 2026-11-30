@@ -2252,11 +2252,16 @@ fn discard_typed(g: &Game, p: PlayerId, t: &str) -> Vec<CardId> {
 /// alone (the X is chosen first, and paying less must not lower it). Power Artifact reduces only the plain generic part:
 /// a cost with a hybrid, Phyrexian or other symbol among its coloured ones gets Gadgeteer's reduction as before and no more.
 pub fn ability_mana(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> (u32, String) {
+    ability_mana_with(g, p, src, cost, true)
+}
+
+/// `ability_mana`, with or without Power Artifact's part (what Forensic Gadgeteer alone charges, for a label's note)
+fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aura: bool) -> (u32, String) {
     let (mut gn, pips) = cost.mana.as_deref().map(crate::engine::cast::parse_cost).unwrap_or((0, String::new()));
     // an artifact by its printed types (a permanent that is one only through an effect is the named limit)
     if gn > 0 && cost.x.is_none() && g.perm(src).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
         let colored = (!pips.is_empty()) as u32;
-        gn = if pips.chars().all(|c| "WUBRGC".contains(c)) {
+        gn = if aura && pips.chars().all(|c| "WUBRGC".contains(c)) {
             crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, gn, colored)
         } else {
             crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, colored)
@@ -2592,12 +2597,18 @@ pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)>
                 "{}: {}{}",
                 cost_text(g, p, src, cost),
                 effects_text(effects),
-                crate::impls::power_artifact::label_note(g, src)
+                if aura_reduces(g, p, src, cost) { " (reduced by Power Artifact)" } else { "" }
             ),
             i as u16,
         ));
     }
     out
+}
+
+/// does a Power Artifact on `src` make this ability's mana cost less (than Forensic Gadgeteer alone does)
+fn aura_reduces(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> bool {
+    crate::impls::power_artifact::count_on(g, src) > 0
+        && ability_mana_with(g, p, src, cost, true) != ability_mana_with(g, p, src, cost, false)
 }
 
 /// the mana p pays for src's compiled ability `idx` now, as text ("{1}"): the cost after every reduction (Forensic

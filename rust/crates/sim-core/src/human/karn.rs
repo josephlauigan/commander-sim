@@ -80,9 +80,9 @@ fn cost_of(g: &Game, p: PlayerId, m: PermId, base: u32) -> u32 {
     crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, base, 0)
 }
 
-/// a label's generic cost: with a Power Artifact on m the reduced cost (and the note), else the printed one
+/// a label's generic cost: what the person is charged (`cost_of`), and the note when a Power Artifact is what lowers it
 fn shown(g: &Game, p: PlayerId, m: PermId, base: u32) -> (u32, &'static str) {
-    (crate::impls::power_artifact::shown_cost(g, p, m, base, 0), crate::impls::power_artifact::label_note(g, m))
+    (cost_of(g, p, m, base), crate::impls::power_artifact::label_note(g, p, m, base, 0))
 }
 
 fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
@@ -159,6 +159,12 @@ fn assembly_worker(g: &Game, m: PermId) -> bool {
 // ------------------------------------------------------------------ permanents
 /// the abilities of p's permanent m that this module lists (the animated Mishra's Factory / Foundry is a token)
 pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
+    perm_abilities_for(g, p, m, m)
+}
+
+/// `perm_abilities` of `m` with the costs of `src` (Marvin, Murderous Mimic pays for the ability he borrows from `m`: his
+/// own Aura and Gadgeteer count, not the donor's)
+pub fn perm_abilities_for(g: &Game, p: PlayerId, m: PermId, src: PermId) -> Vec<PermAbility> {
     let x = g.perm(m);
     if !x.on_bf || x.phased {
         return vec![];
@@ -180,7 +186,7 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     }
     match &*x.name {
         "Grim Monolith" => {
-            let (n, note) = shown(g, p, m, 4);
+            let (n, note) = shown(g, p, src, 4);
             vec![ability(format!("{{{n}}}: untap Grim Monolith{note}"), monolith)]
         }
         "Liquimetal Torque" => {
@@ -226,8 +232,8 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
             ability(
                 format!(
                     "{{{}}}: Steel Hellkite gets +1/+0 until end of turn{}",
-                    shown(g, p, m, 2).0,
-                    shown(g, p, m, 2).1
+                    shown(g, p, src, 2).0,
+                    shown(g, p, src, 2).1
                 ),
                 hellkite_pump,
             ),
@@ -250,7 +256,7 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
             vec![ability("{T}: put a +1/+1 counter on each artifact creature you control", overseer)]
         }
         "Unstable Obelisk" => {
-            let (n, note) = shown(g, p, m, 7);
+            let (n, note) = shown(g, p, src, 7);
             vec![ability(format!("{{{n}}}, {{T}}, sacrifice: destroy target permanent{note}"), obelisk)]
         }
         "Kuldotha Forgemaster" => vec![ability(
@@ -266,18 +272,22 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         ],
         "Walking Ballista" => vec![
             ability(
-                format!("{{{}}}: put a +1/+1 counter on Walking Ballista{}", shown(g, p, m, 4).0, shown(g, p, m, 4).1),
+                format!(
+                    "{{{}}}: put a +1/+1 counter on Walking Ballista{}",
+                    shown(g, p, src, 4).0,
+                    shown(g, p, src, 4).1
+                ),
                 ballista_grow,
             ),
             ability("remove a +1/+1 counter: 1 damage to any target", ballista_ping),
         ],
         "Batterskull" => {
-            let (n, note) = shown(g, p, m, 3);
+            let (n, note) = shown(g, p, src, 3);
             vec![ability(format!("{{{n}}}: return Batterskull to its owner's hand{note}"), skull)]
         }
         "Endless Atlas" => vec![ability("{2}, {T}: draw a card (three or more lands with the same name)", atlas)],
         "Expedition Map" => {
-            let (n, note) = shown(g, p, m, 2);
+            let (n, note) = shown(g, p, src, 2);
             vec![ability(
                 format!("{{{n}}}, {{T}}, sacrifice: search your library for a land card, put it into your hand{note}"),
                 expedition_map,
