@@ -821,6 +821,37 @@ fn a_power_artifact_on_weaponry_makes_the_loop_cheaper() {
     assert_eq!(pump_count(&g, w), 0);
 }
 
+#[test]
+fn the_ai_loop_pays_an_enchanted_galvanic_keys_reduced_untap_and_voltaic_keys_stays_one() {
+    // BUG-REPRODUCING for the Galvanic Key ({3} -> {1}: two activations cost 2 + 1 + 2 = 5 instead of 7); Voltaic Key's {1}
+    // stays {1}, so that half is PRESERVATION (five lands pay for two activations with or without the Aura)
+    let aura_on_key = |g: &mut Game, key: PermId| {
+        g.attach_to = Some(key);
+        let a = perm(g, P0, "Power Artifact");
+        g.attach_to = None;
+        g.perm_mut(a).attached = Some(key);
+        if !g.auras.contains(&a) {
+            g.auras.push(a);
+        }
+    };
+    for (key_name, aura, lands, pumps) in
+        [(GKEY, true, 5, 2), (GKEY, false, 5, 0), (VKEY, true, 5, 2), (VKEY, false, 5, 2)]
+    {
+        let (mut g, karn, w) = loop_table(&[key_name], lands);
+        if aura {
+            let k = named(&g, P0, key_name)[0];
+            aura_on_key(&mut g, k);
+        }
+        g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 4;
+        attack(&mut g, &[karn], &[]);
+        assert_eq!(pump_count(&g, w), pumps, "{key_name}, Aura {aura}, {lands} mana");
+        if pumps == 2 {
+            let used = if key_name == GKEY { 5 } else { 5 };
+            assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), used);
+        }
+    }
+}
+
 // ---- F10: targets
 #[test]
 fn a_key_does_not_target_an_artifact_its_own_controller_cannot_target() {

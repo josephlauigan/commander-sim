@@ -21,7 +21,7 @@ use sim_core::hooks::{Action, Opt};
 use sim_core::human::{human::abilities_of, legal};
 use sim_core::impls::t45_urza_yawgmoth::{act_cost, artifact_cost};
 use sim_core::impls::{cloud, power_artifact};
-use sim_core::state::Step;
+use sim_core::state::{DataKey, Step, Val};
 use std::sync::{Arc, Mutex};
 
 type Log = Arc<Mutex<Vec<String>>>;
@@ -644,16 +644,6 @@ fn a_person_pumps_steel_hellkite_for_one_with_the_aura() {
 }
 
 #[test]
-fn the_hellkite_x_ability_is_never_reduced() {
-    // PRESERVATION: its {X} is the mana paid; the Aura does not touch it (a named limit: the cost is chosen, not printed)
-    let mut g = table_of(KARN);
-    let h = perm(&mut g, P0, "Steel Hellkite");
-    aura_on(&mut g, P0, h);
-    let ls = labels(&mut g, h);
-    assert!(ls.iter().any(|l| l.starts_with("{X}: destroy each nonland permanent")), "{ls:?}");
-}
-
-#[test]
 fn a_gadgeteer_now_discounts_the_hand_coded_karn_paths_too() {
     // BUG-REPRODUCING (a correction this unit makes on purpose: these person paths charged the printed cost under a
     // Forensic Gadgeteer; no deck that seats a person with them plays one): Grim {4} -> {3}
@@ -1062,4 +1052,242 @@ fn a_phased_out_or_unattached_aura_changes_no_payment() {
     assert_eq!(dsl::ability_mana_text(&g, P0, staff, 4).unwrap(), "{3}");
     g.perm_mut(a).phased = true;
     assert_eq!(dsl::ability_mana_text(&g, P0, staff, 4).unwrap(), "{5}");
+}
+
+// ======================================================== after the adversarial review
+/// seat q as a person who answers by `f` and otherwise passes (declines everything else), as in `power_artifact.rs`
+fn responder(g: &mut Game, q: PlayerId, f: impl Fn(&Request) -> Option<Answer> + Send + 'static) {
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if let Some(a) = f(r) {
+            return a;
+        }
+        if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Decline }
+    }));
+    h.set_autopass("all");
+    g.humans.add(q, h);
+}
+
+#[test]
+fn the_ais_hellkite_pays_each_pump_at_its_cost_then_when_the_aura_is_destroyed_in_response() {
+    // BUG-REPRODUCING: the cost was fixed before the first pump, so the later pumps were charged {1} after the Aura was gone
+    let mut g = pa_table();
+    let h = perm(&mut g, P0, "Steel Hellkite");
+    g.perm_mut(h).sick = false;
+    aura_on(&mut g, P0, h);
+    lands(&mut g, P0, "Island", 4, false);
+    let power = epow(&g, h);
+    g.player_mut(P1).life = power + 3; // three pumps are lethal
+    hand(&mut g, P1, &["Nature's Claim"]);
+    pool(&mut g, P1, &[('G', 1)]);
+    let n = std::sync::atomic::AtomicUsize::new(0);
+    responder(&mut g, P1, move |r| {
+        if r.kind == "priority" && n.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < 1 {
+            return Some(Answer::Action(json!({"do": "cast", "card": 0})));
+        }
+        if r.kind == "target" {
+            return Some(Answer::Pick(r.choices.iter().position(|c| c.contains("Power Artifact")).unwrap_or(0)));
+        }
+        None
+    });
+    sim_core::impls::karn_cards::hellkite_pump_lethal(&mut g, P0, &[h], P1, &[], &[]).unwrap();
+    assert!(power_artifact::auras_on(&g, h).is_empty(), "P1's Claim destroyed the Aura in response to the first pump");
+    // {1} for the first pump, then {2} for the second; the third ({2}) is one mana short of the four Islands
+    assert_eq!(epow(&g, h), power + 2, "two pumps, not three");
+    assert_eq!(tapped_lands(&g, P0), 3);
+}
+
+#[test]
+fn an_aura_that_reduces_nothing_says_nothing_in_the_label() {
+    // BUG-REPRODUCING: "(reduced by Power Artifact)" was appended to every ability of an enchanted artifact
+    let mut g = pa_table();
+    let key = perm(&mut g, P0, "Voltaic Key");
+    let walker = perm(&mut g, P0, "Hangarback Walker");
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    for m in [key, walker, basalt] {
+        aura_on(&mut g, P0, m);
+    }
+    let all = |g: &mut Game, m| labels(g, m);
+    let ls = all(&mut g, key);
+    assert!(ls.iter().any(|l| l == "{1}, {T}: untap target artifact"), "{ls:?}");
+    let ls = all(&mut g, walker);
+    assert!(
+        ls.iter().any(|l| l.starts_with("{1}, {T}:") && !l.contains("Power Artifact")),
+        "{{1}} stays {{1}}: {ls:?}"
+    );
+    let ls = all(&mut g, basalt);
+    assert!(ls.iter().any(|l| l == "{1}: untap (reduced by Power Artifact)"), "{ls:?}");
+    // a hand-coded ability that cannot go down says nothing either (Steel Hellkite's {X}), one that does says so
+    let mut g = table_of(KARN);
+    let h = perm(&mut g, P0, "Steel Hellkite");
+    aura_on(&mut g, P0, h);
+    let ls = all(&mut g, h);
+    assert!(
+        ls.iter().any(|l| l.starts_with("{1}: Steel Hellkite gets +1/+0") && l.contains("(reduced by Power Artifact)")),
+        "{ls:?}"
+    );
+    assert!(ls.iter().any(|l| l.starts_with("{X}: destroy") && !l.contains("Power Artifact")), "{ls:?}");
+}
+
+/// a Karn-deck artifact on the table with its person path set up to be used: (game, permanent, label word, did it happen)
+type Setup = (&'static str, &'static str, u32);
+
+fn karn_path(name: &str, gadgeteer: bool, aura: bool) -> (Game, PermId) {
+    let mut g = table_of(KARN);
+    if gadgeteer {
+        perm(&mut g, P0, "Forensic Gadgeteer");
+    }
+    let m = if name == "Walking Ballista" { ballista(&mut g, P0, 4) } else { perm(&mut g, P0, name) };
+    match name {
+        "Grim Monolith" => g.perm_mut(m).tapped = true,
+        "Batterskull" => g.perm_mut(m).attached = None,
+        "Unstable Obelisk" => {
+            perm(&mut g, P1, "Sol Ring");
+        }
+        _ => {}
+    }
+    if aura {
+        aura_on(&mut g, P0, m);
+    }
+    (g, m)
+}
+
+fn happened(g: &Game, name: &str, m: PermId, plus: i32) -> bool {
+    match name {
+        "Grim Monolith" => !g.perm(m).tapped,
+        "Walking Ballista" => g.perm(m).plus == plus + 1,
+        "Expedition Map" | "Unstable Obelisk" => !g.perm(m).on_bf,
+        "Batterskull" => g.player(P0).hand.contains(&card(g, "Batterskull")),
+        _ => g.perm(m).eot_pt.0 == 1, // Steel Hellkite's pump
+    }
+}
+
+#[test]
+fn a_persons_hand_coded_labels_say_what_they_charge_with_a_gadgeteer_and_with_an_aura() {
+    // BUG-REPRODUCING (with a Gadgeteer the labels said the printed cost and the charge was already reduced; with an
+    // Aura they said the reduced cost on the parent too only for the loop): each label's cost is exactly what is paid
+    let paths: [Setup; 6] = [
+        ("Grim Monolith", "untap Grim Monolith", 4),
+        ("Walking Ballista", "put a +1/+1 counter", 4),
+        ("Expedition Map", "search your library for a land", 2),
+        ("Batterskull", "return Batterskull", 3),
+        ("Unstable Obelisk", "destroy target permanent", 7),
+        ("Steel Hellkite", "gets +1/+0", 2),
+    ];
+    for (name, word, base) in paths {
+        for (gadgeteer, aura) in [(true, false), (true, true), (false, true), (false, false)] {
+            let (mut g, m) = karn_path(name, gadgeteer, aura);
+            let label =
+                labels(&mut g, m).into_iter().find(|l| l.contains(word)).unwrap_or_else(|| panic!("{name}: no {word}"));
+            let shown: u32 = label[1..label.find('}').unwrap()].parse().unwrap();
+            let expected = act_cost(&g, P0, m, base, 0);
+            assert_eq!(shown, expected, "{name}, gadgeteer {gadgeteer}, aura {aura}: {label}");
+            // the note appears when the Aura is what lowers the cost (not when Gadgeteer already brought it to the floor)
+            let by_aura = power_artifact::saved(&g, P0, m, base, 0) > 0;
+            assert_eq!(by_aura, aura && !(gadgeteer && base == 2), "{name}: the Aura lowers {base} here or not");
+            assert_eq!(label.contains("(reduced by Power Artifact)"), by_aura, "{name}: {label}");
+            // and that is what a person pays: the shown cost in the pool does it, one less does not
+            for (n, ok) in [(shown, true), (shown.saturating_sub(1), shown == 0)] {
+                let (mut g, m) = karn_path(name, gadgeteer, aura);
+                let plus = g.perm(m).plus;
+                pool(&mut g, P0, &[('C', n)]);
+                use_it(&mut g, m, word, |_| None);
+                assert_eq!(
+                    happened(&g, name, m, plus),
+                    ok,
+                    "{name}, gadgeteer {gadgeteer}, aura {aura}, {n} mana: {label}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn marvins_label_for_a_hand_coded_ability_shows_what_marvin_pays() {
+    // BUG-REPRODUCING: the label used the donor (Steel Hellkite) as the cost source, the payment Marvin
+    for (on_marvin, label_cost, pays) in [(true, "{1}", 1), (false, "{2}", 2)] {
+        let mut g = table_of(KARN);
+        let marvin = perm(&mut g, P0, sim_core::impls::newcards_b::MARVIN);
+        let donor = perm(&mut g, P0, "Steel Hellkite");
+        aura_on(&mut g, P0, if on_marvin { marvin } else { donor });
+        let l = labels(&mut g, marvin);
+        let l = l
+            .iter()
+            .find(|l| l.starts_with("Marvin copies Steel Hellkite: ") && l.contains("gets +1/+0"))
+            .unwrap_or_else(|| panic!("{l:?}"));
+        assert!(l.contains(&format!("Hellkite: {label_cost}: Steel Hellkite gets")), "{l}");
+        assert_eq!(l.contains("(reduced by Power Artifact)"), on_marvin, "{l}");
+        for (n, ok) in [(pays, true), (pays - 1, false)] {
+            let mut g = table_of(KARN);
+            let marvin = perm(&mut g, P0, sim_core::impls::newcards_b::MARVIN);
+            let donor = perm(&mut g, P0, "Steel Hellkite");
+            aura_on(&mut g, P0, if on_marvin { marvin } else { donor });
+            pool(&mut g, P0, &[('C', n)]);
+            use_it(&mut g, marvin, "gets +1/+0", |_| None);
+            assert_eq!(g.perm(marvin).eot_pt.0 == 1, ok, "{n} mana, Aura on Marvin {on_marvin}");
+        }
+    }
+}
+
+// ---- the cheap missing tests
+#[test]
+fn the_hellkite_x_ability_is_paid_as_chosen_with_an_aura_on_it() {
+    // PRESERVATION: the X chosen is the mana paid; the Aura does not touch it
+    let mut g = table_of(KARN);
+    let hk = perm(&mut g, P0, "Steel Hellkite");
+    aura_on(&mut g, P0, hk);
+    let (stone, ring) = (perm(&mut g, P1, "Mind Stone"), perm(&mut g, P1, "Sol Ring"));
+    let st = g.turn_stamp();
+    g.perm_mut(hk).data.set(DataKey::Hit, Val::List(vec![Val::Stamp(st), Val::Player(P1)]));
+    pool(&mut g, P0, &[('C', 3)]);
+    use_it(&mut g, hk, "{X}: destroy", |r| {
+        if r.prompt.contains("Steel Hellkite: X = ?") {
+            r.choices.iter().position(|c| c == "X = 2").map(Answer::Pick)
+        } else {
+            None
+        }
+    });
+    assert!(!g.perm(stone).on_bf && g.perm(ring).on_bf, "X = 2 destroys the Mind Stone");
+    assert_eq!(pool_total(&g, P0), 1, "X = 2 was paid in full");
+}
+
+#[test]
+fn two_auras_on_one_host_are_one_floor_in_a_real_payment() {
+    // BUG-REPRODUCING: {5} on the parent. {5} less {4} is {1}, never nothing
+    let mut g = pa_table();
+    let staff = perm(&mut g, P0, "Staff of Domination");
+    aura_on(&mut g, P0, staff);
+    aura_on(&mut g, P0, staff);
+    person(&mut g, None, |_| None);
+    pool(&mut g, P0, &[('C', 1)]);
+    let hand_before = g.player(P0).hand.len();
+    assert!(dsl::activate(&mut g, P0, staff, 4).unwrap(), "the draw costs {{1}}");
+    assert_eq!(g.player(P0).hand.len(), hand_before + 1);
+    assert_eq!(pool_total(&g, P0), 0);
+    // the untap costs {1} however many reductions: nothing is free
+    g.perm_mut(staff).tapped = true;
+    assert!(!dsl::activate(&mut g, P0, staff, 0).unwrap(), "{{1}} untap with an empty pool is refused");
+}
+
+#[test]
+fn a_sculpting_steel_copy_of_an_enchanted_artifact_is_not_enchanted() {
+    // BUG-REPRODUCING by construction (new API): the copy is its own permanent and pays the printed cost
+    let mut g = pa_table();
+    let staff = perm(&mut g, P0, "Staff of Domination");
+    aura_on(&mut g, P0, staff);
+    let steel = perm(&mut g, P0, "Sculpting Steel");
+    assert_eq!(g.perm(steel).name, g.perm(staff).name, "it entered as a copy of the Staff");
+    assert_ne!(steel, staff);
+    assert_eq!(dsl::ability_mana_text(&g, P0, steel, 4).unwrap(), "{5}", "the copy has no Aura");
+    assert_eq!(dsl::ability_mana_text(&g, P0, staff, 4).unwrap(), "{3}", "the original still has it");
+}
+
+#[test]
+fn an_equipment_with_a_coloured_equip_cost_is_not_reduced() {
+    // PRESERVATION: Veteran's Powerblade's equip {W} for a Soldier has no generic part; the Aura changes nothing
+    let mut g = table_of(KARN);
+    let cloud_c = perm(&mut g, P0, "Cloud, Midgar Mercenary"); // a Soldier
+    let pb = perm(&mut g, P0, "Veteran's Powerblade");
+    assert_eq!(cloud::equip_cost_full(&g, P0, pb, cloud_c, 2), 1);
+    aura_on(&mut g, P0, pb);
+    assert_eq!(cloud::equip_cost_full(&g, P0, pb, cloud_c, 2), 1, "{{W}} stays {{W}}");
 }
