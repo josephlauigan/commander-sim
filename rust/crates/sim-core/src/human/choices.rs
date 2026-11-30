@@ -791,7 +791,7 @@ pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bo
     }
     let k = choose_one(g, p, "choose", &format!("{what}: sacrifice an artifact or creature"), &labels)?;
     if k == cands.len() {
-        g.player_mut(p).treasures -= 1;
+        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
         let name = g.player(p).name;
         crate::glog!(g, "  {} sacrifices a Treasure", name);
     } else {

@@ -20,6 +20,22 @@ fn accursed_marauder_you_choose_your_sacrifice() {
     assert!(!has_perm(&g, P1, "Guttersnipe"));
 }
 
+#[test]
+fn person_deadly_dispute_treasure_drains_with_bats() {
+    // a Treasure sacrificed to Deadly Dispute is a token sacrificed (Bats: 1), and the Treasure it makes a token
+    // created (Bats: 1 more); the person has no creature, so the Treasure is the only thing to sacrifice
+    let mut g = table(&["seph", "cloud"]);
+    perm(&mut g, P0, "Mirkwood Bats");
+    sim_core::engine::zones::add_treasure(&mut g, P0, 1).unwrap();
+    hand(&mut g, P0, &["Deadly Dispute"]);
+    pool(&mut g, P0, &[('B', 1), ('C', 2)]);
+    let (life, bats_life) = (g.player(P1).life, g.player(P0).life);
+    main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text("Treasure")]);
+    assert_eq!(g.player(P1).life, life - 2);
+    assert_eq!(g.player(P0).life, bats_life);
+    assert_eq!(g.player(P0).treasures, 1);
+}
+
 // ------------------------------------------------------------------ Triggers
 #[test]
 fn mystic_remora_upkeep_declined() {
