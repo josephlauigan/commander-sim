@@ -50,9 +50,10 @@
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
+# 2026-11-30 (JD, his final Marchesa list): five for five. Falkenrath Noble, Mayhem Devil, Reassembling Skeleton, Slip Out the Back and Vampire Socialite (all recorded `proxy`) out for Syr Konrad, the Grim, Altar of Dementia, Cabal Ritual and Talisman of Creativity (`proxy` in his tags) and Chaos Warp (`Have`: his spare copy, so it leaves the spare list; the Ur-Dragon deck keeps its own). Gamble and Hexing Squelcher stay (`Have`). His new tags also changed five cards he did not swap: Mikaeus, the Unhallowed and Steam Vents `Have` => `proxy`, Nicol Bolas, Dragon-God and Sorin, Imperious Bloodlord `proxy` => `Have`, and Zulaport Cutthroat `Have` => `Getting` (recorded `missing`). The two cards that left `Have` are not added to the spare list: his paste does not say he still owns them.
 # 2026-11-29 (JD final lists): Have = real; all other tags = proxy. Incoming unconfirmed cards remain provisional.
 version = 1
-updated = "2026-11-29"
+updated = "2026-11-30"
 
 [deck.sheoldred]
 confirmed = "2026-11-29"
@@ -152,6 +153,7 @@ have = [
   "Bolas's Citadel",
   "Carrier Thrall",
   "Carrion Feeder",
+  { card = "Chaos Warp", copies = 2 },
   { card = "Command Tower", copies = 4 },
   "Crumbling Necropolis",
   "Deadly Dispute",
@@ -166,9 +168,9 @@ have = [
   "Hexing Squelcher",
   "Lash of the Balrog",
   "Marchesa, the Black Rose",
-  "Mikaeus, the Unhallowed",
   "Mindbreak Trap",
   "Nibelheim Aflame",
+  "Nicol Bolas, Dragon-God",
   { card = "Path of Ancestry", copies = 3 },
   "Pawn of Ulamog",
   "Phyrexian Altar",
@@ -181,7 +183,7 @@ have = [
   "Sauron, the Necromancer",
   "Shivan Reef",
   "Skullclamp",
-  "Steam Vents",
+  "Sorin, Imperious Bloodlord",
   "Sulfur Falls",
   "Talisman of Dominance",
   "Terminate",
@@ -192,41 +194,39 @@ have = [
   "Viscera Seer",
   "Woe Strider",
   "Yawgmoth, Thran Physician",
-  "Zulaport Cutthroat",
 ]
 proxy = [
+  "Altar of Dementia",
   "Badlands",
   "Black Market Connections",
   "Blood Crypt",
   "Bloodstained Mire",
+  "Cabal Ritual",
   "Counterspell",
   "Demonic Tutor",
   "Drowned Catacomb",
-  "Falkenrath Noble",
   "Gravecrawler",
   "Grim Tutor",
   "Imperial Seal",
   "Luxury Suite",
-  "Mayhem Devil",
+  "Mikaeus, the Unhallowed",
   "Morphic Pool",
-  "Nicol Bolas, Dragon-God",
   "Nim Deathmantle",
   "Polluted Delta",
   "Reanimate",
-  "Reassembling Skeleton",
   "Scalding Tarn",
-  "Slip Out the Back",
   "Sol Ring",
-  "Sorin, Imperious Bloodlord",
+  "Steam Vents",
+  "Syr Konrad, the Grim",
+  "Talisman of Creativity",
   "Talisman of Indulgence",
   "Underground Sea",
-  "Vampire Socialite",
   "Volcanic Island",
   "Walking Ballista",
   "Watery Grave",
 ]
 missing = [
-
+  "Zulaport Cutthroat",
 ]
 
 [deck.tymna_thrasios]
@@ -345,7 +345,7 @@ have = [
   { card = "Arcane Signet", copies = 5 },
   "Arzakon",
   "Avacyn's Pilgrim",
-  "Chaos Warp",
+  { card = "Chaos Warp", copies = 2 },
   "City of Brass",
   { card = "Command Tower", copies = 4 },
   "Cosmic Cube",
@@ -668,7 +668,6 @@ cards = [
   "Brushland",
   "Call of the Ring",
   "Cast Away Doubt",
-  "Chaos Warp",
   "Cloud, Midgar Mercenary",
   "Coalition Relic",
   "Court of Ardenvale",

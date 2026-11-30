@@ -1002,7 +1002,6 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "marchesa: Falkenrath Noble (DieOwn, DieOpp)", // engine4-practice: person death-trigger target is pending.
     "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
