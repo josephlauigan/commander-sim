@@ -85,12 +85,16 @@ fn pa_card(g: &Game) -> sim_core::ids::CardId {
     card(g, "Power Artifact")
 }
 
-/// a Power Artifact put onto the battlefield on `host` (a noncast placement with the host named)
+/// a Power Artifact put onto the battlefield on `host` (a noncast placement with the host named). The attachment is
+/// also set by hand, so that the setup is the same on the parent commit, where nothing attaches the card
 fn aura_on(g: &mut Game, p: PlayerId, host: PermId) -> PermId {
     g.attach_to = Some(host);
     let a = perm(g, p, "Power Artifact");
     g.attach_to = None;
-    assert_eq!(g.perm(a).attached, Some(host), "the Aura should be on the host it was put on");
+    g.perm_mut(a).attached = Some(host);
+    if !g.auras.contains(&a) {
+        g.auras.push(a);
+    }
     a
 }
 
@@ -325,11 +329,16 @@ fn a_target_that_changed_controllers_without_hexproof_is_still_legal_and_keeps_t
 
 #[test]
 fn a_host_destroyed_exiled_bounced_or_sacrificed_takes_the_aura_to_the_graveyard() {
-    // BUG-REPRODUCING: today the Aura stays on the battlefield attached to nothing
+    // BUG-REPRODUCING: cast onto its host, the Aura attaches (today it enters unattached and stays when the host goes)
     for how in ["destroy", "exile", "bounce", "sac"] {
         let mut g = pa_table();
         let host = perm(&mut g, P0, "Mana Vault");
-        let a = aura_on(&mut g, P0, host);
+        hand(&mut g, P0, &["Power Artifact"]);
+        lands(&mut g, P0, "Island", 2, false);
+        let c = pa_card(&g);
+        assert!(do_cast(&mut g, P0, c, None).unwrap());
+        let a = perms_named(&g, P0, "Power Artifact")[0];
+        assert_eq!(g.perm(a).attached, Some(host), "{how}: cast onto its host");
         match how {
             "destroy" | "sac" => sim_core::engine::zones::die(&mut g, host, how).unwrap(),
             "exile" => sim_core::engine::zones::exile_perm(&mut g, host).unwrap(),
@@ -362,7 +371,9 @@ fn a_noncast_aura_goes_on_the_named_host_and_never_on_another_when_it_is_not_leg
     let mut g = pa_table();
     let host = perm(&mut g, P0, "Mana Vault");
     perm(&mut g, P0, "Basalt Monolith");
-    let a = aura_on(&mut g, P0, host);
+    g.attach_to = Some(host);
+    let a = perm(&mut g, P0, "Power Artifact");
+    g.attach_to = None;
     assert_eq!(g.perm(a).attached, Some(host));
     // a host that is not an artifact: the Aura is not put there, and it does not pick another
     let mut g = pa_table();
