@@ -301,7 +301,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Wrath of God",
             "Stroke of Genius",
             "Sphinx's Tutelage",
-            "Sword of Fire and Ice",
+            "Brainstorm", // (Sword of Fire and Ice left the deck on 11-29; a seventh nonland card keeps the one-lander)
         ],
     );
     let h = hint(&mut g, p);
