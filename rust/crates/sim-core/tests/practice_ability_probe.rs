@@ -180,12 +180,12 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "karn_reforged: Hall of Echoes",            // engine4-practice: no person activation in the driven state.
-    "marchesa: Nicol Bolas, Dragon-God",        // engine4-walkers: no person activation in the driven state.
-    "marchesa: Reassembling Skeleton",          // engine4-practice: no person activation in the driven state.
-    "marchesa: Sorin, Imperious Bloodlord",     // engine4-practice: no person activation in the driven state.
-    "sheoldred: The Black Gate",                // engine4-small: no person activation in the driven state.
-    "urdragon: Sarkhan, Dragonsoul",            // engine4-walkers: no person activation in the driven state.
+    "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
+    "marchesa: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
+    "marchesa: Reassembling Skeleton", // engine4-practice: no person activation in the driven state.
+    "marchesa: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
+    "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Retrofitter Foundry", // fixes::foundry offers only the AI's preferred token mode and no opponent-turn activation.
     "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
