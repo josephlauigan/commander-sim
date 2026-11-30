@@ -125221,7 +125221,7 @@
    "ward": 0,
    "identity": "GW",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
