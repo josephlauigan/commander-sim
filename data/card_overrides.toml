@@ -3762,8 +3762,8 @@ status = "Full"
 note = "combat damage: untap all, an additional combat (once per player hit)"
 
 ["Power Artifact"]
-status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+status = "Partial"
+note = "not yet an Aura in the engine: no artifact is chosen or enchanted when it is cast and its {2} reduction of the enchanted artifact's activated abilities is not modelled; only the combo piece is: assembly, casting and responses are simulated; the loop itself resolves as its result"
 
 ["Prayer of Binding"]
 types = "E"
