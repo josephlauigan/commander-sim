@@ -97,6 +97,17 @@ fn maniac_consultation_brainstorm_wins() {
     assert!(g.player(P0).gy.contains(&card(&g, CONSULT)) && g.player(P0).gy.contains(&card(&g, BRAINSTORM)));
 }
 
+/// the AI's own main phase (`brain::main`: its options by utility, the look-ahead when it is on) takes the line and wins
+#[test]
+fn the_main_phase_takes_the_line() {
+    for outlet_and_hand in [(MANIAC, [CONSULT, BRAINSTORM]), (JACE, [PACT, BRAINSTORM])] {
+        let (outlet, cards) = outlet_and_hand;
+        let mut g = setup(outlet, &cards, 1, 2);
+        brain::main(&mut g, P0, false).unwrap();
+        assert!(won(&g), "{outlet}: {:?}", g.log);
+    }
+}
+
 #[test]
 fn jace_pact_and_his_own_plus_one_win() {
     let mut g = setup(JACE, &[PACT], 0, 2);
