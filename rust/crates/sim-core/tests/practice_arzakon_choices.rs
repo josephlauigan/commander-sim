@@ -52,6 +52,8 @@ fn prompts(h: &ScriptHuman) -> Vec<String> {
 // ------------------------------------------------------------------ Hellkite Courser
 fn courser_table() -> Game {
     let mut g = table(&["urdragon", "seph"]);
+    // the urdragon list is commanded by Scion of the Ur-Dragon now; the Courser question below names The Ur-Dragon
+    set_commander(&mut g, P0, "The Ur-Dragon");
     g.active = Some(P0);
     assert!(g.player(P0).cmds_in_zone().count() >= 1, "the Ur-Dragon waits in the command zone");
     g

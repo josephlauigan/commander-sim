@@ -79,7 +79,6 @@ Oblivion Ring | [exhausted] The first instance consumes its chosen target; the e
 Ondu Spiritdancer | [fixture] The standard observer entrants contain no enchantment; their constellation/enchantment-enter condition is not exercised (the own-entry path remains checked).
 Orcish Bowmasters | [nonlinear] The first amass instance creates the Army, while the extra adds a counter to that Army; removal targeting can also switch seats, so final token and removal metrics are nonlinear.
 Petrified Hamlet | [idempotent] The mixed land hook chooses the same land name on each instance; naming is idempotent.
-Phyrexian Delver | [nonlinear] The extra reanimation/exile chooses a creature with a different mana value/power, so the linked life change differs from the first instance.
 Polluted Bonds | [fixture] Every standard observer land belongs to the observer's controller; the opponent-controlled land guard is not exercised.
 Portable Hole | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Portal to Phyrexia | [exhausted] Each opponent has five creatures in the fixture; the first instance sacrifices three and the extra can sacrifice only the remaining two.
