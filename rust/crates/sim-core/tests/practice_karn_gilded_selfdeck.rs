@@ -226,6 +226,8 @@ fn a_person_is_not_offered_the_ais_self_deck_line() {
     let mut g = tbl();
     perm(&mut g, P0, MANIAC);
     let c = hand(&mut g, P0, &[CONSULT, BRAINSTORM])[0];
+    lands(&mut g, P0, "Island", 1, false); // (the AI's plan would be payable from the lands)
+    lands(&mut g, P0, "Swamp", 1, false);
     pool(&mut g, P0, &[('B', 1), ('U', 1)]);
     let h = Arc::new(ScriptHuman::from_fn(|r| {
         if r.prompt.contains("name a card") {

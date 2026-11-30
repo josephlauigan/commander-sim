@@ -1057,3 +1057,50 @@ fn the_offer_does_not_depend_on_the_order_of_an_opponents_library() {
         assert!(line(&mut g).is_some(), "Counterspell on top: {top}");
     }
 }
+
+// ------------------------------------------------------------------ the counter window under the sims' own AI
+/// N4, a report and not a rule: the AI-only counter test again, under `AiMode::Lookahead` with the loose profile (what the sims
+/// run; the tests above run Adaptive and conservative). Prints how often the opposing AI counters the exile spell out of 40
+/// seeds for each draw. Run with `--ignored --nocapture`
+#[test]
+#[ignore = "a report: run with --ignored --nocapture"]
+fn n4_the_opponent_counters_the_exile_spell_under_lookahead_and_loose() {
+    use sim_core::settings::{AiMode, Profile, Settings};
+    for (label, outlet, cards, islands) in [
+        ("Jace", JACE, vec![CONSULT], 0),
+        ("Maniac + Brainstorm", MANIAC, vec![CONSULT, BRAINSTORM], 1),
+        ("Maniac + Visions of Beyond", MANIAC, vec![CONSULT, "Visions of Beyond"], 1),
+    ] {
+        let (mut countered, mut won_n, mut other) = (0, 0, 0);
+        for seed in 1..=40u64 {
+            let mut g = table_with(&["karn_gilded", "sheoldred"], seed, 40);
+            let mut st = Settings::new(Profile::Loose, AiMode::Lookahead, 1.0);
+            st.rules = g.settings.rules.clone();
+            g.settings = Arc::new(st);
+            g.active = Some(P0);
+            g.step = Step::Main1;
+            g.player_mut(P0).hand.clear();
+            g.log = Some(vec![]);
+            perm(&mut g, P0, outlet);
+            hand(&mut g, P0, &cards);
+            lands(&mut g, P0, "Island", islands, false);
+            lands(&mut g, P0, "Swamp", 1, false);
+            g.player_mut(P1).hand.clear();
+            hand(&mut g, P1, &["Counterspell"]);
+            lands(&mut g, P1, "Island", 2, false);
+            if line(&mut g).is_none() {
+                other += 1;
+                continue;
+            }
+            go(&mut g);
+            if g.player(P1).gy.contains(&card(&g, "Counterspell")) {
+                countered += 1;
+            } else if won(&g) {
+                won_n += 1;
+            } else {
+                other += 1;
+            }
+        }
+        eprintln!("N4 {label}: countered {countered}, won uncontested {won_n}, other {other} (of 40)");
+    }
+}

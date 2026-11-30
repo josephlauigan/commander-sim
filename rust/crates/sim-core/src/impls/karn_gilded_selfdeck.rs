@@ -3,11 +3,13 @@
 //! `engine::repl::labman`, read by `zones::draw`), Demonic Consultation or Tainted Pact exiles the whole library and the
 //! next draw wins. Mill is the deck's main plan; this is the backup, so the line is offered only when it wins now.
 //!
-//! The Oracle line of the Tymna/Thrasios deck ("Thassa's Oracle + Demonic Consultation / Tainted Pact" in
-//! `combos::BASE`, `t6_combos_extra::cast_exiler`) is a different line: it casts the same two cards through `cast_card`.
-//! Both lines share the spells' own resolution (`resolve_exile_spell`, a `resolve` hook, so a copy of the spell and a stack
-//! rebuilt by the look-ahead resolve it too): it does something only under the mark one of the two lines leaves in
-//! `Player::combo_turn`, and a cast outside both resolves as it always did (nothing).
+//! The Oracle line of the Tymna/Thrasios deck ("Thassa's Oracle + Demonic Consultation / Tainted Pact" in `combos::BASE`,
+//! `t6_combos_extra::cast_exiler`) is not touched and does not read anything here: its casts resolve as they always did.
+//! The exile spells' own resolution (`resolve_exile_spell`, a `resolve` hook, so a copy of the spell and a stack rebuilt by the
+//! look-ahead inside the cast resolve it too) acts only while `Game::exile_intent` names the resolving player and the card:
+//! `run_line` sets it around the cast of this line's exile spell and restores it on every way out. `Player::combo_turn`
+//! is only the once-a-turn record of an attempt. A cast outside the line (a flashback grant, a plain cast, a changed
+//! controller) resolves as it always did: nothing.
 //!
 //! **The AI line** (a `hand_options` entry of both cards, offered in the AI's own main phases at utility
 //! `LINE_UTILITY`; the choice among the cards of the line is `best_plan`):
@@ -18,10 +20,11 @@
 //!   Tainted Pact when no two cards of the library share a name; cheapest first, the first that works;
 //! - a winning draw in the same main phase: Jace's +1 (no mana, and not under an ability lock: Pithing Needle, Phyrexian
 //!   Revoker, `cardcode::ability_locked`), else Brainstorm or Visions of Beyond (the real hand);
-//! - the whole line is played on a copy of the game with the opponents' hands removed (the Breach line's dry run) and
-//!   the copy ends with p the winner: that checks locks, Void Mirror and the like (`castable`), and that the mana pays
-//!   for both spells together, as the engine would pay them. Every library of the copy is put in a canonical order first,
-//!   so what the offer depends on is not the order of a library the AI cannot see (an opponent's Rhystic Study draw).
+//! - the whole line is played on an unopposed copy of the game (as the line planner plays its own: `plan_for`, no
+//!   look-ahead, a budget of engine steps; the opponents' hands are Islands besides) and the copy ends with p the winner:
+//!   that checks locks, Chalice of the Void and the like (`castable`), and that the mana pays for both spells together, as
+//!   the engine would pay them. Nothing the table holds or draws is read: what it would answer with cards the AI cannot
+//!   see is the real cast's risk, not the preflight's question.
 //!
 //! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
 //! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.
