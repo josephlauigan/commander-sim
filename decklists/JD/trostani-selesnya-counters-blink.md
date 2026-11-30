@@ -12,7 +12,7 @@ table that races it before the life total climbs.
 | | |
 |---|---|
 | **Commander** | Trostani, Selesnya's Voice ({G}{G}{W}{W}, 2/5 Dryad) |
-| **Bracket** | 3: one Game Changer (Teferi's Protection) and no infinite combo (see "Bracket and Rule 0") |
+| **Bracket** | 3: one Game Changer (Teferi's Protection) and no two-card infinite combo (see "Bracket and Rule 0") |
 | **Simulator** | deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
 
 ## Strategy
@@ -99,15 +99,15 @@ Mentor adds one before each doubling is applied, in the order you choose.
   gone for good, so do not blink it.
 - **Ugin, the Ineffable** ({6}, loyalty 4) +1 exiles the top card of your library face down and makes a 2/2 Spirit (Trostani gains
   2 life, populate can copy it, and it is a trigger for Cathars' Crusade and Black Panther); when that Spirit leaves the
-  battlefield, you put the exiled card into your hand, so a blink or a removal spell on the Spirit draws the card. -3 destroys a
+  battlefield, you put the exiled card into your hand, so a blink or a removal spell on the Spirit puts the card into your hand. -3 destroys a
   coloured permanent: your own engine enchantments and creatures are coloured too, so choose the target with care. Colourless
-  spells cost {2} less (Sol Ring, Arcane Signet, Talisman of Unity and Aetherflux Reservoir).
+  spells cost {2} less (Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity and Aetherflux Reservoir).
 - **Ennis, Debate Moderator** ({1}{W}, 1/1) exiles up to one other creature you control when it enters (a token is gone for good, so
-  choose a creature card), and that creature returns under your control at the beginning of the next end step: Trostani gains life for
+  choose a creature card; an Ugin Spirit is the exception, since its leaving puts the exiled card into your hand), and that creature returns under your control at the beginning of the next end step: Trostani gains life for
   it again, and its enters trigger replays. At your end step Ennis gets a +1/+1 counter if any card was put into exile this turn, two
   with Doubling Season. It only exiles your own creatures: choose none rather than blink Genesis Hydra, Guiding Hydra or a creature
   loaded with counters.
-- **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike) makes an opponent block with at most one creature when she
+- **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike) makes each opponent block with at most one creature when she
   attacks, and while she is tapped no more than one creature can attack you each combat: attack with her when the board is
   safe, and she then guards your life total through the opponents' turns. She does not enter with counters, so Trostani gains 2.
 - **Felidar Retreat** ({3}{W}) turns every land into a trigger: choose a 2/2 Cat Beast token (Trostani gains 2 life, and
@@ -176,6 +176,9 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
 - **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
   Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
   (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
+- **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
+  her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
+  Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
 - **Teferi's Protection is Approximate** (see `documents/design-teferis-protection-phasing.md`).
 
 ## Mana

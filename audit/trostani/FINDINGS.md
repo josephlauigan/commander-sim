@@ -11,7 +11,7 @@ only the cards marked `have` in `data/ownership.toml` are known to be owned; the
   Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
   that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
 - **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
-  no infinite line (Bracket 3 per the guide).
+  no two-card infinite (Bracket 3 per the guide).
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
@@ -117,26 +117,29 @@ Flickerwisp, t3 and t4, loose, explain on) is still to run and needs JD's approv
 - **Ownership:** recorded as proxy until JD says whether he owns it.
 - **What the deck loses (JD's choice; put to JD for the record):** Flickerwisp's flying 3/1 body and its open target: any other permanent, so it could
   blink the deck's own land (a land entering) or remove an opposing token or blocker for a turn. Ennis only exiles your own creatures.
+- **Exile counting (put to JD, not accepted):** Ennis's end-step counter counts a permanent that went to exile from the battlefield and, since this branch, Ugin's
+  +1 (`bulk_white::note_card_exiled`); cards exiled from the hand, the graveyard or the stack (foretell, flashback, graveyard hate) still do not count, though the
+  Oracle text says "one or more cards were put into exile this turn". The AI never exiles a token with Ennis (it is valued 0), so it never cashes an Ugin Spirit that way.
 - **AI limits (put to JD, not accepted):** the AI blinks a creature with Ennis only when `reenter_value` is at least 1.5, so a creature with a
   small enters trigger is skipped; it does not weigh Ennis's own counter, and it does not choose a land or a token.
 - **Genesis Hydra is a blink target for the AI (put to JD, not accepted):** `reenter_value` gives it 3 (its reveal), and a Genesis Hydra blinked comes back with
-  X = 0 and, by the Oracle text, dies as a 0/0. The engine keeps it alive because its data has toughness 1 (the Genesis Hydra data defect listed above,
-  waiting on JD's approval). The same value is read by Emiel's, Restoration Angel's and Flickerwisp's AI, so the fix is the data tag, not Ennis. Guiding
+  X = 0 and, by the Oracle text, dies as a 0/0. The engine keeps it alive because its data has toughness 1 (the Genesis Hydra data defect listed below,
+  waiting on JD's approval). The same value is read by Emiel's and Restoration Angel's AI (and Flickerwisp's, in the decks that play it), so the fix is the data tag, not Ennis. Guiding
   Hydra, Kalonian Hydra and Wildwood Scourge are valued 0 and are never chosen.
 
 ### Mirri and Ugin for Walking Ballista and Hangarback Walker (2026-11-29): modelled, not simulated
 JD's choice (11/29): take the deck's only infinite out. Package-level change (see `decklists/CHANGELOG.md`): Bodies goes from thirteen to twelve
 (the two cheap X creatures leave; Mirri, a first-strike body that limits attackers, joins), Tokens and populate from three to four (Ugin
-makes a 2/2 Spirit each turn and draws a card when it leaves), planeswalkers from one to two, creatures from 33 to 32. The paired test
+makes a 2/2 Spirit each turn and puts a card into your hand when it leaves), planeswalkers from one to two, creatures from 33 to 32. The paired test
 (Mirri and Ugin against Walking Ballista and Hangarback Walker, one package, t3 and t4, loose, explain on) is still to run and needs
 JD's approval.
 - **What the deck loses (JD's choice; put to JD for the record):** both two-card infinites (Heliod, Sun-Crowned + Walking Ballista and Archangel of
-  Thune + Walking Ballista, from the Commander Spellbook export of 2026-11-28), its repeatable damage outlet (Aetherflux Reservoir's 50 damage for 50 life
+  Thune + Walking Ballista with Heliod's lifelink, from the Commander Spellbook export of 2026-11-28), its repeatable damage outlet (Aetherflux Reservoir's 50 damage for 50 life
   stays), and both cheap X mana sinks (Genesis Hydra, Guiding Hydra and Wildwood Scourge remain, from two mana up). The Thopters Hangarback Walker left behind (one for each counter,
   doubled by Doubling Season) also go. The plan file `data/plans/trostani.toml` loses the Heliod + Ballista line and its two tutor
   wishes; Heliod stays as a key card.
-- **What it gains:** Mirri (3/2 first strike) taxes the attack: an opponent blocks with one creature when she attacks, and while she is
-  tapped only one creature can attack you, which fits a plan that wins on the life total. Ugin ({6}): a 2/2 Spirit and a drawn card for
+- **What it gains:** Mirri (3/2 first strike) taxes the attack: each opponent blocks with at most one creature when she attacks, and while she is
+  tapped only one creature can attack you, which fits a plan that wins on the life total. Ugin ({6}): a 2/2 Spirit and, when the Spirit leaves, the exiled card in your hand for
   each +1 (a Trostani gain of 2, a token for Doubling Season, Cathars' Crusade, Black Panther and populate), a -3 that destroys a
   coloured permanent (the AI picks the opposing one worth most and never its own), and {2} off colourless spells.
 - **Model:** both cards have engine records and need no card code (Mirri `impls/legends.rs`, Ugin `impls/karn_cards.rs`; their own
@@ -144,10 +147,18 @@ JD's approval.
   deck: the AI casts Mirri with a Forest, a Plains and a third land and Ugin with six lands; Trostani gains 2 for Mirri and for each
   Spirit; Doubling Season makes two Spirits; Cathars' Crusade and populate; and that Ugin's -3 never aims at the deck's own engine.
 - **Ownership:** both recorded as proxy until JD says whether he owns them.
+- **Mirri is Partial in this deck until T18 and T19 are fixed or JD accepts them (put to JD, not accepted).** Her override note still says Full. The AI limits: the
+  opponents' block AI does not know her restriction, so the hook trims the blocks to the blocker of the highest-power attacker, not the defender's best single
+  block; and the Trostani attack AI weighs neither her block cap nor the value of her staying tapped, so it may keep her home as a blocker. A fix for T18 and T19
+  together would record the restriction as a per-combat flag set by her attack trigger, not as a hook tied to her being on the battlefield.
+- **The Ugin AI fix changes karn_reforged (put to JD):** `ugin_target` now skips an indestructible permanent (`impls/karn_cards.rs`), so karn_reforged
+  (Ugin is in its list, tiers t4 and t5) games change whenever an opponent has an indestructible coloured permanent. It needs a same-seed drift check of
+  karn_reforged t4 and t5, which needs JD's approval; the override note (`data/card_overrides.toml`, Ugin) should add "not an indestructible one" at the next
+  approved export. No other deck plays Ugin or Mirri.
 - **Adversarial review (Sol):** `tests/adv_trostani_mirri.rs`, 25 tests. Two defects were fixed on this branch: Mirri's cap left a second blocker on the same
   attacker (`impls/legends.rs`), and the AI's Ugin spent its last loyalty on -3 against an indestructible permanent (`impls/karn_cards.rs`). Three stay
   ignored and are tickets T18-T20 (put to JD, not accepted). No same-turn infinite was found among the 100 cards; a repeatable value loop across end
-  steps exists (Restoration Angel and Flickerwisp blinking each other once per end step), unchanged by this swap.
+  steps exists (Restoration Angel and Ennis: the Angel blinks Ennis, Ennis exiles the Angel until the next end step, where it returns and blinks Ennis again), once per end step and not infinite.
 - **Spellbook data is stale:** `data/spellbook/trostani.json` (fetched 2026-11-28) still lists the two Walking Ballista combos. Refreshing it
   needs the network and JD's approval; until then do not read it as the deck's current combos.
 - **Engine limits (not accepted):**

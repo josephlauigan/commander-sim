@@ -119,3 +119,22 @@ fn ennis_never_exiles_an_opponents_creature() {
     cast_ennis(&mut g);
     assert!(g.perm(theirs).on_bf);
 }
+
+/// "At the beginning of your end step, if one or more cards were put into exile this turn": Ugin's +1 exiles the top card of the
+/// library face down, so Ennis gets its counter even when Ennis exiled nothing itself
+#[test]
+fn ugin_plus_one_exiling_a_card_gives_ennis_its_counter() {
+    let mut g = tbl();
+    cast_ennis(&mut g);
+    let ennis = on_bf(&g, P0, ENNIS).unwrap();
+    let ugin = perm(&mut g, P0, "Ugin, the Ineffable");
+    let c = g.perm(ugin).cd.unwrap();
+    let f = g.registry.get(c).unwrap().options.unwrap();
+    let os = f(&mut g, ugin, P0, Some(false)).unwrap();
+    let plus = os.iter().find(|o| o.label.contains("+1")).expect("the +1 is on");
+    assert!(sim_core::ai::act::perform(&mut g, P0, plus.act.as_ref().unwrap()).unwrap());
+    flush_triggers(&mut g).unwrap();
+    turn::end_step(&mut g, P0).unwrap();
+    flush_triggers(&mut g).unwrap();
+    assert_eq!(g.perm(ennis).plus, 1);
+}

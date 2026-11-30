@@ -125,8 +125,8 @@ fn the_spirit_gives_trostani_two_life() {
     assert!(g.player(P0).exile.contains(&top), "the card waits in exile for the Spirit to leave");
 }
 
-/// Doubling Season: two Spirits from the one +1, so Trostani gains 2 for each; the exiled card is held by one of them, and
-/// comes to hand when that Spirit leaves
+/// Doubling Season: two Spirits from the one +1, so Trostani gains 2 for each (the exiled card's return when a Spirit leaves is
+/// checked in `cards_karn_threats.rs` and `adv_trostani_mirri.rs`)
 #[test]
 fn doubling_season_makes_two_spirits_and_trostani_gains_four() {
     let mut g = tbl();

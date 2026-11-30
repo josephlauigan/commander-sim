@@ -3,7 +3,7 @@
 # decklists/JD/trostani-selesnya-counters-blink.md, Selesnya counters, blink and lifegain). The plan: mana first, then Trostani or
 # Emiel, then the counter multipliers (Doubling Season, Branching Evolution, Innkeeper's Talent), then creatures that enter
 # with counters; the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), with Craterhoof
-# Behemoth for a wide board. The deck has no infinite line (Walking Ballista left the list 2026-11-29).
+# Behemoth for a wide board. The deck has no infinite line.
 # PROVISIONAL: the priorities and wishes below have not been measured (the baseline goes in audit/trostani/FINDINGS.md). The
 # keep rule and the tutor order are the generic ones plus the rows below. Trostani's, Emiel's and the doublers' behaviour is
 # CARD CODE (impls/trostani_*.rs, engine/repl.rs), not a plan row.
