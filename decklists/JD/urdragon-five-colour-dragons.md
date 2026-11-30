@@ -1,54 +1,119 @@
 # The Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
-A five-colour Dragon deck using combat, enters-the-battlefield damage and Treasure-to-Dragon replacement triggers.
+A five-colour Dragon deck led by Scion of the Ur-Dragon, using combat, enters-the-battlefield damage, Treasure-to-Dragon replacement triggers and a reanimation package that Scion feeds.
 
 | | |
 |---|---|
-| **Commander** | The Ur-Dragon ({4}{W}{U}{B}{R}{G}, 10/10 flier); all five colours. Eminence: other Dragon spells you cast cost {1} less while it is in the command zone or on the battlefield |
-| **Bracket** | 4: 9 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
-| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`. No sims yet |
+| **Commander** | Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier); all five colours. {2}: puts a Dragon permanent card from your library into your graveyard and becomes a copy of it until end of turn. The Ur-Dragon is a normal card in the 99 |
+| **Bracket** | 4: 8 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
+| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`. No sims of this list yet |
 | **Buys** | None: every card not owned is proxied |
 
 ### The commander
 
-**The Ur-Dragon** ({4}{W}{U}{B}{R}{G}, 10/10). *Eminence — as long as it is in the command zone or on the
-battlefield, other Dragon spells you cast cost {1} less. Flying. Whenever one or more Dragons you control attack, draw
-that many cards, then you may put a permanent card from your hand onto the battlefield.*
+**Scion of the Ur-Dragon** ({W}{U}{B}{R}{G}, 4/4, Legendary Creature — Dragon Avatar). *Flying. {2}: Search your library
+for a Dragon permanent card and put it into your graveyard. If you do, Scion of the Ur-Dragon becomes a copy of that card
+until end of turn. Then shuffle.*
 
-What it does once it attacks:
-- **Draws and cheats.** Each attacking Dragon is a card, and you may drop a permanent from the new hand onto the
-  battlefield: a seven-drop or bigger (Old Gnawbone, Morophon, Summon: Bahamut), an engine, or Doubling Season.
-  Tiamat only fetches Dragons if you cast it, so don't drop it.
-- **Commander damage.** It is a 10/10 flier: two hits kill an opponent.
-- **Extra combats.** **Combat Celebrant** exerts as it attacks: it untaps your other creatures and adds a combat phase
-  after this one, so the Dragons and The Ur-Dragon attack twice and each attack draws again. With **Kiki-Jiki, Mirror
-  Breaker** the pair repeats without limit: Kiki-Jiki copies Celebrant, the hasty copy attacks and exerts, which untaps Kiki-Jiki
-  and adds another combat. Every combat is another Ur-Dragon attack trigger.
-- **Protection** from the deck: **Scion of Draco** gives every creature of a colour vigilance, hexproof, lifelink, first
-  strike or trample, and The Ur-Dragon is all five. **Dragonlord Ojutai** has hexproof while it is untapped.
-  **Fierce Guardianship** is free while you control a commander. **Giver of Runes** gives one creature protection from a colour (below). **Delighted Halfling** and
-  **Cavern of Souls** (name Dragon) make the Dragons uncounterable, and **Rhythm of the Wild** does the same for every creature spell you cast.
+Cost and recasts:
+- **Five mana, one of each colour, and no generic mana.** Casting it takes a source of each of the five colours, so the
+  colours matter more than the total (see Mana).
+- **A recast costs {2} more for each previous cast:** seven mana the first recast ({2}{W}{U}{B}{R}{G}), then nine,
+  then eleven. Protect it, but do not plan around recasting it.
+- **What each reducer does to it.** Reducers take off generic mana or, for Morophon, coloured mana. Scion has no generic
+  mana of its own, so Urza's Incubator ({2} off Dragon creature spells) and Dragonspeaker Shaman ({2} off Dragon spells)
+  only cut the {2}-per-cast tax: with either, a first recast costs {W}{U}{B}{R}{G} again. **Morophon, the Boundless**
+  naming Dragon removes {W}{U}{B}{R}{G} from the cost, so Scion then costs only its tax. None of them helps its
+  coloured mana otherwise.
+- **Delighted Halfling** makes any colour for a legendary spell and keeps that spell from being countered: Scion is
+  legendary, so the Halfling pays one of the five colours and makes the cast uncounterable. **Rhythm of the Wild** keeps
+  every creature spell you cast from being countered.
 
-- **A second cast costs {2} more per previous cast.** It is a nine-mana commander, so a recast is ten or more. Protect
-  it, and do not rely on recasting.
+The {2} ability:
+- **A Dragon-only Entomb on the battlefield.** It puts any Dragon permanent card from the library into the graveyard
+  (changeling Morophon and Summon: Bahamut count) and shuffles. It is an activated ability with no timing limit, so it
+  works on the opponent's turn too.
+- **The copy.** Scion becomes a copy of that card until end of turn: its power and toughness, abilities and colours, and
+  it loses its own ability for the turn. Nothing enters the battlefield, so the copied card's enters trigger does not
+  happen. A copy of a hasty Dragon (Glorybringer, Thundermaw Hellkite, Goldspan Dragon, Smaug the Impenetrable) has
+  haste, so Scion can attack the turn it is cast if you spend {2} before combat.
+- **The Ur-Dragon in the library (a rules fact, not a measured result).** Scion's {2} can bin The Ur-Dragon and become a
+  copy of it until end of turn. As a copy it has Eminence on the battlefield (your other Dragon spells cost {1} less that
+  turn) and the attack trigger (draw a card for each attacking Dragon, then put a permanent card from your hand onto the
+  battlefield), as a 10/10 flier.
+- **The Dragon stays binned.** The card that Scion found sits in the graveyard: Reanimate and Animate Dead can return it,
+  and Rivaz of the Claw can cast it from there (next section). If you return the same legendary Dragon that Scion is a
+  copy of, the two share a name and the legend rule makes you keep one: return a different Dragon, or wait for the end of
+  the turn.
 
-#### Getting The Ur-Dragon out earlier
+Scion is itself a Dragon. When it enters, Scourge of Valkas deals damage equal to the number of Dragons you control,
+Ganax makes a Treasure, Terror of the Peaks deals damage equal to its power (4), Lathliss makes a 5/5 flying Dragon token
+and Miirym makes a token copy of it that is not legendary (and has the same {2} ability).
 
-The deck's weakness is reaching its commander, so a package of cards works on speed. The Ur-Dragon has to be cast (no card in the list puts it onto the battlefield any more), and cost reducers remove only generic mana
-(its {4} is the only generic part of its cost); Eminence does not discount The Ur-Dragon itself.
+Protection from the deck:
+- **Scion of Draco** gives every creature of a colour vigilance, hexproof, lifelink, first strike or trample, and Scion of
+  the Ur-Dragon is all five (while it is a copy of a one-colour Dragon, only that colour's).
+- **Dragonlord Ojutai** has hexproof while it is untapped. **Fierce Guardianship** is free while you control a commander.
+  **Giver of Runes** gives one creature protection from a colour (below). **Delighted Halfling** (legendary spells) and
+  **Rhythm of the Wild** (every creature spell) keep spells from being countered.
+
+#### Getting Scion out and making Dragons cheaper
+
+The deck's weakness is reaching its engine early, so a package of cards works on speed. Eminence discounts other Dragon
+spells only while The Ur-Dragon is on the battlefield, so the reducers below carry the load. A Dragon's coloured mana is
+never reduced except by Morophon.
 
 - **Urza's Incubator** ({3} artifact, naming Dragon): Dragon creature spells cost {2} less. The Ur-Dragon
-  ({4}{W}{U}{B}{R}{G}) goes from nine to seven, and every other Dragon costs two less on top of Eminence's one. With
-  Morophon as well, The Ur-Dragon costs {2}. Cast it on turn 3 or 4, before the Dragons, and name Dragon.
-- **Dragonspeaker Shaman** ({1}{R}{R}, a 2/2): Dragon spells you cast cost {2} less. It does the Incubator's job from a creature body, and the two stack: The Ur-Dragon
-  with both costs {W}{U}{B}{R}{G} (five mana), and a five-drop Dragon with both and Eminence costs only its two red pips. It needs {R}{R} on turn 3, and a removal spell on it
-  loses the discount; it is not a Dragon, so it triggers no Dragon payoff.
+  ({4}{W}{U}{B}{R}{G}) goes from nine to seven, Summon: Bahamut from nine to seven, and every other Dragon costs two less.
+  With Morophon as well, The Ur-Dragon costs {2}. Cast it on turn 3 or 4, before the Dragons, and name Dragon.
+- **Dragonspeaker Shaman** ({1}{R}{R}, a 2/2): Dragon spells you cast cost {2} less. It does the Incubator's job from a
+  creature body, and the two stack: The Ur-Dragon with both costs {W}{U}{B}{R}{G} (five mana), and a five-drop Dragon
+  with both costs only its two red pips. It needs {R}{R} on turn 3, and a removal spell on it loses the discount; it is
+  not a Dragon, so it triggers no Dragon payoff.
+- **Morophon, the Boundless** ({7}, a changeling, so it is a Dragon): naming Dragon, Dragon spells cost
+  {W}{U}{B}{R}{G} less, which makes Scion cost only its tax and The Ur-Dragon cost {4}. It costs seven itself.
 - **Talisman of Hierarchy** ({2} artifact): taps for {C}, or for {W} or {B} and deals 1 damage to you. **Talisman of Curiosity** ({2} artifact): taps for {C}, or for {G} or {U} and deals 1
   damage to you. A turn-2 rock that pays for a turn-3 four-drop and makes white, black, green or blue, the thinner colours in the list.
 
-- **Jeska's Will** ({2}{R}, sorcery): add {R} for each card in an opponent's hand, or exile your top three cards and play
-  them this turn. With a commander on the battlefield you get both modes, a burst of mana and three extra cards on a turn
-  when the commander is out.
+#### The reanimation package
+
+The goal is a big Dragon on the battlefield for much less than its mana cost, with the {2} on Scion as the way to put one
+in the graveyard. It is Scion's {2}, **Entomb**, **Reanimate** and **Animate Dead**, plus **Rivaz of the Claw**.
+
+- **Scion's {2}** puts a Dragon from the library into the graveyard (above); it needs Scion on the battlefield.
+- **Entomb** ({B}, instant): put any card from the library into the graveyard. Use it when Scion is not out, and
+  at the end of an opponent's turn to leave the mana for your own turn.
+- **Reanimate** ({B}, sorcery): put a creature card from a graveyard (any graveyard, including an opponent's) onto the
+  battlefield under your control, and you lose life equal to its mana value.
+- **Animate Dead** ({1}{B}, Aura): returns a creature card from a graveyard under your control with -1/-0, no life
+  cost. When the Aura leaves the battlefield the creature is sacrificed, so an enchantment removal spell on it costs you
+  the Dragon.
+- **Rivaz of the Claw** ({1}{B}{R}) lets you cast one Dragon creature spell from your graveyard each turn, so a Dragon
+  that Scion or Entomb binned can be cast instead of returned.
+
+What to bin:
+- **The Dragons that do something the turn they arrive:** Scourge of Valkas (damage as it enters), Thundermaw Hellkite (1
+  damage to each opposing flier and taps them), Ganax (a Treasure), Glorybringer, Goldspan Dragon and Smaug the
+  Impenetrable (haste), Summon: Bahamut (its first chapter destroys a nonland permanent as it enters).
+- **Every Dragon that returns is a nontoken Dragon entering:** Terror of the Peaks, Scourge of Valkas, Ganax, Lathliss and
+  Miirym trigger on it.
+- **The Ur-Dragon** (nine mana) is the biggest swing: it puts Eminence and the attack trigger on the battlefield.
+- **Not Tiamat.** Her search happens only if you cast her. Reanimated, or copied by Scion, she does nothing.
+
+Life budget (a Dragon's mana value is the life Reanimate costs):
+- **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Ganax) cost 5
+  life; **seven-drops** (Old Gnawbone, Smaug the Impenetrable, Morophon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
+- **Use Animate Dead on the nine-drops when your life is under about 20.** It costs no life.
+- The mana base also costs life: shock lands (2 life to enter untapped, Hallowed Fountain included), fetchlands (1),
+  Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs and the Talismans (1 when they make colour).
+  Count it before you cast Reanimate.
+
+Graveyard hate:
+- An effect that exiles cards instead of letting them go to the graveyard turns the bin step off: the Dragon is
+  exiled, so Scion does not become a copy of it either, and the return spells have nothing to return. Hold Entomb,
+  Reanimate and Animate Dead while one is out and use the Dragons in your hand.
+- An opponent with instant-speed graveyard exile can answer the bin in response to your return spell, and a Dragon in
+  your graveyard is any player's reanimation target: bin it and return it in the same turn, not turns apart.
 
 #### Protecting and refilling
 
@@ -57,21 +122,27 @@ The deck's weakness is reaching its commander, so a package of cards works on sp
 - **The Theorist, Jace Beleren** ({2}{U}{U} planeswalker, loyalty 3): at the beginning of each opponent's draw step you draw a card (about three extra cards a round at a four-player table, and each is a
   Niv-Mizzet ping). +1 makes a 1/1 Illusion to defend him; -2 returns up to one artifact or creature from each opponent to its owner's hand (a tempo play before an attack or against a combo piece); -6 draws three and grows the creatures. Opponents will attack him: keep a blocker.
 
-#### Route 1: The Ur-Dragon in combat (main route)
+#### Route 1: Scion and the Dragons in combat (main route)
 
-Cast a hasty Dragon (Glorybringer, Thundermaw Hellkite, Goldspan Dragon, Smaug) the turn it
-lands, or attack with what you have. Each attack with The Ur-Dragon or with Dragons draws a card per Dragon and puts a
-permanent onto the battlefield, which triggers the damage engines below. Plan the attack for the turn you have
-protection up.
+Cast a hasty Dragon (Glorybringer, Thundermaw Hellkite, Goldspan Dragon, Smaug) the turn it lands, or spend Scion's {2}
+before combat to make it a copy of one, and attack with what you have. A connecting Dragon is the route to the damage
+engines below. Plan the attack for the turn you have protection up.
+
+- **Scion as the attacker.** It is a 4/4 flier on its own and a copy of the best Dragon in the library after {2}: a
+  Goldspan Dragon copy makes a Treasure on attacking, a Glorybringer copy can exert for 4 damage to a non-Dragon creature,
+  an Old Gnawbone copy turns each creature's combat damage to a player into Treasures. The copy ends with the turn.
+- **Kiki-Jiki, Mirror Breaker** ({2}{R}{R}{R}, haste): {T}: a token copy of a nonlegendary creature you control, with haste,
+  sacrificed at the next end step. Here it is a hasty copier of Terror of the Peaks, Glorybringer, Thundermaw Hellkite or
+  Goldspan Dragon.
 
 #### Route 2: Dragons entering
 
 - **Terror of the Peaks** ({3}{R}{R}): whenever another creature you control enters, it deals damage equal to that
   creature's power to any target. Spells that target it cost the opponent 3 life. Each Dragon you drop is a burst of damage.
-- **Scourge of Valkas** ({2}{R}{R}{R}) and **Dragon Tempest** ({1}{R}): whenever a Dragon enters, it deals damage to
+- **Scourge of Valkas** ({2}{R}{R}{R}): whenever it or another Dragon enters, it deals damage to
   any target equal to the number of Dragons you control.
-- **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror, Scourge or Tempest
-  trigger happens twice. **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon for each nontoken Dragon,
+- **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror or Scourge trigger
+  happens twice. **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon for each nontoken Dragon,
   which feeds every one of those triggers again. **Doubling Season** doubles Lathliss's tokens.
 - **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
 
@@ -85,9 +156,8 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
   game. (Twenty or more artifacts wins on your upkeep.)
 - **Summon: Bahamut** ({9}, a flying Saga Dragon) destroys up to one nonland permanent in each of its first two
   chapters, draws two cards in the third, and in its last chapter deals damage to each opponent equal to the total mana
-  value of your other permanents, then it is sacrificed.
-- **Tiamat** (cast it) fetches five Dragons to hand
-  and refuels the Ur-Dragon trigger.
+  value of your other permanents, then it is sacrificed. It is a reanimation target: the nine mana is the cost it saves.
+- **Tiamat** (cast it) fetches up to five Dragons with different names to hand.
 
 ### The Dragons
 
@@ -96,9 +166,9 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 | 4 | Smaug the Magnificent, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; a flash flier that protects one permanent (see Protection) |
 | 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
 | 6 | Ancient Copper Dragon | A flier whose combat damage to a player rolls a d20 and makes that many Treasures |
-| 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops The Ur-Dragon drops in free; Morophon is a Dragon (changeling) and makes the commander cost {4}; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
-| 9 | Summon: Bahamut | The finisher: a slow four-chapter removal, card draw and burn |
-| Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types, {1} less than that with Eminence |
+| 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops; Tiamat is cast, not reanimated. Morophon is a Dragon (changeling) and takes {W}{U}{B}{R}{G} off Scion and The Ur-Dragon; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
+| 9 | Summon: Bahamut, The Ur-Dragon | The finishers: a slow four-chapter removal, card draw and burn; and the 10/10 flier with Eminence and the attack draw |
+| Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types |
 
 ### The ramp and engines
 
@@ -110,18 +180,22 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
   graveyard each turn.
 
 - **Lightning Bolt, Fact or Fiction:** the spells package. Bolt is cheap removal or reach; Fact or Fiction is the four-mana instant for a pile of cards.
-- **Dragonspeaker Shaman, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting The Ur-Dragon out earlier and Protecting and refilling).
+- **Dragonspeaker Shaman, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting Scion out and making Dragons cheaper and Protecting and refilling).
 
 ### Game plan
 
-**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons and The Ur-Dragon, then the cheap Dragons (Smaug the Magnificent, Kyodai) and Combat Celebrant
+**Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons, then the cheap Dragons (Smaug the Magnificent, Kyodai)
 and an engine (Rhystic Study, The One Ring, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
+
+**Turn 5 and after.** Scion of the Ur-Dragon as soon as you have all five colours, then its {2} before combat each turn it
+is useful: a hasty Dragon to attack, or a Dragon in the graveyard for Reanimate or Animate Dead. Cast the return spell
+with the budget in the reanimation package in mind.
 
 **Hold up or go?** Go when the table has no sweeper in sight and you hold protection, or when an opponent is about to win.
 Hold the Dragons in hand when an opponent has shown a board wipe, and rely on Fierce Guardianship (it counters a
 noncreature wipe), Smaug the Impenetrable (indestructible, so it survives a destroy wipe) and the cheap haste
-Dragons.
+Dragons. After a wipe, the Dragons in the graveyard are targets for Reanimate and Animate Dead.
 
 ### Mulligans
 
@@ -136,6 +210,9 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 - **A hand of only seven-drops goes back,** even with mana. The deck needs the early game.
 - **A hand with a tutor and two mana sources is a keep:** Demonic Tutor, Vampiric Tutor and Worldly Tutor each find the
   piece you need.
+- **A hand of return spells and no way to bin a Dragon is weak.** Reanimate and Animate Dead need a Dragon in a
+  graveyard: Entomb finds one for {B}, and Scion's {2} needs Scion on the battlefield. Entomb, Reanimate and Animate
+  Dead each need {B}, so count your black sources.
 
 | # | Hand | Call | Why |
 |---|---|---|---|
@@ -146,16 +223,16 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 |---|---|---|
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor or Vampiric Tutor (to the top) |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor, hold the mana (it is free only with a commander out) and the card |
-| The Ur-Dragon is about to attack | A seven-drop to put in free | Tutor for Old Gnawbone and leave it in hand |
+| Scion is out and you hold Reanimate or Animate Dead | The Dragon to return: Scourge of Valkas, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only) or Entomb (any card, for {B}) |
 | A creature with the table's best card | Swords, Path or Chaos Warp | Any tutor |
 
 ### Protecting the key turn
 
 - **Free spells:** Fierce Guardianship (counter a noncreature spell) costs nothing while you control a commander, which
-  is any turn after The Ur-Dragon lands.
+  is any turn after Scion of the Ur-Dragon lands.
 - **Giver of Runes** ({T}) gives another creature protection from a colour until end of turn: held up on an opponent's turn it answers a targeted removal spell or a block. A wipe that does not target goes through it.
 - **Dragonlord Ojutai** has hexproof while it is untapped (itself only). **Scion of Draco** gives your blue creatures
-  hexproof, and The Ur-Dragon is all five colours.
+  hexproof, and Scion of the Ur-Dragon is all five colours.
 
 - **Dromoka** stops every spell on your turn: cast it before the combo or the attack.
 
@@ -170,24 +247,39 @@ The matchup notes are expectations, not measured.
 | Opponent type | What to do |
 |---|---|
 | Fast combo (Kinnan, Yawgmoth, Zur) | Hold Fierce Guardianship; kill the commander with Swords or Path; go over the top with a hasty Dragon on turn 5 |
-| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz and Tiamat rebuild |
+| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz and Tiamat rebuild; Reanimate and Animate Dead return the Dragons that died |
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours |
 | Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Return to Dust answers the key one (Return to Dust takes two in your main phase) |
-| Stax / Blood Moon | Under Blood Moon every land here makes only {R} (there is no basic), so lean on the rocks and dorks for the other colours; cast Dromoka to dodge counterspells; Cavern of Souls names Dragon |
+| Stax / Blood Moon | Under Blood Moon every land here makes only {R} (there is no basic), so lean on the rocks and dorks for the other colours; cast Dromoka to dodge counterspells |
+| Graveyard hate | Keep Entomb, Reanimate and Animate Dead in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
 
 ### Common mistakes
 
-- Dropping Tiamat with The Ur-Dragon (it must be cast to fetch Dragons).
-
-- Paying for The Ur-Dragon (nine) when Morophon and Rivaz would let you cast it and the Dragons you hold in the
-  same turn for less.
+- Reanimating or copying Tiamat (she must be cast to fetch Dragons).
+- Paying nine for The Ur-Dragon when Morophon and the Incubator or the Shaman would let you cast it and the Dragons you
+  hold in the same turn for less, or when Animate Dead can return it from the graveyard.
+- Casting Reanimate on a nine-drop at low life (see the life budget); use Animate Dead.
+- Returning the Dragon that Scion is a copy of: the legend rule keeps one of the two.
+- Binning a Dragon with Scion or Entomb in front of a table that can reanimate it or exile the graveyard, with no return
+  spell in hand to use it the same turn.
 - Fetching a land that adds a colour you already have: a fetch finds any land with one of its two basic types, so pick
   the dual (or shock) that adds the colour you lack.
 - Going to combat into a Settle the Wreckage or Aetherize pattern with no Fierce Guardianship up.
 
+### Mana
+
+- **33 lands, all nonbasic.** Coloured land sources: white 18, blue 17, black 18, red 21, green 17. How they are counted: a
+  fetchland counts for every colour it can fetch from this list; Command Tower, City of Brass, Path of Ancestry and Exotic
+  Orchard count for all five; Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out
+  (its any-colour mana is for Dragon and Omen spells only).
+- **Scion needs all five colours at once.** The five-colour lands and the fetches that reach all five are the way there;
+  Hallowed Fountain adds white and blue.
+- **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}): 18 land sources.
+- **Life costs:** shock lands, fetchlands, Ancient Tomb and City of Brass all cost life (see the life budget).
+
 ## Bracket and Rule 0
 
-Nine Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Jeska's Will, Rhystic Study,
+Eight Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Rhystic Study,
 The One Ring, Vampiric Tutor and Worldly Tutor. Disclose the Dockside ban waiver and the mandatory Dragon-token loop.
 33 lands, all nonbasic; the list below gives the current mana sources.
 
@@ -200,27 +292,27 @@ Extortionist supplies Treasures according to opposing artifacts and enchantments
 this deck only. Ragavan supplies a Treasure and an exiled opposing card after connecting with a player.
 
 Ganax, Astral Hunter makes a Treasure when it or another Dragon enters. Draconic Visitor replaces artifact-token
-creation with 5/5 flying Dragons. Together they create a mandatory repeating token sequence; Terror of the Peaks,
-Scourge of Valkas or Dragon Tempest supplies the damage outlet. Do not deploy both loop pieces without understanding
+creation with 5/5 flying Dragons. Together they create a mandatory repeating token sequence; Terror of the Peaks or
+Scourge of Valkas supplies the damage outlet. Do not deploy both loop pieces without understanding
 the mandatory loop and the table's ability to interrupt it. Cosmic Cube remains an artifact engine. Arzakon supplies
 damage, a Black Lotus token or a wheel. Sarkhan, Dragonsoul supplies damage and a -9 that puts Dragon creatures from
 the library onto the battlefield. Heroic Intervention gives your permanents hexproof and indestructible for the turn.
 
 ## Decklist by type (100)
 
-**Commander (1).** The Ur-Dragon
+**Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (34).** Ancient Copper Dragon, Avacyn's Pilgrim, Combat Celebrant, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, Thundermaw Hellkite, Tiamat
+**Creatures (34).** Ancient Copper Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
-**Enchantments (6).** Doubling Season, Dragon Tempest, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
+**Enchantments (6).** Animate Dead, Doubling Season, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
-**Instants (10).** Chaos Warp, Fact or Fiction, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
+**Instants (11).** Chaos Warp, Entomb, Fact or Fiction, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
 
-**Sorceries (4).** Crux of Fate, Demonic Tutor, Jeska's Will, Nature's Lore
+**Sorceries (3).** Crux of Fate, Demonic Tutor, Reanimate
 
-**Lands (33).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Blood Crypt, Cavern of Souls, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Sacred Foundry, Savannah, Scalding Tarn, Scrubland, Sokenzan, Crucible of Defiance, Steam Vents, Stomping Ground, Sulfurous Springs, Taiga, Tropical Island, Tundra, Underground Sea, Volcanic Island, Windswept Heath, Wooded Foothills
+**Lands (33).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Blood Crypt, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Hallowed Fountain, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Sacred Foundry, Savannah, Scalding Tarn, Scrubland, Sokenzan, Crucible of Defiance, Steam Vents, Stomping Ground, Sulfurous Springs, Taiga, Tropical Island, Tundra, Underground Sea, Volcanic Island, Windswept Heath, Wooded Foothills
 
 **Planeswalkers (3).** Arzakon, Sarkhan, Dragonsoul, The Theorist, Jace Beleren
 
@@ -229,6 +321,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 ```
 1 Ancient Copper Dragon
 1 Ancient Tomb
+1 Animate Dead
 1 Arcane Signet
 1 Arid Mesa
 1 Arzakon
@@ -236,10 +329,8 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Badlands
 1 Bayou
 1 Blood Crypt
-1 Cavern of Souls
 1 Chaos Warp
 1 City of Brass
-1 Combat Celebrant
 1 Command Tower
 1 Cosmic Cube
 1 Crux of Fate
@@ -248,11 +339,11 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Dockside Extortionist
 1 Doubling Season
 1 Draconic Visitor
-1 Dragon Tempest
 1 Dragonlord Dromoka
 1 Dragonlord Ojutai
 1 Dragonspeaker Shaman
 1 Elven Chorus
+1 Entomb
 1 Exotic Orchard
 1 Fact or Fiction
 1 Field of the Dead
@@ -262,9 +353,9 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Giver of Runes
 1 Glorybringer
 1 Goldspan Dragon
+1 Hallowed Fountain
 1 Hellkite Tyrant
 1 Heroic Intervention
-1 Jeska's Will
 1 Kiki-Jiki, Mirror Breaker
 1 Kura, the Boundless Sky
 1 Kyodai, Soul of Kamigawa
@@ -277,7 +368,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Minas Tirith
 1 Morophon, the Boundless
 1 Mox Jasper
-1 Nature's Lore
 1 Niv-Mizzet, the Firemind
 1 Old Gnawbone
 1 Overgrown Tomb
@@ -286,6 +376,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Plateau
 1 Polluted Delta
 1 Ragavan, Nimble Pilferer
+1 Reanimate
 1 Relic of Sauron
 1 Return to Dust
 1 Rhystic Study
@@ -296,6 +387,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Savannah
 1 Scalding Tarn
 1 Scion of Draco
+1 Scion of the Ur-Dragon
 1 Scourge of Valkas
 1 Scrubland
 1 Smaug the Impenetrable

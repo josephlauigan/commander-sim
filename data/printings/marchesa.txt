@@ -1,7 +1,6 @@
 1 Accursed Marauder (mh3) 80
 1 Altar of Dementia (brr) 3
 1 An Offer You Can't Refuse (fdn) 311
-1 Animate Dead (plst) EMA-78
 1 Arcane Denial (all) 22a
 1 Arcane Signet (msc) 191
 1 Arnim Zola, Bio-Fanatic (msh) 319
@@ -28,7 +27,6 @@
 1 Demonic Tutor (cmm) 696
 1 Diabolic Tutor (m14) 95
 1 Drowned Catacomb (trc) 525
-1 Entomb (dmr) 426
 1 Fatal Push (fca) 9
 1 Gamble (dmr) 433
 1 Gonti, Lord of Luxury (pkld) 84p
@@ -53,14 +51,12 @@
 1 Path of Ancestry (fic) 411
 1 Pawn of Ulamog (c17) 120
 1 Phyrexian Altar (2x2) 396
-1 Phyrexian Delver (inv) 115
 1 Phyrexian Tower (usg) 322
 1 Plaguecrafter (plst) GRN-82
 1 Polluted Delta (mh3) 224
 1 Priest of Gix (plst) DDE-7
 1 Propaganda (tmp) 80
 1 Rakdos Signet (gk2) 76
-1 Reanimate (mar) 20
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
 1 Shivan Reef (m15) 246
@@ -79,7 +75,6 @@
 1 Underground River (wc98) bs362
 1 Underground Sea (3ed) 290
 1 Unsummon (fdn) 599
-1 Victimize (mh3) 413
 1 Viscera Seer (soc) 229
 1 Volcanic Island (3ed) 291
 1 Walking Ballista (sld) 58
