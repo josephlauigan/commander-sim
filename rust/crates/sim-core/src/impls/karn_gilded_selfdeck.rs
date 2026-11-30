@@ -268,23 +268,21 @@ fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec
     let held: Vec<usize> =
         (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
     let most = (g2 as usize + p2.chars().count()).min(HOLD_MAX);
+    // (sets are lists of places in `held`, increasing)
     let mut sets: Vec<Vec<usize>> = vec![vec![]];
     for _ in 1..=most {
         let mut next = vec![];
         for set in &sets {
-            let from = set.last().map_or(0, |&i| held.iter().position(|&h| h == i).map_or(0, |k| k + 1));
-            for k in from..held.len() {
-                let mut t = set.clone();
-                t.push(held[k]);
-                next.push(t);
-            }
+            let from = set.last().map_or(0, |&k| k + 1);
+            next.extend((from..held.len()).map(|k| set.iter().copied().chain([k]).collect::<Vec<usize>>()));
         }
         if next.is_empty() {
             break;
         }
         for set in &next {
-            let mine: Vec<_> = set.iter().map(|&i| units[i]).collect();
-            let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !set.contains(i)).map(|(_, u)| *u).collect();
+            let chosen: Vec<usize> = set.iter().map(|&k| held[k]).collect();
+            let mine: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
+            let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !chosen.contains(i)).map(|(_, u)| *u).collect();
             if plan_pay(g, &mine, g2, &p2).is_some() && units_after_cast(g, p, first, &rest).is_some() {
                 return Some(
                     mine.iter()
@@ -433,9 +431,8 @@ const ORACLE_LINE: &str = "Thassa's Oracle + Demonic Consultation / Tainted Pact
 /// `resolve` of Demonic Consultation and Tainted Pact for an AI seat (a person's is `human::thanos::resolve_spell`, which runs
 /// first): it is the spell's own resolution, so a copy of the spell (Jin-Gitaxias, Progress Tyrant) and a stack rebuilt by the
 /// look-ahead resolve it too. It does something only inside one of the two lines the AI plays (the marks in `combo_turn`):
-/// - this line: `resolve_exiler`, with the outlet read now;
-/// - the Oracle line: the library is exiled whole (the Oracle's trigger is the win);
-/// anywhere else it resolves as it always did here (nothing: the cards are never cast otherwise).
+/// this line: `resolve_exiler`, with the outlet read now; the Oracle line: the library is exiled whole (the Oracle's trigger
+/// is the win); anywhere else it resolves as it always did here (nothing: the cards are never cast otherwise).
 fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let turns = g.player(p).turns;
     match g.player(p).combo_turn {
