@@ -241,8 +241,9 @@ fn staff_ready(g: &Game, p: PlayerId) -> Ready {
 /// creature of p's sacrificed to the Altar first). Sacrifice Marionette (+2), pay {4} (Nim returns it, fabricate makes a
 /// Servo), sacrifice the Servo (+2): net 0 mana, and the Servo's death drains each opponent for 1, a loop. Stopped by the
 /// Altar named by a Disruptor Flute (`stopped`; a Pithing Needle can't stop a mana ability), graveyard hate or
-/// Hushbringer (`loops_blocked`), an opponent's Elesh Norn, Mother of Machines (no fabricate trigger, no Servo), and a
-/// Marionette p does not own (it goes to its owner's graveyard).
+/// Hushbringer (`loops_blocked`), an opponent's Elesh Norn, Mother of Machines (no fabricate trigger, no Servo), an
+/// opponent's Dauthi Voidwalker (Marionette is exiled), a Marionette p does not own (it goes to its owner's
+/// graveyard) and a token copy of Marionette (Nim returns nontoken creatures only).
 fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(nim), Some(altar), Some(mar)) = (on_bf(g, p, NIM), on_bf(g, p, ASHNOD), on_bf(g, p, MARIONETTE)) else {
         return NOT_READY();
@@ -251,6 +252,12 @@ fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
         return NOT_READY();
     }
     if crate::engine::hooks::enter_silenced(g, p, Some(mar)) || g.perm(mar).orig != p || !g.is_creature(mar) {
+        return NOT_READY();
+    }
+    // Nim returns only a nontoken creature card; an opponent's Dauthi Voidwalker exiles Marionette instead of binning it
+    // (the engine's own Dauthi exiles through a state-based sweep that runs after Nim's trigger, so it does not stop
+    // Nim in real play either: a known limit of that card, not of this line)
+    if g.perm(mar).token || g.opps(p).any(|q| on_bf(g, q, "Dauthi Voidwalker").is_some()) {
         return NOT_READY();
     }
     let spare = g.player(p).perms.iter().any(|&m| m != mar && live(g, m) && g.is_creature(m));

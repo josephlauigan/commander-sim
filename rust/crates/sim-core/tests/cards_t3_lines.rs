@@ -258,6 +258,34 @@ fn a_stolen_marionette_does_not_loop() {
 }
 
 #[test]
+fn a_token_copy_of_marionette_does_not_loop() {
+    // Nim returns only a nontoken creature: a token Marionette dies and is gone
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    let mar = nim_pieces(&mut g);
+    assert!(combos::ready(&g, P0, i));
+    g.perm_mut(mar).token = true;
+    assert!(!combos::ready(&g, P0, i));
+}
+
+#[test]
+fn an_opponents_dauthi_voidwalker_stops_the_nim_line_but_your_own_does_not() {
+    // an opponent's Dauthi exiles Marionette instead of putting it into the graveyard; your own Dauthi only affects cards
+    // going to opponents' graveyards
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    nim_pieces(&mut g);
+    perm(&mut g, P0, "Dauthi Voidwalker");
+    assert!(combos::ready(&g, P0, i), "your own Dauthi is harmless");
+    let theirs = perm(&mut g, P1, "Dauthi Voidwalker");
+    assert!(!combos::ready(&g, P0, i), "an opponent's Dauthi exiles Marionette");
+    g.perm_mut(theirs).phased = true;
+    assert!(combos::ready(&g, P0, i), "a phased-out Dauthi does nothing");
+}
+
+#[test]
 fn the_nim_line_is_offered_to_a_deck_with_no_hand_ai_and_wins() {
     let mut g = nim_table();
     let i = idx(NIM_LINE);
