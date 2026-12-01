@@ -271,6 +271,7 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
             }
             g.player_mut(p).perms.push(a);
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
+            permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created
             a
         }
     };
@@ -390,6 +391,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
     // an opponent's Elesh Norn, or Hushbringer for creature tokens: what their entering would trigger does not
     let blank = hooks::enter_silenced(g, p, out.first().copied());
     note_tokens(g, p, k as u32);
+    permanent_tokens_created(g, p, n)?; // Mirkwood Bats: n tokens created, even one that died as a state-based action
     crate::impls::t45_krenko::note_entered(g, p, &out); // --- Tiers 4/5 (krenko): Hobgoblin Bandit Lord
     if k > 0 && !g.no_fang {
         cardcode::chatterfang_squirrels(g, p, k)?;
@@ -1679,6 +1681,7 @@ fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<Cop
     g.resolving -= 1;
     let m = r?;
     note_tokens(g, p, 1);
+    permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -2540,6 +2543,29 @@ pub fn agent_take(g: &mut Game, a: PlayerId, p: PlayerId, c: CardId) {
         g.db.get(c).name,
         g.player(p).name
     );
+}
+
+/// Event::TokenCreated listeners that hear every token created, a permanent token included (Mirkwood Bats). The event's
+/// other listeners mean "an artifact token (Treasure, Food, Clue, Blood counter) entered" and must not hear a creature token.
+pub const EVERY_TOKEN: &[&str] = &["Mirkwood Bats"];
+
+fn hears_every_token(g: &Game, src: PermId) -> bool {
+    g.perm(src).cd.is_some_and(|c| EVERY_TOKEN.contains(&&*g.db.get(c).name))
+}
+
+/// p created k permanent tokens (not the Treasure/Food/Clue/Blood counters, whose makers fire Event::TokenCreated for
+/// every listener): the listeners that hear every token are told (`Call::ArtifactTokens` with no kinds)
+pub fn permanent_tokens_created(g: &mut Game, p: PlayerId, k: u32) -> Res {
+    if k == 0 || !g.hooks.iter().any(|&m| hears_every_token(g, m)) {
+        return Ok(()); // cheap gate: fire_trigger_where also takes g.leaving
+    }
+    hooks::fire_trigger_where(
+        g,
+        Event::TokenCreated,
+        Call::ArtifactTokens { p, kinds: vec![], n: k.min(i32::MAX as u32) as i32 },
+        &|g, m| hears_every_token(g, m),
+        false,
+    )
 }
 
 /// p created k tokens: counted for "the number of tokens you created this turn" (Thalisse, Reverent Medium)

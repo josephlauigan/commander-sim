@@ -367,7 +367,18 @@ fn target_labels(g: &Game, p: PlayerId, tg: &[Target]) -> Vec<String> {
 /// a copy of an ability that does damage to a target (Rings of Brighthearth, Peter Parker's Camera) chooses its target
 /// anew from everything damage can hit; "keep the target" (or no other target) keeps `t`
 pub(super) fn new_damage_target(g: &Game, p: PlayerId, prompt: &str, t: Target) -> Res<Target> {
-    let tg = choices::damage_targets(g, p, Default::default());
+    new_damage_target_from(g, p, prompt, t, Default::default())
+}
+
+/// `new_damage_target` for a coloured source: a creature with protection from that colour is not offered
+pub(super) fn new_damage_target_from(
+    g: &Game,
+    p: PlayerId,
+    prompt: &str,
+    t: Target,
+    colours: crate::cards::Colors,
+) -> Res<Target> {
+    let tg = choices::damage_targets(g, p, colours);
     if tg.is_empty() {
         return Ok(t);
     }
@@ -796,6 +807,48 @@ fn triskelion(_g: &Game) -> Vec<PermAbility> {
     })]
 }
 
+/// Goblin Bombardment: "Sacrifice a creature: This enchantment deals 1 damage to any target." The target is chosen
+/// before the cost is paid (CR 602.2b), then the creature is sacrificed.
+fn bombardment(_g: &Game) -> Vec<PermAbility> {
+    vec![ability("sacrifice a creature: 1 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
+        let cre: Vec<PermId> =
+            g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+        if cre.is_empty() {
+            return Ok(Some("You have no creature to sacrifice.".into()));
+        }
+        let red = crate::engine::values::colors_of(g, m); // a red source: protection from red makes a target illegal
+        let tg = choices::damage_targets(g, p, red);
+        let labels = target_labels(g, p, &tg);
+        let Some(k) = pick(g, p, "target", "Goblin Bombardment: 1 damage to which target?", &labels)? else {
+            return Ok(None);
+        };
+        let Some(x) = pick_perm(g, p, "choose", "Goblin Bombardment: sacrifice which creature?", &cre, Some("cancel"))?
+        else {
+            return Ok(None);
+        };
+        let by = choices::by(g, Some(m)); // lifelink as the ability is activated
+        crate::glog!(g, "  {} sacrifices {} to Goblin Bombardment", pname(g, p), g.perm(x).name);
+        crate::engine::zones::die(g, x, "sac")?;
+        let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
+        crate::engine::stack::ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, is_copy| {
+            let t = if is_copy {
+                new_damage_target_from(
+                    g,
+                    p,
+                    "The copy of Goblin Bombardment's ability: 1 damage to which target?",
+                    tg[k],
+                    red,
+                )?
+            } else {
+                tg[k]
+            };
+            damage_by(g, p, t, 1, "Goblin Bombardment", "triggers", by).map(|_| ())
+        })?;
+        crate::engine::life::check_state(g)?;
+        Ok(None)
+    })]
+}
+
 fn aetherflux(_g: &Game) -> Vec<PermAbility> {
     vec![ability("pay 50 life: 50 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
         if g.player(p).life < 50 {
@@ -1081,6 +1134,11 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
             g.player_mut(p).pool.add('C', 2);
             Ok(())
         }),
+        "Phyrexian Altar" => outlet("add one mana of any colour", |g, p, _m, _pw| {
+            g.player_mut(p).pool.add('A', 1); // any colour, chosen as it is spent
+            Ok(())
+        }),
+        "Goblin Bombardment" => bombardment(g),
         "Altar of Dementia" => outlet("target player mills cards equal to the sacrificed creature's power", dementia),
         "Coalition Relic" => coalition(g),
         "Vraska, Betrayal's Sting" => walker(&[

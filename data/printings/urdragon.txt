@@ -1,11 +1,11 @@
 1 Ancient Tomb (plst) TMP-315
+1 Animate Dead (plst) EMA-78
 1 Arcane Signet (fic) 333
 1 Arid Mesa (mh2) 436
 1 Avacyn's Pilgrim (isd) 170
 1 Badlands (3ed) 282
 1 Bayou (3ed) 283
 1 Blood Crypt (rvr) 292
-1 Cavern of Souls (lci) 269
 1 Chaos Warp (fic) 291
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
@@ -13,14 +13,12 @@
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
 1 Demonic Tutor (cmm) 150
-1 Doubling Season (wot) 81
 1 Draconic Visitor (fra) 368
-1 Dragon Tempest (fdc) 150
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Ojutai (slc) 2015
 1 Dragonspeaker Shaman (pw25) 3
+1 Entomb (dmr) 426
 1 Exotic Orchard (brc) 185
-1 Fact or Fiction (cmm) 631
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
@@ -29,7 +27,6 @@
 1 Glorybringer (tdc) 215
 1 Goldspan Dragon (soc) 245
 1 Hellkite Tyrant (rvr) 428
-1 Jeska's Will (soa) 109
 1 Kura, the Boundless Sky (neo) 200
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Lathliss, Dragon Queen (fdn) 627
@@ -41,14 +38,15 @@
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
-1 Nature's Lore (fic) 311
 1 Niv-Mizzet, the Firemind (p30a) 14
 1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (blc) 147
+1 Phyrexian Delver (inv) 115
 1 Plateau (3ed) 284
 1 Polluted Delta (mh3) 356
+1 Reanimate (mar) 20
 1 Relic of Sauron (hoc) 46
 1 Rhystic Study (j22) 114
 1 Rhythm of the Wild (pza) 12

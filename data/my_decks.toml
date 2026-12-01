@@ -29,7 +29,7 @@ tiers = ["t5", "t6"]
 allow_banned = ["Dockside Extortionist"]
 file = "JD/urdragon-five-colour-dragons.md"
 name = "Ur-Dragon"
-commander = "The Ur-Dragon"
+commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 

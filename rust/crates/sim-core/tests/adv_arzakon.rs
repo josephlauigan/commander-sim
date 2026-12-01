@@ -214,6 +214,8 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
 // ---------------------------------------------------------------- urdragon package: Courser and Incubator
 fn ur_table(seed: u64) -> Game {
     let mut g = table_with(&["urdragon", "yshtola", "sheoldred"], seed, 40);
+    // the urdragon list is commanded by Scion of the Ur-Dragon now; these tests are about The Ur-Dragon (a card of the 99)
+    set_commander(&mut g, P0, "The Ur-Dragon");
     for p in &mut g.players {
         p.hand.clear();
         p.gy.clear();

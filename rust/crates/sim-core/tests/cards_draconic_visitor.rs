@@ -326,7 +326,8 @@ fn v14_ganax_waits_for_an_outlet_and_is_then_offered_as_the_missing_piece() {
     perm(&mut g, P0, "Terror of the Peaks");
     assert!(!sim_core::ai::plan_data::held_back(&g, P0, c));
     g.player_mut(P0).mana.add(sim_core::engine::pool::Kind::R, 1);
-    g.player_mut(P0).mana.add(sim_core::engine::pool::Kind::C, 3);
+    // Ganax costs {4}{R}: the deck's commander is Scion of the Ur-Dragon now, so no Eminence makes a Dragon cheaper
+    g.player_mut(P0).mana.add(sim_core::engine::pool::Kind::C, 4);
     let opts = sim_core::ai::brain::main_options(&mut g, P0, false).unwrap();
     let go = opts.iter().find(|o| o.label.contains(GANAX)).expect("the missing piece is offered");
     assert!(sim_core::ai::act::perform(&mut g, P0, go.act.as_ref().unwrap()).unwrap());

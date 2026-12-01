@@ -1,10 +1,10 @@
 //! `--swap-commander "OLD=>NEW"` through the real binary: the refusals before any game, and one very small paired run
-//! (urdragon, The Ur-Dragon -> Karn, Gilded Guardian, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
+//! (urdragon, Scion of the Ur-Dragon -> Karn, Gilded Guardian, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
 //! only game-playing here; the checks of the pairs themselves are unit tests in src/swapcmd.rs.
 
 use std::process::Command;
 
-const ARZAKON: &str = "The Ur-Dragon"; // the deck's commander
+const ARZAKON: &str = "Scion of the Ur-Dragon"; // the deck's commander
 const GOLEM: &str = "Relic of Sauron"; // a card of the 99
 const URDRAGON: &str = "Karn, Gilded Guardian"; // five colours, a legendary creature, Commander-legal, in no urdragon list
 
@@ -143,7 +143,7 @@ fn a_paired_commander_run_plays_both_lists_explains_the_commander_and_keeps_the_
 }
 
 /// `--no-explain` keeps the paired line and drops the breakdown, as for --swap; a --swap rides along on the 99 and the
-/// old commander can come in as a card (here Arzakon comes back into the slot of Meteor Golem while The Ur-Dragon takes the
+/// old commander can come in as a card (here Scion comes back into the slot of Relic of Sauron while Karn takes the
 /// command zone)
 #[test]
 fn no_explain_and_a_combined_swap_work() {

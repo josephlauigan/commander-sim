@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-29",
+  "fetched": "2026-12-01",
   "deck": "urdragon",
   "commanders": [
-    "The Ur-Dragon"
+    "Scion of the Ur-Dragon"
   ],
-  "request_sha256": "79f4c74c846ddc6a54dec6bbe66b9bbdcea0258a2c28768adef49821061a9ef4",
+  "request_sha256": "31af22e71d785ddd9703da6ba6ee1020cafa64fa4ab408470eca11d675c08b3f",
   "identity": "WUBRG",
   "included": [
     {
@@ -34,7 +34,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 6301
+      "popularity": 6442
     },
     {
       "id": "618-3908",
@@ -63,7 +63,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1996
+      "popularity": 2007
     },
     {
       "id": "618-3908--112",
@@ -89,7 +89,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1996
+      "popularity": 2007
     },
     {
       "id": "1110-7839-8168",
@@ -122,43 +122,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 763
-    },
-    {
-      "id": "2855-7839-8168",
-      "cards": [
-        {
-          "name": "Draconic Visitor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dragon Tempest",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite Treasure tokens",
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite creature tokens with haste",
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 749
+      "popularity": 785
     }
   ],
   "included_by_changing_commanders": [],
@@ -189,39 +153,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 373178,
+      "popularity": 374243,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "1878-3368",
-      "cards": [
-        {
-          "name": "Reiterate",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Jeska's Will",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite red mana",
-        "Exile your library with the ability to play the exiled cards until end of turn"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has six or more cards in their hand.",
-      "mana": "{6}{R}{R}{R}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 39354,
-      "missing": [
-        "Reiterate"
       ]
     },
     {
@@ -248,38 +182,9 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38408,
+      "popularity": 38482,
       "missing": [
         "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "2855-5982",
-      "cards": [
-        {
-          "name": "Dragon Tempest",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ancient Gold Dragon",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Ancient Gold Dragon does not have summoning sickness and cannot be blocked by an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 28893,
-      "missing": [
-        "Ancient Gold Dragon"
       ]
     },
     {
@@ -306,7 +211,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 28516,
+      "popularity": 28577,
       "missing": [
         "Zealous Conscripts"
       ]
@@ -336,7 +241,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26439,
+      "popularity": 26480,
       "missing": [
         "Curiosity"
       ]
@@ -369,7 +274,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24826,
+      "popularity": 24905,
       "missing": [
         "Aggravated Assault"
       ]
@@ -399,7 +304,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 22971,
+      "popularity": 22990,
       "missing": [
         "Niv-Mizzet, Visionary"
       ]
@@ -432,7 +337,7 @@
       "mana": "{5}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 21535,
+      "popularity": 21589,
       "missing": [
         "Hellkite Charger"
       ]
@@ -462,9 +367,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 19107,
+      "popularity": 19164,
       "missing": [
         "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "372-4812",
+      "cards": [
+        {
+          "name": "Abdel Adrian, Gorion's Ward",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 17255,
+      "missing": [
+        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -491,9 +425,39 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 16128,
+      "popularity": 16154,
       "missing": [
         "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "4812-4846",
+      "cards": [
+        {
+          "name": "Worldgorger Dragon",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 15915,
+      "missing": [
+        "Worldgorger Dragon"
       ]
     },
     {
@@ -520,7 +484,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15862,
+      "popularity": 15912,
       "missing": [
         "Helm of the Host"
       ]
@@ -556,7 +520,7 @@
       "mana": "{3}{B}{B}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 14816,
+      "popularity": 14847,
       "missing": [
         "Bladewing the Risen"
       ]
@@ -586,7 +550,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13670,
+      "popularity": 13683,
       "missing": [
         "Ophidian Eye"
       ]
@@ -616,7 +580,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12698,
+      "popularity": 12710,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -645,7 +609,7 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12644,
+      "popularity": 12700,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -674,7 +638,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12625,
+      "popularity": 12648,
       "missing": [
         "Felidar Guardian"
       ]
@@ -704,7 +668,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12105,
+      "popularity": 12133,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -734,7 +698,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11898,
+      "popularity": 11923,
       "missing": [
         "Tandem Lookout"
       ]
@@ -761,7 +725,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10118,
+      "popularity": 10158,
       "missing": [
         "Master Transmuter"
       ]
@@ -790,7 +754,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 9993,
+      "popularity": 10029,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -819,7 +783,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 9855,
+      "popularity": 9947,
       "missing": [
         "Mayhem Devil"
       ]
@@ -848,7 +812,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9812,
+      "popularity": 9838,
       "missing": [
         "Delina, Wild Mage"
       ]
@@ -875,9 +839,36 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9465,
+      "popularity": 9506,
       "missing": [
         "Felidar Guardian"
+      ]
+    },
+    {
+      "id": "4812-5276",
+      "cards": [
+        {
+          "name": "Leonin Relic-Warder",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8954,
+      "missing": [
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -904,7 +895,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8858,
+      "popularity": 8884,
       "missing": [
         "Revel in Riches"
       ]
@@ -933,7 +924,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8783,
+      "popularity": 8820,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -962,7 +953,7 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 7957,
+      "popularity": 7993,
       "missing": [
         "Devastating Onslaught"
       ]
@@ -991,7 +982,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7757,
+      "popularity": 7788,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -1023,49 +1014,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7328,
+      "popularity": 7357,
       "missing": [
         "Mind Over Matter"
-      ]
-    },
-    {
-      "id": "84-2972-3750",
-      "cards": [
-        {
-          "name": "Ganax, Astral Hunter",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Aggravated Assault",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Utvara Hellkite",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite combat phases",
-        "Infinite creature tokens",
-        "Infinite mana creatures you control can produce",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least six Dragons that can attack this turn.\nAn opponent cannot block and kill creatures you control.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6028,
-      "missing": [
-        "Aggravated Assault"
       ]
     },
     {
@@ -1092,7 +1043,7 @@
       "mana": "{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6012,
+      "popularity": 6060,
       "missing": [
         "Pyrohemia"
       ]
@@ -1121,7 +1072,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 5996,
+      "popularity": 6000,
       "missing": [
         "Restoration Angel"
       ]
@@ -1150,7 +1101,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 5859,
+      "popularity": 5876,
       "missing": [
         "Coercive Recruiter"
       ]
@@ -1183,7 +1134,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5701,
+      "popularity": 5718,
       "missing": [
         "Port Razer"
       ]
@@ -1212,7 +1163,7 @@
       "mana": "{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5638,
+      "popularity": 5686,
       "missing": [
         "Pestilence"
       ]
@@ -1241,40 +1192,9 @@
       "mana": "{7}{U}{U}",
       "bracket": "C",
       "legal": true,
-      "popularity": 5551,
+      "popularity": 5571,
       "missing": [
         "Rite of Replication"
-      ]
-    },
-    {
-      "id": "618-6188",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Fear of Missing Out",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite rummaging",
-        "Near-infinite creature tokens with haste",
-        "Near-infinite combat phases"
-      ],
-      "requires": [],
-      "prerequisites": "There are four or more card types among cards in your graveyard.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5271,
-      "missing": [
-        "Fear of Missing Out"
       ]
     },
     {
@@ -1303,9 +1223,40 @@
       "mana": "{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5270,
+      "popularity": 5308,
       "missing": [
         "Chain Lightning"
+      ]
+    },
+    {
+      "id": "618-6188",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fear of Missing Out",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite rummaging",
+        "Near-infinite creature tokens with haste",
+        "Near-infinite combat phases"
+      ],
+      "requires": [],
+      "prerequisites": "There are four or more card types among cards in your graveyard.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5274,
+      "missing": [
+        "Fear of Missing Out"
       ]
     },
     {
@@ -1332,7 +1283,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5203,
+      "popularity": 5215,
       "missing": [
         "Body of Knowledge"
       ]
@@ -1359,7 +1310,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5170,
+      "popularity": 5175,
       "missing": [
         "Pramikon, Sky Rampart"
       ]
@@ -1389,73 +1340,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4479,
+      "popularity": 4494,
       "missing": [
         "Kefka, Court Mage // Kefka, Ruler of Ruin"
-      ]
-    },
-    {
-      "id": "1883-4772",
-      "cards": [
-        {
-          "name": "Replication Technique",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to create a creature token.",
-      "mana": "{4}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 3834,
-      "missing": [
-        "Replication Technique"
-      ]
-    },
-    {
-      "id": "380-703-4772",
-      "cards": [
-        {
-          "name": "Miirym, Sentinel Wyrm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Astral Dragon",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{6}{U}{U}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 3768,
-      "missing": [
-        "Astral Dragon"
       ]
     },
     {
@@ -1482,7 +1369,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3604,
+      "popularity": 3617,
       "missing": [
         "Phyrexian Metamorph"
       ]
@@ -1509,7 +1396,7 @@
       "mana": "{2}{B/R}{B/R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3468,
+      "popularity": 3476,
       "missing": [
         "Murderous Redcap"
       ]
@@ -1536,7 +1423,7 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3338,
+      "popularity": 3341,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -1567,9 +1454,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3242,
+      "popularity": 3248,
       "missing": [
         "Breath of Fury"
+      ]
+    },
+    {
+      "id": "1744-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 3056,
+      "missing": [
+        "Rite of Replication"
       ]
     },
     {
@@ -1597,38 +1513,9 @@
       "mana": "{3}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3042,
+      "popularity": 3047,
       "missing": [
         "Terra, Magical Adept // Esper Terra"
-      ]
-    },
-    {
-      "id": "1744-2676",
-      "cards": [
-        {
-          "name": "Scourge of Valkas",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rite of Replication",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{7}{U}{U}",
-      "bracket": "C",
-      "legal": true,
-      "popularity": 3041,
-      "missing": [
-        "Rite of Replication"
       ]
     },
     {
@@ -1653,7 +1540,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2950,
+      "popularity": 2952,
       "missing": [
         "Vrondiss, Rage of Ancients"
       ]
@@ -1682,9 +1569,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2778,
+      "popularity": 2774,
       "missing": [
         "Hyrax Tower Scout"
+      ]
+    },
+    {
+      "id": "618-2198",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deceiver Exarch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2582,
+      "missing": [
+        "Deceiver Exarch"
       ]
     },
     {
@@ -1713,65 +1629,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2575,
+      "popularity": 2579,
       "missing": [
         "Aggravated Assault"
-      ]
-    },
-    {
-      "id": "618-2198",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Deceiver Exarch",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 2575,
-      "missing": [
-        "Deceiver Exarch"
-      ]
-    },
-    {
-      "id": "2855-4245",
-      "cards": [
-        {
-          "name": "Vrondiss, Rage of Ancients",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dragon Tempest",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have a way to give Vrondiss indestructible.\nYou have a way to deal damage to Vrondiss.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2537,
-      "missing": [
-        "Vrondiss, Rage of Ancients"
       ]
     },
     {
@@ -1798,7 +1658,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2264,
+      "popularity": 2272,
       "missing": [
         "Pestermite"
       ]
@@ -1827,7 +1687,7 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2206,
+      "popularity": 2216,
       "missing": [
         "Worldgorger Dragon"
       ]
@@ -1854,9 +1714,38 @@
       "mana": "{6}{G}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2175,
+      "popularity": 2189,
       "missing": [
         "Polyraptor"
+      ]
+    },
+    {
+      "id": "4413-4812",
+      "cards": [
+        {
+          "name": "Kederekt Leviathan",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Return all nonland permanents to owner's hand each turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2072,
+      "missing": [
+        "Kederekt Leviathan"
       ]
     },
     {
@@ -1883,39 +1772,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1978,
+      "popularity": 1976,
       "missing": [
         "Vrondiss, Rage of Ancients"
-      ]
-    },
-    {
-      "id": "1878-4560",
-      "cards": [
-        {
-          "name": "Soulfire Grand Master",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Jeska's Will",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite red mana",
-        "Exile your library with the ability to play the exiled cards until end of turn"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has at least seven cards in hand.",
-      "mana": "{4}{U/R}{U/R}{R}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 1975,
-      "missing": [
-        "Soulfire Grand Master"
       ]
     },
     {
@@ -1942,39 +1801,9 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1866,
+      "popularity": 1868,
       "missing": [
         "Worldgorger Dragon"
-      ]
-    },
-    {
-      "id": "600-4772",
-      "cards": [
-        {
-          "name": "Jace, Cunning Castaway",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite copies of a specific planeswalker",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{U}{U}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 1665,
-      "missing": [
-        "Jace, Cunning Castaway"
       ]
     },
     {
@@ -2001,7 +1830,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1591,
+      "popularity": 1588,
       "missing": [
         "Corridor Monitor"
       ]
@@ -2033,7 +1862,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1581,
+      "popularity": 1584,
       "missing": [
         "Auton Soldier"
       ]
@@ -2062,7 +1891,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1581,
+      "popularity": 1584,
       "missing": [
         "Auton Soldier"
       ]
@@ -2091,9 +1920,38 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 1565,
+      "popularity": 1570,
       "missing": [
         "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "2415-7839",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Havoc Jester",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Treasure.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1454,
+      "missing": [
+        "Havoc Jester"
       ]
     },
     {
@@ -2120,7 +1978,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1451,
+      "popularity": 1453,
       "missing": [
         "Clever Impersonator"
       ]
@@ -2155,38 +2013,9 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1448,
+      "popularity": 1451,
       "missing": [
         "Conspicuous Snoop"
-      ]
-    },
-    {
-      "id": "2415-7839",
-      "cards": [
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Havoc Jester",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a Treasure.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 1442,
-      "missing": [
-        "Havoc Jester"
       ]
     },
     {
@@ -2216,7 +2045,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1402,
+      "popularity": 1405,
       "missing": [
         "Intruder Alarm"
       ]
@@ -2273,7 +2102,7 @@
       "mana": "{3}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1253,
+      "popularity": 1258,
       "missing": [
         "Irenicus's Vile Duplication"
       ]
@@ -2302,7 +2131,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1232,
+      "popularity": 1234,
       "missing": [
         "Flesh Duplicate"
       ]
@@ -2331,7 +2160,7 @@
       "mana": "{2}{U}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1146,
+      "popularity": 1150,
       "missing": [
         "Mechanized Production"
       ]
@@ -2370,7 +2199,7 @@
       "mana": "{1}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1142,
+      "popularity": 1145,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -2399,36 +2228,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1130,
+      "popularity": 1133,
       "missing": [
         "Glasspool Mimic // Glasspool Shore"
-      ]
-    },
-    {
-      "id": "2143-4772",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1106,
-      "missing": [
-        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -2453,7 +2255,7 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1094,
+      "popularity": 1093,
       "missing": [
         "Meticulous Excavation"
       ]
@@ -2482,7 +2284,7 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 1078,
+      "popularity": 1082,
       "missing": [
         "Devastating Onslaught"
       ]
@@ -2513,7 +2315,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1033,
+      "popularity": 1037,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -2542,7 +2344,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 981,
+      "popularity": 984,
       "missing": [
         "Stunt Double"
       ]
@@ -2573,7 +2375,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 978,
+      "popularity": 981,
       "missing": [
         "Freed from the Real"
       ]
@@ -2608,7 +2410,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 904,
+      "popularity": 903,
       "missing": [
         "Najeela, the Blade-Blossom"
       ]
@@ -2666,7 +2468,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 895,
+      "popularity": 896,
       "missing": [
         "Time Sieve"
       ]
@@ -2693,7 +2495,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 879,
+      "popularity": 891,
       "missing": [
         "Dizzying Gaze"
       ]
@@ -2722,7 +2524,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 865,
+      "popularity": 872,
       "missing": [
         "Last Laugh"
       ]
@@ -2751,47 +2553,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 864,
+      "popularity": 863,
       "missing": [
         "Hazel's Brewmaster"
-      ]
-    },
-    {
-      "id": "3908-4772-5403",
-      "cards": [
-        {
-          "name": "Oko, the Ringleader",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite copies of nonland permanents you control",
-        "Infinite creature tokens",
-        "Infinite looting",
-        "Near-infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{G}{U}{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 853,
-      "missing": [
-        "Oko, the Ringleader"
       ]
     },
     {
@@ -2824,7 +2588,7 @@
       "mana": "{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 814,
+      "popularity": 813,
       "missing": [
         "Conspicuous Snoop"
       ]
@@ -2851,7 +2615,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 778,
+      "popularity": 779,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -2878,7 +2642,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 772,
+      "popularity": 773,
       "missing": [
         "Crown of Flames"
       ]
@@ -2913,9 +2677,48 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 768,
+      "popularity": 769,
       "missing": [
         "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "2855-7839-8168",
+      "cards": [
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dragon Tempest",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 767,
+      "missing": [
+        "Dragon Tempest"
       ]
     },
     {
@@ -2946,7 +2749,7 @@
       "mana": "{1}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 762,
+      "popularity": 764,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -2975,7 +2778,7 @@
       "mana": "{2}{U}{U} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 748,
+      "popularity": 751,
       "missing": [
         "Timestream Navigator"
       ]
@@ -3004,7 +2807,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 597,
+      "popularity": 598,
       "missing": [
         "Necrotic Ooze"
       ]
@@ -3031,7 +2834,7 @@
       "mana": "{4}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 579,
+      "popularity": 583,
       "missing": [
         "Quantum Misalignment"
       ]
@@ -3060,7 +2863,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 546,
+      "popularity": 548,
       "missing": [
         "Progenitor Mimic"
       ]
@@ -3119,7 +2922,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 532,
+      "popularity": 531,
       "missing": [
         "Helm of the Ghastlord"
       ]
@@ -3207,7 +3010,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 484,
+      "popularity": 487,
       "missing": [
         "Dack's Duplicate"
       ]
@@ -3238,7 +3041,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 480,
+      "popularity": 483,
       "missing": [
         "Great Oak Guardian"
       ]
@@ -3267,7 +3070,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 474,
+      "popularity": 476,
       "missing": [
         "Sparring Mummy"
       ]
@@ -3329,7 +3132,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 452,
+      "popularity": 454,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -3360,7 +3163,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 451,
+      "popularity": 454,
       "missing": [
         "Pemmin's Aura"
       ]
@@ -3390,7 +3193,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 449,
+      "popularity": 453,
       "missing": [
         "Mind Over Matter"
       ]
@@ -3419,7 +3222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 448,
+      "popularity": 449,
       "missing": [
         "Clone"
       ]
@@ -3448,7 +3251,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 417,
+      "popularity": 419,
       "missing": [
         "Seeker of Skybreak"
       ]
@@ -3507,36 +3310,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 393,
+      "popularity": 394,
       "missing": [
         "Snake Umbra"
-      ]
-    },
-    {
-      "id": "1245-4772",
-      "cards": [
-        {
-          "name": "Tooth and Claw",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least two additional creatures",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 385,
-      "missing": [
-        "Tooth and Claw"
       ]
     },
     {
@@ -3590,7 +3366,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 377,
+      "popularity": 380,
       "missing": [
         "Vedalken Mastermind"
       ]
@@ -3648,7 +3424,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 359,
+      "popularity": 361,
       "missing": [
         "Aphetto Alchemist"
       ]
@@ -3675,7 +3451,7 @@
       "mana": "{2}{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 353,
+      "popularity": 356,
       "missing": [
         "Stone-Giant of High Pass"
       ]
@@ -3702,7 +3478,7 @@
       "mana": "{3}{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 347,
+      "popularity": 348,
       "missing": [
         "Changeling Berserker"
       ]
@@ -3729,7 +3505,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 338,
+      "popularity": 340,
       "missing": [
         "Essence Reliquary"
       ]
@@ -3758,7 +3534,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 330,
+      "popularity": 335,
       "missing": [
         "Everquill Phoenix"
       ]
@@ -3785,7 +3561,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 319,
+      "popularity": 323,
       "missing": [
         "Umbilicus"
       ]
@@ -3812,36 +3588,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 303,
+      "popularity": 304,
       "missing": [
         "Keeper of the Nine Gales"
-      ]
-    },
-    {
-      "id": "3363-4933",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Blood Clock",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 301,
-      "missing": [
-        "Blood Clock"
       ]
     },
     {
@@ -3868,9 +3617,36 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 300,
+      "popularity": 304,
       "missing": [
         "Mirrorhall Mimic // Ghastly Mimicry"
+      ]
+    },
+    {
+      "id": "3363-4933",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Blood Clock",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 302,
+      "missing": [
+        "Blood Clock"
       ]
     },
     {
@@ -3902,7 +3678,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 283,
+      "popularity": 284,
       "missing": [
         "Garruk Relentless // Garruk, the Veil-Cursed"
       ]
@@ -3931,38 +3707,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 272,
+      "popularity": 274,
       "missing": [
         "Mirror Image"
-      ]
-    },
-    {
-      "id": "618-4358",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gemrazer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite tapped creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 264,
-      "missing": [
-        "Gemrazer"
       ]
     },
     {
@@ -3996,9 +3743,38 @@
       "mana": "{3}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 260,
+      "popularity": 266,
       "missing": [
         "Warstorm Surge"
+      ]
+    },
+    {
+      "id": "618-4358",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gemrazer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 264,
+      "missing": [
+        "Gemrazer"
       ]
     },
     {
@@ -4025,38 +3801,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 257,
+      "popularity": 259,
       "missing": [
         "Cloudpiercer"
-      ]
-    },
-    {
-      "id": "1965-3908",
-      "cards": [
-        {
-          "name": "Omarthis, Ghostfire Initiate",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 254,
-      "missing": [
-        "Omarthis, Ghostfire Initiate"
       ]
     },
     {
@@ -4083,9 +3830,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 254,
+      "popularity": 258,
       "missing": [
         "Ratadrabik of Urborg"
+      ]
+    },
+    {
+      "id": "1965-3908",
+      "cards": [
+        {
+          "name": "Omarthis, Ghostfire Initiate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Spark Double",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on certain creatures"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 255,
+      "missing": [
+        "Omarthis, Ghostfire Initiate"
       ]
     },
     {
@@ -4141,38 +3917,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 243,
+      "popularity": 244,
       "missing": [
         "Porcuparrot"
-      ]
-    },
-    {
-      "id": "618-7624",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sea-Dasher Octopus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite tapped creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 240,
-      "missing": [
-        "Sea-Dasher Octopus"
       ]
     },
     {
@@ -4205,6 +3952,35 @@
       ]
     },
     {
+      "id": "618-7624",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sea-Dasher Octopus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 238,
+      "missing": [
+        "Sea-Dasher Octopus"
+      ]
+    },
+    {
       "id": "618-3198",
       "cards": [
         {
@@ -4228,7 +4004,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 229,
+      "popularity": 227,
       "missing": [
         "Lore Drakkis"
       ]
@@ -4257,7 +4033,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 222,
+      "popularity": 224,
       "missing": [
         "Vizier of Many Faces"
       ]
@@ -4286,7 +4062,7 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 221,
+      "popularity": 223,
       "missing": [
         "Pestilence Demon"
       ]
@@ -4313,7 +4089,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 219,
+      "popularity": 221,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -4372,7 +4148,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 212,
+      "popularity": 211,
       "missing": [
         "Pirated Copy"
       ]
@@ -4430,9 +4206,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 198,
+      "popularity": 197,
       "missing": [
         "Migratory Greathorn"
+      ]
+    },
+    {
+      "id": "3809-4124",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Whip Silk",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 197,
+      "missing": [
+        "Whip Silk"
       ]
     },
     {
@@ -4465,33 +4268,6 @@
       ]
     },
     {
-      "id": "3809-4124",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Whip Silk",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 194,
-      "missing": [
-        "Whip Silk"
-      ]
-    },
-    {
       "id": "380-1916",
       "cards": [
         {
@@ -4513,7 +4289,7 @@
       "mana": "{4}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 194,
+      "popularity": 195,
       "missing": [
         "Changeling Titan"
       ]
@@ -4542,7 +4318,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 189,
+      "popularity": 188,
       "missing": [
         "Pouncing Shoreshark"
       ]
@@ -4571,9 +4347,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 183,
+      "popularity": 182,
       "missing": [
         "Auspicious Starrix"
+      ]
+    },
+    {
+      "id": "3389-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flickering Ward",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 179,
+      "missing": [
+        "Flickering Ward"
       ]
     },
     {
@@ -4615,36 +4418,9 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 179,
-      "missing": [
-        "Cloudstone Curio"
-      ]
-    },
-    {
-      "id": "3389-3809",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flickering Ward",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{W}",
-      "bracket": "E",
-      "legal": true,
       "popularity": 178,
       "missing": [
-        "Flickering Ward"
+        "Cloudstone Curio"
       ]
     },
     {
@@ -4671,7 +4447,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 177,
+      "popularity": 178,
       "missing": [
         "Breaching Hippocamp"
       ]
@@ -4706,35 +4482,6 @@
       ]
     },
     {
-      "id": "618-3122--112",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Undercover Operative",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 162,
-      "missing": [
-        "Undercover Operative"
-      ]
-    },
-    {
       "id": "5106-7839",
       "cards": [
         {
@@ -4758,9 +4505,67 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 160,
+      "popularity": 164,
       "missing": [
         "Crypt Rats"
+      ]
+    },
+    {
+      "id": "618-3122--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Undercover Operative",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 163,
+      "missing": [
+        "Undercover Operative"
+      ]
+    },
+    {
+      "id": "618-7895",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Little Bear",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 159,
+      "missing": [
+        "Little Bear"
       ]
     },
     {
@@ -4790,35 +4595,6 @@
       "popularity": 157,
       "missing": [
         "Glowstone Recluse"
-      ]
-    },
-    {
-      "id": "618-7895",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Little Bear",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 156,
-      "missing": [
-        "Little Bear"
       ]
     },
     {
@@ -4874,47 +4650,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 144,
+      "popularity": 143,
       "missing": [
         "Sawtusk Demolisher"
-      ]
-    },
-    {
-      "id": "2972-4772-5456",
-      "cards": [
-        {
-          "name": "Magda, the Hoardmaster",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ganax, Astral Hunter",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite creature tokens with haste",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least three Treasures.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 144,
-      "missing": [
-        "Magda, the Hoardmaster"
       ]
     },
     {
@@ -4941,7 +4679,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 137,
+      "popularity": 136,
       "missing": [
         "Omni-Changeling"
       ]
@@ -5030,7 +4768,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 128,
+      "popularity": 127,
       "missing": [
         "Cubwarden"
       ]
@@ -5117,9 +4855,36 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 121,
+      "popularity": 122,
       "missing": [
         "Naga Fleshcrafter"
+      ]
+    },
+    {
+      "id": "411-877",
+      "cards": [
+        {
+          "name": "Morophon, the Boundless",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grinning Ignus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "\"Elemental\" chosen with Morophon.",
+      "mana": "{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 121,
+      "missing": [
+        "Grinning Ignus"
       ]
     },
     {
@@ -5152,33 +4917,6 @@
       ]
     },
     {
-      "id": "411-877",
-      "cards": [
-        {
-          "name": "Morophon, the Boundless",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grinning Ignus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "\"Elemental\" chosen with Morophon.",
-      "mana": "{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 120,
-      "missing": [
-        "Grinning Ignus"
-      ]
-    },
-    {
       "id": "380-3839",
       "cards": [
         {
@@ -5200,9 +4938,65 @@
       "mana": "{4}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 119,
+      "popularity": 120,
       "missing": [
         "Changeling Hero"
+      ]
+    },
+    {
+      "id": "3363-4782",
+      "cards": [
+        {
+          "name": "Heidar, Rimewind Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Heidar does not have summoning sickness.\nYou control at least four snow permanents.",
+      "mana": "{6} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 117,
+      "missing": [
+        "Heidar, Rimewind Master"
+      ]
+    },
+    {
+      "id": "297-3223",
+      "cards": [
+        {
+          "name": "The Ur-Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rafiq of the Many",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "The Ur-Dragon is your commander, does not have summoning sickness, and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 117,
+      "missing": [
+        "Rafiq of the Many"
       ]
     },
     {
@@ -5235,62 +5029,6 @@
       ]
     },
     {
-      "id": "297-3223",
-      "cards": [
-        {
-          "name": "The Ur-Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rafiq of the Many",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "The Ur-Dragon is your commander, does not have summoning sickness, and cannot be blocked by an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 116,
-      "missing": [
-        "Rafiq of the Many"
-      ]
-    },
-    {
-      "id": "3363-4782",
-      "cards": [
-        {
-          "name": "Heidar, Rimewind Master",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Heidar does not have summoning sickness.\nYou control at least four snow permanents.",
-      "mana": "{6} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 114,
-      "missing": [
-        "Heidar, Rimewind Master"
-      ]
-    },
-    {
       "id": "618-7220",
       "cards": [
         {
@@ -5314,7 +5052,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 112,
+      "popularity": 114,
       "missing": [
         "Glamermite"
       ]
@@ -5343,7 +5081,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 105,
+      "popularity": 107,
       "missing": [
         "Dirge Bat"
       ]
@@ -5372,9 +5110,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 103,
+      "popularity": 105,
       "missing": [
         "Insatiable Hemophage"
+      ]
+    },
+    {
+      "id": "3363-8186",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Esperzoa",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 99,
+      "missing": [
+        "Esperzoa"
       ]
     },
     {
@@ -5405,33 +5170,6 @@
       ]
     },
     {
-      "id": "3363-8186",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Esperzoa",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 97,
-      "missing": [
-        "Esperzoa"
-      ]
-    },
-    {
       "id": "751-877",
       "cards": [
         {
@@ -5459,6 +5197,35 @@
       ]
     },
     {
+      "id": "618-7626",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vulpikeet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 92,
+      "missing": [
+        "Vulpikeet"
+      ]
+    },
+    {
       "id": "877-3977",
       "cards": [
         {
@@ -5483,35 +5250,6 @@
       "popularity": 92,
       "missing": [
         "Horned Kavu"
-      ]
-    },
-    {
-      "id": "618-7626",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vulpikeet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite tapped creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 91,
-      "missing": [
-        "Vulpikeet"
       ]
     },
     {
@@ -5594,9 +5332,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 88,
+      "popularity": 89,
       "missing": [
         "Evil Twin"
+      ]
+    },
+    {
+      "id": "618-4107",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chittering Harvester",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 86,
+      "missing": [
+        "Chittering Harvester"
       ]
     },
     {
@@ -5625,38 +5392,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 86,
-      "missing": [
-        "Sporeweb Weaver"
-      ]
-    },
-    {
-      "id": "618-4107",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chittering Harvester",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite tapped creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
       "popularity": 85,
       "missing": [
-        "Chittering Harvester"
+        "Sporeweb Weaver"
       ]
     },
     {
@@ -5710,7 +5448,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 82,
+      "popularity": 83,
       "missing": [
         "Mindleecher"
       ]
@@ -5739,7 +5477,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 81,
+      "popularity": 80,
       "missing": [
         "Broodhatch Nantuko"
       ]
@@ -5768,7 +5506,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 81,
+      "popularity": 80,
       "missing": [
         "Gigantoplasm"
       ]
@@ -5826,7 +5564,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 78,
+      "popularity": 79,
       "missing": [
         "Cavern Whisperer"
       ]
@@ -5855,7 +5593,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 76,
+      "popularity": 77,
       "missing": [
         "Dominating Vampire"
       ]
@@ -5884,7 +5622,7 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 75,
+      "popularity": 77,
       "missing": [
         "Thrashing Wumpus"
       ]
@@ -5913,7 +5651,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 75,
+      "popularity": 76,
       "missing": [
         "Huntmaster Liger"
       ]
@@ -6029,7 +5767,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 65,
+      "popularity": 64,
       "missing": [
         "Boneyard Lurker"
       ]
@@ -6058,7 +5796,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 61,
+      "popularity": 62,
       "missing": [
         "Necropanther"
       ]
@@ -6123,6 +5861,35 @@
       ]
     },
     {
+      "id": "618-7617",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Majestic Auricorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Majestic Auricorn"
+      ]
+    },
+    {
       "id": "1699-7839",
       "cards": [
         {
@@ -6177,7 +5944,7 @@
       ]
     },
     {
-      "id": "618-7617",
+      "id": "618-3504--112",
       "cards": [
         {
           "name": "Kiki-Jiki, Mirror Breaker",
@@ -6186,23 +5953,23 @@
           ]
         },
         {
-          "name": "Majestic Auricorn",
+          "name": "Mercurial Pretender",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite tapped creature tokens"
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
       ],
-      "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": "E",
       "legal": true,
-      "popularity": 53,
+      "popularity": 51,
       "missing": [
-        "Majestic Auricorn"
+        "Mercurial Pretender"
       ]
     },
     {
@@ -6233,35 +6000,6 @@
       ]
     },
     {
-      "id": "618-3504--112",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mercurial Pretender",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 50,
-      "missing": [
-        "Mercurial Pretender"
-      ]
-    },
-    {
       "id": "248-618-2676",
       "cards": [
         {
@@ -6289,45 +6027,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 43,
+      "popularity": 42,
       "missing": [
         "Changeling Berserker"
-      ]
-    },
-    {
-      "id": "1878-2634-3593",
-      "cards": [
-        {
-          "name": "Rootha, Mercurial Artist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sneak Attack",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Jeska's Will",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite red mana",
-        "Exile your library with the ability to play the exiled cards until end of turn"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has at least three cards in hand.",
-      "mana": "{4}{R}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 43,
-      "missing": [
-        "Rootha, Mercurial Artist"
       ]
     },
     {
@@ -6360,6 +6062,36 @@
       ]
     },
     {
+      "id": "618-3562",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sky Hussar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 40,
+      "missing": [
+        "Sky Hussar"
+      ]
+    },
+    {
       "id": "1110-5199",
       "cards": [
         {
@@ -6389,33 +6121,30 @@
       ]
     },
     {
-      "id": "618-3562",
+      "id": "3363-5278",
       "cards": [
         {
-          "name": "Kiki-Jiki, Mirror Breaker",
+          "name": "The One Ring",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Sky Hussar",
+          "name": "Obelisk of Undoing",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite creature tokens with haste",
-        "Infinite mana creatures you control can produce"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
+      "mana": "{10} each turn",
+      "bracket": "S",
       "legal": true,
-      "popularity": 38,
+      "popularity": 37,
       "missing": [
-        "Sky Hussar"
+        "Obelisk of Undoing"
       ]
     },
     {
@@ -6445,33 +6174,6 @@
       "popularity": 37,
       "missing": [
         "Giant-Sized Flying Ant"
-      ]
-    },
-    {
-      "id": "3363-5278",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Obelisk of Undoing",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{10} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 36,
-      "missing": [
-        "Obelisk of Undoing"
       ]
     },
     {
@@ -6523,7 +6225,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 35,
+      "popularity": 36,
       "missing": [
         "Phenomenon Investigators"
       ]
@@ -6708,7 +6410,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 21,
+      "popularity": 20,
       "missing": [
         "Shilgengar, Sire of Famine"
       ]
@@ -6735,36 +6437,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 18,
+      "popularity": 19,
       "missing": [
         "Shi'ar Soldier"
-      ]
-    },
-    {
-      "id": "306-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Cache Raiders",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 14,
-      "missing": [
-        "Cache Raiders"
       ]
     },
     {
@@ -6798,9 +6473,36 @@
       "mana": "{3}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 14,
+      "popularity": 15,
       "missing": [
         "Pandemonium"
+      ]
+    },
+    {
+      "id": "306-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cache Raiders",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 14,
+      "missing": [
+        "Cache Raiders"
       ]
     },
     {
@@ -6948,39 +6650,6 @@
       "popularity": 6,
       "missing": [
         "Nested Ghoul"
-      ]
-    },
-    {
-      "id": "533-4772-7839",
-      "cards": [
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Makeshift Munitions",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another creature or artifact.\nYour commander is on the battlefield.",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2,
-      "missing": [
-        "Makeshift Munitions"
       ]
     },
     {
@@ -7720,39 +7389,6 @@
       "popularity": 0,
       "missing": [
         "Emiel the Blessed"
-      ]
-    },
-    {
-      "id": "4772-7839-7926",
-      "cards": [
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Slag Strider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another creature or artifact.\nYour commander is on the battlefield.",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 0,
-      "missing": [
-        "Slag Strider"
       ]
     },
     {

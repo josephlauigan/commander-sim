@@ -1017,6 +1017,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
+        "marchesa: Mirkwood Bats (Token)",
+        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
+    ),
+    (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),

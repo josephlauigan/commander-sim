@@ -7303,14 +7303,14 @@
       "tier": "t5"
     },
     {
-      "answers": 30,
+      "answers": 29,
       "answers_by_seat": {
-        "marchesa": 30
+        "marchesa": 29
       },
       "deck": "marchesa",
-      "events": 81,
-      "game_hash": "70aa4272aea6f15f",
-      "hash": "f5fa360b4ff9fcfc",
+      "events": 78,
+      "game_hash": "cbde487f359166c4",
+      "hash": "38736211b5fdef65",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7332,9 +7332,9 @@
         "marchesa": 27
       },
       "deck": "marchesa",
-      "events": 76,
-      "game_hash": "01a6aab9313b2b2c",
-      "hash": "31695380f16fb3e4",
+      "events": 77,
+      "game_hash": "7d87b874502dcb6e",
+      "hash": "2d5e004f2ceb03bd",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7495,14 +7495,14 @@
       "tier": "t6"
     },
     {
-      "answers": 37,
+      "answers": 36,
       "answers_by_seat": {
-        "urdragon": 37
+        "urdragon": 36
       },
       "deck": "urdragon",
-      "events": 96,
-      "game_hash": "b1290dfcd511f5d0",
-      "hash": "71f2b7ec5d438ad6",
+      "events": 94,
+      "game_hash": "76301f5b5a6fd1d5",
+      "hash": "40ef1905f054c23f",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7519,14 +7519,14 @@
       "tier": "t5"
     },
     {
-      "answers": 34,
+      "answers": 37,
       "answers_by_seat": {
-        "urdragon": 34
+        "urdragon": 37
       },
       "deck": "urdragon",
-      "events": 91,
-      "game_hash": "30a80cfb69f1d2dd",
-      "hash": "054898f8b4698feb",
+      "events": 98,
+      "game_hash": "661c0d33d0e7ee43",
+      "hash": "306a0d186c3c146f",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

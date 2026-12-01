@@ -1375,10 +1375,10 @@ fn thrall(g: &mut Game, m: Src, _m: PermId, _cause: Sym) -> Res {
     Ok(())
 }
 
-/// Approximate: drains on token sacrifices (Treasure / Food / Clue included); token creation not counted
+/// drains on every token sacrifice (a permanent token or a Treasure / Food / Clue / Blood counter); creation is `bats_make`
 fn bats_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     let token = match what {
-        Sacrificed::Token(k) => matches!(k, "Treasure" | "Food" | "Clue"),
+        Sacrificed::Token(_) => true,
         Sacrificed::Perm(x) => g.perm(x).token,
         Sacrificed::Card(_) => false,
     };

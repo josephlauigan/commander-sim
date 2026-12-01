@@ -484,6 +484,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     g.resolving -= 1;
     r?;
     crate::engine::zones::note_tokens(g, p, 1);
+    crate::engine::zones::permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }

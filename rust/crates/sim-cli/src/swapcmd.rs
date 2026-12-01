@@ -341,7 +341,7 @@ mod tests {
     #[test]
     fn check_refuses_a_wrong_old_commander_and_an_unknown_or_illegal_new_one() {
         let s = sim();
-        let k = "The Ur-Dragon";
+        let k = "Scion of the Ur-Dragon";
         let e = check(&s, "urdragon", "Sheoldred, the Apocalypse", "Karn, Gilded Guardian", &[]).unwrap_err();
         assert!(e.contains(k) && e.contains("is not urdragon's commander"), "{e}");
         let e = check(&s, "urdragon", k, "No Such Card", &[]).unwrap_err();
@@ -361,7 +361,7 @@ mod tests {
     #[test]
     fn check_accepts_a_legal_five_colour_commander_and_combines_with_swaps() {
         let s = sim();
-        let k = "The Ur-Dragon";
+        let k = "Scion of the Ur-Dragon";
         let base = &s.mine["urdragon"];
         let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &[]).unwrap();
         let ci = base.iter().position(|c| c == k).unwrap();
@@ -373,7 +373,12 @@ mod tests {
         let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Karn, Gilded Guardian", k));
-        // the old commander comes back as a card of the 99 in the same run: The Ur-Dragon commands, Arzakon takes the
+        // The Ur-Dragon is a card of the 99 now, so a plain swap of it is legal next to the commander change
+        let swaps = pairs(&[("The Ur-Dragon", "Swiftfoot Boots")]);
+        let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &swaps).unwrap();
+        let j = base.iter().position(|c| c == "The Ur-Dragon").unwrap();
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Karn, Gilded Guardian", "Swiftfoot Boots"));
+        // the old commander comes back as a card of the 99 in the same run: Karn commands, Scion takes the
         // slot of a card of the list
         let golem = "Llanowar Elves";
         assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Karn, Gilded Guardian"));
@@ -391,7 +396,7 @@ mod tests {
     #[test]
     fn the_variant_seat_has_the_same_library_as_the_base_seat() {
         let s = sim();
-        let k = "The Ur-Dragon";
+        let k = "Scion of the Ur-Dragon";
         let base = s.seat("urdragon", &s.mine["urdragon"]).unwrap();
         let var_list = check(&s, "urdragon", k, "Karn, Gilded Guardian", &[]).unwrap();
         let var = s.seat_with_commander("urdragon", &var_list, Some("Karn, Gilded Guardian")).unwrap();
@@ -411,7 +416,7 @@ mod tests {
         let var = s.seat_with_commander("urdragon", &var_list, Some("Karn, Gilded Guardian")).unwrap();
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);
-        // the old commander back as a card of the 99 in the same run (Arzakon takes Meteor Golem's slot): one position
+        // the old commander back as a card of the 99 in the same run (Scion takes the slot of Llanowar Elves): one position
         // differs, the length is 99
         let golem = "Llanowar Elves";
         let var_list = check(&s, "urdragon", k, "Karn, Gilded Guardian", &pairs(&[(golem, k)])).unwrap();

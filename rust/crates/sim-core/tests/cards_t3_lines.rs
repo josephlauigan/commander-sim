@@ -4,7 +4,7 @@
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::PlayerId;
 use sim_core::impls::{combos, t3_lines};
-use sim_core::state::Game;
+use sim_core::state::{DataKey, Game, Val};
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -13,6 +13,7 @@ const KORVOLD: &str = "korvold-jund-sacrifice";
 const MARWYN: &str = "marwyn-mono-green-elves";
 const TERGRID: &str = "tergrid-mono-black-disruption";
 const ATRAXA: &str = "atraxa-infect";
+const MARCHESA: &str = "marchesa";
 
 fn tbl(first: &str) -> Game {
     let others: Vec<&str> = [AURELIA, KORVOLD, MARWYN, ATRAXA].into_iter().filter(|k| *k != first).take(3).collect();
@@ -135,6 +136,159 @@ fn staff_and_a_five_mana_elf_with_ezuri_in_the_library() {
     assert!(combos::ready(&g, P0, i), "five Elves: unbounded mana, the Staff draws Ezuri");
     g.player_mut(P0).library.clear();
     assert!(!combos::ready(&g, P0, i), "no finisher left to find");
+}
+
+// ======================================================== Nim Deathmantle + Ashnod's Altar + Marionette Apprentice
+const P1: PlayerId = PlayerId(1);
+const NIM_LINE: &str = "Nim Deathmantle + Ashnod's Altar + Marionette Apprentice";
+
+fn nim_table() -> Game {
+    let mut g = table(&[MARCHESA, KORVOLD, MARWYN, ATRAXA]);
+    for p in g.players.iter_mut() {
+        p.cmd_in_zone = false;
+        p.hand.clear();
+    }
+    g
+}
+
+/// the three pieces on P0's side, no lands
+fn nim_pieces(g: &mut Game) -> sim_core::ids::PermId {
+    perm(g, P0, "Nim Deathmantle");
+    perm(g, P0, "Ashnod's Altar");
+    perm(g, P0, "Marionette Apprentice")
+}
+
+/// Marionette's fabricate made a Servo: it is a second creature, so it would start the line without mana. Remove it.
+fn no_servo(g: &mut Game) {
+    for m in g.player(P0).perms.clone() {
+        if g.perm(m).token {
+            g.perm_mut(m).on_bf = false;
+        }
+    }
+    let keep: Vec<_> = g.player(P0).perms.iter().copied().filter(|&m| g.perm(m).on_bf).collect();
+    g.player_mut(P0).perms = keep;
+}
+
+#[test]
+fn nim_altar_marionette_is_ready_with_two_mana() {
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    nim_pieces(&mut g);
+    no_servo(&mut g);
+    assert!(!combos::ready(&g, P0, i), "no {{C}}{{C}} to start and nothing else to sacrifice");
+    lands(&mut g, P0, "Swamp", 1, false);
+    assert!(!combos::ready(&g, P0, i), "one mana is not enough");
+    lands(&mut g, P0, "Swamp", 1, false);
+    assert!(combos::ready(&g, P0, i), "{{2}} starts it: the loop pays for itself");
+}
+
+#[test]
+fn a_spare_creature_starts_it_without_mana() {
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    nim_pieces(&mut g);
+    no_servo(&mut g);
+    assert!(!combos::ready(&g, P0, i));
+    perm(&mut g, P0, "Burglar Rat");
+    assert!(combos::ready(&g, P0, i), "the Rat to the Altar is {{C}}{{C}}");
+}
+
+#[test]
+fn each_missing_piece_stops_the_nim_line() {
+    let i = idx(NIM_LINE);
+    for skip in ["Nim Deathmantle", "Ashnod's Altar", "Marionette Apprentice"] {
+        let mut g = nim_table();
+        lands(&mut g, P0, "Swamp", 4, false);
+        for n in ["Nim Deathmantle", "Ashnod's Altar", "Marionette Apprentice"] {
+            if n != skip {
+                perm(&mut g, P0, n);
+            }
+        }
+        assert!(!combos::ready(&g, P0, i), "no {skip}");
+        perm(&mut g, P0, skip);
+        assert!(combos::ready(&g, P0, i), "with {skip}");
+    }
+}
+
+#[test]
+fn elesh_norn_hushbringer_and_rest_in_peace_stop_it() {
+    let i = idx(NIM_LINE);
+    for blocker in ["Elesh Norn, Mother of Machines", "Hushbringer", "Rest in Peace"] {
+        let mut g = nim_table();
+        lands(&mut g, P0, "Swamp", 4, false);
+        nim_pieces(&mut g);
+        assert!(combos::ready(&g, P0, i), "before {blocker}");
+        perm(&mut g, P1, blocker);
+        assert!(!combos::ready(&g, P0, i), "{blocker} stops it");
+    }
+}
+
+#[test]
+fn a_needle_or_a_flute_on_the_altar_does_not_stop_it() {
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    nim_pieces(&mut g);
+    // Pithing Needle: "unless they're mana abilities": the Altar's {C}{C} is one, so the loop runs
+    let n = perm(&mut g, P1, "Pithing Needle");
+    let c = card(&g, "Ashnod's Altar");
+    g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
+    assert!(combos::ready(&g, P0, i), "a Needle cannot stop a mana ability");
+    // Disruptor Flute: "unless they're mana abilities", the same exception
+    let f = perm(&mut g, P1, "Disruptor Flute");
+    g.flutes.push((f, c));
+    assert!(combos::ready(&g, P0, i), "a Flute cannot stop a mana ability either");
+}
+
+#[test]
+fn a_stolen_marionette_does_not_loop() {
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    let mar = nim_pieces(&mut g);
+    assert!(combos::ready(&g, P0, i));
+    g.perm_mut(mar).orig = P1; // it would go to P1's graveyard: Nim sees only P0's
+    assert!(!combos::ready(&g, P0, i));
+}
+
+#[test]
+fn a_token_copy_of_marionette_does_not_loop() {
+    // Nim returns only a nontoken creature: a token Marionette dies and is gone
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    let mar = nim_pieces(&mut g);
+    assert!(combos::ready(&g, P0, i));
+    g.perm_mut(mar).token = true;
+    assert!(!combos::ready(&g, P0, i));
+}
+
+#[test]
+fn an_opponents_dauthi_voidwalker_stops_the_nim_line_but_your_own_does_not() {
+    // an opponent's Dauthi exiles Marionette instead of putting it into the graveyard; your own Dauthi only affects cards
+    // going to opponents' graveyards
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 4, false);
+    nim_pieces(&mut g);
+    perm(&mut g, P0, "Dauthi Voidwalker");
+    assert!(combos::ready(&g, P0, i), "your own Dauthi is harmless");
+    let theirs = perm(&mut g, P1, "Dauthi Voidwalker");
+    assert!(!combos::ready(&g, P0, i), "an opponent's Dauthi exiles Marionette");
+    g.perm_mut(theirs).phased = true;
+    assert!(combos::ready(&g, P0, i), "a phased-out Dauthi does nothing");
+}
+
+#[test]
+fn the_nim_line_is_offered_to_a_deck_with_no_hand_ai_and_wins() {
+    let mut g = nim_table();
+    let i = idx(NIM_LINE);
+    lands(&mut g, P0, "Swamp", 2, false);
+    nim_pieces(&mut g);
+    let opts = combos::combo_options(&mut g, P0, 0.0, Some(false)).unwrap();
+    assert!(opts.iter().any(|o| o.label == format!("combo: {NIM_LINE}")), "the AI line is offered");
+    assert!(combos::attempt(&mut g, P0, i as i64).unwrap());
+    assert!(g.over && g.winner == Some(P0), "unbounded drain: P0 wins");
 }
 
 // ======================================================== Aurelia: the Sword and Aggravated Assault

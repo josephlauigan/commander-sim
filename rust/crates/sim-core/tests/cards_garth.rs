@@ -22,6 +22,8 @@ const LOTUS: usize = 5;
 fn tbl() -> Game {
     let mut g =
         table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    // the urdragon list is commanded by Scion of the Ur-Dragon now; these tests are about The Ur-Dragon's eminence
+    set_commander(&mut g, P0, "The Ur-Dragon");
     g.player_mut(P0).hand.clear();
     g
 }
