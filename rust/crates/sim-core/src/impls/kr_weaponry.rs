@@ -65,17 +65,23 @@ const KARN: &str = "Karn, Legacy Reforged";
 
 const ECHO: u32 = 4;
 
-/// the generic mana of Weaponry's, Voltaic Key's and Galvanic Key's activations under Forensic Gadgeteer ("activated
-/// abilities of artifacts cost {1} less, never under {1}"); echo is not an activation
-pub fn weaponry_cost(g: &Game, p: PlayerId) -> u32 {
-    crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0)
+/// the generic mana of the activation of Weaponry, Voltaic Key or Galvanic Key `m` as p pays it: Forensic Gadgeteer's {1}
+/// and {2} for each Power Artifact on `m`, together never under {1} (`act_cost`); echo is not an activation
+pub fn weaponry_cost(g: &Game, p: PlayerId, m: PermId) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 2, 0)
 }
 
-pub fn voltaic_cost(g: &Game, p: PlayerId) -> u32 {
-    crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0)
+pub fn voltaic_cost(g: &Game, p: PlayerId, m: PermId) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 1, 0)
 }
 
-pub fn galvanic_cost(g: &Game, p: PlayerId) -> u32 {
+pub fn galvanic_cost(g: &Game, p: PlayerId, m: PermId) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 3, 0)
+}
+
+/// the untap of a Galvanic Key still in hand, for the AI's plan: it has no permanent, so no Power Artifact can be on it
+/// (Forensic Gadgeteer's discount only); the Key that comes out is charged by `galvanic_cost` with its own permanent
+fn galvanic_hand_cost(g: &Game, p: PlayerId) -> u32 {
     crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0)
 }
 
@@ -454,14 +460,14 @@ fn untappers(g: &Game, p: PlayerId, w: PermId) -> Vec<Ut> {
             continue;
         }
         if named(g, m, VOLTAIC) {
-            out.push(Ut::Key(m, voltaic_cost(g, p)));
+            out.push(Ut::Key(m, voltaic_cost(g, p, m)));
         } else if named(g, m, GALVANIC) {
-            out.push(Ut::Key(m, galvanic_cost(g, p)));
+            out.push(Ut::Key(m, galvanic_cost(g, p, m)));
         }
     }
     if let Some(c) = hand_key(g, p).filter(|&c| hand_target_ok(g, p, c, w)) {
         let (gn, pips) = cost_of(g, p, c);
-        out.push(Ut::Hand(c, gn + pips.chars().count() as u32 + galvanic_cost(g, p)));
+        out.push(Ut::Hand(c, gn + pips.chars().count() as u32 + galvanic_hand_cost(g, p)));
     }
     out.sort_by_key(|u| u.cost()); // the cheap Voltaic Key first
     out
@@ -525,10 +531,10 @@ fn plan(
     let mut ups = untappers(g, p, w);
     ups.retain(|u| !matches!((u, held), (Ut::Key(m, _), Some((h, _))) if *m == h));
     let reserve = held.map_or(0, |h| h.1);
-    let mut cost = weaponry_cost(g, p) + reserve;
+    let mut cost = weaponry_cost(g, p, w) + reserve;
     for k in 0..=ups.len() {
         if k > 0 {
-            cost += weaponry_cost(g, p) + ups[k - 1].cost();
+            cost += weaponry_cost(g, p, w) + ups[k - 1].cost();
         }
         let n = 1 + k as u32;
         if lethal_with(g, p, d, free, 2 * n as i32) {
@@ -568,7 +574,7 @@ fn use_untapper(g: &mut Game, p: PlayerId, w: PermId, u: Ut, still: &dyn Fn(&Gam
 
 /// Key `k` is activated (cost paid, tapped) to untap Weaponry `w`; true if `w` untapped
 fn activate_key(g: &mut Game, p: PlayerId, k: PermId, w: PermId) -> Res<bool> {
-    let cost = if named(g, k, VOLTAIC) { voltaic_cost(g, p) } else { galvanic_cost(g, p) };
+    let cost = if named(g, k, VOLTAIC) { voltaic_cost(g, p, k) } else { galvanic_cost(g, p, k) };
     if !ready(g, p, k) || !key_target_ok(g, k, w) || !pay_guarded(g, p, cost)? {
         return Ok(false);
     }
@@ -679,7 +685,7 @@ pub fn weaponry_pump_lethal(
             if i > 0 && !still(g) {
                 break;
             }
-            if !ready(g, p, w) || !pay_guarded(g, p, weaponry_cost(g, p))? {
+            if !ready(g, p, w) || !pay_guarded(g, p, weaponry_cost(g, p, w))? {
                 break;
             }
             g.perm_mut(w).tapped = true; // the cost

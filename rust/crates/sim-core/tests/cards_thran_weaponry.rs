@@ -792,6 +792,67 @@ fn a_galvanic_key_in_hand_that_a_needle_names_is_not_counted_and_nothing_is_spen
     assert_eq!(pump_count(&g, w), 3);
 }
 
+// ---- Power Artifact: the AI's loop pays the reduced cost of the permanent that is enchanted
+#[test]
+fn a_power_artifact_on_weaponry_makes_the_loop_cheaper() {
+    // BUG-REPRODUCING (on the Unit 1 tip it needs {2} + {1} + {2} = 5 for two activations): Weaponry {2} -> {1} with the
+    // Aura on it, Voltaic Key {1}: {1} + {1} + {1} = 3 for two activations
+    let (mut g, karn, w) = loop_table(&[VKEY], 3);
+    g.attach_to = Some(w);
+    let aura = perm(&mut g, P0, "Power Artifact");
+    g.attach_to = None;
+    g.perm_mut(aura).attached = Some(w);
+    if !g.auras.contains(&aura) {
+        g.auras.push(aura);
+    }
+    g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 4;
+    attack(&mut g, &[karn], &[]);
+    assert_eq!(pump_count(&g, w), 2);
+    assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 3);
+    // the Aura is on Weaponry and not on the Key: the Key's untap is {1} either way, and a Key that is enchanted pays
+    // its own reduced cost (a Galvanic Key {3} -> {1})
+    let key = named(&g, P0, VKEY)[0];
+    assert_eq!(sim_core::impls::kr_weaponry::weaponry_cost(&g, P0, w), 1);
+    assert_eq!(sim_core::impls::kr_weaponry::voltaic_cost(&g, P0, key), 1);
+    // control: the same position with no Aura cannot pay for two activations with three mana
+    let (mut g, karn, w) = loop_table(&[VKEY], 3);
+    g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 4;
+    attack(&mut g, &[karn], &[]);
+    assert_eq!(pump_count(&g, w), 0);
+}
+
+#[test]
+fn the_ai_loop_pays_an_enchanted_galvanic_keys_reduced_untap_and_voltaic_keys_stays_one() {
+    // BUG-REPRODUCING against the Unit 1 tip for the Galvanic Key ({3} -> {1}: two activations cost 2 + 1 + 2 = 5 instead of 7;
+    // it passes on 328bd85a: a coverage gap the review named); Voltaic Key's {1}
+    // stays {1}, so that half is PRESERVATION (five lands pay for two activations with or without the Aura)
+    let aura_on_key = |g: &mut Game, key: PermId| {
+        g.attach_to = Some(key);
+        let a = perm(g, P0, "Power Artifact");
+        g.attach_to = None;
+        g.perm_mut(a).attached = Some(key);
+        if !g.auras.contains(&a) {
+            g.auras.push(a);
+        }
+    };
+    for (key_name, aura, lands, pumps) in
+        [(GKEY, true, 5, 2), (GKEY, false, 5, 0), (VKEY, true, 5, 2), (VKEY, false, 5, 2)]
+    {
+        let (mut g, karn, w) = loop_table(&[key_name], lands);
+        if aura {
+            let k = named(&g, P0, key_name)[0];
+            aura_on_key(&mut g, k);
+        }
+        g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 4;
+        attack(&mut g, &[karn], &[]);
+        assert_eq!(pump_count(&g, w), pumps, "{key_name}, Aura {aura}, {lands} mana");
+        if pumps == 2 {
+            // 2 + 1 + 2 with the reduced Galvanic Key or a Voltaic Key: all five lands
+            assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 5);
+        }
+    }
+}
+
 // ---- F10: targets
 #[test]
 fn a_key_does_not_target_an_artifact_its_own_controller_cannot_target() {
@@ -821,9 +882,11 @@ fn forensic_gadgeteer_makes_the_loop_cheaper() {
     attack(&mut g, &[karn], &[]);
     assert_eq!(pump_count(&g, w), 2);
     assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 3);
-    assert_eq!(sim_core::impls::kr_weaponry::weaponry_cost(&g, P0), 1);
-    assert_eq!(sim_core::impls::kr_weaponry::voltaic_cost(&g, P0), 1);
-    assert_eq!(sim_core::impls::kr_weaponry::galvanic_cost(&g, P0), 2);
+    let key = named(&g, P0, VKEY)[0];
+    let galvanic = perm(&mut g, P0, GKEY);
+    assert_eq!(sim_core::impls::kr_weaponry::weaponry_cost(&g, P0, w), 1);
+    assert_eq!(sim_core::impls::kr_weaponry::voltaic_cost(&g, P0, key), 1);
+    assert_eq!(sim_core::impls::kr_weaponry::galvanic_cost(&g, P0, galvanic), 2);
     // the same position without the Gadgeteer cannot pay
     let (mut g, karn, w) = loop_table(&[VKEY], 3);
     g.player_mut(P1).cmd_dmg[0] = 21 - epow(&g, karn) - 4;

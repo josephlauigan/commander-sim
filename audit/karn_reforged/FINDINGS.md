@@ -188,3 +188,9 @@ Raw output, commands and limits: `audit/karn_reforged-amulet-weaponry-paired-202
 - **Report faults seen (cosmetic):** the "Reading it" block says "both profiles" with one profile run; the game-plan label is blank for this deck and the axis is the Karn, the Great Creator + Mycosynth Lattice lock attempt.
 
 KB: find --name --full --legal any for Quicksilver Amulet, Hammer of Nazahn, Thran Weaponry, Voltaic Key, Galvanic Key, Sword of War and Peace, Sword of Truth and Justice, Mazemind Tome, Karn, Legacy Reforged, Unwinding Clock (data 2026-11-22, roles rules-only; role tags unreviewed); Opus read of the outputs /tmp/handoff/kr-paired-opus.md.
+
+## 2026-11-29 (later, fourth): the Karn deck's artifact payments know Power Artifact (Unit 2, no sim run)
+
+No Power Artifact is in this deck, so nothing changes in its games; the engine now charges `act_cost` (Forensic Gadgeteer's discount and {2} for each Power Artifact on the permanent, never under one mana) in the payments of Grim Monolith, Walking Ballista's counter, Expedition Map, Batterskull's return, Unstable Obelisk, Steel Hellkite's pump, Retrofitter Foundry, Quicksilver Amulet (a person's and the AI's), equip, the AI's protection Equipment, Thran Weaponry and the Keys. Walking Ballista's ping, Steel Hellkite's {X} ability, Weaponry's echo and the other decks' hand-coded artifacts are unchanged (Walking Ballista's counter is an engine path this deck does not play: Ballista is in Tymna/Thrasios and Marchesa); with no Power Artifact on the battlefield each payment is what it was (a Forensic Gadgeteer, which this deck does not play, now also discounts a person's Grim, Ballista, Map, Batterskull, Obelisk and Hellkite payments and Amulet payments and the AI's Hellkite pump and Amulet). Details and limits: `audit/tymna_thrasios/FINDINGS.md`, the Unit 2 entry.
+
+KB: no card query beyond that entry.

@@ -615,6 +615,11 @@ fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
     can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
+/// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
+fn protection_equip_cost(g: &Game, p: PlayerId, e: PermId, base: u32) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, e, base, 0)
+}
+
 /// pool_ai.special_options: generic activated plays for outside decks: equip Boots / Greaves / Cloak, Skullclamp,
 /// special spells, and the card code's own (adventures, evoke, aristocrats, Food, miracles, incubate)
 pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -649,10 +654,11 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
         if x.phased {
             continue;
         }
-        let Some(&(_, n)) = EQUIP_COST.iter().find(|y| *y.0 == *g.db.get(cd).name) else { continue };
+        let Some(&(_, base)) = EQUIP_COST.iter().find(|y| *y.0 == *g.db.get(cd).name) else { continue };
         if x.attached.is_some_and(|a| g.perm(a).on_bf && g.perm(a).owner == p && !g.perm(a).phased) {
             continue;
         }
+        let n = protection_equip_cost(g, p, e, base);
         if !can_pay(g, p, n, "", false) {
             continue;
         }
@@ -711,6 +717,11 @@ fn unpack(x: i64) -> (PermId, PermId, u32) {
 
 fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (e, best, n) = unpack(arg);
+    // the cost again as it stands now (a Power Artifact may have come or gone since the option was made)
+    let n = EQUIP_COST
+        .iter()
+        .find(|y| g.perm(e).cd.is_some_and(|cd| *y.0 == *g.db.get(cd).name))
+        .map_or(n, |&(_, base)| protection_equip_cost(g, p, e, base));
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
     }
