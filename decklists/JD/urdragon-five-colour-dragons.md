@@ -6,7 +6,7 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon, using combat, enters-th
 |---|---|
 | **Commander** | Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier); all five colours. {2}: puts a Dragon permanent card from your library into your graveyard and becomes a copy of it until end of turn. The Ur-Dragon is a normal card in the 99 |
 | **Bracket** | 4: 8 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
-| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`. No sims of this list yet |
+| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml` |
 | **Buys** | None: every card not owned is proxied |
 
 ### The commander
