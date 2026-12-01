@@ -11,7 +11,7 @@ only the cards marked `have` in `data/ownership.toml` are known to be owned; the
   Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
   that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
 - **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
-  no two-card infinite (Bracket 3 per the guide).
+  no two-card infinite (Bracket 2 per the guide).
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
@@ -109,7 +109,7 @@ Beast Whisperer, t3 and t4, loose, explain on) is still to run and needs JD's ap
 
 ### Prayer of Binding for Teferi's Protection (2026-11-29): modelled, not simulated
 JD's choice. Package-level (protection to removal; Opus's read of the guide and the code is in `/tmp/handoff/trostani-opus-prayer-plan.md`): engine protection goes from four cards
-to three and removal from four to five; the deck now has no Game Changers (bracket stays 3). The paired test (Prayer of Binding against Teferi's Protection, t3 and t4,
+to three and removal from four to five; the deck now has no Game Changers (JD, 11/30: the deck is Bracket 2). The paired test (Prayer of Binding against Teferi's Protection, t3 and t4,
 loose, explain on) is not run and needs JD's approval.
 - **Loss (accepted by JD 11/29):** Teferi's Protection was the only answer to an exile, bounce or -X/-X sweeper (Farewell, an overloaded Cyclonic Rift, Toxic Deluge: one or two of
   each in the t3 and t4 pods by a rough count of the pool lists), the only shield against lethal damage and drain or combo wins, and with Heroic Intervention one of two cards protecting

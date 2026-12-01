@@ -366,7 +366,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert!(exported.iter().any(|n| n == PRAYER));
     assert!(!exported.iter().any(|n| n == "Teferi's Protection"));
     assert!(!guide.contains("Teferi's Protection"));
-    assert!(guide.contains("Bracket 3: no Game Changers"));
+    assert!(guide.contains("Bracket 2: no Game Changers"));
     let packages: usize = guide
         .lines()
         .filter(|l| l.starts_with("| ") && l.split('|').nth(1).unwrap().trim_end().ends_with(')'))
