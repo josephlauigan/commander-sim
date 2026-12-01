@@ -6,6 +6,32 @@ The deck's living list of strengths and weaknesses and what was tested.
 proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (24 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; ten original duals, seven fetches, six shocks). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
 
+## 2026-11-30 (later): Fact or Fiction, Doubling Season, Ancient Copper Dragon => Phyrexian Delver, Buried Alive, Ancient Brass Dragon (JD's choice, not simulated)
+
+JD's decision, not simulated: JD judged the AI too flawed on this strategy to measure it, so there is no command, seed, game count, AI result or noise band, and no paired test. A package change, not slot for slot (the three pairs change job). Swap checks done (catalog data 2026-11-22; the cuts were checked against this branch's `data/decks.json`, not re-fetched):
+- **Commander legality:** Phyrexian Delver, Buried Alive and Ancient Brass Dragon are `legal` in `find --full`, and none is a Game Changer.
+- **Colour identity:** the deck is WUBRG; all three are B.
+- **The cuts are in the current list:** Fact or Fiction, Doubling Season and Ancient Copper Dragon are in the `urdragon` entry of `data/decks.json` (100 cards before and after).
+
+**The pairs (Out=>In):**
+- **Fact or Fiction => Phyrexian Delver.** A four-mana instant draw for a five-mana creature with a return.
+- **Doubling Season => Buried Alive.** A five-mana enchantment for a three-mana sorcery.
+- **Ancient Copper Dragon => Ancient Brass Dragon.** A six-drop Dragon for a seven-drop Dragon, the same d20 trigger with a different payoff.
+
+**Jobs lost and gained:**
+- **Fact or Fiction (out).** Lost: an instant-speed draw of the best pile of five cards (the opponent splits them, the rest go to the graveyard). The deck still has Rhystic Study, The Theorist, Jace Beleren and The One Ring as draw engines.
+- **Doubling Season (out).** Lost: doubled tokens (Lathliss's 5/5 Dragons, Ganax's Treasures) and doubled counters (planeswalkers enter with double loyalty: Arzakon, Sarkhan, The Theorist). The Draconic Visitor and Ganax loop is already unbounded without it, so the card was not the loop's piece; the Garth line's Doubling Season branch in the plan header and the card-code tests that name it stay in the engine and do nothing for this list.
+- **Ancient Copper Dragon (out).** Lost: a 6/5 flier whose combat damage rolls a d20 and makes that many Treasures (mana to cast the next Dragon).
+- **Phyrexian Delver (in), {3}{B}{B}, a 3/2.** Gained: a second reanimation body that needs no {B} spell: return target creature card from your own graveyard to the battlefield and lose life equal to its mana value (as Reanimate does, but only from your graveyard). Sneak Attack and Kiki-Jiki, Mirror Breaker can use it (Sneak Attack puts it onto the battlefield for {R}; Kiki-Jiki copies it, a nonlegendary creature), so its return can fire again. It needs {B}{B}.
+- **Buried Alive (in), {2}{B} sorcery.** Gained: up to three creature cards from the library into the graveyard in one cast, so a Dragon is binned without Scion on the battlefield and without a single Entomb target (the other two feed Animate Dead, Delver or Rivaz of the Claw). Also a graveyard filler for Ancient Brass Dragon.
+- **Ancient Brass Dragon (in), {5}{B}{B}, a 7/6 flier.** Gained: combat damage to a player rolls a d20 and puts creature cards with total mana value at most the result from any graveyards onto the battlefield under your control. It is a Dragon permanent card, so Scion's {2} can bin it and make Scion a copy of it for the turn. Lost against Copper: one mana of cost, a Treasure engine, and the red pips (the deck's red sources are 21 of 33).
+
+**Counts after (before):** creatures 35 (34); enchantments 5 (6); instants 10 (11); sorceries 4 (3); artifacts 9; planeswalkers 3; lands 33; total mana value unchanged (15 out: 6 + 5 + 4, 15 in: 7 + 3 + 5); Dragons 24 besides the commander (the Brass replaces the Copper); Game Changers 8 (none of the six is one). Coloured pips: black +5 ({B}, {B}{B}, {B}{B}), red -2, green -1, blue -1. Black land sources: 18 of 33, unchanged (no land changed); Talisman of Hierarchy and Relic of Sauron also make black.
+
+**Model status:** all three are Full in the engine records. Buried Alive's hand-written code is for outside decks; a plan deck's Buried Alive resolves by `ai::seph_fill_resolve` and the card has no cast rule of its own for it, so `data/plans/urdragon.toml` gives it a cast row (66, when a returner is in hand or Rivaz is out and no worthwhile Dragon is in the graveyard) and Phyrexian Delver a row (64 once such a Dragon is in the graveyard, else 20). Both rows are PROVISIONAL (no sim). What Buried Alive bins is the engine's own choice (creatures with a bomb tag of 5 or more, Tiamat included, which the guide says not to return; Glorybringer, Scourge of Valkas and Ganax carry no tag). Ancient Brass Dragon has no row beyond the `bigs` set. Still missing, needs the engine: Entomb, Reanimate and Animate Dead have no row either (Entomb was cast in 14.3% of the games it was drawn in the Scion regression run); there is no plan atom for "Scion is out and a Dragon is in the library".
+
+**Ownership:** Phyrexian Delver is JD's copy (it left the Marchesa deck on 2026-11-30 and was a spare): `have` here. Fact or Fiction (his copy) goes to `[spare]`. Buried Alive and Ancient Brass Dragon are `proxy` (JD can proxy any card; he has not said he owns either). JD also owns Sarkhan, Dragonsoul and Elven Chorus, which were recorded `proxy`: both are `have` now.
+
 ## 2026-11-30: Scion of the Ur-Dragon in as commander, The Ur-Dragon to the 99, the reanimation package (JD's choice, not simulated)
 
 JD's decision, not simulated: no command, seed, game count, AI result or noise band, and no paired test. A commander change plus a package change, not slot for slot (the commander and the 9-mana Dragon swap places, and four spells change job). Swap checks done (the catalog is data 2026-11-22; the cuts were checked against `origin/main` `data/decks.json` as it stood in this worktree, not re-fetched):

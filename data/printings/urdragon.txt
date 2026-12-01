@@ -13,14 +13,12 @@
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
 1 Demonic Tutor (cmm) 150
-1 Doubling Season (wot) 81
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Ojutai (slc) 2015
 1 Dragonspeaker Shaman (pw25) 3
 1 Entomb (dmr) 426
 1 Exotic Orchard (brc) 185
-1 Fact or Fiction (cmm) 631
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
@@ -45,6 +43,7 @@
 1 Overgrown Tomb (trk) 289
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (blc) 147
+1 Phyrexian Delver (inv) 115
 1 Plateau (3ed) 284
 1 Polluted Delta (mh3) 356
 1 Reanimate (mar) 20

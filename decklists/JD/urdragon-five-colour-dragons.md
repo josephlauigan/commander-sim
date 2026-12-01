@@ -78,18 +78,32 @@ never reduced except by Morophon.
 #### The reanimation package
 
 The goal is a big Dragon on the battlefield for much less than its mana cost, with the {2} on Scion as the way to put one
-in the graveyard. It is Scion's {2}, **Entomb**, **Reanimate** and **Animate Dead**, plus **Rivaz of the Claw**.
+in the graveyard. It is Scion's {2}, **Entomb** and **Buried Alive** (the fillers), **Reanimate**, **Animate Dead** and
+**Phyrexian Delver** (the returners), plus **Rivaz of the Claw** and **Ancient Brass Dragon**.
 
 - **Scion's {2}** puts a Dragon from the library into the graveyard (above); it needs Scion on the battlefield.
 - **Entomb** ({B}, instant): put any card from the library into the graveyard. Use it when Scion is not out, and
   at the end of an opponent's turn to leave the mana for your own turn.
+- **Buried Alive** ({2}{B}, sorcery): search your library for up to three creature cards, put them into your graveyard,
+  then shuffle. It puts up to three Dragons in the graveyard in one cast (enough for Reanimate, Animate Dead, Phyrexian
+  Delver or Rivaz to use), and the cards it bins need not be Dragons.
 - **Reanimate** ({B}, sorcery): put a creature card from a graveyard (any graveyard, including an opponent's) onto the
   battlefield under your control, and you lose life equal to its mana value.
 - **Animate Dead** ({1}{B}, Aura): returns a creature card from a graveyard under your control with -1/-0, no life
   cost. When the Aura leaves the battlefield the creature is sacrificed, so an enchantment removal spell on it costs you
   the Dragon.
+- **Phyrexian Delver** ({3}{B}{B}, a 3/2): when it enters, return target creature card from your graveyard to the
+  battlefield and lose life equal to that card's mana value. It is a creature, so it is a second return spell that can
+  be cast from your hand, and it only reaches your own graveyard (Reanimate also takes an opponent's). Sneak Attack
+  puts it onto the battlefield for {R} and Kiki-Jiki, Mirror Breaker copies it (a nonlegendary creature), so either
+  can trigger the return again; the returned creature stays after the Delver is sacrificed.
+- **Ancient Brass Dragon** ({5}{B}{B}, a 7/6 flier): whenever it deals combat damage to a player, roll a d20; when you
+  do, put any number of target creature cards with total mana value at most the result from graveyards (any of them)
+  onto the battlefield under your control. It is a Dragon permanent card, so Scion's {2} can bin it: Scion becomes a
+  copy of it for the turn, and if that copy connects the d20 return happens. Buried Alive, Entomb, Reanimate and Animate
+  Dead also treat it as a target like any other Dragon.
 - **Rivaz of the Claw** ({1}{B}{R}) lets you cast one Dragon creature spell from your graveyard each turn, so a Dragon
-  that Scion or Entomb binned can be cast instead of returned.
+  that Scion, Entomb or Buried Alive binned can be cast instead of returned.
 
 What to bin:
 - **The Dragons that do something the turn they arrive:** Scourge of Valkas (damage as it enters), Thundermaw Hellkite (1
@@ -98,11 +112,13 @@ What to bin:
 - **Every Dragon that returns is a nontoken Dragon entering:** Terror of the Peaks, Scourge of Valkas, Ganax, Lathliss and
   Miirym trigger on it.
 - **The Ur-Dragon** (nine mana) is the biggest swing: it puts Eminence and the attack trigger on the battlefield.
+- **Ancient Brass Dragon** (seven mana): returning it saves the seven mana, and its first hit returns more creatures.
 - **Not Tiamat.** Her search happens only if you cast her. Reanimated, or copied by Scion, she does nothing.
 
 Life budget (a Dragon's mana value is the life Reanimate costs):
 - **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Ganax) cost 5
-  life; **seven-drops** (Old Gnawbone, Smaug the Impenetrable, Morophon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
+  life; **seven-drops** (Old Gnawbone, Smaug the Impenetrable, Morophon, Ancient Brass Dragon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
+- **Phyrexian Delver costs the same life as Reanimate** (the returned card's mana value). Ancient Brass Dragon's return costs none.
 - **Use Animate Dead on the nine-drops when your life is under about 20.** It costs no life.
 - The mana base also costs life: shock lands (2 life to enter untapped, Hallowed Fountain included), fetchlands (1),
   Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs and the Talismans (1 when they make colour).
@@ -111,7 +127,7 @@ Life budget (a Dragon's mana value is the life Reanimate costs):
 Graveyard hate:
 - An effect that exiles cards instead of letting them go to the graveyard turns the bin step off: the Dragon is
   exiled, so Scion does not become a copy of it either, and the return spells have nothing to return. Hold Entomb,
-  Reanimate and Animate Dead while one is out and use the Dragons in your hand.
+  Buried Alive, Reanimate, Animate Dead and Phyrexian Delver while one is out and use the Dragons in your hand.
 - An opponent with instant-speed graveyard exile can answer the bin in response to your return spell, and a Dragon in
   your graveyard is any player's reanimation target: bin it and return it in the same turn, not turns apart.
 
@@ -143,7 +159,7 @@ engines below. Plan the attack for the turn you have protection up.
   any target equal to the number of Dragons you control.
 - **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror or Scourge trigger
   happens twice. **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon for each nontoken Dragon,
-  which feeds every one of those triggers again. **Doubling Season** doubles Lathliss's tokens.
+  which feeds every one of those triggers again.
 - **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
 
 The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
@@ -165,8 +181,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 |---|---|---|
 | 4 | Smaug the Magnificent, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; a flash flier that protects one permanent (see Protection) |
 | 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
-| 6 | Ancient Copper Dragon | A flier whose combat damage to a player rolls a d20 and makes that many Treasures |
-| 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon | The seven-drops; Tiamat is cast, not reanimated. Morophon is a Dragon (changeling) and takes {W}{U}{B}{R}{G} off Scion and The Ur-Dragon; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
+| 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon, Ancient Brass Dragon | The seven-drops; Tiamat is cast, not reanimated. Ancient Brass Dragon is a 7/6 flier whose combat damage to a player rolls a d20 and returns creature cards with that total mana value or less from any graveyard (Scion's {2} can bin it and copy it). Morophon is a Dragon (changeling) and takes {W}{U}{B}{R}{G} off Scion and The Ur-Dragon; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
 | 9 | Summon: Bahamut, The Ur-Dragon | The finishers: a slow four-chapter removal, card draw and burn; and the 10/10 flier with Eminence and the attack draw |
 | Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types |
 
@@ -179,7 +194,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 - **Rivaz of the Claw** ({1}{B}{R}): taps for two mana for Dragon spells, and lets you cast one Dragon from the
   graveyard each turn.
 
-- **Lightning Bolt, Fact or Fiction:** the spells package. Bolt is cheap removal or reach; Fact or Fiction is the four-mana instant for a pile of cards.
+- **Lightning Bolt:** cheap removal or reach.
 - **Dragonspeaker Shaman, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting Scion out and making Dragons cheaper and Protecting and refilling).
 
 ### Game plan
@@ -189,8 +204,9 @@ and an engine (Rhystic Study, The One Ring, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
 
 **Turn 5 and after.** Scion of the Ur-Dragon as soon as you have all five colours, then its {2} before combat each turn it
-is useful: a hasty Dragon to attack, or a Dragon in the graveyard for Reanimate or Animate Dead. Cast the return spell
-with the budget in the reanimation package in mind.
+is useful: a hasty Dragon to attack, or a Dragon in the graveyard for Reanimate, Animate Dead or Phyrexian Delver. Buried
+Alive fills the graveyard when you hold a return spell and no Dragon is there yet. Cast the return spell with the budget in
+the reanimation package in mind.
 
 **Hold up or go?** Go when the table has no sweeper in sight and you hold protection, or when an opponent is about to win.
 Hold the Dragons in hand when an opponent has shown a board wipe, and rely on Fierce Guardianship (it counters a
@@ -210,9 +226,10 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 - **A hand of only seven-drops goes back,** even with mana. The deck needs the early game.
 - **A hand with a tutor and two mana sources is a keep:** Demonic Tutor, Vampiric Tutor and Worldly Tutor each find the
   piece you need.
-- **A hand of return spells and no way to bin a Dragon is weak.** Reanimate and Animate Dead need a Dragon in a
-  graveyard: Entomb finds one for {B}, and Scion's {2} needs Scion on the battlefield. Entomb, Reanimate and Animate
-  Dead each need {B}, so count your black sources.
+- **A hand of return spells and no way to bin a Dragon is weak.** Reanimate, Animate Dead and Phyrexian Delver need a
+  creature in a graveyard: Entomb finds one for {B}, Buried Alive finds up to three for {2}{B}, and Scion's {2} needs
+  Scion on the battlefield. Entomb, Reanimate and Animate Dead each need {B}, Buried Alive {2}{B}, Phyrexian Delver
+  {3}{B}{B} and Ancient Brass Dragon {5}{B}{B}, so count your black sources.
 
 | # | Hand | Call | Why |
 |---|---|---|---|
@@ -223,7 +240,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 |---|---|---|
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor or Vampiric Tutor (to the top) |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor, hold the mana (it is free only with a commander out) and the card |
-| Scion is out and you hold Reanimate or Animate Dead | The Dragon to return: Scourge of Valkas, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only) or Entomb (any card, for {B}) |
+| Scion is out and you hold Reanimate, Animate Dead or Phyrexian Delver | The Dragon to return: Scourge of Valkas, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only), Entomb (any card, for {B}) or Buried Alive (up to three creature cards) |
 | A creature with the table's best card | Swords, Path or Chaos Warp | Any tutor |
 
 ### Protecting the key turn
@@ -251,7 +268,7 @@ The matchup notes are expectations, not measured.
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours |
 | Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Return to Dust answers the key one (Return to Dust takes two in your main phase) |
 | Stax / Blood Moon | Under Blood Moon every land here makes only {R} (there is no basic), so lean on the rocks and dorks for the other colours; cast Dromoka to dodge counterspells |
-| Graveyard hate | Keep Entomb, Reanimate and Animate Dead in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
+| Graveyard hate | Keep Entomb, Buried Alive, Reanimate, Animate Dead and Phyrexian Delver in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
 
 ### Common mistakes
 
@@ -259,6 +276,7 @@ The matchup notes are expectations, not measured.
 - Paying nine for The Ur-Dragon when Morophon and the Incubator or the Shaman would let you cast it and the Dragons you
   hold in the same turn for less, or when Animate Dead can return it from the graveyard.
 - Casting Reanimate on a nine-drop at low life (see the life budget); use Animate Dead.
+- Casting Phyrexian Delver with no creature card in your own graveyard: its return reaches only your graveyard, so it is a 3/2.
 - Returning the Dragon that Scion is a copy of: the legend rule keeps one of the two.
 - Binning a Dragon with Scion or Entomb in front of a table that can reanimate it or exile the graveyard, with no return
   spell in hand to use it the same turn.
@@ -274,7 +292,8 @@ The matchup notes are expectations, not measured.
   (its any-colour mana is for Dragon and Omen spells only).
 - **Scion needs all five colours at once.** The five-colour lands and the fetches that reach all five are the way there;
   Hallowed Fountain adds white and blue.
-- **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}): 18 land sources.
+- **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
+  Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Talisman of Hierarchy and Relic of Sauron.
 - **Life costs:** shock lands, fetchlands, Ancient Tomb and City of Brass all cost life (see the life budget).
 
 ## Bracket and Rule 0
@@ -302,15 +321,15 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (34).** Ancient Copper Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
+**Creatures (35).** Ancient Brass Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
-**Enchantments (6).** Animate Dead, Doubling Season, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
+**Enchantments (5).** Animate Dead, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
-**Instants (11).** Chaos Warp, Entomb, Fact or Fiction, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
+**Instants (10).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Lightning Bolt, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor, Worldly Tutor
 
-**Sorceries (3).** Crux of Fate, Demonic Tutor, Reanimate
+**Sorceries (4).** Buried Alive, Crux of Fate, Demonic Tutor, Reanimate
 
 **Lands (33).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Blood Crypt, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Hallowed Fountain, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Sacred Foundry, Savannah, Scalding Tarn, Scrubland, Sokenzan, Crucible of Defiance, Steam Vents, Stomping Ground, Sulfurous Springs, Taiga, Tropical Island, Tundra, Underground Sea, Volcanic Island, Windswept Heath, Wooded Foothills
 
@@ -319,7 +338,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 ## Import list (100)
 
 ```
-1 Ancient Copper Dragon
+1 Ancient Brass Dragon
 1 Ancient Tomb
 1 Animate Dead
 1 Arcane Signet
@@ -329,6 +348,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Badlands
 1 Bayou
 1 Blood Crypt
+1 Buried Alive
 1 Chaos Warp
 1 City of Brass
 1 Command Tower
@@ -337,7 +357,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Delighted Halfling
 1 Demonic Tutor
 1 Dockside Extortionist
-1 Doubling Season
 1 Draconic Visitor
 1 Dragonlord Dromoka
 1 Dragonlord Ojutai
@@ -345,7 +364,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Elven Chorus
 1 Entomb
 1 Exotic Orchard
-1 Fact or Fiction
 1 Field of the Dead
 1 Fierce Guardianship
 1 Flooded Strand
@@ -373,6 +391,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Overgrown Tomb
 1 Path of Ancestry
 1 Path to Exile
+1 Phyrexian Delver
 1 Plateau
 1 Polluted Delta
 1 Ragavan, Nimble Pilferer
