@@ -7375,14 +7375,14 @@
       "tier": "t3"
     },
     {
-      "answers": 28,
+      "answers": 30,
       "answers_by_seat": {
-        "sheoldred": 28
+        "sheoldred": 30
       },
       "deck": "sheoldred",
-      "events": 79,
-      "game_hash": "a38d0d044be5ad7d",
-      "hash": "f5b0b13a6c54ba0b",
+      "events": 81,
+      "game_hash": "ba79772122f3a914",
+      "hash": "a5c346c11bc49869",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

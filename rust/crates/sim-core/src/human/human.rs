@@ -283,7 +283,12 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
-        (legal::instant_speed(g, q, c) && d.cmc <= have && !d.land)
+        (legal::instant_speed(g, q, c)
+            && (d.cmc <= have
+                || (d.tag(Tag::Snuff)
+                    && legal::spell_alt_label(g, q, c).is_some()
+                    && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
+            && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
     }) {
         return true;
@@ -575,6 +580,17 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
 fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if g.db.get(c).tag(Tag::Freecmd) && engine::values::commander_out(g, p) {
         return engine::altcost::pay_tax(g, p, c);
+    }
+    if g.db.get(c).tag(Tag::Snuff) {
+        // Snuff Out: 4 life with a Swamp (a person may pay it at 4 life or more); the cost increases still apply.
+        // Nothing is paid unless the life can be (a locked life total loses none: the cast would be free)
+        if !legal::snuff_alt_open(g, p, c) || !engine::altcost::pay_tax(g, p, c)? {
+            return Ok(false);
+        }
+        engine::life::lose_life(g, p, 4, Some(p), "life", None)?;
+        let name = card_name(g, c);
+        crate::glog!(g, "  {} pays 4 life for {name}", name_of(g, p));
+        return Ok(true);
     }
     let name = card_name(g, c);
     if matches!(name.as_str(), "Snapback" | "Misdirection") {
@@ -1206,12 +1222,16 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
     // with your commander out): the person's choice when the mana cost can be paid too
+    let mut snuff_alt = false; // Snuff Out's 4 life paid: no mana symbol is left to pay
     if zone == "hand"
         && !cit
         && !free
         && let Some(label) = legal::spell_alt_label(g, p, c)
     {
-        let use_alt = if mana::card_cost_problem(g, p, c, gn, &pips).is_none() {
+        // (Snuff Out under K'rrik: the {B} can be paid with 2 life, so the mana way is open without black mana)
+        let mana_way = mana::card_cost_problem(g, p, c, gn, &pips).is_none()
+            || (d.tags.has(Tag::Snuff) && !legal::phyrexian_ways(g, p, c, gn, &pips).is_empty());
+        let use_alt = if mana_way {
             let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), label];
             pick!(choices::choose(g, p, "choose", &format!("{cname}: how do you pay?"), &labels, Some("cancel"), None)?)
                 == 1
@@ -1226,10 +1246,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
             }
             (gn, pips) = tgt_extra.clone(); // a target's extra cost is still paid
+            snuff_alt = d.tags.has(Tag::Snuff);
         }
     }
     let mut life = 0;
-    let phy = legal::phyrexian(g, p, c);
+    // (Snuff Out for 4 life: K'rrik's {B} is not paid, so there is no Phyrexian choice, and no question after the
+    // life is lost)
+    let phy = if snuff_alt { String::new() } else { legal::phyrexian(g, p, c) };
     if !phy.is_empty() && !cit && !free {
         // {B/P}: its colour, or 2 life (your choice)
         let ways = legal::phyrexian_ways(g, p, c, gn, &pips);
