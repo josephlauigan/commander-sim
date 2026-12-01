@@ -7495,14 +7495,14 @@
       "tier": "t6"
     },
     {
-      "answers": 35,
+      "answers": 36,
       "answers_by_seat": {
-        "urdragon": 35
+        "urdragon": 36
       },
       "deck": "urdragon",
-      "events": 92,
-      "game_hash": "89a74249640c4908",
-      "hash": "8a87301470a188de",
+      "events": 94,
+      "game_hash": "76301f5b5a6fd1d5",
+      "hash": "40ef1905f054c23f",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7519,14 +7519,14 @@
       "tier": "t5"
     },
     {
-      "answers": 38,
+      "answers": 37,
       "answers_by_seat": {
-        "urdragon": 38
+        "urdragon": 37
       },
       "deck": "urdragon",
-      "events": 101,
-      "game_hash": "58cbf05215ed2d71",
-      "hash": "56ca138edb04e545",
+      "events": 98,
+      "game_hash": "661c0d33d0e7ee43",
+      "hash": "306a0d186c3c146f",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
