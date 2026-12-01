@@ -9,6 +9,12 @@
 //! - **Staff of Domination + an Elf that taps for five or more + a finisher** (Marwyn): tap the Elf, {3}: untap it,
 //!   {1}: untap the Staff, net mana each time; with unbounded mana the Staff's {5}: draw finds Ezuri, Finale of
 //!   Devastation or Craterhoof Behemoth.
+//! - **Nim Deathmantle + Ashnod's Altar + Marionette Apprentice** (Marchesa): sacrifice Marionette to the Altar ({C}{C}),
+//!   pay {4} and Nim returns it (a new object: fabricate makes a Servo), sacrifice the Servo; net no mana, and the Servo
+//!   is "another" creature or artifact, so each opponent loses 1 a loop. It starts from {2} or one more creature
+//!   sacrificed to the Altar first. Opponents' Elesh Norn, Mother of Machines (no Servo), Hushbringer, Rest in Peace
+//!   and a Disruptor Flute naming the Altar stop it (a Pithing Needle does not: the Altar's ability is a mana
+//!   ability).
 //!
 //! Helm of the Host + Aurelia, the Warleader (or Combat Celebrant) is a line the engine plays itself: at the
 //! beginning of combat Helm makes a hasty, nonlegendary copy of the equipped creature, whose first attack (or exert)
@@ -65,6 +71,10 @@ const STAFF: &str = "Staff of Domination";
 const EZURI: &str = "Ezuri, Renegade Leader";
 const FINALE: &str = "Finale of Devastation";
 const HOOF: &str = "Craterhoof Behemoth";
+
+const NIM: &str = "Nim Deathmantle";
+const ASHNOD: &str = "Ashnod's Altar";
+const MARIONETTE: &str = "Marionette Apprentice";
 
 const NOT_READY: fn() -> Ready = || (false, vec![], vec![]);
 
@@ -226,7 +236,31 @@ fn staff_ready(g: &Game, p: PlayerId) -> Ready {
     (true, vec![staff, dork], vec![])
 }
 
-pub static COMBOS: [Combo; 2] = [
+// ================================================================== Nim Deathmantle + Ashnod's Altar + Marionette
+/// Nim Deathmantle, Ashnod's Altar and Marionette Apprentice on p's side, and the {C}{C} to start (2 mana, or one more
+/// creature of p's sacrificed to the Altar first). Sacrifice Marionette (+2), pay {4} (Nim returns it, fabricate makes a
+/// Servo), sacrifice the Servo (+2): net 0 mana, and the Servo's death drains each opponent for 1, a loop. Stopped by the
+/// Altar named by a Disruptor Flute (`stopped`; a Pithing Needle can't stop a mana ability), graveyard hate or
+/// Hushbringer (`loops_blocked`), an opponent's Elesh Norn, Mother of Machines (no fabricate trigger, no Servo), and a
+/// Marionette p does not own (it goes to its owner's graveyard).
+fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
+    let (Some(nim), Some(altar), Some(mar)) = (on_bf(g, p, NIM), on_bf(g, p, ASHNOD), on_bf(g, p, MARIONETTE)) else {
+        return NOT_READY();
+    };
+    if stopped(g, ASHNOD) || crate::impls::mine::loops_blocked(g, p) {
+        return NOT_READY();
+    }
+    if crate::engine::hooks::enter_silenced(g, p, Some(mar)) || g.perm(mar).orig != p || !g.is_creature(mar) {
+        return NOT_READY();
+    }
+    let spare = g.player(p).perms.iter().any(|&m| m != mar && live(g, m) && g.is_creature(m));
+    if !spare && !can_pay(g, p, 2, "", false) {
+        return NOT_READY();
+    }
+    (true, vec![nim, altar, mar], vec![])
+}
+
+pub static COMBOS: [Combo; 3] = [
     Combo {
         name: "Chatterfang + Pitiless Plunderer + a sacrifice outlet + a death payoff",
         groups: &[
@@ -251,6 +285,15 @@ pub static COMBOS: [Combo; 2] = [
         ready: staff_ready,
         mana: (0, ""),
         finish: None,
+        xcost: &[],
+        steps: &[],
+    },
+    Combo {
+        name: "Nim Deathmantle + Ashnod's Altar + Marionette Apprentice",
+        groups: &[&[NIM], &[ASHNOD], &[MARIONETTE]],
+        ready: nim_marionette_ready,
+        mana: (0, ""),
+        finish: None, // unbounded drain: p wins (combo, through life)
         xcost: &[],
         steps: &[],
     },
