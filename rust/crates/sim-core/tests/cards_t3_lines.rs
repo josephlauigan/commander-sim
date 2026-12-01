@@ -211,25 +211,20 @@ fn each_missing_piece_stops_the_nim_line() {
 }
 
 #[test]
-fn elesh_norn_hushbringer_rest_in_peace_and_flute_stop_it() {
+fn elesh_norn_hushbringer_and_rest_in_peace_stop_it() {
     let i = idx(NIM_LINE);
-    for blocker in ["Elesh Norn, Mother of Machines", "Hushbringer", "Rest in Peace", "Disruptor Flute"] {
+    for blocker in ["Elesh Norn, Mother of Machines", "Hushbringer", "Rest in Peace"] {
         let mut g = nim_table();
         lands(&mut g, P0, "Swamp", 4, false);
         nim_pieces(&mut g);
         assert!(combos::ready(&g, P0, i), "before {blocker}");
-        let b = perm(&mut g, P1, blocker);
-        if blocker == "Disruptor Flute" {
-            // activated abilities of the named source can't be activated, mana abilities included
-            let c = card(&g, "Ashnod's Altar");
-            g.flutes.push((b, c));
-        }
+        perm(&mut g, P1, blocker);
         assert!(!combos::ready(&g, P0, i), "{blocker} stops it");
     }
 }
 
 #[test]
-fn a_needle_on_the_altar_and_a_flute_on_another_card_do_not_stop_it() {
+fn a_needle_or_a_flute_on_the_altar_does_not_stop_it() {
     let mut g = nim_table();
     let i = idx(NIM_LINE);
     lands(&mut g, P0, "Swamp", 4, false);
@@ -239,11 +234,10 @@ fn a_needle_on_the_altar_and_a_flute_on_another_card_do_not_stop_it() {
     let c = card(&g, "Ashnod's Altar");
     g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
     assert!(combos::ready(&g, P0, i), "a Needle cannot stop a mana ability");
-    // a Flute naming an unrelated card
+    // Disruptor Flute: "unless they're mana abilities", the same exception
     let f = perm(&mut g, P1, "Disruptor Flute");
-    let other = card(&g, "Goblin Bombardment");
-    g.flutes.push((f, other));
-    assert!(combos::ready(&g, P0, i), "a Flute naming another card");
+    g.flutes.push((f, c));
+    assert!(combos::ready(&g, P0, i), "a Flute cannot stop a mana ability either");
 }
 
 #[test]

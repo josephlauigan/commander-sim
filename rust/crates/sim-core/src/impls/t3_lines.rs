@@ -12,9 +12,9 @@
 //! - **Nim Deathmantle + Ashnod's Altar + Marionette Apprentice** (Marchesa): sacrifice Marionette to the Altar ({C}{C}),
 //!   pay {4} and Nim returns it (a new object: fabricate makes a Servo), sacrifice the Servo; net no mana, and the Servo
 //!   is "another" creature or artifact, so each opponent loses 1 a loop. It starts from {2} or one more creature
-//!   sacrificed to the Altar first. Opponents' Elesh Norn, Mother of Machines (no Servo), Hushbringer, Rest in Peace
-//!   and a Disruptor Flute naming the Altar stop it (a Pithing Needle does not: the Altar's ability is a mana
-//!   ability).
+//!   sacrificed to the Altar first. Opponents' Elesh Norn, Mother of Machines (no Servo), Hushbringer and Rest in
+//!   Peace stop it (a Pithing Needle or a Disruptor Flute naming the Altar does not: both spare mana abilities, and
+//!   the Altar's {C}{C} is one).
 //!
 //! Helm of the Host + Aurelia, the Warleader (or Combat Celebrant) is a line the engine plays itself: at the
 //! beginning of combat Helm makes a hasty, nonlegendary copy of the equipped creature, whose first attack (or exert)
@@ -240,15 +240,15 @@ fn staff_ready(g: &Game, p: PlayerId) -> Ready {
 /// Nim Deathmantle, Ashnod's Altar and Marionette Apprentice on p's side, and the {C}{C} to start (2 mana, or one more
 /// creature of p's sacrificed to the Altar first). Sacrifice Marionette (+2), pay {4} (Nim returns it, fabricate makes a
 /// Servo), sacrifice the Servo (+2): net 0 mana, and the Servo's death drains each opponent for 1, a loop. Stopped by the
-/// Altar named by a Disruptor Flute (`stopped`; a Pithing Needle can't stop a mana ability), graveyard hate or
-/// Hushbringer (`loops_blocked`), an opponent's Elesh Norn, Mother of Machines (no fabricate trigger, no Servo), an
+/// graveyard hate or Hushbringer (`loops_blocked`; a Pithing Needle or a Disruptor Flute on the Altar can't stop it,
+/// the Altar's ability being a mana ability), an opponent's Elesh Norn, Mother of Machines (no fabricate trigger, no Servo), an
 /// opponent's Dauthi Voidwalker (Marionette is exiled), a Marionette p does not own (it goes to its owner's
 /// graveyard) and a token copy of Marionette (Nim returns nontoken creatures only).
 fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(nim), Some(altar), Some(mar)) = (on_bf(g, p, NIM), on_bf(g, p, ASHNOD), on_bf(g, p, MARIONETTE)) else {
         return NOT_READY();
     };
-    if stopped(g, ASHNOD) || crate::impls::mine::loops_blocked(g, p) {
+    if crate::impls::mine::loops_blocked(g, p) {
         return NOT_READY();
     }
     if crate::engine::hooks::enter_silenced(g, p, Some(mar)) || g.perm(mar).orig != p || !g.is_creature(mar) {
