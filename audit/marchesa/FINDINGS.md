@@ -5,6 +5,32 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/marchesa-grixis-sacrifice-recursion.md`; the
 plan file is `data/plans/marchesa.toml`.
 
+## 2026-12-01 (later): Tombstone Stairwell engine model (Approximate; not simulated)
+JD approved building it on 2026-12-01 (design: Opus, `/tmp/handoff/opus-stairwell-design.md`; build: Sonnet; adversarial review: a fresh Sonnet, because Sol was out of usage; Opus final review). The record replaces the Unmodeled one added with the Bracket 3 package. No paired run has been made, so none of the numbers below is a result.
+- **Modelled:**
+  - Two upkeep triggers, tokens first, then the cumulative upkeep ({1}{B}, {2}{B}{B}, {3}{B}{B}{B} by age; a declined payment is a sacrifice, after this upkeep's tokens exist). Every player makes a hasty 2/2 black Zombie named Tombspawn per creature card in their own graveyard at every upkeep.
+  - All Tombspawn of the Stairwell are destroyed in one batch at every end step and when it leaves (they can't be regenerated; an indestructible token survives, and stays for good once the Stairwell is gone; a token copy is not marked).
+  - A new data key marks the tokens. Each death pays the usual payoffs (a destroy is a death, not a sacrifice).
+  - The person gets a pay-or-sacrifice prompt with coloured pips (`pay_cost_ask`).
+- **AI rules (all constants are named and PROVISIONAL, `impls/marchesa.rs`):**
+  - Cast gate: at least 3 creature cards in your graveyard (STAIR_MIN_GY), a death payoff or a free outlet, no Rest in Peace, and a one-round value of at least 6.0 (STAIR_CAST_MIN) after a threat term for the opponents' graveyards (Propaganda scales it by 0.3); priority 60, or 72 when it completes the Gravecrawler + Phyrexian Altar line.
+  - Pay rule: pay up to age 3 (STAIR_AGE_CAP) while the round's value is at least 1.5 x 2 x age (STAIR_PAY_RATIO); short of mana, sacrifice Tombspawn to Phyrexian Altar or Ashnod's Altar (the fewest) to make it.
+  - A doomed Tombspawn is worth 0.1 of its value to edicts and outlets (STAIR_DOOMED), is never held back from attacking, and may be clamped by Skullclamp in the second main phase (not into a Grave Pact edict). An end-step pass sacrifices a seat's own doomed tokens through its outlets when that beats the edict penalty. Threat value for removal 4.5 (STAIR_PVAL).
+- **Limits (named in the override note; JD accepted L1 to L4, L9 to L11 and the built or not-built choices on 2026-12-01):**
+  - L1 the World rule is not modelled (two World enchantments both stay).
+  - L2 Tombspawn stay if their Stairwell's controller is eliminated (the rule reading is unsettled).
+  - L3 the two upkeep triggers always resolve tokens first; a person cannot reorder them.
+  - L4 the AI's "in response" sacrifices happen as the end-step trigger resolves.
+  - L6 the AI's danger reading still counts opposing Tombspawn on Marchesa's turn.
+  - L8 Divine Visitation's Angels lose the mark and stay.
+  - L9 tokens are named "Token" in log lines written while they are made.
+  - L10 every AI constant is provisional.
+  - L11 Marionette Apprentice's drain counts in the Stairwell's own value only, not in the shared drain table.
+  - U1 if the active player is eliminated during its own turn the engine runs no end step, so Tombspawn made at that upkeep live into the next turn (existing engine behaviour for every dead active player; U1 and U2 are new in this entry and await JD's acceptance).
+  - U2 a person with too few lands must make Altar mana in the trigger window before the payment resolves; there is no later prompt.
+- **Tests:** 39 new tests for the build (19 rules, 13 AI, 7 person-side) and 3 more from the adversarial review; full workspace 9,467 passed, 0 failed. Games of decks without the card are byte-identical to the base (seeded runs of sheoldred, yshtola, urdragon and arzakon, adaptive and lookahead, three full game logs; only a timing line differs). Opus's access model: the Stairwell is live with 3 or more creature cards in about 5 to 7% of games by turn 8 and 14 to 17% by turn 10 with a quarter of the tutors spent on it.
+- **Next:** one paired run (the new list against the list before the Bracket 3 package, t3 and t4, loose, 3,000 games, seed 500000, explain on) needs JD's go-ahead and the opponent-graveyard census first; its explain output tunes the constants.
+
 ## 2026-12-01: Bracket 3 tutors and loops (JD's choice, not simulated)
 JD approved this package on 2026-12-01 after two Opus consults (`/tmp/handoff/opus-tutor-swap-bracket3.md`, `/tmp/handoff/opus-marchesa-b3-package.md`). No simulation was run: the Tombstone Stairwell is Unmodeled (a record from `cardgen export` that carries its Oracle text and does nothing in the engine; JD approved adding it), so a paired run waits for JD's go-ahead and the Stairwell build. Goal: a Bracket 3 deck (two Game Changers, no cheap loops, no loop that works without Mikaeus). All four cuts are proxies (`data/ownership.toml`).
 - **Demonic Tutor => Diabolic Intent** (slot for slot: an any-card tutor to hand, mana value 2 to 2, one {B}). Lost: a tutor that needs no creature, so a turn-2 tutor on an empty board. Gained: the same search for a creature sacrificed (a token, a returning creature, Stitcher's Supplier). Game Changers 4 to 3 here.

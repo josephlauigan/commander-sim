@@ -315,7 +315,7 @@ Terminate) takes the commander.
 
 ## What the simulator cannot do yet
 
-- **Tombstone Stairwell is not modelled.** In a simulated game it does nothing, so a simulated result says nothing about it.
+- **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
 - **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
   picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
   undying, Carrion Feeder, Triskelion and Walking Ballista rather than from combat.

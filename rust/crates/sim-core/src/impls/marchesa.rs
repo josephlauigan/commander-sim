@@ -329,15 +329,11 @@ fn stair_live(g: &Game, s: PermId) -> bool {
     x.on_bf && !x.phased
 }
 
-/// m was created by a Tombstone Stairwell (whether or not it is still on the battlefield)
-pub fn tombspawn_marked(g: &Game, m: PermId) -> bool {
-    g.perm(m).token && g.perm(m).data.truthy(DataKey::Tombspawn)
-}
-
-/// m is a Tombspawn whose Stairwell is still on the battlefield: it dies at the next end step whatever happens
+/// m is a Tombspawn whose Stairwell is on the battlefield and phased in: it is destroyed at the next end step whatever
+/// happens (a phased-out Stairwell has no end-step trigger, so its tokens stay and are not doomed)
 pub fn doomed(g: &Game, m: PermId) -> bool {
     match g.perm(m).data.get(DataKey::Tombspawn) {
-        Some(&Val::Perm(s)) => g.perm(m).token && g.perm(s).on_bf,
+        Some(&Val::Perm(s)) => g.perm(m).token && stair_live(g, s),
         _ => false,
     }
 }

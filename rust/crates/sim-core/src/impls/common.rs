@@ -1243,6 +1243,35 @@ pub fn sac_before_wipe(g: &mut Game, q: PlayerId, victims: &[PermId]) -> Res<usi
     Ok(n)
 }
 
+/// What a sacrifice of one of q's doomed Tombspawn costs q while an opponent still holds doomed tokens: q's edicts (Grave
+/// Pact) would resolve now and take those, where the simultaneous end-step destroy leaves the opponents their real
+/// creatures. For each edict of q and each opponent holding a doomed token, 0.5 + 0.8 times the value of that opponent's
+/// cheapest nontoken creature (0 when it has none). Shared by `sac_doomed` and the Skullclamp option.
+pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
+    let edicts =
+        g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
+    if edicts == 0 {
+        return 0.0;
+    }
+    let mut penalty = 0.0;
+    for r in g.opps(q) {
+        if !g.player(r).perms.iter().any(|&t| !g.perm(t).phased && super::marchesa::doomed(g, t)) {
+            continue;
+        }
+        let real: Vec<PermId> = g
+            .player(r)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
+            .collect();
+        if let Some(v) = real.iter().map(|&x| pval(g, x)).reduce(f64::min) {
+            penalty += 0.5 + 0.8 * v;
+        }
+    }
+    penalty * edicts as f64
+}
+
 /// Tombstone Stairwell's end step (`impls/marchesa.rs::stairwell_end`): q sacrifices the doomed tokens it controls
 /// (`doomed`: every token the Stairwell made) through its free outlets before they are all destroyed, token by token
 /// while that is worth more than the destroy alone. Every death payoff fires for a destroy as well, so only what a
@@ -1282,27 +1311,7 @@ pub fn sac_doomed(g: &mut Game, q: PlayerId, doomed: &[PermId]) -> Res<usize> {
             0.0
         };
         let gain = gain_of(g, o) + bats;
-        let edicts =
-            g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
-        let mut penalty = 0.0;
-        if edicts > 0 {
-            for r in g.opps(q) {
-                if !doomed.iter().any(|&t| g.perm(t).owner == r && g.perm(t).on_bf && !g.perm(t).phased) {
-                    continue;
-                }
-                let real: Vec<PermId> = g
-                    .player(r)
-                    .perms
-                    .iter()
-                    .copied()
-                    .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
-                    .collect();
-                if let Some(v) = real.iter().map(|&x| pval(g, x)).reduce(f64::min) {
-                    penalty += 0.5 + 0.8 * v;
-                }
-            }
-            penalty *= edicts as f64;
-        }
+        let penalty = edict_penalty(g, q);
         if gain <= 0.0 || gain <= penalty {
             break;
         }

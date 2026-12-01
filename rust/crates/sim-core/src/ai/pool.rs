@@ -698,7 +698,9 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             .collect();
         // a doomed Tombspawn (Tombstone Stairwell) in the second main phase: it dies at the end step anyway, so the
         // clamp draws two for {1} (it is no X/1: the clamp's -1/-1 is modelled as its death)
-        let doomed: Vec<PermId> = if post {
+        // (not with an edict of ours and an opponent's doomed token on the table: the clamp's death is not simultaneous with
+        // the end-step destroy, so the edict would take that token instead of a real creature: `common::edict_penalty`)
+        let doomed: Vec<PermId> = if post && crate::impls::common::edict_penalty(g, p) <= 0.0 {
             g.player(p)
                 .perms
                 .iter()
@@ -1753,7 +1755,7 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             })
             .count();
         // a Tombspawn dies at its end step anyway: never held back
-        if good > 0 && !crate::impls::marchesa::tombspawn_marked(g, a) { risky.push(a) } else { keep.push(a) }
+        if good > 0 && !crate::impls::marchesa::doomed(g, a) { risky.push(a) } else { keep.push(a) }
     }
     if risky.is_empty() {
         return atk;

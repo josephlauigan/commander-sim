@@ -414,3 +414,102 @@ fn ai8_three_rounds_on_the_deck_table() {
     assert!(log.iter().any(|l| l.contains("Tombspawn are destroyed")));
     assert!(max_age >= 1, "the cumulative upkeep advanced");
 }
+
+// ------------------------------------------------------------------ follow-up fixes (adversarial review F1-F3)
+/// F1: the clamp's death is not simultaneous with the end-step destroy, so with Grave Pact and an opponent's doomed
+/// Tombspawn on the table the edict would take that token instead of a real creature: the AI does not clamp then.
+/// P0 owns the Stairwell, Grave Pact and Skullclamp with three Tombspawn; P1 has one Tombspawn and three real creatures.
+#[test]
+fn skullclamp_does_not_feed_grave_pact_the_opponents_doomed_token() {
+    fn run(clamp: bool) -> usize {
+        let mut g = two();
+        let st = perm(&mut g, P0, STAIR);
+        perm(&mut g, P0, "Grave Pact");
+        perm(&mut g, P0, "Skullclamp");
+        lands(&mut g, P0, "Swamp", 2, false);
+        gy_creatures(&mut g, P0, 0, 3);
+        gy_creatures(&mut g, P1, 3, 1);
+        let real: Vec<PermId> =
+            ["Guttersnipe", "Burglar Rat", "Triskelion"].iter().map(|n| perm(&mut g, P1, n)).collect();
+        upkeep(&mut g, P1);
+        assert_eq!(tombspawn(&g, P0, st).len(), 3);
+        assert_eq!(tombspawn(&g, P1, st).len(), 1);
+        if clamp {
+            let s = sim_core::ai::brain::Situation::new(&g, P0);
+            let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
+            if let Some(opt) = o.into_iter().find(|x| x.label == "Skullclamp") {
+                assert!(perform(&mut g, P0, opt.act.as_ref().unwrap()).unwrap());
+            }
+        }
+        end_step(&mut g, P1);
+        real.iter().filter(|&&m| !g.perm(m).on_bf).count()
+    }
+    assert_eq!(run(false), 3, "control: the simultaneous batch makes P1 sacrifice all three real creatures");
+    assert_eq!(run(true), 3, "with the clamp offered (and not used) the result is the same");
+    // the option is not offered at all in that position
+    let mut g = two();
+    let st = perm(&mut g, P0, STAIR);
+    perm(&mut g, P0, "Grave Pact");
+    perm(&mut g, P0, "Skullclamp");
+    lands(&mut g, P0, "Swamp", 2, false);
+    gy_creatures(&mut g, P0, 0, 3);
+    gy_creatures(&mut g, P1, 3, 1);
+    perm(&mut g, P1, "Guttersnipe");
+    upkeep(&mut g, P1);
+    assert_eq!(tombspawn(&g, P1, st).len(), 1);
+    let s = sim_core::ai::brain::Situation::new(&g, P0);
+    let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
+    assert!(!o.iter().any(|x| x.label == "Skullclamp"));
+}
+
+/// F2: a marked token whose Stairwell has left (it survived: indestructible) is an ordinary token and goes through the
+/// ordinary attack reading, so in a dangerous position it is sometimes kept home
+#[test]
+fn survivor_of_a_departed_stairwell_is_not_forced_to_attack_like_a_doomed_one() {
+    let mut held = 0;
+    for seed in 0..40 {
+        let mut g = dangerous(seed);
+        let st = perm(&mut g, P0, STAIR);
+        let toks: Vec<PermId> = (0..3)
+            .map(|_| {
+                let t = token(&mut g, P0, 2);
+                mark(&mut g, t, st);
+                g.perm_mut(t).eot_kw.push("indestructible");
+                t
+            })
+            .collect();
+        zones::die(&mut g, st, "destroy").unwrap();
+        assert!(toks.iter().all(|&t| g.perm(t).on_bf));
+        let out = sim_core::ai::brain::filter_attackers(&mut g, P0, toks.clone());
+        held += toks.len() - out.len();
+    }
+    assert!(held > 0, "never held back in 40 dangerous positions");
+    // and the pool filter: a survivor is risky against a blocker that kills it, like any plain token
+    let mut g = two();
+    let st = perm(&mut g, P0, STAIR);
+    perm(&mut g, P1, "Grave Titan");
+    let m = token(&mut g, P0, 2);
+    mark(&mut g, m, st);
+    g.perm_mut(m).eot_kw.push("indestructible");
+    let u = token(&mut g, P0, 2);
+    zones::die(&mut g, st, "destroy").unwrap();
+    let out = sim_core::ai::pool::attack_filter(&mut g, P0, vec![m, u], P1);
+    assert!(!out.contains(&m) && !out.contains(&u), "both plain tokens are held back");
+}
+
+/// F3: a phased-out Stairwell has no end-step trigger, so its tokens stay and are not doomed
+#[test]
+fn tombspawn_of_a_phased_out_stairwell_are_not_doomed() {
+    let mut g = two();
+    let st = perm(&mut g, P0, STAIR);
+    gy_creatures(&mut g, P1, 0, 3);
+    upkeep(&mut g, P1);
+    let toks = tombspawn(&g, P1, st);
+    assert_eq!(toks.len(), 3);
+    assert!(sim_core::impls::marchesa::doomed(&g, toks[0]), "doomed while the Stairwell is live");
+    g.perm_mut(st).phased = true;
+    end_step(&mut g, P1);
+    assert_eq!(tombspawn(&g, P1, st).len(), 3, "a phased-out Stairwell's trigger does not happen: they stay");
+    assert!(!sim_core::impls::marchesa::doomed(&g, toks[0]), "so they are not doomed");
+    assert!((zones::sac_worth(&g, toks[0]) - values::pval(&g, toks[0])).abs() < 1e-9, "ordinary sacrifice value");
+}
