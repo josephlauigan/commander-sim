@@ -1882,8 +1882,8 @@ pub fn filter_attackers(g: &mut Game, p: PlayerId, atk: Vec<PermId>) -> Vec<Perm
     let mut out = vec![];
     for &m in &atk {
         let x = g.perm(m);
-        if x.fly || x.vig || x.army || (x.token && naj) {
-            out.push(m);
+        if x.fly || x.vig || x.army || (x.token && naj) || crate::impls::marchesa::tombspawn_marked(g, m) {
+            out.push(m); // (a Tombspawn dies at its end step anyway: no RNG draw is made for it)
             continue;
         }
         let f = 0.5 + 0.5 * (etgh(g, m) as f64 / 4.0).min(1.0);
