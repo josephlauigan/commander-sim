@@ -625,7 +625,13 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             // Sigarda's Aid: Auras at instant speed
             let any_cr = g.player(p).perms.iter().any(|&m| g.is_creature(m));
             for c in g.player(p).hand.clone() {
-                if g.db.get(c).has_subtype("aura") && can_pay_any(g, p, c) && any_cr {
+                // an Aura whose host is a target (Power Artifact) needs a legal one, a creature or not; any other needs a creature
+                let host = if crate::impls::common::cast_target_spec(g, c).is_some() {
+                    crate::impls::common::cast_host_available(g, p, c)
+                } else {
+                    any_cr
+                };
+                if g.db.get(c).has_subtype("aura") && can_pay_any(g, p, c) && host {
                     o.push(Opt {
                         utility: 2.0,
                         label: format!("{} (flash)", g.db.get(c).name),

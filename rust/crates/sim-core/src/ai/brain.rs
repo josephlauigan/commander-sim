@@ -645,6 +645,16 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     let hook_x =
         g.registry.get(c).and_then(|i| i.cast_x).filter(|_| d.xcount > 0 && !d.tag(Tag::Tokx) && !d.tag(Tag::Xtutor));
     let mut ctx = ctx0;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+    {
+        // an Aura whose host is a target (Power Artifact) is aimed before anything is paid: one of its own artifacts, or it
+        // is not cast
+        ctx.target = crate::impls::common::ai_cast_host(g, p, c, spec);
+        if ctx.target.is_none() {
+            return Ok(false);
+        }
+    }
     if ctx.x == 0 && zone != "gy" && d.xcount > 0 && !crate::human::is_human(g, p) {
         // {X}{X} permanents priced by `cost_of` at the X the AI chooses (`CardImpl::auto_x`, the cost is taken at the same
         // state): the X is recorded with the cast, so they enter with X counters and not with half of everything paid,

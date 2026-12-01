@@ -845,6 +845,47 @@ pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     Ok(ctx)
 }
 
+/// An Aura spell whose host is a target (Power Artifact), chosen as it is cast: any artifact it can target (an
+/// opponent's too, Walking Ballista too; not one with hexproof, shroud or protection from it). None: nothing to
+/// enchant, or `cancel` and the person backed out.
+pub fn aura_cast_target(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    spec: &crate::impls::common::AuraSpec,
+    cancel: bool,
+) -> Res<Option<PermId>> {
+    let hosts = crate::impls::common::cast_hosts(g, p, c, spec);
+    if hosts.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+    let pr = format!("{}: enchant which artifact?", g.db.get(c).name);
+    Ok(choose(g, p, "target", &pr, &labels, cancel.then_some("cancel"), None)?.map(|k| hosts[k]))
+}
+
+/// A copy of an Aura spell whose host is a target (Power Artifact): the copy has the spell's target if it is still
+/// legal (`kept`, offered first) and its controller may choose a new one. None: no legal target.
+pub fn aura_copy_target(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    spec: &crate::impls::common::AuraSpec,
+    kept: Option<PermId>,
+) -> Res<Option<PermId>> {
+    let hosts = crate::impls::common::cast_hosts(g, p, c, spec);
+    if hosts.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+    let cancel = kept.map(|k| format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(k))));
+    let pr = format!("The copy of {}: enchant which artifact?", g.db.get(c).name);
+    Ok(match choose(g, p, "target", &pr, &labels, cancel.as_deref(), None)? {
+        Some(k) => Some(hosts[k]),
+        None => kept,
+    })
+}
+
 // ------------------------------------------------------------------ Atraxa, Grand Unifier (Sephiroth, the Savior)
 pub const TYPE_NAMES: [(char, &str); 8] = [
     ('A', "artifact"),

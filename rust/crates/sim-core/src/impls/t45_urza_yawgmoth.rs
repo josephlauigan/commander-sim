@@ -358,6 +358,20 @@ pub fn artifact_cost(g: &Game, p: PlayerId, generic: u32, colored: u32) -> u32 {
     generic.saturating_sub(d).max(floor.min(generic))
 }
 
+/// the generic cost of an activated ability of artifact `m`, activated by p, after every reduction that knows its source:
+/// Forensic Gadgeteer's {1} each (`artifact_discount`, p's) and {2} for each Power Artifact on `m` (`power_artifact`).
+/// The reductions add up first and "can't reduce the mana in that cost to less than one mana" applies once: `colored` is
+/// the part of the cost that stays ({1}{G} becomes {G}); a cost with no mana in it ({0}, tap only) stays as it is.
+/// `artifact_cost` is the same without a permanent (Gadgeteer alone) for the call sites that don't have one.
+pub fn act_cost(g: &Game, p: PlayerId, m: PermId, generic: u32, colored: u32) -> u32 {
+    let d = artifact_discount(g, p) + 2 * crate::impls::power_artifact::count_on(g, m);
+    if d == 0 {
+        return generic;
+    }
+    let floor = if colored > 0 { 0 } else { 1 };
+    generic.saturating_sub(d).max(floor.min(generic))
+}
+
 /// Clue: {2}, sacrifice: draw a card
 pub fn clue_cost(g: &Game, p: PlayerId) -> u32 {
     artifact_cost(g, p, 2, 0)

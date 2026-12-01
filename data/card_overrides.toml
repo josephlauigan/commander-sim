@@ -3762,8 +3762,8 @@ status = "Full"
 note = "combat damage: untap all, an additional combat (once per player hit)"
 
 ["Power Artifact"]
-status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+status = "Partial"
+note = "an Aura whose target is chosen as it is cast: a person is asked which artifact to enchant (any player's, an artifact creature too; not an opponent's with hexproof, nor one with shroud or protection from blue), the AI aims it at one of its own (Basalt Monolith, else Grim Monolith, else the artifact with the dearest activated ability) and does not cast it with none; it fizzles without entering when the target is gone or illegal as it resolves, a copy of the spell chooses a legal target, and it falls with its host. The Monolith loop is a gated shortcut (the table gets its window): it needs the Aura on that Monolith, which is the player's own, able to tap and not locked (Collector Ouphe, Pithing Needle; Null Rod and Stony Silence are not in the engine), and costs {1} to start on a tapped Basalt Monolith, {2} on a tapped Grim Monolith, nothing on an untapped one; the person has the same shortcut. Missing: the {2} reduction is not wired into any other payment (no other activated ability of the enchanted artifact is cheaper: the compiled abilities, so Basalt Monolith's own untap by hand still costs {3}, Karn's artifacts, the Keys, equip); ward is not paid when it is aimed at an opponent's warded artifact; Greater Auramancy would give the enchanted artifact shroud (the engine counts any enchanted permanent, not only creatures); a host that stops being an artifact is not detached (it stops reducing); an {X} cost is never reduced; the Staff of Domination and Faeburrow Elder line and Thrasios or the Staff as mana sinks for the loop are not modelled"
 
 ["Prayer of Binding"]
 types = "E"

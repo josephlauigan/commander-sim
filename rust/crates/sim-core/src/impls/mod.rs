@@ -59,6 +59,7 @@ pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abil
 pub mod mycosynth_golem;
 pub mod newcards_b;
 pub mod partials;
+pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
 pub mod rules;
 pub mod rules2;
 pub mod sephfs;

@@ -10,6 +10,15 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 const KINNAN: &str = "kinnan-simic-mana-combo";
 
+/// Power Artifact put onto the battlefield on `host` (the Aura is on the Monolith, as the combo needs: the Monolith is
+/// out first, so the Aura has something to enchant)
+fn power_artifact_on(g: &mut Game, host: sim_core::ids::PermId) {
+    g.attach_to = Some(host);
+    let a = perm(g, P0, "Power Artifact");
+    g.attach_to = None;
+    assert_eq!(g.perm(a).attached, Some(host));
+}
+
 fn ready(g: &Game, part: &str) -> bool {
     combos::ready(g, P0, combos::combo_index(part).unwrap())
 }
@@ -40,8 +49,8 @@ fn a_tapped_basalt_monolith_needs_three_to_start() {
 #[test]
 fn kinnan_is_no_sink_for_power_artifact() {
     let mut g = table(&[KINNAN, "seph"]);
-    perm(&mut g, P0, "Power Artifact");
-    perm(&mut g, P0, "Grim Monolith");
+    let grim = perm(&mut g, P0, "Grim Monolith");
+    power_artifact_on(&mut g, grim);
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     assert!(!ready(&g, "Power Artifact"), "Kinnan's dig needs green and blue each time");
     perm(&mut g, P0, "Urza, Lord High Artificer");
@@ -51,8 +60,8 @@ fn kinnan_is_no_sink_for_power_artifact() {
 #[test]
 fn thassas_oracle_and_spell_tutors_are_no_mana_sinks() {
     let mut g = table(&[KINNAN, "seph"]);
-    perm(&mut g, P0, "Power Artifact");
-    perm(&mut g, P0, "Basalt Monolith");
+    let basalt = perm(&mut g, P0, "Basalt Monolith");
+    power_artifact_on(&mut g, basalt);
     hand(&mut g, P0, &["Thassa's Oracle", "Mystical Tutor"]);
     assert!(g.player(P0).library.contains(&card(&g, "Walking Ballista")));
     assert!(!ready(&g, "Power Artifact"), "mana doesn't empty the library; Mystical Tutor can't find a creature");

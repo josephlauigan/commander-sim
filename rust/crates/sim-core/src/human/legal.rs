@@ -242,6 +242,11 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
             return Some(why.replace("do that", &format!("cast {name}")));
         }
     }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && crate::impls::common::cast_hosts(g, p, c, spec).is_empty()
+    {
+        return Some(format!("{name} has no artifact to enchant right now."));
+    }
     if !cast::castable(g, p, c, zone) {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }

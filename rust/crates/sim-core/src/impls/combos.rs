@@ -680,8 +680,15 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     if gn > 0 || !pips.is_empty() {
         pay(g, p, gn, pips, false)?;
     }
+    // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
+    // Monolith still p's and not locked (the Rings route is not)
+    let aura_route = cmb.name == crate::impls::power_artifact::COMBO
+        && keys.first().is_some_and(|&k| crate::impls::power_artifact::is_aura(g, k));
     let keys: Vec<PermId> = keys.into_iter().filter(|&k| g.perm(k).on_bf).collect();
-    if interrupted(g, p, &keys)? {
+    let still_valid = |g: &Game| {
+        !aura_route || (keys.len() == 2 && crate::impls::power_artifact::loop_valid(g, p, keys[0], keys[1]).is_some())
+    };
+    if interrupted(g, p, &keys)? || !still_valid(g) {
         crate::glog!(g, "    ...{} is stopped", cmb.name);
         g.player_mut(p).stat("combo_stopped", 1);
         let by = crate::t6stats::last_counter_name(g);
@@ -1256,29 +1263,48 @@ fn nonland_mana(g: &Game, p: PlayerId) -> i32 {
 /// Tutor, and not an instant or sorcery, like Mystical Tutor and Spellseeker)
 const SINK_TUTORS: [&str; 3] = ["Recruiter of the Guard", "Demonic Tutor", "Diabolic Intent"];
 
-/// infinite colourless mana; wins with Urza / Walking Ballista
+/// infinite colourless mana; wins with Urza / Walking Ballista. Two routes, tried over every usable (partner, Monolith)
+/// pair so that an unusable first one does not hide a good second:
+/// - Power Artifact on the Monolith (`power_artifact::loop_valid`: the Aura is attached to that Monolith, which is p's,
+///   able to tap and not locked): Basalt's {3} untap costs {1}, Grim's {4} costs {2}, so each tap and untap nets mana. An
+///   untapped Monolith starts from its own mana; a tapped one needs the reduced untap from elsewhere.
+/// - Rings of Brighthearth on Basalt Monolith, as before (the Rings route is unchanged).
 fn power_artifact(g: &Game, p: PlayerId) -> Ready {
-    let pa = any_bf(g, p, &["Power Artifact", "Rings of Brighthearth"]);
-    let mono = any_bf(g, p, &["Basalt Monolith", "Grim Monolith"]);
-    let (Some(pa), Some(mono)) = (pa, mono) else { return NOT_READY() };
-    let cd_name = |m: PermId| g.perm(m).cd.map_or("", |c| name_of(g, c));
-    if cd_name(pa) == "Rings of Brighthearth" && cd_name(mono) != "Basalt Monolith" {
+    let named =
+        |n: &str| -> Vec<PermId> { g.player(p).perms.iter().copied().filter(|&m| on_bf_with_id(g, m, n)).collect() };
+    let monos: Vec<PermId> = named("Basalt Monolith").into_iter().chain(named("Grim Monolith")).collect();
+    if monos.is_empty() {
         return NOT_READY();
+    }
+    for pa in named("Power Artifact") {
+        for &mono in &monos {
+            let Some(need) = crate::impls::power_artifact::loop_valid(g, p, pa, mono) else { continue };
+            if need > 0 && crate::engine::mana::total_mana(g, p, false) < need {
+                continue;
+            }
+            if mana_sink(g, p) {
+                return (true, vec![pa, mono], vec![]);
+            }
+            return NOT_READY(); // (the sink does not depend on the pair)
+        }
     }
     // the first loop (Rust only; Python started it with no mana): Basalt taps for {C}{C}{C}, {3} untaps it and Rings' copy
     // costs {2}, so the copy and the original untap it twice and it taps twice more: {6} for {5}, one more mana each loop. It
     // takes {5} in all (Basalt's own three, untapped, plus {2} from elsewhere; or {5} from elsewhere when it is tapped).
-    // Power Artifact makes the untap {1}, so a tapped Monolith only needs {1}.
-    if cd_name(mono) == "Basalt Monolith" {
-        let need = if cd_name(pa) == "Rings of Brighthearth" { 5 } else { 1 };
-        if (g.perm(mono).tapped || need == 5) && crate::engine::mana::total_mana(g, p, false) < need {
-            return NOT_READY();
-        }
+    if let (Some(rings), Some(basalt)) =
+        (named("Rings of Brighthearth").first().copied(), named("Basalt Monolith").first().copied())
+        && crate::engine::mana::total_mana(g, p, false) >= 5
+        && mana_sink(g, p)
+    {
+        return (true, vec![rings, basalt], vec![]);
     }
-    if !mana_sink(g, p) {
-        return NOT_READY();
-    }
-    (true, vec![pa, mono], vec![])
+    NOT_READY()
+}
+
+/// m is a permanent named `name` that is not phased out
+fn on_bf_with_id(g: &Game, m: PermId, name: &str) -> bool {
+    let x = g.perm(m);
+    !x.phased && x.cd.is_some_and(|c| name_of(g, c) == name)
 }
 
 /// Kinnan's extra mana makes Basalt Monolith net one colourless per untap: infinite colourless mana (a tapped

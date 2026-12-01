@@ -1127,6 +1127,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         cards::CastTarget::Cancelled => return Ok(None),
         cards::CastTarget::Picked(t) => ctx.target = Some(t), // a tagless spell with a creature target
     }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
+        // an Aura whose host is a target (Power Artifact): chosen before the spell is paid for; backing out leaves the
+        // card and the mana as they were
+        if crate::impls::common::cast_hosts(g, p, c, spec).is_empty() {
+            return Ok(Some(format!("{cname} has no artifact to enchant right now.")));
+        }
+        ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
+    }
     if let Some(tgts) = legal::spell_targets(g, p, c) {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {

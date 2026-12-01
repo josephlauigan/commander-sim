@@ -340,6 +340,9 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     if spell_locked(g, p, c) || (g.locks_used && split_second_up(g)) {
         return false;
     }
+    if d.perm && !crate::impls::common::cast_host_available(g, p, c) {
+        return false; // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
+    }
     if !d.creature && !d.land {
         if let Some((st, q)) = g.silence
             && st == g.turn_stamp()
@@ -760,9 +763,13 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
 pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
     let d = g.db.get(c);
     let t = &d.tags;
-    if let Some(tg) = ctx.target {
+    if let Some(tg) = ctx.target
+        && crate::impls::common::cast_target_spec(g, c).is_none()
+    {
         return (0.0, vec![(g.perm(tg).owner, pval(g, tg))]);
     }
+    // (an Aura that is cast with its host as a target, Power Artifact, keeps the importance it has with no target: the
+    // importance of a spell that aims at a permanent is that permanent's, which it is not)
     if let Some(w) = t.str(Tag::Wipe) {
         let aff = g
             .opps(p)
@@ -882,6 +889,26 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && zone != "copy"
+        && ctx.target.is_none()
+    {
+        // an Aura whose host is a target (Power Artifact) reaching here with no target chosen (a free cast, or one by card
+        // code that did not ask): choose it now, before anything leaves its zone; with none the card is not cast. (A target
+        // that was chosen and is gone by now, an artifact that paid for the spell, is not chosen again: the spell goes on
+        // the stack with it and fizzles as it resolves.)
+        ctx.target = if crate::human::is_human(g, p) {
+            crate::human::choices::aura_cast_target(g, p, c, spec, false)?
+        } else {
+            crate::impls::common::ai_cast_host(g, p, c, spec)
+        };
+        if ctx.target.is_none() {
+            // what the payment spent is not the next spell's
+            let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
+            let _ = std::mem::take(&mut g.treasure_paid);
+            return Ok(false);
+        }
+    }
     if zone != "gy" && zone != "copy" {
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
     }
@@ -1182,7 +1209,17 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         return Ok(());
     }
     if perm && zone == "copy" {
-        crate::engine::zones::enter_token_copy_x(g, p, c, ctx.x)?; // a copy of a permanent spell becomes a token, with its X
+        return enter_permanent_copy(g, p, c, Some(ctx)); // a copy of a permanent spell becomes a token, with its X
+    }
+    if perm
+        && let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+    {
+        // CR 608.2b: an Aura spell whose target is gone or no longer legal (destroyed, bounced, phased out, hexproof,
+        // no longer an artifact, protected) does not resolve: it is put into its owner's graveyard and never enters, so
+        // nothing enters, leaves or counts as having left
+        crate::glog!(g, "    {} fizzles (its target is gone or no longer legal)", g.db.get(c).name);
+        to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
     if perm {
@@ -1534,8 +1571,15 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx {
     let t = &g.db.get(c).tags;
     let mut ctx = ctx.cloned().unwrap_or_default();
+    let old = ctx.target;
     ctx.target = None;
     ctx.face = None;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
+        // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
+        ctx.target = old
+            .filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)))
+            .or_else(|| crate::impls::common::ai_cast_host(g, p, c, spec));
+    }
     if let Some(r) = t.str(Tag::Rem) {
         let kind = ctx.rem_kind.unwrap_or(r);
         let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
@@ -1555,13 +1599,39 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     ctx
 }
 
+/// A copy of a permanent spell c becomes a token under p's control (CR 707.10), with the spell's X. A copy of an Aura
+/// spell whose host is a target (Power Artifact) keeps the spell's target if it is still legal for p, else p may choose
+/// another (a person is asked, the AI picks one of its own); with no legal target the copy ceases to exist and nothing
+/// enters. The token is put onto the battlefield attached to that target (`attach_to`: nothing is targeted twice).
+fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res {
+    let x = ctx.map_or(0, |x| x.x);
+    let Some(spec) = crate::impls::common::cast_target_spec(g, c) else {
+        crate::engine::zones::enter_token_copy_x(g, p, c, x)?;
+        return Ok(());
+    };
+    let kept = ctx.and_then(|x| x.target).filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)));
+    let target = if crate::human::is_human(g, p) {
+        crate::human::choices::aura_copy_target(g, p, c, spec, kept)?
+    } else {
+        kept.or_else(|| crate::impls::common::ai_cast_host(g, p, c, spec))
+    };
+    let Some(t) = target else {
+        crate::glog!(g, "    the copy of {} has no legal target and ceases to exist", g.db.get(c).name);
+        return Ok(());
+    };
+    g.attach_to = Some(t);
+    let r = crate::engine::zones::enter_token_copy_x(g, p, c, x);
+    g.attach_to = None;
+    r?;
+    Ok(())
+}
+
 /// A copy of spell c with new targets. cast=false: a copy put on the stack (Thousand-Year Storm, Jin-Gitaxias, Ral):
 /// only "cast or copy" triggers see it. cast=true: "you may cast the copy" (Mizzix's Mastery): a real cast. No card
 /// moves either way.
 pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
     if g.db.get(c).perm && !cast {
-        crate::engine::zones::enter_token_copy_x(g, p, c, ctx.map_or(0, |x| x.x))?;
-        return Ok(());
+        return enter_permanent_copy(g, p, c, ctx);
     }
     let ctx = if crate::human::is_human(g, p) {
         crate::human::choices::copy_targets(g, p, c, &ctx.cloned().unwrap_or_default())?

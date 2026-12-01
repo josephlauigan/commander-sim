@@ -266,6 +266,71 @@ fn basalt_loop(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+/// A Power Artifact on a Basalt Monolith or Grim Monolith p controls, and the loop can start now:
+/// (Power Artifact, Monolith, the mana it takes from elsewhere). The Aura reduces the Monolith's untap ({3} to {1}, {4}
+/// to {2}), so each tap and untap nets mana. An untapped Monolith starts from its own mana; a tapped one needs the reduced
+/// untap from the pool and lands. Not offered when the Monolith is locked, phased out, stripped of its abilities or
+/// cannot tap (`power_artifact::loop_valid`).
+fn pa_loop_ready(g: &Game, p: PlayerId) -> Option<(PermId, PermId, u32)> {
+    pa_loop_pair(g, p, None)
+}
+
+/// `pa_loop_ready`, preferring the pair the person clicked: a pair that has `clicked` in it (the Monolith, or the Aura on
+/// it) when that one can start, else the first that can
+fn pa_loop_pair(g: &Game, p: PlayerId, clicked: Option<PermId>) -> Option<(PermId, PermId, u32)> {
+    let mut found = None;
+    for &mono in &g.player(p).perms {
+        for pa in crate::impls::power_artifact::auras_on(g, mono) {
+            if let Some(need) = crate::impls::power_artifact::loop_valid(g, p, pa, mono)
+                && (need == 0 || mana::available(g, p) >= need)
+            {
+                if clicked.is_none_or(|c| c == mono || c == pa) {
+                    return Some((pa, mono, need));
+                }
+                found.get_or_insert((pa, mono, need));
+            }
+        }
+    }
+    found
+}
+
+/// Power Artifact on a Basalt Monolith or Grim Monolith: unbounded colourless mana as a table shortcut, as Rings' is. The
+/// Aura makes the Monolith's untap cost {1} (Grim: {2}) while it taps for {C}{C}{C}: pay that to start it if the
+/// Monolith is tapped, give the table its window (an ability on the stack, the Stifle-type answers, removal on a piece),
+/// check the Aura, the Monolith's controller and its locks again, then take the {C} the person asks for, the Monolith
+/// left tapped as the real loop leaves it.
+fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let Some((pa, mono, need)) = pa_loop_pair(g, p, Some(m)) else {
+        return Ok(Some(
+            "The loop needs a Power Artifact on your Basalt Monolith or Grim Monolith that can tap and untap now."
+                .into(),
+        ));
+    };
+    if need > 0 && !mana::pay_tax_ask(g, p, need, "the Monolith loop", None)? {
+        return Ok(Some(format!("Can't pay the {{{need}}} to start the loop.")));
+    }
+    crate::glog!(g, "  {} starts the loop: {} with Power Artifact", g.player(p).name, g.perm(mono).name);
+    let valid = |g: &Game| {
+        crate::impls::power_artifact::loop_valid(g, p, pa, mono).is_some() && g.perm(pa).on_bf && g.perm(mono).on_bf
+    };
+    if !stack::ability_window(g, p, Some(mono), "start the loop: infinite colourless mana", Some(10.0), None)?
+        || !valid(g)
+        || crate::ai::combo_interrupted(g, p, "basalt", &[mono, pa])?
+        || !valid(g)
+    {
+        crate::glog!(g, "    ...the loop is stopped");
+        return Ok(None);
+    }
+    let amounts: Vec<u32> = LOOP_AMOUNTS.to_vec();
+    let labels: Vec<String> = amounts.iter().map(|n| format!("{n} {{C}}")).collect();
+    let k = choices::choose_one(g, p, "choose", "The loop runs: how much {C} do you want?", &labels)?;
+    let n = amounts[k];
+    g.player_mut(p).pool.add('C', n);
+    g.perm_mut(mono).tapped = true;
+    crate::glog!(g, "    the loop makes {n} {{C}}; {} ends tapped", g.perm(mono).name);
+    Ok(None)
+}
+
 /// Staff of Domination: {1}: untap it, {5}, {T}: draw a card, again and again with mana to spare
 fn staff_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let abil = crate::dsl::human_abilities(g, p, m);
@@ -583,6 +648,10 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     // Basalt Monolith + Rings of Brighthearth: the infinite-mana shortcut on each piece
     if matches!(&*d.name, "Basalt Monolith" | "Rings of Brighthearth") && basalt_loop_ready(g, p).is_some() {
         out.push(ability("start the loop: infinite colourless mana", basalt_loop));
+    }
+    // Power Artifact on a Basalt Monolith or Grim Monolith (this player's): the same shortcut, on each of the pieces
+    if matches!(&*d.name, "Basalt Monolith" | "Grim Monolith" | "Power Artifact") && pa_loop_ready(g, p).is_some() {
+        out.push(ability("start the loop: infinite colourless mana (Power Artifact)", pa_loop));
     }
     if &*d.name == "Staff of Domination" {
         out.push(ability("draw N cards: untap for {1}, draw for {5} and tapping it, again and again", staff_draw));
