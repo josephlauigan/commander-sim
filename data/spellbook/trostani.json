@@ -1,14 +1,43 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-28",
+  "fetched": "2026-12-01",
   "deck": "trostani",
   "commanders": [
     "Trostani, Selesnya's Voice"
   ],
-  "request_sha256": "d11dc448fa57fdd1c8c1b45486514908fc4e3216ea3fa9a8e64f40aa0465d498",
+  "request_sha256": "992ad03f8780f29fcb9ca566927b2dec0f2be8bf9429919dfcb7383576971f91",
   "identity": "GW",
-  "included": [
+  "included": [],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "1090-2781",
+      "cards": [
+        {
+          "name": "Restoration Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Felidar Guardian",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 56962,
+      "missing": [
+        "Felidar Guardian"
+      ]
+    },
     {
       "id": "1274-3693",
       "cards": [
@@ -35,65 +64,9 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 54090
-    },
-    {
-      "id": "2919-3693",
-      "cards": [
-        {
-          "name": "Archangel of Thune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 13206
-    }
-  ],
-  "included_by_changing_commanders": [],
-  "almost_included": [
-    {
-      "id": "1090-2781",
-      "cards": [
-        {
-          "name": "Restoration Angel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Felidar Guardian",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 56730,
+      "popularity": 54346,
       "missing": [
-        "Felidar Guardian"
+        "Walking Ballista"
       ]
     },
     {
@@ -127,9 +100,41 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17637,
+      "popularity": 17685,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
+      ]
+    },
+    {
+      "id": "2919-3693",
+      "cards": [
+        {
+          "name": "Archangel of Thune",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite +1/+1 counters on creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 13314,
+      "missing": [
+        "Walking Ballista"
       ]
     },
     {
@@ -156,7 +161,7 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12632,
+      "popularity": 12700,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -187,7 +192,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12067,
+      "popularity": 12098,
       "missing": [
         "Basking Broodscale"
       ]
@@ -214,7 +219,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10134,
+      "popularity": 10190,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -244,40 +249,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10085,
+      "popularity": 10116,
       "missing": [
         "Karn, the Great Creator"
-      ]
-    },
-    {
-      "id": "104-3693",
-      "cards": [
-        {
-          "name": "Cleric Class",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Cleric Class is at least level two.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 9869,
-      "missing": [
-        "Cleric Class"
       ]
     },
     {
@@ -305,7 +279,7 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9763,
+      "popularity": 9795,
       "missing": [
         "Scurry Oak"
       ]
@@ -336,81 +310,9 @@
       "mana": "{1}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6371,
+      "popularity": 6399,
       "missing": [
         "Triskelion"
-      ]
-    },
-    {
-      "id": "2445-3693-6593",
-      "cards": [
-        {
-          "name": "Gatta and Luzzu",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Branching Evolution",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{W}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6266,
-      "missing": [
-        "Gatta and Luzzu"
-      ]
-    },
-    {
-      "id": "2445-3693-4120",
-      "cards": [
-        {
-          "name": "Vigor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Branching Evolution",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6068,
-      "missing": [
-        "Vigor"
       ]
     },
     {
@@ -438,7 +340,7 @@
       "mana": "{3}{G}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5974,
+      "popularity": 5987,
       "missing": [
         "Herd Baloth"
       ]
@@ -468,7 +370,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 5942,
+      "popularity": 5970,
       "missing": [
         "Spike Feeder"
       ]
@@ -498,7 +400,7 @@
       "mana": "{8}{W}{W}",
       "bracket": "C",
       "legal": true,
-      "popularity": 5908,
+      "popularity": 5937,
       "missing": [
         "Storm Herd"
       ]
@@ -529,7 +431,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 5383,
+      "popularity": 5414,
       "missing": [
         "Spike Feeder"
       ]
@@ -558,117 +460,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5140,
+      "popularity": 5155,
       "missing": [
         "Village Bell-Ringer"
-      ]
-    },
-    {
-      "id": "3693-5902-6593",
-      "cards": [
-        {
-          "name": "Gatta and Luzzu",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Innkeeper's Talent",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "Innkeeper's Talent is level 3.\n",
-      "mana": "{2}{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5093,
-      "missing": [
-        "Gatta and Luzzu"
-      ]
-    },
-    {
-      "id": "3693-4120-5902",
-      "cards": [
-        {
-          "name": "Vigor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Innkeeper's Talent",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has a +1/+1 counter on it. Innkeeper's Talent is level 3.\n",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3763,
-      "missing": [
-        "Vigor"
-      ]
-    },
-    {
-      "id": "3693-4120-4772",
-      "cards": [
-        {
-          "name": "Vigor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3745,
-      "missing": [
-        "Vigor"
       ]
     },
     {
@@ -695,76 +489,9 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2567,
+      "popularity": 2578,
       "missing": [
         "Enduring Scalelord"
-      ]
-    },
-    {
-      "id": "3693-4772-6593",
-      "cards": [
-        {
-          "name": "Gatta and Luzzu",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{W}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2553,
-      "missing": [
-        "Gatta and Luzzu"
-      ]
-    },
-    {
-      "id": "338-3693",
-      "cards": [
-        {
-          "name": "Light of Promise",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Light of Promise attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2485,
-      "missing": [
-        "Light of Promise"
       ]
     },
     {
@@ -794,7 +521,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2107,
+      "popularity": 2121,
       "missing": [
         "Triskelion"
       ]
@@ -824,7 +551,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1937,
+      "popularity": 1939,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -857,7 +584,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1704,
+      "popularity": 1707,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -890,105 +617,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1649,
+      "popularity": 1665,
       "missing": [
         "Staff of Domination"
-      ]
-    },
-    {
-      "id": "2313-3693-6593",
-      "cards": [
-        {
-          "name": "Gatta and Luzzu",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Conclave Mentor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{W}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1540,
-      "missing": [
-        "Gatta and Luzzu"
-      ]
-    },
-    {
-      "id": "1328-5141",
-      "cards": [
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Spellbinder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Your life total can't change during your opponents' turns"
-      ],
-      "requires": [],
-      "prerequisites": "Spellbinder attached to a creature that can attack this turn and that cannot be blocked and killed by an opponent.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1458,
-      "missing": [
-        "Spellbinder"
-      ]
-    },
-    {
-      "id": "3693-6996",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Destined White Mage",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1430,
-      "missing": [
-        "The Destined White Mage"
       ]
     },
     {
@@ -1017,45 +648,9 @@
       "mana": "{2} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 1384,
+      "popularity": 1396,
       "missing": [
         "Umbral Mantle"
-      ]
-    },
-    {
-      "id": "2313-3693-4120",
-      "cards": [
-        {
-          "name": "Vigor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Conclave Mentor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1262,
-      "missing": [
-        "Vigor"
       ]
     },
     {
@@ -1083,40 +678,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1141,
+      "popularity": 1145,
       "missing": [
         "Myr Welder"
-      ]
-    },
-    {
-      "id": "3693-4017",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sunbond",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Sunbond attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1126,
-      "missing": [
-        "Sunbond"
       ]
     },
     {
@@ -1141,45 +705,9 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1104,
+      "popularity": 1107,
       "missing": [
         "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "3693-5902-6919",
-      "cards": [
-        {
-          "name": "Strength of Will",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Innkeeper's Talent",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "Innkeeper's Talent is level 3.\n",
-      "mana": "{1}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1016,
-      "missing": [
-        "Strength of Will"
       ]
     },
     {
@@ -1207,63 +735,9 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 972,
+      "popularity": 978,
       "missing": [
         "Karn, Silver Golem"
-      ]
-    },
-    {
-      "id": "1308-2143",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Anointed Procession",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 937,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "1996-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brood Monitor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 871,
-      "missing": [
-        "Brood Monitor"
       ]
     },
     {
@@ -1299,103 +773,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 866,
+      "popularity": 881,
       "missing": [
         "Scurry Oak"
       ]
     },
     {
-      "id": "292-2445-3693",
+      "id": "1996-4499",
       "cards": [
         {
-          "name": "Rite of Passage",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Branching Evolution",
+          "name": "Brood Monitor",
           "zones": [
             "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 816,
-      "missing": [
-        "Rite of Passage"
-      ]
-    },
-    {
-      "id": "3693-6824",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Spider-Man, Peter Parker",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 803,
-      "missing": [
-        "Spider-Man, Peter Parker"
-      ]
-    },
-    {
-      "id": "70-5141",
-      "cards": [
-        {
-          "name": "Balancing Act",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
           ]
         }
       ],
       "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}{W}{W}{W}",
-      "bracket": "R",
+      "mana": "{3}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 786,
+      "popularity": 873,
       "missing": [
-        "Balancing Act"
+        "Brood Monitor"
       ]
     },
     {
@@ -1430,7 +837,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 765,
+      "popularity": 771,
       "missing": [
         "Purity"
       ]
@@ -1468,36 +875,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 713,
+      "popularity": 723,
       "missing": [
         "Scurry Oak"
-      ]
-    },
-    {
-      "id": "678-3693",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Enduring Renewal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 649,
-      "missing": [
-        "Enduring Renewal"
       ]
     },
     {
@@ -1531,209 +911,9 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 646,
+      "popularity": 668,
       "missing": [
         "Kwia Vigorbloom"
-      ]
-    },
-    {
-      "id": "3693-4772-6919",
-      "cards": [
-        {
-          "name": "Strength of Will",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 630,
-      "missing": [
-        "Strength of Will"
-      ]
-    },
-    {
-      "id": "3693-5017",
-      "cards": [
-        {
-          "name": "Urban Daggertooth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite proliferate"
-      ],
-      "requires": [],
-      "prerequisites": "Urban Daggertooth has at least one +1/+1 counter.\nWalking Ballista has at least two +1/+1 counters.",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 550,
-      "missing": [
-        "Urban Daggertooth"
-      ]
-    },
-    {
-      "id": "3693-7743",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heroic Feast",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 495,
-      "missing": [
-        "Heroic Feast"
-      ]
-    },
-    {
-      "id": "292-3693-4772",
-      "cards": [
-        {
-          "name": "Rite of Passage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 469,
-      "missing": [
-        "Rite of Passage"
-      ]
-    },
-    {
-      "id": "292-3693-5902",
-      "cards": [
-        {
-          "name": "Rite of Passage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Innkeeper's Talent",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Innkeeper's Talent is level 3.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 458,
-      "missing": [
-        "Rite of Passage"
-      ]
-    },
-    {
-      "id": "4499-6111",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {3}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 446,
-      "missing": [
-        "Dionus, Elvish Archdruid"
       ]
     },
     {
@@ -1770,13 +950,13 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 445,
+      "popularity": 451,
       "missing": [
         "Basking Broodscale"
       ]
     },
     {
-      "id": "4499-5296",
+      "id": "4499-6111",
       "cards": [
         {
           "name": "Emiel the Blessed",
@@ -1785,21 +965,25 @@
           ]
         },
         {
-          "name": "Workhorse",
+          "name": "Dionus, Elvish Archdruid",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite mana Elves you control can produce",
+        "Infinite untap of Elves you control",
+        "Infinite +1/+1 counters on certain creatures"
+      ],
       "requires": [],
-      "prerequisites": "Workhorse has at least 4 counters.",
+      "prerequisites": "Elves you control can tap to produce at least {3}.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 429,
+      "popularity": 445,
       "missing": [
-        "Workhorse"
+        "Dionus, Elvish Archdruid"
       ]
     },
     {
@@ -1827,44 +1011,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 427,
+      "popularity": 435,
       "missing": [
         "Sword of the Paruns"
       ]
     },
     {
-      "id": "1308-4772-7858",
+      "id": "4499-5296",
       "cards": [
         {
-          "name": "Hollowhenge Overlord",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Anointed Procession",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
+          "name": "Workhorse",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "Workhorse has at least 4 counters.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 426,
+      "popularity": 431,
       "missing": [
-        "Hollowhenge Overlord"
+        "Workhorse"
       ]
     },
     {
@@ -1900,7 +1076,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 368,
+      "popularity": 370,
       "missing": [
         "Herd Baloth"
       ]
@@ -1944,42 +1120,6 @@
       ]
     },
     {
-      "id": "2313-3693-6919",
-      "cards": [
-        {
-          "name": "Strength of Will",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Conclave Mentor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 316,
-      "missing": [
-        "Strength of Will"
-      ]
-    },
-    {
       "id": "1274-1545-5641",
       "cards": [
         {
@@ -2013,7 +1153,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 311,
+      "popularity": 314,
       "missing": [
         "Basking Broodscale"
       ]
@@ -2043,7 +1183,7 @@
       "mana": "{10}{G}{G}{W}{W}",
       "bracket": "P",
       "legal": true,
-      "popularity": 261,
+      "popularity": 264,
       "missing": [
         "Biorhythm"
       ]
@@ -2073,101 +1213,9 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 232,
+      "popularity": 234,
       "missing": [
         "Toymaker"
-      ]
-    },
-    {
-      "id": "678-2363",
-      "cards": [
-        {
-          "name": "Hangarback Walker",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Enduring Renewal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 211,
-      "missing": [
-        "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "292-2313-3693",
-      "cards": [
-        {
-          "name": "Rite of Passage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Conclave Mentor",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 207,
-      "missing": [
-        "Rite of Passage"
-      ]
-    },
-    {
-      "id": "1617-3693",
-      "cards": [
-        {
-          "name": "Bellowing Aegisaur",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on most creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters.\nYou have a way to give Bellowing Aegisaur indestructible.",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 188,
-      "missing": [
-        "Bellowing Aegisaur"
       ]
     },
     {
@@ -2194,7 +1242,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 150,
+      "popularity": 151,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -2236,42 +1284,6 @@
       ]
     },
     {
-      "id": "108-1308-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Anointed Procession",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 93,
-      "missing": [
-        "Eyeless Watcher"
-      ]
-    },
-    {
       "id": "2038-4499-4772",
       "cards": [
         {
@@ -2308,42 +1320,6 @@
       ]
     },
     {
-      "id": "1308-2038-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Anointed Procession",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 80,
-      "missing": [
-        "Kozilek's Predator"
-      ]
-    },
-    {
       "id": "2024-7488",
       "cards": [
         {
@@ -2373,88 +1349,83 @@
       ]
     },
     {
-      "id": "2744-3693-3828-4772",
+      "id": "1545-2919-7690--165",
       "cards": [
         {
-          "name": "Druid's Call",
+          "name": "Archangel of Thune",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Cathars' Crusade",
+          "name": "Invisible Woman, Sue Storm",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
+          "name": "Trostani, Selesnya's Voice",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
+        "Infinite +1/+1 counters on creatures you control",
         "Infinite creature tokens",
-        "Infinite damage",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
       ],
-      "requires": [],
-      "prerequisites": "Druid's Call attached to Walking Ballista.\nWalking Ballista has at least three +1/+1 counters.",
+      "requires": [
+        "Hero Creature"
+      ],
+      "prerequisites": "You have a way to gain life.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8,
+      "popularity": 11,
       "missing": [
-        "Druid's Call"
+        "Invisible Woman, Sue Storm"
       ]
     },
     {
-      "id": "2445-2744-3693-3828",
+      "id": "1274-1545-7690--165",
       "cards": [
         {
-          "name": "Druid's Call",
+          "name": "Invisible Woman, Sue Storm",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Cathars' Crusade",
+          "name": "Heliod, Sun-Crowned",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Branching Evolution",
+          "name": "Trostani, Selesnya's Voice",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
+        "Infinite +1/+1 counters on a creature",
         "Infinite creature tokens",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
       ],
-      "requires": [],
-      "prerequisites": "Druid's Call attached to Walking Ballista.\nWalking Ballista has at least three +1/+1 counters.",
+      "requires": [
+        "Hero Creature"
+      ],
+      "prerequisites": "You have a way to gain life.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5,
+      "popularity": 4,
       "missing": [
-        "Druid's Call"
+        "Invisible Woman, Sue Storm"
       ]
     }
   ]

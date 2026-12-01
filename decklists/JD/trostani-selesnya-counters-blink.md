@@ -12,7 +12,7 @@ table that races it before the life total climbs.
 | | |
 |---|---|
 | **Commander** | Trostani, Selesnya's Voice ({G}{G}{W}{W}, 2/5 Dryad) |
-| **Bracket** | 3: no Game Changers and no two-card infinite combo (see "Bracket and Rule 0") |
+| **Bracket** | 2: no Game Changers, no two-card infinite combo, no extra turns, no mass land destruction (see "Bracket and Rule 0") |
 | **Simulator** | deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
 
 ## Strategy
@@ -205,8 +205,8 @@ tapped and makes {G} only, and Talisman of Unity, {G} or {W} for 1 damage to you
 
 ## Bracket and Rule 0
 
-Bracket 3: no Game Changers and no two-card infinite combo. There are no extra turns and no mass
-land destruction. Tell the table before the game about Aetherflux Reservoir (50 damage for 50 life, as often as the
+Bracket 2: no Game Changers and no two-card infinite combo. There are no extra turns and no mass
+land destruction, and the only tutors are Green Sun's Zenith and Eladamri's Call (both creature-only). Tell the table before the game about Aetherflux Reservoir (50 damage for 50 life, as often as the
 life total allows), that the deck has two sweepers (Austere Command and Sunblast Angel) it only casts when behind, and that Archon of
 Absolution and Sphere of Safety make attacking you cost mana.
 
