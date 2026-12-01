@@ -323,19 +323,21 @@ fn t8_cumulative_upkeep_costs_one_black_more_each_time() {
 fn t8b_colourless_mana_cannot_pay_it_is_sacrificed_after_the_tokens() {
     let mut g = two();
     gy_creatures(&mut g, P0, 6, 4);
+    let korvold = perm(&mut g, P0, "Korvold, Fae-Cursed King"); // whenever you sacrifice a permanent: a counter and a card
     perm(&mut g, P0, "Mirkwood Bats");
     lands(&mut g, P0, "Wastes", 4, false); // no {B}
     let st = perm(&mut g, P0, STAIR);
-    let l1 = g.player(P1).life;
-    let sac = g.player(P0).stats.get("creatures_sacrificed").copied().unwrap_or(0);
+    let (l1, hand, plus) = (g.player(P1).life, g.player(P0).hand.len(), g.perm(korvold).plus);
     upkeep(&mut g, P0);
     assert!(!g.perm(st).on_bf);
     assert!(g.player(P0).gy.contains(&card(&g, STAIR)));
+    // a sacrifice, not a destroy: Korvold saw the Stairwell sacrificed
+    assert_eq!(g.perm(korvold).plus, plus + 1);
+    assert_eq!(g.player(P0).hand.len(), hand + 1);
     // tokens first: this upkeep's four Tombspawn were made (Mirkwood Bats drained for each) and then destroyed by the
     // leaves trigger
     assert_eq!(all_tombspawn(&g, st), 0);
     assert_eq!(l1 - g.player(P1).life, 4);
-    let _ = sac;
 }
 
 // ------------------------------------------------------------------ T9
@@ -506,4 +508,41 @@ fn the_record_is_an_approximate_enchantment_with_no_tags_and_no_abilities() {
     assert!(d.abilities.is_empty());
     assert!(!d.tag(sim_core::tag::Tag::Tokup) && !d.tag(sim_core::tag::Tag::Tok));
     assert!(P3.index() == 3);
+}
+
+// ------------------------------------------------------------------ S1: "each player creates" is one effect
+#[test]
+fn s1_every_count_is_fixed_before_any_token_trigger_resolves() {
+    // P1's Terror of the Peaks (it damages as the tokens enter) kills P0's Dockside Extortionist: that is one more creature
+    // card in P0's graveyard. The wave is one effect with every count fixed first: P0's two creature cards make two
+    // Tombspawn (the old one-player-at-a-time wave counted the Extortionist too and made three).
+    let mut g = table(&["marchesa", "korvold-jund-sacrifice"]);
+    g.log = Some(vec![]);
+    let st = perm(&mut g, P0, STAIR);
+    perm(&mut g, P1, "Terror of the Peaks");
+    let birds = perm(&mut g, P0, "Dockside Extortionist");
+    gy_creatures(&mut g, P1, 0, 2);
+    gy_creatures(&mut g, P0, 2, 2);
+    upkeep(&mut g, P1);
+    assert!(!g.perm(birds).on_bf, "Terror's damage killed the Extortionist (the position the test needs)");
+    assert_eq!(tombspawn(&g, P0, st).len(), 2, "P0's count was fixed before the damage");
+    assert_eq!(tombspawn(&g, P1, st).len(), 2);
+}
+
+// ------------------------------------------------------------------ N1: a copied token trigger has no cumulative upkeep
+#[test]
+fn n1_a_copy_of_the_token_trigger_makes_tokens_but_no_cumulative_upkeep() {
+    let mut g = two();
+    gy_creatures(&mut g, P0, 6, 3);
+    perm(&mut g, P0, "Blood Artist");
+    swamps(&mut g, P0, 2);
+    let st = perm(&mut g, P0, STAIR);
+    let f = g.registry.get(card(&g, STAIR)).unwrap().upkeep.unwrap();
+    g.active = Some(P0);
+    g.trig_current = Some(0); // `stack::run_copy` runs a copied trigger's hook with trigger id 0
+    f(&mut g, st, P0).unwrap();
+    g.trig_current = None;
+    assert_eq!(tombspawn(&g, P0, st).len(), 3, "the copy made its tokens");
+    assert_eq!(g.perm(st).data.int(DataKey::Age), 0, "no age counter and no payment for a copy");
+    assert!(g.player(P0).lands.iter().all(|&l| !g.perm(l).tapped));
 }

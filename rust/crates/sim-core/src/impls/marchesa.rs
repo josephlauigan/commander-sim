@@ -312,11 +312,12 @@ pub const STAIR_LIFE_WEIGHT: f64 = 0.5;
 pub const STAIR_PROPAGANDA: f64 = 0.3;
 /// PROVISIONAL: the cast priority of the Stairwell (the plan's outlets and payoffs are 60)
 pub const STAIR_PRIO: i32 = 60;
-/// PROVISIONAL: the cast priority when it completes Line 4 (Gravecrawler + Phyrexian Altar + a drain payoff, no other Zombie)
-pub const STAIR_PRIO_LINE4: i32 = 72;
+/// PROVISIONAL: the cast priority when Gravecrawler (in the graveyard or out), Phyrexian Altar and a death payoff are there
+/// and no other Zombie is. The current Marchesa list has no Gravecrawler (it left on 2026-12-01), so this does nothing there.
+pub const STAIR_PRIO_CRAWLER: i32 = 72;
 /// PROVISIONAL: the AI stops paying the cumulative upkeep after this many age counters (as Mystic Remora)
 pub const STAIR_AGE_CAP: i64 = 3;
-/// PROVISIONAL: the AI pays when a round of the engine is worth this many times the mana of the payment (2 per mana)
+/// PROVISIONAL: the AI pays when a round of the engine is worth this many times the mana of the payment, 2 per age counter
 pub const STAIR_PAY_RATIO: f64 = 1.5;
 /// PROVISIONAL: a doomed Tombspawn is worth this fraction of its normal value to its controller's sacrifices and edicts
 pub const STAIR_DOOMED: f64 = 0.1;
@@ -368,6 +369,9 @@ fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
 /// that is not paid for has made this upkeep's tokens, and its leaving destroys them at once.
 fn stairwell_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let ctl = g.perm(src).owner;
+    // a copy of the token trigger (`stack::run_copy` runs the hook with trigger id 0) is only the token trigger: the
+    // cumulative upkeep is a separate ability and is not copied
+    let is_copy = g.trig_current == Some(0);
     if stair_live(g, src)
         && trigger_window(g, ctl, Some(src), "each player creates Tombspawn tokens", None)?
         && stair_live(g, src)
@@ -375,6 +379,7 @@ fn stairwell_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         tombspawn_wave(g, src, p)?;
     }
     if p == ctl
+        && !is_copy
         && stair_live(g, src)
         && trigger_window(g, ctl, Some(src), "cumulative upkeep {1}{B}", None)?
         && stair_live(g, src)
@@ -385,19 +390,23 @@ fn stairwell_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 /// each player, in turn order from the player whose upkeep it is, creates a 2/2 black Zombie with haste named Tombspawn
-/// for each creature card in their graveyard (counted as they are made, so an earlier player's tokens' triggers count)
+/// for each creature card in their graveyard. One effect: every count is fixed first and the triggers the tokens queue
+/// wait until all of the tokens exist (the token-entering hooks, Terror of the Peaks' damage and Mirkwood Bats' drain,
+/// run as each player's tokens enter, but what they kill no longer changes a later player's count).
 fn tombspawn_wave(g: &mut Game, src: PermId, p: PlayerId) -> Res {
     let n_seats = g.players.len();
+    let mut plan: Vec<(PlayerId, usize)> = vec![];
     for k in 0..n_seats {
-        if g.over {
-            break;
-        }
         let q = PlayerId(((p.index() + k) % n_seats) as u8);
-        if !g.player(q).alive {
-            continue;
+        let n = if g.player(q).alive { gy_creatures(g, q) } else { 0 };
+        if n > 0 {
+            plan.push((q, n));
         }
-        let n = gy_creatures(g, q);
-        if n == 0 {
+    }
+    g.resolving += 1;
+    let mut r = Ok(());
+    for (q, n) in plan {
+        if g.over || !g.player(q).alive {
             continue;
         }
         let mut spec = Tokens {
@@ -408,12 +417,24 @@ fn tombspawn_wave(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         };
         spec.data.set(DataKey::Kws, Val::List(vec![Val::Str("haste")]));
         spec.data.set(DataKey::Tombspawn, Val::Perm(src));
-        let made = make_tokens(g, q, spec)?;
-        // make_tokens names every token "Token" (limit L9: log lines written while they are created say so)
-        for &t in &made {
-            g.perm_mut(t).name = intern("Tombspawn");
+        match make_tokens(g, q, spec) {
+            Ok(made) => {
+                // make_tokens names every token "Token" (limit L9: log lines written while they are created say so)
+                for &t in &made {
+                    g.perm_mut(t).name = intern("Tombspawn");
+                }
+                crate::glog!(g, "    Tombstone Stairwell: {} creates {} Tombspawn", g.player(q).name, made.len());
+            }
+            Err(e) => {
+                r = Err(e);
+                break;
+            }
         }
-        crate::glog!(g, "    Tombstone Stairwell: {} creates {} Tombspawn", g.player(q).name, made.len());
+    }
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
 }
@@ -476,7 +497,7 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
 /// A Phyrexian Altar's mana is any colour (it pays a {B} first, then generic); Ashnod's Altar's {C}{C} is generic.
 fn altar_plan(g: &Game, p: PlayerId, age: i64, toks: usize, phy: bool, ash: bool) -> Option<(usize, usize)> {
     let age = age as usize;
-    for k in 1..=toks {
+    for k in 1..=toks.min(2 * age) {
         for a in (0..=k).rev() {
             let b = k - a;
             if (a > 0 && !phy) || (b > 0 && !ash) {
@@ -605,7 +626,8 @@ fn stair_cycle(g: &Game, p: PlayerId) -> f64 {
 }
 
 /// the cast rule: not into a graveyard that is too thin, one the table fills faster than ours, one under Rest in Peace,
-/// or with no way to use the Zombies; 72 when it completes Line 4 (the Zombie Gravecrawler needs), else 60
+/// or with no way to use the Zombies; 72 with Gravecrawler, Phyrexian Altar and a payoff and no other Zombie (no
+/// Gravecrawler in the current list: it does nothing there), else 60
 fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if gy_creatures(g, p) < STAIR_MIN_GY || repl::no_graveyard(g, p) {
         return 0;
@@ -628,7 +650,7 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
             && crate::engine::values::has_type(g, m, "zombie")
     });
     if crawler && controls_named(g, p, "Phyrexian Altar") && dv >= 1.0 && !other_zombie {
-        return STAIR_PRIO_LINE4;
+        return STAIR_PRIO_CRAWLER;
     }
     STAIR_PRIO
 }

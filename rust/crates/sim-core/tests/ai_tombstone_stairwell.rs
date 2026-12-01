@@ -102,7 +102,7 @@ fn ai1_cast_rule() {
     perm(&mut g, P1, "Rest in Peace");
     assert_eq!(prio(&g, P0), 0);
 
-    // Gravecrawler, Phyrexian Altar and a payoff, no other Zombie: the Stairwell completes Line 4
+    // Gravecrawler, Phyrexian Altar and a payoff, no other Zombie: the Gravecrawler branch (72)
     let mut g = two();
     gy(&mut g, P0, &["Gravecrawler"]);
     gy_creatures(&mut g, P0, 0, 3);
@@ -512,4 +512,45 @@ fn tombspawn_of_a_phased_out_stairwell_are_not_doomed() {
     assert_eq!(tombspawn(&g, P1, st).len(), 3, "a phased-out Stairwell's trigger does not happen: they stay");
     assert!(!sim_core::impls::marchesa::doomed(&g, toks[0]), "so they are not doomed");
     assert!((zones::sac_worth(&g, toks[0]) - values::pval(&g, toks[0])).abs() < 1e-9, "ordinary sacrifice value");
+}
+
+// ------------------------------------------------------------------ B1: one Skullclamp draws once per turn
+#[test]
+fn skullclamp_on_doomed_tombspawn_is_once_per_skullclamp_per_turn() {
+    let mut g = two();
+    let st = perm(&mut g, P0, STAIR);
+    perm(&mut g, P0, "Skullclamp");
+    lands(&mut g, P0, "Swamp", 3, false);
+    gy_creatures(&mut g, P0, 0, 3);
+    upkeep(&mut g, P1);
+    assert_eq!(tombspawn(&g, P0, st).len(), 3);
+    let hand = g.player(P0).hand.len();
+    let mut performed = 0;
+    for _ in 0..3 {
+        let s = sim_core::ai::brain::Situation::new(&g, P0);
+        let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
+        if let Some(opt) = o.into_iter().find(|x| x.label == "Skullclamp") {
+            assert!(perform(&mut g, P0, opt.act.as_ref().unwrap()).unwrap());
+            performed += 1;
+        }
+    }
+    assert_eq!(performed, 1, "offered once");
+    assert_eq!(g.player(P0).hand.len(), hand + 2, "two cards, not six");
+    assert_eq!(tombspawn(&g, P0, st).len(), 2, "one token gone");
+}
+
+#[test]
+fn skullclamp_is_not_offered_on_an_indestructible_tombspawn() {
+    let mut g = two();
+    let st = perm(&mut g, P0, STAIR);
+    perm(&mut g, P0, "Skullclamp");
+    lands(&mut g, P0, "Swamp", 3, false);
+    gy_creatures(&mut g, P0, 0, 3);
+    upkeep(&mut g, P1);
+    for t in tombspawn(&g, P0, st) {
+        g.perm_mut(t).eot_kw.push("indestructible"); // Heroic Intervention: it would survive the destroy
+    }
+    let s = sim_core::ai::brain::Situation::new(&g, P0);
+    let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
+    assert!(!o.iter().any(|x| x.label == "Skullclamp"));
 }
