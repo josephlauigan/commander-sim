@@ -5,8 +5,8 @@
 use sim_core::engine::mana::cost_of;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
-use sim_core::impls::t6_scion::{self, COPPER, GNAWBONE, KORVOLD, SCION};
-use sim_core::impls::t45_urdragon::UR_DRAGON;
+use sim_core::impls::t6_scion::{self, COPPER, GNAWBONE, SCION};
+use sim_core::impls::t45_urdragon::{BRASS, UR_DRAGON};
 use sim_core::state::Game;
 use sim_core::testkit::*;
 
@@ -110,7 +110,7 @@ fn a_dying_copy_sends_scion_to_the_command_zone() {
 fn the_copy_ends_next_turn() {
     let mut g = tbl();
     let s = scion(&mut g, 4);
-    set_lib(&mut g, P0, &[UR_DRAGON, COPPER, "Plains", "Plains"]);
+    set_lib(&mut g, P0, &[UR_DRAGON, GNAWBONE, "Plains", "Plains"]);
     let hk = card(&g, THUNDERMAW);
     assert!(t6_scion::activate(&mut g, s, P0, &[UR_DRAGON]).unwrap());
     sim_core::engine::turn::step_start(&mut g, P1).unwrap();
@@ -153,14 +153,61 @@ fn a_drop_in_hand_makes_it_the_ur_dragon() {
 }
 
 #[test]
-fn an_empty_hand_and_no_other_dragon_makes_it_copper() {
+fn an_empty_hand_and_no_other_dragon_makes_it_the_ur_dragon() {
+    // the copy list is The Ur-Dragon, Old Gnawbone and Ancient Brass Dragon: Copper and Korvold are never chosen
     let mut g = tbl();
     let s = scion(&mut g, 2);
     set_lib(&mut g, P0, &[UR_DRAGON, COPPER, "Plains", "Plains", "Plains", "Plains", "Plains"]);
     let o = opts(&mut g, s, Some(false));
     assert_eq!(o.len(), 1);
-    assert!(o[0].label.contains(COPPER), "{}", o[0].label);
+    assert!(o[0].label.contains(UR_DRAGON), "{}", o[0].label);
+    assert_eq!(o[0].utility, 3.75);
+}
+
+#[test]
+fn brass_is_a_copy_only_while_a_graveyard_holds_a_creature_card() {
+    let mut g = tbl();
+    let s = scion(&mut g, 2);
+    set_lib(&mut g, P0, &[BRASS, "Plains", "Plains"]);
+    assert!(opts(&mut g, s, Some(false)).is_empty(), "no creature card in any graveyard");
+    let c = card(&g, "Llanowar Elves");
+    g.player_mut(P1).gy.push(c);
+    let o = opts(&mut g, s, Some(false));
+    assert_eq!(o.len(), 1);
+    assert!(o[0].label.contains(BRASS), "{}", o[0].label);
     assert_eq!(o[0].utility, 4.0);
+    run(&mut g, &o[0]);
+    assert_eq!(&*g.perm(s).name, BRASS);
+    assert!(in_gy(&g, P0, BRASS));
+}
+
+#[test]
+fn brass_beats_the_ur_dragon_but_not_a_second_ready_dragon() {
+    let mut g = tbl();
+    let s = scion(&mut g, 2);
+    let c = card(&g, "Llanowar Elves");
+    g.player_mut(P1).gy.push(c);
+    set_lib(&mut g, P0, &[UR_DRAGON, BRASS, "Plains", "Plains"]);
+    let o = opts(&mut g, s, Some(false));
+    assert!(o[0].label.contains(BRASS), "{}", o[0].label); // 4.0 against the Ur-Dragon's 3.75
+    perm(&mut g, P0, "Glorybringer");
+    let o = opts(&mut g, s, Some(false));
+    assert!(o[0].label.contains(UR_DRAGON), "{}", o[0].label); // 4.5
+}
+
+#[test]
+fn brass_copy_returns_creatures_when_it_connects() {
+    let mut g = tbl();
+    let s = scion(&mut g, 2);
+    set_lib(&mut g, P0, &[BRASS, "Plains"]);
+    assert!(t6_scion::activate(&mut g, s, P0, &[BRASS]).unwrap());
+    let elves = card(&g, "Llanowar Elves");
+    g.player_mut(P1).gy.push(elves);
+    let l1 = g.player(P1).life;
+    sim_core::engine::combat::resolve_combat(&mut g, P0, &[s], P1, &[]).unwrap();
+    assert_eq!(g.player(P1).life, l1 - 7);
+    assert!(!g.player(P1).gy.contains(&elves), "the Elves left the graveyard");
+    assert!(g.player(P0).perms.iter().any(|&m| &*g.perm(m).name == "Llanowar Elves"), "and came back under Scion's controller");
 }
 
 #[test]
@@ -176,25 +223,21 @@ fn a_second_ready_dragon_tips_it_to_the_ur_dragon() {
 }
 
 #[test]
-fn gnawbone_and_korvold_fallbacks() {
+fn gnawbone_is_a_fallback_and_korvold_is_never_chosen() {
     let mut g = tbl();
     let s = scion(&mut g, 2);
     token(&mut g, P0, 5);
-    set_lib(&mut g, P0, &[GNAWBONE, KORVOLD, "Plains"]);
+    set_lib(&mut g, P0, &[GNAWBONE, "Korvold, Fae-Cursed King", "Plains"]);
     let o = opts(&mut g, s, Some(false));
     assert_eq!(o.len(), 1);
     assert!(o[0].label.contains(GNAWBONE), "{}", o[0].label);
     assert!((o[0].utility - 4.0 * 12.0 / 10.5).abs() < 1e-9, "{}", o[0].utility);
-    // Korvold alone: only with a Treasure to feed it
+    // Korvold alone, with a Treasure to feed it: not on the list
     let mut g = tbl();
     let s = scion(&mut g, 2);
-    set_lib(&mut g, P0, &[KORVOLD, "Plains"]);
-    assert!(opts(&mut g, s, Some(false)).is_empty(), "no Treasure");
+    set_lib(&mut g, P0, &["Korvold, Fae-Cursed King", "Plains"]);
     g.player_mut(P0).treasures = 1;
-    let o = opts(&mut g, s, Some(false));
-    assert_eq!(o.len(), 1);
-    assert!(o[0].label.contains(KORVOLD), "{}", o[0].label);
-    assert_eq!(o[0].utility, 2.0);
+    assert!(opts(&mut g, s, Some(false)).is_empty());
 }
 
 #[test]

@@ -70,7 +70,7 @@ use crate::state::{CopyExc, Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
 
 pub const UR_DRAGON: &str = "The Ur-Dragon";
-const BRASS: &str = "Ancient Brass Dragon";
+pub const BRASS: &str = "Ancient Brass Dragon";
 const COPPER: &str = "Ancient Copper Dragon";
 const GOLD: &str = "Ancient Gold Dragon";
 const SILVER: &str = "Ancient Silver Dragon";
@@ -371,7 +371,7 @@ fn silver_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _
 }
 
 /// creature cards in the graveyards (card, its owner) that may enter the battlefield
-fn gy_creatures(g: &Game) -> Vec<(CardId, PlayerId)> {
+pub fn gy_creatures(g: &Game) -> Vec<(CardId, PlayerId)> {
     if crate::impls::t45_winota::jailed(g) {
         return vec![]; // Soulless Jailer
     }

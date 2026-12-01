@@ -35,6 +35,17 @@ JD approved this change on 2026-11-30, and it was simulated afterwards (results 
   - **Goblin Bombardment and Phyrexian Altar** have person (practice-mode) paths; Bombardment is a red source, so a creature with protection from red is not offered as its target.
   - **A catalogue line** for Nim Deathmantle + Ashnod's Altar + Marionette Apprentice (the AI reads it for this deck).
   - **Effect on other decks:** Mirkwood Bats is also in the korvold (t3), prosper (t4) and teysa (t1) pool decks, so baselines recorded against t3 and t4 shift where those decks are at the table; no t5 deck plays it, so the Ur-Dragon runs are unaffected.
+- **Limits of these engine changes (JD accepted them for now on 2026-11-30; the items marked ticket are open tickets):**
+  - **Mirkwood Bats:**
+    - One drain trigger per batch of tokens, not one per token (the total drained is the same; only a Stifle-like answer differs).
+    - Powerstone, Mirrorworks land copies and Alela's Jace token do not tell Bats (no Bats deck makes them).
+    - Counter-token sacrifices that fire no Sacrifice event do not drain: Pia Nalaar and a person's Marvin Food and Clue (ticket).
+    - Rest in Peace exiles a sacrificed token with no Sacrifice event, so Bats does not drain (ticket: it touches every Sacrifice listener).
+    - Animated-land stand-ins carry `token = true`, so sacrificing an animated land reads as a token (no Bats deck animates lands; ticket).
+    - The artifact-enters TokenCreated listeners (Reckless Fireweaver, Heliod, Zur, Prosper) do not hear an artifact token made through `make_tokens` (a Servo or Thopter) (ticket). Xorn's extra Treasure is not heard by Bats or other TokenCreated listeners (ticket).
+    - Rules questions left open: whether Elesh Norn, Mother of Machines or Hushbringer should silence the creation drain for creature tokens, and whether Panharmonicon doubles it (the engine takes the extra-trigger path).
+  - **Goblin Bombardment and the Altars:** the AI's Bombardment only aims at the weakest (or a lethal) opponent, never a creature or planeswalker; both Altars' person mana goes through a response window (a mana ability should not use the stack); Skirk Prospector, which shares the outlet code, has no person path (not in this deck).
+  - **The Nim line:** practice mode has no "start the loop" shortcut for it, and a person plays it by hand; the line resolves abstractly (one answer window, then a win), as every catalogue line does. Dauthi Voidwalker's exile runs through a state-based sweep after Nim's trigger.
 - **Ownership (`data/ownership.toml`, `[deck.marchesa]`, `confirmed` 2026-11-29):** Priest of Forgotten Gods, Goblin Bombardment, Ophiomancer, Mirkwood Bats and Marionette Apprentice are `have` (JD bought them). Entomb and Animate Dead (his copies) moved to the Ur-Dragon deck (`have` there); Victimize and Phyrexian Delver (his copies) went to the spare list; Reanimate was a `proxy` here and is a proxy in the Ur-Dragon deck. Printings for the five incoming cards are not recorded in `data/printings/marchesa.txt`, where the five outgoing lines were removed.
 - **Plan file:** `data/plans/marchesa.toml` names none of the ten cards, so it is unchanged. The new outlets and payoffs have no priority row, so they play on the generic policy.
 - **Not measured:** how often the new outlets and fodder come together for a drain, and what losing the early Entomb line costs (the explain output has no per-line numbers for either). The win-rate question is answered in the results above.

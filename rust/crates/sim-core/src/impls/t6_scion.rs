@@ -50,7 +50,7 @@ pub const GNAWBONE: &str = "Old Gnawbone";
 const FETCH: [&str; 3] = [COPPER, KORVOLD, PRISMARI];
 
 /// the Dragons the `urdragon` seat copies to attack, in the order they are compared (a tie goes to the earlier name)
-const URD_COPY: [&str; 4] = [super::t45_urdragon::UR_DRAGON, COPPER, GNAWBONE, KORVOLD];
+const URD_COPY: [&str; 3] = [super::t45_urdragon::UR_DRAGON, GNAWBONE, super::t45_urdragon::BRASS];
 
 /// the `Tag::Rean` kinds `ai/pool.rs` casts (the reanimation spells the `urdragon` seat bins a target for)
 const REAN_KINDS: [&str; 4] = ["animate", "reanimate", "evil", "zombify"];
@@ -271,7 +271,7 @@ pub fn copy_clash(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// The `urdragon` seat's Scion (JD's commander), for the hook on its card (`t45_urdragon::scion_options`).
 /// - Main 1 or 2 of its own turn, {2} spare: (a) before combat with Scion able to attack, the best copy of The Ur-Dragon,
-///   Ancient Copper Dragon, Old Gnawbone or Korvold; (b) with a reanimation spell in hand and its {2} more, a nonlegendary
+///   Old Gnawbone or Ancient Brass Dragon (Brass only while a graveyard holds a creature card); (b) with a reanimation spell in hand and its {2} more, a nonlegendary
 ///   target into the graveyard. The better of the two; (a) on a tie.
 /// - The end-of-turn window before its turn: with a reanimation spell in hand and no graveyard target within 1.0 of the
 ///   best one in the library, that target (a legendary one too) into the graveyard.
@@ -325,16 +325,16 @@ pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
             let others: Vec<PermId> =
                 g.player(p).perms.iter().copied().filter(|&m| m != src && ready(g, p, m)).collect();
             let u = match name {
-                COPPER => 4.0,
+                // Brass returns creature cards from every graveyard: worth a copy only when one holds a creature card
+                super::t45_urdragon::BRASS => {
+                    if super::t45_urdragon::gy_creatures(g).is_empty() {
+                        continue;
+                    }
+                    4.0
+                }
                 GNAWBONE => {
                     let power: i32 = 7 + others.iter().map(|&m| epow(g, m).max(0)).sum::<i32>();
                     (4.0 * power as f64 / 10.5).min(6.0)
-                }
-                KORVOLD => {
-                    if g.player(p).treasures < 1 {
-                        continue;
-                    }
-                    2.0
                 }
                 _ => {
                     let n = 1 + others.iter().filter(|&&m| has_type(g, m, "dragon")).count();
