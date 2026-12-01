@@ -190,7 +190,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
     "marchesa: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
-    "marchesa: Reassembling Skeleton", // engine4-practice: no person activation in the driven state.
     "marchesa: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.

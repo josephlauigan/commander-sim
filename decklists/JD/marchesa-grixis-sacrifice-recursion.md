@@ -41,8 +41,9 @@ The list has 65 noncommander spells and 34 lands. Its recurring package cores in
 
 | Package | Cards | Job |
 |---|---|---|
-| Undying, counters and combo pieces (8) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Vampire Socialite, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Vampire Socialite adds counters to other Vampires (Blood Artist, Viscera Seer, Pawn of Ulamog, Carrier Thrall, Falkenrath Noble); Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
-| Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff, Grave Pact and Mayhem Devil, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying, and both are Vampires for Vampire Socialite. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
+| Undying, counters and combo pieces (7) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff and Grave Pact, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
+| Free outlet and drain (2) | Altar of Dementia, Syr Konrad, the Grim | Altar of Dementia ({2}): sacrifice a creature for free and target player mills cards equal to its power, another free outlet beside Ashnod's Altar, Phyrexian Altar, Viscera Seer, Carrion Feeder and Woe Strider. Syr Konrad ({3}{B}{B}, 5/4 Human Knight): deals 1 damage to each opponent whenever another creature dies, whenever a creature card is put into a graveyard from anywhere other than the battlefield (milled, discarded, an Altar of Dementia sacrifice's mill) and whenever a creature card leaves your graveyard: every undying return and every Marchesa return, Reanimate or Animate Dead on a card in your own graveyard (not an opponent's), Victimize, Gravecrawler, Nim Deathmantle and Sauron's attack, a second ping on top of the death ping for each creature that comes back; {1}{B}: each player mills a card. He is a Human, so Mikaeus gives him no undying |
 | Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Gonti, Grim Servant, Grave Titan, Phyrexian Delver, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), a reanimation (Delver), BBB (Priest), a copied enters trigger (Sauron) |
 | Reanimation (4) | Entomb, Reanimate, Animate Dead, Victimize | Entomb a creature, then Reanimate or Animate Dead it; they also take a creature from an opponent's graveyard. Victimize ({2}{B} sorcery) sacrifices a creature (a death for every payoff, and undying or Marchesa can return it) and returns two creature cards from your graveyard to the battlefield tapped, enters triggers included: Mikaeus and Triskelion together for one spell (Triskelion's ping has no {T}, so entering tapped does not matter), or Grave Titan and Priest of Gix |
 
@@ -129,7 +130,7 @@ payoff and no Marchesa trigger.
 
 ### Game plan
 
-**Turns 4-6.** Marchesa (an outlet first, Greaves on her if the table has removal), then Mikaeus (6 mana, BBB), Grave
+**Turns 4-6.** Marchesa (an outlet first), then Mikaeus (6 mana, BBB), Grave
 Titan, Sauron, Phyrexian Delver, the draw. Hold Counterspell or Mindbreak Trap mana on the turn that completes a loop.
 
 **Hold up or go.** Go when the table is tapped low, when the loop is two pieces and you hold both, or when someone else
@@ -195,6 +196,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | An Offer You Can't Refuse | {U} instant | A noncreature spell; its controller gets two Treasures |
 | Mindbreak Trap | {2}{U}{U} instant (free if an opponent cast three or more spells this turn) | A combo turn: exile any number of spells, the Aluren loop included |
 | Fatal Push, Bitter Triumph, Terminate | {B}, {1}{B}, {B}{R} | Cheap creature removal; Push kills a creature of mana value 2 or less (4 or less if a permanent left the battlefield under your control this turn: a sacrifice turns it on) |
+| Chaos Warp | {2}{R} instant | A permanent that is not worth a creature-removal spell, or a creature that must go now: the owner shuffles it into their library and reveals the top card, which enters if it is a permanent card |
 | Lash of the Balrog | {B} sorcery (extra cost: sacrifice a creature or pay {4}) | On your own turn: destroy target creature; the sacrifice can be a token, a creature with undying or one that Marchesa returns |
 | Deadly Dispute | {1}{B} instant | In response to removal or an edict on a creature: sacrifice it, draw two and make a Treasure |
 | Unsummon | {U} instant | Save Marchesa, Mikaeus or Yawgmoth (Humans: no undying) from exile, tuck, a steal, an edict or a wipe (Marchesa returns to hand with no tax if you choose); return a creature of yours that was stolen; bounce a token (it vanishes, with no death trigger) or an opponent's commander (+2 tax). Do not bounce your own nontoken creature to replay its enters trigger: it loses its +1/+1 counter, gives no death trigger, Skullclamp draw or Spawn, and the recast costs full price |
@@ -239,7 +241,7 @@ Terminate) takes the commander.
 
 - **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
   picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
-  undying, Carrion Feeder, Triskelion, Walking Ballista and Vampire Socialite rather than from combat.
+  undying, Carrion Feeder, Triskelion and Walking Ballista rather than from combat.
 - **There is no Marchesa-specific AI.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
   outlets, payoffs and Marchesa). When to sacrifice a countered creature before the end step, when to cast Blasphemous Act and
   how to pay for Nim Deathmantle are not modelled as plans.
@@ -248,6 +250,7 @@ Terminate) takes the commander.
   while her own return is pending.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
+- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying and Marchesa returns, Reanimate, Animate Dead, Victimize, Gravecrawler, Nim Deathmantle and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
 - **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus or Yawgmoth and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Marchesa in hand, rule 903.9b).
 - **Pawn of Ulamog + Gravecrawler + Phyrexian Altar + a Zombie is not played as a line.** Each Spawn goes to the Altar for any colour, so the deaths and the mana are infinite and Walking Ballista is a sink, but the simulator has no entry for it: Pawn counts as card value (Spawns, Skullclamp draws, Grave Pact and payoff triggers).
 
@@ -256,8 +259,8 @@ Terminate) takes the commander.
 34 lands: Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Drowned
 Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef,
 Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain and
-9 Swamp. Twenty-three lands make {B} (24 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 14 make {R}. Five mana rocks, four of which add colour (Sol Ring makes {C}{C}): four can make {B} (Arcane Signet, Rakdos
-Signet, Talisman of Dominance, Talisman of Indulgence), two {U}, three {R}; the Signets cost {1} to use and the Talismans
+9 Swamp. Twenty-three lands make {B} (24 counting Phyrexian Tower's {B}{B} when you sacrifice a creature), 17 make {U} and 14 make {R}. Six mana rocks, five of which add colour (Sol Ring makes {C}{C}): four can make {B} (Arcane Signet, Rakdos
+Signet, Talisman of Dominance, Talisman of Indulgence), three {U} (Arcane Signet, Talisman of Dominance, Talisman of Creativity), four {R} (Arcane Signet, Rakdos Signet, Talisman of Indulgence, Talisman of Creativity); the Signets cost {1} to use and the Talismans
 deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and Underground River ({U} or {B}).
 
 - **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}) and Grave Pact ({1}{B}{B}{B}) are the hardest
@@ -271,27 +274,29 @@ Four Game Changers: Bolas's Citadel, Demonic Tutor, Gamble and Imperial Seal. Di
 
 ### Protection, recursion and planeswalkers
 
-Hexing Squelcher stops your spells being countered and gives your other creatures ward—pay 2 life. Slip Out the Back
-puts a +1/+1 counter on a creature and phases it out, providing a one-mana save. Reassembling Skeleton returns itself
-from the graveyard tapped for {1}{B}, supplying recurring sacrifice material. Sorin, Imperious Bloodlord gives a
+Hexing Squelcher stops your spells being countered and gives your other creatures ward—pay 2 life. Sorin, Imperious Bloodlord gives a
 creature deathtouch and lifelink, puts a counter on a Vampire, can sacrifice a Vampire for damage and life, or puts a
 Vampire from hand onto the battlefield. Nicol Bolas, Dragon-God supplies draw and opposing exile, creature or
 planeswalker destruction, and other planeswalkers' loyalty abilities. Gamble and Imperial Seal provide tutors;
 Gamble discards at random, while Seal puts its card on top and costs 2 life. Nibelheim Aflame uses one of your
-creatures' power to damage every other creature; its flashback discards your hand and draws four instead.
+creatures' power to damage every other creature; its flashback discards your hand and draws four instead. Chaos Warp
+({2}{R} instant) has the owner shuffle any target permanent into their library and reveal the top card, which enters if it is a
+permanent card: removal for a noncreature permanent, with a chance the owner puts a permanent in. Cabal Ritual ({1}{B}
+instant) adds {B}{B}{B}, or {B}{B}{B}{B}{B} with seven or more cards in your graveyard: one extra {B} (three with threshold)
+toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Creativity ({2}) taps for {C}, or for {U} or {R} and 1 damage to you.
 
 ## Decklist by type (100)
 **Commander (1).** Marchesa, the Black Rose
 
-**Creatures (26).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Falkenrath Noble, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Hexing Squelcher, Mayhem Devil, Mikaeus the Unhallowed, Pawn of Ulamog, Phyrexian Delver, Plaguecrafter, Priest of Gix, Reassembling Skeleton, Sauron the Necromancer, Triskelion, Vampire Socialite, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (23).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Hexing Squelcher, Mikaeus the Unhallowed, Pawn of Ulamog, Phyrexian Delver, Plaguecrafter, Priest of Gix, Sauron the Necromancer, Syr Konrad the Grim, Triskelion, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (5).** Animate Dead, Bastion of Remembrance, Black Market Connections, Grave Pact, Propaganda
 
-**Artifacts (10).** Arcane Signet, Ashnod's Altar, Bolas's Citadel, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Indulgence
+**Artifacts (12).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence
 
 **Sorceries (10).** Blasphemous Act, Demonic Tutor, Diabolic Tutor, Gamble, Grim Tutor, Imperial Seal, Lash of the Balrog, Nibelheim Aflame, Reanimate, Victimize
 
-**Instants (12).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Counterspell, Deadly Dispute, Entomb, Fatal Push, Mindbreak Trap, Slip Out the Back, Terminate, Unsummon
+**Instants (13).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Cabal Ritual, Chaos Warp, Counterspell, Deadly Dispute, Entomb, Fatal Push, Mindbreak Trap, Terminate, Unsummon
 
 **Lands (34).** Badlands, Barad-dûr, Blood Crypt, Bloodstained Mire, Command Tower, Crumbling Necropolis, Drowned Catacomb, Luxury Suite, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Shivan Reef, Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, Watery Grave, 3 Island, 2 Mountain, 9 Swamp
 
@@ -301,6 +306,7 @@ creatures' power to damage every other creature; its flashback discards your han
 
 ```
 1 Accursed Marauder
+1 Altar of Dementia
 1 An Offer You Can't Refuse
 1 Animate Dead
 1 Arcane Denial
@@ -318,8 +324,10 @@ creatures' power to damage every other creature; its flashback discards your han
 1 Blood Crypt
 1 Bloodstained Mire
 1 Bolas's Citadel
+1 Cabal Ritual
 1 Carrier Thrall
 1 Carrion Feeder
+1 Chaos Warp
 1 Command Tower
 1 Counterspell
 1 Crumbling Necropolis
@@ -328,7 +336,6 @@ creatures' power to damage every other creature; its flashback discards your han
 1 Diabolic Tutor
 1 Drowned Catacomb
 1 Entomb
-1 Falkenrath Noble
 1 Fatal Push
 1 Gamble
 1 Gonti, Lord of Luxury
@@ -342,7 +349,6 @@ creatures' power to damage every other creature; its flashback discards your han
 1 Lash of the Balrog
 1 Luxury Suite
 1 Marchesa, the Black Rose
-1 Mayhem Devil
 1 Mikaeus, the Unhallowed
 1 Mindbreak Trap
 1 Morphic Pool
@@ -360,16 +366,16 @@ creatures' power to damage every other creature; its flashback discards your han
 1 Propaganda
 1 Rakdos Signet
 1 Reanimate
-1 Reassembling Skeleton
 1 Sauron, the Necromancer
 1 Scalding Tarn
 1 Shivan Reef
 1 Skullclamp
-1 Slip Out the Back
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Steam Vents
 1 Sulfur Falls
+1 Syr Konrad, the Grim
+1 Talisman of Creativity
 1 Talisman of Dominance
 1 Talisman of Indulgence
 1 Terminate
@@ -377,7 +383,6 @@ creatures' power to damage every other creature; its flashback discards your han
 1 Underground River
 1 Underground Sea
 1 Unsummon
-1 Vampire Socialite
 1 Victimize
 1 Viscera Seer
 1 Volcanic Island
