@@ -65,7 +65,8 @@ Opus 5.5 as advisor and final reviewer and Haiku 5.5 for searches and lookups; t
   Write results to the handoff file the prompt names (`/tmp/handoff/<name>.md`, sections Summary / Changes /
   Verification run / Open questions) and reply with only that path. A task that involves choosing, ranking or checking
   cards follows "Card recommendations" below, and its handoff ends with a `KB:` section naming the queries run;
-  card-related reports end with a `KB:` line.
+  card-related reports end with a `KB:` line. Judge cards and packages on strategy and consistency only, never on
+  engine work ("Judge cards and packages on strategy, never on engine work" below).
 - Your diff is reviewed by the coordinator and then by Opus before it merges; you are never the final check on your
   own work.
 - Reasoning effort: medium by default, high for debugging and reviews, xhigh/max for competing attempts on hard bugs.
@@ -204,6 +205,21 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    marked confirmed there; otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
+
+## Judge cards and packages on strategy, never on engine work
+
+(JD, 2026-12-01; first said 2026-11-28.) Whether a card or package is viable, a good fit, worth a slot or worth a cut
+is decided on the deck's strategies, packages and win lines, mana and curve, colours, and how consistently it does its
+job. Engine support never rejects, downgrades, ranks lower, breaks a tie against, shrinks or reshapes a card or
+package, and never counts as a cost: no engine record (`m:N`), any status below Full (Full-auto, Approximate, Partial,
+Unmodeled), an AI that does not cast or use the card (a `WARNING AI:` line, a preflight stop), a sim that does not
+model its effects, or the size of the build. Sim results stay evidence for what the engine models: a paired delta,
+cast rate or stuck-in-hand number for cards at Full or Full-auto counts. For a card with no record or below Full-auto,
+those numbers, and FINDINGS lines recorded while it was so, are not evidence about that card either way, and a delta
+inside the run's noise is evidence for nothing. Report the engine facts afterwards, in a separate section placed after
+the verdict: the engine status, what a build would involve, and what a paired sim can and cannot measure. The
+below-Full step still applies as a gate to pass, not a deterrent: such cards go to JD in one list. Every card-touching
+brief, Opus consults included, carries this rule.
 
 ## Card recommendations: use the card knowledge base
 

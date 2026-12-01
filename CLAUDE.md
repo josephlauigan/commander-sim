@@ -75,7 +75,8 @@ Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Opus root-ca
 /tmp/handoff/<name>.md and reply with only that path." Never give two workers overlapping files.
 **Card-touching briefs** (any that involves choosing, ranking or checking cards) tell the worker to follow the
 "Card recommendations" steps and to end its handoff with a `KB:` section naming the queries it ran; a worker's card
-claims are relayed to JD only with its `KB:` line.
+claims are relayed to JD only with its `KB:` line. They also carry the rule "Judge cards and packages on strategy,
+never on engine work" (below).
 
 - **An agent is open no longer than its work needs** (JD, 2026-11-01: "My usage is completely getting eaten up"). A
   Sol worker's loop is its work; it ends when its finish condition is met or it is blocked. **Sims stay with the
@@ -208,6 +209,21 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    marked confirmed there; otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
+
+## Judge cards and packages on strategy, never on engine work
+
+(JD, 2026-12-01; first said 2026-11-28.) Whether a card or package is viable, a good fit, worth a slot or worth a cut
+is decided on the deck's strategies, packages and win lines, mana and curve, colours, and how consistently it does its
+job. Engine support never rejects, downgrades, ranks lower, breaks a tie against, shrinks or reshapes a card or
+package, and never counts as a cost: no engine record (`m:N`), any status below Full (Full-auto, Approximate, Partial,
+Unmodeled), an AI that does not cast or use the card (a `WARNING AI:` line, a preflight stop), a sim that does not
+model its effects, or the size of the build. Sim results stay evidence for what the engine models: a paired delta,
+cast rate or stuck-in-hand number for cards at Full or Full-auto counts. For a card with no record or below Full-auto,
+those numbers, and FINDINGS lines recorded while it was so, are not evidence about that card either way, and a delta
+inside the run's noise is evidence for nothing. Report the engine facts afterwards, in a separate section placed after
+the verdict: the engine status, what a build would involve, and what a paired sim can and cannot measure. The
+below-Full step still applies as a gate to pass, not a deterrent: such cards go to JD in one list. Every card-touching
+brief, Opus consults included, carries this rule.
 
 ## Card recommendations: use the card knowledge base
 
