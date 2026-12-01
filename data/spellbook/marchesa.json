@@ -6,7 +6,7 @@
   "commanders": [
     "Marchesa, the Black Rose"
   ],
-  "request_sha256": "65352faf63cf3f03af13439187538aa0302da6e99ca8a90ba3f33922eec5115f",
+  "request_sha256": "98bdc1135a0bd0a52569539cad97312717e34f1f10506077cb9a836e9b20142d",
   "identity": "UBR",
   "included": [
     {
@@ -82,6 +82,38 @@
       "bracket": "S",
       "legal": true,
       "popularity": 8778
+    },
+    {
+      "id": "2034-5003-6199",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marionette Apprentice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7293
     },
     {
       "id": "2034-3968-5003",
@@ -1031,36 +1063,6 @@
       ]
     },
     {
-      "id": "4812-4846",
-      "cards": [
-        {
-          "name": "Worldgorger Dragon",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 15915,
-      "missing": [
-        "Worldgorger Dragon"
-      ]
-    },
-    {
       "id": "2760-2842-4279",
       "cards": [
         {
@@ -1412,41 +1414,6 @@
       ]
     },
     {
-      "id": "2034-5003-6199",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Marionette Apprentice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7293,
-      "missing": [
-        "Marionette Apprentice"
-      ]
-    },
-    {
       "id": "2760-3025-4279",
       "cards": [
         {
@@ -1551,6 +1518,37 @@
       ]
     },
     {
+      "id": "2612-5035",
+      "cards": [
+        {
+          "name": "Mirkwood Bats",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plague of Vermin",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Near-infinite creature tokens",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have the highest life total.",
+      "mana": "{6}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 6461,
+      "missing": [
+        "Plague of Vermin"
+      ]
+    },
+    {
       "id": "628-997--5",
       "cards": [
         {
@@ -1603,6 +1601,35 @@
       "missing": [
         "Liliana, Untouched by Death"
       ]
+    },
+    {
+      "id": "628-5147--5",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [
+        "Persist Creature"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5643,
+      "missing": []
     },
     {
       "id": "2034-3121-5003",
@@ -1819,6 +1846,41 @@
       "popularity": 4813,
       "missing": [
         "Urza, Lord High Artificer"
+      ]
+    },
+    {
+      "id": "2577-4871-5147",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4808,
+      "missing": [
+        "Pitiless Plunderer"
       ]
     },
     {
@@ -2067,74 +2129,6 @@
       ]
     },
     {
-      "id": "147-2034-3125",
-      "cards": [
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2459,
-      "missing": [
-        "Dualcaster Mage"
-      ]
-    },
-    {
-      "id": "147-2292-3125",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2282,
-      "missing": [
-        "Dualcaster Mage"
-      ]
-    },
-    {
       "id": "2034-3862-5003",
       "cards": [
         {
@@ -2200,35 +2194,6 @@
       "popularity": 2137,
       "missing": [
         "Ozox, the Clattering King"
-      ]
-    },
-    {
-      "id": "4413-4812",
-      "cards": [
-        {
-          "name": "Kederekt Leviathan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Return all nonland permanents to owner's hand each turn"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2072,
-      "missing": [
-        "Kederekt Leviathan"
       ]
     },
     {
@@ -2405,41 +2370,6 @@
       ]
     },
     {
-      "id": "147-3125-4050",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1327,
-      "missing": [
-        "Dualcaster Mage"
-      ]
-    },
-    {
       "id": "2034-2143",
       "cards": [
         {
@@ -2565,41 +2495,6 @@
       "popularity": 990,
       "missing": [
         "Ozox, the Clattering King"
-      ]
-    },
-    {
-      "id": "147-2438-3125",
-      "cards": [
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 901,
-      "missing": [
-        "Dualcaster Mage"
       ]
     },
     {
@@ -2932,42 +2827,6 @@
       "popularity": 772,
       "missing": [
         "Carnifex Demon"
-      ]
-    },
-    {
-      "id": "147-3125-5256",
-      "cards": [
-        {
-          "name": "Altar of Dementia",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 746,
-      "missing": [
-        "Dualcaster Mage"
       ]
     },
     {
@@ -3610,41 +3469,6 @@
       ]
     },
     {
-      "id": "141-2034-3125",
-      "cards": [
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 509,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
       "id": "628-4907-5256",
       "cards": [
         {
@@ -3678,6 +3502,41 @@
       "popularity": 493,
       "missing": [
         "Tatterkite"
+      ]
+    },
+    {
+      "id": "628-3723-5147",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carnifex Demon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 478,
+      "missing": [
+        "Carnifex Demon"
       ]
     },
     {
@@ -4480,6 +4339,41 @@
       ]
     },
     {
+      "id": "2452-2577-5147",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rooftop Storm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 288,
+      "missing": [
+        "Rooftop Storm"
+      ]
+    },
+    {
       "id": "1156-2034-5003",
       "cards": [
         {
@@ -4586,39 +4480,6 @@
       "popularity": 286,
       "missing": [
         "Cryptic Trilobite"
-      ]
-    },
-    {
-      "id": "147-997-3125",
-      "cards": [
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{3}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 282,
-      "missing": [
-        "Dualcaster Mage"
       ]
     },
     {
@@ -4762,6 +4623,33 @@
       "popularity": 273,
       "missing": [
         "Voracious Vermin"
+      ]
+    },
+    {
+      "id": "5147-5191",
+      "cards": [
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Raptor Hatchling",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYou have a way to give Raptor Hatchling indestructible.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 271,
+      "missing": [
+        "Raptor Hatchling"
       ]
     },
     {
@@ -5922,39 +5810,6 @@
       ]
     },
     {
-      "id": "141-2292-3125",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 163,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
       "id": "2034-2883-5003",
       "cards": [
         {
@@ -6365,6 +6220,41 @@
       "popularity": 131,
       "missing": [
         "Callous Bloodmage"
+      ]
+    },
+    {
+      "id": "628-3108-5147",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Poppet",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 131,
+      "missing": [
+        "Grim Poppet"
       ]
     },
     {
@@ -6851,41 +6741,6 @@
       ]
     },
     {
-      "id": "141-3125-4050",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 111,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
       "id": "228-628-5296",
       "cards": [
         {
@@ -7276,6 +7131,41 @@
       ]
     },
     {
+      "id": "628-5147-7217",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Moonshadow",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 84,
+      "missing": [
+        "Moonshadow"
+      ]
+    },
+    {
       "id": "4050-5003-5359",
       "cards": [
         {
@@ -7382,6 +7272,41 @@
       "popularity": 79,
       "missing": [
         "Su-Chi"
+      ]
+    },
+    {
+      "id": "243-628-5147",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plague Belcher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 78,
+      "missing": [
+        "Plague Belcher"
       ]
     },
     {
@@ -8293,6 +8218,41 @@
       ]
     },
     {
+      "id": "628-5147-7188",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Heirloom Auntie",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 46,
+      "missing": [
+        "Heirloom Auntie"
+      ]
+    },
+    {
       "id": "628-2438-7188",
       "cards": [
         {
@@ -8743,6 +8703,41 @@
       ]
     },
     {
+      "id": "628-5147-7214",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glen Elendra Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 34,
+      "missing": [
+        "Glen Elendra Guardian"
+      ]
+    },
+    {
       "id": "2034-3810-5003",
       "cards": [
         {
@@ -8914,6 +8909,41 @@
       "popularity": 29,
       "missing": [
         "Missy"
+      ]
+    },
+    {
+      "id": "628-5147-7195",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chaos Spewer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 28,
+      "missing": [
+        "Chaos Spewer"
       ]
     },
     {
@@ -9153,6 +9183,41 @@
       "popularity": 23,
       "missing": [
         "Thopter Mechanic"
+      ]
+    },
+    {
+      "id": "2577-5147-7390",
+      "cards": [
+        {
+          "name": "The Ghoul, Gunslinger",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 23,
+      "missing": [
+        "The Ghoul, Gunslinger"
       ]
     },
     {
@@ -9817,42 +9882,6 @@
       ]
     },
     {
-      "id": "141-3125-5256",
-      "cards": [
-        {
-          "name": "Altar of Dementia",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 15,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
       "id": "628-4050-7198",
       "cards": [
         {
@@ -10335,41 +10364,6 @@
       ]
     },
     {
-      "id": "141-2438-3125",
-      "cards": [
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
       "id": "628-5256-7215",
       "cards": [
         {
@@ -10403,6 +10397,41 @@
       "popularity": 11,
       "missing": [
         "Gnarlbark Elm"
+      ]
+    },
+    {
+      "id": "144-628-5147",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashcloud Phoenix",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 11,
+      "missing": [
+        "Ashcloud Phoenix"
       ]
     },
     {
@@ -10441,39 +10470,6 @@
       "popularity": 10,
       "missing": [
         "Great Whale"
-      ]
-    },
-    {
-      "id": "141-997-3125",
-      "cards": [
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 10,
-      "missing": [
-        "Naru Meha, Master Wizard"
       ]
     },
     {
@@ -10852,6 +10848,41 @@
       ]
     },
     {
+      "id": "628-2193-5147",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chainbreaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "Chainbreaker"
+      ]
+    },
+    {
       "id": "2034-5003-7905",
       "cards": [
         {
@@ -11087,6 +11118,41 @@
       "popularity": 6,
       "missing": [
         "Ashcloud Phoenix"
+      ]
+    },
+    {
+      "id": "628-5147-5405",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Soulstinger",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 6,
+      "missing": [
+        "Soulstinger"
       ]
     },
     {
@@ -11637,6 +11703,41 @@
       ]
     },
     {
+      "id": "628-5147-7865",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dream Seizer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3,
+      "missing": [
+        "Dream Seizer"
+      ]
+    },
+    {
       "id": "628-997-7214",
       "cards": [
         {
@@ -11738,6 +11839,41 @@
       "popularity": 3,
       "missing": [
         "Loch Mare"
+      ]
+    },
+    {
+      "id": "628-5147-7198",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flitterwing Nuisance",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3,
+      "missing": [
+        "Flitterwing Nuisance"
       ]
     },
     {
@@ -11881,6 +12017,76 @@
       ]
     },
     {
+      "id": "628-5147-7212",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Creakwood Safewright",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Creakwood Safewright"
+      ]
+    },
+    {
+      "id": "628-5147-7215",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gnarlbark Elm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Gnarlbark Elm"
+      ]
+    },
+    {
       "id": "628-2292-7197",
       "cards": [
         {
@@ -11981,6 +12187,41 @@
       "popularity": 2,
       "missing": [
         "Chaos Spewer"
+      ]
+    },
+    {
+      "id": "628-5147-5490",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pith Driller",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Pith Driller does not have a +1/+1 counter on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Pith Driller"
       ]
     },
     {
@@ -12323,6 +12564,41 @@
       ]
     },
     {
+      "id": "628-5147-7211",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Brambleback Brute",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Brambleback Brute"
+      ]
+    },
+    {
       "id": "628-997-7197",
       "cards": [
         {
@@ -12421,6 +12697,41 @@
       "popularity": 1,
       "missing": [
         "Chaos Spewer"
+      ]
+    },
+    {
+      "id": "628-5147-7197",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Loch Mare",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Loch Mare"
       ]
     },
     {
@@ -12588,6 +12899,44 @@
       ],
       "requires": [],
       "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{4}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Dockside Extortionist"
+      ]
+    },
+    {
+      "id": "914-5003-5147",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
       "mana": "{4}",
       "bracket": "B",
       "legal": false,
@@ -12975,6 +13324,41 @@
       "popularity": 0,
       "missing": [
         "Dockside Extortionist"
+      ]
+    },
+    {
+      "id": "628-5147-7936",
+      "cards": [
+        {
+          "name": "Dominion Saboteur",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control a non-Human creature other than Dominion Saboteur that has a -1/-1 counter on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Dominion Saboteur"
       ]
     }
   ]
