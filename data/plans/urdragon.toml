@@ -1,5 +1,5 @@
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
-# Card code behind this plan (restored from the pre-2026-11-29 header). The final 2026-11-29 list holds Spark Double, Doubling Season and
+# Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds Spark Double and
 # Tiamat but neither Twinflame nor Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
 # (they run only for the raw key `urdragon`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat fix still applies.
 # Card-code fixes (the Garth branches run only for the raw key `urdragon`, so no other deck's choices change): The
@@ -166,7 +166,7 @@ when = ["turn<=6"]
 value = 72
 else = 40
 
-# Existing keep sets and rules; no new rows for the incoming cards.
+# Existing keep sets and rules (the rows for Phyrexian Delver, Buried Alive and Ancient Brass Dragon are the PROVISIONAL ones above).
 [sets]
 fastmana = ["Sol Ring"]
 visits = []

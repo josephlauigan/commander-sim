@@ -181,7 +181,7 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
             "Summon: Bahamut",
             "Rhystic Study",
             "Rhythm of the Wild",
-            "Doubling Season",
+            "Sneak Attack",
         ],
     );
     let h = hint(&mut g, p);
@@ -438,7 +438,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "Lightning Bolt",
             "Summon: Bahamut",
             "Rhystic Study",
-            "Doubling Season",
+            "Sneak Attack",
         ],
     );
     let h = hint(&mut g, p);

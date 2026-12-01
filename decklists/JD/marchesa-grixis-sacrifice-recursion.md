@@ -4,7 +4,7 @@ A Grixis (blue-black-red) sacrifice and recursion deck. Sacrifice outlets and de
 dies into drain, and two returning effects bring the creatures back: Mikaeus, the Unhallowed gives the non-Humans undying,
 and Marchesa returns any creature card that dies with a +1/+1 counter. Enter-the-battlefield creatures (Grave Titan,
 Grim Servant, Plaguecrafter, Gonti) pay out again each time they come back, and a few loops win on the spot: Mikaeus with
-Triskelion, Yawgmoth with two undying creatures, Nim Deathmantle with Ashnod's Altar and Priest of Gix or Grave Titan.
+Triskelion, Yawgmoth with two undying creatures, Nim Deathmantle with Ashnod's Altar and Priest of Gix, Grave Titan or Marionette Apprentice.
 Token makers (Ophiomancer, Grave Titan, Woe Strider) feed the outlets, and Priest of Forgotten Gods, Goblin Bombardment,
 Mirkwood Bats and Marionette Apprentice turn that fodder into drain. The deck has no reanimation spells: the graveyard
 matters for Gravecrawler, Nim Deathmantle, Sauron's attack and Syr Konrad's pings.
@@ -105,6 +105,11 @@ creature: add {C}{C}.* **Priest of Gix**: *When this creature enters, add {B}{B}
 
 With **Grave Titan** in place of the Priest, each cycle returns the Titan, which makes two Zombies; sacrifice the Zombies
 to the Altar too ({C}{C} each) and the loop nets two mana a cycle. Needs two mana to start.
+
+With **Marionette Apprentice** ({1}{B}; fabricate 1, and whenever another creature or artifact you control goes to the
+graveyard from the battlefield each opponent loses 1) in place of the Priest: sacrifice it to the Altar ({C}{C}), pay {4}
+and Nim returns it (fabricate makes a Servo), then sacrifice the Servo ({C}{C}). The loop nets no mana and each Servo
+drains each opponent 1. Needs {C}{C} to start (two mana, or one more creature sacrificed to the Altar first).
 
 #### Line 4: Gravecrawler + Phyrexian Altar + a Zombie + a payoff
 

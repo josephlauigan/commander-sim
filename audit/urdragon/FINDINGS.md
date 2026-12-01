@@ -13,14 +13,6 @@ JD's decision, not simulated: JD judged the AI too flawed on this strategy to me
 - **Colour identity:** the deck is WUBRG; all three are B.
 - **The cuts are in the current list:** Fact or Fiction, Doubling Season and Ancient Copper Dragon are in the `urdragon` entry of `data/decks.json` (100 cards before and after).
 
-**Results (paired, loose, tier 5, 3,000 games, seed 500000, explain on; binary built 2026-11-30 from the engine commit a571379e; delta is the variant minus the current list, noise is the printed band):**
-- **The whole change** (commander, The Ur-Dragon into the 99, the four cards, Hallowed Fountain): win 27.3% to 23.5%, delta -3.8 points, noise +-2.0.
-- **Only the commander change** (Scion as commander, The Ur-Dragon in for Combat Celebrant, no other card changed): 27.3% to 25.6%, delta -1.7, noise +-1.9.
-- **Only the four cards and the land** (The Ur-Dragon still commander): 27.3% to 25.4%, delta -1.9, noise +-2.0.
-- **Reading:** each half is inside its own noise band; together they are about 1.9 bands. The two halves add to about the full run, so neither alone explains it. The run is one seed, so it is a lean, not a verdict.
-- **What moved (full run):** Scion is on the battlefield much sooner (the commander is resolved by turn 6 in 62% of games, from 23%) and the deck draws about 1.6 fewer cards a game; the "other triggers" damage (Dragon Tempest's trigger and similar) is down about 5.2 a game; combat damage is a little up (+2.0, inside its noise). Scion's ability is used in about half of the games in 20 traced games, mostly to copy an attacker (Old Gnawbone 7 times, Ancient Copper Dragon 5, The Ur-Dragon 6, one each Balefire Dragon and Tiamat); the engine's copy lasts one turn.
-- **What the sim cannot say:** JD judged the AI too flawed on the cheat-in strategy to use these numbers as a verdict on it. Known AI gaps in this run: Entomb was cast in 14.3% of the games it was drawn in; Reanimate and Animate Dead had no plan row (the sim warned they might never be cast); Scion only ever copies three Dragons; the reanimation cards are drawn in about 17% of games.
-
 **The pairs (Out=>In):**
 - **Fact or Fiction => Phyrexian Delver.** A four-mana instant draw for a five-mana creature with a return.
 - **Doubling Season => Buried Alive.** A five-mana enchantment for a three-mana sorcery.
@@ -46,6 +38,14 @@ JD's decision. Simulated afterwards (below), after the engine gained Scion's abi
 - **Commander legality:** Scion of the Ur-Dragon, The Ur-Dragon, Entomb, Reanimate, Animate Dead and Hallowed Fountain are all `legal` in `find --full --legal any`, and none is a Game Changer. Scion is a legendary creature, so it can be the commander.
 - **Colour identity:** the deck is WUBRG. Scion and The Ur-Dragon are WUBRG, Hallowed Fountain is W/U, Entomb, Reanimate and Animate Dead are B.
 - **The cuts are in the current list:** Combat Celebrant, Dragon Tempest, Nature's Lore, Jeska's Will and Cavern of Souls, and The Ur-Dragon as commander, are in `origin/main`'s `urdragon` entry (commander The Ur-Dragon, 100 cards).
+
+**Results (paired, loose, tier 5, 3,000 games, seed 500000, explain on; binary built 2026-11-30 from the engine commit c72071c0's code; delta is the variant minus the current list, noise is the printed band):**
+- **The whole change** (commander, The Ur-Dragon into the 99, the four cards, Hallowed Fountain): win 27.3% to 23.5%, delta -3.8 points, noise +-2.0.
+- **Only the commander change** (Scion as commander, The Ur-Dragon in for Combat Celebrant, no other card changed): 27.3% to 25.6%, delta -1.7, noise +-1.9.
+- **Only the four cards and the land** (The Ur-Dragon still commander): 27.3% to 25.4%, delta -1.9, noise +-2.0.
+- **Reading:** each half is inside its own noise band; together they are about 1.9 bands. The two halves add to about the full run, so neither alone explains it. The run is one seed, so it is a lean, not a verdict.
+- **What moved (full run):** Scion is on the battlefield much sooner (the commander is resolved by turn 6 in 62% of games, from 23%) and the deck draws about 1.6 fewer cards a game; the "other triggers" damage (Dragon Tempest's trigger and similar) is down about 5.2 a game; combat damage is a little up (+2.0, inside its noise). Scion's ability is used in about half of the games in 20 traced games, mostly to copy an attacker (Old Gnawbone 7 times, Ancient Copper Dragon 5, The Ur-Dragon 6, one each Balefire Dragon and Tiamat); the engine's copy lasts one turn.
+- **What the sim cannot say:** JD judged the AI too flawed on the cheat-in strategy to use these numbers as a verdict on it. Known AI gaps in this run: Entomb was cast in 14.3% of the games it was drawn in; Reanimate and Animate Dead had no plan row (the sim warned they might never be cast; they were cast in 54% and 57% of the games they were drawn in); the engine's Scion copy list is fixed (The Ur-Dragon, Old Gnawbone, Ancient Copper Dragon and Korvold; the last is not in this list, so these runs copied three of them); the reanimation cards are drawn in about 17% of games.
 
 **The pairs (Out=>In):**
 - **Scion of the Ur-Dragon (commander) <= The Ur-Dragon (commander).** A commander change; The Ur-Dragon moves into the 99.
