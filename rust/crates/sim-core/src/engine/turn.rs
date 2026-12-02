@@ -1132,6 +1132,9 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         }
         discard_cards(g, p, &cs)?;
     }
+    for pl in g.players.iter_mut() {
+        pl.discard_pending.clear(); // no "that card" trigger of a discard is waiting any more
+    }
     g.player_mut(p).last_turn_end = g.enter_no; // Premature Burial: what entered since this turn ended
     Ok(())
 }

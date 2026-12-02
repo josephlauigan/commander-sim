@@ -719,6 +719,10 @@ pub struct Player {
     pub lost_names: IndexMap<Sym, u32>,
     /// the last turn this player discarded
     pub discarded_turn: Option<TurnStamp>,
+    /// the cards a discard put in this player's graveyard that its "that card" triggers (Necropotence, Moonstone,
+    /// Containment Construct, Tergrid) have not taken out yet: one entry per card, used up by the trigger that takes it
+    /// (`zones::take_discard_pending`). Cleared at cleanup.
+    pub discard_pending: Vec<CardId>,
     /// the cards of this player's with mayhem discarded this turn (kefka.rs)
     pub discard_log: Option<(TurnStamp, Vec<CardId>)>,
     /// extra land drops this turn (Explore)
@@ -983,6 +987,7 @@ impl Player {
             borrowed: vec![],
             lost_names: IndexMap::new(),
             discarded_turn: None,
+            discard_pending: vec![],
             discard_log: None,
             extra_land_now: 0,
             cast_locks: vec![],
