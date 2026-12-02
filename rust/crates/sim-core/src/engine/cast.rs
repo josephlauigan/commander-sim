@@ -701,6 +701,12 @@ pub fn discard_worst(g: &mut Game, p: PlayerId, n: u32) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::choices::discard(g, p, n as usize, "Discard a card");
     }
+    if crate::impls::discard_engine::engine_on(g, p) {
+        // a discard payoff is out: what discarding a card gets is weighed (the old choice stays exact for every other deck)
+        let hand = crate::engine::values::hand_proper(g, p);
+        let picks = crate::impls::discard_engine::pick_discards(g, p, &hand, n as usize);
+        return discard_cards(g, p, &picks);
+    }
     let keep = ai::discard_keep(g, p);
     let picks =
         crate::engine::zones::choose_discards(g, p, n as usize, |g, hand| Some(worst_discard(g, p, hand, &keep)));

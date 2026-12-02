@@ -509,7 +509,7 @@ fn from_abilities(g: &Game, c: CardId) -> Profile {
         }
         // the events card code runs an engine on (cardimpl.ENGINE_EVENTS, as `pool::card_threat_value` reads them);
         // any other live card code on a permanent counts as one engine too (Exploration, Coat of Arms ...)
-        const ENGINE: [Event; 17] = [
+        const ENGINE: [Event; 18] = [
             Event::Options,
             Event::Cast,
             Event::Dies,
@@ -526,6 +526,7 @@ fn from_abilities(g: &Game, c: CardId) -> Profile {
             Event::LandMana,
             Event::GrantKw,
             Event::Discard,
+            Event::DiscardBatch,
             Event::LandGy,
         ];
         let equipment = d.tags.has(Tag::Prot) || d.tags.has(Tag::Cloak); // the pool's equip code runs these
