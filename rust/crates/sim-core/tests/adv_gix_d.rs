@@ -1244,7 +1244,11 @@ fn person_surveil_two_kept_cards_can_be_swapped() {
     let m = perm(&mut g, P0, WHISPERER);
     let [a, b] = top_two(&g)[..] else { unreachable!() };
     let h = person(&mut g, P0, |r, _| if r.starts_with("Order the cards") { Some(1) } else { Some(0) });
-    let ab = sim_core::human::cards::abilities(&g, P0, m).unwrap().into_iter().find(|x| x.label.contains("surveil")).unwrap();
+    let ab = sim_core::human::cards::abilities(&g, P0, m)
+        .unwrap()
+        .into_iter()
+        .find(|x| x.label.contains("surveil"))
+        .unwrap();
     assert!((ab.act)(&mut g, P0, m).unwrap().is_none());
     assert_eq!(top_two(&g), vec![b, a], "the second card is now on top: {:?}", questions(&h));
     let asks = questions(&h).iter().filter(|s| s.starts_with("Order the cards")).count();

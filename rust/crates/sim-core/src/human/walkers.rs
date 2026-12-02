@@ -639,8 +639,7 @@ fn lotv_minus6(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             return Ok(());
         }
         let stuff = rules::stuff_of(g, q);
-        let own = stuff.len() >= 2
-            && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
+        let own = stuff.len() >= 2 && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
         let piles = if own {
             let (mut a, mut b) = (vec![], vec![]);
             for s in stuff {

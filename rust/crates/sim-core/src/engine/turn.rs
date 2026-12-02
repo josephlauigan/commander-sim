@@ -48,8 +48,7 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     if crate::impls::t12_windgrace::lands_enter_untapped(g, p) {
         return false; // --- Tiers 1/2 (windgrace): Spelunking
     }
-    if !matches!(&*d.name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest" | "Wastes")
-        && opp_taps_nonbasic(g, p)
+    if !matches!(&*d.name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest" | "Wastes") && opp_taps_nonbasic(g, p)
     {
         return true;
     }
@@ -356,8 +355,7 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
     let rule = g.db.get(c).enters_rule;
     let l = match rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
+            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
@@ -544,8 +542,7 @@ pub fn true_fetch(name: &str) -> Option<&'static str> {
 pub fn shock_cost(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     match g.db.get(c).enters_rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
+            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             Some(n)
         }

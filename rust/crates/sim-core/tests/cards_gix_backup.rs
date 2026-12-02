@@ -862,7 +862,11 @@ fn liliana_of_the_veil_minus_six_a_person_names_the_target_and_splits_the_piles(
     assert!(q.iter().any(|s| s.contains("which player separates")), "{q:?}");
     assert!(q.iter().any(|s| s.contains("Separate the piles yourself")), "{q:?}");
     assert!(things >= 2);
-    assert_eq!(q.iter().filter(|s| s.contains("goes in which pile")).count(), things, "one answer per permanent: {q:?}");
+    assert_eq!(
+        q.iter().filter(|s| s.contains("goes in which pile")).count(),
+        things,
+        "one answer per permanent: {q:?}"
+    );
     assert_eq!(g.perm(li).loyalty, Some(1), "-6 paid");
     // the AI chooser gives up the pile worth less to it: the Elves; the Titan stays
     assert!(g.perm(titan).on_bf && !g.perm(elves).on_bf, "{:?}", g.log);
@@ -870,13 +874,8 @@ fn liliana_of_the_veil_minus_six_a_person_names_the_target_and_splits_the_piles(
     // the same piles the other way round: the person's split decides what is lost
     let (mut g, li, titan, elves) = lotv_table();
     let _h = person(&mut g, P0, |r, _| {
-        if r.contains("which player separates") {
-            Some(1)
-        } else if r.contains("goes in which pile") {
-            Some(0) // everything in pile 1: the AI sacrifices the empty pile
-        } else {
-            Some(0)
-        }
+        // everything goes in pile 1 (answer 0): the AI sacrifices the empty pile
+        if r.contains("which player separates") { Some(1) } else { Some(0) }
     });
     let ab = lotv_minus6(&g, li);
     assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
@@ -885,13 +884,8 @@ fn liliana_of_the_veil_minus_six_a_person_names_the_target_and_splits_the_piles(
     // declining to split leaves it to the value-balanced split
     let (mut g, li, titan, elves) = lotv_table();
     let h = person(&mut g, P0, |r, _| {
-        if r.contains("which player separates") {
-            Some(1)
-        } else if r.contains("Separate the piles") {
-            Some(1)
-        } else {
-            Some(0)
-        }
+        // the target, then "no" to separating the piles
+        if r.contains("which player separates") || r.contains("Separate the piles") { Some(1) } else { Some(0) }
     });
     let ab = lotv_minus6(&g, li);
     assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
@@ -944,7 +938,8 @@ fn liliana_of_the_veil_minus_six_the_ai_ultimate_is_unchanged() {
         }
     }
     let lost = if sa < sb { pa } else { pb };
-    let lost_perms: Vec<PermId> = lost.iter().filter_map(|s| if let Stuff::Perm(m) = s { Some(*m) } else { None }).collect();
+    let lost_perms: Vec<PermId> =
+        lost.iter().filter_map(|s| if let Stuff::Perm(m) = s { Some(*m) } else { None }).collect();
     let lost_tokens = lost.iter().filter(|s| matches!(s, Stuff::Token("Treasure"))).count() as u32;
     for m in g.player(q).perms.iter().chain(g.player(q).lands.iter()) {
         assert_eq!(a.perm(*m).on_bf, !lost_perms.contains(m), "{:?}: {:?}", g.perm(*m).name, a.log);
