@@ -2,24 +2,27 @@
 //! the cards other lists still run: Marchesa, the Black Rose (a legends list's 99), Coalition Relic, Notion Thief's flash,
 //! Hellkite Tyrant's alternate win, Accursed Marauder, and the shared helpers other modules use (best_steal and steal,
 //! card_etb_value). Deep Analysis, Last Gasp and Tezzeret's Gambit are tags only (data/cards.json).
+//! Tombstone Stairwell (2026-12-01): the Marchesa deck's World enchantment, with its AI rules (see the section below).
 
+use super::common;
 use super::partials::{at_once, remove_card};
-use crate::cards::{CardDb, Types};
+use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{has, pval};
-use crate::engine::zones::{Enter, die, enter, max_by, min_by, sac_worth};
+use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::state::{Ctx, DataKey, Game, Val};
+use crate::sym::intern;
 use crate::tag::Tag;
 
 pub const MARCHESA: &str = "Marchesa, the Black Rose";
@@ -286,6 +289,382 @@ fn marauder(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+// ================================================================== Tombstone Stairwell
+// {2}{B}{B} World Enchantment. Cumulative upkeep {1}{B}. At the beginning of each upkeep, if it is on the battlefield,
+// each player creates a 2/2 black Zombie token with haste named Tombspawn for each creature card in their graveyard.
+// At the beginning of each end step and when it leaves the battlefield, destroy all tokens created with it; they can't
+// be regenerated. A token's origin is `DataKey::Tombspawn` (`Val::Perm` of the Stairwell); a copy of a Tombspawn is
+// not marked (the key is not copiable), so it stays.
+//
+// Rules slots: `upkeep` (the token trigger, then the cumulative upkeep: two stack items, tokens first), `end_step`
+// and `leaves` (one batch destroy). AI slots: `prio` (the cast rule) and `pval`. The AI numbers below are
+// PROVISIONAL: guesses nothing has tuned, accepted by JD as such (2026-12-01) and to be tuned from the paired run.
+const STAIRWELL: &str = "Tombstone Stairwell";
+/// PROVISIONAL: cast only with at least this many creature cards in your own graveyard
+pub const STAIR_MIN_GY: usize = 3;
+/// PROVISIONAL: cast only when one round of the engine (every upkeep) is worth at least this much
+pub const STAIR_CAST_MIN: f64 = 6.0;
+/// PROVISIONAL: what a free Tombspawn is worth to an outlet as fodder
+pub const STAIR_FODDER: f64 = 0.3;
+/// PROVISIONAL: what a point of your life is worth against the opponents' hasty Zombies
+pub const STAIR_LIFE_WEIGHT: f64 = 0.5;
+/// PROVISIONAL: with Propaganda out the opponents' attacks cost them: their threat is scaled by this
+pub const STAIR_PROPAGANDA: f64 = 0.3;
+/// PROVISIONAL: the cast priority of the Stairwell (the plan's outlets and payoffs are 60)
+pub const STAIR_PRIO: i32 = 60;
+/// PROVISIONAL: the cast priority when Gravecrawler (in the graveyard or out), Phyrexian Altar and a death payoff are there
+/// and no other Zombie is. The current Marchesa list has no Gravecrawler (it left on 2026-12-01), so this does nothing there.
+pub const STAIR_PRIO_CRAWLER: i32 = 72;
+/// PROVISIONAL: the AI stops paying the cumulative upkeep after this many age counters (as Mystic Remora)
+pub const STAIR_AGE_CAP: i64 = 3;
+/// PROVISIONAL: the AI pays when a round of the engine is worth this many times the mana of the payment, 2 per age counter
+pub const STAIR_PAY_RATIO: f64 = 1.5;
+/// PROVISIONAL: a doomed Tombspawn is worth this fraction of its normal value to its controller's sacrifices and edicts
+pub const STAIR_DOOMED: f64 = 0.1;
+/// PROVISIONAL: threat value of the Stairwell for opposing removal (Grave Pact is 6.0)
+pub const STAIR_PVAL: f64 = 4.5;
+
+/// the Stairwell is on the battlefield and phased in: its triggers happen
+fn stair_live(g: &Game, s: PermId) -> bool {
+    let x = g.perm(s);
+    x.on_bf && !x.phased
+}
+
+/// m is a Tombspawn whose Stairwell is on the battlefield and phased in: it is destroyed at the next end step whatever
+/// happens (a phased-out Stairwell has no end-step trigger, so its tokens stay and are not doomed)
+pub fn doomed(g: &Game, m: PermId) -> bool {
+    match g.perm(m).data.get(DataKey::Tombspawn) {
+        Some(&Val::Perm(s)) => g.perm(m).token && stair_live(g, s),
+        _ => false,
+    }
+}
+
+/// the phased-in tokens Stairwell `s` made that are on the battlefield now
+fn tombspawn_of(g: &Game, s: PermId) -> Vec<PermId> {
+    g.players
+        .iter()
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && x.token && x.data.get(DataKey::Tombspawn) == Some(&Val::Perm(s))
+        })
+        .collect()
+}
+
+/// creature cards in q's graveyard (a Stairwell counts these as its trigger resolves)
+fn gy_creatures(g: &Game, q: PlayerId) -> usize {
+    g.player(q).gy.iter().filter(|&&c| g.db.get(c).creature).count()
+}
+
+/// p controls a phased-in permanent card of this name
+fn controls_named(g: &Game, p: PlayerId, name: &str) -> bool {
+    g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.cd.is_some() && !x.phased && &*x.name == name
+    })
+}
+
+/// at the beginning of each upkeep: the token trigger (every player, their own graveyard), then, at the controller's own
+/// upkeep, the cumulative upkeep. Two stack items, tokens first (limit L3: a person cannot reorder them): a Stairwell
+/// that is not paid for has made this upkeep's tokens, and its leaving destroys them at once.
+fn stairwell_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    let ctl = g.perm(src).owner;
+    // a copy of the token trigger (`stack::run_copy` runs the hook with trigger id 0) is only the token trigger: the
+    // cumulative upkeep is a separate ability and is not copied
+    let is_copy = g.trig_current == Some(0);
+    if stair_live(g, src)
+        && trigger_window(g, ctl, Some(src), "each player creates Tombspawn tokens", None)?
+        && stair_live(g, src)
+    {
+        tombspawn_wave(g, src, p)?;
+    }
+    if p == ctl
+        && !is_copy
+        && stair_live(g, src)
+        && trigger_window(g, ctl, Some(src), "cumulative upkeep {1}{B}", None)?
+        && stair_live(g, src)
+    {
+        cumulative_upkeep(g, src, ctl)?;
+    }
+    Ok(())
+}
+
+/// each player, in turn order from the player whose upkeep it is, creates a 2/2 black Zombie with haste named Tombspawn
+/// for each creature card in their graveyard. One effect: every count is fixed first and the triggers the tokens queue
+/// wait until all of the tokens exist (the token-entering hooks, Terror of the Peaks' damage and Mirkwood Bats' drain,
+/// run as each player's tokens enter, but what they kill no longer changes a later player's count).
+fn tombspawn_wave(g: &mut Game, src: PermId, p: PlayerId) -> Res {
+    let n_seats = g.players.len();
+    let mut plan: Vec<(PlayerId, usize)> = vec![];
+    for k in 0..n_seats {
+        let q = PlayerId(((p.index() + k) % n_seats) as u8);
+        let n = if g.player(q).alive { gy_creatures(g, q) } else { 0 };
+        if n > 0 {
+            plan.push((q, n));
+        }
+    }
+    g.resolving += 1;
+    let mut r = Ok(());
+    for (q, n) in plan {
+        if g.over || !g.player(q).alive {
+            continue;
+        }
+        let mut spec = Tokens {
+            color: Some(Colors::from_letters("B")),
+            types: vec!["zombie"],
+            sick: false, // haste: it can attack the turn it is made (its Kws carries haste for {T} abilities and equipment)
+            ..Tokens::new(n as u32, 2)
+        };
+        spec.data.set(DataKey::Kws, Val::List(vec![Val::Str("haste")]));
+        spec.data.set(DataKey::Tombspawn, Val::Perm(src));
+        match make_tokens(g, q, spec) {
+            Ok(made) => {
+                // make_tokens names every token "Token" (limit L9: log lines written while they are created say so)
+                for &t in &made {
+                    g.perm_mut(t).name = intern("Tombspawn");
+                }
+                crate::glog!(g, "    Tombstone Stairwell: {} creates {} Tombspawn", g.player(q).name, made.len());
+            }
+            Err(e) => {
+                r = Err(e);
+                break;
+            }
+        }
+    }
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// the cumulative upkeep resolves: an age counter, then pay {1}{B} for each counter or sacrifice the Stairwell
+fn cumulative_upkeep(g: &mut Game, src: PermId, ctl: PlayerId) -> Res {
+    let age = g.perm(src).data.int(DataKey::Age) + 1;
+    g.perm_mut(src).data.set(DataKey::Age, Val::Int(age));
+    let pips = "B".repeat(age as usize);
+    let paid = if human_of(g, ctl).is_some() {
+        // practice mode: pay the cost (coloured pips included), or sacrifice it
+        let what = format!("Tombstone Stairwell (cumulative upkeep, {age} age counters)");
+        let cost: String = format!("{{{age}}}{}", pips.chars().map(|c| format!("{{{c}}}")).collect::<String>());
+        crate::human::mana::pay_cost_ask(g, ctl, age as u32, &pips, &what, Some(format!("{what}: pay {cost}?")))?
+    } else {
+        stairwell_ai_pays(g, src, ctl, age)?
+    };
+    if !paid {
+        crate::glog!(g, "    {} sacrifices Tombstone Stairwell (cumulative upkeep {})", g.player(ctl).name, age);
+        die(g, src, "sac")?;
+    }
+    Ok(())
+}
+
+/// the AI's payment: `cycle` says whether another round is worth the mana (an upkeep is a whole turn's mana), and
+/// Tombspawn sacrificed to Phyrexian Altar or Ashnod's Altar make the mana the lands lack
+fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bool> {
+    if age > STAIR_AGE_CAP || stair_cycle(g, p) < STAIR_PAY_RATIO * 2.0 * age as f64 {
+        return Ok(false);
+    }
+    let n = age as u32;
+    let pips = "B".repeat(age as usize);
+    if !can_pay(g, p, n, &pips, false) {
+        // altar mana from p's fresh Tombspawn (they die at this end step anyway)
+        let toks: Vec<PermId> = tombspawn_of(g, src).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+        let altar = |name: &str| common::outlets(g, p).into_iter().find(|&o| &*g.perm(o).name == name);
+        let (phyrexian, ashnod) = (altar("Phyrexian Altar"), altar("Ashnod's Altar"));
+        let Some((a, b)) = altar_plan(g, p, age, toks.len(), phyrexian.is_some(), ashnod.is_some()) else {
+            return Ok(false);
+        };
+        for (i, &t) in toks.iter().enumerate() {
+            let outlet = if i < a { phyrexian } else { ashnod };
+            if i >= a + b || !g.perm(t).on_bf {
+                break;
+            }
+            if let Some(o) = outlet {
+                common::sac_through(g, p, o, t)?;
+            }
+        }
+    }
+    if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
+        return Ok(false);
+    }
+    pay(g, p, n, &pips, false)?;
+    crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));
+    Ok(true)
+}
+
+/// the fewest Tombspawn p must sacrifice to make the cumulative upkeep payable: (to Phyrexian Altar, to Ashnod's Altar).
+/// A Phyrexian Altar's mana is any colour (it pays a {B} first, then generic); Ashnod's Altar's {C}{C} is generic.
+fn altar_plan(g: &Game, p: PlayerId, age: i64, toks: usize, phy: bool, ash: bool) -> Option<(usize, usize)> {
+    let age = age as usize;
+    for k in 1..=toks.min(2 * age) {
+        for a in (0..=k).rev() {
+            let b = k - a;
+            if (a > 0 && !phy) || (b > 0 && !ash) {
+                continue;
+            }
+            let pips = age - a.min(age);
+            let generic = age.saturating_sub((a - a.min(age)) + 2 * b);
+            if can_pay(g, p, generic as u32, &"B".repeat(pips), false) {
+                return Some((a, b));
+            }
+        }
+    }
+    None
+}
+
+/// at the beginning of each end step (any player's): destroy all tokens this Stairwell made. Before it, the AI seats
+/// that can answer "in response" sacrifice their own doomed tokens through their free outlets when that is worth more
+/// than the destroy alone (limit L4: this happens as the trigger resolves, with triggers resolved in between).
+fn stairwell_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    if !stair_live(g, src) || tombspawn_of(g, src).is_empty() {
+        return Ok(());
+    }
+    let ctl = g.perm(src).owner;
+    if !trigger_window(g, ctl, Some(src), "destroy all Tombspawn", None)? {
+        return Ok(());
+    }
+    let n_seats = g.players.len();
+    for k in 0..n_seats {
+        let q = PlayerId(((p.index() + k) % n_seats) as u8);
+        if !g.player(q).alive || human_of(g, q).is_some() || g.over {
+            continue;
+        }
+        let doomed = tombspawn_of(g, src);
+        if doomed.iter().any(|&m| g.perm(m).owner == q) {
+            common::sac_doomed(g, q, &doomed)?;
+        }
+    }
+    crate::engine::stack::flush_triggers(g)?; // what those sacrifices triggered happens before the destroy
+    destroy_tombspawn(g, src)
+}
+
+/// destroy every Tombspawn of `src` at once (a death of each at the same time, so Grave Pact's edicts find real
+/// creatures); they can't be regenerated. Indestructible ones survive.
+fn destroy_tombspawn(g: &mut Game, src: PermId) -> Res {
+    let victims = tombspawn_of(g, src);
+    if victims.is_empty() {
+        return Ok(());
+    }
+    crate::glog!(g, "    Tombstone Stairwell: {} Tombspawn are destroyed", victims.len());
+    g.batch += 1; // creatures destroyed together die simultaneously
+    let prev_batch = g.cur_batch.replace(g.batch);
+    let prev_noregen = std::mem::replace(&mut g.noregen, true);
+    g.resolving += 1;
+    let mut r = Ok(());
+    for m in victims {
+        r = die(g, m, "destroy");
+        if r.is_err() {
+            break;
+        }
+    }
+    g.resolving -= 1;
+    g.noregen = prev_noregen;
+    g.cur_batch = prev_batch;
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// when it leaves the battlefield: destroy all tokens it made (bounce, destroy, the upkeep sacrifice)
+fn stairwell_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
+    if m != src || tombspawn_of(g, src).is_empty() {
+        return Ok(());
+    }
+    let ctl = g.perm(src).owner;
+    if trigger_window(g, ctl, Some(src), "destroy all Tombspawn", None)? {
+        destroy_tombspawn(g, src)?;
+    }
+    Ok(())
+}
+
+// ------------------------------------------------------------------ the AI's rules (all numbers PROVISIONAL)
+/// what one creature of p's dying is worth to p: the shared estimate (drains, cards, edicts, with copies) plus Marionette
+/// Apprentice, which the shared table leaves out (limit L11: the table is shared with every deck, so it stays as it is)
+fn stair_death_value(g: &Game, p: PlayerId) -> f64 {
+    let mut v = common::death_value(g, p, None);
+    if controls_named(g, p, "Marionette Apprentice") {
+        v += 0.8 * g.opps(p).count() as f64;
+    }
+    v
+}
+
+/// what one round of the Stairwell is worth to p (an upkeep of each alive player): p's own creature cards each make a
+/// Tombspawn that dies (the death payoffs, the creation drain of Mirkwood Bats, fodder for an outlet), each opposing
+/// creature card makes one p's Blood Artists and Syr Konrad pay for, less the damage the opposing Zombies do to p
+fn stair_cycle(g: &Game, p: PlayerId) -> f64 {
+    let alive = g.players.iter().filter(|q| q.alive).count() as f64;
+    let opps = (alive - 1.0).max(1.0);
+    let mine = gy_creatures(g, p) as f64;
+    let bats = if controls_named(g, p, "Mirkwood Bats") { opps } else { 0.0 };
+    let per_mine = stair_death_value(g, p) + bats + STAIR_FODDER;
+    // the value of an opponent's Tombspawn dying to p: each Blood Artist (and the like) 1, Syr Konrad one for each opponent
+    let artists = g
+        .player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Bartist))
+        })
+        .count() as f64;
+    let konrad = if controls_named(g, p, "Syr Konrad, the Grim") { opps } else { 0.0 };
+    let any = artists + konrad;
+    let mut theirs = 0.0;
+    let mut threat = 0.0;
+    for q in g.opps(p) {
+        let n = gy_creatures(g, q) as f64;
+        theirs += n * any;
+        threat += n * 2.0 / opps * STAIR_LIFE_WEIGHT;
+    }
+    if controls_named(g, p, "Propaganda") {
+        threat *= STAIR_PROPAGANDA;
+    }
+    alive * (mine * per_mine + theirs) - threat
+}
+
+/// the cast rule: not into a graveyard that is too thin, one the table fills faster than ours, one under Rest in Peace,
+/// or with no way to use the Zombies; 72 with Gravecrawler, Phyrexian Altar and a payoff and no other Zombie (no
+/// Gravecrawler in the current list: it does nothing there), else 60
+fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+    if gy_creatures(g, p) < STAIR_MIN_GY || repl::no_graveyard(g, p) {
+        return 0;
+    }
+    let opps = (g.players.iter().filter(|q| q.alive).count() as f64 - 1.0).max(1.0);
+    let bats = if controls_named(g, p, "Mirkwood Bats") { opps } else { 0.0 };
+    let dv = stair_death_value(g, p);
+    if dv + bats < 1.0 && common::outlets(g, p).is_empty() {
+        return 0;
+    }
+    if stair_cycle(g, p) < STAIR_CAST_MIN {
+        return 0;
+    }
+    let crawler =
+        controls_named(g, p, "Gravecrawler") || g.player(p).gy.iter().any(|&c| &*g.db.get(c).name == "Gravecrawler");
+    let other_zombie = g.player(p).perms.iter().any(|&m| {
+        g.is_creature(m)
+            && !g.perm(m).phased
+            && &*g.perm(m).name != "Gravecrawler"
+            && crate::engine::values::has_type(g, m, "zombie")
+    });
+    if crawler && controls_named(g, p, "Phyrexian Altar") && dv >= 1.0 && !other_zombie {
+        return STAIR_PRIO_CRAWLER;
+    }
+    STAIR_PRIO
+}
+
+pub fn register_stairwell(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let c = r.card(db, STAIRWELL)?;
+    c.upkeep = Some(stairwell_upkeep);
+    c.end_step = Some(stairwell_end);
+    c.leaves = Some(stairwell_leaves);
+    c.prio = Some(stairwell_prio);
+    c.pval = Some(STAIR_PVAL);
+    Ok(())
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, MARCHESA)?;
     c.etb = Some(marchesa_etb);
@@ -297,5 +676,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Notion Thief")?.hand_options = Some(thief_flash);
     r.card(db, "Hellkite Tyrant")?.upkeep = Some(tyrant);
     r.card(db, "Accursed Marauder")?.etb = Some(marauder);
+    register_stairwell(r, db)?;
     Ok(())
 }

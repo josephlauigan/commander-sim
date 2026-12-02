@@ -1243,6 +1243,84 @@ pub fn sac_before_wipe(g: &mut Game, q: PlayerId, victims: &[PermId]) -> Res<usi
     Ok(n)
 }
 
+/// What a sacrifice of one of q's doomed Tombspawn costs q while an opponent still holds doomed tokens: q's edicts (Grave
+/// Pact) would resolve now and take those, where the simultaneous end-step destroy leaves the opponents their real
+/// creatures. For each edict of q and each opponent holding a doomed token, 0.5 + 0.8 times the value of that opponent's
+/// cheapest nontoken creature (0 when it has none). Shared by `sac_doomed` and the Skullclamp option.
+pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
+    let edicts =
+        g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
+    if edicts == 0 {
+        return 0.0;
+    }
+    let mut penalty = 0.0;
+    for r in g.opps(q) {
+        if !g.player(r).perms.iter().any(|&t| !g.perm(t).phased && super::marchesa::doomed(g, t)) {
+            continue;
+        }
+        let real: Vec<PermId> = g
+            .player(r)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
+            .collect();
+        if let Some(v) = real.iter().map(|&x| pval(g, x)).reduce(f64::min) {
+            penalty += 0.5 + 0.8 * v;
+        }
+    }
+    penalty * edicts as f64
+}
+
+/// Tombstone Stairwell's end step (`impls/marchesa.rs::stairwell_end`): q sacrifices the doomed tokens it controls
+/// (`doomed`: every token the Stairwell made) through its free outlets before they are all destroyed, token by token
+/// while that is worth more than the destroy alone. Every death payoff fires for a destroy as well, so only what a
+/// sacrifice adds counts: the outlet's own gain (altar mana is worth nothing at an end step) and a Mirkwood Bats drain
+/// for each opponent. Against it, an edict of q's (Grave Pact) would resolve while the opponents still hold doomed
+/// tokens and take those, where the simultaneous destroy leaves it their real creatures: for each such opponent
+/// 0.5 + 0.8 times the value of its cheapest nontoken creature, for each edict. Not `sac_before_wipe`, which
+/// sacrifices unconditionally. Returns how many went.
+pub fn sac_doomed(g: &mut Game, q: PlayerId, doomed: &[PermId]) -> Res<usize> {
+    let mine: Vec<PermId> = doomed
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.owner == q && x.on_bf && !x.phased && g.is_creature(m)
+        })
+        .collect();
+    let mut n = 0;
+    for m in mine {
+        if !g.perm(m).on_bf {
+            continue;
+        }
+        let outs: Vec<PermId> = outlets(g, q).into_iter().filter(|&o| o != m).collect();
+        let gain_of =
+            |g: &Game, o: PermId| if outlet_mana(outlet_name(g, q, o)) > 0 { 0.0 } else { outlet_gain(g, q, o) };
+        let Some(&o) = outs.iter().max_by(|&&a, &&b| gain_of(g, a).partial_cmp(&gain_of(g, b)).unwrap()) else {
+            break;
+        };
+        let bats = if g
+            .player(q)
+            .perms
+            .iter()
+            .any(|&x| g.perm(x).cd.is_some() && !g.perm(x).phased && card_name(g, x) == "Mirkwood Bats")
+        {
+            g.opps(q).count() as f64
+        } else {
+            0.0
+        };
+        let gain = gain_of(g, o) + bats;
+        let penalty = edict_penalty(g, q);
+        if gain <= 0.0 || gain <= penalty {
+            break;
+        }
+        sac_through(g, q, o, m)?;
+        n += 1;
+    }
+    Ok(n)
+}
+
 // ======================================================== simple death-trigger creatures
 /// common._dies_other's guard: a creature m died (not src itself if `other`, yours if `yours`, a card if
 /// `nontoken`); then the trigger's window

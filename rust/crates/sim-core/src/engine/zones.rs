@@ -2101,6 +2101,9 @@ pub fn sac_worth(g: &Game, m: PermId) -> f64 {
     if g.player(x.owner).borrowed.contains(&m) {
         return -0.5 * v; // stolen until end of turn: free to lose
     }
+    if x.token && crate::impls::marchesa::doomed(g, m) {
+        return crate::impls::marchesa::STAIR_DOOMED * v; // a Tombspawn dies at the end step anyway: edicts and outlets take it first
+    }
     if g.marchesa_on && g.is_creature(m) && !x.token && x.plus > 0 {
         return cardcode::marchesa_sac_worth(g, m, v);
     }

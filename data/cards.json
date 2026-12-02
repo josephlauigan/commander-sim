@@ -138784,12 +138784,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Cumulative upkeep {1}{B}",
-    "At the beginning of each upkeep, if ~ is on the battlefield, each player creates a 2/2 black Zombie creature token with haste named Tombspawn for each creature card in their graveyard.",
-    "At the beginning of each end step and when ~ leaves the battlefield, destroy all tokens created with ~. They can't be regenerated."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,

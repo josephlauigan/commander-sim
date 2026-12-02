@@ -690,18 +690,38 @@ pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<bool> {
 
 /// `pay_tax` with its own question (None: no question, pay if it can)
 pub fn pay_tax_ask(g: &mut Game, p: PlayerId, n: u32, what: &str, prompt: Option<String>) -> Res<bool> {
+    pay_cost_ask(g, p, n, "", what, prompt)
+}
+
+/// `pay_tax_ask` for a cost with coloured pips too (Tombstone Stairwell's cumulative upkeep: {2}{B}{B}): ask p whether to
+/// pay `generic` and `pips` (None: no question, pay if it can). Paid from p's floating mana first, then by tapping p's sources.
+pub fn pay_cost_ask(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    what: &str,
+    prompt: Option<String>,
+) -> Res<bool> {
     let prev = g.player_mut(p).pool.spending.take();
     let prev_pay = g.pay_for.take();
-    let result = pay_tax_inner(g, p, n, what, prompt);
+    let result = pay_cost_inner(g, p, generic, pips, what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;
     result
 }
 
-fn pay_tax_inner(g: &mut Game, p: PlayerId, n: u32, what: &str, prompt: Option<String>) -> Res<bool> {
+fn pay_cost_inner(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    what: &str,
+    prompt: Option<String>,
+) -> Res<bool> {
     let name = g.player(p).name;
-    if !can_tap_to_pay(g, p, n, "") {
-        crate::glog!(g, "    {} can't pay {{{}}} for {}", name, n, what);
+    if !can_tap_to_pay(g, p, generic, pips) {
+        crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
         return Ok(false);
     }
     if let Some(q) = prompt
@@ -709,16 +729,16 @@ fn pay_tax_inner(g: &mut Game, p: PlayerId, n: u32, what: &str, prompt: Option<S
     {
         return Ok(false);
     }
-    if !tap_to_pay(g, p, n, "")? {
+    if !tap_to_pay(g, p, generic, pips)? {
         return Ok(false);
     }
     let mut pool = std::mem::take(&mut g.player_mut(p).pool);
-    let ok = pool.pay(g, p, n, "");
+    let ok = pool.pay(g, p, generic, pips);
     g.player_mut(p).pool = pool;
     if !ok {
         return Ok(false);
     }
-    crate::glog!(g, "    {} pays {{{}}} for {}", name, n, what);
+    crate::glog!(g, "    {} pays {} for {}", name, cost_text(generic, pips), what);
     Ok(true)
 }
 

@@ -696,7 +696,30 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
                 g.is_creature(m) && !g.perm(m).phased && etgh(g, m) == 1 && (g.perm(m).token || pval(g, m) < 3.0)
             })
             .collect();
-        let Some(m) = min_by(&fod, |x| pval(g, x)) else { continue };
+        // a doomed Tombspawn (Tombstone Stairwell) in the second main phase: it dies at the end step anyway, so the
+        // clamp draws two for {1} (it is no X/1: the clamp's -1/-1 is modelled as its death, so the draw comes early).
+        // A Skullclamp is on one creature at a time and draws when that one dies: once per Skullclamp per turn
+        // (`DataKey::ClampedDoomed`), and never on an indestructible token (the destroy would not kill it)
+        // (not with an edict of ours and an opponent's doomed token on the table: the clamp's death is not simultaneous with
+        // the end-step destroy, so the edict would take that token instead of a real creature: `common::edict_penalty`)
+        let used =
+            g.perm(e).data.get(crate::state::DataKey::ClampedDoomed) == Some(&crate::state::Val::Stamp(g.turn_stamp()));
+        let doomed: Vec<PermId> = if post && !used && crate::impls::common::edict_penalty(g, p) <= 0.0 {
+            g.player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| {
+                    g.is_creature(m)
+                        && !g.perm(m).phased
+                        && crate::impls::marchesa::doomed(g, m)
+                        && !crate::engine::values::indestructible(g, m)
+                })
+                .collect()
+        } else {
+            vec![]
+        };
+        let Some(m) = min_by(&doomed, |x| pval(g, x)).or_else(|| min_by(&fod, |x| pval(g, x))) else { continue };
         o.push(Opt {
             utility: 4.0 - 0.3 * pval(g, m),
             label: "Skullclamp".into(),
@@ -739,6 +762,10 @@ fn skullclamp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "", false)?;
     g.perm_mut(e).attached = Some(m);
+    if crate::impls::marchesa::doomed(g, m) {
+        let st = g.turn_stamp();
+        g.perm_mut(e).data.set(crate::state::DataKey::ClampedDoomed, crate::state::Val::Stamp(st));
+    }
     crate::glog!(g, "  {} Skullclamps {}", g.player(p).name, g.perm(m).name);
     die(g, m, "sba")?;
     draw(g, p, 2, false)?;
@@ -1740,7 +1767,8 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
                     && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
             })
             .count();
-        if good > 0 { risky.push(a) } else { keep.push(a) }
+        // a Tombspawn dies at its end step anyway: never held back
+        if good > 0 && !crate::impls::marchesa::doomed(g, a) { risky.push(a) } else { keep.push(a) }
     }
     if risky.is_empty() {
         return atk;

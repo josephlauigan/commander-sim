@@ -290,6 +290,12 @@ pub enum DataKey {
     /// a permanent made indestructible by a Kyodai (a `Val::List` of `Val::Perm`: each Kyodai that granted it); read in
     /// `chars::has_keyword`, live only while that Kyodai's own `DataKey::Kyodai` list still names the permanent
     KyodaiOn,
+    /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
+    /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
+    Tombspawn,
+    /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
+    /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
+    ClampedDoomed,
 }
 
 /// A value in per-card state.
