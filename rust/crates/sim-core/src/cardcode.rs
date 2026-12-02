@@ -812,6 +812,7 @@ pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         // Blood Moon: a plain Mountain has no enters ability; but the face a modal card entered as is not an ability
         // (Witch-Blessed Meadow stays its colourless land face)
         crate::impls::yoshimaru_cards::moon_land_face(g, l);
+        crate::impls::gix_backup::moon_land_face(g, l);
         return Ok(());
     }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };

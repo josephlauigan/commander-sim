@@ -11,6 +11,7 @@
 //! - **Madness** (`madness_cast`): the card is in exile; the person is asked whether to cast it for the madness cost,
 //!   then for its target (Ichor Slick, Dark Withering), and pays from the pool and the untapped sources. Declining (or
 //!   cancelling the target) puts the card into the graveyard.
+//! - **Doom Whisperer** (`whisperer`): "Pay 2 life: Surveil 2", any time the life can be paid; the person picks the cards.
 //! - **Rankle, Master of Pranks** (`rankle_modes`): "choose any number": one yes/no for each of the three modes.
 //! - **Tergrid, God of Fright** (`tergrid_takes`): "you may put that card onto the battlefield": the person is asked.
 //!   **Tergrid's Lantern** (the back face, `impls/opp_discard.rs`): a person casts it from the hand and activates it
@@ -23,8 +24,8 @@ use crate::engine::values::{colors_of, hand_proper, protected_from};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::gix_outlets;
 use crate::impls::tymna_cards::hexproof_from;
+use crate::impls::{gix_backup, gix_outlets};
 use crate::state::{Ctx, Game};
 use crate::sym::intern;
 
@@ -46,8 +47,20 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
             ),
             ability("{3}{B}: untap Tergrid's Lantern", lantern_untap),
         ],
+        "Doom Whisperer" => {
+            vec![ability("Pay 2 life: surveil 2 (look at the top two cards, put any into your graveyard)", whisperer)]
+        }
         _ => return None,
     })
+}
+
+/// Doom Whisperer: "Pay 2 life: Surveil 2." any time; the person chooses the cards (`cardcode::scry`)
+fn whisperer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if !gix_backup::whisperer_usable(g, p, m) {
+        return Ok(Some("You can't pay 2 life for Doom Whisperer's ability.".into()));
+    }
+    gix_backup::surveil(g, m, p)?;
+    Ok(None)
 }
 
 fn cryptbreaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {

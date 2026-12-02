@@ -35377,22 +35377,7 @@
    "pow": 6,
    "tgh": 6,
    "bomb": 6,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "life": 2
-     },
-     "effects": [
-      {
-       "do": "surveil",
-       "n": 2
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "flying",
@@ -35407,7 +35392,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 5,

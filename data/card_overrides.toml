@@ -496,6 +496,14 @@ pool_remove_tags = ["tok", "tokp"]
 # --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
 dsl = []
 
+["Doom Whisperer"]
+# --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
+dsl = []
+
+["Fell the Profane // Fell Mire"]
+# --- gix (D): the spell side stays compiled; the land face is card code (the Witch-Blessed Meadow pattern)
+paths_ok = "compiled: the spell side (destroy target creature or planeswalker); card code: the land face only (land_cols makes {B}, land_etb marks it LandFace as it enters (under Blood Moon cardcode::land_etb marks it instead), hand_options plays it as a land), which no compiled ability covers (impls/gix_backup.rs)"
+
 ["Zombie Infestation"]
 # --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
 dsl = []

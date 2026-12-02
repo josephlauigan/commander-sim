@@ -169,10 +169,11 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), none is below
-  Full. Eight are Full-auto, compiled from the Oracle text and not hand-verified: Bitterblossom, Bitterbloom Bearer,
-  Drana, Liberator of Malakir, Doom Whisperer, Hero's Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell
-  the Profane // Fell Mire.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), one is below
+  Full: Drana, Liberator of Malakir (Approximate).
+- **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
+  combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
+  she connects. The counters themselves, on every attacking creature of yours, are right.
 - **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
   can cast and use the Lantern.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
