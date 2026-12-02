@@ -77,9 +77,13 @@ fn is_spare_after(g: &Game, p: PlayerId, c: CardId, held: u32) -> bool {
             || super::madness::would_cast(g, p, c, held))
 }
 
-/// the cards the small outlets discard (Cryptbreaker, Zombie Infestation, Bog Witch): the spare cards of the hand
-fn outlet_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
-    hand_proper(g, p).into_iter().filter(|&c| is_spare(g, p, c)).collect()
+/// the mana Cryptbreaker's {1}{B} takes before its discard: a madness card must still be payable after it
+const CRYPTBREAKER_COST: u32 = 2;
+
+/// the cards the small outlets discard (Cryptbreaker, Zombie Infestation, Bog Witch): the spare cards of the hand,
+/// after `held` more mana is spent on the outlet's own cost
+fn outlet_discards(g: &Game, p: PlayerId, held: u32) -> Vec<CardId> {
+    hand_proper(g, p).into_iter().filter(|&c| is_spare_after(g, p, c, held)).collect()
 }
 
 /// the cards Gix's ability discards: the spare cards of the hand, after the {4}{B}{B}{B} is paid, so a madness card is
@@ -127,9 +131,9 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
     }
     let x = g.perm(src);
     if !x.tapped && x.on_bf && !crate::engine::combat::tap_sick(g, src) && can_pay(g, p, 1, "B", false) {
-        if let Some(cs) = spare_cards(g, p, 1) {
-            let utility =
-                0.9 + if post.is_none() { 0.3 } else { 0.0 } + (discard_bonus(g, p, cs[0]) / 100.0).clamp(0.0, 1.0);
+        if let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) {
+            let bonus = discard_bonus_after(g, p, cs[0], CRYPTBREAKER_COST);
+            let utility = 0.9 + if post.is_none() { 0.3 } else { 0.0 } + (bonus / 100.0).clamp(0.0, 1.0);
             o.push(ability(
                 utility,
                 "Cryptbreaker ({1}{B}, {T}, discard: a Zombie)".into(),
@@ -143,9 +147,9 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
 }
 
 /// the n cards the AI discards to an outlet's own cost: ones it is glad to lose (`outlet_discards`), the cheapest to lose
-/// first; None when there are fewer than n
-fn spare_cards(g: &Game, p: PlayerId, n: usize) -> Option<Vec<CardId>> {
-    let ok = outlet_discards(g, p);
+/// first; None when there are fewer than n. `held`: the mana the outlet's own cost takes first
+fn spare_cards(g: &Game, p: PlayerId, n: usize, held: u32) -> Option<Vec<CardId>> {
+    let ok = outlet_discards(g, p, held);
     (ok.len() >= n).then(|| pick_discards(g, p, &ok, n))
 }
 
@@ -170,7 +174,7 @@ fn cryptbreaker_token_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
     {
         return Ok(false);
     }
-    let Some(cs) = spare_cards(g, p, 1) else { return Ok(false) };
+    let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) else { return Ok(false) };
     pay(g, p, 1, "B", false)?;
     g.perm_mut(src).tapped = true;
     super::t0_captain::became_tapped(g, src);
@@ -190,7 +194,7 @@ fn infestation_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>)
     if g.perm(src).owner != p {
         return Ok(vec![]);
     }
-    let Some(cs) = spare_cards(g, p, 2) else { return Ok(vec![]) };
+    let Some(cs) = spare_cards(g, p, 2, 0) else { return Ok(vec![]) };
     let bonus: f64 = cs.iter().map(|&c| discard_bonus(g, p, c)).sum();
     Ok(vec![ability(
         1.0 + (bonus / 100.0).clamp(0.0, 1.0),
@@ -205,7 +209,7 @@ fn infestation_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     if g.perm(src).owner != p || !g.perm(src).on_bf || cardcode::ability_locked(g, src, p) {
         return Ok(false);
     }
-    let Some(cs) = spare_cards(g, p, 2) else { return Ok(false) };
+    let Some(cs) = spare_cards(g, p, 2, 0) else { return Ok(false) };
     zombie_ability(g, src, p, &cs)
 }
 

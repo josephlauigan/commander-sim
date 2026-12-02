@@ -205,6 +205,29 @@ fn cryptbreaker_ai_throws_away_no_good_card_for_a_zombie() {
 }
 
 #[test]
+fn cryptbreaker_ai_keeps_a_madness_card_its_own_cost_would_leave_unpaid() {
+    // Dark Withering (madness {B}) is spare only when the mana left after Cryptbreaker's {1}{B} still pays for it
+    let mut g = gix_table();
+    let cb = perm(&mut g, P0, CRYPT);
+    // (the AI values a removal spell by its target: against a Mulldrifter Withering is worth 8, below `CHEAP_WORTH`)
+    let victim = perm(&mut g, P1, "Craterhoof Behemoth");
+    let w = hand(&mut g, P0, &["Dark Withering"])[0];
+    // the card is worth keeping on its own (`gix_outlets::CHEAP_WORTH` is 35): only its madness could make it spare
+    assert!(sim_core::engine::tutors::card_worth(&g, P0, w, false) >= 35.0);
+    lands(&mut g, P0, "Swamp", 2, false);
+    assert!(
+        options(&mut g, cb, P0, Some(false)).iter().all(|x| !x.label.contains("discard: a Zombie")),
+        "two Swamps: the Zombie would leave nothing for the madness cast"
+    );
+    lands(&mut g, P0, "Swamp", 1, false);
+    let o = options(&mut g, cb, P0, Some(false));
+    let tok = o.iter().find(|x| x.label.contains("discard: a Zombie")).expect("three Swamps: {B} is left");
+    assert!(perform(&mut g, P0, tok));
+    assert!(!g.perm(victim).on_bf, "Dark Withering was cast for {{B}}: {:?}", g.log);
+    assert_eq!(zombie_tokens(&g, P0), 1);
+}
+
+#[test]
 fn cryptbreaker_taps_three_zombies_sick_ok_changeling_counts() {
     let mut g = gix_table();
     let cb = perm(&mut g, P0, CRYPT); // itself a Zombie
