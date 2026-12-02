@@ -46,7 +46,7 @@ The list has 65 noncommander spells and 34 lands. Its recurring package cores in
 |---|---|---|
 | Undying, counters and combo pieces (4) | Mikaeus, Triskelion, Yawgmoth, Arnim Zola | Mikaeus gives undying; Triskelion enters with counters; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
 | Tutors (5) | Diabolic Intent, Beseech the Mirror, Gamble, Grim Tutor, Diabolic Tutor | Find Mikaeus and the loop piece, or the engine the hand is missing (Grim Servant is a sixth tutor, in the enters-the-battlefield row). Diabolic Intent ({1}{B}) needs a creature to sacrifice as an additional cost: a token or a cheap body. Beseech the Mirror ({1}{B}{B}{B}) bargained (sacrifice an artifact, enchantment or token as you cast it) casts the card it finds free if its mana value is 4 or less, otherwise the card goes to hand. See "What to tutor for" |
-| Edict body (1) | Fleshbag Marauder | Fleshbag Marauder ({2}{B}, 3/1 Zombie Warrior): when it enters, each player sacrifices a creature of their choice. The third edict creature beside Accursed Marauder and Plaguecrafter. It is a non-Human, so Mikaeus gives it undying and +1/+1 and Marchesa returns it with a counter, and every return replays the edict. The edict is symmetric: you sacrifice a creature too, so keep a token or an expendable body out first and sacrifice that to it. It is weak on an empty board, where the only creature you can give up is Fleshbag itself. While Tombstone Stairwell is out, the opponents' Tombspawn eat the edict, and so does your own doomed one (without Eldrazi Monument). It is never a Yawgmoth body (see Line 2) |
+| Edict body (1) | Fleshbag Marauder | Fleshbag Marauder ({2}{B}, 3/1 Zombie Warrior): when it enters, each player sacrifices a creature of their choice. The third edict creature beside Accursed Marauder and Plaguecrafter. It is a non-Human, so Mikaeus gives it undying and +1/+1: undying returns it with a +1/+1 counter, and Marchesa returns it at the next end step if it died with a counter. Every return replays the edict. The edict is symmetric: you sacrifice a creature too, so keep a token or an expendable body out first and sacrifice that to it. On an empty board you give up Fleshbag itself: it trades itself for one creature of each opponent, and with Mikaeus it comes back and does it again (see Rule 0). While Tombstone Stairwell is out, the opponents' Tombspawn eat the edict, and so does your own doomed one (without Eldrazi Monument). It is a Yawgmoth body only next to Pawn of Ulamog or Carrier Thrall (see Line 2) |
 | Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff and Grave Pact, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out or under Eldrazi Monument it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
 | Free outlet and drain (2) | Altar of Dementia, Syr Konrad, the Grim | Altar of Dementia ({2}): sacrifice a creature for free and target player mills cards equal to its power, another free outlet beside Ashnod's Altar, Phyrexian Altar, Viscera Seer, Carrion Feeder and Woe Strider. Syr Konrad ({3}{B}{B}, 5/4 Human Knight): deals 1 damage to each opponent whenever another creature dies, whenever a creature card is put into a graveyard from anywhere other than the battlefield (milled, discarded, an Altar of Dementia sacrifice's mill) and whenever a creature card leaves your graveyard: every undying return, every Marchesa return and Sauron's attack, a second ping on top of the death ping for each creature that comes back; {1}{B}: each player mills a card. He is a Human, so Mikaeus gives him no undying |
 | Enters-the-battlefield creatures (8) | Accursed Marauder, Plaguecrafter, Fleshbag Marauder, Gonti, Grim Servant, Grave Titan, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Accursed Marauder, Plaguecrafter, Fleshbag Marauder), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), BBB (Priest), a copied enters trigger (Sauron) |
@@ -95,10 +95,14 @@ creatures** (call them A and B, neither with a +1/+1 counter), the loop runs:
   creatures. With one, the loop stalls. Tokens do not return.
 - Each creature must survive the other's -1/-1 counter: with Mikaeus's +1/+1, a creature with printed toughness 1 (Blood
   Artist, Viscera Seer) does.
-- **Never use Fleshbag Marauder or Accursed Marauder as one of the two bodies.** Each return replays its edict and you
-  sacrifice a creature too (Fleshbag takes tokens as well, Accursed Marauder only nontoken creatures), so every return costs
-  you another creature and the loop eats its own bodies. Use Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog, Carrier Thrall, Woe Strider or Hexing
-  Squelcher.
+- **Fleshbag Marauder needs a spare creature for its edict on every return,** and Accursed Marauder a nontoken one: each return
+  replays the edict and you sacrifice a creature too (Fleshbag takes tokens as well). With an ordinary partner every return
+  costs you a creature and the loop runs out of bodies, so neither is one of the two bodies.
+  - **Exception: Fleshbag next to Pawn of Ulamog or Carrier Thrall.** Their Spawn or Scion pays the edict on each return, so the
+    loop runs. Start with the partner's death, so a token exists before Fleshbag first returns. Every Fleshbag return then also
+    makes every opponent sacrifice a creature. Accursed Marauder cannot use the token and stays out.
+  - Otherwise use Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog, Carrier Thrall, Woe Strider or Hexing
+    Squelcher.
 
 #### Line 3: Sauron's attack replays an enters trigger
 
@@ -256,7 +260,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 |---|---|---|
 | Mikaeus out, no Triskelion, 6 mana for Triskelion | Triskelion | Line 1. Cast it second |
 | Triskelion out, no Mikaeus | Mikaeus | He is a creature: bring him down when the table can't answer. {3}{B}{B}{B} |
-| Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter. Never Fleshbag Marauder or Accursed Marauder: each return replays the edict and costs you another creature |
+| Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter. Never Accursed Marauder (each return replays its edict and costs you a nontoken creature). Fleshbag Marauder only next to Pawn of Ulamog or Carrier Thrall, whose token pays its edict |
 | Beseech the Mirror, with a spare rock, a Treasure, a token or a Tombstone Stairwell you are about to let go to bargain | The card of mana value 4 or less you want now: Yawgmoth, Grave Pact, Mirkwood Bats, Priest of Forgotten Gods, Skullclamp, an Altar or Grim Servant | A bargained Beseech casts it free the same turn; without a bargain the card goes to hand and you pay for it. A Black Market Connections Treasure or Mercenary is bargain fodder, and so is Tombstone Stairwell itself (mana value 4, a free cast) |
 | Two or more creature cards in your graveyard, a payoff, Syr Konrad, Skullclamp or Yawgmoth out, no loop piece one tutor away | Tombstone Stairwell | Cast it on the board the Stairwell paragraph above allows |
 | Two or more creatures on the board (one expendable), five mana, and the Stairwell in hand or three creature cards in your graveyard | Eldrazi Monument | Diabolic Intent, Gamble, Grim Tutor and Diabolic Tutor find it; Beseech the Mirror cannot cast it free (mana value 5, so it goes to hand and you pay for it); Grim Servant finds it only at devotion to black 5 or more (the Monument and Tombspawn add none). Cast it first and the Stairwell a turn later, with a counter held |
@@ -370,6 +374,7 @@ Unhallowed ({3}{B}{B}{B}), either on the battlefield or as Sauron's one-turn tok
 
 - Mikaeus + Triskelion (two cards, 12 mana);
 - Mikaeus + Yawgmoth + two other non-Human creatures and a death payoff (13 mana with Blood Artist as the payoff and one body, and Viscera Seer as the other);
+- Mikaeus + Yawgmoth + Fleshbag Marauder + Pawn of Ulamog or Carrier Thrall (16 mana with Pawn, 15 with Thrall; the token pays Fleshbag's edict on every return, which also makes every opponent sacrifice a creature, and a death payoff finishes the life totals);
 - Sauron + a Mikaeus in your graveyard + Triskelion (11 mana over two turns: Sauron one turn, then Triskelion cast in the second main phase of the turn Sauron attacks, after the Mikaeus token exists; add a free outlet if Eldrazi Monument is out).
 
 There are no cheap loops: no infinite works without a Mikaeus, and none costs less than 11 mana in all. Five tutors (Diabolic
@@ -380,13 +385,17 @@ the list higher than this section does; in play it is one drain per Tombspawn at
 it ends when you decline the upkeep, not a loop. Tell the table before the game; if the group plays Bracket 3 without infinite combos, agree to win
 through the drain instead, or take out Mikaeus, the Unhallowed: every loop needs him or a copy of him.
 
-Two engines to name at Rule 0:
+Three engines to name at Rule 0:
 
 - **Tombstone Stairwell + Eldrazi Monument** can make a permanent army of 10 or more fliers in one round (three creature cards in
   your graveyard is enough): the Stairwell's tokens are indestructible and stay when it leaves. It is built in the open over a round of
   upkeeps and any artifact answer ends it, but say so before the game.
 - **Eldrazi Monument + Grave Pact** is an edict on every opponent at each of your upkeeps, a grinding engine that is fair but slow
   and visible.
+- **Marchesa + Mikaeus + Fleshbag Marauder** (13 mana, three cards; four with Grave Pact) is an edict on every opponent at each of
+  your end steps. Fleshbag enters and you sacrifice it; Mikaeus returns it with a counter, it enters again and you sacrifice it
+  again; it dies with a counter and Marchesa returns it at the next end step. That is two edicts a turn, four with Grave Pact. It is
+  not infinite and needs no outlet.
 
 **Check before adding a card.** Reassembling Skeleton, Gravecrawler and Nim Deathmantle each reopen a cheap loop with the
 Altars and Pawn of Ulamog (Skeleton with Phyrexian Altar and Pawn; Gravecrawler with Phyrexian Altar, a Zombie and Pawn; Nim
