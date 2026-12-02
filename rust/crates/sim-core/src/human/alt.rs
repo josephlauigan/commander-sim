@@ -62,19 +62,18 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
     if super::specs::spec(&g.db.get(c).name).is_some() {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
-    if crate::engine::values::silenced(g, p) {
-        return Ok(vec![]);
-    }
+    // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
+    let silenced = crate::engine::values::silenced(g, p);
     // cycling and channel are activated abilities from the hand: any time the person has priority, not only at the
     // card's own casting speed
     let on_time = timing_ok(g, p, c);
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
-        .filter(|o| on_time || instant_ability(&o.label))
+        .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && on_time {
+    if out.is_empty() && on_time && !silenced {
         out.extend(forced_hand(g, c));
     }
     Ok(out)

@@ -2393,7 +2393,7 @@ fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let arg = (c.0 as i64) | ((n as i64) << 16) | ((t.0 as i64) << 24);
-    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Otawara -> {}", name_of(g, t)), otawara_go, arg)])
+    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Channel Otawara -> {}", name_of(g, t)), otawara_go, arg)])
 }
 
 fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

@@ -1395,6 +1395,9 @@ fn cast_normally(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards._cycle(2)
 fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some(format!("Can't cycle {}: it is not in your hand.", cname(g, c)))); // an exiled card held there
+    }
     if let Some(why) = super::mana::cost_problem(g, p, 2, "") {
         return Ok(Some(format!("Can't cycle {}. {why}", cname(g, c))));
     }
