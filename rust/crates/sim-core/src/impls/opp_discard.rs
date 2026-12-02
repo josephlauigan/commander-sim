@@ -136,6 +136,14 @@ fn temple_land_etb(g: &mut Game, _p: PlayerId, l: PermId) -> Res {
     Ok(())
 }
 
+/// the face a modal card entered as is a characteristic, not an ability: Blood Moon makes the Temple a Mountain but does
+/// not turn it back into the creature (`cardcode::land_etb` runs no land's enters hook under Blood Moon and calls this)
+pub(crate) fn moon_land_face(g: &mut Game, l: PermId) {
+    if &*g.db.get(g.perm(l).card()).name == ACLAZOTZ {
+        g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
+    }
+}
+
 /// why the Temple l of p's cannot transform now (the activation rules; the cost is `temple_cost_problem`)
 fn temple_problem(g: &Game, p: PlayerId, l: PermId) -> Option<String> {
     let x = g.perm(l);
