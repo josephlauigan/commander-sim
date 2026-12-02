@@ -92,7 +92,19 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         for b in ["Plains", "Island", "Swamp", "Mountain", "Forest"] {
             lands(&mut g, P0, b, 3, false);
         }
-        let m = if land { lands(&mut g, P0, name, 1, false)[0] } else { perm(&mut g, P0, name) };
+        let m = if land {
+            lands(&mut g, P0, name, 1, false)[0]
+        } else if name == "Tergrid, God of Fright // Tergrid's Lantern" {
+            perm(&mut g, P0, "Tergrid's Lantern") // the back face is the permanent with the ability
+        } else if name == "Aclazotz, Deepest Betrayal // Temple of the Dead" {
+            // the back face is a land: the Temple of the Dead, with a player holding one card or fewer
+            g.player_mut(P1).hand.truncate(1);
+            let l = lands(&mut g, P0, name, 1, false)[0];
+            g.perm_mut(l).data.set(sim_core::state::DataKey::LandFace, sim_core::state::Val::Bool(true));
+            l
+        } else {
+            perm(&mut g, P0, name)
+        };
         if key == "trostani" {
             // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
             // {1}{G}{W} (which also needs a creature token to copy)
