@@ -266,6 +266,8 @@ pub const BORROWED: &[&str] = &[
     "Urborg Syphon-Mage",
     "Sakura-Tribe Elder",
     "Jace's Archivist",
+    "Cryptbreaker",
+    "Bog Witch",
 ];
 
 /// is this hook option (a label from Marvin's `options`) one a borrowed person path replaces?

@@ -16,7 +16,8 @@ use crate::engine::stack::{abilities_answered, ability_window, counter_window, s
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by, min_by,
+    Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
+    min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
@@ -2131,23 +2132,19 @@ fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 // ======================================================== Gix, Yawgmoth Praetor
-/// the cards the ability discards: cards of little use
-fn gix_junk(g: &Game, p: PlayerId) -> Vec<CardId> {
-    g.player(p).hand.iter().copied().filter(|&c| card_worth(g, p, c, false) < 35.0).collect()
-}
-
 fn gix_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     first_max(&g.opps(p).collect::<Vec<_>>(), |q| g.player(q).library.len())
 }
 
-/// Full: {4}{B}{B}{B}, discard X junk cards: plays the top X of an opponent's library free. The spells stay that
-/// opponent's (their graveyard afterwards); a land played this way counts as yours when it leaves (lands have one
-/// owner field, which is also their controller).
+/// Full: {4}{B}{B}{B}, discard X cards: plays the top X of an opponent's library free. The AI discards the cards of little
+/// use and the cards a discard payoff pays for (`gix_outlets::gix_discards`): ONE discard event, whose payoffs resolve
+/// before the ability. The spells stay that opponent's (their graveyard afterwards); a land played this way counts as
+/// yours when it leaves (lands have one owner field, which is also their controller).
 fn gix(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if g.perm(src).owner != p || post != Some(false) || !can_pay(g, p, 4, "BBB", false) {
         return Ok(vec![]);
     }
-    let junk = gix_junk(g, p);
+    let junk = super::gix_outlets::gix_discards(g, p);
     if junk.len() < 2 {
         return Ok(vec![]);
     }
@@ -2157,18 +2154,13 @@ fn gix(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
 }
 
 fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let junk = gix_junk(g, p);
+    let junk = super::gix_outlets::gix_discards(g, p);
     let Some(q) = gix_target(g, p) else { return Ok(false) };
     if !can_pay(g, p, 4, "BBB", false) {
         return Ok(false);
     }
     pay(g, p, 4, "BBB", false)?;
-    for &c in &junk {
-        let pl = g.player_mut(p);
-        if remove_card(&mut pl.hand, c) {
-            pl.gy.push(c);
-        }
-    }
+    discard_cards(g, p, &junk)?; // one discard event: the payoffs resolve here, before the ability
     let label = format!("exile the top {} of a library", junk.len());
     if !ability_window(g, p, Some(src), &label, Some(6.0), None)? {
         return Ok(true);
@@ -2179,10 +2171,14 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} activates Gix: exiles {} cards of {}", pname(g, p), top.len(), pname(g, q));
     for c in top {
-        let d = g.db.get(c);
-        if d.land && g.player(p).lands.len() < 20 {
-            g.add_land(p, c, false);
-        } else if !d.land && castable(g, p, c, "hand") {
+        let is_land = g.db.get(c).land;
+        // a land: played only in its controller's own turn with the land drop unused (the other lands stay exiled);
+        // a spell: cast with X = 0
+        let land_ok = g.active == Some(p)
+            && g.player(p).lands_played < 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
+        if is_land && land_ok {
+            crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
+        } else if !is_land && castable(g, p, c, "hand") {
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
             g.player_mut(q).exile.push(c);

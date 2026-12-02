@@ -117,8 +117,11 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 cands.retain(|&m| colors_of(g, m).has('G'));
             }
             let treasure = art && g.player(p).treasures > 0;
+            // "sacrifice a creature or discard a card" (Bone Shards): discarding is the other way to pay
+            let discard_too =
+                t.contains("discard a card") && crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c);
             if cands.is_empty() && !treasure {
-                // nothing to sacrifice: the cost can't be paid
+                // nothing to sacrifice: the cost can't be paid (unless it can be discarded for: the code below)
             } else if dry {
                 choice = Some(Choice::Sac(if cands.is_empty() { Fodder::Treasure } else { Fodder::Perm(cands[0]) }));
             } else {
@@ -129,17 +132,27 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 if treasure {
                     labels.push("a Treasure token".into());
                 }
-                let prompt = format!("{}: sacrifice which permanent?", g.db.get(c).name);
+                if discard_too {
+                    labels.push("discard a card".into());
+                }
+                let or = if discard_too { " (or discard a card)" } else { "" };
+                let prompt = format!("{}: sacrifice which permanent{or}?", g.db.get(c).name);
                 // cancelling stops the cast: the person's cast pays this before its mana (`human::cast_inner`)
                 let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?
                 else {
                     return Ok(false);
                 };
-                choice = Some(Choice::Sac(if k == cands.len() { Fodder::Treasure } else { Fodder::Perm(cands[k]) }));
+                choice = Some(if discard_too && k == labels.len() - 1 {
+                    Choice::Discard
+                } else {
+                    Choice::Sac(if k == cands.len() && treasure { Fodder::Treasure } else { Fodder::Perm(cands[k]) })
+                });
             }
         } else if let Some(what) = sac_phrase(&t)
             && let Some(f) = sac_fodder(g, p, &what, None)
             && (f == Fodder::Treasure || matches!(f, Fodder::Perm(m) if pval(g, m) < 4.0) || !t.contains("discard"))
+            // a discard payoff is out (Bone Shards: "sacrifice a creature or discard a card"): the discard pays
+            && !(t.contains("discard a card") && crate::impls::gix_outlets::prefer_discard_but(g, p, Some(c)))
         {
             choice = Some(Choice::Sac(f));
         }
@@ -209,21 +222,30 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 discard_cards(g, p, &[x])?;
             }
             Choice::Discard => {
-                let others: Vec<CardId> =
-                    crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
-                let others = crate::ai::rules::spare_tutored(g, p, &others).unwrap_or(others); // --- phase4-rules
-                let lands: Vec<CardId> = others.iter().copied().filter(|&x| g.db.get(x).land).collect();
-                let spells: Vec<CardId> = others.iter().copied().filter(|&x| !g.db.get(x).land).collect();
-                let x = if lands.len() > 2 || spells.is_empty() {
-                    lands[0]
-                } else {
-                    min_by(&spells, |y| card_worth(g, p, y, false)).unwrap()
-                };
+                let x = cost_discard_pick(g, p, c);
                 discard_cards(g, p, &[x])?;
             }
         }
     }
     Ok(true)
+}
+
+/// the card the AI discards as an additional cost of the spell `c` (c itself is never the card; the hand has another
+/// card): with a discard payoff out the card whose discard pays most (`discard_engine::pick_discards`), else a spare
+/// land, else the least valuable spell
+pub fn cost_discard_pick(g: &Game, p: PlayerId, c: CardId) -> CardId {
+    let others: Vec<CardId> = crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
+    if crate::impls::discard_engine::engine_on(g, p) {
+        return crate::impls::discard_engine::pick_discards(g, p, &others, 1)[0];
+    }
+    let others = crate::ai::rules::spare_tutored(g, p, &others).unwrap_or(others); // --- phase4-rules
+    let lands: Vec<CardId> = others.iter().copied().filter(|&x| g.db.get(x).land).collect();
+    let spells: Vec<CardId> = others.iter().copied().filter(|&x| !g.db.get(x).land).collect();
+    if lands.len() > 2 || spells.is_empty() {
+        lands[0]
+    } else {
+        min_by(&spells, |y| card_worth(g, p, y, false)).unwrap()
+    }
 }
 
 /// the permanent kind an additional cost sacrifices ("sacrifice a creature" -> "creature")
@@ -1237,17 +1259,11 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if perm {
         if t.has(Tag::Moxd) {
             // Mox Diamond: discard a land card instead, or it goes to the graveyard
-            let lands: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
-            if lands.is_empty() {
+            if !mox_discard(g, p)? {
                 g.player_mut(p).gy.push(c);
-                crate::glog!(g, "    Mox Diamond goes to the graveyard (no land to discard)");
+                crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
                 return Ok(());
             }
-            let x = min_by(&lands, |l| crate::engine::zones::mox_discard_key(g, p, l)).unwrap();
-            let pl = g.player_mut(p);
-            let i = pl.hand.iter().position(|&y| y == x).unwrap();
-            pl.hand.remove(i);
-            pl.gy.push(x);
         }
         g.entering_spent = ctx.mana_spent; // Chalice of the Void: X is half the mana paid
         let prev = std::mem::replace(&mut g.cast_target, ctx.target); // an Aura's target, chosen as cast

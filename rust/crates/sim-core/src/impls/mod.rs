@@ -34,6 +34,7 @@ pub mod garland;
 pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
+pub mod gix_outlets; // --- gix (2026-12-02): the discard outlets (Cryptbreaker's draw, Smuggler's Copter, Bog Witch, Bitter Triumph)
 pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
 pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
@@ -270,5 +271,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
     guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
     discard_engine::register(&mut r, db)?; // --- gix: the discard payoffs, cycling, Necropotence
+    gix_outlets::register(&mut r, db)?; // --- gix: Cryptbreaker, Smuggler's Copter, Bog Witch
     Ok(r)
 }

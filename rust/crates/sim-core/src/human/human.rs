@@ -1205,7 +1205,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut discard_cost = false;
     if cname == "Bitter Triumph" {
         // additional cost: discard a card, or pay 3 life
-        let others = g.player(p).hand.iter().any(|&x| x != c);
+        let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
         let mut labels = vec!["pay 3 life".to_string()];
         if others {
             labels.push("discard a card".into());
@@ -1410,7 +1410,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         choices::sac_artifact_or_creature(g, p, &cname)?;
     }
     if discard_cost {
-        let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&y| y != c).collect();
+        let others: Vec<CardId> = engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c).collect();
         let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
         zones::discard_cards(g, p, &[x])?;
         ctx.paid_otherwise = true;

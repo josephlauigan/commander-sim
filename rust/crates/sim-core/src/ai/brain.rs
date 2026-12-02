@@ -723,6 +723,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;
     }
+    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
+        crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
+    }
     if zone == "gy"
         && let Some(l) = fblife
     {

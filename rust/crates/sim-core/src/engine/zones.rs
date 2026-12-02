@@ -1320,17 +1320,11 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     let mut cd = cd;
     if g.db.get(cd).tag(Tag::Moxd) && !how.was_cast {
         // Mox Diamond put onto the battlefield (Urza's Saga): the same replacement as when cast
-        let lands: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).land).collect();
-        if lands.is_empty() {
+        if !mox_discard(g, p)? {
             g.player_mut(p).gy.push(cd);
-            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land to discard)");
+            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
             return Ok(g.new_perm(p, Some(cd), "Token", 0, 0)); // never on the battlefield
         }
-        let x = min_by(&lands, |c| mox_discard_key(g, p, c)).unwrap();
-        let pl = g.player_mut(p);
-        let i = pl.hand.iter().position(|&c| c == x).unwrap();
-        pl.hand.remove(i);
-        pl.gy.push(x);
     }
     // "enters as a copy of ...": a replacement effect, applied as the permanent is created (no 0/0 stand-in, no
     // enters triggers of the clone itself: the copied card's are the ones that fire)
@@ -1495,6 +1489,26 @@ fn held_triggers_go(g: &mut Game, m: PermId) -> Res<PermId> {
         crate::engine::stack::flush_triggers(g)?;
     }
     Ok(m)
+}
+
+/// Mox Diamond's replacement effect ("if this artifact would enter, you may discard a land card instead"): p discards a
+/// land card from the hand as one discard event (the AI's land is the lowest `mox_discard_key`; a person picks one, or
+/// none). True if a land was discarded, so the Mox enters; false (nothing discarded): no land card in the hand, or the
+/// person declined, and the Mox goes to the graveyard.
+pub fn mox_discard(g: &mut Game, p: PlayerId) -> Res<bool> {
+    let lands: Vec<CardId> =
+        crate::engine::values::hand_proper(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    if lands.is_empty() {
+        return Ok(false);
+    }
+    let pick = if crate::human::is_human(g, p) {
+        crate::human::gix::mox_land(g, p, &lands)?
+    } else {
+        min_by(&lands, |c| mox_discard_key(g, p, c))
+    };
+    let Some(x) = pick else { return Ok(false) };
+    discard_cards(g, p, &[x])?;
+    Ok(true)
 }
 
 /// which land Mox Diamond discards (the lowest key): the one making the fewest colours, a tapped land first.
@@ -2457,6 +2471,17 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
 }
 
+/// Channel (and every "discard this card" cost): p discards card c from the hand as a cost, one discard event, so
+/// Necropotence, Tergrid, madness and the discard payoffs see it. False, nothing done, when c is not really in the hand
+/// (an exiled card held there with permission to play it cannot be channelled). The caller pays the mana first.
+pub fn channel_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(false);
+    }
+    discard_cards(g, p, &[c])?;
+    Ok(true)
+}
+
 /// q has a `discard_pending` entry for card c from discard event `ev` (`Game::discard_ev` inside a Discard trigger)
 pub fn has_discard_pending(g: &Game, q: PlayerId, c: CardId, ev: u32) -> bool {
     g.player(q).discard_pending.contains(&(c, ev))
@@ -2471,17 +2496,6 @@ pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bo
         Some(i) => {
             pl.discard_pending.remove(i);
             true
-/// Channel (and every "discard this card" cost): p discards card c from the hand as a cost, one discard event, so
-/// Necropotence, Tergrid, madness and the discard payoffs see it. False, nothing done, when c is not really in the hand
-/// (an exiled card held there with permission to play it cannot be channelled). The caller pays the mana first.
-pub fn channel_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    if !crate::engine::values::hand_proper(g, p).contains(&c) {
-        return Ok(false);
-    }
-    discard_cards(g, p, &[c])?;
-    Ok(true)
-}
-
         }
         None => false,
     }
@@ -2521,10 +2535,15 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if done.is_empty() {
         return Ok(());
     }
-    if !g.hooks.is_empty() {
-        for &c in &done {
+    for &c in &done {
+        if !g.hooks.is_empty() {
             fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;
         }
+        // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
+        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
+    }
+    if !g.hooks.is_empty() && !to_gy.is_empty() {
+        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
     }
     crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
     if !g.hooks.is_empty() {
@@ -2539,11 +2558,6 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             if here(g) < before {
                 take_discard_pending(g, q, c, ev);
             }
-        // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
-        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
-    }
-    if !g.hooks.is_empty() && !to_gy.is_empty() {
-        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
         }
     }
     Ok(())
