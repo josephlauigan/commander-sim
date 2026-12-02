@@ -1104,3 +1104,11 @@ Deck key `trostani`, `decklists/JD/trostani-selesnya-counters-blink.md`.
 - **2026-11-27.** Out: Cloudshift, Conjurer's Closet, Farseek, Harmonize, Kodama's Reach, Nature's Lore, Test of Endurance, Treebeard, Gracious Host. In: Cartographer's Survey, Follow the Lumarets, Genesis Hydra, Hardbristle Bandit, Malevolent Rumble, Satyr Wayfinder, Something Worth Saving, Topiary Lecturer. Out: Cloudshift, Conjurer's Closet, Farseek, Harmonize, Kodama's Reach, Nature's Lore, Test of Endurance, Treebeard, Gracious Host. In: Cartographer's Survey, Follow the Lumarets, Genesis Hydra, Hardbristle Bandit, Malevolent Rumble, Satyr Wayfinder, Something Worth Saving, Topiary Lecturer. JD's choice (11/27), not simulated. Package-level: more mana creatures and creatures overall (Topiary Lecturer, Hardbristle Bandit, Genesis Hydra, Satyr Wayfinder) for four land-fetch and blink cards, three cheap selection spells for Harmonize and Test of Endurance (the 50-life win line goes), and Cloudshift's blink protection is lost.
 - **2026-11-27.** Out: Rootborn Defenses. In: Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow. Out: Rootborn Defenses, one Plains. In: Felidar Retreat, Witch Enchanter // Witch-Blessed Meadow. JD's choice (11/27), not simulated; JD owns both. Package-level: Felidar Retreat takes Rootborn Defenses' token and populate job (mana value 3 to 4; direct populate cards 2 to 1, the instant indestructible is lost); Witch Enchanter // Witch-Blessed Meadow takes a Plains' land slot (land for land, the W sources stay 21) and adds an artifact and enchantment answer.
 - **2026-11-27.** Out: nothing. In: nothing. Register JD's Trostani, Selesnya's Voice counters, blink and lifegain list.
+
+## Gix, Yawgmoth Praetor — Discard Engine with an Evasive Swarm
+
+Deck key `gix`, `decklists/JD/gix-discard-engine-evasive-swarm.md`.
+
+### Changes
+
+- **2026-12-01.** Out: nothing. In: nothing. Register JD's Gix, Yawgmoth Praetor discard engine with an evasive-threat backup (mono-black, Bracket 4, tiers t4-t5). Not simulated; ownership not confirmed (every card recorded as proxy; Gix himself is also in the Sheoldred deck).

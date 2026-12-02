@@ -59,7 +59,7 @@
 # 2026-11-30 (JD): Scion of the Ur-Dragon replaces The Ur-Dragon as the Ur-Dragon deck's commander (The Ur-Dragon stays in the 99, his copy). Out: Combat Celebrant, Dragon Tempest and Cavern of Souls (proxies), Nature's Lore and Jeska's Will (his copies, now spares). In: Entomb and Animate Dead (his copies, from the Marchesa deck), Reanimate, Hallowed Fountain and Scion (proxies here: his Hallowed Fountain stays in the Tymna/Thrasios deck; ownership of Scion not recorded). Marchesa: Entomb, Animate Dead, Victimize, Phyrexian Delver and Reanimate out (Victimize and Delver, his copies, are spares); Priest of Forgotten Gods, Goblin Bombardment, Ophiomancer, Mirkwood Bats and Marionette Apprentice in (JD bought them: `have`).
 # 2026-11-30 (JD, Ur-Dragon): Fact or Fiction (his copy, now a spare), Doubling Season and Ancient Copper Dragon (proxies, out) for Phyrexian Delver (his copy, from the spare list, where the Marchesa change put it: `have`), Buried Alive and Ancient Brass Dragon (`proxy`, PROVISIONAL: JD can proxy any card and has not said he owns either). JD also owns Sarkhan, Dragonsoul and Elven Chorus: both move from `proxy` to `have` in this deck.
 version = 1
-updated = "2026-11-30"
+updated = "2026-12-01"
 
 [deck.sheoldred]
 confirmed = "2026-11-29"
@@ -826,5 +826,85 @@ proxy = [
   "Ugin, the Ineffable",
   "Wall of Omens",
   "Wildwood Scourge",
+]
+missing = []
+
+[deck.gix]
+# 2026-12-01: registered from JD's list (Gix, Yawgmoth Praetor discard engine). Ownership is not confirmed: every card is recorded as proxy (the Karn, Legacy Reforged and Trostani precedent) until JD marks which ones he has; the deck is unconfirmed. Gix, Yawgmoth Praetor is also in the Sheoldred deck: JD needs a second copy or a proxy for this one.
+have = []
+proxy = [
+  "Aclazotz, Deepest Betrayal // Temple of the Dead",
+  "Arcane Signet",
+  "Archfiend of Ifnir",
+  "Asylum Visitor",
+  "Baleful Mastery",
+  "Barren Moor",
+  "Bitter Triumph",
+  "Bitterbloom Bearer",
+  "Bitterblossom",
+  "Bloodgift Demon",
+  "Bloodline Keeper // Lord of Lineage",
+  "Bog Witch",
+  "Bone Miser",
+  "Bone Shards",
+  "Cabal Coffers",
+  "Castle Locthwain",
+  "Changeling Outcast",
+  "Containment Construct",
+  "Cryptbreaker",
+  "Cryptcaller Chariot",
+  "Dark Withering",
+  "Delirium Skeins",
+  "Demonic Tutor",
+  "Desert of the Glorified",
+  "Dismember",
+  "Doom Whisperer",
+  "Drana, Liberator of Malakir",
+  "Faith of the Devoted",
+  "Falkenrath Noble",
+  "Feast of Sanity",
+  "Feed the Swarm",
+  "Fell the Profane // Fell Mire",
+  "Gix, Yawgmoth Praetor",
+  "Go for the Throat",
+  "Gray Merchant of Asphodel",
+  "Hero's Downfall",
+  "Hymn to Tourach",
+  "Hypnotic Specter",
+  "Imperial Seal",
+  "Infernal Grasp",
+  "Kitchen Imp",
+  "Lightning Greaves",
+  "Liliana of the Veil",
+  "Mana Vault",
+  "Mask of Memory",
+  "Massacre Wurm",
+  "Mind Stone",
+  "Mirkwood Bats",
+  "Moonstone, Harsh Mistress",
+  "Mox Diamond",
+  "Necropotence",
+  "Night's Whisper",
+  "Noxious Gearhulk",
+  "Orcish Bowmasters",
+  "Polluted Mire",
+  "Rankle, Master of Pranks",
+  "Ravenous Chupacabra",
+  "Sangromancer",
+  "Shriekmaw",
+  "Sign in Blood",
+  "Skullclamp",
+  "Smuggler's Copter",
+  "Sol Ring",
+  "Sword of Feast and Famine",
+  "Sword of Light and Shadow",
+  "Takenuma, Abandoned Mire",
+  "Tergrid, God of Fright // Tergrid's Lantern",
+  "The One Ring",
+  "Urborg, Tomb of Yawgmoth",
+  "Vampire Nighthawk",
+  "Vampiric Tutor",
+  "Zephyr Boots",
+  "Zombie Infestation",
 ]
 missing = []
