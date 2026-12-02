@@ -73,7 +73,6 @@
 1 Unsummon (fdn) 599
 1 Viscera Seer (soc) 229
 1 Volcanic Island (3ed) 291
-1 Walking Ballista (sld) 58
 1 Watery Grave (rvr) 301
 1 Woe Strider (clb) 774
 1 Yawgmoth, Thran Physician (fca) 11

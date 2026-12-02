@@ -47,6 +47,8 @@
 # 2026-11-27 (JD): Karn, Legacy Reforged: Sword of Sinew and Steel (a proxy here) out for Buster Sword (his copy, from the Karn, Gilded Guardian deck: `have`; one copy, so it leaves the Gilded deck). Karn, Gilded Guardian: Buster Sword out for Sword of Fire and Ice (his owned spare: `have`, leaves the spare list; Reforged keeps its own Sword of Fire and Ice as `proxy`).
 # 2026-11-28 (JD): Marchesa: Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel (his copy, `have`; he is selling it, so it goes to the spare list marked as for sale) out for Falkenrath Noble, recorded `proxy` (JD, 11-26: "i can proxy any card"): PROVISIONAL, JD will confirm. The Marchesa deck is still unconfirmed.
 # 2026-12-01 (JD): Marchesa: Demonic Tutor, Imperial Seal, Gravecrawler and Nim Deathmantle (all `proxy`) out for Diabolic Intent, Beseech the Mirror, Stitcher's Supplier and Tombstone Stairwell. Stitcher's Supplier is his copy (`have`). Diabolic Intent, Beseech the Mirror and Tombstone Stairwell are `proxy`, PROVISIONAL (JD, 11-26: "i can proxy any card"): his real Diabolic Intent is recorded `have` in the retired tymna_thrasios list, so ask JD whether it moves; the Stairwell is a Reserved List card (about $51), not recorded as owned.
+# 2026-12-01 (JD): Marchesa: Walking Ballista (`proxy`; his real copy is in the retired tymna_thrasios list) out for Eldrazi Monument, which JD owns (`have`). Tombstone Stairwell and Kozilek's Command (Karn, Legacy Reforged) are also his copies now; those two records are left for JD to confirm.
+# 2026-12-01 (JD): Marchesa: JD does not own Stitcher's Supplier (it had been recorded `have` on his word in the Bracket 3 change); it goes out for Fleshbag Marauder (`proxy`, PROVISIONAL: JD's choice; not recorded as owned).
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
@@ -160,6 +162,7 @@ have = [
   "Crumbling Necropolis",
   "Deadly Dispute",
   { card = "Diabolic Tutor", copies = 2 },
+  "Eldrazi Monument",
   "Fatal Push",
   "Gamble",
   "Goblin Bombardment",
@@ -189,7 +192,6 @@ have = [
   "Shivan Reef",
   "Skullclamp",
   "Sorin, Imperious Bloodlord",
-  "Stitcher's Supplier",
   "Sulfur Falls",
   "Talisman of Dominance",
   "Terminate",
@@ -211,6 +213,7 @@ proxy = [
   "Counterspell",
   "Diabolic Intent",
   "Drowned Catacomb",
+  "Fleshbag Marauder",
   "Grim Tutor",
   "Luxury Suite",
   "Mikaeus, the Unhallowed",
@@ -225,7 +228,6 @@ proxy = [
   "Tombstone Stairwell",
   "Underground Sea",
   "Volcanic Island",
-  "Walking Ballista",
   "Watery Grave",
 ]
 missing = [
