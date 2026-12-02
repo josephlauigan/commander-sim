@@ -433,7 +433,9 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Diabolic Intent
 1 Diabolic Tutor
 1 Drowned Catacomb
+1 Eldrazi Monument
 1 Fatal Push
+1 Fleshbag Marauder
 1 Gamble
 1 Goblin Bombardment
 1 Gonti, Lord of Luxury
@@ -470,7 +472,6 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Steam Vents
-1 Stitcher's Supplier
 1 Sulfur Falls
 1 Syr Konrad, the Grim
 1 Talisman of Creativity
@@ -484,7 +485,6 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Unsummon
 1 Viscera Seer
 1 Volcanic Island
-1 Walking Ballista
 1 Watery Grave
 1 Woe Strider
 1 Yawgmoth, Thran Physician
