@@ -981,7 +981,12 @@ fn mindslicer_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         for q in apnap(g, o) {
             let hand = g.player(q).hand.clone();
             if !hand.is_empty() {
-                crate::glog!(g, "    {} discards {} card(s) (Mindslicer)", pname(g, q), hand.len());
+                crate::glog!(
+                    g,
+                    "    {} discards {} card(s) (Mindslicer)",
+                    pname(g, q),
+                    crate::engine::values::hand_count(g, q)
+                );
                 discard_cards(g, q, &hand)?;
             }
         }
