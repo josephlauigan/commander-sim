@@ -296,7 +296,6 @@ fn discard_random_zero_and_beyond_the_hand_make_the_old_loops_rng_calls() {
 // hand in `impulse` BY ID. A second copy of the same card (two Swamps) is a real card in the hand, but hand_proper
 // filters by id and hides it.
 #[test]
-#[ignore = "A1 defect: hand_proper hides a real card when an exiled-and-playable copy of the same card id is also in hand (ids are definitions)"]
 fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_worst() {
     let mut g = gix_table();
     g.player_mut(P1).hand.clear();
@@ -308,7 +307,6 @@ fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_worst() {
 }
 
 #[test]
-#[ignore = "A1 defect: hand_proper hides a real card when an exiled-and-playable copy of the same card id is also in hand (ids are definitions)"]
 fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_cards_and_random() {
     let mut g = gix_table();
     g.player_mut(P1).hand.clear();
@@ -325,7 +323,6 @@ fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_cards_and_random() {
 }
 
 #[test]
-#[ignore = "A1 defect: hand_proper hides a real card when an exiled-and-playable copy of the same card id is also in hand (ids are definitions)"]
 fn adv_dup_id_cleanup_counts_the_real_copy() {
     // eight real cards (a Swamp among them) and the exiled-and-playable Swamp: the hand is over seven
     let mut g = gix_table();
@@ -410,7 +407,6 @@ fn cleanup_ends_when_every_pass_draws_more_cards_than_it_discards() {
 }
 
 #[test]
-#[ignore = "A1 defect: a person's cleanup is one pass, so a payoff that draws during it leaves the hand over seven (the AI loops; CR 514.3a)"]
 fn adv_person_cleanup_loops_while_over_seven() {
     let mut g = gix_table();
     perm(&mut g, P0, PROBE);
@@ -570,7 +566,6 @@ fn cards_to_gy_is_for_the_cards_that_reached_a_graveyard_only_commander() {
 }
 
 #[test]
-#[ignore = "A1 defect: CardsToGy lists a discarded Blightsteel Colossus, which is shuffled into the library and reached no graveyard (D1 step 5)"]
 fn adv_cards_to_gy_leaves_out_a_discarded_blightsteel() {
     let mut g = gix_table();
     perm(&mut g, P0, PROBE);
@@ -652,7 +647,6 @@ fn per_card_payoffs_fire_once_for_each_card_of_a_batch() {
 }
 
 #[test]
-#[ignore = "A1 defect: The Gitrog Monster draws once per land card discarded; Oracle draws once for 'one or more land cards put into your graveyard' (one discard event, D1)"]
 fn adv_gitrog_draws_once_for_a_batch_of_land_cards() {
     let mut g = gix_table();
     perm(&mut g, P1, "The Gitrog Monster");
@@ -747,7 +741,6 @@ fn mind_twist_stays_random_and_is_one_batch() {
 
 // ======================================================== counts that read the raw hand (A1 now skips the exiled card)
 #[test]
-#[ignore = "A1 defect: Dark Deal counts hand.len() (exiled-and-playable cards too) but discards only the cards in hand, so it draws one card too many"]
 fn adv_dark_deal_draws_the_real_cards_discarded_minus_one() {
     let mut g = gix_table();
     g.player_mut(P1).hand.clear();
@@ -762,7 +755,6 @@ fn adv_dark_deal_draws_the_real_cards_discarded_minus_one() {
 }
 
 #[test]
-#[ignore = "A1 defect: Pyretic Charge counts hand.len() (exiled-and-playable cards too) for its +1/+0 per card discarded, but discards only the cards in hand"]
 fn adv_pyretic_charge_pumps_for_the_cards_really_discarded() {
     let mut g = gix_table();
     let bear = perm(&mut g, P0, "Llanowar Elves");
