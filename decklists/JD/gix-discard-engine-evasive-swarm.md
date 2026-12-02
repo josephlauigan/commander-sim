@@ -179,6 +179,19 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.
+- **Vehicles crew only on your own turn, to attack.** Smuggler's Copter never loots when it blocks, and Cryptcaller
+  Chariot never blocks.
+- **Bitter Triumph's 3 life is paid as it resolves,** so a Triumph that is countered costs no life.
+- **A discarded Gix always goes to the command zone.** The simulator never leaves him in the graveyard, where Moonstone
+  could have exiled him to cast.
+- **"That card" triggers find the card by name.** If the discarded card leaves the graveyard and comes back before
+  Necropotence's, Moonstone's or Containment Construct's trigger resolves, the trigger can find it again.
+- **Tergrid's steal always comes first.** It beats an opponent's Necropotence trigger even where turn order would let
+  Necropotence resolve first.
+- **Copies of one card are the same card.** With 27 Swamps, a Swamp that was exiled with permission to play and a real
+  Swamp in your hand cannot be told apart.
+- **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
+  card exiled there is lost.
 
 ## Mana
 

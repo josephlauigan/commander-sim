@@ -1711,7 +1711,7 @@ note = "flash, flying; draws when an opponent draws their second card each turn 
 
 ["Falkenrath Noble"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "flying; whenever this creature or another creature dies, target player loses 1 life and you gain 1 life (compiled; a person names the player). Until the dies look-back fix (engine ticket PR3) it does not drain on its own death"
 
 ["Fallen Shinobi"]
 dsl = []
