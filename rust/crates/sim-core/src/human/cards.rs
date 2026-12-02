@@ -1399,12 +1399,8 @@ fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(format!("Can't cycle {}. {why}", cname(g, c))));
     }
     super::mana::pay_from_pool(g, p, 2, "");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
     crate::glog!(g, "  {} cycles {}", pname(g, p), cname(g, c));
+    crate::engine::zones::discard_cards(g, p, &[c])?; // a discard: the payoffs and Tergrid see it
     crate::engine::zones::draw(g, p, 1, false)?;
     Ok(None)
 }
