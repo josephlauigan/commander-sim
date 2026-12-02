@@ -21,8 +21,8 @@ use crate::engine::stack::{ability_window, ability_window_card, counter_window, 
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy_with, exile_perm,
-    make_artifact_tokens, make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
+    make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -1491,16 +1491,9 @@ fn opp_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
     }
 }
 
-/// t3._discard_random: q discards n cards at random
+/// t3._discard_random: q discards n cards at random (one discard event)
 fn discard_random(g: &mut Game, q: PlayerId, n: i32) -> Res {
-    for _ in 0..n.max(0) {
-        let k = g.player(q).hand.len();
-        if k > 0 {
-            let i = g.rng.below(k as u64) as usize;
-            discard_index(g, q, i)?;
-        }
-    }
-    Ok(())
+    crate::engine::zones::discard_random(g, q, n.max(0) as usize)
 }
 
 /// the opponent with the fullest hand (then the most threatening)
@@ -1614,13 +1607,9 @@ pub fn discard_worst_for(g: &mut Game, q: PlayerId, n: u32) -> Res {
         // practice mode: the person chooses what to discard
         return crate::human::choices::discard(g, q, n as usize, "Discard a card");
     }
-    for _ in 0..n {
-        let hand = g.player(q).hand.clone();
-        if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
-            discard_cards(g, q, &[c])?;
-        }
-    }
-    Ok(())
+    let cs =
+        crate::engine::zones::choose_discards(g, q, n as usize, |g, hand| min_by(hand, |c| card_worth(g, q, c, false)));
+    discard_cards(g, q, &cs)
 }
 
 /// t3._each_opp_discard_etb: each opponent discards a card on entry (Burglar Rat, Elderfang Disciple)
