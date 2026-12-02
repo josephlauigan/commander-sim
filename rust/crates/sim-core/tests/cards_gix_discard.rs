@@ -1772,3 +1772,245 @@ fn cleanup_discard_is_one_event_and_loops_after_bone_miser_draws() {
     assert!(batches.iter().all(|b| b.starts_with("batch ") && b.ends_with("p0")), "{batches:?}");
     assert!(g.player(P0).hand.len() <= 7);
 }
+
+// ---------------------------------------------------------------- A2 fixes
+thread_local! {
+    /// what the nested-discard hook saw: (the event of the trigger it ran for, the entry checks it made)
+    static NESTED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// a Discard hook that discards another Swamp inside the first discard's flush, and reads the entries around it
+fn nest_discard(g: &mut Game, s: Src, q: PlayerId, c: CardId) -> Res {
+    let o = sim_core::engine::hooks::trigger_controller(g, s);
+    if q != o || &*g.db.get(c).name != "Swamp" || !NESTED.with(|n| n.borrow().is_empty()) {
+        return Ok(());
+    }
+    let outer = g.discard_ev;
+    let second = *g.player(q).hand.iter().find(|&&x| &*g.db.get(x).name == "Swamp").unwrap();
+    NESTED.with(|n| n.borrow_mut().push("start".to_string())); // (the nested discard fires this hook too)
+    zones::discard_cards(g, q, &[second])?;
+    let inner = g.discard_events;
+    NESTED.with(|n| {
+        let mut n = n.borrow_mut();
+        n.push(format!("{}", outer != inner));
+        n.push(format!("{}", g.discard_ev == outer)); // the hook's own event is back after the nested discard
+        n.push(format!("{}", zones::has_discard_pending(g, q, c, outer)));
+        n.push(format!("{}", zones::has_discard_pending(g, q, c, inner)));
+    });
+    // the outer trigger uses its own entry; the nested event's entry is still there
+    let took = zones::take_discard_pending(g, q, c, outer);
+    NESTED.with(|n| n.borrow_mut().push(format!("{took}")));
+    let again = zones::take_discard_pending(g, q, c, outer);
+    NESTED.with(|n| n.borrow_mut().push(format!("{again}")));
+    NESTED.with(|n| n.borrow_mut().push(format!("{}", zones::has_discard_pending(g, q, c, inner))));
+    Ok(())
+}
+
+#[test]
+fn an_entry_is_used_only_by_its_own_discard_event() {
+    // two separate discards of the same Swamp: two events, one entry each
+    let mut g = gix_table();
+    g.active = Some(P0);
+    clear_hand(&mut g, P0);
+    let h = hand(&mut g, P0, &["Swamp", "Swamp"]);
+    let sw = h[0];
+    zones::discard_cards(&mut g, P0, &h[..1]).unwrap();
+    let first = g.discard_events;
+    zones::discard_cards(&mut g, P0, &h[1..]).unwrap();
+    let second = g.discard_events;
+    assert_eq!(second, first + 1, "each call is its own event");
+    assert!(zones::has_discard_pending(&g, P0, sw, first) && zones::has_discard_pending(&g, P0, sw, second));
+    assert!(zones::take_discard_pending(&mut g, P0, sw, first));
+    assert!(!zones::take_discard_pending(&mut g, P0, sw, first), "the first event's entry is used up");
+    assert!(zones::has_discard_pending(&g, P0, sw, second), "and the second event's entry is untouched");
+    assert!(
+        !zones::take_discard_pending(&mut g, P0, sw, 0),
+        "event 0 (a discard outside discard_cards) matches nothing"
+    );
+    assert!(zones::take_discard_pending(&mut g, P0, sw, second));
+    // the same Swamp twice in one call: two entries of one event, used one at a time
+    let mut g = gix_table();
+    g.active = Some(P0);
+    clear_hand(&mut g, P0);
+    let h = hand(&mut g, P0, &["Swamp", "Swamp"]);
+    zones::discard_cards(&mut g, P0, &h).unwrap();
+    let ev = g.discard_events;
+    assert!(zones::take_discard_pending(&mut g, P0, h[0], ev));
+    assert!(zones::take_discard_pending(&mut g, P0, h[0], ev));
+    assert!(!zones::take_discard_pending(&mut g, P0, h[0], ev));
+}
+
+#[test]
+fn a_nested_discard_gets_its_own_event_and_leaves_the_outer_entry_alone() {
+    NESTED.with(|n| n.borrow_mut().clear());
+    let mut g = gix_table();
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    r.card(&g.db, PROBE).unwrap().discard = Some(nest_discard);
+    g.registry = Arc::new(r);
+    g.active = Some(P0);
+    perm(&mut g, P0, PROBE);
+    clear_hand(&mut g, P0);
+    let h = hand(&mut g, P0, &["Swamp", "Swamp"]);
+    zones::discard_cards(&mut g, P0, &h[..1]).unwrap();
+    let n = NESTED.with(|n| n.borrow().clone());
+    assert_eq!(n, ["start", "true", "true", "true", "true", "true", "false", "true"], "{n:?}");
+    // with Necropotence out the nested discard's own trigger exiles the nested Swamp, and the outer one finds no entry
+    NESTED.with(|n| n.borrow_mut().clear());
+    let mut g = gix_table();
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    r.card(&g.db, PROBE).unwrap().discard = Some(nest_discard);
+    g.registry = Arc::new(r);
+    g.active = Some(P0);
+    perm(&mut g, P0, PROBE);
+    perm(&mut g, P0, NECRO);
+    clear_hand(&mut g, P0);
+    let h = hand(&mut g, P0, &["Swamp", "Swamp"]);
+    zones::discard_cards(&mut g, P0, &h[..1]).unwrap();
+    assert_eq!(g.player(P0).exile.len(), 1, "one Swamp exiled, not two: {:?}", g.player(P0).exile);
+    assert_eq!(g.player(P0).gy.len(), 1);
+}
+
+#[test]
+fn construct_ai_declines_after_the_end_step_begins() {
+    use sim_core::state::Step;
+    // from the end step on, nothing can be played this turn: the land stays in the graveyard
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.step = Step::End;
+    perm(&mut g, P0, CONSTRUCT);
+    clear_hand(&mut g, P0);
+    let sw = hand(&mut g, P0, &["Swamp"])[0];
+    zones::discard_cards(&mut g, P0, &[sw]).unwrap();
+    assert_eq!(g.player(P0).gy, vec![sw]);
+    assert!(g.player(P0).impulse.is_empty() && g.player(P0).hand.is_empty());
+    // in combat, with the land drop unused, the second main phase is still to come: it is taken
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.step = Step::Combat;
+    perm(&mut g, P0, CONSTRUCT);
+    clear_hand(&mut g, P0);
+    let sw = hand(&mut g, P0, &["Swamp"])[0];
+    zones::discard_cards(&mut g, P0, &[sw]).unwrap();
+    assert_eq!(g.player(P0).impulse, vec![sw]);
+    assert!(g.player(P0).gy.is_empty());
+}
+
+#[test]
+fn a_card_drawn_into_uba_mask_in_cleanup_is_not_playable_next_turn() {
+    // nine nonland, noncreature cards: the cleanup discards two, each Bone Miser trigger draws, and Uba Mask exiles the
+    // card drawn "playable this turn"; the turn ends with the cleanup, so the mark must not outlive it
+    let mut g = gix_table();
+    g.active = Some(P0);
+    perm(&mut g, P0, MISER);
+    perm(&mut g, P0, "Uba Mask");
+    clear_hand(&mut g, P0);
+    hand(
+        &mut g,
+        P0,
+        &[
+            "Dark Ritual",
+            "Counterspell",
+            "Lightning Bolt",
+            "Swords to Plowshares",
+            "Mana Vault",
+            "Arcane Signet",
+            "Brainstorm",
+            "Unearth",
+            "Mind Stone",
+        ],
+    );
+    let lib = g.player(P0).library.len();
+    turn::end_step(&mut g, P0).unwrap();
+    assert!(g.player(P0).library.len() < lib, "cards were drawn in the cleanup");
+    assert!(g.player(P0).impulse.is_empty(), "no mark outlives the turn: {:?}", g.player(P0).impulse);
+    assert_eq!(g.player(P0).hand.len(), 7, "the exiled cards left the hand");
+    assert!(!g.player(P0).exile.is_empty(), "and went back to exile");
+}
+
+#[test]
+fn faith_late_pays_from_miser_mana_on_the_stack_path() {
+    // a person at the table makes the triggers go on the stack (a round of priority for each): the probe pass must not
+    // drop Faith before Bone Miser's mana exists, and Faith resolves after the Miser whichever came down first
+    for faith_first in [true, false] {
+        let mut g = gix_table();
+        g.active = Some(P0);
+        if faith_first {
+            perm(&mut g, P0, FAITH);
+            perm(&mut g, P0, MISER);
+        } else {
+            perm(&mut g, P0, MISER);
+            perm(&mut g, P0, FAITH);
+        }
+        person(&mut g, P1, |_, _| None);
+        clear_hand(&mut g, P0);
+        let s = hand(&mut g, P0, &["Swamp"]);
+        let life = g.player(P1).life;
+        zones::discard_cards(&mut g, P0, &s).unwrap();
+        assert_eq!(g.player(P1).life, life - 2, "Faith was paid from Bone Miser's mana (faith_first={faith_first})");
+        assert_eq!(g.player(P0).mana.total(), 1, "one of the two mana is left");
+    }
+}
+
+#[test]
+fn vehicles_are_uncrewed_on_the_next_turn_for_everyone() {
+    use sim_core::state::{DataKey, Val};
+    // Avengers Quinjet (captain-america) and Smoldering Stagecoach (stella-lee) crewed on P0's turn
+    let mut g = gix_table();
+    g.active = Some(P0);
+    let vs = [perm(&mut g, P0, "Avengers Quinjet"), perm(&mut g, P0, "Smoldering Stagecoach")];
+    for &v in &vs {
+        let st = g.turn_stamp();
+        let x = g.perm_mut(v);
+        x.data.set(DataKey::Anim, Val::Bool(true));
+        x.data.set(DataKey::Crewed, Val::Stamp(st));
+        x.pow = 4;
+        x.tgh = 4;
+    }
+    for &v in &vs {
+        assert!(g.is_creature(v), "crewed: a creature");
+    }
+    // it stays a creature for the rest of the turn it was crewed in, even through P0's own turn_start check
+    sim_core::cardcode::turn_start(&mut g, P0).unwrap();
+    for &v in &vs {
+        assert!(g.is_creature(v), "still crewed this turn");
+    }
+    turn::end_step(&mut g, P0).unwrap();
+    g.active = Some(P1);
+    sim_core::cardcode::turn_start(&mut g, P1).unwrap();
+    for &v in &vs {
+        assert!(!g.is_creature(v), "until end of turn: an artifact again in the opponent's turn");
+    }
+}
+
+#[test]
+fn a_person_cannot_cycle2_an_exiled_card() {
+    // Unearth held in the hand as an exiled, playable card is not in the hand: cycling it pays and draws nothing
+    let mut g = gix_table();
+    g.active = Some(P1);
+    clear_hand(&mut g, P0);
+    let c = hand(&mut g, P0, &["Unearth"])[0];
+    g.player_mut(P0).impulse.push(c);
+    pool(&mut g, P0, &[('C', 2)]);
+    let lib = g.player(P0).library.len();
+    let h = seat(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text("ycling"), pass()]);
+    sim_core::human::human::respond(&mut g, P0, "End of turn", None, None).unwrap();
+    assert_eq!(pool_total(&g, P0), 2, "no mana was spent");
+    assert_eq!(g.player(P0).library.len(), lib, "nothing was drawn");
+    assert!(g.player(P0).gy.is_empty() && g.player(P0).hand == vec![c], "the card stays where it was");
+    assert!(h.told().iter().any(|t| t.1.contains("Can't cycle")), "{:?}", h.told());
+}
+
+#[test]
+fn otawara_channel_is_offered_at_instant_speed() {
+    // channel is an activated ability of the card in the hand: a person sees it on an opponent's turn
+    let mut g = gix_table();
+    g.active = Some(P1);
+    clear_hand(&mut g, P0);
+    let c = hand(&mut g, P0, &["Otawara, Soaring City"])[0];
+    pool(&mut g, P0, &[('U', 4)]); // a person's menu lists what the pool pays for
+    perm(&mut g, P1, "Grave Titan"); // a threat worth bouncing
+    let _h = seat(&mut g, P0, vec![]);
+    let a = sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap();
+    let labels: Vec<String> = a.iter().map(|x| x.0.clone()).collect();
+    assert!(labels.iter().any(|l| l.contains("Channel Otawara")), "{labels:?}");
+}

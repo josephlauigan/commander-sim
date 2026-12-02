@@ -426,7 +426,6 @@ fn a_construct_spell_is_cast_and_its_mark_used_up() {
 }
 
 #[test]
-#[ignore = "A2 defect: a card Containment Construct exiles in the cleanup discard stays playable all of the next turn"]
 fn construct_cleanup_discard_is_not_playable_next_turn() {
     // "you may play that card this turn": the cleanup step gives no priority, so the card is simply exiled. The end
     // step clears `impulse` BEFORE the cleanup discard (turn.rs ~1080 vs ~1120), so the mark outlives the turn.
@@ -441,7 +440,6 @@ fn construct_cleanup_discard_is_not_playable_next_turn() {
 }
 
 #[test]
-#[ignore = "A2 defect: Conqueror's Flail's no-spells rule (silenced) hides a person's cycling, which is an ability"]
 fn a_flail_does_not_stop_a_person_from_cycling() {
     let mut g = gix_table();
     g.active = Some(P1);
@@ -496,7 +494,6 @@ fn a_nested_discard_during_the_flush_keeps_its_own_entry() {
 }
 
 #[test]
-#[ignore = "A2 defect: a stale discard_pending entry (an earlier discard with no exiler out) lets Necropotence exile an OLDER card"]
 fn a_stale_entry_lets_necropotence_exile_the_older_card() {
     // Swamp A is discarded while no exiler is out: its entry stays until cleanup. Moonstone and Necropotence then come
     // down and Swamp B is discarded. Moonstone exiles B (one entry used); Necropotence's trigger for B finds the other
@@ -515,7 +512,7 @@ fn a_stale_entry_lets_necropotence_exile_the_older_card() {
 }
 
 #[test]
-#[ignore = "A2 defect: a discarded card exiled by something else before the triggers resolve leaves its entry; Moonstone takes an older card"]
+#[ignore = "L8b (limitation for JD): needs graveyard object identity"]
 fn the_discarded_card_exiled_first_leaves_its_entry_for_an_older_card() {
     // the residual case of the builder's open question 2, with a probe that exiles the discarded card from the
     // graveyard before Moonstone's trigger resolves (a person's instant-speed exile, a gy-hate effect)
@@ -645,7 +642,6 @@ fn faith_drains_every_opponent_of_three() {
 }
 
 #[test]
-#[ignore = "A2 defect: Faith placed before Bone Miser resolves first with no mana and never pays: the AI does not order Miser's {B}{B} first"]
 fn faith_with_bone_miser_and_no_lands_uses_the_miser_mana() {
     // the land card makes {B}{B}; Faith's {1} can be paid from it if Miser's trigger resolves first
     let mut g = gix_table();
@@ -745,7 +741,6 @@ fn chariot_counts_a_commander_in_the_batch() {
 }
 
 #[test]
-#[ignore = "A2 defect: Chariot's Zombies are untapped when a tokens_enter hook sees them (tapped after they entered)"]
 fn chariot_zombies_are_tapped_when_a_token_hook_sees_them() {
     let mut g = gix_table();
     g.active = Some(P0);
@@ -818,7 +813,6 @@ fn chariot_ai_taps_a_token_before_a_real_creature() {
 }
 
 #[test]
-#[ignore = "A2 defect: a crewed Vehicle stays a creature through the opponents' turns (uncrew runs at its controller's next turn start)"]
 fn a_crewed_chariot_is_not_a_creature_in_the_opponents_turn() {
     let mut g = gix_table();
     g.active = Some(P0);
@@ -992,7 +986,6 @@ fn hand_alts_keeps_only_cycling_and_channel_at_the_wrong_timing() {
 }
 
 #[test]
-#[ignore = "A2 defect: can_respond stops for a cycling card whose coloured cost the person cannot pay (cycle_ready counts mana, not colours)"]
 fn can_respond_does_not_stop_for_an_unpayable_cycling_colour() {
     let mut g = gix_table();
     g.active = Some(P1);
