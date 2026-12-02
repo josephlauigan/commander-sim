@@ -18,21 +18,43 @@ use crate::tag::Tag;
 /// (`impulse_long`), and cards taken from another player (`stolen`, Ragavan's; `agent_ids`, Opposition Agent's). They are
 /// in exile as far as the rules go: effects that count "cards in your hand", the maximum hand size, a wheel's draw
 /// count and the like read this, not `hand`. (Code that moves or discards cards still works on `hand`.)
+///
+/// The marks are by card id, one entry per exiled object, so a card id held both really and in exile hides only as many
+/// copies as are exiled (`exiled_copies`): the last copies met in hand order.
 pub fn hand_proper(g: &Game, p: PlayerId) -> Vec<crate::ids::CardId> {
     let pl = g.player(p);
     if pl.impulse.is_empty() && pl.impulse_long.is_empty() && pl.stolen.is_empty() && pl.agent_ids.is_empty() {
         return pl.hand.clone();
     }
-    pl.hand
-        .iter()
-        .copied()
-        .filter(|c| {
-            !pl.impulse.contains(c)
-                && !pl.impulse_long.iter().any(|x| x.0 == *c)
-                && !pl.stolen.contains_key(c)
-                && !pl.agent_ids.contains(c)
-        })
-        .collect()
+    // copies of each id still to hide, worked out the first time the id is met
+    let mut left: Vec<(crate::ids::CardId, usize)> = vec![];
+    let mut out: Vec<crate::ids::CardId> = Vec::with_capacity(pl.hand.len());
+    for &c in pl.hand.iter().rev() {
+        let k = match left.iter().position(|x| x.0 == c) {
+            Some(k) => k,
+            None => {
+                left.push((c, exiled_copies(g, p, c)));
+                left.len() - 1
+            }
+        };
+        if left[k].1 > 0 {
+            left[k].1 -= 1; // an exiled copy: not in the hand as far as the rules go
+        } else {
+            out.push(c);
+        }
+    }
+    out.reverse();
+    out
+}
+
+/// how many copies of card id c p holds exiled (in `hand`, marked): one per exiled object. One object can carry several
+/// marks (Ragavan's card is in `impulse` and `stolen`; Y'shtola's in `agent_ids` and `stolen`), so the marks are not
+/// added up; `stolen` is keyed by id and can only say one.
+pub fn exiled_copies(g: &Game, p: PlayerId, c: crate::ids::CardId) -> usize {
+    let pl = g.player(p);
+    let played = pl.impulse.iter().filter(|&&x| x == c).count() + pl.impulse_long.iter().filter(|x| x.0 == c).count();
+    let agent = pl.agent_ids.iter().filter(|&&x| x == c).count();
+    played.max(agent).max(pl.stolen.contains_key(&c) as usize)
 }
 
 /// how many cards p really has in hand (`hand_proper`)

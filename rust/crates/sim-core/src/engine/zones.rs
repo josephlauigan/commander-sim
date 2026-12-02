@@ -2456,24 +2456,29 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
 
 /// the body of `discard_cards`, run with the trigger queue held
 fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    let proper = crate::engine::values::hand_proper(g, q);
+    let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
     let mut to_gy = vec![];
     for &c in cards {
-        if !proper.contains(&c) {
+        // each real copy is used up as it is discarded: a list that names a card twice cannot take the exiled copy
+        let Some(k) = proper.iter().position(|&x| x == c) else {
             continue; // not in the hand (exiled and playable)
-        }
+        };
+        proper.remove(k);
         let pl = g.player_mut(q);
-        let Some(i) = pl.hand.iter().position(|&x| x == c) else { continue }; // paid away meanwhile, or listed twice
+        let Some(i) = pl.hand.iter().position(|&x| x == c) else { continue }; // paid away meanwhile
         pl.hand.remove(i);
         done.push(c);
         if pl.is_commander(c) {
             pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
             continue;
         }
-        put_in_gy(g, q, c); // (Blightsteel Colossus is shuffled into the library)
-        crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
-        to_gy.push(c);
+        let back = crate::impls::karn_cards::shuffles_back(g, c); // Blightsteel Colossus: not put in a graveyard
+        put_in_gy(g, q, c);
+        if !back {
+            crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
+            to_gy.push(c);
+        }
     }
     if done.is_empty() {
         return Ok(());
@@ -2495,6 +2500,62 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         tergrid_steal(g, q, c, q)?;
     }
     Ok(())
+}
+
+/// the marks that let p play card id c from the hand as an exiled card: `impulse` ("this turn") and `impulse_long` ("until
+/// the end of a turn"). Plot and foretell marks (`u32::MAX - 1 - turn`) are not among them: their own options use them up.
+fn play_marks(g: &Game, p: PlayerId, c: CardId) -> usize {
+    let pl = g.player(p);
+    pl.impulse.iter().filter(|&&x| x == c).count()
+        + pl.impulse_long.iter().filter(|x| x.0 == c && x.1 < u32::MAX / 2).count()
+}
+
+/// remove one play mark of c: the first `impulse` entry, else the `impulse_long` entry that runs out soonest. By
+/// position, one entry per exiled object (never `retain`). True if one was removed.
+fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player_mut(p);
+    if let Some(i) = pl.impulse.iter().position(|&x| x == c) {
+        pl.impulse.remove(i);
+        return true;
+    }
+    let soonest =
+        pl.impulse_long.iter().enumerate().filter(|(_, x)| x.0 == c && x.1 < u32::MAX / 2).min_by_key(|(_, x)| x.1);
+    if let Some((i, _)) = soonest {
+        pl.impulse_long.remove(i);
+        return true;
+    }
+    false
+}
+
+/// card c leaves p's hand to be cast or played: when it is held there as an exiled card with a permission to play it
+/// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
+/// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn
+/// (`t45_prosper::cast_from_exile`). A card taken from another player (`stolen`, `agent_ids`) is left to the cast code,
+/// which has its own rule for it. True if a mark was used up.
+pub fn played_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) || !take_play_mark(g, p, c) {
+        return false;
+    }
+    crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    true
+}
+
+/// a backstop for card code that plays a land from the hand on its own: marks of c that no copy of c in the hand can
+/// carry any more are stale, and are removed
+pub fn trim_play_marks(g: &mut Game, p: PlayerId, c: CardId) {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) {
+        return;
+    }
+    let held = pl.hand.iter().filter(|&&x| x == c).count();
+    let mut any = false;
+    while play_marks(g, p, c) > held && take_play_mark(g, p, c) {
+        any = true;
+    }
+    if any {
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    }
 }
 
 /// q discards the card at position i of `values::hand_proper` (the cards really in the hand)
