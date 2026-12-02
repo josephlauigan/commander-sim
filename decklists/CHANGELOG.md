@@ -1111,4 +1111,5 @@ Deck key `gix`, `decklists/JD/gix-discard-engine-evasive-swarm.md`.
 
 ### Changes
 
+- **2026-12-01.** Out: Mind Stone. In: Jet Medallion. JD's choice, before any simulation, on the registered list. Jet Medallion makes black spells cost {1} less (41 of the 64 spells have a generic part to discount) and replaces Mind Stone, the weakest of the five mana pieces. Both are two-mana artifacts and the catalog tags both as ramp, so it is slot-for-slot. Lost: Mind Stone's colourless mana and its late card. The {4}{B}{B}{B} ability is not a spell and is not discounted. Black sources stay at 36 before Cabal Coffers; Game Changers stay at 9.
 - **2026-12-01.** Out: nothing. In: nothing. Register JD's Gix, Yawgmoth Praetor discard engine with an evasive-threat backup (mono-black, Bracket 4, tiers t4-t5). Not simulated; ownership not confirmed (every card recorded as proxy; Gix himself is also in the Sheoldred deck).

@@ -84,8 +84,10 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
   Three 4/4-to-6/6 fliers (Aclazotz makes each opponent discard when it attacks and returns as a land when it dies;
   Bloodgift Demon draws a card each upkeep for a target player at the cost of 1 life) and Skullclamp, which draws two
   for each creature that dies (it gives +1/-1, so a Faerie token dies when equipped).
-- **Support, mana (5):** Sol Ring, Arcane Signet, Mind Stone, Mana Vault, Mox Diamond. Acceleration for the
-  three-drops and the seven-mana ability. Mox Diamond is also a one-shot discard of a land.
+- **Support, mana (5):** Sol Ring, Arcane Signet, Jet Medallion, Mana Vault, Mox Diamond. Acceleration for the
+  three-drops and the seven-mana ability; Jet Medallion makes black spells cost {1} less (41 of the 64 spells have a
+  generic part to discount) but does not discount Gix's ability, which is not a spell. Mox Diamond is also a one-shot
+  discard of a land.
 - **Support, removal (11):** Infernal Grasp, Go for the Throat, Bitter Triumph, Feed the Swarm, Hero's Downfall, Baleful
   Mastery, Dismember, Ravenous Chupacabra, Shriekmaw, Noxious Gearhulk, Massacre Wurm. Spot removal for the creature that
   would block or race (Bitter Triumph discards as a cost), and Massacre Wurm as a one-sided sweeper of small creatures.
@@ -189,7 +191,7 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 Urborg, Tomb of Yawgmoth, Cabal Coffers, Takenuma, Abandoned Mire, Castle Locthwain and Fell the Profane // Fell Mire.
 Thirty-four lands tap for {B} on their own; Cabal Coffers ({2}, {T}: {B} for each Swamp you control) is the thirty-fifth.
 Arcane Signet and Mox Diamond make {B} too, so the deck has 36 black sources before Cabal Coffers (Bog Witch turns {B}
-and a discarded card into {B}{B}{B}). Sol Ring, Mind Stone and Mana Vault make colourless mana only.
+and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless mana only, and Jet Medallion makes none.
 
 - **Tapped lands:** Barren Moor, Polluted Mire and Desert of the Glorified always enter tapped; each has cycling
   ({B}, {2} and {1}{B}) and is a discard outlet, so on a hand that has enough lands cycle it instead of playing it. Castle
@@ -230,7 +232,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Enchantments (5).** Bitterblossom, Faith of the Devoted, Feast of Sanity, Necropotence, Zombie Infestation
 
-**Artifacts (14).** Arcane Signet, Cryptcaller Chariot, Lightning Greaves, Mana Vault, Mask of Memory, Mind Stone, Mox Diamond, Skullclamp, Smuggler's Copter, Sol Ring, Sword of Feast and Famine, Sword of Light and Shadow, The One Ring, Zephyr Boots
+**Artifacts (14).** Arcane Signet, Cryptcaller Chariot, Jet Medallion, Lightning Greaves, Mana Vault, Mask of Memory, Mox Diamond, Skullclamp, Smuggler's Copter, Sol Ring, Sword of Feast and Famine, Sword of Light and Shadow, The One Ring, Zephyr Boots
 
 **Sorceries (8).** Bone Shards, Delirium Skeins, Demonic Tutor, Feed the Swarm, Hymn to Tourach, Imperial Seal, Night's Whisper, Sign in Blood
 
@@ -279,13 +281,13 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Hypnotic Specter
 1 Imperial Seal
 1 Infernal Grasp
+1 Jet Medallion
 1 Kitchen Imp
 1 Lightning Greaves
 1 Liliana of the Veil
 1 Mana Vault
 1 Mask of Memory
 1 Massacre Wurm
-1 Mind Stone
 1 Mirkwood Bats
 1 Moonstone, Harsh Mistress
 1 Mox Diamond
