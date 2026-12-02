@@ -2398,14 +2398,15 @@ fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec
 
 fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, n, t) = (CardId((arg & 0xffff) as u16), ((arg >> 16) & 0xff) as u32, PermId((arg >> 24) as u32));
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, n, "U", false)?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
-    apply_removal(g, Some(p), t, "bounce", None)?;
+    if g.perm(t).on_bf {
+        apply_removal(g, Some(p), t, "bounce", None)?;
+    }
     Ok(true)
 }
 

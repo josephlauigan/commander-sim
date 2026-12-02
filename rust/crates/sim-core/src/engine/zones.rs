@@ -2471,6 +2471,17 @@ pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bo
         Some(i) => {
             pl.discard_pending.remove(i);
             true
+/// Channel (and every "discard this card" cost): p discards card c from the hand as a cost, one discard event, so
+/// Necropotence, Tergrid, madness and the discard payoffs see it. False, nothing done, when c is not really in the hand
+/// (an exiled card held there with permission to play it cannot be channelled). The caller pays the mana first.
+pub fn channel_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(false);
+    }
+    discard_cards(g, p, &[c])?;
+    Ok(true)
+}
+
         }
         None => false,
     }

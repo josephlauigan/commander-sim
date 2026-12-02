@@ -1502,6 +1502,9 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// cards._sokenzan
 fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     use crate::tag::Tag;
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Sokenzan: it is not in your hand.".into()));
+    }
     let leg = g
         .player(p)
         .perms
@@ -1515,11 +1518,7 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(format!("Can't channel Sokenzan. {why}")));
     }
     super::mana::pay_from_pool(g, p, n, "R");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan: two 1/1 Spirits with haste", pname(g, p));
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
         let mut spec = crate::engine::zones::Tokens::new(2, 1);
@@ -1533,6 +1532,9 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// Eiganjo, Seat of the Empire: channel {2}{W}, discard it: 4 damage to target attacking or blocking creature (any
 /// player's), at instant speed; {1} less for each legendary creature you control. Pithing Needle stops it.
 fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Eiganjo: it is not in your hand.".into()));
+    }
     if crate::impls::t6_stax::needle_stops(g, &cname(g, c)) {
         return Ok(Some("Pithing Needle names Eiganjo: its activated abilities can't be activated.".into()));
     }
@@ -1548,11 +1550,7 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let prompt = "Eiganjo: 4 damage to which attacking or blocking creature?";
     let Some(t) = pick_perm(g, p, "target", prompt, &cre, Some("cancel"))? else { return Ok(None) };
     super::mana::pay_from_pool(g, p, n, "W");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     let what = format!("4 damage to {}", g.perm(t).name);
     crate::glog!(g, "  {} channels Eiganjo: {}", pname(g, p), what);
     crate::engine::stack::ability_run_w(g, p, None, Some(c), &what, None, Some(t), 0.0, |g, is_copy| {
@@ -1579,6 +1577,9 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// Takenuma, Abandoned Mire: channel {3}{B}, discard it: mill three cards, then return a creature or planeswalker card
 /// from your graveyard to your hand; {1} less for each legendary creature you control. Pithing Needle stops it.
 fn takenuma(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Takenuma: it is not in your hand.".into()));
+    }
     if crate::impls::t6_stax::needle_stops(g, &cname(g, c)) {
         return Ok(Some("Pithing Needle names Takenuma: its activated abilities can't be activated.".into()));
     }
