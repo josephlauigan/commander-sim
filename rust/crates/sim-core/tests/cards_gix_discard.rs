@@ -11,6 +11,7 @@ use sim_core::engine::{cast, repl, turn, values, zones};
 use sim_core::flow::Res;
 use sim_core::hooks::Src;
 use sim_core::ids::CardId;
+use sim_core::impls::t45_prosper::cast_from_exile;
 use sim_core::state::Ctx;
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -652,4 +653,199 @@ fn delirium_skeins_ai_opponent_chooses_not_random() {
         cast::discard_worst(&mut b, P1, 3).unwrap();
         assert_eq!(gy_names(&a, P1), gy_names(&b, P1), "the opponent chose its three worst cards, seed {seed}");
     }
+}
+
+// ======================================================== one exiled object hides one copy (A1 fixes)
+#[test]
+fn hand_proper_hides_one_copy_per_exiled_object() {
+    let mut g = gix_table();
+    g.player_mut(P1).hand.clear();
+    let sw = hand(&mut g, P1, &["Swamp", "Swamp"])[0];
+    // two Swamps, one exiled: one is left; both exiled: none
+    g.player_mut(P1).impulse.push(sw);
+    assert_eq!(values::hand_proper(&g, P1), vec![sw]);
+    assert_eq!(values::hand_count(&g, P1), 1);
+    g.player_mut(P1).impulse.push(sw);
+    assert_eq!(values::hand_count(&g, P1), 0);
+    // an `impulse_long` copy behaves the same way
+    g.player_mut(P1).impulse.clear();
+    g.player_mut(P1).impulse_long.push((sw, 3));
+    assert_eq!(values::hand_count(&g, P1), 1);
+    g.player_mut(P1).impulse_long.push((sw, 4));
+    assert_eq!(values::hand_count(&g, P1), 0);
+    // Ragavan's card (`impulse` and `stolen`: one object) alone is hidden; with a real copy as well, one is left
+    g.player_mut(P1).impulse_long.clear();
+    g.player_mut(P1).hand.clear();
+    g.player_mut(P1).hand.push(sw);
+    g.player_mut(P1).impulse.push(sw);
+    g.player_mut(P1).stolen.insert(sw, P0);
+    assert_eq!(values::hand_count(&g, P1), 0);
+    g.player_mut(P1).hand.push(sw);
+    assert_eq!(values::hand_count(&g, P1), 1);
+    // `agent_ids` and `stolen` are one object: one copy hidden; two taken copies of one id: two hidden
+    g.player_mut(P1).impulse.clear();
+    g.player_mut(P1).agent_ids.push(sw);
+    assert_eq!(values::hand_count(&g, P1), 1);
+    g.player_mut(P1).hand.push(sw);
+    g.player_mut(P1).agent_ids.push(sw);
+    assert_eq!(values::exiled_copies(&g, P1, sw), 2);
+    assert_eq!(values::hand_count(&g, P1), 1, "three Swamps, two of them exiled");
+    // the copies hidden are the last ones met in hand order
+    g.player_mut(P1).agent_ids.clear();
+    g.player_mut(P1).stolen.clear();
+    g.player_mut(P1).hand.clear();
+    let is = hand(&mut g, P1, &["Swamp", "Island", "Swamp"]);
+    g.player_mut(P1).impulse.push(is[0]);
+    assert_eq!(values::hand_proper(&g, P1), vec![is[0], is[1]]);
+    // no id twice: the same as the old filter by id
+    g.player_mut(P1).hand.clear();
+    g.player_mut(P1).impulse.clear();
+    let hs = hand(&mut g, P1, &NINE);
+    g.player_mut(P1).impulse.push(hs[0]);
+    g.player_mut(P1).stolen.insert(hs[2], P0);
+    g.player_mut(P1).impulse_long.push((hs[4], 9));
+    let old: Vec<CardId> = hs.iter().copied().filter(|c| ![hs[0], hs[2], hs[4]].contains(c)).collect();
+    assert_eq!(values::hand_proper(&g, P1), old);
+}
+
+#[test]
+fn discarding_a_card_named_twice_takes_only_the_real_copies() {
+    let mut g = gix_table();
+    g.player_mut(P1).hand.clear();
+    let sw = hand(&mut g, P1, &["Swamp", "Swamp"])[0];
+    g.player_mut(P1).impulse.push(sw);
+    zones::discard_cards(&mut g, P1, &[sw, sw]).unwrap();
+    assert_eq!(g.player(P1).gy, vec![sw], "one discard: the real copy");
+    assert_eq!(g.player(P1).impulse, vec![sw], "the exiled copy and its mark stay");
+    assert_eq!(g.player(P1).hand, vec![sw]);
+}
+
+#[test]
+fn the_exiled_copy_is_the_one_played() {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.player_mut(P0).hand.clear();
+    let sw = hand(&mut g, P0, &["Swamp", "Swamp"])[0];
+    g.player_mut(P0).impulse.push(sw);
+    turn::play_land(&mut g, P0).unwrap();
+    assert!(g.player(P0).impulse.is_empty(), "the exiled copy was the one played");
+    assert_eq!(values::hand_count(&g, P0), 1);
+    turn::end_step(&mut g, P0).unwrap();
+    assert_eq!(g.player(P0).hand, vec![sw], "the real Swamp is still in hand after the end step");
+    assert!(g.player(P0).exile.is_empty());
+}
+
+#[test]
+fn a_played_exiled_card_leaves_no_mark() {
+    // 1. an `impulse` Swamp played as the land drop; a Swamp drawn afterwards is a real card
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.player_mut(P0).hand.clear();
+    let sw = hand(&mut g, P0, &["Swamp"])[0];
+    g.player_mut(P0).impulse.push(sw);
+    turn::play_land(&mut g, P0).unwrap();
+    g.player_mut(P0).library.push(sw);
+    zones::draw(&mut g, P0, 1, false).unwrap();
+    assert_eq!(values::hand_count(&g, P0), 1, "the drawn Swamp is counted");
+    turn::end_step(&mut g, P0).unwrap();
+    assert_eq!(g.player(P0).hand, vec![sw], "and survives the end step");
+    // 2. an `impulse_long` mark (Moonstone, Prosper): played, then two turns pass
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.player_mut(P0).hand.clear();
+    let sw = hand(&mut g, P0, &["Swamp"])[0];
+    let t = g.player(P0).turns + 1;
+    g.player_mut(P0).impulse_long.push((sw, t));
+    turn::play_land(&mut g, P0).unwrap();
+    assert!(g.player(P0).impulse_long.is_empty());
+    g.player_mut(P0).library.push(sw);
+    zones::draw(&mut g, P0, 1, false).unwrap();
+    turn::end_step(&mut g, P0).unwrap();
+    g.player_mut(P0).turns += 1;
+    turn::end_step(&mut g, P0).unwrap();
+    assert_eq!(g.player(P0).hand, vec![sw], "the drawn Swamp is not exiled when the mark would have run out");
+    // 3. a cheap spell cast from `impulse`: a cast from exile inside the cast event, and no mark left
+    let mut g = gix_table();
+    g.active = Some(P0);
+    perm(&mut g, P0, PROBE);
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    r.card(&g.db, PROBE).unwrap().cast = Some(probe_cast);
+    g.registry = Arc::new(r);
+    LOG.with(|l| l.borrow_mut().clear());
+    g.player_mut(P0).hand.clear();
+    let dr = hand(&mut g, P0, &["Dark Ritual"])[0];
+    g.player_mut(P0).impulse.push(dr);
+    cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
+    assert_eq!(logged(), vec!["cast Dark Ritual from exile true".to_string()]);
+    assert!(g.player(P0).impulse.is_empty());
+    g.player_mut(P0).library.push(dr);
+    zones::draw(&mut g, P0, 1, false).unwrap();
+    assert_eq!(values::hand_count(&g, P0), 1, "the drawn Dark Ritual is counted");
+    turn::end_step(&mut g, P0).unwrap();
+    assert_eq!(g.player(P0).hand, vec![dr]);
+    // a card cast from the hand with no mark is not cast from exile (the flag is per turn: another card)
+    let sr = hand(&mut g, P0, &["Mana Vault"])[0];
+    LOG.with(|l| l.borrow_mut().clear());
+    cast::cast_card(&mut g, P0, sr, "hand", Ctx::default()).unwrap();
+    assert_eq!(logged(), vec!["cast Mana Vault from exile false".to_string()]);
+}
+
+fn probe_cast(g: &mut Game, _s: Src, caster: PlayerId, c: CardId) -> Res {
+    log(format!("cast {} from exile {}", g.db.get(c).name, cast_from_exile(g, caster, c)));
+    Ok(())
+}
+
+#[test]
+fn ragavans_card_cast_clears_its_marks() {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.player_mut(P0).hand.clear();
+    let dr = hand(&mut g, P0, &["Dark Ritual"])[0];
+    // Ragavan's card (impulse + stolen) and Opposition Agent's (agent_ids + stolen), one object here
+    g.player_mut(P0).impulse.push(dr);
+    g.player_mut(P0).agent_ids.push(dr);
+    g.player_mut(P0).stolen.insert(dr, P1);
+    cast::cast_card(&mut g, P0, dr, "hand", Ctx::default()).unwrap();
+    let pl = g.player(P0);
+    assert!(pl.stolen.is_empty() && pl.agent_ids.is_empty() && pl.impulse.is_empty(), "all the marks are used up");
+    assert!(g.player(P1).gy.contains(&dr), "the owner is set as before: the card goes to its owner's graveyard");
+    assert!(!g.player(P0).gy.contains(&dr));
+}
+
+#[test]
+fn a_land_played_from_the_graveyard_keeps_the_hand_mark() {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    g.player_mut(P0).hand.clear();
+    let sw = hand(&mut g, P0, &["Swamp"])[0];
+    g.player_mut(P0).impulse.push(sw);
+    zones::trim_play_marks(&mut g, P0, sw);
+    assert_eq!(g.player(P0).impulse, vec![sw], "one mark, one copy in hand: nothing is stale");
+    // a Swamp from the graveyard (Muldrotha, Yawgmoth's Will) is a different object
+    g.player_mut(P0).gy.push(sw);
+    turn::play_land_card(&mut g, P0, sw, "plays").unwrap();
+    assert_eq!(g.player(P0).impulse, vec![sw], "the exiled card in hand is still marked");
+    assert_eq!(values::hand_count(&g, P0), 0);
+    // card code that took the only copy out of the hand itself: its mark is stale and goes
+    g.player_mut(P0).hand.clear();
+    turn::play_land_card(&mut g, P0, sw, "plays").unwrap();
+    assert!(g.player(P0).impulse.is_empty());
+}
+
+#[test]
+fn gitrog_draws_once_for_each_discard_event_with_a_land() {
+    let mut g = gix_table();
+    perm(&mut g, P1, "The Gitrog Monster");
+    g.player_mut(P1).hand.clear();
+    let hs = hand(&mut g, P1, &["Swamp", "Dark Ritual", "Counterspell", "Island"]);
+    let lib = g.player(P1).library.len();
+    zones::discard_cards(&mut g, P1, &hs[..2]).unwrap();
+    assert_eq!(g.player(P1).library.len(), lib - 1, "a land and a nonland in one call: one draw");
+    zones::discard_cards(&mut g, P1, &hs[2..3]).unwrap();
+    assert_eq!(g.player(P1).library.len(), lib - 1, "a nonland only: no draw");
+    let lib = g.player(P1).library.len();
+    g.player_mut(P1).hand.push(hs[0]);
+    zones::discard_cards(&mut g, P1, &hs[0..1]).unwrap();
+    zones::discard_cards(&mut g, P1, &hs[3..4]).unwrap();
+    assert_eq!(g.player(P1).library.len(), lib - 2, "two calls with a land each: two draws");
 }
