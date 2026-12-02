@@ -947,7 +947,24 @@ fn run(
         }
         "lose_life" => {
             let k = n(g, ctx);
-            for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
+            // practice mode: "target player loses N life" (Falkenrath Noble's trigger) is the person's pick, themselves
+            // included; a player named as a spell or ability was cast or activated (`ctx.face`) is already chosen
+            let who = if e.who.as_deref() == Some("target_player") && crate::human::is_human(g, p) {
+                let named = ctx.face.filter(|&q| g.player(q).alive);
+                match named {
+                    Some(q) => vec![q],
+                    None => {
+                        let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
+                            Some(c) => g.db.get(c).name.to_string(),
+                            None => "An ability".to_string(),
+                        };
+                        crate::human::gaps_t2::pick_player(g, p, &what)?.into_iter().collect()
+                    }
+                }
+            } else {
+                players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols)
+            };
+            for q in who {
                 let before = g.player(q).life;
                 lose_life(g, q, k, Some(if q != p { p } else { q }), "drain", None)?;
                 if q != p {

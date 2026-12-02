@@ -11,6 +11,7 @@
 //! - **Madness** (`madness_cast`): the card is in exile; the person is asked whether to cast it for the madness cost,
 //!   then for its target (Ichor Slick, Dark Withering), and pays from the pool and the untapped sources. Declining (or
 //!   cancelling the target) puts the card into the graveyard.
+//! - **Rankle, Master of Pranks** (`rankle_modes`): "choose any number": one yes/no for each of the three modes.
 //! - **Tergrid, God of Fright** (`tergrid_takes`): "you may put that card onto the battlefield": the person is asked.
 //!   **Tergrid's Lantern** (the back face, `impls/opp_discard.rs`): a person casts it from the hand and activates it
 //!   (`lantern`: the target player; `lantern_untap`); the target chooses what it gives up (`opp_discard::lantern_effect`).
@@ -261,4 +262,13 @@ fn lantern_untap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         Ok(())
     })?;
     Ok(None)
+}
+
+/// Rankle, Master of Pranks: "Whenever Rankle deals combat damage to a player, choose any number": the person says yes or
+/// no to each mode (all no: none is chosen). (discard, lose 1 life and draw, sacrifice a creature)
+pub fn rankle_modes(g: &Game, p: PlayerId) -> Res<(bool, bool, bool)> {
+    let discard = choices::yes_no(g, p, "Rankle, Master of Pranks: each player discards a card?")?;
+    let draw = choices::yes_no(g, p, "Rankle, Master of Pranks: each player loses 1 life and draws a card?")?;
+    let sac = choices::yes_no(g, p, "Rankle, Master of Pranks: each player sacrifices a creature of their choice?")?;
+    Ok((discard, draw, sac))
 }

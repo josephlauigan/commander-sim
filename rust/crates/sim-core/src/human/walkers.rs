@@ -17,6 +17,8 @@
 //!   ask nothing.
 //! - **Venser, the Sojourner**: +2 the permanent you own to exile until the next end step, -1 (the AI's creatures-can't-be-
 //!   blocked flag, which a person never got), -8 the emblem.
+//! - **Liliana of the Veil**: +1 (the AI's: a person chooses their discard), -2 the target player (any, you included),
+//!   -6 (the AI's: it picks the target player and splits the piles; the target picks the pile it sacrifices).
 //! - **Elspeth, Knight-Errant**: +1 the Soldier, +1 the creature that gets +3/+3 and flying (asked once, before the
 //!   loyalty is paid; legal again, and any ward paid, as the ability resolves), -8 the emblem.
 //!
@@ -113,6 +115,15 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
                 -7,
                 "each player shuffles their hand and graveyard into their library, then draws seven cards",
                 arzakon_minus7,
+            ),
+        ]),
+        "Liliana of the Veil" => walker(&[
+            (1, "each player discards a card", lotv_plus),
+            (-2, "target player sacrifices a creature", lotv_minus2),
+            (
+                -6,
+                "separate all permanents target player controls into two piles; that player sacrifices all permanents in the pile of their choice",
+                lotv_minus6,
             ),
         ]),
         "Sorin, Vengeful Bloodlord" => {
@@ -581,6 +592,46 @@ fn emperor_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
         }
         Ok(())
     })
+}
+
+// ------------------------------------------------------------------ Liliana of the Veil
+/// +1: each player discards a card (the AI's resolution: a person is asked what to discard)
+fn lotv_plus(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    go(move |g| crate::impls::t3::lotv_plus(g, p, m))
+}
+
+/// -2: the person picks the target player (any, you included) before the loyalty is paid; that player sacrifices a
+/// creature of their choice (a person is asked, an AI seat sacrifices the one it values least)
+fn lotv_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    let ps: Vec<PlayerId> =
+        g.players.iter().filter(|q| q.alive).map(|q| q.id).filter(|&q| legal::player_targetable(g, q)).collect();
+    let labels: Vec<String> =
+        ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+    let Some(k) = choices::choose(
+        g,
+        p,
+        "target",
+        "Liliana of the Veil -2: which player sacrifices a creature?",
+        &labels,
+        Some("cancel"),
+        None,
+    )?
+    else {
+        return Ok(Ready::Cancel);
+    };
+    let q = ps[k];
+    go(move |g| {
+        if g.player(q).alive {
+            crate::engine::zones::edict(g, q, false)?;
+        }
+        Ok(())
+    })
+}
+
+/// -6: the AI's resolution (the opponent with the most on the table is the target and the caster's piles are the AI's;
+/// the target, a person or an AI seat, picks the pile it sacrifices)
+fn lotv_minus6(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    go(move |g| (crate::impls::rules::LOTV_ULT.eff)(g, p, m))
 }
 
 // ------------------------------------------------------------------ Sorin, Vengeful Bloodlord

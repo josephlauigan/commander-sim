@@ -141,6 +141,8 @@ enum Sc {
     LoseLife,
     OppLife,
     Discard,
+    /// an opponent discards a land card ("whenever an opponent ... discards a permanent card": Tergrid)
+    OppDiscard,
     Draw,
     OppDraw,
     Token,
@@ -238,6 +240,9 @@ fn scenarios(lines: &[TLine]) -> (BTreeSet<Sc>, Vec<String>) {
         }
         if has("discard") {
             out.insert(Sc::Discard);
+            if has("opponent") {
+                out.insert(Sc::OppDiscard);
+            }
         }
         if has("sacrifice") {
             out.insert(Sc::SacOwn);
@@ -710,6 +715,10 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
                 let n = g.player(P0).hand.len();
                 zones::discard_index(&mut g, P0, n - 1)?
             }
+            Sc::OppDiscard => {
+                let c = hand(&mut g, P1, &["Swamp"])[0];
+                zones::discard_cards(&mut g, P1, &[c])?
+            }
             Sc::Draw => zones::draw(&mut g, P0, 1, false)?,
             Sc::OppDraw => zones::draw(&mut g, P1, 1, false)?,
             Sc::Token => {
@@ -1031,6 +1040,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "marchesa: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
+    ),
+    (
+        "gix: Mirkwood Bats (Token)",
+        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in marchesa",
     ),
     (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",
