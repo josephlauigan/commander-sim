@@ -229,6 +229,9 @@ pub fn apnap(g: &Game, mut ts: Vec<Trigger>) -> Vec<Trigger> {
 
 /// Does this trigger resolve after the others that go on the stack with it (a hook marked `CardImpl::late` for its event)?
 pub fn is_late(g: &Game, t: &Trigger) -> bool {
+    if matches!(t.act, TrigAct::Madness { .. }) {
+        return true; // after the controller's other triggers of the discard: Bone Miser's {B}{B} can pay the madness cost
+    }
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
     g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
 }
@@ -269,6 +272,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::EtbOnce { p, m } => crate::engine::zones::etb_once(g, *p, *m),
         TrigAct::Dsl { p, src, card, idx, ctx } => crate::dsl::run_trigger(g, *p, *src, *card, *idx, ctx),
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
+        TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
     };
     g.last_cast_etb = prev;
     r
@@ -338,7 +342,11 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     for t in real {
         let id = next_id(g);
         let card = t.src.and_then(|m| g.perm(m).cd);
-        let name = format!("{}: {}", src_name(g, t.src), t.name.unwrap_or("trigger"));
+        let from = match &t.act {
+            TrigAct::Madness { c, .. } => g.db.get(*c).name.to_string(), // no source permanent: the card is the source
+            _ => src_name(g, t.src),
+        };
+        let name = format!("{from}: {}", t.name.unwrap_or("trigger"));
         // --- card-models-2: a compiled trigger with a single target is aimed as it goes on the stack
         let (target, dsl_ab) = match &t.act {
             TrigAct::Dsl { p, src, card, idx, ctx } if ctx.target.is_none() => {

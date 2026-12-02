@@ -8,15 +8,21 @@
 //! - **Mox Diamond** (`zones::mox_discard`): pick a land card to discard, or none (the Mox goes to the graveyard).
 //! - **Smuggler's Copter** asks in its own code (`impls/gix_outlets.rs`: the crew prompts and "draw a card, then discard
 //!   a card?", then which card).
+//! - **Madness** (`madness_cast`): the card is in exile; the person is asked whether to cast it for the madness cost,
+//!   then for its target (Ichor Slick, Dark Withering), and pays from the pool and the untapped sources. Declining (or
+//!   cancelling the target) puts the card into the graveyard.
+//! - **Tergrid, God of Fright** (`tergrid_takes`): "you may put that card onto the battlefield": the person is asked.
 
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
-use crate::engine::values::hand_proper;
+use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::values::{colors_of, hand_proper};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::gix_outlets;
-use crate::state::Game;
+use crate::state::{Ctx, Game};
+use crate::sym::intern;
 
 /// the abilities of p's Cryptbreaker or Bog Witch
 pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
@@ -125,4 +131,65 @@ pub fn mox_land(g: &Game, p: PlayerId, lands: &[CardId]) -> Res<Option<CardId>> 
     let labels: Vec<String> = lands.iter().map(|&c| choices::card_label(g, c)).collect();
     let prompt = "Mox Diamond: discard which land card instead? (none: it goes to the graveyard)";
     Ok(choices::choose(g, p, "choose", prompt, &labels, Some("none"), None)?.map(|k| lands[k]))
+}
+
+/// Madness (`impls::madness::resolve`): p discarded the card c into exile, and its trigger has resolved. The person is
+/// asked whether to cast it for its madness cost `generic` + `pips` (already priced: cost reductions applied), then for the
+/// target of a spell that has one (Ichor Slick: a creature; Dark Withering: a nonblack creature), and pays from the pool
+/// and the untapped sources. True if it was cast; false (the card goes to the graveyard) when it cannot be, or the person
+/// says no or cancels the target.
+pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
+    let name = g.db.get(c).name.to_string();
+    let cost = mana::cost_text(generic, pips);
+    if !cast_allowed(g, p, c, "madness") {
+        crate::glog!(g, "    {} can't cast {name} for its madness cost (something stops it)", g.player(p).name);
+        return Ok(false);
+    }
+    if !mana::can_tap_to_pay(g, p, generic, pips) {
+        crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
+        return Ok(false);
+    }
+    let prompt = format!("{name} was discarded into exile (madness). Cast it for {cost}?");
+    if !choices::yes_no(g, p, &prompt)? {
+        return Ok(false);
+    }
+    let target = match name.as_str() {
+        "Ichor Slick" | "Dark Withering" => {
+            let nonblack = name == "Dark Withering";
+            let cands: Vec<PermId> = cards::creatures(g, p, false)
+                .into_iter()
+                .filter(|&m| !(nonblack && colors_of(g, m).has('B')))
+                .collect();
+            if cands.is_empty() {
+                crate::glog!(g, "    {name} has no legal target: it goes to the graveyard");
+                return Ok(false);
+            }
+            let what = if nonblack { "nonblack creature" } else { "creature" };
+            let Some(t) = cards::pick_perm(g, p, "target", &format!("{name}: choose a target ({what})"), &cands, Some("cancel"))?
+            else {
+                return Ok(false);
+            };
+            Some(t)
+        }
+        _ => None,
+    };
+    if !mana::tap_to_pay(g, p, generic, pips)? || mana::pay_card_from_pool(g, p, c, generic, pips).is_some() {
+        crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
+        return Ok(false);
+    }
+    crate::impls::madness::cast_from_exile(g, p, c);
+    crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
+    cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?;
+    Ok(true)
+}
+
+/// Tergrid, God of Fright (controlled by the person `t`): "you may put that card from a graveyard onto the battlefield
+/// under your control". True if the person says yes.
+pub fn tergrid_takes(g: &Game, t: PlayerId, c: CardId, loser: PlayerId) -> Res<bool> {
+    let prompt = format!(
+        "Tergrid, God of Fright: put {} from {}'s graveyard onto the battlefield under your control?",
+        g.db.get(c).name,
+        g.player(loser).name
+    );
+    choices::yes_no(g, t, &prompt)
 }

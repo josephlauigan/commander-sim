@@ -99,7 +99,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Scout the City" => &[Ask::Scout],
         "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick("W")],
         "Brain Freeze" | "Grapeshot" => &[Ask::Storm],
-        "Glimpse the Unthinkable" => &[Ask::Target(Tk::Player)],
+        "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
         "Chandra's Ignition" | "Nibelheim Aflame" => &[Ask::Host],
         "Slip Out the Back" => &[Ask::Target(Tk::Creature)],
         "Decimate" => &[Ask::Decimate],

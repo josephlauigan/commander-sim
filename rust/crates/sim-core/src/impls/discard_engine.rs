@@ -262,7 +262,8 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     }
     // the payment is decided as the trigger resolves, after Bone Miser's mana and any other trigger ahead of it (the
     // probe pass runs before any of them resolves, so this cannot be checked earlier)
-    if !human && !can_pay(g, o, 1, "", false) {
+    // (the mana a pending madness cast needs is not Faith's: `madness::reserve`)
+    if !human && (!can_pay(g, o, 1, "", false) || total_mana(g, o, false) < 1 + super::madness::reserve(g, o)) {
         return Ok(());
     }
     let paid = if human {
@@ -509,20 +510,30 @@ fn cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// p controls a live payoff: its discards are worth something, so `discard_worst` weighs them (`discard_bonus`)
 pub fn engine_on(g: &Game, p: PlayerId) -> bool {
     !g.hooks.is_empty()
-        && g.player(p).perms.iter().any(|&m| {
+        && (g.player(p).perms.iter().any(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && x.cd.is_some_and(|c| PAYOFFS.iter().any(|&n| name_is(g, c, n)))
-        })
+        }) || hand_proper(g, p).into_iter().any(|c| super::madness::would_cast(g, p, c, 0)))
 }
 
 /// what discarding c now is worth to p beyond losing it, on `tutors::card_worth`'s scale (a card is about 25-60). The
 /// weights are provisional: a Zombie is 30, {B}{B} 20, a card 40, Faith's drain 25 with a mana spare, a Feast ping 12,
 /// a Chariot Zombie 30, an Archfiend counter 5 for each opposing creature and 5 times the worth of one it kills,
 /// Moonstone and Construct 70% of the card's worth when it can be played in time (Construct stands aside for a live
-/// Moonstone), minus 35 for a permanent card an opposing Tergrid would take.
+/// Moonstone), a madness card the mana pays for 90% of its worth (it is cast at once, `madness::would_cast`), minus 35
+/// for a permanent card an opposing Tergrid would take.
 pub fn discard_bonus(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    discard_bonus_after(g, p, c, 0)
+}
+
+/// `discard_bonus` when `held` more mana is spent first (Gix's {4}{B}{B}{B} before its discard): a madness card the mana
+/// left still pays for is cast for its madness cost, so it is worth nearly all of what it is (0.9 of its worth)
+pub fn discard_bonus_after(g: &Game, p: PlayerId, c: CardId, held: u32) -> f64 {
     let d = g.db.get(c);
     let mut v = 0.0;
+    if super::madness::would_cast(g, p, c, held) {
+        v += 0.9 * card_worth(g, p, c, false);
+    }
     if has_live(g, p, BONE_MISER) {
         if d.creature {
             v += 30.0;

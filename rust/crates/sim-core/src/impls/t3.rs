@@ -1506,9 +1506,14 @@ fn fifty(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     50
 }
 
-/// two random discards from the fullest hand
-fn hymn(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(q) = fullest_hand(g, p) {
+/// two random discards: from the player a person named as they cast it (`ctx.face`; a target that is dead or no longer
+/// targetable makes it fizzle), else from the fullest hand (the AI's choice)
+fn hymn(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let q = match ctx.face {
+        Some(q) => crate::impls::sheoldred::player_target_ok(g, p, c, q).then_some(q),
+        None => fullest_hand(g, p),
+    };
+    if let Some(q) = q {
         discard_random(g, q, 2)?;
     }
     Ok("gy")

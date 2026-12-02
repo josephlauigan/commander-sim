@@ -30,7 +30,7 @@
 //!   yours enters (tokens too): your best creature gets +1/+1 until end of turn.
 //! - Knight of the Ebon Legion: your end step, a +1/+1 counter if a player lost 4 or more life this turn (its pump is
 //!   compiled).
-//! - Markov Baron: madness {2}{B} when discarded (the anthem, lifelink and convoke are compiled / tags).
+//! - Markov Baron: madness {2}{B} when discarded (`impls/madness.rs`; the anthem, lifelink and convoke are compiled / tags).
 //! - New Blood: gain control of the best opposing creature; it becomes a Vampire. Left out: the rest of the text
 //!   change (its other words naming the replaced type).
 //! - Olivia's Wrath: each non-Vampire creature gets -X/-X until end of turn, X the Vampires you control (cast when it
@@ -603,19 +603,18 @@ fn knight_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Markov Baron: madness
-/// discarded Markov Baron (kefka::discarded, every discard path): cast it for {2}{B}, or it stays in the graveyard
+/// Markov Baron's madness is the general path (`impls/madness.rs`: the discard exiles the card and queues its trigger).
+/// This runs that path for a Baron already in the graveyard, as if it had just been discarded (what a test that puts the
+/// card there needs); nothing in the engine calls it.
 pub fn madness(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
+    let mut moved = vec![];
     for &c in cards {
-        if g.over || !g.player(q).alive || cname(g, c) != BARON || !g.player(q).gy.contains(&c) {
-            continue;
+        if cname(g, c) == BARON && remove_card(&mut g.player_mut(q).gy, c) {
+            crate::impls::madness::exile_discarded(g, q, c);
+            moved.push(c);
         }
-        if !can_pay_spell(g, q, c, 2, "B", false) || !pay_spell(g, q, c, 2, "B", false)? {
-            continue;
-        }
-        crate::glog!(g, "    {} casts Markov Baron for its madness cost", g.player(q).name);
-        cast_card(g, q, c, "escape", Ctx::default())?;
     }
-    Ok(())
+    crate::impls::madness::queue(g, q, &moved)
 }
 
 // ------------------------------------------------------------------ New Blood

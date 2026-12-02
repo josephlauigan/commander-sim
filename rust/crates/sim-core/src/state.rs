@@ -724,6 +724,9 @@ pub struct Player {
     /// (`zones::take_discard_pending`). Each entry names its discard event (`Game::discard_events`), so a trigger uses
     /// only the entries of its own event. Cleared at cleanup.
     pub discard_pending: Vec<(CardId, u32)>,
+    /// the cards this player discarded into exile with madness whose trigger has not resolved yet (`impls::madness`): the
+    /// card is in `exile` until the trigger casts it or puts it into the graveyard
+    pub madness_wait: Vec<CardId>,
     /// the cards of this player's with mayhem discarded this turn (kefka.rs)
     pub discard_log: Option<(TurnStamp, Vec<CardId>)>,
     /// extra land drops this turn (Explore)
@@ -989,6 +992,7 @@ impl Player {
             lost_names: IndexMap::new(),
             discarded_turn: None,
             discard_pending: vec![],
+            madness_wait: vec![],
             discard_log: None,
             extra_land_now: 0,
             cast_locks: vec![],

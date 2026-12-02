@@ -2463,7 +2463,9 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// reached the graveyard fire `Event::CardsToGy`, the batch fires `Event::DiscardBatch` once, Tergrid takes what is in
 /// a graveyard, and the queue is flushed. Only cards really in the hand (`values::hand_proper`) are discarded: a card
 /// exiled with "you may play it" is held in `hand` here but is in exile. A commander goes to the command zone (still
-/// discarded). Necropotence is a late `Event::Discard` hook, not code here.
+/// discarded). Necropotence is a late `Event::Discard` hook, not code here. A card with madness (`madness::MADNESS`) is
+/// exiled instead of going to a graveyard (it fires `Event::Discard` but not `Event::CardsToGy`, and no `discard_pending`
+/// entry: Tergrid and Necropotence never see it); its madness trigger is queued after the cards' own Discard triggers.
 pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if cards.is_empty() {
         return Ok(());
@@ -2508,6 +2510,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
     let mut to_gy = vec![];
+    let mut madness = vec![];
     for &c in cards {
         // each real copy is used up as it is discarded: a list that names a card twice cannot take the exiled copy
         let Some(k) = proper.iter().position(|&x| x == c) else {
@@ -2520,6 +2523,11 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         done.push(c);
         if pl.is_commander(c) {
             pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
+            continue;
+        }
+        if crate::impls::madness::madness_cost(g, c).is_some() {
+            crate::impls::madness::exile_discarded(g, q, c); // madness: exiled instead; its trigger is queued below
+            madness.push(c);
             continue;
         }
         let back = crate::impls::karn_cards::shuffles_back(g, c); // Blightsteel Colossus: not put in a graveyard
@@ -2545,7 +2553,8 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if !g.hooks.is_empty() && !to_gy.is_empty() {
         fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
     }
-    crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
+    crate::impls::kefka::discarded(g, q, &done)?; // mayhem
+    crate::impls::madness::queue(g, q, &madness)?; // after the cards' own Discard triggers (one late trigger per card)
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::DiscardBatch, Call::Cards { p: q, cards: done.clone() })?;
     }
@@ -2678,6 +2687,10 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
     for i in 0..g.players.len() {
         let t = PlayerId(i as u8);
         if !g.player(t).alive || t == loser || !has(g, t, Tag::Tergrid) {
+            continue;
+        }
+        // "you may": a person is asked (the AI always takes it)
+        if crate::human::is_human(g, t) && !crate::human::gix::tergrid_takes(g, t, c, loser)? {
             continue;
         }
         let gy = &mut g.player_mut(gy_owner).gy;

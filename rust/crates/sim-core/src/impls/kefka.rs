@@ -1,8 +1,9 @@
 //! Kefka, Court Mage's deck (Grixis discard, key `kefka`): the cards the engine's tags and compiled abilities don't
 //! cover, the madness / mayhem / graveyard-casting mechanics, and the cards' own choices.
 //!
-//! - Mechanics: **madness** (`MADNESS`) and **mayhem** (`MAYHEM`) are tables by card name that the engine's discard
-//!   paths consult (`discarded`, called from `zones::discard_cards` / `discard_index`); any card can be added. Casting
+//! - Mechanics: **mayhem** (`MAYHEM`) is a table by card name that the engine's discard paths consult (`discarded`,
+//!   called from `zones::discard_cards`); **madness** is the general path in `impls/madness.rs` (its `MADNESS` table).
+//!   Any card can be added to either. Casting
 //!   a card from the graveyard (mayhem, Demonic Embrace, flashback with a discard) goes through `cast_card` with the
 //!   zone `escape` (or `gy`: flashback exiles), which also reports the card leaving the graveyard (`gy_left`: Garrison
 //!   Excavator).
@@ -48,12 +49,11 @@ const CRAWLER: &str = "Psychosis Crawler";
 const NIV: &str = "Niv-Mizzet, the Firemind";
 const KEFKA: &str = "Kefka, Court Mage // Kefka, Ruler of Ruin";
 
-/// **Madness**: cards that may be cast for this cost (generic, pips) when they are discarded.
-pub const MADNESS: [(&str, u32, &str); 1] = [(ICHOR_SLICK, 3, "B")];
 /// **Mayhem**: cards that may be cast from the graveyard for this cost (generic, pips) the turn they were discarded.
 pub const MAYHEM: [(&str, u32, &str); 1] = [(SCARLET_SPIDER, 0, "B")];
 /// cards that are better in the graveyard than in hand (they have a way back): the AI discards them first
-const GY_VALUE: [&str; 5] = [DEMONIC_EMBRACE, TWINNED_VISION, POSTMORTEM, ICHOR_SLICK, SCARLET_SPIDER];
+/// (a card with madness is one too: `madness::madness_cost`)
+const GY_VALUE: [&str; 4] = [DEMONIC_EMBRACE, TWINNED_VISION, POSTMORTEM, SCARLET_SPIDER];
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -112,7 +112,7 @@ pub fn card_types(g: &Game, c: CardId) -> u8 {
 }
 
 fn wants_gy(g: &Game, c: CardId) -> bool {
-    GY_VALUE.contains(&cname(g, c))
+    GY_VALUE.contains(&cname(g, c)) || crate::impls::madness::madness_cost(g, c).is_some()
 }
 
 /// **What to discard** (Kefka's trigger and the looters): cards that want to be in the graveyard (madness, mayhem,
@@ -149,8 +149,8 @@ fn alt_cost(table: &[(&str, u32, &'static str)], name: &str) -> Option<(u32, &'s
     table.iter().find(|x| x.0 == name).map(|x| (x.1, x.2))
 }
 
-/// the engine's discard paths report here once the cards are in the graveyard: mayhem remembers them for the turn,
-/// madness offers the cast for the madness cost (a person is not asked: the AI casts when it has a use for the spell)
+/// the engine's discard paths report here once the cards are in the graveyard: mayhem remembers them for the turn
+/// (madness is `impls/madness.rs`: the card is exiled and its own trigger is queued)
 pub fn discarded(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     let st = g.turn_stamp();
     for &c in cards {
@@ -163,32 +163,11 @@ pub fn discarded(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             }
         }
     }
-    for &c in cards {
-        if g.over || !g.player(q).alive {
-            break;
-        }
-        let Some((gn, pips)) = alt_cost(&MADNESS, cname(g, c)) else { continue };
-        if g.player(q).gy.contains(&c) {
-            madness_cast(g, q, c, gn, pips)?;
-        }
-    }
-    crate::impls::t45_edgar::madness(g, q, cards) // --- Tiers 4/5 (edgar): Markov Baron
-}
-
-/// Ichor Slick's madness: -3/-3 on the best creature it helps with; no target worth it, no cast
-fn madness_cast(g: &mut Game, q: PlayerId, c: CardId, gn: u32, pips: &str) -> Res {
-    if !can_pay_spell(g, q, c, gn, pips, false) {
-        return Ok(());
-    }
-    let Some(t) = slick_target(g, q, c) else { return Ok(()) };
-    pay_spell(g, q, c, gn, pips, false)?;
-    crate::glog!(g, "    {} casts {} for its madness cost", pname(g, q), cname(g, c));
-    cast_card(g, q, c, "escape", Ctx { target: Some(t), ..Ctx::default() })?;
     Ok(())
 }
 
 /// the creature Ichor Slick should hit: an opposing creature it kills, the most valuable
-fn slick_target(g: &Game, q: PlayerId, c: CardId) -> Option<PermId> {
+pub(crate) fn slick_target(g: &Game, q: PlayerId, c: CardId) -> Option<PermId> {
     let tg = legal_targets(g, q, "shrink3", "c", false, Some(c));
     let kill: Vec<PermId> = tg.into_iter().filter(|&m| etgh(g, m) <= 3 && pval(g, m) >= 1.5).collect();
     max_by(&kill, |m| pval(g, m))
@@ -460,7 +439,7 @@ fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// **Ichor Slick**: target creature gets -3/-3 until end of turn (cycling {2}: `slick_cycle`; madness: `discarded`)
+/// **Ichor Slick**: target creature gets -3/-3 until end of turn (cycling {2}: `slick_cycle`; madness: `madness::resolve`)
 fn ichor_slick(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     if etgh(g, t) <= 3 {

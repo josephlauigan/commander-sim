@@ -1276,6 +1276,9 @@ pub enum TrigAct {
     /// Wildwood Scourge `y`: +1/+1 counters were put on another non-Hydra creature `m` of its controller's
     /// (`repl::scourge_grows`; resolved by `trostani_counters::scourge_resolve`)
     Scourge { y: PermId, m: PermId },
+    /// card `c`, which `p` discarded into exile (madness): "when you do, cast it for its madness cost or put it into
+    /// your graveyard". A trigger with no source permanent (`impls::madness::resolve`), marked late (`stack::is_late`).
+    Madness { p: PlayerId, c: CardId },
 }
 
 // ------------------------------------------------------------------ AI options

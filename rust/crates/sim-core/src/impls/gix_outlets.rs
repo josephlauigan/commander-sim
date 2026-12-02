@@ -8,7 +8,7 @@
 //!   Zombies first (a person: `human/gix.rs`).
 //! - **Zombie Infestation** (`discard two cards: a 2/2 Zombie`) is hand-written for the same reason: the compiled ability
 //!   is valued by its token alone, so the AI used it on a hand of good spells. Here the AI discards only cards it is glad
-//!   to lose (`gix_discards`: `is_spare`).
+//!   to lose (`outlet_discards`: `is_spare`).
 //! - **Smuggler's Copter**: crew 1 (`discard_engine::crew_vehicle`, a 3/3 flier until end of turn), and "whenever this
 //!   Vehicle attacks or blocks, you may draw a card, then discard a card": one draw, then ONE `discard_worst` call (one
 //!   discard event). A Vehicle never crews to block (limitation L1), so the "blocks" half never happens.
@@ -16,13 +16,13 @@
 //!   event: Bone Miser's {B}{B} lands first), then {B}{B}{B}. It is not a mana source for the planner (no `dork` tag): the
 //!   AI uses it as a play in a main phase, when the {B}{B}{B} makes a card or Gix's ability affordable that is not now, and
 //!   the card it discards is worth less than what that gets.
-//! - **Gix's discard X** (`partials.rs`): `gix_discards` is the cards he discards.
+//! - **Gix's discard X** (`partials.rs`): `gix_discards` is the cards he discards, after his {4}{B}{B}{B} is paid.
 //! - **Bitter Triumph** (`triumph_discard`, "discard a card or pay 3 life"): the AI discards when a discard payoff is out,
 //!   or when its life is under 10 (a person chooses in `human.rs`); Bone Shards' choice is `prefer_discard` (`cast.rs`).
 //!
 //! Every chooser reads `values::hand_proper`, and every discard is one `zones::discard_cards` call.
 
-use super::discard_engine::{crew_vehicle, discard_bonus, engine_on, pick_discards};
+use super::discard_engine::{crew_vehicle, discard_bonus, discard_bonus_after, engine_on, pick_discards};
 use super::t3::{ability, tokens};
 use crate::cardcode;
 use crate::cards::CardDb;
@@ -45,6 +45,8 @@ pub const BOG_WITCH: &str = "Bog Witch";
 pub const BITTER_TRIUMPH: &str = "Bitter Triumph";
 pub const INFESTATION: &str = "Zombie Infestation";
 const GIX: &str = "Gix, Yawgmoth Praetor";
+/// the mana Gix's discard ability costs: {4}{B}{B}{B}
+pub const GIX_COST: u32 = 7;
 
 // ------------------------------------------------------------------ shared
 /// a card worth less than this is cheap enough to discard for nothing (provisional, unmeasured)
@@ -62,13 +64,28 @@ fn needed_land(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// the AI may discard `c` (for a Zombie, for Gix's X, in Bog Witch's plan, to Bone Shards): it is not a land it needs,
 /// and it is cheap or a discard payoff pays at least what it is worth
 pub fn is_spare(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let worth = card_worth(g, p, c, false);
-    !needed_land(g, p, c) && (worth < CHEAP_WORTH || discard_bonus(g, p, c) >= worth)
+    is_spare_after(g, p, c, 0)
 }
 
-/// the cards Gix's ability and the outlets discard: the spare cards of the hand
-pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
+/// `is_spare` when `held` more mana is spent first: a madness card the rest of the mana pays for is not lost (it is
+/// cast for its madness cost), so it is spare whatever it is worth
+fn is_spare_after(g: &Game, p: PlayerId, c: CardId, held: u32) -> bool {
+    let worth = card_worth(g, p, c, false);
+    !needed_land(g, p, c)
+        && (worth < CHEAP_WORTH
+            || discard_bonus_after(g, p, c, held) >= worth
+            || super::madness::would_cast(g, p, c, held))
+}
+
+/// the cards the small outlets discard (Cryptbreaker, Zombie Infestation, Bog Witch): the spare cards of the hand
+fn outlet_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
     hand_proper(g, p).into_iter().filter(|&c| is_spare(g, p, c)).collect()
+}
+
+/// the cards Gix's ability discards: the spare cards of the hand, after the {4}{B}{B}{B} is paid, so a madness card is
+/// spare only when the mana left pays for it
+pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
+    hand_proper(g, p).into_iter().filter(|&c| is_spare_after(g, p, c, GIX_COST)).collect()
 }
 
 /// a discard payoff is out and some card other than `except` (the spell being cast) is spare: Bone Shards discards
@@ -125,10 +142,10 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
     Ok(o)
 }
 
-/// the n cards the AI discards to an outlet's own cost: ones it is glad to lose (`gix_discards`), the cheapest to lose
+/// the n cards the AI discards to an outlet's own cost: ones it is glad to lose (`outlet_discards`), the cheapest to lose
 /// first; None when there are fewer than n
 fn spare_cards(g: &Game, p: PlayerId, n: usize) -> Option<Vec<CardId>> {
-    let ok = gix_discards(g, p);
+    let ok = outlet_discards(g, p);
     (ok.len() >= n).then(|| pick_discards(g, p, &ok, n))
 }
 

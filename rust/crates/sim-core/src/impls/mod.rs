@@ -53,6 +53,7 @@ pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
 pub mod lands;
 pub mod legends;
+pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
 pub mod mine;
@@ -60,6 +61,7 @@ pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
 pub mod mycosynth_golem;
 pub mod newcards_b;
+pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
 pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
 pub mod rules;
@@ -272,5 +274,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
     discard_engine::register(&mut r, db)?; // --- gix: the discard payoffs, cycling, Necropotence
     gix_outlets::register(&mut r, db)?; // --- gix: Cryptbreaker, Smuggler's Copter, Bog Witch
+    madness::register(&mut r, db)?; // --- gix: Dark Withering, Asylum Visitor
+    opp_discard::register(&mut r, db)?; // --- gix: Hypnotic Specter, Aclazotz
     Ok(r)
 }
