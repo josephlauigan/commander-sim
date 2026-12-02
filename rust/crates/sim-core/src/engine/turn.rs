@@ -28,6 +28,12 @@ fn cards_named(g: &Game, p: PlayerId, names: &[&str]) -> bool {
     })
 }
 
+/// does an opponent's Thalia, Heretic Cathar or Archon of Emeria make p's nonbasic lands enter tapped (a shock land's or
+/// a modal land's life payment buys nothing then)
+pub(crate) fn opp_taps_nonbasic(g: &Game, p: PlayerId) -> bool {
+    cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
+}
+
 /// does land cd enter tapped for p? Python's `land_enters_tapped`
 pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     let d = g.db.get(cd);
@@ -43,7 +49,7 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         return false; // --- Tiers 1/2 (windgrace): Spelunking
     }
     if !matches!(&*d.name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest" | "Wastes")
-        && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
+        && opp_taps_nonbasic(g, p)
     {
         return true;
     }
@@ -351,7 +357,7 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
     let l = match rule {
         Some(EnterRule::Pay(n))
             if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])) =>
+                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
@@ -539,7 +545,7 @@ pub fn shock_cost(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     match g.db.get(c).enters_rule {
         Some(EnterRule::Pay(n))
             if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])) =>
+                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             Some(n)
         }

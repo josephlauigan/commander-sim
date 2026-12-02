@@ -5,8 +5,9 @@
 //!
 //! - **Doom Whisperer** (`Pay 2 life: Surveil 2`, any time): hand-written so that the AI does not pay life the way the
 //!   compiled ability did (whenever its life was over 7, up to three times a round). The AI surveils only at life 15 or
-//!   more (before the payment), at most once a turn, and only in the end-of-turn window before its own turn (the options
-//!   hook with `post == None`), never in a main phase: provisional AI constants, unmeasured. The rules are the compiled
+//!   more (before the payment), with at least 5 cards in its library (`WHISPERER_MIN_LIBRARY`: the surveil can bin both
+//!   top cards), at most once a turn, and only in the end-of-turn window before its own turn (the options hook with
+//!   `post == None`), never in a main phase: provisional AI constants, unmeasured. The rules are the compiled
 //!   ability's: 2 life as the cost, then surveil 2 on the stack. A person's ability is listed in `human/gix.rs`.
 //! - **Fell the Profane // Fell Mire**: the spell side is compiled (destroy target creature or planeswalker). The land
 //!   face is the Witch-Blessed Meadow pattern (`yoshimaru_cards.rs`): the card data types the card as its front face, so
@@ -15,7 +16,9 @@
 //!   through `land_cols`, and its `land_etb` hook marks it `DataKey::LandFace` (a land, not an instant; no spell
 //!   effects). "As this land enters, you may pay 3 life. If you don't, it enters tapped": a person is asked, the AI pays
 //!   by the shared land-payment rule; with Spelunking out nothing is paid and it enters untapped, under Blood Moon it is
-//!   a Mountain without the ability, so nothing is paid or asked (and it stays the land face, `moon_land_face`). A card
+//!   a Mountain without the ability, so nothing is paid or asked (and it stays the land face, `moon_land_face`); under an
+//!   opposing Thalia, Heretic Cathar or Archon of Emeria it enters tapped whatever is paid, so nothing is paid or asked
+//!   (`turn::opp_taps_nonbasic`, shared with Witch-Blessed Meadow; Spelunking, checked first, still wins). A card
 //!   Moonstone or Containment Construct exiled is held in the hand list with its play mark, so the same land play takes
 //!   it and `trim_play_marks` clears the mark (L3 does not occur: `adv_fell_mire_from_moonstone_exile`). The land face is
 //!   not offered from the graveyard or from exile by any other permission (the engine limit every modal land shares).
@@ -35,6 +38,9 @@ pub const FELL: &str = "Fell the Profane // Fell Mire";
 
 /// the AI surveils with Doom Whisperer only at this life or more, before paying the 2 (provisional, unmeasured)
 pub const WHISPERER_LIFE_FLOOR: i32 = 15;
+/// the AI surveils with Doom Whisperer only with this many cards in its library or more: the surveil can bin both of
+/// the top cards, so with a tiny library the next draw loses (provisional, unmeasured)
+pub const WHISPERER_MIN_LIBRARY: usize = 5;
 /// the life Doom Whisperer's ability costs
 pub const WHISPERER_COST: i32 = 2;
 /// Doom Whisperer's slot in `Player::act_uses` (it has no compiled abilities, so no index is taken): the turn the AI
@@ -56,11 +62,12 @@ pub fn whisperer_usable(g: &Game, p: PlayerId, src: PermId) -> bool {
         && !crate::cardcode::ability_locked(g, src, p)
 }
 
-/// the AI's rule: life at the floor or more, a library to look at, and not yet used this turn
+/// the AI's rule: life at the floor or more, a library of at least `WHISPERER_MIN_LIBRARY` cards, and not yet used this
+/// turn
 fn whisperer_ai_ready(g: &Game, p: PlayerId, src: PermId) -> bool {
     whisperer_usable(g, p, src)
         && g.player(p).life >= WHISPERER_LIFE_FLOOR
-        && !g.player(p).library.is_empty()
+        && g.player(p).library.len() >= WHISPERER_MIN_LIBRARY
         && g.player(p).act_uses.get(&(src, WHISPERER_SLOT)).is_none_or(|&(st, _)| st != g.turn_stamp())
 }
 
@@ -131,7 +138,9 @@ fn fell_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }])
 }
 
-/// the land play of Fell Mire for the card `arg` in p's hand (an `Action::Plan`)
+/// the land play of Fell Mire for the card `arg` in p's hand (an `Action::Plan`): the 3 life is asked (a person) or
+/// paid (the AI) only when it can untap the land, so not with Spelunking, under Blood Moon or under an opposing Thalia or
+/// Archon (`turn::opp_taps_nonbasic`)
 pub fn fell_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let human = crate::human::is_human(g, p);
@@ -143,10 +152,13 @@ pub fn fell_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).hand.remove(i);
     // "As this land enters, you may pay 3 life": only with the life to pay (not while the player's life can't change),
     // and not with Spelunking out (the land enters untapped whatever is paid) or under Blood Moon (a Mountain has no such
-    // ability of its own: nothing is paid or asked)
+    // ability of its own: nothing is paid or asked); and not under an opposing Thalia, Heretic Cathar or Archon of
+    // Emeria, which taps it whatever is paid (`forced`: nothing is paid or asked, and Spelunking, checked first, still wins)
     let free = super::t12_windgrace::lands_enter_untapped(g, p) || moon_card(g, c);
+    let forced = !free && crate::engine::turn::opp_taps_nonbasic(g, p);
     let can_pay = !g.player(p).life_locked;
     let paid = !free
+        && !forced
         && can_pay
         && if human {
             g.player(p).life >= 3
