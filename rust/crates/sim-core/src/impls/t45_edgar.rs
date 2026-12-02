@@ -83,7 +83,6 @@ const DAMN: &str = "Damn";
 const EMERITUS: &str = "Emeritus of Woe // Demonic Tutor";
 const FORERUNNER: &str = "Forerunner of the Legion";
 const KNIGHT: &str = "Knight of the Ebon Legion";
-const BARON: &str = "Markov Baron";
 const NEW_BLOOD: &str = "New Blood";
 const WRATH: &str = "Olivia's Wrath";
 const SORIN: &str = "Sorin, Imperious Bloodlord";
@@ -600,21 +599,6 @@ fn knight_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
         repl::put_plus(g, src, 1);
     }
     Ok(())
-}
-
-// ------------------------------------------------------------------ Markov Baron: madness
-/// Markov Baron's madness is the general path (`impls/madness.rs`: the discard exiles the card and queues its trigger).
-/// This runs that path for a Baron already in the graveyard, as if it had just been discarded (what a test that puts the
-/// card there needs); nothing in the engine calls it.
-pub fn madness(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    let mut moved = vec![];
-    for &c in cards {
-        if cname(g, c) == BARON && remove_card(&mut g.player_mut(q).gy, c) {
-            crate::impls::madness::exile_discarded(g, q, c);
-            moved.push(c);
-        }
-    }
-    crate::impls::madness::queue(g, q, &moved)
 }
 
 // ------------------------------------------------------------------ New Blood
