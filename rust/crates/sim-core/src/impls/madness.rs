@@ -7,8 +7,9 @@
 //! leaves no `discard_pending` entry, so Necropotence, Moonstone, Construct and Tergrid never see it), and queues one
 //! sourceless trigger for it (`TrigAct::Madness`, `queue`) after the cards' own Discard triggers. The trigger is marked
 //! late (`stack::is_late`), so the controller's other triggers of the discard resolve first and Bone Miser's {B}{B}
-//! can pay the madness cost. It waits in the queue while a spell or ability resolves (a discard inside a resolution),
-//! like any trigger.
+//! can pay the madness cost; it resolves ahead of the controller's other late triggers (Faith of the Devoted), so
+//! the madness cast pays first and Faith pays from what is left (`stack::late_order`). It waits in the queue while a
+//! spell or ability resolves (a discard inside a resolution), like any trigger.
 //!
 //! **`resolve`**: the card must still be in its owner's exile and in `Player::madness_wait` (a copy of the trigger that
 //! already resolved finds neither and does nothing). A countered trigger leaves the card in exile. Otherwise the
@@ -18,9 +19,6 @@
 //! creature whenever it can pay, Ichor Slick at a creature it kills (`kefka::slick_target`) and Dark Withering at an
 //! opposing nonblack creature worth 1.5 or more (`ai_wants`); a person is asked (`human/gix.rs::madness_cast`).
 //!
-//! **`reserve`** is the mana the AI keeps for the madness casts it has waiting: Faith of the Devoted does not spend it
-//! (Faith resolves ahead of the madness trigger, since both are late and Faith's trigger was queued first).
-//!
 //! **Asylum Visitor**: at the beginning of each player's upkeep, if that player has no cards in hand (the cards really
 //! in the hand: an exiled card held there does not count), its controller draws a card and loses 1 life. The "if" is
 //! checked as the trigger goes on the stack and again as it resolves.
@@ -29,6 +27,7 @@
 //! skip black creatures (`removal::legal_targets`), and `withering_resolve` checks the target again as it resolves.
 
 use super::kefka::slick_target;
+use super::tymna_cards::hexproof_from;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_allowed, cast_card};
 use crate::engine::hooks::fire_trigger;
@@ -36,7 +35,7 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of_alt, pay_spell, total_mana};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::stack::{queue_triggers, trigger_window, trigger_window_card};
-use crate::engine::values::{colors_of, hand_count, pval};
+use crate::engine::values::{colors_of, hand_count, protected_from, pval};
 use crate::engine::zones::{draw, max_by, put_in_gy};
 use crate::flow::Res;
 use crate::hooks::{Call, Event, Registry, Src, TrigAct, Trigger};
@@ -204,28 +203,17 @@ pub fn would_cast(g: &Game, p: PlayerId, c: CardId, held: u32) -> bool {
     affordable && aim(g, p, c).is_some()
 }
 
-/// the mana the AI keeps for the madness casts it has waiting (Faith of the Devoted leaves it): the priced cost of each
-/// madness card in `madness_wait` it would cast, while the mana lasts
-pub fn reserve(g: &Game, p: PlayerId) -> u32 {
-    let have = total_mana(g, p, false);
-    let mut keep = 0;
-    for &c in &g.player(p).madness_wait {
-        let Some((generic, pips)) = priced(g, p, c) else { continue };
-        let cost = generic + pips.chars().count() as u32;
-        if keep + cost <= have && aim(g, p, c).is_some() {
-            keep += cost;
-        }
-    }
-    keep
-}
-
 // ------------------------------------------------------------------ Dark Withering
-/// destroy target nonblack creature: the target is checked again as the spell resolves
+/// destroy target nonblack creature: the target is checked again as the spell resolves (still nonblack, no protection
+/// from the spell's colours, no hexproof from them), or the spell does nothing (CR 608.2b)
 fn withering_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let cols = g.db.get(c).colors;
     if let Some(t) = ctx.target
         && g.perm(t).on_bf
         && g.is_creature(t)
         && !colors_of(g, t).has('B')
+        && !protected_from(g, t, cols)
+        && !(g.perm(t).owner != p && hexproof_from(g, t, cols))
     {
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
     }

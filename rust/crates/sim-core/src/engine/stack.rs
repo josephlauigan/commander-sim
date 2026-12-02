@@ -227,7 +227,8 @@ pub fn apnap(g: &Game, mut ts: Vec<Trigger>) -> Vec<Trigger> {
     ts
 }
 
-/// Does this trigger resolve after the others that go on the stack with it (a hook marked `CardImpl::late` for its event)?
+/// Does this trigger resolve after the others that go on the stack with it (a hook marked `CardImpl::late` for its
+/// event, or a madness trigger)? A madness trigger resolves ahead of its controller's other late triggers (`late_order`).
 pub fn is_late(g: &Game, t: &Trigger) -> bool {
     if matches!(t.act, TrigAct::Madness { .. }) {
         return true; // after the controller's other triggers of the discard: Bone Miser's {B}{B} can pay the madness cost
@@ -237,9 +238,11 @@ pub fn is_late(g: &Game, t: &Trigger) -> bool {
 }
 
 /// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
-/// the order the batch resolves in. `late_last`: the batch resolves first to last (nobody could respond); otherwise
-/// it goes on the stack in this order and the last one pushed resolves first, so the late ones are pushed first.
-/// Only triggers marked late move, so no other trigger's order changes.
+/// the order the batch resolves in, and among them a madness trigger before the others (its cast pays first: Faith of
+/// the Devoted pays from what is left; the controller orders them, CR 603.3b). `late_last`: the batch resolves first
+/// to last (nobody could respond); otherwise it goes on the stack in this order and the last one pushed resolves
+/// first, so the late ones are pushed first (other late, then madness, then the rest).
+/// Only triggers marked late move, and the madness split changes only a batch that holds a madness trigger.
 fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
     if !ts.iter().any(|t| is_late(g, t)) {
         return ts;
@@ -249,8 +252,13 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
     while i < ts.len() {
         let j = (i..ts.len()).find(|&k| ts[k].controller != ts[i].controller).unwrap_or(ts.len());
         let (late, rest): (Vec<&Trigger>, Vec<&Trigger>) = ts[i..j].iter().partition(|t| is_late(g, t));
-        let (first, second) = if late_last { (rest, late) } else { (late, rest) };
-        out.extend(first.into_iter().chain(second).cloned());
+        let (madness, other): (Vec<&Trigger>, Vec<&Trigger>) =
+            late.into_iter().partition(|t| matches!(t.act, TrigAct::Madness { .. }));
+        if late_last {
+            out.extend(rest.into_iter().chain(madness).chain(other).cloned());
+        } else {
+            out.extend(other.into_iter().chain(madness).chain(rest).cloned());
+        }
         i = j;
     }
     out

@@ -583,7 +583,7 @@ fn visitors_p0_p1(person_seat: bool) -> (usize, usize) {
 }
 
 #[test]
-#[ignore = "C defect: with no person at the table the active player's triggers resolve first (resolve_batch fast path), so a nonactive Visitor's intervening if is false; with a person it is true"]
+#[ignore = "engine tickets T6/T7 (audit/trostani/FINDINGS.md): the fast path resolves the active player's triggers first"]
 fn visitor_active_and_nonactive_controllers_resolve_in_the_same_order_with_and_without_a_person() {
     let fast = visitors_p0_p1(false);
     let stack = visitors_p0_p1(true);
@@ -739,7 +739,6 @@ fn dark_withering_person_madness_never_offers_black_or_hexproof_creatures() {
 }
 
 #[test]
-#[ignore = "C defect: a person's Dark Withering madness target list offers a creature with protection from black (the hard cast does not)"]
 fn dark_withering_person_madness_never_offers_a_creature_with_protection_from_black() {
     let mut g = gix_table();
     let pro = perm(&mut g, P1, "Mulldrifter");
@@ -753,6 +752,31 @@ fn dark_withering_person_madness_never_offers_a_creature_with_protection_from_bl
         "protection from black: Dark Withering (black) cannot target or destroy it: {:?}",
         g.log
     );
+}
+
+#[test]
+fn dark_withering_resolves_to_nothing_against_a_target_that_gained_protection_from_black() {
+    // the AI cast it at a nonblack creature; the creature has protection from black as the spell resolves
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 6, false);
+    let m = perm(&mut g, P1, "Mulldrifter");
+    let w = hand(&mut g, P0, &[WITHERING])[0];
+    g.perm_mut(m).eot_kw.push("pro_B");
+    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+    assert!(g.perm(m).on_bf, "protection from black: the spell does nothing: {:?}", g.log);
+    assert!(gy_has(&g, P0, w), "the spell still goes to the graveyard");
+}
+
+#[test]
+fn dark_withering_person_with_no_legal_madness_target_is_not_asked() {
+    let mut g = gix_table();
+    perm(&mut g, P1, "Grave Titan");
+    let w = hand(&mut g, P0, &[WITHERING])[0];
+    pool(&mut g, P0, &[('B', 1)]);
+    let h = person(&mut g, P0, |_, _| Some(0));
+    discard(&mut g, P0, &[w]);
+    assert!(questions(&h).iter().all(|q| !q.contains("madness")), "{:?}", questions(&h));
+    assert!(gy_has(&g, P0, w) && g.player(P0).exile.is_empty() && waiting(&g, P0) == 0, "{:?}", g.log);
 }
 
 #[test]
@@ -1345,7 +1369,6 @@ fn ichor_slick_ai_madness_skips_a_four_toughness_creature() {
 }
 
 #[test]
-#[ignore = "C defect: Faith's {1} taps the Swamp the pending Imp's {B} needs although a Sol Ring could pay (reserve counts total mana, not colours)"]
 fn faith_does_not_tap_the_swamp_the_imp_needs_when_a_colourless_source_pays() {
     // Swamp and Sol Ring: Faith's {1} comes from the Ring, the Imp's {B} from the Swamp
     let mut g = gix_table();
@@ -1357,6 +1380,39 @@ fn faith_does_not_tap_the_swamp_the_imp_needs_when_a_colourless_source_pays() {
     discard(&mut g, P0, &[imp]);
     assert_eq!(g.player(P1).life, opp - 2, "Faith drained: {:?}", g.log);
     assert_eq!(bf(&g, P0, IMP), 1, "and the Imp was cast: {:?}", g.log);
+}
+
+#[test]
+fn madness_resolves_before_faith_with_and_without_a_person_seated() {
+    // Faith, one Swamp and a Sol Ring: the Imp's {B} comes from the Swamp, Faith's {1} from the Ring
+    for seated in [false, true] {
+        let mut g = three_table();
+        perm(&mut g, P0, FAITH);
+        lands(&mut g, P0, "Swamp", 1, false);
+        perm(&mut g, P0, PROBE);
+        let imp = hand(&mut g, P0, &[IMP])[0];
+        if seated {
+            let _h = person(&mut g, P2, |_, _| Some(0));
+        }
+        let opp = g.player(P1).life;
+        discard(&mut g, P0, &[imp]);
+        assert_eq!(bf(&g, P0, IMP), 1, "seated {seated}: the Imp was cast: {:?}", g.log);
+        assert_eq!(g.player(P1).life, opp - 2, "seated {seated}: Faith drained: {:?}", g.log);
+    }
+}
+
+#[test]
+fn a_declined_madness_card_leaves_its_mana_to_faith() {
+    // Dark Withering has no target worth 1.5 (a token): it goes to the graveyard and the Swamp pays Faith
+    let mut g = gix_table();
+    perm(&mut g, P0, FAITH);
+    lands(&mut g, P0, "Swamp", 1, false);
+    let t = token(&mut g, P1, 1);
+    let w = hand(&mut g, P0, &[WITHERING])[0];
+    let opp = g.player(P1).life;
+    discard(&mut g, P0, &[w]);
+    assert!(g.perm(t).on_bf && gy_has(&g, P0, w), "{:?}", g.log);
+    assert_eq!(g.player(P1).life, opp - 2, "Faith drained: {:?}", g.log);
 }
 
 #[test]

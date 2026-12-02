@@ -18,11 +18,12 @@
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
 use crate::engine::cast::{cast_allowed, cast_card};
-use crate::engine::values::{colors_of, hand_proper};
+use crate::engine::values::{colors_of, hand_proper, protected_from};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::gix_outlets;
+use crate::impls::tymna_cards::hexproof_from;
 use crate::state::{Ctx, Game};
 use crate::sym::intern;
 
@@ -158,30 +159,40 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
+    // a spell with a target needs a legal one before the person is asked (CR 601.2c: it cannot be cast without one)
+    let targeted = matches!(name.as_str(), "Ichor Slick" | "Dark Withering");
+    let cands: Vec<PermId> = if targeted {
+        let nonblack = name == "Dark Withering";
+        let cols = g.db.get(c).colors;
+        cards::creatures(g, p, false)
+            .into_iter()
+            .filter(|&m| {
+                !(nonblack && colors_of(g, m).has('B'))
+                    && !protected_from(g, m, cols)
+                    && !(g.perm(m).owner != p && hexproof_from(g, m, cols))
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    if targeted && cands.is_empty() {
+        crate::glog!(g, "    {name} has no legal target: it goes to the graveyard");
+        return Ok(false);
+    }
     let prompt = format!("{name} was discarded into exile (madness). Cast it for {cost}?");
     if !choices::yes_no(g, p, &prompt)? {
         return Ok(false);
     }
-    let target = match name.as_str() {
-        "Ichor Slick" | "Dark Withering" => {
-            let nonblack = name == "Dark Withering";
-            let cands: Vec<PermId> = cards::creatures(g, p, false)
-                .into_iter()
-                .filter(|&m| !(nonblack && colors_of(g, m).has('B')))
-                .collect();
-            if cands.is_empty() {
-                crate::glog!(g, "    {name} has no legal target: it goes to the graveyard");
-                return Ok(false);
-            }
-            let what = if nonblack { "nonblack creature" } else { "creature" };
-            let Some(t) =
-                cards::pick_perm(g, p, "target", &format!("{name}: choose a target ({what})"), &cands, Some("cancel"))?
-            else {
-                return Ok(false);
-            };
-            Some(t)
-        }
-        _ => None,
+    let target = if targeted {
+        let what = if name == "Dark Withering" { "nonblack creature" } else { "creature" };
+        let Some(t) =
+            cards::pick_perm(g, p, "target", &format!("{name}: choose a target ({what})"), &cands, Some("cancel"))?
+        else {
+            return Ok(false);
+        };
+        Some(t)
+    } else {
+        None
     };
     if !mana::tap_to_pay(g, p, generic, pips)? || mana::pay_card_from_pool(g, p, c, generic, pips).is_some() {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);

@@ -262,8 +262,8 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     }
     // the payment is decided as the trigger resolves, after Bone Miser's mana and any other trigger ahead of it (the
     // probe pass runs before any of them resolves, so this cannot be checked earlier)
-    // (the mana a pending madness cast needs is not Faith's: `madness::reserve`)
-    if !human && (!can_pay(g, o, 1, "", false) || total_mana(g, o, false) < 1 + super::madness::reserve(g, o)) {
+    // (a pending madness cast of the controller resolved ahead of this trigger: `stack::late_order`)
+    if !human && !can_pay(g, o, 1, "", false) {
         return Ok(());
     }
     let paid = if human {
