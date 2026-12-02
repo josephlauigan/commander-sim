@@ -1089,7 +1089,8 @@ status = "Full"
 note = ""
 
 ["Dark Withering"]
-add_tags = ["nonblack"]
+tags = "rem=destroy tgt=c nonblack"
+dsl = []
 
 ["Darksteel Mutation"]
 types = "E"
