@@ -49,6 +49,9 @@ dsl = []
 status = "Full"
 note = "deathtouch; destroys the best opposing artifact or enchantment, else a nonbasic land"
 
+["Aclazotz, Deepest Betrayal // Temple of the Dead"]
+dsl = []
+
 ["Adarkar Wastes"]
 add_tags = ["pain"]
 status = "Full"
@@ -1084,6 +1087,9 @@ note = "search for any card; spell mastery (two or more instants and sorceries i
 dsl = []
 status = "Full"
 note = ""
+
+["Dark Withering"]
+add_tags = ["nonblack"]
 
 ["Darksteel Mutation"]
 types = "E"
@@ -2450,7 +2456,7 @@ types = "S"
 tags = ""
 dsl = []
 status = "Full"
-note = "two random discards from the fullest hand"
+note = "two random discards from the player a person names as they cast it (asked), else the AI's: the opponent with the most cards"
 
 ["Ichormoon Gauntlet"]
 types = "A"
@@ -5098,7 +5104,7 @@ note = "a Saproling each upkeep; Saprolings +2/+2 with the city's blessing"
 ["Tergrid, God of Fright // Tergrid's Lantern"]
 kws = ["menace"]
 status = "Full"
-note = "steals permanents opponents sacrifice or discard (hand-coded); the Lantern back face is not used"
+note = "steals permanents opponents sacrifice or discard (hand-coded, zones::tergrid_steal; a person controlling it is asked: \"you may\"); the Lantern back face is not used"
 
 ["Terror of the Peaks"]
 tags = "pow=5 tgh=4 fly bomb=6"
@@ -6013,7 +6019,7 @@ note = "additional cost: discard a card (the AI's discard policy); draw two; 2 d
 tags = "rem=shrink3 tgt=c"
 dsl = []
 status = "Full"
-note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B}: cast when discarded if there is a creature it kills"
+note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B} (the general madness path, impls/madness.rs): cast when discarded if there is a creature it kills (the AI), a person is asked and picks the target"
 
 ["Inner Fire"]
 tags = ""
