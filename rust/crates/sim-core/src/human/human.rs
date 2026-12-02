@@ -290,7 +290,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
                     && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
             && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
-            || crate::impls::discard_engine::cycle_ready(g, q, c, have) // cycling
+            || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
         return true;
     }

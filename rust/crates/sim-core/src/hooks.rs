@@ -1193,10 +1193,11 @@ pub enum Call {
         p: PlayerId,
         toks: Vec<PermId>,
     },
-    /// discard: p discarded c
+    /// discard: p discarded c, in discard event `ev` (`Game::discard_events`; 0: a discard outside `discard_cards`)
     Discard {
         p: PlayerId,
         c: CardId,
+        ev: u32,
     },
     /// token_created: p made n Treasure / Food / Clue tokens of these kinds
     ArtifactTokens {

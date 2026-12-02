@@ -299,6 +299,8 @@ pub struct Tokens {
     pub fly: bool,
     pub warrior: bool,
     pub attacking: bool,
+    /// enter tapped (set before any hook sees the token)
+    pub tapped: bool,
     pub lifelink: bool,
     pub sick: bool,
     pub dt: bool,
@@ -317,6 +319,7 @@ impl Tokens {
             fly: false,
             warrior: false,
             attacking: false,
+            tapped: false,
             lifelink: false,
             sick: true,
             dt: false,
@@ -374,7 +377,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         g.enter_no += 1;
         g.perm_mut(m).born = g.enter_no;
         let x = g.perm_mut(m);
-        if spec.attacking {
+        if spec.attacking || spec.tapped {
             x.tapped = true;
         }
         g.player_mut(p).perms.push(m);
@@ -2454,11 +2457,17 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
 }
 
-/// use up the `discard_pending` entry of card c of q's (a card a discard put in q's graveyard, not yet taken out by one
-/// of the triggers that act on "that card"): false when there is none, so the trigger finds nothing to act on
-pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
+/// q has a `discard_pending` entry for card c from discard event `ev` (`Game::discard_ev` inside a Discard trigger)
+pub fn has_discard_pending(g: &Game, q: PlayerId, c: CardId, ev: u32) -> bool {
+    g.player(q).discard_pending.contains(&(c, ev))
+}
+
+/// use up the `discard_pending` entry of card c from discard event `ev` of q's (a card that discard put in q's graveyard,
+/// not yet taken out by one of the triggers that act on "that card"): false when there is none, so the trigger finds
+/// nothing to act on. An entry of another event is never used.
+pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bool {
     let pl = g.player_mut(q);
-    match pl.discard_pending.iter().position(|&x| x == c) {
+    match pl.discard_pending.iter().position(|&x| x == (c, ev)) {
         Some(i) => {
             pl.discard_pending.remove(i);
             true
@@ -2469,6 +2478,8 @@ pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
 
 /// the body of `discard_cards`, run with the trigger queue held
 fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
+    g.discard_events += 1;
+    let ev = g.discard_events; // this call is one discard event: its entries and its triggers carry this number
     let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
     let mut to_gy = vec![];
@@ -2492,7 +2503,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
             to_gy.push(c);
             if g.player(q).gy.contains(&c) {
-                g.player_mut(q).discard_pending.push(c); // the card the "that card" triggers look for
+                g.player_mut(q).discard_pending.push((c, ev)); // the card the "that card" triggers look for
             }
         }
     }
@@ -2501,7 +2512,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     }
     if !g.hooks.is_empty() {
         for &c in &done {
-            fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
+            fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;
             g.player_mut(q).discarded_turn = Some(g.turn_stamp());
         }
         if !to_gy.is_empty() {
@@ -2514,12 +2525,12 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     }
     for c in done {
         // Tergrid takes the card an entry stands for, and uses it up: the triggers of the discard then find nothing
-        if g.player(q).discard_pending.contains(&c) {
+        if has_discard_pending(g, q, c, ev) {
             let here = |g: &Game| g.player(q).gy.iter().filter(|&&x| x == c).count();
             let before = here(g);
             tergrid_steal(g, q, c, q)?;
             if here(g) < before {
-                take_discard_pending(g, q, c);
+                take_discard_pending(g, q, c, ev);
             }
         }
     }

@@ -7,10 +7,13 @@
 //! so "cycle or discard" triggers once per card: there is no cycle event.
 //!
 //! **"That card" triggers** (Necropotence, Moonstone, Containment Construct, Tergrid's inline steal) find the discarded
-//! card in the graveyard by id. `Player::discard_pending` holds one entry for each card a discard put in a graveyard, and
-//! the trigger that takes the card out uses its entry up, so a trigger that finds no entry does nothing: Moonstone exiles
+//! card in the graveyard by id. `Player::discard_pending` holds one entry for each card a discard put in a graveyard,
+//! tagged with its discard event (`Game::discard_events`; the running trigger's event is `Game::discard_ev`), and the
+//! trigger that takes the card out uses its entry up, so a trigger that finds no entry does nothing: Moonstone exiles
 //! a discarded Swamp, and Necropotence's later trigger for the same event does not exile an older Swamp instead (CR
-//! 400.7: the old object is gone). The list is cleared at cleanup.
+//! 400.7: the old object is gone). A trigger never uses an entry of another event (a stale one, or one of a discard
+//! nested in the flush). The list is cleared at cleanup. Limitation L8b: the graveyard has no object identity, so when
+//! something else removes the discarded card while its trigger waits, an older copy of the same id can be taken instead.
 //!
 //! **Necropotence** ({B}{B}{B} enchantment): "Whenever you discard a card, exile that card from your graveyard." It is a
 //! real triggered ability on `Event::Discard`, marked late, so it resolves after the controller's other triggers from
@@ -37,7 +40,7 @@
 //! before the first combat when the attack is open, with the creatures that would not attack anyway.
 
 use super::t3::tokens;
-use crate::cards::CardDb;
+use crate::cards::{CardDb, Colors};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, cost_of, next_turn_mana, pay, total_mana};
 use crate::engine::pool::Kind;
@@ -45,11 +48,11 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_run_w, may_window_ask, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, hand_proper, pval};
-use crate::engine::zones::{discard_cards, draw, take_discard_pending};
+use crate::engine::zones::{Tokens, discard_cards, draw, has_discard_pending, make_tokens, take_discard_pending};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{DataKey, Game, Step, Val};
 
 pub const NECROPOTENCE: &str = "Necropotence";
 pub const ARCHFIEND: &str = "Archfiend of Ifnir";
@@ -101,8 +104,12 @@ fn total_cost(g: &Game, p: PlayerId, c: CardId) -> u32 {
 }
 
 /// `c` can be played this turn if Containment Construct exiles it: a land with the land drop unused, or a spell the mana
-/// pays for now (on its controller's turn, or an instant)
+/// pays for now (on its controller's turn, or an instant). Never from the end step on: the AI casts nothing after it, and
+/// the permission ends with the turn.
 fn playable_this_turn(g: &Game, o: PlayerId, c: CardId) -> bool {
+    if g.step == Step::End {
+        return false;
+    }
     let d = g.db.get(c);
     if d.land {
         return land_drop_left(g, o);
@@ -121,23 +128,24 @@ fn playable_by_next_turn(g: &Game, o: PlayerId, c: CardId) -> bool {
 /// Necropotence's trigger: its controller discarded `c`; exile it from the graveyard
 fn necro_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if q != o || !g.player(q).discard_pending.contains(&c) || !g.player(q).gy.contains(&c) {
+    let ev = g.discard_ev; // this trigger's discard event, read before any window runs other hooks
+    if q != o || !has_discard_pending(g, q, c, ev) || !g.player(q).gy.contains(&c) {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "exile the discarded card from your graveyard", None)? {
         return Ok(()); // countered
     }
-    if take_discarded(g, q, c) {
+    if take_discarded(g, q, c, ev) {
         g.player_mut(q).exile.push(c); // (still there after the window)
     }
     Ok(())
 }
 
-/// take the discarded card `c` out of q's graveyard, using up its `discard_pending` entry: false (nothing done) when it
-/// is not in the graveyard any more, or another trigger of the same discard has taken it
-fn take_discarded(g: &mut Game, q: PlayerId, c: CardId) -> bool {
+/// take the discarded card `c` out of q's graveyard, using up its `discard_pending` entry of discard event `ev`: false
+/// (nothing done) when it is not in the graveyard any more, or another trigger of the same discard has taken it
+fn take_discarded(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bool {
     let Some(i) = g.player(q).gy.iter().position(|&x| x == c) else { return false };
-    if !take_discard_pending(g, q, c) {
+    if !take_discard_pending(g, q, c, ev) {
         return false;
     }
     g.player_mut(q).gy.remove(i);
@@ -187,8 +195,8 @@ fn miser_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
 // ------------------------------------------------------------------ Containment Construct and Moonstone
 /// the discarded card `c` goes from the graveyard back to the hand, marked as an exiled card its controller may play
 /// (`long`: until the end of their next turn, else this turn). One mark per exiled object: never deduplicated.
-fn exile_playable(g: &mut Game, o: PlayerId, c: CardId, long: bool) {
-    if !take_discarded(g, o, c) {
+fn exile_playable(g: &mut Game, o: PlayerId, c: CardId, long: bool, ev: u32) {
+    if !take_discarded(g, o, c, ev) {
         return;
     }
     let pl = g.player_mut(o);
@@ -205,7 +213,8 @@ fn exile_playable(g: &mut Game, o: PlayerId, c: CardId, long: bool) {
 /// the shared body of the two "you may exile that card from your graveyard; if you do, you may play it" triggers
 fn exile_and_play(g: &mut Game, src: Src, q: PlayerId, c: CardId, long: bool) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if q != o || !g.player(q).discard_pending.contains(&c) || !g.player(q).gy.contains(&c) {
+    let ev = g.discard_ev; // this trigger's discard event, read before any window runs other hooks
+    if q != o || !has_discard_pending(g, q, c, ev) || !g.player(q).gy.contains(&c) {
         return Ok(());
     }
     if !crate::human::is_human(g, o) {
@@ -224,8 +233,8 @@ fn exile_and_play(g: &mut Game, src: Src, q: PlayerId, c: CardId, long: bool) ->
     if !may_window_ask(g, o, Some(src), &format!("exile {n} from your graveyard"), None, &prompt)? {
         return Ok(());
     }
-    if g.player(o).gy.contains(&c) && g.player(o).discard_pending.contains(&c) {
-        exile_playable(g, o, c, long);
+    if g.player(o).gy.contains(&c) && has_discard_pending(g, o, c, ev) {
+        exile_playable(g, o, c, long, ev);
         crate::glog!(g, "    {} exiles {n}: it may be played {when}", g.player(o).name);
     }
     Ok(())
@@ -248,10 +257,12 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
         return Ok(());
     }
     let human = crate::human::is_human(g, o);
-    if !human && !can_pay(g, o, 1, "", false) {
+    if !trigger_window(g, o, Some(src), "pay {1}: each opponent loses 2 life and you gain 2 life", None)? {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "pay {1}: each opponent loses 2 life and you gain 2 life", None)? {
+    // the payment is decided as the trigger resolves, after Bone Miser's mana and any other trigger ahead of it (the
+    // probe pass runs before any of them resolves, so this cannot be checked earlier)
+    if !human && !can_pay(g, o, 1, "", false) {
         return Ok(());
     }
     let paid = if human {
@@ -291,13 +302,15 @@ fn chariot_batch(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
         return Ok(());
     }
     let n = cards.len() as u32;
-    // made and tapped with the triggers held, so nothing sees them untapped
-    repl::resolving_with(g, |g| {
-        for m in tokens(g, o, n, 2, 2, "B", &["zombie"])? {
-            g.perm_mut(m).tapped = true;
-        }
-        Ok(())
-    })
+    // made tapped with the triggers held, so no hook sees them untapped
+    let spec = Tokens {
+        tapped: true,
+        tgh: Some(2),
+        color: Some(Colors::from_letters("B")),
+        types: vec!["zombie"],
+        ..Tokens::new(n, 2)
+    };
+    repl::resolving_with(g, |g| make_tokens(g, o, spec).map(|_| ()))
 }
 
 /// Crew 2: the Chariot becomes a 5/5 menace artifact creature until end of turn
@@ -405,10 +418,18 @@ pub fn can_cycle(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !crate::engine::cast::abilities_locked(g, p)
 }
 
-/// can p cycle c with `have` mana: a person's priority stops list it only then
-pub fn cycle_ready(g: &Game, p: PlayerId, c: CardId, have: u32) -> bool {
-    cycling_cost(g, c).is_some_and(|(generic, pips)| generic + pips.chars().count() as u32 <= have)
-        && can_cycle(g, p, c)
+/// can p cycle c now and pay its cost, colours included: a person's priority stops list it only then. `can_pay` is the
+/// AI's test (`cycle_options`); a person's `can_pay` counts only the floating pool, so a person is asked whether the pool
+/// and the untapped sources (which the person taps at the stop) can pay.
+pub fn cycle_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let payable = |generic, pips| {
+        if crate::human::is_human(g, p) {
+            crate::human::mana::can_tap_to_pay(g, p, generic, pips)
+        } else {
+            can_pay(g, p, generic, pips, false)
+        }
+    };
+    cycling_cost(g, c).is_some_and(|(generic, pips)| payable(generic, pips)) && can_cycle(g, p, c)
 }
 
 /// p cycles c: pays the cost, discards it (the payoffs resolve here: the discard is a cost, and a Bone Miser trigger
@@ -571,7 +592,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, BONE_MISER)?.discard = Some(miser_discard);
     r.card(db, CONSTRUCT)?.discard = Some(construct_discard);
     r.card(db, MOONSTONE)?.discard = Some(moonstone_discard);
-    r.card(db, FAITH)?.discard = Some(faith_discard);
+    let c = r.card(db, FAITH)?;
+    c.discard = Some(faith_discard);
+    *c = c.late(Event::Discard); // after the controller's other triggers from the same discard (Bone Miser's mana)
     r.card(db, FEAST)?.discard = Some(feast_discard);
     let c = r.card(db, CHARIOT)?;
     c.discard_batch = Some(chariot_batch);

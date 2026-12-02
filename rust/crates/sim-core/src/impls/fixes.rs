@@ -419,7 +419,7 @@ fn gamble(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         pl.gy.push(x);
         crate::glog!(g, "    Gamble discards {}", g.db.get(x).name);
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p, c: x })?;
+            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev: 0 })?;
         }
     }
     Ok("gy")

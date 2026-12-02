@@ -721,8 +721,9 @@ pub struct Player {
     pub discarded_turn: Option<TurnStamp>,
     /// the cards a discard put in this player's graveyard that its "that card" triggers (Necropotence, Moonstone,
     /// Containment Construct, Tergrid) have not taken out yet: one entry per card, used up by the trigger that takes it
-    /// (`zones::take_discard_pending`). Cleared at cleanup.
-    pub discard_pending: Vec<CardId>,
+    /// (`zones::take_discard_pending`). Each entry names its discard event (`Game::discard_events`), so a trigger uses
+    /// only the entries of its own event. Cleared at cleanup.
+    pub discard_pending: Vec<(CardId, u32)>,
     /// the cards of this player's with mayhem discarded this turn (kefka.rs)
     pub discard_log: Option<(TurnStamp, Vec<CardId>)>,
     /// extra land drops this turn (Explore)
@@ -1452,6 +1453,10 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
+    /// the number of discard events so far (`zones::discard_held` numbers each one; an entry of `discard_pending` carries it)
+    pub discard_events: u32,
+    /// the discard event of the `Event::Discard` trigger being probed or resolved (0: none), set by the hook dispatch
+    pub discard_ev: u32,
     /// ids of trigger items that have a copy which resolved (Peter Parker's Camera): the hook runs its effect again
     /// for each, before the original (`stack::take_copies`)
     pub trig_copies: Vec<u32>,
@@ -1691,6 +1696,8 @@ impl Game {
             trig_probe: false,
             trig_current: None,
             trig_ctl: None,
+            discard_events: 0,
+            discard_ev: 0,
             trig_copies: vec![],
             last_counter: None,
             bounced_spell: false,

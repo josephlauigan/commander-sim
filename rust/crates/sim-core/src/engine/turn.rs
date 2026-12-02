@@ -974,6 +974,26 @@ pub fn sacrifice_copies(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
 }
 
 /// p's end step. Python's `ais.end_step`.
+/// "you may play it this turn" ends with this turn, whoever was given it (an opponent's impulse on p's turn too): the
+/// unplayed cards go back to exile (Jeska's Will: unplayed exiled cards stay in exile). Run at the end step and again after
+/// the cleanup discards, since a cleanup trigger (a Bone Miser draw under Uba Mask, Containment Construct) can make a new
+/// mark. Idempotent.
+fn end_turn_plays(g: &mut Game) {
+    for q in (0..g.players.len()).map(|i| PlayerId(i as u8)) {
+        g.player_mut(q).free_play.clear(); // a person's Urza / Triple Triad permission ends too (the cards stay in exile)
+        for c in std::mem::take(&mut g.player_mut(q).impulse) {
+            let pl = g.player_mut(q);
+            if let Some(i) = pl.hand.iter().position(|&x| x == c) {
+                pl.hand.remove(i);
+                // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
+                let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
+                pl.agent_ids.retain(|&x| x != c);
+                g.player_mut(owner).exile.push(c);
+            }
+        }
+    }
+}
+
 pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     // Capture delayed triggers at the beginning: an activation during this step waits for the next end step.
     let sneak_sacs: Vec<_> = g
@@ -1075,21 +1095,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     }
     g.player_mut(p).impulse_long = keep;
     crate::impls::t6_blue::betrayal_return(g); // --- card-models-2: Mnemonic Betrayal's cards go back
-    // "you may play it this turn" ends with this turn, whoever was given it (an opponent's impulse on p's turn too):
-    // the unplayed cards go back to exile (Jeska's Will: unplayed exiled cards stay in exile)
-    for q in (0..g.players.len()).map(|i| PlayerId(i as u8)) {
-        g.player_mut(q).free_play.clear(); // a person's Urza / Triple Triad permission ends too (the cards stay in exile)
-        for c in std::mem::take(&mut g.player_mut(q).impulse) {
-            let pl = g.player_mut(q);
-            if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-                pl.hand.remove(i);
-                // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
-                let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
-                pl.agent_ids.retain(|&x| x != c);
-                g.player_mut(owner).exile.push(c);
-            }
-        }
-    }
+    end_turn_plays(g);
     crate::impls::t0_zurgo::end_cleanup(g, p); // t0-zurgo: Neriv's cards go back to exile, Grenzo's are gone
     if has(g, p, Tag::Necro) && g.humans.get(p).is_none() {
         cardcode::necro_pay(g, p)?; // the person pays with the ability
@@ -1132,6 +1138,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         }
         discard_cards(g, p, &cs)?;
     }
+    end_turn_plays(g); // a card a cleanup trigger made playable this turn is not playable any more
     for pl in g.players.iter_mut() {
         pl.discard_pending.clear(); // no "that card" trigger of a discard is waiting any more
     }
