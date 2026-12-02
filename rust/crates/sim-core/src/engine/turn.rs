@@ -1116,12 +1116,13 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         crate::engine::values::hand_proper(g, p) // (also leaves out the exiled cards held in the hand: impulse, Prosper)
     };
     let human = crate::human::is_human(g, p);
-    if human && !nomax(g) {
-        crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
-    }
     // CR 514.3a: one discard (one event) down to seven; a payoff that draws (Bone Miser) can leave the hand over seven again
-    while !human && held(g).len() > 7 && !nomax(g) {
+    while held(g).len() > 7 && !nomax(g) {
         g.tick()?; // each discard can set off triggers (Tergrid): count it
+        if human {
+            crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
+            continue;
+        }
         let over = held(g).len() - 7;
         // --- ai-fix: G: keep the line's pieces, the lands and protection it needs and what it can cast soonest (it
         // threw away the dearest card, Thassa's Oracle included)
