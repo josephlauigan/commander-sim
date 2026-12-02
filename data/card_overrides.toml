@@ -489,6 +489,10 @@ note = "enters prepared: a Seething Song copy ({2}{R}: five red) is cast when th
 # --- Tiers 4/5 (urza-yawgmoth): its Pests are hand-written (impls/t45_urza_yawgmoth.rs), not an enter token
 pool_remove_tags = ["tok", "tokp"]
 
+["Bone Miser"]
+# --- gix (A2): its discard triggers are hand-written (impls/discard_engine.rs); the autotag `tok tokp` would make a Zombie when it enters
+pool_remove_tags = ["tok", "tokp"]
+
 ["Blood Artist"]
 status = "Full"
 note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"

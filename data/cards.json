@@ -15206,9 +15206,7 @@
    "pips": "B",
    "tags": {
     "wizard": true,
-    "pow": "4",
-    "tok": "1",
-    "tokp": "2"
+    "pow": "4"
    },
    "pow": 4,
    "tgh": 4,
