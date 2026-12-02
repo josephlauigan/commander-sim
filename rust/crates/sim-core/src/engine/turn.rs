@@ -172,6 +172,7 @@ pub fn play_land(g: &mut Game, p: PlayerId) -> Res {
     let pl = g.player_mut(p);
     if let Some(i) = pl.hand.iter().position(|&x| x == c) {
         pl.hand.remove(i);
+        played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
     } else {
         let from_yawg = pl.yawg && pl.yawg_gy.contains(&c);
         if muld && !from_yawg {
@@ -345,6 +346,7 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
 
 /// put land card c (already taken from its zone) onto the battlefield as p's land drop. Python's `play_land_card`.
 pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
+    trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
     let rule = g.db.get(c).enters_rule;
     let l = match rule {
         Some(EnterRule::Pay(n))
