@@ -101,7 +101,7 @@ fn questions(h: &ScriptHuman) -> Vec<String> {
 }
 
 fn bf(g: &Game, p: PlayerId, name: &str) -> usize {
-    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && &*g.perm(m).name == name).count()
+    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.perm(m).name == name).count()
 }
 
 fn untapped_lands(g: &Game, p: PlayerId) -> usize {
