@@ -374,7 +374,7 @@ Unhallowed ({3}{B}{B}{B}), either on the battlefield or as Sauron's one-turn tok
 
 - Mikaeus + Triskelion (two cards, 12 mana);
 - Mikaeus + Yawgmoth + two other non-Human creatures and a death payoff (13 mana with Blood Artist as the payoff and one body, and Viscera Seer as the other);
-- Mikaeus + Yawgmoth + Fleshbag Marauder + Pawn of Ulamog or Carrier Thrall (16 mana with Pawn, 15 with Thrall; the token pays Fleshbag's edict on every return, which also makes every opponent sacrifice a creature, and a death payoff finishes the life totals);
+- Mikaeus + Yawgmoth + Fleshbag Marauder + Pawn of Ulamog or Carrier Thrall (16 mana with Pawn, 15 with Thrall, plus a death payoff to finish; the token pays Fleshbag's edict on every return, which also makes every opponent sacrifice a creature);
 - Sauron + a Mikaeus in your graveyard + Triskelion (11 mana over two turns: Sauron one turn, then Triskelion cast in the second main phase of the turn Sauron attacks, after the Mikaeus token exists; add a free outlet if Eldrazi Monument is out).
 
 There are no cheap loops: no infinite works without a Mikaeus, and none costs less than 11 mana in all. Five tutors (Diabolic
@@ -383,7 +383,7 @@ these combos come up in some games, usually from turn six or later. Commander Sp
 Tombstone Stairwell + Blood Artist as a two-card "Ruthless" (Bracket 4 and up) combo, so an online bracket checker may rate
 the list higher than this section does; in play it is one drain per Tombspawn at each end step, sized by the graveyards, and
 it ends when you decline the upkeep, not a loop. Tell the table before the game; if the group plays Bracket 3 without infinite combos, agree to win
-through the drain instead, or take out Mikaeus, the Unhallowed: every loop needs him or a copy of him.
+through the drain instead.
 
 Three engines to name at Rule 0:
 
@@ -392,10 +392,17 @@ Three engines to name at Rule 0:
   upkeeps and any artifact answer ends it, but say so before the game.
 - **Eldrazi Monument + Grave Pact** is an edict on every opponent at each of your upkeeps, a grinding engine that is fair but slow
   and visible.
-- **Marchesa + Mikaeus + Fleshbag Marauder** (13 mana, three cards; four with Grave Pact) is an edict on every opponent at each of
-  your end steps. Fleshbag enters and you sacrifice it; Mikaeus returns it with a counter, it enters again and you sacrifice it
-  again; it dies with a counter and Marchesa returns it at the next end step. That is two edicts a turn, four with Grave Pact. It is
-  not infinite and needs no outlet.
+- **Marchesa + Mikaeus + Accursed Marauder (12 mana) or Fleshbag Marauder (13 mana)** is two edicts on each opponent at every end
+  step, every player's turn: about eight a round at a four-player table, sixteen with Grave Pact doubling them.
+  - The Marauder enters and you sacrifice it; undying returns it with a counter, it enters again and you sacrifice it again; it dies
+    with a counter and Marchesa returns it at the beginning of the next end step, whoever's turn that is. On the turn you cast it
+    there are two more edicts in the main phase.
+  - Accursed Marauder's edict takes nontoken creatures, so tokens cannot pay it; Fleshbag's takes any creature.
+  - It is not infinite and needs no outlet. It stops when Marchesa or Mikaeus leaves the battlefield or the Marauder is exiled
+    (Bojuka Bog, Dauthi Voidwalker, Rest in Peace).
+
+For a table that wants no infinites and no lock-style engines, take out Mikaeus, the Unhallowed: every loop and the Marauder engine
+need him.
 
 **Check before adding a card.** Reassembling Skeleton, Gravecrawler and Nim Deathmantle each reopen a cheap loop with the
 Altars and Pawn of Ulamog (Skeleton with Phyrexian Altar and Pawn; Gravecrawler with Phyrexian Altar, a Zombie and Pawn; Nim

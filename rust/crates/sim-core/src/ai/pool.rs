@@ -1769,11 +1769,14 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             })
             .count();
         // a Tombspawn dies at its end step anyway: never held back
-        if good > 0 && !crate::impls::marchesa::doomed(g, a) && !(mon && crate::engine::values::indestructible(g, a)) {
-            risky.push(a)
-        } else {
-            keep.push(a)
-        }
+        // (wither and infect put -1/-1 counters, which kill an indestructible attacker: a blocker with them is a risk)
+        let safe = mon
+            && crate::engine::values::indestructible(g, a)
+            && !blockers.iter().any(|&b| {
+                can_block(g, b, a)
+                    && (crate::engine::combat::kw(g, b, "infect") || crate::engine::combat::kw(g, b, "wither"))
+            });
+        if good > 0 && !crate::impls::marchesa::doomed(g, a) && !safe { risky.push(a) } else { keep.push(a) }
     }
     if risky.is_empty() {
         return atk;
