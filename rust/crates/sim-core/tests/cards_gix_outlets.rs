@@ -1308,3 +1308,23 @@ fn bone_shards_sacrifices_the_token_unless_a_card_is_spare() {
     assert!(cast::additional_cost(&mut g, P0, shards, false).unwrap());
     assert!(g.player(P0).gy.contains(&titan) && g.perm(t).on_bf, "the Titan was discarded, the token kept");
 }
+
+#[test]
+fn pithing_needle_does_not_stop_bog_witch_but_a_revoker_does() {
+    let name = |g: &mut Game, o: PlayerId, n: &str, w: &str| {
+        let c = card(g, w);
+        let m = perm(g, o, n);
+        g.perm_mut(m).data.set(sim_core::state::DataKey::Imprint, sim_core::state::Val::Card(c));
+        m
+    };
+    let mut g = gix_table();
+    let w = perm(&mut g, P0, WITCH);
+    let cb = perm(&mut g, P0, CRYPT);
+    assert!(!sim_core::cardcode::ability_locked(&g, w, P0));
+    name(&mut g, P1, "Pithing Needle", WITCH);
+    assert!(!sim_core::cardcode::ability_locked(&g, w, P0), "a mana ability: Needle does not stop it");
+    name(&mut g, P1, "Pithing Needle", CRYPT);
+    assert!(sim_core::cardcode::ability_locked(&g, cb, P0), "other cards are still stopped");
+    name(&mut g, P1, "Phyrexian Revoker", WITCH);
+    assert!(sim_core::cardcode::ability_locked(&g, w, P0), "Revoker has no mana-ability exception");
+}

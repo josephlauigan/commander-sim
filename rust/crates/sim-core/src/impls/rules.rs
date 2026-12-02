@@ -459,11 +459,32 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== ability locks
+/// the cards whose mana ability is hand-written (it reaches `ability_locked` instead of the mana code)
+const HAND_WRITTEN_MANA_ABILITIES: &[&str] = &["Bog Witch"];
+
+/// a Phyrexian Revoker on the battlefield names `name` (its text has no mana-ability exception, unlike Pithing Needle's)
+fn revoker_names(g: &Game, name: &str) -> bool {
+    g.players.iter().any(|q| {
+        q.perms.iter().any(|&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && !x.neutered
+                && x.cd.is_some_and(|c| &*g.db.get(c).name == "Phyrexian Revoker")
+                && crate::impls::t6_stax::needle_name(g, m).is_some_and(|c| &*g.db.get(c).name == name)
+        })
+    })
+}
+
 /// rules.ability_locked: can src's activated abilities not be used right now? (Arrest, Encrust; Collector Ouphe /
 /// Karn: artifacts; Cursed Totem: creatures; Grand Abolisher: nothing of yours during its controller's turn)
 pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     if crate::impls::t6_stax::needle_stops(g, &g.perm(src).name) {
-        return true; // Pithing Needle: not a mana ability (those go through the mana code)
+        // Pithing Needle: not a mana ability (those go through the mana code). A hand-written mana ability (Bog Witch's)
+        // does not, so the Needle spares it; Phyrexian Revoker has no such exception
+        if !HAND_WRITTEN_MANA_ABILITIES.contains(&&*g.perm(src).name) || revoker_names(g, &g.perm(src).name) {
+            return true;
+        }
     }
     if g.locks_used && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g)) {
         return true; // Abeyance / split second (mana abilities are used through the mana code, not here)

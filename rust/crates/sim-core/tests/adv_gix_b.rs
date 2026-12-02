@@ -704,7 +704,6 @@ fn cryptbreaker_draw_is_not_offered_to_the_ai_with_a_cryptbreaker_it_does_not_co
 
 // ======================================================== 6. Bog Witch
 #[test]
-#[ignore = "B defect: Pithing Needle stops Bog Witch's mana ability (ability_locked has no mana-ability exception)"]
 fn bog_witch_mana_ability_is_not_stopped_by_pithing_needle() {
     // Pithing Needle: "activated abilities of sources with the chosen name can't be activated unless they're mana abilities"
     let mut g = gix_table();
