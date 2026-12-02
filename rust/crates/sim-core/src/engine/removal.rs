@@ -489,7 +489,13 @@ pub fn wipe_victim(
         x_dmg = biggest.map_or(0, |b| epow(g, b));
     }
     let mon_q = crate::impls::marchesa::monument_live(g, q); // q's creatures are indestructible: -X/-X still kills them
-    for m in g.player(q).perms.clone() {
+    // the wipe destroys its victims together (CR 701.8: indestructible is checked as they all go), but the engine one at a
+    // time: with q's Monument among them, it goes last, or its statics would be off for the creatures after it
+    let mut order = g.player(q).perms.clone();
+    if mon_q {
+        order.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
+    }
+    for m in order {
         if !g.perm(m).on_bf {
             continue;
         }

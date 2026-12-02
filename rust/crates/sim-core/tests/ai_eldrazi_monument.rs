@@ -431,6 +431,36 @@ fn a6_the_wipe_look_ahead_sees_the_shield() {
     assert!(decks::wipe_loss(&g, P0, "minus", P1) > 0.0);
 }
 
+/// S1 of the final review: Austere Command's mode choice does not count creatures the Monument shields
+#[test]
+fn a6b_austere_modes_do_not_count_shielded_creatures() {
+    let build = |monument: bool| {
+        let mut g = two();
+        for n in ["Guttersnipe", "Llanowar Elves", "Burglar Rat", "Stinkweed Imp", "Festering Goblin"] {
+            perm(&mut g, P1, n);
+        }
+        if monument {
+            perm(&mut g, P1, MONUMENT);
+        }
+        g
+    };
+    let modes = decks::wipe_modes(&build(false), P0, "austere2");
+    assert!(modes.contains(&"le3"), "the control: small creatures are worth a mode: {modes:?}");
+    let modes = decks::wipe_modes(&build(true), P0, "austere2");
+    assert!(!modes.contains(&"le3"), "shielded creatures are not hit: {modes:?}");
+}
+
+/// the infect and wither guard of `ai_blocks`, mirrored in the pool attack filter: a blocker with -1/-1 counters threatens an
+/// indestructible attacker
+#[test]
+fn a4b_an_indestructible_attacker_is_held_back_by_an_infect_blocker() {
+    let (mut g, pc) = a4_board(true);
+    let bats = named(&g, P1, "Mirkwood Bats")[0];
+    g.perm_mut(bats).eot_kw.push("infect");
+    let out = sim_core::ai::pool::attack_filter(&mut g, P0, vec![pc], P1);
+    assert!(out.is_empty(), "the 4/5 infect flier kills it with counters: held back like any attacker");
+}
+
 // ------------------------------------------------------------------ A7
 #[test]
 fn a7_doomed_and_sac_worth_with_the_monument() {

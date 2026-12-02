@@ -441,3 +441,42 @@ fn r16_a_phased_out_monument_gives_nothing_and_triggers_nothing() {
     assert!(g.perm(pc).on_bf);
     assert_eq!(sacrificed(&g, P0), 0);
 }
+
+// ------------------------------------------------------------------ R17, R18 (Opus final review B1)
+/// P0: a creature that entered before the Monument, the Monument, a token made after it. A wipe that destroys the Monument
+/// destroys everything together: indestructible is checked as they all go, so the creatures stay (the engine destroys one
+/// at a time, and the Monument must go last)
+fn r17_board() -> (Game, PermId, PermId, PermId) {
+    let mut g = two();
+    let early = perm(&mut g, P0, "Guttersnipe");
+    let m = perm(&mut g, P0, MONUMENT);
+    let late = token(&mut g, P0, 2);
+    (g, early, m, late)
+}
+
+#[test]
+fn r17_ruinous_ultimatum_destroys_the_monument_and_the_creatures_stay() {
+    let (mut g, early, m, late) = r17_board();
+    lands(&mut g, P1, "Mountain", 2, false);
+    lands(&mut g, P1, "Plains", 3, false);
+    lands(&mut g, P1, "Swamp", 3, false);
+    let c = hand(&mut g, P1, &["Ruinous Ultimatum"])[0];
+    g.active = Some(P1);
+    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap());
+    assert!(!g.perm(m).on_bf, "the Monument is destroyed (every opponent's nonland permanent is)");
+    assert!(g.perm(early).on_bf && g.perm(late).on_bf, "the creatures were indestructible as it was destroyed");
+}
+
+#[test]
+fn r18_austere_command_artifacts_and_small_creatures_destroys_the_monument_and_the_creatures_stay() {
+    let (mut g, early, m, late) = r17_board();
+    removal::wipe_victim(&mut g, P1, "austere2", P0, None, &["art", "le3"], None).unwrap();
+    assert!(!g.perm(m).on_bf);
+    assert!(g.perm(early).on_bf && g.perm(late).on_bf);
+    // and the same board without the Monument: the creatures die (the control)
+    let mut g = two();
+    let early = perm(&mut g, P0, "Guttersnipe");
+    let late = token(&mut g, P0, 2);
+    removal::wipe_victim(&mut g, P1, "austere2", P0, None, &["art", "le3"], None).unwrap();
+    assert!(!g.perm(early).on_bf && !g.perm(late).on_bf);
+}

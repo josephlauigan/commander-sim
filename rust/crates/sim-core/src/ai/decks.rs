@@ -765,8 +765,15 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
         let ch: Vec<Sym> = opts.iter().filter(|x| x.1 > 0.0).map(|x| x.0).collect();
         return if ch.is_empty() { vec!["cre"] } else { ch };
     }
-    opts.push(("le3", val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3))));
-    opts.push(("ge4", val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4))));
+    // (a creature that Eldrazi Monument shields is not hit by Austere Command's destroy: wipe_eval agrees)
+    opts.push((
+        "le3",
+        val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
+    opts.push((
+        "ge4",
+        val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
     opts.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
     opts.into_iter().take(2).map(|x| x.0).collect()
 }
