@@ -13,6 +13,7 @@ use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
 
 const MONUMENT: &str = "Eldrazi Monument";
 const STAIR: &str = "Tombstone Stairwell";
@@ -21,6 +22,10 @@ const CREATURES: [&str; 6] =
     ["Llanowar Elves", "Burglar Rat", "Stinkweed Imp", "Festering Goblin", "Guttersnipe", "Hellkite Tyrant"];
 
 /// a table that seats the Marchesa deck, so `g.monument_deck` is true
+fn four() -> Game {
+    table(&["marchesa", "sheoldred", "korvold-jund-sacrifice", "edgar-markov-mardu-vampires"])
+}
+
 fn two() -> Game {
     table(&["marchesa", "sheoldred"])
 }
@@ -479,4 +484,39 @@ fn r18_austere_command_artifacts_and_small_creatures_destroys_the_monument_and_t
     let late = token(&mut g, P0, 2);
     removal::wipe_victim(&mut g, P1, "austere2", P0, None, &["art", "le3"], None).unwrap();
     assert!(!g.perm(early).on_bf && !g.perm(late).on_bf);
+}
+
+// ------------------------------------------------------------------ R19 (Opus delta review S1)
+/// the Monument goes last in a destroy-all, so its controller's permanents are not contiguous in the selection: each player
+/// is still asked for a wipe response once (the old `dedup` of neighbours would have listed P0 twice)
+#[test]
+fn r19_a_destroy_all_asks_each_player_once_with_the_monument_last() {
+    let mut g = four();
+    let early = perm(&mut g, P0, "Guttersnipe");
+    let m = perm(&mut g, P0, MONUMENT);
+    let elves = perm(&mut g, P2, "Llanowar Elves");
+    // the selection after the Monument-last sort: P0's creature, P2's, then P0's Monument
+    let ms = [early, elves, m];
+    assert_eq!(sim_core::dsl::wipe_owners(&g, &ms), vec![P0, P2]);
+    let plain: Vec<PlayerId> = ms.iter().map(|&x| g.perm(x).owner).collect();
+    let mut dedup = plain.clone();
+    dedup.dedup();
+    assert_eq!(dedup, vec![P0, P2, P0], "the control: dedup of neighbours lists P0 twice");
+}
+
+#[test]
+fn r19b_ruinous_ultimatum_at_four_players_destroys_the_monument_and_spares_the_creatures() {
+    let mut g = four();
+    let early = perm(&mut g, P0, "Guttersnipe");
+    let m = perm(&mut g, P0, MONUMENT);
+    let late = token(&mut g, P0, 2);
+    let elves = perm(&mut g, P2, "Llanowar Elves");
+    lands(&mut g, P1, "Mountain", 2, false);
+    lands(&mut g, P1, "Plains", 3, false);
+    lands(&mut g, P1, "Swamp", 3, false);
+    let c = hand(&mut g, P1, &["Ruinous Ultimatum"])[0];
+    g.active = Some(P1);
+    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap());
+    assert!(!g.perm(m).on_bf && !g.perm(elves).on_bf);
+    assert!(g.perm(early).on_bf && g.perm(late).on_bf);
 }
