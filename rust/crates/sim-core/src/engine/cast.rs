@@ -961,6 +961,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             ctx.owner = Some(owner); // Gonti, Hostage Taker: still theirs
         }
     }
+    if zone == "hand" {
+        // an exiled card held in the hand (impulse, Prosper ...) is the copy cast: its mark is used up, and it counts as
+        // cast from exile (before `on_cast`: Prosper's Treasure)
+        played_from_hand(g, p, c);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
