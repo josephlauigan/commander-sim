@@ -169,15 +169,15 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), 13 are below Full:
-  - **Partial (5):** Kitchen Imp, Asylum Visitor, Dark Withering, Hypnotic Specter, Aclazotz, Deepest Betrayal // Temple of
-    the Dead.
-  - **Full-auto, compiled from the Oracle text and not hand-verified (8):** Bitterblossom, Bitterbloom Bearer, Drana,
-    Liberator of Malakir, Doom Whisperer, Hero's Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell the
-    Profane // Fell Mire.
-  - **Tergrid, God of Fright** is Full; the engine does not use the Tergrid's Lantern back face.
-- **What a build involves.** Each below-Full card needs card code and a test of its own. Madness needs a cast from exile
-  when the card is discarded; Hypnotic Specter and Aclazotz are the opponent-discard cards still to build.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), none is below
+  Full. Eight are Full-auto, compiled from the Oracle text and not hand-verified: Bitterblossom, Bitterbloom Bearer,
+  Drana, Liberator of Malakir, Doom Whisperer, Hero's Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell
+  the Profane // Fell Mire.
+- **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
+  can cast and use the Lantern.
+- **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
+  madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
+  opposing nonblack creature worth killing.
 
 ## Mana
 

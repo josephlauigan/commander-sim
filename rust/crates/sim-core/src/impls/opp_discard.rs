@@ -233,5 +233,138 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.land_cols = Some(temple_cols);
     c.land_etb = Some(temple_land_etb);
     c.land_options = Some(temple_options);
+    r.card(db, TERGRID)?.hand_options = Some(lantern_options);
     Ok(())
+}
+
+// ------------------------------------------------------------------ Tergrid's Lantern
+/// **Tergrid's Lantern**, the back face of Tergrid, God of Fright ({3}{B} legendary artifact): `{T}: target player loses 3
+/// life unless they sacrifice a nonland permanent of their choice or discard a card`, `{3}{B}: untap it`. The card data
+/// holds only front faces, so the Lantern is an engine-made card (`cards::engine_made`), as Harnfel (Birgi's back face) is:
+/// the permanent is the Lantern and its `phys` is Tergrid's card, which is what goes to the graveyard, hand or exile when
+/// it leaves. Only a person casts it from the hand (a hand option on Tergrid) and activates it (`human/gix.rs`): the AI
+/// never casts the back face of Tergrid (policy: it casts the creature, which steals what its opponents discard and
+/// sacrifice).
+pub const LANTERN: &str = "Tergrid's Lantern";
+const TERGRID: &str = "Tergrid, God of Fright // Tergrid's Lantern";
+
+fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || !crate::human::is_human(g, p) || !g.player(p).hand.contains(&c) {
+        return Ok(vec![]);
+    }
+    let Some(l) = g.db.id(LANTERN) else { return Ok(vec![]) };
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, l);
+    if !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(vec![]);
+    }
+    Ok(vec![Opt {
+        utility: 1.0,
+        label: "Tergrid's Lantern ({3}{B}): the back face, a legendary artifact".into(),
+        act: Some(Action::Plan { f: lantern_go, arg: c.0 as i64 }),
+    }])
+}
+
+fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    use crate::engine::cast::{castable, on_cast};
+    use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+    use crate::engine::stack::counter_window;
+    use crate::engine::zones::{Enter, enter};
+    let c = crate::ids::CardId(arg as u16);
+    let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
+    let (gn, pips) = cost_of(g, p, l);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, l, "hand") {
+        return Ok(false);
+    }
+    remove_card(&mut g.player_mut(p).hand, c);
+    pay_spell(g, p, c, gn, &pips, false)?;
+    g.player_mut(p).spells_this_turn += 1;
+    crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
+    on_cast(g, p, l)?;
+    if !counter_window(g, p, l, 3.0, vec![])? {
+        g.player_mut(p).gy.push(c); // countered: the card (Tergrid) goes to the graveyard
+        return Ok(true);
+    }
+    let m = enter(g, p, l, Enter { was_cast: true, sick: false, ..Enter::default() })?;
+    g.perm_mut(m).phys = Some(c);
+    Ok(true)
+}
+
+/// the Lantern resolves for `q` (the target player; `p` controls it): q loses 3 life unless it sacrifices a nonland
+/// permanent of its choice or discards a card. A person chooses among what it can do; the AI (provisional policy) pays
+/// 3 life when its life is over 12, else discards a card worth less than 30, else sacrifices a permanent worth less than
+/// 2, else discards, else sacrifices, else loses the life.
+pub fn lantern_effect(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
+    if !g.player(q).alive || (q != p && !crate::human::legal::player_targetable(g, q)) {
+        return Ok(());
+    }
+    let cards = crate::engine::values::hand_proper(g, q);
+    let perms: Vec<PermId> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && !x.data.truthy(DataKey::LandFace) && !g.player(q).lands.contains(&m)
+        })
+        .collect();
+    // 0: lose 3 life, 1: sacrifice, 2: discard
+    let pick = if crate::human::is_human(g, q) {
+        let mut labels = vec!["lose 3 life".to_string()];
+        let mut ids = vec![0];
+        if !perms.is_empty() {
+            labels.push("sacrifice a nonland permanent".into());
+            ids.push(1);
+        }
+        if !cards.is_empty() {
+            labels.push("discard a card".into());
+            ids.push(2);
+        }
+        let k = crate::human::choices::choose_one(
+            g,
+            q,
+            "choose",
+            "Tergrid's Lantern: you lose 3 life unless you ...",
+            &labels,
+        )?;
+        ids[k]
+    } else {
+        let worst =
+            cards.iter().map(|&c| crate::engine::tutors::card_worth(g, q, c, false)).fold(f64::INFINITY, f64::min);
+        let cheap = perms.iter().map(|&m| crate::engine::zones::sac_worth(g, m)).fold(f64::INFINITY, f64::min);
+        if g.player(q).life > 12 {
+            0
+        } else if !cards.is_empty() && worst < 30.0 {
+            2
+        } else if !perms.is_empty() && cheap < 2.0 {
+            1
+        } else if !cards.is_empty() {
+            2
+        } else if !perms.is_empty() {
+            1
+        } else {
+            0
+        }
+    };
+    match pick {
+        1 => {
+            let m = if crate::human::is_human(g, q) {
+                crate::human::cards::pick_perm(
+                    g,
+                    q,
+                    "choose",
+                    "Tergrid's Lantern: sacrifice which nonland permanent?",
+                    &perms,
+                    None,
+                )?
+                .unwrap_or(perms[0])
+            } else {
+                crate::engine::zones::min_by(&perms, |m| crate::engine::zones::sac_worth(g, m)).unwrap_or(perms[0])
+            };
+            crate::glog!(g, "    {} sacrifices {} (Tergrid's Lantern)", g.player(q).name, g.perm(m).name);
+            crate::engine::zones::die(g, m, "sac")
+        }
+        2 => discard_worst(g, q, 1),
+        _ => crate::engine::life::lose_life(g, q, 3, Some(p), "other", None),
+    }
 }

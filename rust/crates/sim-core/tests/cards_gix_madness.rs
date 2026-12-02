@@ -190,7 +190,11 @@ fn asylum_visitor_upkeep_any_player_empty_hand() {
     let (hand0, life0) = (g.player(P0).hand.len(), g.player(P0).life);
     // an opponent's upkeep with no cards in hand
     upkeep(&mut g, P1);
-    assert_eq!((g.player(P0).hand.len(), g.player(P0).life), (hand0 + 1, life0 - 1), "its controller draws and loses 1");
+    assert_eq!(
+        (g.player(P0).hand.len(), g.player(P0).life),
+        (hand0 + 1, life0 - 1),
+        "its controller draws and loses 1"
+    );
     // the controller's own upkeep, with a card in hand: nothing
     hand(&mut g, P0, &["Island"]);
     let (hand1, life1) = (g.player(P0).hand.len(), g.player(P0).life);
@@ -331,7 +335,9 @@ fn madness_card_not_seen_by_moonstone_construct_necro() {
     let imp = hand(&mut g, P0, &[IMP])[0];
     discard(&mut g, P0, &[imp]);
     assert_eq!(bf(&g, P0, IMP), 1);
-    assert!(g.player(P0).impulse.is_empty() && g.player(P0).impulse_long.is_empty() && !g.player(P0).hand.contains(&imp));
+    assert!(
+        g.player(P0).impulse.is_empty() && g.player(P0).impulse_long.is_empty() && !g.player(P0).hand.contains(&imp)
+    );
 }
 
 #[test]
@@ -404,7 +410,8 @@ fn aclazotz_attack_opponents_discard_draw_for_empty_hands() {
 fn aclazotz_bat_on_opponent_land_discard_any_source() {
     let mut g = three_table();
     perm(&mut g, P0, ACLAZOTZ);
-    let bats = |g: &Game| g.player(P0).perms.iter().filter(|&&m| g.perm(m).token && values::has_type(g, m, "bat")).count();
+    let bats =
+        |g: &Game| g.player(P0).perms.iter().filter(|&&m| g.perm(m).token && values::has_type(g, m, "bat")).count();
     let hs = hand(&mut g, P1, &["Island", "Swamp", "Dark Ritual"]);
     discard(&mut g, P1, &hs);
     assert_eq!(bats(&g), 2, "a Bat for each land card: {:?}", g.log);
@@ -551,9 +558,8 @@ fn person_asked_to_cast_madness_yes_and_no() {
         let mut g = gix_table();
         let imp = hand(&mut g, P0, &[IMP])[0];
         pool(&mut g, P0, &[('B', 1)]);
-        let h = person(&mut g, P0, move |p, _| {
-            if p.contains("madness") { Some(if yes { 0 } else { 1 }) } else { Some(0) }
-        });
+        let h =
+            person(&mut g, P0, move |p, _| if p.contains("madness") { Some(if yes { 0 } else { 1 }) } else { Some(0) });
         discard(&mut g, P0, &[imp]);
         let q = questions(&h);
         assert!(
@@ -625,7 +631,11 @@ fn hymn_to_tourach_asks_a_person_for_the_target_player() {
     let h = main(&mut g, P0, vec![act(json!({"do": "cast", "card": i})), pick(2)]);
     let asked: Vec<String> = h.asked().iter().map(|r| format!("{}: {:?}", r.prompt, r.choices)).collect();
     assert!(asked.iter().any(|a| a.starts_with("Hymn to Tourach: choose a target")), "{asked:?}");
-    assert_eq!((g.player(P1).hand.len(), g.player(P2).hand.len()), (3, 1), "the person named the third seat: {asked:?}");
+    assert_eq!(
+        (g.player(P1).hand.len(), g.player(P2).hand.len()),
+        (3, 1),
+        "the person named the third seat: {asked:?}"
+    );
     // the AI still picks the fullest hand without being asked
     let mut g = three_table();
     let hymn = hand(&mut g, P0, &["Hymn to Tourach"])[0];
@@ -643,10 +653,19 @@ fn a_person_with_tergrid_is_asked_whether_to_take_the_card() {
         let mut g = gix_table();
         perm(&mut g, P0, TERGRID);
         let sw = hand(&mut g, P1, &["Swamp"])[0];
-        let h = person(&mut g, P0, move |p, _| if p.starts_with("Tergrid, God of Fright:") { Some(!yes as usize) } else { Some(0) });
+        let h =
+            person(
+                &mut g,
+                P0,
+                move |p, _| if p.starts_with("Tergrid, God of Fright:") { Some(!yes as usize) } else { Some(0) },
+            );
         let lands0 = g.player(P0).lands.len();
         discard(&mut g, P1, &[sw]);
-        assert!(questions(&h).iter().any(|q| q.starts_with("Tergrid, God of Fright: put Swamp")), "{:?}", questions(&h));
+        assert!(
+            questions(&h).iter().any(|q| q.starts_with("Tergrid, God of Fright: put Swamp")),
+            "{:?}",
+            questions(&h)
+        );
         assert_eq!(g.player(P0).lands.len(), lands0 + yes as usize, "yes takes it, no leaves it");
         assert_eq!(gy_has(&g, P1, sw), !yes);
     }
@@ -859,4 +878,68 @@ fn ichor_slick_and_markov_baron_keep_their_behaviour_through_the_general_path() 
     assert_eq!(untapped_lands(&g, P0), 0, "{{2}}{{B}}");
     // the madness cost is read through the same table
     assert_eq!(madness::madness_cost(&g, b), Some((2, "B")));
+}
+
+// ======================================================== Tergrid's Lantern (the back face), a person's
+#[test]
+fn a_person_casts_tergrids_lantern_and_uses_it_on_the_ai() {
+    let mut g = gix_table();
+    let tg = hand(&mut g, P0, &[TERGRID])[0];
+    pool(&mut g, P0, &[('B', 4)]);
+    main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text("Lantern")]);
+    let m = perms_named(&g, P0, "Tergrid's Lantern");
+    assert_eq!(m.len(), 1, "the back face is on the battlefield: {:?}", g.log);
+    assert_eq!(g.perm(m[0]).phys, Some(tg), "the card behind it is Tergrid");
+    assert_eq!(bf(&g, P0, "Tergrid, God of Fright // Tergrid's Lantern"), 0, "not the creature");
+    assert_eq!(pool_total(&g, P0), 0, "{{3}}{{B}} paid");
+    // {T}: the AI (life 40) loses 3 life
+    let i = g.player(P0).perms.iter().position(|&x| x == m[0]).unwrap();
+    let h = main(&mut g, P0, vec![act(json!({"do": "use", "perm": i})), pick(0), pick(1)]);
+    assert!(h.asked().iter().any(|r| r.prompt == "Tergrid's Lantern: choose a target (player)"), "{:?}", h.asked());
+    assert_eq!(g.player(P1).life, 37, "it chose to lose 3 life: {:?}", g.log);
+    assert!(g.perm(m[0]).tapped);
+    // {3}{B}: untap it
+    pool(&mut g, P0, &[('B', 4)]);
+    main(&mut g, P0, vec![act(json!({"do": "use", "perm": i})), pick(1)]);
+    assert!(!g.perm(m[0]).tapped, "{:?}", g.log);
+    // when it dies the card that goes to the graveyard is Tergrid
+    zones::die(&mut g, m[0], "destroy").unwrap();
+    assert!(g.player(P0).gy.contains(&tg));
+}
+
+#[test]
+fn tergrids_lantern_a_low_life_ai_gives_up_a_card_and_a_person_chooses() {
+    // the AI at 10 life discards its worst card (a land) instead of losing 3
+    let mut g = gix_table();
+    let l = perm(&mut g, P0, "Tergrid's Lantern");
+    g.player_mut(P1).life = 10;
+    let sw = hand(&mut g, P1, &["Swamp"])[0];
+    sim_core::impls::opp_discard::lantern_effect(&mut g, P0, P1).unwrap();
+    assert_eq!(g.player(P1).life, 10);
+    assert!(gy_has(&g, P1, sw), "discarded: {:?}", g.log);
+    let _ = l;
+    // a person target picks: sacrifice a nonland permanent
+    let mut g = gix_table();
+    let token = token(&mut g, P1, 1);
+    hand(&mut g, P1, &["Swamp"]);
+    let h = person(&mut g, P1, |p, ch| {
+        if p.starts_with("Tergrid's Lantern: you lose") {
+            ch.iter().position(|c| c.contains("sacrifice"))
+        } else {
+            Some(0)
+        }
+    });
+    sim_core::impls::opp_discard::lantern_effect(&mut g, P0, P1).unwrap();
+    assert!(!g.perm(token).on_bf, "sacrificed: {:?}", g.log);
+    assert_eq!((g.player(P1).life, g.player(P1).hand.len()), (40, 1));
+    assert!(questions(&h).iter().any(|q| q.starts_with("Tergrid's Lantern: you lose 3 life unless")));
+    // a person target with nothing to give up is only offered the life
+    let mut g = gix_table();
+    let h = person(&mut g, P1, |_, _| Some(0));
+    sim_core::impls::opp_discard::lantern_effect(&mut g, P0, P1).unwrap();
+    assert_eq!(g.player(P1).life, 37);
+    let asked = h.asked();
+    assert!(
+        asked.iter().all(|r| r.choices.len() <= 1 || !r.prompt.starts_with("Tergrid's Lantern")) || asked.len() == 1
+    );
 }

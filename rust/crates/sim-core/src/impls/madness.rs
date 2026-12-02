@@ -31,6 +31,7 @@
 use super::kefka::slick_target;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::hooks::fire_trigger;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of_alt, pay_spell, total_mana};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -38,7 +39,6 @@ use crate::engine::stack::{queue_triggers, trigger_window, trigger_window_card};
 use crate::engine::values::{colors_of, hand_count, pval};
 use crate::engine::zones::{draw, max_by, put_in_gy};
 use crate::flow::Res;
-use crate::engine::hooks::fire_trigger;
 use crate::hooks::{Call, Event, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
@@ -83,8 +83,7 @@ pub fn exile_discarded(g: &mut Game, q: PlayerId, c: CardId) {
 /// `zones::discard_held`, after the Discard triggers of the cards were queued: the madness trigger of each card
 /// exiled by this discard
 pub fn queue(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    let ts: Vec<Trigger> =
-        cards.iter().map(|&c| Trigger::new(q, None, TrigAct::Madness { p: q, c })).collect();
+    let ts: Vec<Trigger> = cards.iter().map(|&c| Trigger::new(q, None, TrigAct::Madness { p: q, c })).collect();
     queue_triggers(g, ts)
 }
 

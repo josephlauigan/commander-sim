@@ -5104,7 +5104,7 @@ note = "a Saproling each upkeep; Saprolings +2/+2 with the city's blessing"
 ["Tergrid, God of Fright // Tergrid's Lantern"]
 kws = ["menace"]
 status = "Full"
-note = "steals permanents opponents sacrifice or discard (hand-coded, zones::tergrid_steal; a person controlling it is asked: \"you may\"); the Lantern back face is not used"
+note = "steals permanents opponents sacrifice or discard (hand-coded, zones::tergrid_steal; a person controlling it is asked: \"you may\"); the Lantern back face ({3}{B} legendary artifact, {T}: target player loses 3 life unless they sacrifice a nonland permanent or discard a card; {3}{B}: untap it) is cast and used by a person (impls/opp_discard.rs, human/gix.rs); the AI never casts it (policy: it casts the creature)"
 
 ["Terror of the Peaks"]
 tags = "pow=5 tgh=4 fly bomb=6"

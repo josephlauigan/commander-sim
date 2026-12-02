@@ -3061,7 +3061,9 @@ fn more_abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
         n @ ("Brass Squire" | "Peter Parker's Camera" | "Jaxis, the Troublemaker" | "Lathliss, Dragon Queen") => {
             return super::urdragon::abilities(n);
         }
-        n @ ("Cryptbreaker" | "Bog Witch" | "Zombie Infestation") => return super::gix::abilities(n), // the Gix deck's outlets
+        n @ ("Cryptbreaker" | "Bog Witch" | "Zombie Infestation" | "Tergrid's Lantern") => {
+            return super::gix::abilities(n);
+        } // the Gix deck's outlets
         n => return super::gaps_c::abilities(g, p, m, n),
     })
 }

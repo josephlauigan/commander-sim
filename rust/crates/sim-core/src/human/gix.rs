@@ -12,6 +12,8 @@
 //!   then for its target (Ichor Slick, Dark Withering), and pays from the pool and the untapped sources. Declining (or
 //!   cancelling the target) puts the card into the graveyard.
 //! - **Tergrid, God of Fright** (`tergrid_takes`): "you may put that card onto the battlefield": the person is asked.
+//!   **Tergrid's Lantern** (the back face, `impls/opp_discard.rs`): a person casts it from the hand and activates it
+//!   (`lantern`: the target player; `lantern_untap`); the target chooses what it gives up (`opp_discard::lantern_effect`).
 
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
@@ -35,6 +37,13 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
             vec![ability("Discard two cards: create a 2/2 black Zombie creature token", infestation)]
         }
         "Bog Witch" => vec![ability("{B}, {T}, discard a card: add {B}{B}{B} (a mana ability)", witch)],
+        "Tergrid's Lantern" => vec![
+            ability(
+                "{T}: target player loses 3 life unless they sacrifice a nonland permanent of their choice or discard a card",
+                lantern,
+            ),
+            ability("{3}{B}: untap Tergrid's Lantern", lantern_untap),
+        ],
         _ => return None,
     })
 }
@@ -165,7 +174,8 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
                 return Ok(false);
             }
             let what = if nonblack { "nonblack creature" } else { "creature" };
-            let Some(t) = cards::pick_perm(g, p, "target", &format!("{name}: choose a target ({what})"), &cands, Some("cancel"))?
+            let Some(t) =
+                cards::pick_perm(g, p, "target", &format!("{name}: choose a target ({what})"), &cands, Some("cancel"))?
             else {
                 return Ok(false);
             };
@@ -192,4 +202,52 @@ pub fn tergrid_takes(g: &Game, t: PlayerId, c: CardId, loser: PlayerId) -> Res<b
         g.player(loser).name
     );
     choices::yes_no(g, t, &prompt)
+}
+
+/// Tergrid's Lantern: `{T}: target player loses 3 life unless they sacrifice a nonland permanent of their choice or
+/// discard a card`. The person names the target player; the target chooses as it resolves.
+fn lantern(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if g.perm(m).tapped {
+        return Ok(Some("Tergrid's Lantern is tapped.".into()));
+    }
+    let ps: Vec<PlayerId> =
+        g.players.iter().filter(|q| q.alive && super::legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let labels: Vec<String> =
+        ps.iter().map(|&q| super::legal::describe_target(g, p, super::Target::Player(q))).collect();
+    let Some(k) =
+        choices::choose(g, p, "target", "Tergrid's Lantern: choose a target (player)", &labels, Some("cancel"), None)?
+    else {
+        return Ok(None);
+    };
+    g.perm_mut(m).tapped = true;
+    crate::impls::t0_captain::became_tapped(g, m);
+    crate::glog!(g, "  {} activates Tergrid's Lantern: {}", g.player(p).name, g.player(ps[k]).name);
+    let q = ps[k];
+    crate::engine::stack::ability_run(
+        g,
+        p,
+        Some(m),
+        None,
+        "target player loses 3 life unless they sacrifice a nonland permanent or discard a card",
+        None,
+        None,
+        |g| crate::impls::opp_discard::lantern_effect(g, p, q),
+    )?;
+    Ok(None)
+}
+
+/// Tergrid's Lantern: `{3}{B}: untap it`
+fn lantern_untap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if !g.perm(m).tapped {
+        return Ok(Some("Tergrid's Lantern is untapped.".into()));
+    }
+    if let Some(why) = mana::cost_problem(g, p, 3, "B") {
+        return Ok(Some(format!("Can't activate Tergrid's Lantern. {why}")));
+    }
+    mana::pay_from_pool(g, p, 3, "B");
+    crate::engine::stack::ability_run(g, p, Some(m), None, "untap Tergrid's Lantern", None, None, |g| {
+        g.perm_mut(m).tapped = false;
+        Ok(())
+    })?;
+    Ok(None)
 }
