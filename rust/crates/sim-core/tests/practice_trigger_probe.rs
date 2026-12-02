@@ -1009,8 +1009,12 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "tymna_thrasios: Necropotence (Discard (state only))",
-        "no choice: the discarded card is exiled; the line only matched \"discard a\"",
+        "tymna_thrasios: Necropotence (Discard)",
+        "no choice: Necropotence's mandatory discard trigger (a late `Event::Discard` hook, impls/discard_engine.rs) exiles the discarded card and asks a person nothing; before the Gix discard engine the discard code exiled it directly and the line only matched \"discard a\" (\"state only\")",
+    ),
+    (
+        "gix: Necropotence (Discard)",
+        "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
         "trostani: Tireless Tracker (SacOwn)",
