@@ -53,3 +53,10 @@ name = "Trostani"
 commander = "Trostani, Selesnya's Voice"
 ident = "WG"
 tiers = ["t3", "t4"]
+
+[gix]
+file = "JD/gix-discard-engine-evasive-swarm.md"
+name = "Gix"
+commander = "Gix, Yawgmoth Praetor"
+ident = "B"
+tiers = ["t4", "t5"]
