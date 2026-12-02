@@ -728,7 +728,7 @@ pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
         d
     };
     edict(g, d, false)?;
-    let n = g.player(d).hand.len() as u64;
+    let n = crate::engine::values::hand_count(g, d) as u64;
     if crate::human::is_human(g, d) {
         crate::engine::cast::discard_worst(g, d, 1)?; // practice mode: the person chooses the card
     } else if n > 0 {
@@ -1364,7 +1364,7 @@ pub fn resolve_blocks(
                         .collect();
                     for e in swords {
                         for _ in 0..1 + crate::engine::stack::extra_for(g, e) {
-                            let n = g.player(d).hand.len() as u64;
+                            let n = crate::engine::values::hand_count(g, d) as u64;
                             if crate::human::is_human(g, d) {
                                 crate::engine::cast::discard_worst(g, d, 1)?; // practice mode: the person chooses the card
                             } else if n > 0 {

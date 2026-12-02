@@ -3095,7 +3095,7 @@ fn ralz_minus1(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     pw_use(g, src, -1)?;
     if ability_window_card(g, p, cd, "-1", None, None)? {
         for q in g.opps(p).collect::<Vec<_>>() {
-            let n = g.player(q).hand.len();
+            let n = crate::engine::values::hand_count(g, q);
             if n > 0 {
                 let i = g.rng.below(n as u64) as usize;
                 discard_index(g, q, i)?;

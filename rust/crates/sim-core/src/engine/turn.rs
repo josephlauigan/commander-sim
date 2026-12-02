@@ -885,7 +885,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
 
 fn random_discards(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
-        let n = g.player(q).hand.len() as u64;
+        let n = crate::engine::values::hand_count(g, q) as u64;
         if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, q, i)?;
@@ -1117,14 +1117,17 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     if human && !nomax(g) {
         crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
     }
+    // CR 514.3a: one discard (one event) down to seven; a payoff that draws (Bone Miser) can leave the hand over seven again
     while !human && held(g).len() > 7 && !nomax(g) {
         g.tick()?; // each discard can set off triggers (Tergrid): count it
-        let h = held(g);
+        let over = held(g).len() - 7;
         // --- ai-fix: G: keep the line's pieces, the lands and protection it needs and what it can cast soonest (it
         // threw away the dearest card, Thassa's Oracle included)
-        let c = ai::cleanup_discard(g, p, &h);
-        crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
-        discard_cards(g, p, &[c])?;
+        let cs = crate::engine::zones::choose_discards(g, p, over, |g, h| Some(ai::cleanup_discard(g, p, h)));
+        for &c in &cs {
+            crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
+        }
+        discard_cards(g, p, &cs)?;
     }
     g.player_mut(p).last_turn_end = g.enter_no; // Premature Burial: what entered since this turn ended
     Ok(())
