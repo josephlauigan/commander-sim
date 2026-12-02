@@ -1017,6 +1017,14 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
+        "gix: Archfiend of Ifnir (Discard)",
+        "no choice: a mandatory trigger that puts a -1/-1 counter on each creature the opponents control (no target, no \"may\"); a person only gets the trigger-order prompt against their other discard triggers (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "gix: Bone Miser (Discard)",
+        "no choice: three mandatory triggers by the type of the discarded card (a Zombie, {B}{B} into the pool, a card drawn); \"discard a\" only matched the trigger condition (tests/cards_gix_discard.rs)",
+    ),
+    (
         "trostani: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
