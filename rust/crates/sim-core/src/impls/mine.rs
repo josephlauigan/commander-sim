@@ -161,7 +161,7 @@ pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     if hum && !find(g, p, Tag::Sauron).is_empty() {
-        let q = format!("Sauron: discard your hand ({} cards) and draw four?", g.player(p).hand.len());
+        let q = format!("Sauron: discard your hand ({} cards) and draw four?", crate::engine::values::hand_count(g, p));
         if choices::yes_no(g, p, &q)? {
             let hand = g.player(p).hand.clone();
             discard_cards(g, p, &hand)?;

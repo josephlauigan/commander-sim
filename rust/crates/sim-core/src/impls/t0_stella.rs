@@ -1426,7 +1426,7 @@ fn lock_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Discard your hand, then draw four cards. For each card discarded this way, creatures you control get +1/+0 until
 /// end of turn.
 fn charge_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let hand = g.player(p).hand.clone();
+    let hand = crate::engine::values::hand_proper(g, p); // exactly the cards discarded: not the exiled ones held in hand
     let n = hand.len() as i32;
     discard_cards(g, p, &hand)?;
     draw(g, p, 4, false)?;

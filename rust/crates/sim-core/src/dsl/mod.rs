@@ -1405,9 +1405,9 @@ fn run(
         }
         "wheel" => {
             let qs = players_from(g, p, Some(e.who.as_deref().unwrap_or("each_player")), ctx, cols);
-            let k = qs.iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0);
+            let k = qs.iter().map(|&q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0);
             for &q in &qs {
-                let hand = g.player(q).hand.clone();
+                let hand = crate::engine::values::hand_proper(g, q);
                 zones::discard_cards(g, q, &hand)?;
             }
             for &q in &qs {
