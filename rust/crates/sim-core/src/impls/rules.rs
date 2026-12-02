@@ -479,10 +479,11 @@ fn revoker_names(g: &Game, name: &str) -> bool {
 /// rules.ability_locked: can src's activated abilities not be used right now? (Arrest, Encrust; Collector Ouphe /
 /// Karn: artifacts; Cursed Totem: creatures; Grand Abolisher: nothing of yours during its controller's turn)
 pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
-    if crate::impls::t6_stax::needle_stops(g, &g.perm(src).name) {
+    let name = g.perm(src).name;
+    if crate::impls::t6_stax::needle_stops(g, name) {
         // Pithing Needle: not a mana ability (those go through the mana code). A hand-written mana ability (Bog Witch's)
         // does not, so the Needle spares it; Phyrexian Revoker has no such exception
-        if !HAND_WRITTEN_MANA_ABILITIES.contains(&&*g.perm(src).name) || revoker_names(g, &g.perm(src).name) {
+        if !HAND_WRITTEN_MANA_ABILITIES.contains(&name) || revoker_names(g, name) {
             return true;
         }
     }
