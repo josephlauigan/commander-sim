@@ -797,17 +797,22 @@ pub fn ai_blocks(
             continue; // menace: two blockers or none
         }
         let (ap, at) = (epow(g, a), etgh(g, a));
+        // wither and infect put -1/-1 counters, which kill an indestructible creature (evaluated only under a Monument)
+        let counters = |m: PermId| kw(g, m, "infect") || kw(g, m, "wither");
+        let counters_a = mon_d && counters(a);
         let good: Vec<PermId> = cands
             .iter()
             .copied()
             .filter(|&b| {
-                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt) && !(mon_p && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt) && !(mon_d && indestructible(g, b)))
+                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
+                    && !(mon_p && !counters(b) && indestructible(g, a)))
+                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                        && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
         // Eldrazi Monument: an indestructible blocker loses nothing and stops the damage (trample still goes through
         // by the excess, as for any blocker): no random draw
-        let safe: Vec<PermId> = if mon_d && !(kw(g, a, "infect") || kw(g, a, "wither")) {
+        let safe: Vec<PermId> = if mon_d && !counters_a {
             cands.iter().copied().filter(|&b| indestructible(g, b)).collect() // (-1/-1 counters would still kill it)
         } else {
             vec![]
@@ -822,7 +827,7 @@ pub fn ai_blocks(
                 .copied()
                 .filter(|&b| {
                     (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
-                        && !(mon_p && indestructible(g, a))
+                        && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();
             if !trade.is_empty() && pval(g, a) >= trade.iter().map(|&x| pval(g, x)).fold(f64::INFINITY, f64::min) {

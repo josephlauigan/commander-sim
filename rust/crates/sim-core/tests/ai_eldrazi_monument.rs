@@ -350,6 +350,46 @@ fn a5d_an_indestructible_attacker_is_not_traded_with() {
     assert!(rng != before, "the Monument's 7/7 cannot be killed: no trade, only the chump draw is left");
 }
 
+/// F3 of the adversarial review: -1/-1 counters (infect, wither) kill an indestructible creature, so the `good` filter must
+/// not read an indestructible blocker as safe against such an attacker (a 7/2 Mirkwood Bats would "kill the attacker and
+/// survive" and then die to two counters). The reviewer's table used a Grave Titan; its two Zombie tokens are indestructible
+/// 3/3 blockers that really are good blocks, so a bare creature with no enters trigger is used here.
+#[test]
+fn a5e_good_block_against_infect_or_wither_costs_the_blocker() {
+    for (attacker, wither) in [("Ichor Rats", false), ("Guttersnipe", true)] {
+        let mut g = two();
+        perm(&mut g, P1, MONUMENT);
+        let b = perm(&mut g, P1, "Mirkwood Bats");
+        g.perm_mut(b).eot_pt = (4, -2); // a 7/2 flier under the Monument: it kills a 2/1 and dies to two -1/-1 counters
+        let a = perm(&mut g, P0, attacker); // Ichor Rats is a 2/1 infect
+        if wither {
+            g.perm_mut(a).eot_kw.push("wither");
+        }
+        g.perm_mut(a).sick = false;
+        assert!(values::pval(&g, b) > values::pval(&g, a), "{attacker}: the control: the Bats are worth more");
+        assert!(values::indestructible(&g, b) && values::etgh(&g, b) <= values::epow(&g, a));
+        let mut rng = g.rng.clone();
+        let before = rng.clone();
+        let assign = combat::ai_blocks(&g, P0, &[a], P1, &[], &mut rng);
+        assert!(rng != before, "{attacker}: no free block, only the chump draw is left ({assign:?})");
+    }
+}
+
+/// the mirror: an infect blocker kills an indestructible attacker with counters, so it is a good block
+#[test]
+fn a5f_an_infect_blocker_kills_an_indestructible_attacker() {
+    let mut g = two();
+    let atk = token(&mut g, P1, 2);
+    perm(&mut g, P1, MONUMENT); // a 3/3 flier that cannot die to damage
+    let bats = perm(&mut g, P0, "Mirkwood Bats");
+    g.perm_mut(bats).eot_pt = (2, 2); // 4/5
+    g.perm_mut(bats).eot_kw.push("infect");
+    let mut rng = g.rng.clone();
+    let before = rng.clone();
+    assert_eq!(combat::ai_blocks(&g, P1, &[atk], P0, &[], &mut rng), vec![(atk, bats)]);
+    assert_eq!(rng, before, "a good block: no draw");
+}
+
 #[test]
 fn a5b_the_safe_block_is_not_made_against_infect() {
     let (mut g, atk, _) = a5_board(true, 1);
