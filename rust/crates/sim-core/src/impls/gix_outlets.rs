@@ -8,7 +8,7 @@
 //!   Zombies first (a person: `human/gix.rs`).
 //! - **Zombie Infestation** (`discard two cards: a 2/2 Zombie`) is hand-written for the same reason: the compiled ability
 //!   is valued by its token alone, so the AI used it on a hand of good spells. Here the AI discards only cards it is glad
-//!   to lose (`gix_discards`: worth under 35, or a discard payoff pays for them).
+//!   to lose (`gix_discards`: `is_spare`).
 //! - **Smuggler's Copter**: crew 1 (`discard_engine::crew_vehicle`, a 3/3 flier until end of turn), and "whenever this
 //!   Vehicle attacks or blocks, you may draw a card, then discard a card": one draw, then ONE `discard_worst` call (one
 //!   discard event). A Vehicle never crews to block (limitation L1), so the "blocks" half never happens.
@@ -47,18 +47,34 @@ pub const INFESTATION: &str = "Zombie Infestation";
 const GIX: &str = "Gix, Yawgmoth Praetor";
 
 // ------------------------------------------------------------------ shared
-/// the cards Gix's ability discards: the cards of little use (worth under 35) and the cards a discard payoff pays for
-pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
-    hand_proper(g, p)
-        .into_iter()
-        .filter(|&c| card_worth(g, p, c, false) < 35.0 || discard_bonus(g, p, c) > 0.0)
-        .collect()
+/// a card worth less than this is cheap enough to discard for nothing (provisional, unmeasured)
+const CHEAP_WORTH: f64 = 35.0;
+/// lands (on the battlefield plus in hand) the AI wants before a land card is spare: `engine/tutors.rs::card_worth` values
+/// a land at 25 below this and at 5 from it
+const LANDS_WANTED: usize = 7;
+
+/// a land card the AI still needs: it has fewer than `LANDS_WANTED` lands, counted as `card_worth` counts them
+fn needed_land(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    g.db.get(c).land && pl.lands.len() + pl.hand.iter().filter(|&&x| g.db.get(x).land).count() < LANDS_WANTED
 }
 
-/// a discard payoff is out and some card other than `except` (the spell being cast) pays to discard: Bone Shards
-/// discards instead of sacrificing
+/// the AI may discard `c` (for a Zombie, for Gix's X, in Bog Witch's plan, to Bone Shards): it is not a land it needs,
+/// and it is cheap or a discard payoff pays at least what it is worth
+pub fn is_spare(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let worth = card_worth(g, p, c, false);
+    !needed_land(g, p, c) && (worth < CHEAP_WORTH || discard_bonus(g, p, c) >= worth)
+}
+
+/// the cards Gix's ability and the outlets discard: the spare cards of the hand
+pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
+    hand_proper(g, p).into_iter().filter(|&c| is_spare(g, p, c)).collect()
+}
+
+/// a discard payoff is out and some card other than `except` (the spell being cast) is spare: Bone Shards discards
+/// instead of sacrificing
 pub fn prefer_discard_but(g: &Game, p: PlayerId, except: Option<CardId>) -> bool {
-    engine_on(g, p) && hand_proper(g, p).into_iter().any(|c| Some(c) != except && discard_bonus(g, p, c) >= 0.0)
+    engine_on(g, p) && hand_proper(g, p).into_iter().any(|c| Some(c) != except && is_spare(g, p, c))
 }
 
 /// `prefer_discard_but` with no card set aside
@@ -234,8 +250,14 @@ fn copter_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
     }
     let prompt = "Smuggler's Copter: draw a card, then discard a card?";
     if may_window_ask(g, p, Some(src), "draw a card, then discard a card", None, prompt)? {
+        // "you may draw a card. If you do, discard a card": an empty library, or a draw that was replaced, draws nothing
+        let (st, before) = (g.turn_stamp(), g.player(p).draw_n);
+        let before = if g.player(p).draw_st == Some(st) { before } else { 0 };
         draw(g, p, 1, false)?;
-        discard_worst(g, p, 1)?; // a person picks; one call, one event
+        let pl = g.player(p);
+        if pl.draw_st == Some(st) && pl.draw_n > before {
+            discard_worst(g, p, 1)?; // a person picks; one call, one event
+        }
     }
     Ok(vec![])
 }

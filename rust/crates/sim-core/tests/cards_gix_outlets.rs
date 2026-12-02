@@ -178,7 +178,7 @@ fn cryptbreaker_discard_token_fires_event() {
     let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     let cb = perm(&mut g, P0, CRYPT);
-    lands(&mut g, P0, "Swamp", 2, false);
+    lands(&mut g, P0, "Swamp", 6, false); // with the Island in hand, seven lands: a land card is spare
     let h = hand(&mut g, P0, &["Island"])[0];
     let o = options(&mut g, cb, P0, Some(false));
     let tok = o.iter().find(|x| x.label.contains("discard: a Zombie")).expect("the token ability is offered");
@@ -194,10 +194,10 @@ fn cryptbreaker_discard_token_fires_event() {
 fn cryptbreaker_ai_throws_away_no_good_card_for_a_zombie() {
     let mut g = gix_table();
     let cb = perm(&mut g, P0, CRYPT);
-    lands(&mut g, P0, "Swamp", 4, false);
+    lands(&mut g, P0, "Swamp", 6, false);
     hand(&mut g, P0, &["Grave Titan", "Demonic Tutor", "Sheoldred, the Apocalypse"]);
     assert!(options(&mut g, cb, P0, Some(false)).iter().all(|x| !x.label.contains("discard: a Zombie")));
-    hand(&mut g, P0, &["Island"]);
+    hand(&mut g, P0, &["Island"]); // the seventh land: spare
     assert!(options(&mut g, cb, P0, Some(false)).iter().any(|x| x.label.contains("discard: a Zombie")));
     // summoning sick, tapped, or no {1}{B}: not offered
     g.perm_mut(cb).sick = true;
@@ -534,6 +534,7 @@ fn zombie_infestation_two_cards_one_event() {
     let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     let zi = perm(&mut g, P0, INFEST);
+    lands(&mut g, P0, "Swamp", 4, false); // with the three in hand, seven lands: land cards are spare
     hand(&mut g, P0, &["Island", "Island", "Swamp"]);
     let o = options(&mut g, zi, P0, Some(false));
     assert_eq!(o.len(), 1);
@@ -569,7 +570,7 @@ fn zombie_infestation_is_used_for_junk_with_a_payoff_out() {
     g.active = Some(P0);
     let zi = perm(&mut g, P0, INFEST);
     perm(&mut g, P0, MISER);
-    lands(&mut g, P0, "Swamp", 4, false);
+    lands(&mut g, P0, "Swamp", 5, false); // with the two in hand, seven lands
     hand(&mut g, P0, &["Grave Titan", "Island", "Island"]);
     let o = options(&mut g, zi, P0, Some(false));
     assert_eq!(o.len(), 1, "two spare lands");
@@ -1228,4 +1229,82 @@ fn a_discard_is_recorded_for_the_turn_in_a_game_with_no_hooked_card() {
     let h = hand(&mut g, P1, &["Island"]);
     zones::discard_cards(&mut g, P1, &h).unwrap();
     assert_eq!(g.player(P1).discarded_turn, Some(g.turn_stamp()));
+}
+
+// ---- the AI's "spare" rule (`gix_outlets::is_spare`): not a land it needs, and cheap or paid for
+#[test]
+fn a_land_card_is_not_spare_below_seven_lands() {
+    // two lands out and one in hand: three lands, so the card is a land the AI needs (worth 25 in `card_worth`)
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 2, false);
+    let isl = hand(&mut g, P0, &["Island"])[0];
+    assert!(!go::is_spare(&g, P0, isl));
+    assert!(go::gix_discards(&g, P0).is_empty());
+    // six lands counting the hand: still short
+    lands(&mut g, P0, "Swamp", 3, false);
+    assert!(!go::is_spare(&g, P0, isl));
+    // a payoff that pays more than the land is worth does not change that
+    perm(&mut g, P0, MISER);
+    perm(&mut g, P0, de::CHARIOT);
+    assert!(de::discard_bonus(&g, P0, isl) >= 25.0);
+    assert!(!go::is_spare(&g, P0, isl), "a needed land is never spare");
+}
+
+#[test]
+fn a_land_card_is_spare_from_seven_lands() {
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 5, false);
+    let hs = hand(&mut g, P0, &["Island", "Swamp"]);
+    assert!(hs.iter().all(|&c| go::is_spare(&g, P0, c)), "seven lands counting the hand");
+    assert_eq!(go::gix_discards(&g, P0).len(), 2);
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 6, false);
+    let isl = hand(&mut g, P0, &["Island"])[0];
+    assert!(go::is_spare(&g, P0, isl), "six lands out and the seventh in hand");
+}
+
+#[test]
+fn a_card_is_spare_when_its_discard_bonus_covers_its_worth() {
+    // Grave Titan is worth 56: not spare alone, and not with a 12-point payoff; Bone Miser (+30 for a creature) with
+    // Cryptcaller Chariot (+30) and Feast of Sanity (+12) pay 72, so it is. Sol Ring (worth 88) stays
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 7, false);
+    let hs = hand(&mut g, P0, &["Grave Titan", "Sol Ring"]);
+    let (titan, ring) = (hs[0], hs[1]);
+    assert!(!go::is_spare(&g, P0, titan));
+    perm(&mut g, P0, de::FEAST);
+    assert!(de::discard_bonus(&g, P0, titan) > 0.0);
+    assert!(!go::is_spare(&g, P0, titan), "a small payoff does not make a good card spare");
+    perm(&mut g, P0, MISER);
+    perm(&mut g, P0, de::CHARIOT);
+    let (worth, bonus) = (sim_core::engine::tutors::card_worth(&g, P0, titan, false), de::discard_bonus(&g, P0, titan));
+    assert!(bonus >= worth, "bonus {bonus} worth {worth}");
+    assert!(go::is_spare(&g, P0, titan));
+    assert!(!go::is_spare(&g, P0, ring), "a card worth more than the payoff stays");
+    assert_eq!(go::gix_discards(&g, P0), [titan]);
+}
+
+#[test]
+fn bone_shards_sacrifices_the_token_unless_a_card_is_spare() {
+    // Bone Miser alone pays 30 for Grave Titan (worth 56): the token goes
+    let mut g = gix_table();
+    perm(&mut g, P0, MISER);
+    let shards = hand(&mut g, P0, &["Bone Shards"])[0];
+    let titan = hand(&mut g, P0, &["Grave Titan"])[0];
+    let t = token(&mut g, P0, 1);
+    assert!(!go::prefer_discard_but(&g, P0, Some(shards)));
+    assert!(cast::additional_cost(&mut g, P0, shards, false).unwrap());
+    assert!(g.player(P0).hand.contains(&titan) && !g.perm(t).on_bf, "the token was sacrificed, the Titan kept");
+    // with the payoffs that pay for Grave Titan, the discard is preferred
+    let mut g = gix_table();
+    lands(&mut g, P0, "Swamp", 7, false);
+    perm(&mut g, P0, MISER);
+    perm(&mut g, P0, de::CHARIOT);
+    perm(&mut g, P0, de::FEAST);
+    let shards = hand(&mut g, P0, &["Bone Shards"])[0];
+    let titan = hand(&mut g, P0, &["Grave Titan"])[0];
+    let t = token(&mut g, P0, 1);
+    assert!(go::prefer_discard_but(&g, P0, Some(shards)));
+    assert!(cast::additional_cost(&mut g, P0, shards, false).unwrap());
+    assert!(g.player(P0).gy.contains(&titan) && g.perm(t).on_bf, "the Titan was discarded, the token kept");
 }

@@ -629,7 +629,6 @@ fn mox_diamond_with_no_hooked_card_still_discards_and_records_the_turn() {
 
 // ======================================================== 5. Cryptbreaker and Zombie Infestation
 #[test]
-#[ignore = "B defect: gix_discards calls every land card spare while fewer than 7 lands: Cryptbreaker discards the only land in hand"]
 fn cryptbreaker_ai_never_throws_away_the_land_it_needs_for_a_zombie() {
     // two lands out, one land in hand, a hand of nothing else: {1}{B} for a 2/2 would leave it with no land drop at all
     let mut g = gix_table();
@@ -644,7 +643,6 @@ fn cryptbreaker_ai_never_throws_away_the_land_it_needs_for_a_zombie() {
 }
 
 #[test]
-#[ignore = "B defect: gix_discards calls every land card spare while fewer than 7 lands: Infestation discards both lands in hand"]
 fn zombie_infestation_ai_never_throws_away_both_lands_when_short_of_lands() {
     let mut g = gix_table();
     let zi = perm(&mut g, P0, INFEST);
@@ -654,7 +652,6 @@ fn zombie_infestation_ai_never_throws_away_both_lands_when_short_of_lands() {
 }
 
 #[test]
-#[ignore = "B defect: gix_discards: any positive discard_bonus makes a card spare, so a 1-point payoff pays for Grave Titan and Sheoldred"]
 fn outlet_ai_with_a_small_payoff_out_does_not_throw_away_good_cards_for_a_zombie() {
     // Feast of Sanity pings 1: the design's own test is that the AI never discards good spells to make a 2/2
     let mut g = gix_table();
@@ -807,7 +804,6 @@ fn copter_is_not_crewed_by_a_tapped_creature() {
 }
 
 #[test]
-#[ignore = "B defect: Copter discards a card although none was drawn (empty library)"]
 fn copter_loot_with_an_empty_library_discards_nothing() {
     // a person may loot with an empty library: no card is drawn, so "if you do, discard a card" does not happen
     let mut g = gix_table();
@@ -838,7 +834,6 @@ fn copter_loot_is_one_discard_event_and_never_takes_an_exiled_card() {
 
 // ======================================================== 8. Bone Shards and Bitter Triumph
 #[test]
-#[ignore = "B defect: prefer_discard_but: with a payoff out Bone Shards discards Grave Titan to keep a 1/1 token"]
 fn bone_shards_ai_does_not_discard_its_best_card_to_save_a_token() {
     // Bone Miser out: the AI prefers the discard to the sacrifice; with a 1/1 token and Grave Titan as the spare card, it
     // should sacrifice the token
