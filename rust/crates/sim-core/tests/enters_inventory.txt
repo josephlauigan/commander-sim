@@ -159,6 +159,7 @@ Faeburrow Elder | Etb | S |  | a state registration (size rule)
 Feather of Flight | Etb | M | opponent_elesh_blanks_feather_of_flight_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
 Felidar Guardian | Etb | T
 Felidar Umbra | Etb | S
+Fell the Profane // Fell Mire | LandEtb | S |  | the face a modal card enters as is not an ability
 Fiend Hunter | Etb | T
 Fiery Emancipation | Etb | S
 Fighter Class | Etb | T

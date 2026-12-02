@@ -515,8 +515,8 @@ fn fell_mire_land_pays_three_or_tapped_ai_and_person() {
     assert!(hand_options(&mut g, c, P0, Some(false)).is_empty(), "the card is gone and the land drop used");
     // it taps for {B}
     g.perm_mut(l).tapped = false;
-    assert!(mana::can_pay(&mut g, P0, 0, "B", false));
-    assert!(!mana::can_pay(&mut g, P0, 0, "W", false));
+    assert!(mana::can_pay(&g, P0, 0, "B", false));
+    assert!(!mana::can_pay(&g, P0, 0, "W", false));
 
     // the AI with life to spare on an early turn pays 3 and it enters untapped
     let mut g = gix_table();
