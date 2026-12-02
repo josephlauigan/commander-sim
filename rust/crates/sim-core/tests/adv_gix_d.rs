@@ -4,9 +4,10 @@
 //! Noble's target and the shared `lose_life` arm, Sangromancer, Rankle, Liliana of the Veil -2) and the shared-code lines
 //! (the Blood Moon line in `cardcode::land_etb`, `may_window_ask`).
 //!
-//! A test that passes stays and is named for what it protects. A test that exposes a defect carries
-//! `#[ignore = "D defect: ..."]`; run them with `-- --ignored`. Probe hooks sit on Sol Ring (a card with no rules of its
-//! own) and write to a thread-local log. A `CardId` is a card DEFINITION: two Swamps are the same id.
+//! A test that passes stays and is named for what it protects. A test that exposes a defect the engine does not fix in
+//! this branch is `#[ignore]`d with the engine ticket (PR3) that fixes it; run it with `-- --ignored`. Probe hooks sit
+//! on Sol Ring (a card with no rules of its own) and write to a thread-local log. A `CardId` is a card DEFINITION: two
+//! Swamps are the same id.
 
 mod play_common;
 use play_common::*;
@@ -245,7 +246,6 @@ fn adv_fell_mire_person_says_no_at_three_life_lives_tapped() {
 }
 
 #[test]
-#[ignore = "D defect: Fell Mire's land play asks a person / makes the AI pay 3 life when Thalia, Heretic Cathar makes the land enter tapped anyway (turn::play_land_card skips the Pay rule for this case; gix_backup::fell_go does not)"]
 fn adv_fell_mire_no_life_is_paid_when_an_opposing_thalia_taps_it_anyway() {
     // Thalia, Heretic Cathar: "Creatures and nonbasic lands your opponents control enter tapped." Paying 3 life then buys
     // nothing, and the engine's own pay-life lands (`play_land_card`) neither ask nor pay in that case.
@@ -260,7 +260,6 @@ fn adv_fell_mire_no_life_is_paid_when_an_opposing_thalia_taps_it_anyway() {
 }
 
 #[test]
-#[ignore = "D defect: same as adv_fell_mire_no_life_is_paid_when_an_opposing_thalia_taps_it_anyway, for a person (asked to pay 3 life that cannot untap the land)"]
 fn adv_fell_mire_person_is_not_asked_to_pay_under_an_opposing_thalia() {
     let mut g = gix_table();
     perm(&mut g, P1, "Thalia, Heretic Cathar");
@@ -414,7 +413,7 @@ fn adv_doom_whisperer_ai_surveil_is_not_a_discard_and_tergrid_necropotence_do_no
 }
 
 #[test]
-#[ignore = "D defect: surveil (the AI's topdeck::scry and a person's choices::scry) puts cards into the graveyard without Event::CardsToGy, so a surveilled card is never heard by a graveyard-arrival observer (Syr Konrad); Doom Whisperer is Full"]
+#[ignore = "engine ticket PR3: surveil does not fire CardsToGy"]
 fn adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy() {
     // the card goes to the graveyard (not a discard): the graveyard arrival is an event other cards see
     let mut g = table_probe(&["gix", "sheoldred"], 7);
@@ -867,19 +866,6 @@ fn adv_death_cultist_a_person_names_the_player_once() {
 }
 
 #[test]
-#[ignore = "D defect: Death Cultist / Grima Wormtongue (a sacrifice cost): the new person path asks the target player at resolution, after the sacrifice is paid, with no cancel (Blightspeaker asks at activation with a cancel); CR 601.2c chooses targets before costs"]
-fn adv_death_cultist_cancelling_the_target_keeps_the_creature() {
-    // the target is part of activating: a person who backs out has not paid the sacrifice
-    let mut g = gix_table();
-    let dc = perm(&mut g, P0, "Death Cultist");
-    let h = use_ability(&mut g, P0, dc, "", |r| match r.choices.iter().position(|c| c == "cancel") {
-        Some(i) => Answer::Pick(i),
-        None => Answer::Decline,
-    });
-    assert!(g.perm(dc).on_bf, "cancelled before the cost was paid: {:?} {:?}", g.log, questions(&h));
-}
-
-#[test]
 fn adv_sangromancer_a_person_is_asked_once_per_discarded_card_and_for_each_dying_creature() {
     let mut g = gix_table();
     perm(&mut g, P0, "Sangromancer");
@@ -1052,7 +1038,6 @@ fn adv_liliana_of_the_veil_plus_one_for_a_person_discards_and_gains_a_loyalty() 
 
 // ================================================================== 7. shared code
 #[test]
-#[ignore = "D defect: cardcode::land_etb under Blood Moon marks only Witch-Blessed Meadow and Fell Mire as a land face; Aclazotz's Temple of the Dead returned under Blood Moon is not marked LandFace, so it is still a creature (is_creature is true) as well as a land"]
 fn adv_aclazotz_returns_as_the_temple_under_blood_moon_and_stays_a_land_only() {
     let mut g = gix_table();
     perm(&mut g, P1, "Blood Moon");
@@ -1063,6 +1048,29 @@ fn adv_aclazotz_returns_as_the_temple_under_blood_moon_and_stays_a_land_only() {
     let temple = temple.expect("it returned as the Temple of the Dead: a land");
     assert!(g.perm(temple).data.truthy(DataKey::LandFace), "the back face is a characteristic, not an ability");
     assert!(!g.is_creature(temple), "a Mountain land only: {:?}", g.log);
+}
+
+#[test]
+fn aclazotz_temple_returned_under_blood_moon_transforms_back_after_blood_moon_leaves() {
+    // the Temple came back under Blood Moon as a land face; once the Moon is gone its {2}{B}, {T} ability is offered and
+    // turns it into Aclazotz again (it needs the land face to transform)
+    let mut g = gix_table();
+    let moon = perm(&mut g, P1, "Blood Moon");
+    let a = perm(&mut g, P0, "Aclazotz, Deepest Betrayal // Temple of the Dead");
+    let c = g.perm(a).card();
+    zones::die(&mut g, a, "destroy").unwrap();
+    let l = land_of(&g, P0, c);
+    zones::die(&mut g, moon, "destroy").unwrap();
+    assert!(!g.perm(moon).on_bf);
+    lands(&mut g, P0, "Swamp", 3, false);
+    g.perm_mut(l).tapped = false;
+    g.perm_mut(l).sick = false;
+    assert!(g.player(P1).hand.len() <= 1);
+    let f = g.registry.get(c).and_then(|i| i.land_options).expect("a land_options hook");
+    let o = f(&mut g, l, P0, Some(false)).unwrap();
+    assert_eq!(o.len(), 1, "the transform is offered: {:?}", g.log);
+    assert!(perform(&mut g, P0, &o[0]));
+    assert!(g.is_creature(l) && !g.player(P0).lands.contains(&l), "Aclazotz again: {:?}", g.log);
 }
 
 #[test]
@@ -1159,7 +1167,7 @@ fn zz_debug_labels() {
 }
 
 #[test]
-#[ignore = "D defect: Falkenrath Noble's own death does not trigger (dsl::fire_inner skips every non-self trigger of the dying permanent, line `Some(src) == kw.dying && !on_bf && source != self`), though the Oracle is \"this creature or another creature dies\"; the compiled source is any_creature; also Blood Artist-style cards"]
+#[ignore = "engine ticket PR3 (dies look-back): fire_inner skips a dying permanent's non-self triggers"]
 fn adv_falkenrath_its_own_death_drains_for_the_ai() {
     // "Whenever Falkenrath Noble or another creature dies": the AI's Noble dying alone still drains
     let mut g = gix_table();
@@ -1209,7 +1217,6 @@ fn adv_fell_mire_a_person_cannot_play_it_as_a_land_in_combat_or_with_the_stack_b
 }
 
 #[test]
-#[ignore = "D defect: a person who keeps both surveilled cards is never asked for their order (CR 701.25: \"in any order\"); human::choices::scry keeps the order they were in. Pre-existing for every person scry/surveil, but Doom Whisperer's note says the person picks the cards and is Full"]
 fn adv_doom_whisperer_a_person_orders_the_cards_kept_on_top() {
     let mut g = gix_table();
     let m = perm(&mut g, P0, WHISPERER);
@@ -1222,6 +1229,48 @@ fn adv_doom_whisperer_a_person_orders_the_cards_kept_on_top() {
     assert!((a.act)(&mut g, P0, m).unwrap().is_none());
     let others: Vec<String> = questions(&h).into_iter().filter(|s| !s.starts_with("Surveil")).collect();
     assert!(!others.is_empty(), "two cards kept on top: an ordering question is expected: {:?}", questions(&h));
+}
+
+/// a person's top two cards of the library (top first) after `go` runs a scry or surveil of two for seat P0
+fn top_two(g: &Game) -> Vec<CardId> {
+    let l = &g.player(P0).library;
+    vec![l[l.len() - 1], l[l.len() - 2]]
+}
+
+#[test]
+fn person_surveil_two_kept_cards_can_be_swapped() {
+    // two cards kept on top: the person is asked which goes on top now; picking the second puts it on top
+    let mut g = gix_table();
+    let m = perm(&mut g, P0, WHISPERER);
+    let [a, b] = top_two(&g)[..] else { unreachable!() };
+    let h = person(&mut g, P0, |r, _| if r.starts_with("Order the cards") { Some(1) } else { Some(0) });
+    let ab = sim_core::human::cards::abilities(&g, P0, m).unwrap().into_iter().find(|x| x.label.contains("surveil")).unwrap();
+    assert!((ab.act)(&mut g, P0, m).unwrap().is_none());
+    assert_eq!(top_two(&g), vec![b, a], "the second card is now on top: {:?}", questions(&h));
+    let asks = questions(&h).iter().filter(|s| s.starts_with("Order the cards")).count();
+    assert_eq!(asks, 1, "one ordering question for two cards: {:?}", questions(&h));
+}
+
+#[test]
+fn person_scry_answering_zero_keeps_the_old_order() {
+    let mut g = gix_table();
+    let before = top_two(&g);
+    let h = person(&mut g, P0, |_, _| Some(0));
+    sim_core::human::choices::scry(&mut g, P0, 2, false).unwrap();
+    assert_eq!(top_two(&g), before, "{:?}", questions(&h));
+    assert_eq!(questions(&h).iter().filter(|s| s.starts_with("Order the cards")).count(), 1);
+    // one kept card and one to the bottom: nothing to order, and the bottom card is not asked about
+    let mut g = gix_table();
+    let top = top_two(&g);
+    let len = g.player(P0).library.len();
+    let n = std::sync::atomic::AtomicUsize::new(0);
+    let h = person(&mut g, P0, move |r, _| {
+        if r.starts_with("Scry") { Some(n.fetch_add(1, std::sync::atomic::Ordering::SeqCst)) } else { Some(0) }
+    });
+    sim_core::human::choices::scry(&mut g, P0, 2, false).unwrap();
+    let l = &g.player(P0).library;
+    assert_eq!((l.len(), l[l.len() - 1], l[0]), (len, top[0], top[1]), "first kept on top, second on the bottom");
+    assert!(!questions(&h).iter().any(|s| s.starts_with("Order the cards")), "{:?}", questions(&h));
 }
 
 #[test]

@@ -775,6 +775,30 @@ fn meadow_with_spelunking_enters_untapped_and_pays_no_life_for_the_ai_either() {
 }
 
 #[test]
+fn witch_blessed_meadow_no_life_is_paid_or_asked_under_an_opposing_archon_of_emeria() {
+    // Archon of Emeria (like Thalia, Heretic Cathar) makes nonbasic lands enter tapped: 3 life would buy nothing, so the AI
+    // pays none and a person is not asked
+    let mut g = tbl();
+    perm(&mut g, P1, "Archon of Emeria");
+    g.player_mut(P0).hand.clear();
+    let c = hand(&mut g, P0, &[W])[0];
+    let f = g.registry.get(c).unwrap().hand_options.unwrap();
+    let o = f(&mut g, c, P0, Some(false)).unwrap().remove(0);
+    assert!(run(&mut g, &o));
+    let l = *g.player(P0).lands.last().unwrap();
+    assert!(g.perm(l).tapped, "Archon: it enters tapped");
+    assert_eq!(g.player(P0).life, 40, "the AI paid 3 life for nothing: {:?}", g.log);
+
+    let mut g = tbl();
+    perm(&mut g, P1, "Archon of Emeria");
+    let h = person(&mut g, |_| Some(0));
+    let l = play_meadow(&mut g);
+    assert!(g.perm(l).tapped && g.perm(l).data.truthy(DataKey::LandFace));
+    assert_eq!(g.player(P0).life, 40);
+    assert!(!h.asked().iter().any(|r| r.prompt.contains("pay 3 life")), "asked: {:?}", h.asked());
+}
+
+#[test]
 fn seriema_is_a_5_5_flier_at_seven_counters_and_a_plain_artifact_below() {
     let mut g = tbl();
     let s = seriema(&mut g);

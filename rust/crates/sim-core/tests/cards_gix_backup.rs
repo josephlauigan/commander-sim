@@ -308,6 +308,23 @@ fn adv_doom_whisperer_ai_never_below_floor() {
 }
 
 #[test]
+fn doom_whisperer_ai_does_not_surveil_a_library_of_four() {
+    // the surveil can bin both top cards, so the AI keeps a library of at least WHISPERER_MIN_LIBRARY (5) cards
+    let mut g = gix_table();
+    let m = perm(&mut g, P0, WHISPERER);
+    g.active = Some(P1);
+    g.step = Step::End;
+    g.player_mut(P0).life = 30;
+    g.player_mut(P0).library.truncate(gb::WHISPERER_MIN_LIBRARY);
+    assert_eq!(options(&mut g, m, P0, None).len(), 1, "offered at {}", gb::WHISPERER_MIN_LIBRARY);
+    g.player_mut(P0).library.pop();
+    assert!(options(&mut g, m, P0, None).is_empty(), "not offered at {}", g.player(P0).library.len());
+    // ... and the action itself refuses when it is called anyway
+    assert!(!gb::whisperer_go(&mut g, m, P0, 0).unwrap());
+    assert_eq!(g.player(P0).life, 30);
+}
+
+#[test]
 fn doom_whisperer_ai_does_not_use_it_while_locked_or_dead_weight() {
     let mut g = gix_table();
     let m = perm(&mut g, P0, WHISPERER);
@@ -651,6 +668,33 @@ fn fell_mire_under_spelunking_enters_untapped_and_pays_nothing() {
 }
 
 #[test]
+fn fell_mire_spelunking_and_thalia_together_enter_untapped_with_nothing_paid() {
+    // Spelunking is checked first (the order `land_enters_tapped` uses): untapped, and nothing is asked or paid, for the AI
+    // and for a person, although an opposing Thalia would tap a nonbasic land
+    let mut g = gix_table();
+    perm(&mut g, P0, "Spelunking");
+    perm(&mut g, P1, "Thalia, Heretic Cathar");
+    let c = fell_hand(&mut g);
+    assert!(gb::fell_go(&mut g, P0, c.0 as i64).unwrap());
+    let l = land_of(&g, P0, c);
+    assert!(!g.perm(l).tapped && g.player(P0).life == 40, "AI: {:?}", g.log);
+
+    let mut g = gix_table();
+    perm(&mut g, P0, "Spelunking");
+    perm(&mut g, P1, "Thalia, Heretic Cathar");
+    let _h = person(&mut g, P0, |r, _| {
+        assert!(!r.contains("pay 3 life"), "nothing to ask: {r}");
+        Some(0)
+    });
+    let c = fell_hand(&mut g);
+    let ways = sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap();
+    let (_, o) = ways.into_iter().find(|(l, _)| l.contains("as a land")).unwrap();
+    assert!(sim_core::human::alt::run(&mut g, P0, c, &o).unwrap().is_none());
+    let l = land_of(&g, P0, c);
+    assert!(!g.perm(l).tapped && g.player(P0).life == 40);
+}
+
+#[test]
 fn fell_mire_under_blood_moon_is_a_mountain_and_still_only_a_land() {
     let mut g = gix_table();
     perm(&mut g, P1, "Blood Moon");
@@ -775,4 +819,138 @@ fn liliana_of_the_veil_a_person_picks_the_player_who_sacrifices_and_may_cancel()
     let q = questions(&h);
     assert!(q.iter().any(|s| s.contains("which player sacrifices")), "{q:?}");
     assert!(g.perm(a).on_bf && !g.perm(b).on_bf, "P2's only creature was sacrificed: {:?}", g.log);
+}
+
+// ======================================================== Liliana of the Veil -6 for a person
+/// Liliana of the Veil for P0 at 7 loyalty, P1 with Grave Titan and Llanowar Elves; returns (Liliana, Titan, Elves)
+fn lotv_table() -> (Game, PermId, PermId, PermId) {
+    let mut g = gix_table();
+    let li = perm(&mut g, P0, "Liliana of the Veil");
+    g.perm_mut(li).loyalty = Some(7);
+    let titan = perm(&mut g, P1, "Grave Titan");
+    let elves = perm(&mut g, P1, "Llanowar Elves");
+    (g, li, titan, elves)
+}
+
+fn lotv_minus6(g: &Game, li: PermId) -> sim_core::human::abilities::PermAbility {
+    sim_core::human::cards::abilities(g, P0, li)
+        .unwrap()
+        .into_iter()
+        .find(|x| x.label.contains("-6"))
+        .expect("the -6 is listed")
+}
+
+#[test]
+fn liliana_of_the_veil_minus_six_a_person_names_the_target_and_splits_the_piles() {
+    let (mut g, li, titan, elves) = lotv_table();
+    // target the second player (the list is you first), split the piles themselves: Titan alone in pile 1
+    let h = person(&mut g, P0, |r, _| {
+        if r.contains("which player separates") {
+            Some(1)
+        } else if r.contains("Separate the piles") {
+            Some(0)
+        } else if r.contains("goes in which pile") {
+            Some(if r.contains("Grave Titan") { 0 } else { 1 })
+        } else {
+            Some(0)
+        }
+    });
+    let ab = lotv_minus6(&g, li);
+    let things = sim_core::impls::rules::stuff_of(&g, P1).len();
+    assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
+    let q = questions(&h);
+    assert!(q.iter().any(|s| s.contains("which player separates")), "{q:?}");
+    assert!(q.iter().any(|s| s.contains("Separate the piles yourself")), "{q:?}");
+    assert!(things >= 2);
+    assert_eq!(q.iter().filter(|s| s.contains("goes in which pile")).count(), things, "one answer per permanent: {q:?}");
+    assert_eq!(g.perm(li).loyalty, Some(1), "-6 paid");
+    // the AI chooser gives up the pile worth less to it: the Elves; the Titan stays
+    assert!(g.perm(titan).on_bf && !g.perm(elves).on_bf, "{:?}", g.log);
+
+    // the same piles the other way round: the person's split decides what is lost
+    let (mut g, li, titan, elves) = lotv_table();
+    let _h = person(&mut g, P0, |r, _| {
+        if r.contains("which player separates") {
+            Some(1)
+        } else if r.contains("goes in which pile") {
+            Some(0) // everything in pile 1: the AI sacrifices the empty pile
+        } else {
+            Some(0)
+        }
+    });
+    let ab = lotv_minus6(&g, li);
+    assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
+    assert!(g.perm(titan).on_bf && g.perm(elves).on_bf, "nothing sacrificed from an empty pile: {:?}", g.log);
+
+    // declining to split leaves it to the value-balanced split
+    let (mut g, li, titan, elves) = lotv_table();
+    let h = person(&mut g, P0, |r, _| {
+        if r.contains("which player separates") {
+            Some(1)
+        } else if r.contains("Separate the piles") {
+            Some(1)
+        } else {
+            Some(0)
+        }
+    });
+    let ab = lotv_minus6(&g, li);
+    assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
+    assert!(!questions(&h).iter().any(|s| s.contains("goes in which pile")), "{:?}", questions(&h));
+    assert!(g.perm(titan).on_bf && !g.perm(elves).on_bf, "balanced: the weaker pile is lost: {:?}", g.log);
+}
+
+#[test]
+fn liliana_of_the_veil_minus_six_a_cancelled_target_costs_no_loyalty() {
+    let (mut g, li, titan, elves) = lotv_table();
+    let h = person(&mut g, P0, |_, _| None);
+    let ab = lotv_minus6(&g, li);
+    assert!((ab.act)(&mut g, P0, li).unwrap().is_none());
+    assert_eq!(g.perm(li).loyalty, Some(7), "cancelled: no loyalty paid {:?}", questions(&h));
+    assert!(g.perm(titan).on_bf && g.perm(elves).on_bf);
+    assert!(!questions(&h).iter().any(|s| s.contains("Separate the piles")), "{:?}", questions(&h));
+}
+
+#[test]
+fn liliana_of_the_veil_minus_six_the_ai_ultimate_is_unchanged() {
+    use sim_core::impls::rules::{LOTV_ULT, Stuff, stuff_of, stuff_value};
+    // the AI's -6, run on cloned states: it equals the algorithm as it was before the split into target, piles and
+    // resolution (greedy value-balanced piles, the chooser sacrifices the pile worth less), and draws no random number
+    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let li = perm(&mut g, P0, "Liliana of the Veil");
+    perm(&mut g, P1, "Grave Titan");
+    perm(&mut g, P1, "Sol Ring");
+    perm(&mut g, P2, "Llanowar Elves");
+    lands(&mut g, P1, "Swamp", 3, false);
+    g.player_mut(P1).treasures = 2;
+    g.log = Some(vec![]);
+    let mut a = g.clone();
+    let mut b = g.clone();
+    (LOTV_ULT.eff)(&mut a, P0, li).unwrap();
+    (LOTV_ULT.eff)(&mut b, P0, li).unwrap();
+    assert_eq!(a.log, b.log, "deterministic");
+    // the reference: the opponent with the most on the table (P1), piles and chooser as before
+    let q = P1;
+    let mut items: Vec<(Stuff, f64)> = stuff_of(&g, q).into_iter().map(|s| (s, stuff_value(&g, q, s))).collect();
+    items.sort_by(|x, y| y.1.total_cmp(&x.1));
+    let (mut pa, mut pb) = (vec![], vec![]);
+    let (mut sa, mut sb) = (0.0, 0.0);
+    for (s, v) in items {
+        if sa <= sb {
+            pa.push(s);
+            sa += v;
+        } else {
+            pb.push(s);
+            sb += v;
+        }
+    }
+    let lost = if sa < sb { pa } else { pb };
+    let lost_perms: Vec<PermId> = lost.iter().filter_map(|s| if let Stuff::Perm(m) = s { Some(*m) } else { None }).collect();
+    let lost_tokens = lost.iter().filter(|s| matches!(s, Stuff::Token("Treasure"))).count() as u32;
+    for m in g.player(q).perms.iter().chain(g.player(q).lands.iter()) {
+        assert_eq!(a.perm(*m).on_bf, !lost_perms.contains(m), "{:?}: {:?}", g.perm(*m).name, a.log);
+    }
+    assert_eq!(a.player(q).treasures, 2 - lost_tokens);
+    assert!(a.log.as_ref().unwrap().iter().any(|l| l.contains("sacrifices pile")), "{:?}", a.log);
+    assert_eq!(a.player(P2).perms.len(), g.player(P2).perms.len(), "the other opponent is untouched");
+    assert_eq!(a.rng.random(), g.clone().rng.random(), "no random number drawn");
 }
