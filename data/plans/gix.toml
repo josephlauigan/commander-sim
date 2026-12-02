@@ -11,7 +11,7 @@
 deck = "gix"
 default = "plan"
 # card engines the tutors want once no line wants a card: the discard payoffs with the most cards behind them
-engines = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright"]
+engines = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
 
 # the commander on curve, as the neighbours do (not measured)
 [commander]
@@ -30,7 +30,7 @@ value = 70
 
 # The late payoffs (not measured).
 [[prio]]
-cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright", "Cryptcaller Chariot", "Feast of Sanity",
+cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern", "Cryptcaller Chariot", "Feast of Sanity",
     "Moonstone, Harsh Mistress"]
 value = 55
 
@@ -41,7 +41,7 @@ when = ["hand:outlets+bf:outlets>=2"]
 score = 90
 
 [[wish]]
-cards = ["Bone Miser", "Tergrid, God of Fright"]
+cards = ["Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
 score = 80
 
 # The keep rule (not measured): two to five lands and an outlet or a payoff.

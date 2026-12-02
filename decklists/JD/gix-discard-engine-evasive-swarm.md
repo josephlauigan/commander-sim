@@ -109,7 +109,7 @@ Four lines. Line 1 and line 2 are the plan; lines 3 and 4 are what the engine pr
    small creatures die and the larger ones shrink, one-sided; Massacre Wurm finishes the rest,
    and each creature that dies costs its controller 2 life.
 2. **The drain and the Zombie engine.** Faith of the Devoted (2 drained per card for {1}), Feast of Sanity (1 damage and 1
-   life per discard), Cryptcaller Chariot, Bone Miser and Zombie Infestation make Zombies for Cryptbreaker's draw (it taps three untapped Zombies, and Chariot's enter tapped); Gray
+   life per discard), Cryptcaller Chariot, Bone Miser and Zombie Infestation make Zombies; Cryptbreaker taps three untapped Zombies to draw a card (Chariot's Zombies enter tapped); Gray
    Merchant drains for the devotion on the board.
 3. **Gix's ability.** Seven mana and X cards from the hand turn into the top X cards of an opponent's library, played
    free (lands and spells), one opponent at a time. Madness cards and the payoffs on the battlefield make the same
