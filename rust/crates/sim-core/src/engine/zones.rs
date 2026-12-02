@@ -2524,10 +2524,6 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if !g.hooks.is_empty() {
         for &c in &done {
             fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;
-            g.player_mut(q).discarded_turn = Some(g.turn_stamp());
-        }
-        if !to_gy.is_empty() {
-            fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
         }
     }
     crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
@@ -2543,6 +2539,11 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             if here(g) < before {
                 take_discard_pending(g, q, c, ev);
             }
+        // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
+        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
+    }
+    if !g.hooks.is_empty() && !to_gy.is_empty() {
+        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
         }
     }
     Ok(())
