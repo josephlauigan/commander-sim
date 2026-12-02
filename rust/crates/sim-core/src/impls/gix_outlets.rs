@@ -50,7 +50,7 @@ pub const GIX_COST: u32 = 7;
 
 // ------------------------------------------------------------------ shared
 /// a card worth less than this is cheap enough to discard for nothing (provisional, unmeasured)
-const CHEAP_WORTH: f64 = 35.0;
+pub const CHEAP_WORTH: f64 = 35.0;
 /// lands (on the battlefield plus in hand) the AI wants before a land card is spare: `engine/tutors.rs::card_worth` values
 /// a land at 25 below this and at 5 from it
 const LANDS_WANTED: usize = 7;

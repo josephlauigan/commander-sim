@@ -212,8 +212,8 @@ fn cryptbreaker_ai_keeps_a_madness_card_its_own_cost_would_leave_unpaid() {
     // (the AI values a removal spell by its target: against a Mulldrifter Withering is worth 8, below `CHEAP_WORTH`)
     let victim = perm(&mut g, P1, "Craterhoof Behemoth");
     let w = hand(&mut g, P0, &["Dark Withering"])[0];
-    // the card is worth keeping on its own (`gix_outlets::CHEAP_WORTH` is 35): only its madness could make it spare
-    assert!(sim_core::engine::tutors::card_worth(&g, P0, w, false) >= 35.0);
+    // the card is worth keeping on its own (`gix_outlets::CHEAP_WORTH`): only its madness could make it spare
+    assert!(sim_core::engine::tutors::card_worth(&g, P0, w, false) >= go::CHEAP_WORTH);
     lands(&mut g, P0, "Swamp", 2, false);
     assert!(
         options(&mut g, cb, P0, Some(false)).iter().all(|x| !x.label.contains("discard: a Zombie")),
