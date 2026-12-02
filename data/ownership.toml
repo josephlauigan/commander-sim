@@ -49,6 +49,7 @@
 # 2026-12-01 (JD): Marchesa: Demonic Tutor, Imperial Seal, Gravecrawler and Nim Deathmantle (all `proxy`) out for Diabolic Intent, Beseech the Mirror, Stitcher's Supplier and Tombstone Stairwell. Stitcher's Supplier is his copy (`have`). Diabolic Intent, Beseech the Mirror and Tombstone Stairwell are `proxy`, PROVISIONAL (JD, 11-26: "i can proxy any card"): his real Diabolic Intent is recorded `have` in the retired tymna_thrasios list, so ask JD whether it moves; the Stairwell is a Reserved List card (about $51), not recorded as owned.
 # 2026-12-01 (JD): Marchesa: Walking Ballista (`proxy`; his real copy is in the retired tymna_thrasios list) out for Eldrazi Monument, which JD owns (`have`). Tombstone Stairwell and Kozilek's Command (Karn, Legacy Reforged) are also his copies now; those two records are left for JD to confirm.
 # 2026-12-01 (JD): Marchesa: JD does not own Stitcher's Supplier (it had been recorded `have` on his word in the Bracket 3 change); it goes out for Fleshbag Marauder (`proxy`, PROVISIONAL: JD's choice; not recorded as owned).
+# 2026-12-01 (JD): Tombstone Stairwell (Marchesa) and Kozilek's Command (Karn, Legacy Reforged) are his copies now: `proxy` => `have`.
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
@@ -195,6 +196,7 @@ have = [
   "Sulfur Falls",
   "Talisman of Dominance",
   "Terminate",
+  "Tombstone Stairwell",
   "Triskelion",
   { card = "Underground River", copies = 2 },
   "Unsummon",
@@ -225,7 +227,6 @@ proxy = [
   "Syr Konrad, the Grim",
   "Talisman of Creativity",
   "Talisman of Indulgence",
-  "Tombstone Stairwell",
   "Underground Sea",
   "Volcanic Island",
   "Watery Grave",
@@ -578,6 +579,7 @@ have = [
   "Karn's Bastion",
   "Karn, Scion of Urza",
   "Karn, the Great Creator",
+  "Kozilek's Command",
   "Mana Vault",
   "Molecule Man",
   "Mox Opal",
@@ -618,7 +620,6 @@ proxy = [
   "Grim Monolith",
   "Inventors' Fair",
   "Karn, Legacy Reforged",
-  "Kozilek's Command",
   "Lightning Greaves",
   "Liquimetal Torque",
   "Lotus Petal",

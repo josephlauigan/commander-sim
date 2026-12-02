@@ -431,6 +431,28 @@ fn a6_the_wipe_look_ahead_sees_the_shield() {
     assert!(decks::wipe_loss(&g, P0, "minus", P1) > 0.0);
 }
 
+/// the control of the above: a deathtouch blocker does not kill an indestructible attacker, so it stays safe
+#[test]
+fn a4c_an_indestructible_attacker_stays_safe_against_a_deathtouch_blocker() {
+    let (mut g, pc) = a4_board(true);
+    let bats = named(&g, P1, "Mirkwood Bats")[0];
+    g.perm_mut(bats).eot_kw.push("deathtouch");
+    let out = sim_core::ai::pool::attack_filter(&mut g, P0, vec![pc], P1);
+    assert_eq!(out, vec![pc], "deathtouch destroys, and it cannot be destroyed");
+}
+
+/// the guard is per blocker: an infect creature too small for its counters to kill the attacker is no risk
+#[test]
+fn a4d_an_infect_blocker_without_the_power_does_not_make_the_attacker_unsafe() {
+    let (mut g, pc) = a4_board(true);
+    let elves = perm(&mut g, P1, "Llanowar Elves"); // a 1/1: one counter does not kill a 3/3
+    g.perm_mut(elves).eot_kw.push("infect");
+    g.perm_mut(elves).eot_kw.push("flying"); // so that it can block the flier
+    assert!(combat::can_block(&g, elves, pc));
+    let out = sim_core::ai::pool::attack_filter(&mut g, P0, vec![pc], P1);
+    assert_eq!(out, vec![pc], "only the 4/5 Bats can hurt it, and not by killing it");
+}
+
 /// S1 of the final review: Austere Command's mode choice does not count creatures the Monument shields
 #[test]
 fn a6b_austere_modes_do_not_count_shielded_creatures() {

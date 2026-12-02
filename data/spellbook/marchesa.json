@@ -1,38 +1,14 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-02",
   "deck": "marchesa",
   "commanders": [
     "Marchesa, the Black Rose"
   ],
-  "request_sha256": "da024bb69f8fe7ad461958a1baeb1a8f214f2e6675ce57a1cdad99d7cf74c480",
+  "request_sha256": "a5f29a12e6dcaf0949fb8b57f9e3351d5e14be0bd9ddaf516ce608e9b133fa4b",
   "identity": "UBR",
   "included": [
-    {
-      "id": "628-3693",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12350
-    },
     {
       "id": "628-1495",
       "cards": [
@@ -765,6 +741,33 @@
       ]
     },
     {
+      "id": "628-3693",
+      "cards": [
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12350,
+      "missing": [
+        "Walking Ballista"
+      ]
+    },
+    {
       "id": "1385-2760-4279",
       "cards": [
         {
@@ -1370,41 +1373,6 @@
       "popularity": 2136,
       "missing": [
         "Ozox, the Clattering King"
-      ]
-    },
-    {
-      "id": "358-1368-4050",
-      "cards": [
-        {
-          "name": "Underworld Breach",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Stitcher's Supplier",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 1999,
-      "missing": [
-        "Underworld Breach"
       ]
     },
     {
@@ -3458,40 +3426,6 @@
       ]
     },
     {
-      "id": "2173-3693-5220",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "H",
-            "L"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 179,
-      "missing": [
-        "Mortuary"
-      ]
-    },
-    {
       "id": "628-4050-5296",
       "cards": [
         {
@@ -4077,33 +4011,6 @@
       "popularity": 114,
       "missing": [
         "Carnifex Demon"
-      ]
-    },
-    {
-      "id": "3005-3693",
-      "cards": [
-        {
-          "name": "Mephidross Vampire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 111,
-      "missing": [
-        "Mephidross Vampire"
       ]
     },
     {
