@@ -571,12 +571,21 @@ impl WipeRule {
             return s.hits(g, m);
         }
         match self.kind {
-            "farewell" | "austere2" => mode_hit(g, &self.modes, m),
+            "farewell" | "austere2" => {
+                mode_hit(g, &self.modes, m)
+                    && !(self.kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
+            }
             "vandal" => q != self.caster && cd.is_some_and(|d| d.types.has(Types::ARTIFACT)),
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
                 if !g.is_creature(m) || Some(m) == self.biggest {
+                    return false;
+                }
+                // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
+                if matches!(k, "destroy" | "dmg13" | "austere" | "nib")
+                    && crate::impls::marchesa::monument_shields(g, m)
+                {
                     return false;
                 }
                 match k {
@@ -632,7 +641,10 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let (mut ol, mut ml) = (0.0, 0.0);
         for &q in &alive {
             for &m in &g.player(q).perms {
-                if !g.perm(m).phased && mode_hit(g, &modes, m) {
+                if !g.perm(m).phased
+                    && mode_hit(g, &modes, m)
+                    && !(kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
+                {
                     if q == p {
                         ml += pval(g, m);
                     } else {
@@ -680,6 +692,12 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         for &m in &g.player(q).perms {
             let pm = g.perm(m);
             if !g.is_creature(m) || pm.phased || Some(m) == biggest {
+                continue;
+            }
+            // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
+            if matches!(kind, "destroy" | "dmg13" | "austere" | "austere2" | "nib")
+                && crate::impls::marchesa::monument_shields(g, m)
+            {
                 continue;
             }
             let cmc = pm.cd.map(|c| g.db.get(c).cmc);
@@ -747,8 +765,15 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
         let ch: Vec<Sym> = opts.iter().filter(|x| x.1 > 0.0).map(|x| x.0).collect();
         return if ch.is_empty() { vec!["cre"] } else { ch };
     }
-    opts.push(("le3", val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3))));
-    opts.push(("ge4", val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4))));
+    // (a creature that Eldrazi Monument shields is not hit by Austere Command's destroy: wipe_eval agrees)
+    opts.push((
+        "le3",
+        val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
+    opts.push((
+        "ge4",
+        val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
     opts.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
     opts.into_iter().take(2).map(|x| x.0).collect()
 }

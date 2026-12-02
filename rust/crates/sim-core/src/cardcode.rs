@@ -83,7 +83,7 @@ pub fn ult_pressure(g: &Game, m: PermId) -> f64 {
 /// and the value of a combo piece)
 pub fn threat_value(g: &Game, m: PermId) -> f64 {
     let Some(c) = g.perm(m).cd else { return 0.0 };
-    crate::ai::pool::card_threat_value(g, c) + piece_threat(g, m)
+    crate::ai::pool::card_threat_value(g, c) + piece_threat(g, m) + crate::impls::marchesa::monument_threat(g, m)
 }
 
 /// how much of m's value is left under the Auras locking it (zur.lock_factor; zur.py's lock Auras only)

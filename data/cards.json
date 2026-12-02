@@ -38786,6 +38786,72 @@
    "spell_prio": false
   },
   {
+   "name": "Eldrazi Monument",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "anthem",
+     "pow": 1,
+     "tgh": 1,
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": false
+     }
+    },
+    {
+     "type": "static",
+     "static": "keyword",
+     "keyword": "flying",
+     "filter": {
+      "type": "creature",
+      "controller": "you"
+     }
+    },
+    {
+     "type": "static",
+     "static": "keyword",
+     "keyword": "indestructible",
+     "filter": {
+      "type": "creature",
+      "controller": "you"
+     }
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Eldritch Evolution",
    "types": "S",
    "generic": 1,

@@ -4105,9 +4105,12 @@ pub fn loop_card(name: &str) -> bool {
 /// sacrifice outlet
 fn trisk_needs_outlet(g: &Game, p: PlayerId, names: &[&str]) -> bool {
     let t = g.player(p).perms.iter().copied().find(|&m| card_name(g, m) == Some("Triskelion") && !g.perm(m).phased);
+    // under Eldrazi Monument a counterless Triskelion is indestructible: it never dies to its own pings, so the loop needs
+    // a free outlet to kill it (a sacrifice ignores indestructible)
+    let mon = super::marchesa::monument_live(g, p);
     match t {
-        Some(t) => etgh(g, t) - g.perm(t).plus >= 4,
-        None => names.contains(&"Elesh Norn, Grand Cenobite"),
+        Some(t) => etgh(g, t) - g.perm(t).plus >= 4 || (mon && crate::engine::values::indestructible(g, t)),
+        None => names.contains(&"Elesh Norn, Grand Cenobite") || mon,
     }
 }
 

@@ -537,6 +537,19 @@ pub fn select(
     }
 }
 
+/// the players whose permanents a "destroy all" effect selected, each once, in the order they first appear (the order
+/// the effect's selection can change: a Monument goes last, so its controller may appear twice apart)
+pub fn wipe_owners(g: &Game, ms: &[PermId]) -> Vec<PlayerId> {
+    let mut hit: Vec<PlayerId> = vec![];
+    for &m in ms {
+        let o = g.perm(m).owner;
+        if !hit.contains(&o) {
+            hit.push(o);
+        }
+    }
+    hit
+}
+
 fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
     let x = g.perm(m);
     ctx.snapshot = Some((epow(g, m), x.tgh + x.plus, x.cd.map_or(0, |c| g.db.get(c).cmc)));
@@ -832,13 +845,17 @@ fn run(
                 ms = vec![t]; // Peerless Ropemaster re-crowns: our tapped Garland is the target
             }
             if sel.sel.as_deref() == Some("all") {
+                // an Eldrazi Monument in the wipe goes last (they are destroyed together, and its controller's
+                // creatures are indestructible while it stands): only when some library held one (`monument_deck`)
+                if g.monument_deck && e.kind == "destroy" {
+                    ms.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
+                }
                 let wipe_kind: Sym = match e.kind.as_str() {
                     "exile" => "exile",
                     "bounce" => "evac",
                     _ => "destroy",
                 };
-                let mut hit: Vec<PlayerId> = ms.iter().map(|&m| g.perm(m).owner).collect();
-                hit.dedup();
+                let hit = wipe_owners(g, &ms);
                 let mut prot = vec![];
                 for q in hit {
                     prot.push((q, crate::ai::wipe_response(g, q, wipe_kind, p)?));

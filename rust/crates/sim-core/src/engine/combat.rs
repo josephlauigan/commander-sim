@@ -777,6 +777,9 @@ pub fn ai_blocks(
     let mut poison_in: i32 =
         if crate::engine::repl::poison_ok(g, d) { atk.iter().map(|&m| poison_hit(g, m)).ssum() } else { 0 };
     let poison_left = (10 - g.player(d).poison as i32).max(1) as f64;
+    // Eldrazi Monument (either side): an indestructible creature is not killed by a block or by damage (the gates are
+    // computed once, before any loop and before any random draw)
+    let (mon_p, mon_d) = (crate::impls::marchesa::monument_live(g, p), crate::impls::marchesa::monument_live(g, d));
     let mut assign = vec![];
     let mut used: Vec<PermId> = vec![];
     let mut order = atk.to_vec();
@@ -794,22 +797,37 @@ pub fn ai_blocks(
             continue; // menace: two blockers or none
         }
         let (ap, at) = (epow(g, a), etgh(g, a));
+        // wither and infect put -1/-1 counters, which kill an indestructible creature (evaluated only under a Monument)
+        let counters = |m: PermId| kw(g, m, "infect") || kw(g, m, "wither");
+        let counters_a = mon_d && counters(a);
         let good: Vec<PermId> = cands
             .iter()
             .copied()
             .filter(|&b| {
-                (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
-                    && !(ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
+                    && !(mon_p && !counters(b) && indestructible(g, a)))
+                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                        && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
+        // Eldrazi Monument: an indestructible blocker loses nothing and stops the damage (trample still goes through
+        // by the excess, as for any blocker): no random draw
+        let safe: Vec<PermId> = if mon_d && !counters_a {
+            cands.iter().copied().filter(|&b| indestructible(g, b)).collect() // (-1/-1 counters would still kill it)
+        } else {
+            vec![]
+        };
         let b = if let Some(b) = min_by(&good, |x| pval(g, x)) {
+            b
+        } else if let Some(b) = min_by(&safe, |x| pval(g, x)) {
             b
         } else {
             let trade: Vec<PermId> = cands
                 .iter()
                 .copied()
                 .filter(|&b| {
-                    epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard")
+                    (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
+                        && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();
             if !trade.is_empty() && pval(g, a) >= trade.iter().map(|&x| pval(g, x)).fold(f64::INFINITY, f64::min) {

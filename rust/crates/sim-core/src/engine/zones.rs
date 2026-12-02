@@ -2107,6 +2107,10 @@ pub fn sac_worth(g: &Game, m: PermId) -> f64 {
     if g.marchesa_on && g.is_creature(m) && !x.token && x.plus > 0 {
         return cardcode::marchesa_sac_worth(g, m, v);
     }
+    // under its controller's Eldrazi Monument a creature is a permanent indestructible flier: kept unless a death pays
+    if g.monument_deck && g.is_creature(m) && crate::impls::marchesa::monument_live(g, x.owner) {
+        return v + crate::impls::marchesa::MON_KEEP;
+    }
     v
 }
 
