@@ -488,6 +488,7 @@ pub fn wipe_victim(
         biggest = NIB_SRC.with(|c| c.get()).filter(|m| cr.contains(m)).or_else(|| max_by(&cr, |m| epow(g, m) as f64));
         x_dmg = biggest.map_or(0, |b| epow(g, b));
     }
+    let mon_q = crate::impls::marchesa::monument_live(g, q); // q's creatures are indestructible: -X/-X still kills them
     for m in g.player(q).perms.clone() {
         if !g.perm(m).on_bf {
             continue;
@@ -530,10 +531,13 @@ pub fn wipe_victim(
             }
             "minus" if deluge_x.is_some() => {
                 if etgh(g, m) <= deluge_x.unwrap() {
-                    die(g, m, "destroy")?; // -X/-X: only toughness X or less
+                    // -X/-X: only toughness X or less. Under its controller's Eldrazi Monument it dies to toughness,
+                    // not to destroy (indestructible does not stop it)
+                    die(g, m, if mon_q { "sba" } else { "destroy" })?;
                 }
             }
-            "destroy" | "minus" => die(g, m, "destroy")?,
+            "destroy" => die(g, m, "destroy")?,
+            "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
             "exile" => exile_perm(g, m)?,
             "dmg13" => {
                 if etgh(g, m) <= 13 && !repl::no_damage(g, m) {

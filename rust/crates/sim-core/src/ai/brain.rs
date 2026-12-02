@@ -156,10 +156,11 @@ impl Situation {
         let mut inc = 0.0;
         for &q in &opps {
             let share = 1.0 / g.opps(q).count().max(1) as f64;
+            let mon_q = crate::impls::marchesa::monument_live(g, q);
             for &m in &g.player(q).perms {
                 let x = g.perm(m);
                 if g.is_creature(m) && !x.noatk && !x.phased {
-                    let reach = if x.fly { 1.0 } else { 0.6 } * share;
+                    let reach = if x.fly || (mon_q && crate::dsl::has_kw(g, m, "flying")) { 1.0 } else { 0.6 } * share;
                     let ph = crate::engine::combat::poison_hit(g, m);
                     // --- c3: infect damage is poison: each counter is worth the share of life that ten kill
                     let life_pow = if crate::engine::combat::kw(g, m, "infect") { 0 } else { epow(g, m) };
@@ -1879,10 +1880,17 @@ pub fn filter_attackers(g: &mut Game, p: PlayerId, atk: Vec<PermId>) -> Vec<Perm
     }
     let keep_p = sig((s.danger * st.caution - 0.35 * st.aggression - 0.15) / 0.12);
     let naj = g.player(p).key == "najeela";
+    let mon = crate::impls::marchesa::monument_live(g, p); // Eldrazi Monument: its creatures fly (fliers always attack)
     let mut out = vec![];
     for &m in &atk {
         let x = g.perm(m);
-        if x.fly || x.vig || x.army || (x.token && naj) || crate::impls::marchesa::doomed(g, m) {
+        if x.fly
+            || x.vig
+            || x.army
+            || (x.token && naj)
+            || crate::impls::marchesa::doomed(g, m)
+            || (mon && crate::dsl::has_kw(g, m, "flying"))
+        {
             out.push(m); // (a Tombspawn dies at its end step anyway: no RNG draw is made for it)
             continue;
         }
