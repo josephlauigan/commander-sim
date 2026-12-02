@@ -1133,17 +1133,12 @@ fn run(
         "discard" => {
             for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
                 let k = n(g, ctx);
-                // practice mode: a person discards what they choose (a random discard stays random)
-                if (q == p || crate::human::is_human(g, q)) && e.random != Some(true) {
+                // the discarding player chooses what goes (an AI opponent too: it discards its least useful card, as a
+                // player would); only a "discards at random" effect is random
+                if e.random != Some(true) {
                     crate::engine::cast::discard_worst(g, q, k.max(0) as u32)?;
                 } else {
-                    for _ in 0..k {
-                        let h = g.player(q).hand.len() as u64;
-                        if h > 0 {
-                            let i = g.rng.below(h) as usize;
-                            zones::discard_index(g, q, i)?;
-                        }
-                    }
+                    zones::discard_random(g, q, k.max(0) as usize)?;
                 }
             }
         }
@@ -2260,7 +2255,7 @@ fn discard_typed(g: &Game, p: PlayerId, t: &str) -> Vec<CardId> {
             _ => true,
         }
     };
-    g.player(p).hand.iter().copied().filter(|&c| ok(c)).collect()
+    crate::engine::values::hand_proper(g, p).into_iter().filter(|&c| ok(c)).collect()
 }
 
 /// the mana of an activated ability's cost as p pays it from `src` (the activating permanent, not a card whose ability it
@@ -2297,7 +2292,7 @@ fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, 
     if cost.life.is_some_and(|l| g.player(p).life <= l + 5) {
         return Ok(false);
     }
-    if cost.discard.is_some_and(|k| (g.player(p).hand.len() as u32) < k) {
+    if cost.discard.is_some_and(|k| (crate::engine::values::hand_count(g, p) as u32) < k) {
         return Ok(false);
     }
     // --- Tiers 1/2 (windgrace): "discard a land card": enough cards of that type in hand
@@ -2412,11 +2407,12 @@ fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, 
     if let Some(k) = cost.discard {
         match cost.discard_type.as_deref() {
             Some(t) => {
-                for _ in 0..k {
+                // all k chosen first (each choice sees the hand without the earlier ones), then one discard event
+                let cs = zones::choose_discards(g, p, k as usize, |g, _| {
                     let cs = discard_typed(g, p, t);
-                    let Some(c) = min_by(&cs, |c| crate::engine::tutors::card_worth(g, p, c, false)) else { break };
-                    zones::discard_cards(g, p, &[c])?;
-                }
+                    min_by(&cs, |c| crate::engine::tutors::card_worth(g, p, c, false))
+                });
+                zones::discard_cards(g, p, &cs)?;
             }
             None => crate::engine::cast::discard_worst(g, p, k)?,
         }
