@@ -169,17 +169,15 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), 20 are below Full:
-  - **Unmodeled (1):** Smuggler's Copter.
-  - **Partial (6):** Cryptbreaker, Kitchen Imp, Asylum Visitor, Dark Withering, Hypnotic Specter, Aclazotz, Deepest
-    Betrayal // Temple of the Dead.
-  - **Full-auto, compiled from the Oracle text and not hand-verified (13):** Bog Witch, Zombie Infestation, Zephyr Boots,
-    Delirium Skeins, Bone Shards, Bitterblossom, Bitterbloom Bearer, Drana, Liberator of Malakir, Doom Whisperer, Hero's
-    Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell the Profane // Fell Mire.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), 13 are below Full:
+  - **Partial (5):** Kitchen Imp, Asylum Visitor, Dark Withering, Hypnotic Specter, Aclazotz, Deepest Betrayal // Temple of
+    the Dead.
+  - **Full-auto, compiled from the Oracle text and not hand-verified (8):** Bitterblossom, Bitterbloom Bearer, Drana,
+    Liberator of Malakir, Doom Whisperer, Hero's Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell the
+    Profane // Fell Mire.
   - **Tergrid, God of Fright** is Full; the engine does not use the Tergrid's Lantern back face.
 - **What a build involves.** Each below-Full card needs card code and a test of its own. Madness needs a cast from exile
-  when the card is discarded; Cryptbreaker's draw, Smuggler's Copter, Hypnotic Specter and Aclazotz are the outlets and
-  opponent-discard cards still to build.
+  when the card is discarded; Hypnotic Specter and Aclazotz are the opponent-discard cards still to build.
 
 ## Mana
 

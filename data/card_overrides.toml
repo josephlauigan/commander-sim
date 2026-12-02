@@ -489,6 +489,19 @@ note = "enters prepared: a Seething Song copy ({2}{R}: five red) is cast when th
 # --- Tiers 4/5 (urza-yawgmoth): its Pests are hand-written (impls/t45_urza_yawgmoth.rs), not an enter token
 pool_remove_tags = ["tok", "tokp"]
 
+["Cryptbreaker"]
+# --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
+dsl = []
+
+["Zombie Infestation"]
+# --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
+dsl = []
+
+["Bog Witch"]
+# --- gix (B): {B}, {T}, discard a card: add {B}{B}{B} is hand-written (impls/gix_outlets.rs), a mana ability that discards: it is not a free `dork`
+tags = "human pow=1 noatk"
+dsl = []
+
 ["Bone Miser"]
 # --- gix (A2): its discard triggers are hand-written (impls/discard_engine.rs); the autotag `tok tokp` would make a Zombie when it enters
 pool_remove_tags = ["tok", "tokp"]
