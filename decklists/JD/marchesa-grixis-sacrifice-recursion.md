@@ -3,13 +3,13 @@
 A Grixis (blue-black-red) sacrifice and recursion deck. Sacrifice outlets and death payoffs turn every creature that
 dies into drain, and two returning effects bring the creatures back: Mikaeus, the Unhallowed gives the non-Humans undying,
 and Marchesa returns any creature card that dies with a +1/+1 counter. Enter-the-battlefield creatures (Grave Titan,
-Grim Servant, Plaguecrafter, Gonti) pay out again each time they come back, and a few loops win on the spot: Mikaeus with
-Triskelion, Yawgmoth with two undying creatures, Nim Deathmantle with Ashnod's Altar and Priest of Gix, Grave Titan or Marionette Apprentice.
+Grim Servant, Plaguecrafter, Gonti) pay out again each time they come back, and a few loops win on the spot, all of them with Mikaeus on the battlefield: Mikaeus with
+Triskelion, Mikaeus with Walking Ballista and a sacrifice outlet or a death payoff, Yawgmoth with two undying creatures.
 Token makers (Ophiomancer, Grave Titan, Woe Strider) feed the outlets, and Priest of Forgotten Gods, Goblin Bombardment,
 Mirkwood Bats and Marionette Apprentice turn that fodder into drain. The deck has no reanimation spells: the graveyard
-matters for Gravecrawler, Nim Deathmantle, Sauron's attack and Syr Konrad's pings.
+matters for Sauron's attack, Arnim Zola, Syr Konrad's pings and Tombstone Stairwell.
 It is weak to graveyard hate and exile effects, to a table that kills the outlets before the engine runs, and to
-decks that punish the life it pays (Grim Tutor, Imperial Seal, Grim Servant, the Talismans, the shocklands).
+decks that punish the life it pays (Grim Tutor, Grim Servant, the Talismans, the shocklands).
 
 | | |
 |---|---|
@@ -44,9 +44,11 @@ The list has 65 noncommander spells and 34 lands. Its recurring package cores in
 
 | Package | Cards | Job |
 |---|---|---|
-| Undying, counters and combo pieces (7) | Mikaeus, Triskelion, Yawgmoth, Nim Deathmantle, Walking Ballista, Gravecrawler, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Nim returns creatures for {4}; Gravecrawler is endless fodder; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Undying, counters and combo pieces (5) | Mikaeus, Triskelion, Yawgmoth, Walking Ballista, Arnim Zola | Mikaeus gives undying; Triskelion and Ballista enter with counters; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Tutors (5) | Diabolic Intent, Beseech the Mirror, Gamble, Grim Tutor, Diabolic Tutor | Find Mikaeus and the loop piece, or the engine the hand is missing (Grim Servant is a sixth tutor, in the enters-the-battlefield row). Diabolic Intent ({1}{B}) needs a creature to sacrifice as an additional cost: a token or a one-drop. Beseech the Mirror ({1}{B}{B}{B}) bargained (sacrifice an artifact, enchantment or token as you cast it) casts the card it finds free if its mana value is 4 or less, otherwise the card goes to hand. See "What to tutor for" |
+| One-drop fodder with self-mill (1) | Stitcher's Supplier | Stitcher's Supplier ({B}, 1/1 Zombie): when it enters or dies, mill three cards. A one-drop non-Human body for Diabolic Intent, Priest of Forgotten Gods and Skullclamp; with Mikaeus it comes back once by undying, so it mills 12 cards in all. The mill feeds Sauron, Arnim Zola, Syr Konrad and Tombstone Stairwell, and can bin a loop piece: Sauron can copy a milled Mikaeus for a turn. It is never a Yawgmoth body (see Line 2) |
 | Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff and Grave Pact, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
-| Free outlet and drain (2) | Altar of Dementia, Syr Konrad, the Grim | Altar of Dementia ({2}): sacrifice a creature for free and target player mills cards equal to its power, another free outlet beside Ashnod's Altar, Phyrexian Altar, Viscera Seer, Carrion Feeder and Woe Strider. Syr Konrad ({3}{B}{B}, 5/4 Human Knight): deals 1 damage to each opponent whenever another creature dies, whenever a creature card is put into a graveyard from anywhere other than the battlefield (milled, discarded, an Altar of Dementia sacrifice's mill) and whenever a creature card leaves your graveyard: every undying return and every Marchesa return, Gravecrawler cast from the graveyard, Nim Deathmantle and Sauron's attack, a second ping on top of the death ping for each creature that comes back; {1}{B}: each player mills a card. He is a Human, so Mikaeus gives him no undying |
+| Free outlet and drain (2) | Altar of Dementia, Syr Konrad, the Grim | Altar of Dementia ({2}): sacrifice a creature for free and target player mills cards equal to its power, another free outlet beside Ashnod's Altar, Phyrexian Altar, Viscera Seer, Carrion Feeder and Woe Strider. Syr Konrad ({3}{B}{B}, 5/4 Human Knight): deals 1 damage to each opponent whenever another creature dies, whenever a creature card is put into a graveyard from anywhere other than the battlefield (milled, discarded, an Altar of Dementia sacrifice's mill) and whenever a creature card leaves your graveyard: every undying return, every Marchesa return and Sauron's attack, a second ping on top of the death ping for each creature that comes back; {1}{B}: each player mills a card. He is a Human, so Mikaeus gives him no undying |
 | Enters-the-battlefield creatures (7) | Accursed Marauder, Plaguecrafter, Gonti, Grim Servant, Grave Titan, Priest of Gix, Sauron | The value that returning creatures replay: edicts (Marauder, Plaguecrafter), a stolen card (Gonti), a tutor (Grim Servant: a card with mana value up to your devotion to black, and 3 life, each time it enters), two Zombies (Titan), BBB (Priest), a copied enters trigger (Sauron) |
 | Outlets with a drain (2) | Priest of Forgotten Gods, Goblin Bombardment | Priest of Forgotten Gods ({1}{B}, 1/2 Human Cleric): {T}, sacrifice two other creatures: any number of target players each lose 2 life and sacrifice a creature, you add {B}{B} and draw a card; instant speed. Two sacrifices (a death for every payoff) plus the creature each opponent sacrifices, and the {B}{B} pays for a loop piece. Goblin Bombardment ({1}{R} enchantment): sacrifice a creature: 1 damage to any target, an outlet with no mana cost that is also the reach to finish a table. Priest is a Human, so Mikaeus gives it no undying |
 | Token fodder and token drain (3) | Ophiomancer, Mirkwood Bats, Marionette Apprentice | Ophiomancer ({2}{B}, 2/2 Human Shaman): at the beginning of each upkeep, if you control no Snakes, make a 1/1 deathtouch Snake, so a Snake you sacrifice is back at the next upkeep, yours or an opponent's. Mirkwood Bats ({3}{B}, 2/3 flier Bat): whenever you create or sacrifice a token, each opponent loses 1: a Snake, Zombie, Spawn, Scion, Goat or Servo pays twice, once when it is made and once when it is sacrificed. Marionette Apprentice ({1}{B}, 1/2 Human Artificer): fabricate 1 (a +1/+1 counter on it or a 1/1 Servo artifact creature), and whenever another creature or artifact you control is put into a graveyard from the battlefield, each opponent loses 1; tokens count, because a token is put into the graveyard before it ceases to exist. Take the counter when Marchesa is out and you want her to return it; take the Servo for fodder. Only Mirkwood Bats (a Bat) gets Mikaeus's undying: Ophiomancer and Marionette Apprentice are Humans. Tokens never return, so the Snake, Servo, Spawn and Zombies are fodder only |
@@ -55,7 +57,7 @@ Plus 34 lands (see "Mana").
 
 ### How the deck wins
 
-Six lines. Lines 1 to 4 are infinite loops, 5 and 6 are value that wins by itself. The tutors find the missing half.
+Five lines and a finisher. Lines 1 to 3 are infinite loops, and every one of them needs Mikaeus on the battlefield; Lines 4 and 5 are value that wins by itself, and Tombstone Stairwell is the graveyard finisher. The tutors find the missing half.
 
 #### Line 1: Mikaeus + Triskelion
 
@@ -90,36 +92,39 @@ creatures** (call them A and B, neither with a +1/+1 counter), the loop runs:
   creatures. With one, the loop stalls. Tokens do not return.
 - Each creature must survive the other's -1/-1 counter: with Mikaeus's +1/+1, a creature with printed toughness 1 (Blood
   Artist, Viscera Seer) does.
+- **Never use Stitcher's Supplier as one of the two bodies.** It mills three cards when it dies and three when undying
+  returns it: six cards per death against the card Yawgmoth draws, so the loop empties your library long before the
+  table is dead. Use Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog, Carrier Thrall, Woe Strider or Hexing
+  Squelcher.
 
-#### Line 3: Nim Deathmantle + Ashnod's Altar + Priest of Gix or Grave Titan
+#### Line 3: Mikaeus + Walking Ballista + a sacrifice outlet or a death payoff
 
-**Nim Deathmantle** ({2}): *Whenever a nontoken creature is put into your graveyard from the battlefield, you may pay {4}.
-If you do, return that card to the battlefield and attach this Equipment to it.* **Ashnod's Altar**: *Sacrifice a
-creature: add {C}{C}.* **Priest of Gix**: *When this creature enters, add {B}{B}{B}.*
+**Walking Ballista** ({X}{X}, artifact creature): *Enters with X +1/+1 counters. {4}: Put a +1/+1 counter on it. Remove a
++1/+1 counter: it deals 1 damage to any target.* It is a non-Human, so Mikaeus gives it undying and +1/+1.
 
-1. Nim and the Altar out (Nim does not need to be equipped). Cast Priest of Gix: {B}{B}{B}.
-2. Sacrifice Priest to the Altar: {C}{C}. Nim triggers: pay {4} out of the five mana in your pool. Priest returns and adds
-   {B}{B}{B} again.
-3. Each cycle nets one mana and one death, so it drains with every payoff and builds mana for a sink. Walking Ballista
-   ({4}: put a +1/+1 counter; remove a counter: 1 damage) turns the mana into damage.
+With a **death payoff** out (Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Syr Konrad, Marionette Apprentice;
+Ballista is an artifact creature) and no outlet:
 
-With **Grave Titan** in place of the Priest, each cycle returns the Titan, which makes two Zombies; sacrifice the Zombies
-to the Altar too ({C}{C} each) and the loop nets two mana a cycle. Needs two mana to start.
+1. Mikaeus out. Cast Ballista for X=1 (2 mana): with one counter and Mikaeus's +1/+1 it is a 2/2.
+2. Remove the counter and aim the ping at Ballista itself. It is a 1/1 with 1 damage and no +1/+1 counter, so it dies, and
+   undying returns it with a counter.
+3. Repeat. Each cycle is one death, so every payoff drains each time. Mikaeus and Ballista cost 8 mana in all.
 
-With **Marionette Apprentice** ({1}{B}; fabricate 1, and whenever another creature or artifact you control goes to the
-graveyard from the battlefield each opponent loses 1) in place of the Priest: sacrifice it to the Altar ({C}{C}), pay {4}
-and Nim returns it (fabricate makes a Servo), then sacrifice the Servo ({C}{C}). The loop nets no mana and each Servo
-drains each opponent 1. Needs {C}{C} to start (two mana, or one more creature sacrificed to the Altar first).
+With a **free outlet** out (Viscera Seer, Carrion Feeder, Woe Strider, Altar of Dementia, Ashnod's Altar, Phyrexian Altar,
+Goblin Bombardment) Ballista can come in at X=0, a 1/1 under Mikaeus: sacrifice it and undying returns it with a counter,
+remove the counter to ping an opponent, sacrifice it again. The pings alone are the loop.
 
-#### Line 4: Gravecrawler + Phyrexian Altar + a Zombie + a payoff
+- **Extra payoffs.** Syr Konrad pings twice per cycle (the death, and the card leaving the graveyard). Pawn of Ulamog makes
+  a Spawn per death, so the loop makes endless {C}, and Ballista's {4} turns the mana into damage. Yawgmoth also works as the
+  outlet, at 1 life and a card per cycle (stop before your life or library runs out).
+- **Grave Pact** gives an endless edict, which sweeps the opponents' boards but does not win on its own.
+- **Tutors.** With Mikaeus and an outlet out, Beseech the Mirror for Ballista casts it free at X=0 and is the loop by
+  itself. Grim Servant finds Ballista at any devotion (mana value 0); Bolas's Citadel casts it off the top for no life.
+- **If Mikaeus is answered mid-loop,** Ballista has no undying and the loop ends. Remove its counters in response to
+  use them.
+- Phyrexian Tower is not an outlet for this loop: it needs {T}.
 
-**Gravecrawler** ({B}): *You may cast this card from your graveyard as long as you control a Zombie.* **Phyrexian Altar**:
-*Sacrifice a creature: add one mana of any color.* With another Zombie on the battlefield (Carrion Feeder, Accursed
-Marauder, Grim Servant, Mikaeus, a Grave Titan Zombie token, or a creature wearing Nim Deathmantle), sacrifice Gravecrawler
-to Phyrexian Altar for {B}, cast it from the graveyard for that {B}, repeat. Every cycle is a death for each payoff
-on the board. The Altar's mana can be any colour, so it pays the {B}; Ashnod's Altar's {C}{C} can't.
-
-#### Line 5: Sauron's attack replays an enters trigger
+#### Line 4: Sauron's attack replays an enters trigger
 
 **Sauron, the Necromancer** ({3}{B}{B}, 4/4 menace): *Whenever Sauron attacks, exile target creature card from your
 graveyard. Create a tapped and attacking token that's a copy of that card, except it's a 3/3 black Wraith with menace. At the
@@ -128,8 +133,10 @@ fires: Grave Titan's two Zombies, Grim Servant's tutor, Priest of Gix's {B}{B}{B
 Marauder's edicts, Gonti's stolen card.
 The creature has to be in the graveyard before Sauron attacks: a creature that died, Altar of Dementia milling yourself, or
 Syr Konrad's {1}{B} mill. The token is exiled at the end step, not killed, so no payoff and no Marchesa trigger.
+A Mikaeus in your graveyard (milled, discarded or dead) makes the token a Mikaeus for the turn: your other non-Humans have
+undying until the end step, so Sauron, a free outlet and Walking Ballista run the Line 3 loop that turn.
 
-#### Line 6: The aristocrats drain: token fodder, a free outlet and payoffs
+#### Line 5: The aristocrats drain: token fodder, a free outlet and payoffs
 
 **Ophiomancer** ({2}{B}): *At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token
 with deathtouch.* **Mirkwood Bats** ({3}{B}): *Whenever you create or sacrifice a token, each opponent loses 1 life.*
@@ -146,13 +153,51 @@ sacrifice a creature of their choice. You add {B}{B} and draw a card. (Activate 
   die, so every payoff drains for them, and the Bats drain for each token sacrificed. The creatures the opponents sacrifice
   die too: Blood Artist and Syr Konrad count any creature, while Zulaport Cutthroat, Grave Pact and Marionette Apprentice
   count only yours.
-  It has {T} in its cost: it needs a turn on the battlefield.
+  It has {T} in its cost: it needs a turn on the battlefield. While Tombstone Stairwell is out, the creature an opponent
+  sacrifices is often a doomed Tombspawn, so hold the edict half for turns when it is not.
 - **Bats and the Humans.** Mikaeus gives the Bats undying: it comes back with a +1/+1 counter, so Marchesa takes over the next
   time it dies. Priest, Ophiomancer and Marionette Apprentice are Humans: they get no undying and come back only if they die
   with a +1/+1 counter (Marchesa), so sacrifice a token before one of them when you have the choice.
 - **Fodder comes from tokens first.** Grave Titan's Zombies, Woe Strider's Goat, Pawn of Ulamog's Spawn, Carrier Thrall's
   Scion, Arnim Zola's Villain, Bastion of Remembrance's Soldier and Barad-dûr's Army are all fodder; none returns, so
   sacrifice them before the nontoken creatures.
+
+#### Tombstone Stairwell: the graveyard finisher
+
+**Tombstone Stairwell** ({2}{B}{B}, World Enchantment): *Cumulative upkeep {1}{B}. At the beginning of each upkeep, if this
+enchantment is on the battlefield, each player creates a 2/2 black Zombie creature token with haste named Tombspawn for each
+creature card in their graveyard. At the beginning of each end step and when this enchantment leaves the battlefield, destroy
+all tokens created with this enchantment. They can't be regenerated.* (Each player counts only their own graveyard.)
+
+Every player gets the tokens, not only you. The upkeep costs {1}{B}, then {2}{B}{B}, then {3}{B}{B}{B}, so plan on the cast
+round plus two paid upkeeps and then let it go. Your first payment comes after all three opponents' upkeeps, so the first round
+costs nothing. With three creature cards in your graveyard and one each-opponent payoff out (Syr Konrad, Zulaport Cutthroat,
+Bastion of Remembrance, Marionette Apprentice, Mirkwood Bats) the Tombspawn die at every end step and each death pays the
+payoffs (Mirkwood Bats pays for each token made): it ends games. Tombspawn are tokens, so neither Mikaeus's undying nor Marchesa returns them.
+
+- **Cast it when** you have at least three creature cards in your graveyard (two with Syr Konrad or two each-opponent
+  payoffs out; Syr Konrad's own pings count each Tombspawn that dies, opponents' included), every opponent's graveyard holds clearly fewer, and you have four mana free after the engine is out.
+- **Do not cast it** into an active Purphoros or Impact Tremors (every Tombspawn pays them), a Korvold on the battlefield
+  (every Tombspawn is a sacrifice and a card), an opponent whose graveyard is as full as yours, a Craterhoof seat with a full
+  graveyard (hasty bodies to pump), or a table with Bojuka Bog or Dauthi Voidwalker ready to blank your count. Edgar Markov,
+  Krenko and Yuriko get free hasty attackers too: keep blockers back or hold it.
+- **Letting it go.** At your upkeep two triggers happen: the cumulative upkeep and the Tombspawn trigger. Order them so the
+  Tombspawn trigger resolves first, then decline the cumulative upkeep: you get one last wave of tokens as it leaves. Respond to
+  the leaves-the-battlefield trigger by sacrificing every Tombspawn you control to your outlets (the Tombspawn trigger is
+  skipped if the Stairwell is gone before it resolves).
+- **Pay the upkeep with the tokens.** Ashnod's Altar turns a Tombspawn into {C}{C}, Phyrexian Altar, Phyrexian Tower and
+  Priest of Forgotten Gods's {B}{B} pay the {B}. With an Altar out the upkeep costs almost nothing.
+- **Edicts take Tombspawn.** An opponent with a creature card in their graveyard holds a doomed token from each upkeep until
+  the end step, so Plaguecrafter, Priest of Forgotten Gods's edict and Grave Pact's edicts take it. Accursed Marauder says
+  "nontoken" and is unaffected. The deaths still pay Syr Konrad and Blood Artist. Hold Plaguecrafter and Grave Pact's
+  sacrifices for turns when the opponents' graveyards are empty.
+- **Mind your own count.** Sauron's attack exiles a creature card from your graveyard each time. Mikaeus's undying and
+  Marchesa's returns pull the non-Humans out of it; the Humans that die without a counter (Priest of Forgotten Gods,
+  Ophiomancer, Marionette Apprentice, Syr Konrad, Zulaport Cutthroat, Plaguecrafter, Priest of Gix, Yawgmoth) stay and are
+  its fuel. Stitcher's Supplier and Altar of Dementia (sacrifice a Tombspawn, target yourself) refill it.
+- **Tutor for it** only when you have two or more creature cards in your graveyard, Syr Konrad, Skullclamp, Yawgmoth or two
+  each-opponent payoffs are out (the cast rule above still applies when it comes to hand), and no loop piece is one tutor away. Grim Servant finds it only at devotion to black 4 or
+  more (Tombspawn add none).
 
 ### Game plan
 
@@ -178,17 +223,17 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | 6 or 5 cards | 2-4 lands including a {B} source, and two plays that cost 3 or less |
 | 4 cards | Keep |
 
-- **No {B} source goes back.** Almost every engine piece needs black; Mikaeus, Bolas's Citadel and Grave Pact need {B}{B}{B}.
+- **No {B} source goes back.** Almost every engine piece needs black; Mikaeus, Bolas's Citadel, Grave Pact, Beseech the Mirror and Nicol Bolas, Dragon-God need {B}{B}{B}.
 - **Bottom first:** Mikaeus, Grave Titan, Triskelion, Bolas's Citadel (six mana each) and the reactive blue cards when the hand has no engine.
 - **A hand of only six-drops is a ship**, whatever the lands.
 
 | # | Hand | Call | Why |
 |---|---|---|---|
 | 1 | Swamp, Watery Grave, Badlands, Sol Ring, Viscera Seer, Blood Artist, Ophiomancer | Keep | Three colours in the lands, Sol Ring on turn 1, Seer and Blood Artist for the first drain, Ophiomancer for a Snake to feed the Seer every upkeep |
-| 2 | Command Tower, Swamp, Talisman of Indulgence, Carrion Feeder, Gravecrawler, Zulaport Cutthroat, Demonic Tutor | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder, Gravecrawler and Zulaport), and a tutor to find the next |
-| 3 | Swamp, Swamp, Badlands, Priest of Forgotten Gods, Marionette Apprentice, Ophiomancer, Gravecrawler | Keep | Three lands and four plays that cost 3 or less: Ophiomancer and Gravecrawler are the fodder, Priest is the outlet (it needs two other creatures and a turn out of summoning sickness) and Marionette Apprentice drains on each death |
+| 2 | Command Tower, Swamp, Talisman of Indulgence, Carrion Feeder, Stitcher's Supplier, Zulaport Cutthroat, Diabolic Intent | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder, the Supplier and Zulaport), and a tutor to find the next; the Supplier is the creature Diabolic Intent sacrifices |
+| 3 | Swamp, Swamp, Badlands, Priest of Forgotten Gods, Marionette Apprentice, Ophiomancer, Stitcher's Supplier | Keep | Three lands and four plays that cost 3 or less: Ophiomancer and the Supplier are the fodder, Priest is the outlet (it needs two other creatures and a turn out of summoning sickness) and Marionette Apprentice drains on each death |
 | 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Triskelion, Grim Servant | Ship | Three lands, no rock, and every spell costs 4 to 6 |
-| 6 | Underground Sea, Swamp, Swamp, Priest of Gix, Ashnod's Altar, Nim Deathmantle, Walking Ballista | Keep | Priest, Altar, Nim and a Ballista are Line 3 with a sink; the lands are on colour and the curve is 3 or less |
+| 5 | Underground Sea, Swamp, Swamp, Sol Ring, Viscera Seer, Walking Ballista, Mikaeus | Keep (slow) | Three lands on colour ({B}{B}{B} for Mikaeus) and Sol Ring make Mikaeus a turn-4 play with a fourth land. Seer is on the battlefield by then and Ballista comes in at X=0 or X=1: Line 3. It does nothing before turn 4 and has no death payoff, so keep it only against a table that will not punish a slow start |
 
 ### What to tutor for
 
@@ -196,23 +241,26 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 |---|---|---|
 | Mikaeus out, no Triskelion, 6 mana for Triskelion | Triskelion | Line 1. Cast it second |
 | Triskelion out, no Mikaeus | Mikaeus | He is a creature: bring him down when the table can't answer. {3}{B}{B}{B} |
-| Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Gravecrawler | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter |
-| Nim and an Altar on the board | Priest of Gix (3 mana) | Line 3 needs no outside mana. Grave Titan needs 2 spare mana to start |
+| Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter. Never Stitcher's Supplier: it mills six cards per death |
+| Mikaeus out, no Triskelion, 2 mana and an outlet or a death payoff | Walking Ballista | Line 3. X=1 with a payoff, X=0 with a free outlet |
+| Mikaeus and a free outlet out, Beseech the Mirror in hand | Walking Ballista | Bargained, Beseech casts it free at X=0, and that is the loop by itself |
+| Beseech the Mirror, with a spare rock, a Treasure, a token or a Tombstone Stairwell you are about to let go to bargain | The card of mana value 4 or less you want now: Yawgmoth, Grave Pact, Mirkwood Bats, Priest of Forgotten Gods, Skullclamp, an Altar or Grim Servant | A bargained Beseech casts it free the same turn; without a bargain the card goes to hand and you pay for it. A Black Market Connections Treasure or Mercenary is bargain fodder, and so is Tombstone Stairwell itself (mana value 4, a free cast) |
+| Two or more creature cards in your graveyard, a payoff, Syr Konrad, Skullclamp or Yawgmoth out, no loop piece one tutor away | Tombstone Stairwell | Cast it on the board the Stairwell paragraph above allows |
 | An outlet and fodder are out, no payoff yet | Blood Artist, Mirkwood Bats or Marionette Apprentice | The first drain: Bats pays on every token made or sacrificed, Marionette Apprentice on every creature or artifact that goes to the graveyard |
 | Ophiomancer or other tokens are out, no free outlet | Goblin Bombardment (cheapest) or Viscera Seer | The Snake is a body every upkeep; an outlet turns it into drain. Priest of Forgotten Gods needs two other creatures to sacrifice |
 | The table has a wipe or counters | Mindbreak Trap or Counterspell, kept up | Protect the turn that completes a loop |
-| An opponent has Opposition Agent | Nothing, kill the Agent | It takes whatever you search for |
-| Tergrid out | Terminate or Bitter Triumph for Tergrid | Tergrid takes each nontoken permanent you sacrifice or discard: remove her first, and sacrifice only tokens (Ophiomancer's Snake, Grave Titan's Zombies, the Goat, Bastion's Soldier) until she is gone |
+| An opponent has Opposition Agent | Nothing, kill the Agent | It takes whatever you search for, from Diabolic Intent, Beseech the Mirror and the other tutors alike |
+| Tergrid out | Terminate or Bitter Triumph for Tergrid | Tergrid takes each nontoken permanent you sacrifice or discard: remove her first, and sacrifice only tokens (Ophiomancer's Snake, Grave Titan's Zombies, the Goat, Bastion's Soldier) until she is gone. Pay Diabolic Intent and a bargained Beseech the Mirror with a token only, and cast neither while only nontoken permanents are there to pay them |
 
 ### Protecting the engine
 
 | Threat | Answer in the deck |
 |---|---|
 | A wipe | Mikaeus's undying and Marchesa's counters bring the non-Humans back; keep cards in hand that don't rely on being on the board |
-| Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Gravecrawler, Sauron's attack, Arnim Zola's ability and Syr Konrad's graveyard pings are off; Counterspell or An Offer You Can't Refuse the exile; the loops on the battlefield (Lines 1 to 3) and the token drain (Line 6) don't need the graveyard |
+| Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Sauron's attack, Arnim Zola's ability, Syr Konrad's graveyard pings and Tombstone Stairwell are off; Counterspell or An Offer You Can't Refuse the exile; the loops on the battlefield (Lines 1 to 3) and the token drain (Line 5) don't need the graveyard |
 | Edicts | Keep tokens (Snake, Zombies, Goat, Soldier) and cheap fodder on the board, so the edict takes those; sacrifice a creature in response if it is the one that will be taken |
 | Counters | Cast the loop piece with Counterspell or Mindbreak Trap mana up; An Offer You Can't Refuse can't hit creatures |
-| Exile effects, bounce | Recast from hand or the command zone (Marchesa costs {2} more for each earlier cast); creature cards in your graveyard are still there for Gravecrawler and Sauron's attack |
+| Exile effects, bounce | Recast from hand or the command zone (Marchesa costs {2} more for each earlier cast); creature cards in your graveyard are still there for Sauron's attack and the Stairwell count |
 
 ### Interaction on opponents' turns
 
@@ -263,23 +311,24 @@ Terminate) takes the commander.
 8. Counting on a token to come back: Marchesa returns cards only, so the Snake, Servo, Spawn, Scion and Zombies are fodder.
 9. Tutoring while an opponent controls Opposition Agent.
 10. Overextending into a wipe when the recursion isn't online (no Mikaeus, no counters).
+11. Casting Tombstone Stairwell with a graveyard no bigger than the opponents', or into Purphoros, Impact Tremors or a Korvold on the battlefield.
 
 ## What the simulator cannot do yet
 
+- **Tombstone Stairwell is not modelled.** In a simulated game it does nothing, so a simulated result says nothing about it.
 - **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
   picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
   undying, Carrion Feeder, Triskelion and Walking Ballista rather than from combat.
 - **There is no Marchesa-specific AI.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
-  outlets, payoffs and Marchesa). When to sacrifice a countered creature before the end step, when to cast Blasphemous Act and
-  how to pay for Nim Deathmantle are not modelled as plans.
+  outlets, payoffs and Marchesa). When to sacrifice a countered creature before the end step and when to cast Blasphemous Act
+  are not modelled as plans.
 - **Commander return.** Marchesa's return (and Kaya's Ghostform's) takes a commander only from the graveyard, as the rules do:
   a commander put in the command zone is a new object and cannot be returned, so the simulator leaves her in the graveyard
   while her own return is pending.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
-- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying and Marchesa returns, Gravecrawler, Nim Deathmantle and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
+- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying and Marchesa returns and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
 - **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus or Yawgmoth and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Marchesa in hand, rule 903.9b).
-- **Pawn of Ulamog + Gravecrawler + Phyrexian Altar + a Zombie is not played as a line.** Each Spawn goes to the Altar for any colour, so the deaths and the mana are infinite and Walking Ballista is a sink, but the simulator has no entry for it: Pawn counts as card value (Spawns, Skullclamp draws, Grave Pact and payoff triggers).
 
 ## Mana
 
@@ -290,22 +339,44 @@ Steam Vents, Sulfur Falls, Underground River, Underground Sea, Volcanic Island, 
 Signet, Talisman of Dominance, Talisman of Indulgence), three {U} (Arcane Signet, Talisman of Dominance, Talisman of Creativity), four {R} (Arcane Signet, Rakdos Signet, Talisman of Indulgence, Talisman of Creativity); the Signets cost {1} to use and the Talismans
 deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and Underground River ({U} or {B}).
 
-- **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}) and Grave Pact ({1}{B}{B}{B}) are the hardest
-  costs; the rest of the black cards need one or two {B}.
+- **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}), Grave Pact ({1}{B}{B}{B}), Beseech the Mirror
+  ({1}{B}{B}{B}) and Nicol Bolas, Dragon-God ({U}{B}{B}{B}{R}) are the hardest costs; the rest of the black cards need one or two {B}.
 
 - **Marchesa needs all three** ({1}{U}{B}{R}): count the sources before you cast her.
 
 ## Bracket and Rule 0
 
-Four Game Changers: Bolas's Citadel, Demonic Tutor, Gamble and Imperial Seal. Disclose the sacrifice and recursion loops described above.
+Bracket 3, with a Rule 0 note. Two Game Changers: Bolas's Citadel and Gamble. The deck's main wins are the aristocrats
+drain (Line 5), Bolas's Citadel and Tombstone Stairwell, but it keeps infinite combos, and every one needs Mikaeus, the
+Unhallowed ({3}{B}{B}{B}), either on the battlefield or as Sauron's one-turn token copy of a Mikaeus in your graveyard:
+
+- Mikaeus + Triskelion (two cards, 12 mana);
+- Mikaeus + Walking Ballista + any sacrifice outlet or death payoff (three cards; Commander Spellbook lists Mikaeus + Ballista as a two-card combo that needs a payoff or an outlet to win; 7 mana with a one-mana outlet already out and Ballista at X=0, or 10 with a two-mana death payoff and Ballista at X=1);
+- Mikaeus + Yawgmoth + two other non-Human creatures and a death payoff;
+- Sauron + a Mikaeus in your graveyard + a free outlet + Walking Ballista (four cards, 6 mana over two turns: Sauron one turn, the outlet, and Ballista at X=0 cast in the second main phase of the turn Sauron attacks, after the Mikaeus token exists).
+
+There are no cheap loops: no infinite works without a Mikaeus, and none costs less than 6 mana in all. Five tutors (Diabolic
+Intent, Beseech the Mirror, Gamble, Grim Tutor, Diabolic Tutor) and Grim Servant (at devotion to black 6) can find Mikaeus, so
+these combos come up in some games, usually from turn six or later (a fast start with Sol Ring and a one-mana outlet already
+out can cast Mikaeus and run the loop the same turn: turn 4, or turn 3 with two fast rocks). Commander Spellbook also tags
+Tombstone Stairwell + Blood Artist as a two-card "Ruthless" (Bracket 4 and up) combo, so an online bracket checker may rate
+the list higher than this section does; in play it is one drain per Tombspawn at each end step, sized by the graveyards, and
+it ends when you decline the upkeep, not a loop. Tell the table before the game; if the group plays Bracket 3 without infinite combos, agree to win
+through the drain instead, or take out Mikaeus, the Unhallowed: every loop needs him or a copy of him.
+
+**Check before adding a card.** Reassembling Skeleton, Gravecrawler and Nim Deathmantle each reopen a cheap loop with the
+Altars and Pawn of Ulamog (Skeleton with Phyrexian Altar and Pawn; Gravecrawler with Phyrexian Altar, a Zombie and Pawn; Nim
+Deathmantle with Ashnod's Altar and Priest of Gix, Grave Titan or Marionette Apprentice). Test any self-recursive creature
+against Phyrexian Altar + Pawn of Ulamog before it goes in.
 
 ### Protection, recursion and planeswalkers
 
 Hexing Squelcher stops your spells being countered and gives your other creatures ward—pay 2 life. Sorin, Imperious Bloodlord gives a
 creature deathtouch and lifelink, puts a counter on a Vampire, can sacrifice a Vampire for damage and life, or puts a
 Vampire from hand onto the battlefield. Nicol Bolas, Dragon-God supplies draw and opposing exile, creature or
-planeswalker destruction, and other planeswalkers' loyalty abilities. Gamble and Imperial Seal provide tutors;
-Gamble discards at random, while Seal puts its card on top and costs 2 life. Nibelheim Aflame uses one of your
+planeswalker destruction, and other planeswalkers' loyalty abilities. Diabolic Intent, Beseech the Mirror, Gamble, Grim Tutor and Diabolic Tutor are
+the tutors: Diabolic Intent sacrifices a creature, Gamble discards at random, Grim Tutor costs 3 life, and Beseech the
+Mirror casts a card of mana value 4 or less for free when you bargain. Nibelheim Aflame uses one of your
 creatures' power to damage every other creature; its flashback discards your hand and draws four instead. Chaos Warp
 ({2}{R} instant) has the owner shuffle any target permanent into their library and reveal the top card, which enters if it is a
 permanent card: removal for a noncreature permanent, with a chance the owner puts a permanent in. Cabal Ritual ({1}{B}
@@ -315,13 +386,13 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 ## Decklist by type (100)
 **Commander (1).** Marchesa, the Black Rose
 
-**Creatures (26).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Gravecrawler, Grim Servant, Hexing Squelcher, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Ophiomancer, Pawn of Ulamog, Plaguecrafter, Priest of Forgotten Gods, Priest of Gix, Sauron the Necromancer, Syr Konrad the Grim, Triskelion, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (26).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Gonti Lord of Luxury, Grave Titan, Grim Servant, Hexing Squelcher, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Ophiomancer, Pawn of Ulamog, Plaguecrafter, Priest of Forgotten Gods, Priest of Gix, Sauron the Necromancer, Stitcher's Supplier, Syr Konrad the Grim, Triskelion, Viscera Seer, Walking Ballista, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
-**Enchantments (5).** Bastion of Remembrance, Black Market Connections, Goblin Bombardment, Grave Pact, Propaganda
+**Enchantments (6).** Bastion of Remembrance, Black Market Connections, Goblin Bombardment, Grave Pact, Propaganda, Tombstone Stairwell
 
-**Artifacts (12).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Nim Deathmantle, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence
+**Artifacts (11).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence
 
-**Sorceries (8).** Blasphemous Act, Demonic Tutor, Diabolic Tutor, Gamble, Grim Tutor, Imperial Seal, Lash of the Balrog, Nibelheim Aflame
+**Sorceries (8).** Beseech the Mirror, Blasphemous Act, Diabolic Intent, Diabolic Tutor, Gamble, Grim Tutor, Lash of the Balrog, Nibelheim Aflame
 
 **Instants (12).** An Offer You Can't Refuse, Arcane Denial, Bedevil, Bitter Triumph, Cabal Ritual, Chaos Warp, Counterspell, Deadly Dispute, Fatal Push, Mindbreak Trap, Terminate, Unsummon
 
@@ -343,6 +414,7 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Barad-dûr
 1 Bastion of Remembrance
 1 Bedevil
+1 Beseech the Mirror
 1 Bitter Triumph
 1 Black Market Connections
 1 Blasphemous Act
@@ -358,7 +430,7 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Counterspell
 1 Crumbling Necropolis
 1 Deadly Dispute
-1 Demonic Tutor
+1 Diabolic Intent
 1 Diabolic Tutor
 1 Drowned Catacomb
 1 Fatal Push
@@ -367,11 +439,9 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Gonti, Lord of Luxury
 1 Grave Pact
 1 Grave Titan
-1 Gravecrawler
 1 Grim Servant
 1 Grim Tutor
 1 Hexing Squelcher
-1 Imperial Seal
 1 Lash of the Balrog
 1 Luxury Suite
 1 Marchesa, the Black Rose
@@ -382,7 +452,6 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Morphic Pool
 1 Nibelheim Aflame
 1 Nicol Bolas, Dragon-God
-1 Nim Deathmantle
 1 Ophiomancer
 1 Path of Ancestry
 1 Pawn of Ulamog
@@ -401,12 +470,14 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Steam Vents
+1 Stitcher's Supplier
 1 Sulfur Falls
 1 Syr Konrad, the Grim
 1 Talisman of Creativity
 1 Talisman of Dominance
 1 Talisman of Indulgence
 1 Terminate
+1 Tombstone Stairwell
 1 Triskelion
 1 Underground River
 1 Underground Sea

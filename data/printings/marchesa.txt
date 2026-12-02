@@ -24,7 +24,6 @@
 1 Counterspell (fdc) 61
 1 Crumbling Necropolis (ddh) 74
 1 Deadly Dispute (sld) 2091
-1 Demonic Tutor (cmm) 696
 1 Diabolic Tutor (m14) 95
 1 Drowned Catacomb (trc) 525
 1 Fatal Push (fca) 9
@@ -32,11 +31,9 @@
 1 Gonti, Lord of Luxury (pkld) 84p
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
-1 Gravecrawler (tdc) 93
 1 Grim Servant (mh3) 97
 1 Grim Tutor (m21) 315
 1 Hexing Squelcher (ecl) 317
-1 Imperial Seal (2x2) 354
 3 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Luxury Suite (msc) 252
@@ -47,7 +44,6 @@
 2 Mountain (tdm) 290
 1 Nibelheim Aflame (fin) 339
 1 Nicol Bolas, Dragon-God (sld) 1246
-1 Nim Deathmantle (2x2) 309
 1 Path of Ancestry (fic) 411
 1 Pawn of Ulamog (c17) 120
 1 Phyrexian Altar (2x2) 396
