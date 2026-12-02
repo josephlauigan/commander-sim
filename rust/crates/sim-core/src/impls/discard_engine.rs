@@ -448,13 +448,12 @@ fn cycle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let name = g.db.get(c).name.clone();
-    let utility;
-    if !g.db.get(c).land {
+    let utility = if !g.db.get(c).land {
         // an Archfiend that cannot be cast next turn
         if post.is_some() || pl.turns < 4 || next_turn_mana(g, p) >= 5 {
             return Ok(vec![]);
         }
-        utility = 1.4;
+        1.4
     } else {
         let out = pl.lands.len();
         let spare = hand_proper(g, p).iter().any(|&x| x != c && g.db.get(x).land);
@@ -470,14 +469,14 @@ fn cycle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         if (!payoff && !idle) || (!spare && out < 4 && !construct) {
             return Ok(vec![]);
         }
-        utility = if payoff {
+        if payoff {
             1.6
         } else if post.is_none() {
             1.4
         } else {
             0.8
-        };
-    }
+        }
+    };
     Ok(vec![Opt { utility, label: format!("{name} (cycling {cost})"), act }])
 }
 
@@ -529,9 +528,9 @@ pub fn discard_bonus(g: &Game, p: PlayerId, c: CardId) -> f64 {
         v += 30.0;
     }
     let keep = 0.7 * card_worth(g, p, c, false);
-    if has_live(g, p, MOONSTONE) && playable_by_next_turn(g, p, c) {
-        v += keep;
-    } else if has_live(g, p, CONSTRUCT) && playable_this_turn(g, p, c) {
+    if (has_live(g, p, MOONSTONE) && playable_by_next_turn(g, p, c))
+        || (has_live(g, p, CONSTRUCT) && playable_this_turn(g, p, c))
+    {
         v += keep;
     }
     if (d.perm || d.land) && g.opps(p).any(|q| crate::engine::values::has(g, q, crate::tag::Tag::Tergrid)) {
