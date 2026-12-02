@@ -985,7 +985,7 @@ fn stuff_name(g: &Game, s: Stuff) -> String {
 }
 
 /// "Swamp x4, Sol Ring": the names in a pile with repeats counted (an empty pile reads "(nothing)")
-fn stuff_list(g: &Game, v: &[Stuff]) -> String {
+pub(crate) fn stuff_list(g: &Game, v: &[Stuff]) -> String {
     let mut names: Vec<(String, usize)> = vec![];
     for &s in v {
         let n = stuff_name(g, s);
@@ -1063,10 +1063,22 @@ fn sac_stuff(g: &mut Game, q: PlayerId, s: Stuff) -> Res {
 /// Liliana of the Veil -6: "Separate all permanents target player controls into two piles. That player sacrifices all
 /// permanents in the pile of their choice." The opponent with the most on the table is the target. The caster splits
 /// everything (lands and tokens too) so the better pile is as poor as it can be (the heaviest first, each to the
-/// lighter pile); the chooser sacrifices the pile it would rather lose and keeps the other.
+/// lighter pile); the chooser sacrifices the pile it would rather lose and keeps the other. A person casting it names
+/// the target and may split the piles (`human::walkers`): they call `lotv_ult_at` with their own.
 fn lotv_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(q) = lotv_ult_target(g, p) else { return Ok(()) };
+    let piles = lotv_piles(g, q);
+    lotv_ult_at(g, p, q, piles)
+}
+
+/// the AI's target for Liliana's -6: the opponent with the most on the table
+pub(crate) fn lotv_ult_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let Some(q) = max_by(&opps, |q| g.player(q).perms.iter().map(|&m| pval(g, m)).psum()) else { return Ok(()) };
+    max_by(&opps, |q| g.player(q).perms.iter().map(|&m| pval(g, m)).psum())
+}
+
+/// the value-balanced split of everything q controls: the heaviest first, each to the lighter pile
+pub(crate) fn lotv_piles(g: &Game, q: PlayerId) -> (Vec<Stuff>, Vec<Stuff>) {
     let mut items: Vec<(Stuff, f64)> = stuff_of(g, q).into_iter().map(|s| (s, stuff_value(g, q, s))).collect();
     items.sort_by(|x, y| y.1.total_cmp(&x.1));
     let (mut a, mut b): (Vec<Stuff>, Vec<Stuff>) = (vec![], vec![]);
@@ -1080,6 +1092,15 @@ fn lotv_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             sb += v;
         }
     }
+    (a, b)
+}
+
+/// the resolution of Liliana's -6 for the piles `(a, b)` of q's permanents: q sacrifices the pile it chooses (a person
+/// is asked; an AI seat gives up the pile worth less to it)
+pub(crate) fn lotv_ult_at(g: &mut Game, _p: PlayerId, q: PlayerId, piles: (Vec<Stuff>, Vec<Stuff>)) -> Res {
+    let (a, b) = piles;
+    let sa: f64 = a.iter().fold(0.0, |t, &s| t + stuff_value(g, q, s));
+    let sb: f64 = b.iter().fold(0.0, |t, &s| t + stuff_value(g, q, s));
     let lose_a = if crate::human::is_human(g, q) {
         // practice mode: the caster separated the piles; the person picks the pile they sacrifice
         let labels = vec![format!("Pile 1: {}", stuff_list(g, &a)), format!("Pile 2: {}", stuff_list(g, &b))];
