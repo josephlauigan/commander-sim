@@ -169,21 +169,17 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), 27 are below Full:
-  - **Unmodeled (4):** Cryptcaller Chariot, Faith of the Devoted, Feast of Sanity, Smuggler's Copter.
-  - **Partial (10):** Archfiend of Ifnir, Bone Miser, Containment Construct, Moonstone, Harsh Mistress, Cryptbreaker, Kitchen
-    Imp, Asylum Visitor, Dark Withering, Hypnotic Specter, Aclazotz, Deepest Betrayal // Temple of the Dead.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), 20 are below Full:
+  - **Unmodeled (1):** Smuggler's Copter.
+  - **Partial (6):** Cryptbreaker, Kitchen Imp, Asylum Visitor, Dark Withering, Hypnotic Specter, Aclazotz, Deepest
+    Betrayal // Temple of the Dead.
   - **Full-auto, compiled from the Oracle text and not hand-verified (13):** Bog Witch, Zombie Infestation, Zephyr Boots,
     Delirium Skeins, Bone Shards, Bitterblossom, Bitterbloom Bearer, Drana, Liberator of Malakir, Doom Whisperer, Hero's
     Downfall, Ravenous Chupacabra, Sword of Light and Shadow and Fell the Profane // Fell Mire.
-  - **The three cycling lands** (Barren Moor, Polluted Mire, Desert of the Glorified) have a Full record whose note reads
-    "mana only".
   - **Tergrid, God of Fright** is Full; the engine does not use the Tergrid's Lantern back face.
-- **What a build involves.** Each below-Full card needs card code and a test of its own. The discard payoffs share one
-  event (a card is discarded: to Gix's cost, by Liliana of the Veil or Delirium Skeins, as a loot, by cycling, by
-  Mox Diamond's replacement, as an additional cost); madness needs a cast from exile when the card is discarded;
-  Moonstone, Harsh Mistress and Containment Construct play a card from exile; Necropotence's trigger order and Tergrid's
-  taking of a discarded permanent need the stack order of simultaneous triggers.
+- **What a build involves.** Each below-Full card needs card code and a test of its own. Madness needs a cast from exile
+  when the card is discarded; Cryptbreaker's draw, Smuggler's Copter, Hypnotic Specter and Aclazotz are the outlets and
+  opponent-discard cards still to build.
 
 ## Mana
 
