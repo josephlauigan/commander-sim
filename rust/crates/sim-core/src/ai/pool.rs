@@ -1758,6 +1758,7 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     }
     let mut keep = vec![];
     let mut risky = vec![];
+    let mon = crate::impls::marchesa::monument_live(g, p); // Eldrazi Monument: an indestructible attacker never dies to a block
     for &a in &atk {
         let good = blockers
             .iter()
@@ -1768,7 +1769,11 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             })
             .count();
         // a Tombspawn dies at its end step anyway: never held back
-        if good > 0 && !crate::impls::marchesa::doomed(g, a) { risky.push(a) } else { keep.push(a) }
+        if good > 0 && !crate::impls::marchesa::doomed(g, a) && !(mon && crate::engine::values::indestructible(g, a)) {
+            risky.push(a)
+        } else {
+            keep.push(a)
+        }
     }
     if risky.is_empty() {
         return atk;

@@ -38798,13 +38798,13 @@
     {
      "type": "static",
      "static": "anthem",
+     "pow": 1,
+     "tgh": 1,
      "filter": {
       "type": "creature",
       "controller": "you",
       "other": false
-     },
-     "pow": 1,
-     "tgh": 1
+     }
     },
     {
      "type": "static",
@@ -38832,10 +38832,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "At the beginning of your upkeep, sacrifice a creature. If you can't, sacrifice ~."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,

@@ -1537,6 +1537,8 @@ pub struct Game {
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,
     /// some seat's deck holds Leyline of the Guildpact (set in `Game::new`); false: `chars::leyline` skips its scan
     pub leyline_deck: bool,
+    /// some seat's deck holds Eldrazi Monument (set in `Game::new`); false: every Monument-aware AI read is skipped
+    pub monument_deck: bool,
     /// Return the Favor is being cast (it doesn't copy itself): Python's `g.in_rtf`
     pub in_rtf: bool,
     /// how deep Chatterfang's Squirrels for artifact tokens are nested (t3: a token loop stops at 10)
@@ -1582,6 +1584,7 @@ impl Game {
         let work_cap = settings.game_work;
         let leyline_deck =
             db.id("Leyline of the Guildpact").is_some_and(|c| players.iter().any(|p| p.library.contains(&c)));
+        let monument_deck = db.id("Eldrazi Monument").is_some_and(|c| players.iter().any(|p| p.library.contains(&c)));
         Game {
             db,
             settings,
@@ -1723,6 +1726,7 @@ impl Game {
             coat_cache: std::cell::RefCell::new(None),
             hybrid_paid: Default::default(),
             leyline_deck,
+            monument_deck,
             in_rtf: false,
             chatter_depth: 0,
             blink_depth: 0,

@@ -1286,7 +1286,7 @@ pub fn sac_doomed(g: &mut Game, q: PlayerId, doomed: &[PermId]) -> Res<usize> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.owner == q && x.on_bf && !x.phased && g.is_creature(m)
+            x.owner == q && x.on_bf && !x.phased && g.is_creature(m) && super::marchesa::doomed(g, m)
         })
         .collect();
     let mut n = 0;

@@ -252,8 +252,10 @@ fn ai4_a_doomed_tombspawn_is_the_cheapest_thing_to_sacrifice() {
     gy_creatures(&mut g, P1, 0, 1);
     upkeep(&mut g, P1);
     let t = tombspawn(&g, P1, st)[0];
-    g.perm_mut(t).eot_kw.push("indestructible");
     let doomed = zones::sac_worth(&g, t);
+    g.perm_mut(t).eot_kw.push("indestructible");
+    // (it is no longer doomed once it cannot be destroyed: its value is the ordinary one while the Stairwell is out, too)
+    assert!((zones::sac_worth(&g, t) - values::pval(&g, t)).abs() < 1e-9);
     zones::die(&mut g, st, "destroy").unwrap();
     assert!(g.perm(t).on_bf);
     assert!(zones::sac_worth(&g, t) > doomed);

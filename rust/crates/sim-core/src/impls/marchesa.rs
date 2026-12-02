@@ -14,7 +14,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::values::{has, pval};
+use crate::engine::values::{has, indestructible, no_sac, pval};
 use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -323,6 +323,14 @@ pub const STAIR_PAY_RATIO: f64 = 1.5;
 pub const STAIR_DOOMED: f64 = 0.1;
 /// PROVISIONAL: threat value of the Stairwell for opposing removal (Grave Pact is 6.0)
 pub const STAIR_PVAL: f64 = 4.5;
+/// PROVISIONAL: with Eldrazi Monument out and the AI's Tombspawn made, it pays the cumulative upkeep only while the age
+/// counter is at most this (0: it lets the Stairwell go after one round)
+pub const STAIR_MON_PAY_AGES: i64 = 0;
+/// PROVISIONAL: what a kept Tombspawn is worth in `stair_cycle` under its controller's Eldrazi Monument (a permanent 3/3
+/// indestructible flier)
+pub const STAIR_MON_KEEP: f64 = 1.5;
+/// PROVISIONAL: the cast priority of the Stairwell with the controller's Eldrazi Monument out
+pub const STAIR_PRIO_MON: i32 = 70;
 
 /// the Stairwell is on the battlefield and phased in: its triggers happen
 fn stair_live(g: &Game, s: PermId) -> bool {
@@ -330,11 +338,12 @@ fn stair_live(g: &Game, s: PermId) -> bool {
     x.on_bf && !x.phased
 }
 
-/// m is a Tombspawn whose Stairwell is on the battlefield and phased in: it is destroyed at the next end step whatever
-/// happens (a phased-out Stairwell has no end-step trigger, so its tokens stay and are not doomed)
+/// m is a Tombspawn whose Stairwell is on the battlefield and phased in and that the destroy can kill: it is destroyed at
+/// the next end step whatever happens (a phased-out Stairwell has no end-step trigger, so its tokens stay and are not
+/// doomed; neither is an indestructible one, under Eldrazi Monument)
 pub fn doomed(g: &Game, m: PermId) -> bool {
     match g.perm(m).data.get(DataKey::Tombspawn) {
-        Some(&Val::Perm(s)) => g.perm(m).token && stair_live(g, s),
+        Some(&Val::Perm(s)) => g.perm(m).token && stair_live(g, s) && !indestructible(g, m),
         _ => false,
     }
 }
@@ -462,6 +471,10 @@ fn cumulative_upkeep(g: &mut Game, src: PermId, ctl: PlayerId) -> Res {
 /// the AI's payment: `cycle` says whether another round is worth the mana (an upkeep is a whole turn's mana), and
 /// Tombspawn sacrificed to Phyrexian Altar or Ashnod's Altar make the mana the lands lack
 fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bool> {
+    // with Eldrazi Monument out and its own Tombspawn made, it is let go after one round (limit M9)
+    if monument_live(g, p) && age > STAIR_MON_PAY_AGES && tombspawn_of(g, src).iter().any(|&m| g.perm(m).owner == p) {
+        return Ok(false);
+    }
     if age > STAIR_AGE_CAP || stair_cycle(g, p) < STAIR_PAY_RATIO * 2.0 * age as f64 {
         return Ok(false);
     }
@@ -546,7 +559,10 @@ fn destroy_tombspawn(g: &mut Game, src: PermId) -> Res {
     if victims.is_empty() {
         return Ok(());
     }
-    crate::glog!(g, "    Tombstone Stairwell: {} Tombspawn are destroyed", victims.len());
+    let n = victims.iter().filter(|&&m| !indestructible(g, m)).count();
+    if n > 0 {
+        crate::glog!(g, "    Tombstone Stairwell: {} Tombspawn are destroyed", n);
+    }
     g.batch += 1; // creatures destroyed together die simultaneously
     let prev_batch = g.cur_batch.replace(g.batch);
     let prev_noregen = std::mem::replace(&mut g.noregen, true);
@@ -599,7 +615,9 @@ fn stair_cycle(g: &Game, p: PlayerId) -> f64 {
     let opps = (alive - 1.0).max(1.0);
     let mine = gy_creatures(g, p) as f64;
     let bats = if controls_named(g, p, "Mirkwood Bats") { opps } else { 0.0 };
-    let per_mine = stair_death_value(g, p) + bats + STAIR_FODDER;
+    // under Eldrazi Monument your tokens do not die: one is worth a kept 3/3 indestructible flier, not its death
+    let per_mine =
+        if monument_live(g, p) { bats + STAIR_MON_KEEP } else { stair_death_value(g, p) + bats + STAIR_FODDER };
     // the value of an opponent's Tombspawn dying to p: each Blood Artist (and the like) 1, Syr Konrad one for each opponent
     let artists = g
         .player(p)
@@ -635,7 +653,8 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let opps = (g.players.iter().filter(|q| q.alive).count() as f64 - 1.0).max(1.0);
     let bats = if controls_named(g, p, "Mirkwood Bats") { opps } else { 0.0 };
     let dv = stair_death_value(g, p);
-    if dv + bats < 1.0 && common::outlets(g, p).is_empty() {
+    let mon = monument_live(g, p);
+    if !mon && dv + bats < 1.0 && common::outlets(g, p).is_empty() {
         return 0;
     }
     if stair_cycle(g, p) < STAIR_CAST_MIN {
@@ -652,7 +671,7 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if crawler && controls_named(g, p, "Phyrexian Altar") && dv >= 1.0 && !other_zombie {
         return STAIR_PRIO_CRAWLER;
     }
-    STAIR_PRIO
+    if mon { STAIR_PRIO_MON } else { STAIR_PRIO }
 }
 
 pub fn register_stairwell(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -662,6 +681,162 @@ pub fn register_stairwell(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.leaves = Some(stairwell_leaves);
     c.prio = Some(stairwell_prio);
     c.pval = Some(STAIR_PVAL);
+    Ok(())
+}
+
+// ================================================================== Eldrazi Monument
+// {5} Artifact. Creatures you control get +1/+1 and have flying and indestructible. At the beginning of your upkeep,
+// sacrifice a creature. If you can't, sacrifice this artifact.
+//
+// The three statics are compiled (data/card_overrides.toml pins them: layers 6 and 7c, tokens and later arrivals
+// included). Card code: the upkeep sacrifice (`upkeep`, marked late so it resolves after the controller's other upkeep
+// triggers: the Stairwell's tokens and Ophiomancer's Snake can pay it), the cast rule (`prio`) and the removal value
+// (`pval`). The AI reads that must see indestructible and flying granted by it are gated on `monument_live` (one bool,
+// `g.monument_deck`, in any game where no library held a Monument). The AI numbers are PROVISIONAL: guesses nothing has
+// tuned, accepted by JD as such (2026-12-01) and to be tuned from the paired run.
+pub const MONUMENT: &str = "Eldrazi Monument";
+/// PROVISIONAL: threat value of the Monument for opposing removal (Grave Pact is 6.0)
+pub const MON_PVAL: f64 = 5.0;
+/// PROVISIONAL: extra threat while its controller holds Tombspawn of a live Stairwell (removing it kills the army)
+pub const MON_PVAL_STAIR: f64 = 3.0;
+/// PROVISIONAL: the cast priority of the Monument (the plan's outlets and payoffs are 60)
+pub const MON_PRIO: i32 = 55;
+/// PROVISIONAL: the cast priority with `MON_WIDE` or more creatures
+pub const MON_PRIO_WIDE: i32 = 62;
+/// PROVISIONAL: a board this wide makes an anthem and wipe protection worth more
+pub const MON_WIDE: usize = 4;
+/// PROVISIONAL: the cast priority when its controller's Tombspawn are doomed now (the Monument saves the wave)
+pub const MON_PRIO_STAIR: i32 = 80;
+/// PROVISIONAL: added to the sacrifice value of a creature under its controller's Monument (it is a permanent
+/// indestructible flier: kept unless one death pays about 4)
+pub const MON_KEEP: f64 = 1.0;
+
+/// p controls a phased-in Eldrazi Monument that has its abilities: the gate of every Monument-aware AI read. One bool
+/// read (`g.monument_deck`) in any game where no library held a Monument.
+pub fn monument_live(g: &Game, p: PlayerId) -> bool {
+    g.monument_deck
+        && g.player(p).perms.iter().any(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == MONUMENT)
+        })
+}
+
+/// m is a creature under its controller's live Monument that cannot be destroyed (a destroy-wipe or a lethal block
+/// does nothing to it; -X/-X, exile, bounce and sacrifice still do)
+pub fn monument_shields(g: &Game, m: PermId) -> bool {
+    g.is_creature(m) && monument_live(g, g.perm(m).owner) && indestructible(g, m)
+}
+
+/// how much the Monument's sacrifice minds losing m: 0 a token or a creature borrowed until end of turn; 1 one that
+/// comes back (Marchesa's return, Mikaeus's undying, printed undying); 3 a key piece (the commander, Mikaeus,
+/// Yawgmoth); 2 the rest
+fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
+    let x = g.perm(m);
+    if x.token || g.player(p).borrowed.contains(&m) {
+        return 0;
+    }
+    if returns(g, m) {
+        return 1;
+    }
+    if let Some(cd) = x.cd {
+        let d = g.db.get(cd);
+        let back = x.plus <= 0
+            && x.orig == p
+            && !g.player(p).is_commander(cd)
+            && !repl::no_graveyard(g, p)
+            && ((has(g, p, Tag::Mikaeus) && d.creature && !d.tag(Tag::Human) && !d.tag(Tag::Mikaeus) && !x.undying)
+                || d.has_kw("undying"));
+        if back {
+            return 1;
+        }
+        if x.is_cmd || matches!(&*d.name, "Mikaeus, the Unhallowed" | "Yawgmoth, Thran Physician") {
+            return 3;
+        }
+    }
+    2
+}
+
+/// the creature the Monument eats: lowest tier, then the lowest sacrifice value (edict_nth's reading)
+fn monument_fodder(g: &Game, p: PlayerId, cr: &[PermId]) -> Option<PermId> {
+    crate::ai::values::read_as(g, p, || {
+        min_by(cr, |m| 100.0 * mon_tier(g, p, m) as f64 + sac_worth(g, m) + crate::ai::table_fixes::steal_cost(g, p, m))
+    })
+}
+
+/// at the beginning of your upkeep: sacrifice a creature; if you can't, sacrifice this artifact. Not an intervening
+/// "if": it resolves even if the Monument has left (then there is no artifact to sacrifice).
+fn monument_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    let ctl = crate::engine::hooks::trigger_controller(g, src);
+    if p != ctl {
+        return Ok(()); // "your upkeep" only (no trigger at another player's upkeep)
+    }
+    if !trigger_window(g, ctl, Some(src), "sacrifice a creature", Some(4.0))? {
+        return Ok(());
+    }
+    let cr: Vec<PermId> = g
+        .player(ctl)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && g.is_creature(m) && !no_sac(g, m)
+        })
+        .collect();
+    if cr.is_empty() {
+        if g.perm(src).on_bf && g.perm(src).owner == ctl {
+            crate::glog!(g, "    {} controls no creature: Eldrazi Monument is sacrificed", g.player(ctl).name);
+            die(g, src, "sac")?;
+        }
+        return Ok(());
+    }
+    if human_of(g, ctl).is_some() {
+        return choices::sacrifice_creature(g, ctl, &cr, "Eldrazi Monument: sacrifice a creature");
+    }
+    let m = monument_fodder(g, ctl, &cr).expect("cr is not empty");
+    crate::glog!(g, "    {} sacrifices {} to Eldrazi Monument", g.player(ctl).name, g.perm(m).name);
+    die(g, m, "sac")
+}
+
+/// the cast rule: not with fewer than two creatures and one expendable, unless the table makes a body before its trigger
+/// resolves (Ophiomancer, or a live Stairwell with creature cards in the graveyard); 80 when its Tombspawn are doomed
+/// now, 62 on a wide board, else 55
+fn monument_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+    let cr: Vec<PermId> =
+        g.player(p).perms.iter().copied().filter(|&m| !g.perm(m).phased && g.is_creature(m)).collect();
+    let exp = cr.iter().filter(|&&m| mon_tier(g, p, m) <= 1).count();
+    let stair =
+        g.player(p).perms.iter().any(|&m| &*g.perm(m).name == STAIRWELL && stair_live(g, m)) && gy_creatures(g, p) >= 1;
+    let engine = controls_named(g, p, "Ophiomancer") || stair;
+    if !(engine || (cr.len() >= 2 && exp >= 1)) {
+        return 0;
+    }
+    if cr.iter().any(|&m| doomed(g, m) && g.perm(m).owner == p) {
+        return MON_PRIO_STAIR;
+    }
+    if cr.len() >= MON_WIDE { MON_PRIO_WIDE } else { MON_PRIO }
+}
+
+/// opposing removal aims at a Monument whose controller holds Tombspawn of a live Stairwell (removing it kills the army)
+pub fn monument_threat(g: &Game, m: PermId) -> f64 {
+    let x = g.perm(m);
+    if &*x.name != MONUMENT || !x.on_bf {
+        return 0.0; // every other permanent: one name compare, no change
+    }
+    let p = x.owner;
+    let army = g.player(p).perms.iter().any(|&t| {
+        let y = g.perm(t);
+        y.token && !y.phased && matches!(y.data.get(DataKey::Tombspawn), Some(&Val::Perm(s)) if stair_live(g, s))
+    });
+    if army { MON_PVAL_STAIR } else { 0.0 }
+}
+
+pub fn register_monument(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let c = r.card(db, MONUMENT)?;
+    c.upkeep = Some(monument_upkeep);
+    c.prio = Some(monument_prio);
+    c.pval = Some(MON_PVAL);
+    *c = c.late(Event::Upkeep); // after the controller's other upkeep triggers: the Stairwell's tokens can pay it
     Ok(())
 }
 
@@ -677,5 +852,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Hellkite Tyrant")?.upkeep = Some(tyrant);
     r.card(db, "Accursed Marauder")?.etb = Some(marauder);
     register_stairwell(r, db)?;
+    register_monument(r, db)?;
     Ok(())
 }
