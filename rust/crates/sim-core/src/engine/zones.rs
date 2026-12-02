@@ -2454,6 +2454,19 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
 }
 
+/// use up the `discard_pending` entry of card c of q's (a card a discard put in q's graveyard, not yet taken out by one
+/// of the triggers that act on "that card"): false when there is none, so the trigger finds nothing to act on
+pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
+    let pl = g.player_mut(q);
+    match pl.discard_pending.iter().position(|&x| x == c) {
+        Some(i) => {
+            pl.discard_pending.remove(i);
+            true
+        }
+        None => false,
+    }
+}
+
 /// the body of `discard_cards`, run with the trigger queue held
 fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     let mut proper = crate::engine::values::hand_proper(g, q);
@@ -2478,6 +2491,9 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         if !back {
             crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
             to_gy.push(c);
+            if g.player(q).gy.contains(&c) {
+                g.player_mut(q).discard_pending.push(c); // the card the "that card" triggers look for
+            }
         }
     }
     if done.is_empty() {
@@ -2497,7 +2513,15 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         fire_trigger(g, Event::DiscardBatch, Call::Cards { p: q, cards: done.clone() })?;
     }
     for c in done {
-        tergrid_steal(g, q, c, q)?;
+        // Tergrid takes the card an entry stands for, and uses it up: the triggers of the discard then find nothing
+        if g.player(q).discard_pending.contains(&c) {
+            let here = |g: &Game| g.player(q).gy.iter().filter(|&&x| x == c).count();
+            let before = here(g);
+            tergrid_steal(g, q, c, q)?;
+            if here(g) < before {
+                take_discard_pending(g, q, c);
+            }
+        }
     }
     Ok(())
 }
