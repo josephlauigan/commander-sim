@@ -719,9 +719,8 @@ pub struct Player {
     pub lost_names: IndexMap<Sym, u32>,
     /// the last turn this player discarded
     pub discarded_turn: Option<TurnStamp>,
-    /// the cards a discard put in this player's graveyard that its "that card" triggers (Necropotence, Moonstone,
-    /// Containment Construct, Tergrid) have not taken out yet: one entry per card, used up by the trigger that takes it
-    /// (`zones::take_discard_pending`). Cleared at cleanup.
+    /// the cards a discard put in this player's graveyard that Tergrid's steal has not taken out yet: one entry per
+    /// card, used up by the steal that takes it (`zones::take_discard_pending`). Cleared at cleanup.
     pub discard_pending: Vec<CardId>,
     /// the cards of this player's with mayhem discarded this turn (kefka.rs)
     pub discard_log: Option<(TurnStamp, Vec<CardId>)>,
