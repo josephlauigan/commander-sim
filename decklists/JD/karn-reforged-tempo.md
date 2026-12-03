@@ -43,7 +43,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
   and lethal damage; Karn's upkeep mana pays for it. None of them stops an exile or bounce wipe. **Nevinyrral's Disk** ({4}, enters
   tapped; {1}, {T}: destroy all artifacts, creatures and enchantments) is a one-sided sweeper only while Darksteel Forge is out:
   Karn and every artifact we control are indestructible, the Disk included, so the opponents' permanents die and only a
-  nonartifact creature of ours (Molecule Man) goes with them. Without the Forge it destroys Karn and the whole artifact board,
+  nonartifact creature of ours (Molecule Man and any Eldrazi titan; Kozilek and Emrakul then shuffle your graveyard in) goes with them. Without the Forge it destroys Karn and the whole artifact board,
   so it is useless or harmful then: do not activate it. Karn's upkeep mana pays its {1}.
 
 ### The packages
@@ -121,8 +121,8 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
      Kozilek's Command). It is an artifact, so Karn's mana pays for it and it counts toward Karn's size and upkeep mana.
    - **What each titan costs:** {10} Kozilek, {10} Ulamog, {15} Emrakul at base; {8}, {8} and {13} with Eye of Ugin; {6}, {6} and {11} with Eye and
      the Incubator; {4}, {4} and {9} with Ugin, the Ineffable out as well (it takes {2} off every colourless spell). Lands and rocks pay all of it.
-   - **What Karn's mana does pay:** the Incubator, Eye's {7} tutor, Quicksilver Amulet's {4}, equip for Swiftfoot Boots or Lightning Greaves (haste for a
-     titan) and Grim Monolith's {4} untap (which turns Karn's mana into {C}{C}{C} from the Monolith that can pay for a titan). Mystic Forge lets you cast a
+   - **What Karn's mana does pay:** the Incubator, Eye's {7} tutor, Quicksilver Amulet's {4}, equip for Swiftfoot Boots (Lightning Greaves equips for {0}, so Karn's mana pays only the Boots' {1}; either gives a
+     titan haste) and Grim Monolith's {4} untap (which turns Karn's mana into {C}{C}{C} from the Monolith that can pay for a titan). Mystic Forge lets you cast a
      titan from the top of your library, paid with lands and rocks.
    - **The free routes keep the cast trigger:** Buster Sword's free cast on a combat hit of 10 or more damage (Kozilek, Ulamog) or 15 or more (Emrakul), and
      Molecule Man's miracle {0} on the first card you draw each turn. Quicksilver Amulet puts a titan in without casting it and loses the trigger.
@@ -201,7 +201,7 @@ Disclose before the game:
 - **The six Game Changers** above.
 - **Lock:** Karn, the Great Creator with Mycosynth Lattice (the opponents' lands can't be activated).
 - **Infinite card draw, no kill:** Sensei's Divining Top with Mystic Forge and Foundry Inspector (or Ugin, the Ineffable) draws the library; no card in the list turns it into damage. There is no infinite line that ends the game.
-- **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while ours are indestructible.
+- **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while our artifacts are indestructible.
 - **Land destruction:** Wasteland.
 - **Extra turn and annihilator:** Emrakul, the Aeons Torn takes one extra turn when it is cast, and it is banned in Commander, played here as JD's house rule. Ulamog (annihilator X), Kozilek (4) and Emrakul (6) make the defending player sacrifice that many permanents of their choice each time they attack, lands included; Ulamog also exiles half of an opponent's library when it is cast.
 - **Tutors:** Urza's Saga (an artifact with mana cost {0} or {1}), Expedition Map (a land) and Karn, the Great Creator's -2 (an artifact from exile).
