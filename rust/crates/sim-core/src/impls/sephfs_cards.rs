@@ -967,9 +967,9 @@ fn braids_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    // A person's hook is probed, then called again to resolve: the probe must not spend a lore counter.
-    // Preserve the AI path, including when another seat is a person.
-    let probe = g.trig_probe && crate::human::is_human(g, p);
+    // The hook is probed (run up to its trigger window, then stopped) and run again to resolve: the probe must not
+    // spend a lore counter. A probe runs in every game with a person at the table, for an AI seat's Saga too.
+    let probe = g.trig_probe;
     if !probe {
         g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
     }
@@ -1209,8 +1209,8 @@ fn gix_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    // As in braids_lore, a person's probe must leave the counter for the resolving call.
-    let probe = g.trig_probe && crate::human::is_human(g, p);
+    // As in braids_lore, a probe must leave the counter for the resolving call.
+    let probe = g.trig_probe;
     if !probe {
         g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
     }

@@ -271,6 +271,43 @@ fn a_persons_sagas_advance_once_with_another_upkeep_trigger_in_either_order() {
     }
 }
 
+// ================================================================== the AI at a table with a person
+#[test]
+fn an_ai_seats_braids_runs_one_chapter_per_upkeep_at_a_table_with_a_person() {
+    // the AI reads ahead to I before any person sits down; at its upkeeps the table has a person, so the upkeep trigger
+    // is probed and run again to resolve it
+    let mut g = game();
+    token(&mut g, P0, 1);
+    hand(&mut g, P1, &["Sol Ring"]);
+    cast_braids(&mut g);
+    assert_eq!(lore(&g), Some(1), "the AI reads ahead to I");
+    bury(&mut g, P0, "Massacre Wurm");
+    person(&mut g, P1, vec![]);
+    g.active = Some(P0);
+    turn::upkeep(&mut g, P0).unwrap();
+    assert_eq!(lore(&g), Some(2), "only chapter II ran in the first upkeep");
+    assert!(in_hand(&g, P0, "Massacre Wurm"), "chapter II returned the creature card");
+    assert!(has_perm(&g, P0, BRAIDS), "still there for III");
+    turn::upkeep(&mut g, P0).unwrap();
+    assert!(!has_perm(&g, P0, BRAIDS), "sacrificed after III");
+}
+
+#[test]
+fn an_ai_seats_gix_runs_one_chapter_per_upkeep_at_a_table_with_a_person() {
+    const GIX: &str = "The Cruelty of Gix";
+    let mut g = game();
+    g.player_mut(P0).life = 10; // too little to pay for the tutor, so the AI reads ahead to I
+    let saga = perm(&mut g, P0, GIX);
+    assert_eq!(g.perm(saga).data.int(DataKey::Lore), 1, "the AI reads ahead to I");
+    person(&mut g, P1, vec![]);
+    g.active = Some(P0);
+    turn::upkeep(&mut g, P0).unwrap();
+    assert!(g.perm(saga).on_bf, "only chapter II ran in the first upkeep");
+    assert_eq!(g.perm(saga).data.int(DataKey::Lore), 2);
+    turn::upkeep(&mut g, P0).unwrap();
+    assert!(!g.perm(saga).on_bf, "sacrificed after III");
+}
+
 // ================================================================== the AI is unchanged
 #[test]
 fn an_ai_seat_still_starts_on_two_with_a_returnable_creature_and_asks_nothing() {
