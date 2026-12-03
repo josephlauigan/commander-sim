@@ -20,7 +20,7 @@ fn every_deck_finishes_games_at_every_tier() {
             played += 1;
         }
     }
-    assert_eq!(played, 49); // seven decks of yours x seven tiers (karn_reforged registered 2026-11-26, trostani 2026-11-27)
+    assert_eq!(played, 56); // eight decks of yours x seven tiers (karn_reforged registered 2026-11-26, trostani 2026-11-27, gix 2026-12-03)
 }
 
 #[test]
