@@ -272,6 +272,7 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
             g.player_mut(p).perms.push(a);
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
             permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created
+            crate::impls::self_mill::army_entered(g, p, a)?; // Liliana the Repentant: the Army is a creature entering
             a
         }
     };

@@ -51,6 +51,7 @@
 # 2026-12-01 (JD): Marchesa: JD does not own Stitcher's Supplier (it had been recorded `have` on his word in the Bracket 3 change); it goes out for Fleshbag Marauder (`proxy`, PROVISIONAL: JD's choice; not recorded as owned).
 # 2026-12-01 (JD): Tombstone Stairwell (Marchesa) and Kozilek's Command (Karn, Legacy Reforged) are his copies now: `proxy` => `have`.
 # 2026-12-02 (JD): Marchesa deck: Thraximundar (his copy: `have`) is now the commander; Marchesa, the Black Rose moves into the 99 for Black Market Connections (a `proxy`, out).
+# 2026-12-02 (JD): Marchesa deck: Liliana the Repentant, Unmarked Grave, Stitcher's Supplier (his copy: `have`) and Dark Matter Manipulator come in for Altar of Dementia, Grim Tutor, Talisman of Indulgence and Talisman of Creativity (all four `proxy`, out); the three new non-Supplier cards are `proxy` (PROVISIONAL: not recorded as owned).
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
@@ -194,6 +195,7 @@ have = [
   "Shivan Reef",
   "Skullclamp",
   "Sorin, Imperious Bloodlord",
+  "Stitcher's Supplier",
   "Sulfur Falls",
   "Talisman of Dominance",
   "Terminate",
@@ -207,17 +209,17 @@ have = [
   "Yawgmoth, Thran Physician",
 ]
 proxy = [
-  "Altar of Dementia",
   "Badlands",
   "Beseech the Mirror",
   "Blood Crypt",
   "Bloodstained Mire",
   "Cabal Ritual",
   "Counterspell",
+  "Dark Matter Manipulator",
   "Diabolic Intent",
   "Drowned Catacomb",
   "Fleshbag Marauder",
-  "Grim Tutor",
+  "Liliana the Repentant",
   "Luxury Suite",
   "Mikaeus, the Unhallowed",
   "Morphic Pool",
@@ -226,9 +228,8 @@ proxy = [
   "Sol Ring",
   "Steam Vents",
   "Syr Konrad, the Grim",
-  "Talisman of Creativity",
-  "Talisman of Indulgence",
   "Underground Sea",
+  "Unmarked Grave",
   "Volcanic Island",
   "Watery Grave",
 ]

@@ -6,7 +6,7 @@ default = "plan"
 prio = 90
 
 [[prio]]
-cards = ["Viscera Seer", "Carrion Feeder", "Woe Strider", "Ashnod's Altar", "Phyrexian Altar", "Altar of Dementia", "Yawgmoth, Thran Physician"]
+cards = ["Viscera Seer", "Carrion Feeder", "Woe Strider", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician"]
 value = 60
 
 [[prio]]

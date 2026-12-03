@@ -489,7 +489,6 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 
 ```
 1 Accursed Marauder
-1 Altar of Dementia
 1 An Offer You Can't Refuse
 1 Arcane Denial
 1 Arcane Signet
@@ -513,6 +512,7 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Command Tower
 1 Counterspell
 1 Crumbling Necropolis
+1 Dark Matter Manipulator
 1 Deadly Dispute
 1 Diabolic Intent
 1 Diabolic Tutor
@@ -526,9 +526,9 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Grave Pact
 1 Grave Titan
 1 Grim Servant
-1 Grim Tutor
 1 Hexing Squelcher
 1 Lash of the Balrog
+1 Liliana the Repentant
 1 Luxury Suite
 1 Marchesa, the Black Rose
 1 Marionette Apprentice
@@ -556,17 +556,17 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Steam Vents
+1 Stitcher's Supplier
 1 Sulfur Falls
 1 Syr Konrad, the Grim
-1 Talisman of Creativity
 1 Talisman of Dominance
-1 Talisman of Indulgence
 1 Terminate
 1 Thraximundar
 1 Tombstone Stairwell
 1 Triskelion
 1 Underground River
 1 Underground Sea
+1 Unmarked Grave
 1 Unsummon
 1 Viscera Seer
 1 Volcanic Island
