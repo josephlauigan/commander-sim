@@ -7303,14 +7303,14 @@
       "tier": "t5"
     },
     {
-      "answers": 27,
+      "answers": 29,
       "answers_by_seat": {
-        "marchesa": 27
+        "marchesa": 29
       },
       "deck": "marchesa",
-      "events": 74,
-      "game_hash": "dd3e19fd98d9723b",
-      "hash": "8c356a70a9f67b26",
+      "events": 78,
+      "game_hash": "c1710e048be8d785",
+      "hash": "d2940b323cd3227c",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7333,8 +7333,8 @@
       },
       "deck": "marchesa",
       "events": 77,
-      "game_hash": "7790680947436899",
-      "hash": "ea6e4d6fcdf10571",
+      "game_hash": "46a778262b758821",
+      "hash": "e550fedb544c4b53",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

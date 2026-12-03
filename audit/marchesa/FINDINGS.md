@@ -1,9 +1,34 @@
-# Marchesa, the Black Rose — findings (living file)
+# Thraximundar (deck key `marchesa`) — findings (living file)
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tried and why it did or didn't
-work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs Marchesa's matched
+work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs the deck's matched
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/marchesa-grixis-sacrifice-recursion.md`; the
 plan file is `data/plans/marchesa.toml`.
+
+## 2026-12-02: Thraximundar as commander, Marchesa for Black Market Connections (JD's choice; simulated)
+JD approved the change on 2026-12-02 after two paired runs; the adopted list is the list that was simulated. The deck key stays `marchesa`; its name in `data/my_decks.toml` is now Thraximundar. Raw output: `audit/marchesa/2026-12-02-thraximundar/` (`seed-500000-combined.txt`, `seed-600000-arms.txt`).
+- **What changed (a package pair):** commander Marchesa, the Black Rose => Thraximundar; Marchesa goes into the 99 in place of Black Market Connections (a `proxy`, out). The printing is Secret Lair 142 (`1 Thraximundar (sld) 142`); Thraximundar is JD's copy (`have`).
+- **Why:** JD wanted a less common commander with a borderless or special-foil printing. The engine facts that make Marchesa work as a card beside him: Thraximundar gains a +1/+1 counter from every creature any player sacrifices, so with Marchesa out he is nearly always a creature that dies with a counter and comes back at the next end step with no tax; Mikaeus gives him (a non-Human Zombie) undying first. Marchesa's own dethrone also gives him counters when he attacks the life leader.
+- **Checks:** both cards are Commander-legal (`legalities.commander` legal), both are UBR and fit the deck's `ident` UBR, neither is a Game Changer (the deck keeps two), the cut was in the list (`data/decks.json` before this change), the list is singleton and 100 cards (`cardgen validate`).
+- **Counts after (before), commander not counted:** spells 65 (65); lands 34 (34); creatures 26 (25: Marchesa joins; Triskelion and Arnim Zola counted as creatures); enchantments 5 (6); artifacts 12 (12) apart from the two artifact creatures.
+- **Job lost:** Black Market Connections's Treasure, card or 3/2 changeling at each precombat main phase, paid for with life. **Job gained:** a commander that edicts a player on every attack and grows from every creature sacrificed; Marchesa as a card the tutors can find (and the counters and returns she supplies, now only once she is out).
+- **Paired results (loose, 3,000 games per list per tier, look-ahead, explain on; win rate points, paired noise in brackets):**
+  - Seed 500000, commander and Marchesa for Black Market Connections together: t3 +2.7 (1.8), t4 +0.3 (1.7); the average over t3-t4 is about +1.5.
+  - Seed 600000, commander only: t3 +3.2 (1.7), t4 +0.3 (1.7); average about +1.75.
+  - Seed 600000, both changes together: t3 +3.0 (1.7), t4 +1.1 (1.7); average about +2.05.
+  - The two combined runs together are about +1.8 (noise 0.9). Marchesa in the 99 against Black Market Connections is a wash within the noise: the commander swap carries the effect.
+  - Baselines: 15.5 (t3) and 14.2 (t4) on seed 500000; 14.5 and 14.9 on seed 600000.
+- **Costs seen (explain output):** he is cast in 56-58% of games at t3 and 47-50% at t4; his first resolution is about turn 7.0-7.5 against 4.6-4.8 for Marchesa as commander; he is out by turn 6 in about 20% of games against about 79%; t4 damage per game is about 1.1 to 1.7 lower, with the win rate flat or up; Marchesa as a card is drawn in 16-17.5% of games (cast in 67-75% of those), so the protection she gives him is present in a minority of games.
+- **Bracket reading:** unchanged, Bracket 3 with a Rule 0 note (the 2026-12-01 reading, about 75% confident). Thraximundar is not a Game Changer and adds no combo; under a loop that already wins he only grows larger. Marchesa is now a card drawn in 16-17.5% of games, so the Marchesa + Mikaeus + Marauder engine comes up less often than with her as the commander.
+- **Model status:** Thraximundar is Full; his limits are named in the override note (`data/card_overrides.toml`).
+- **Limits (named in the override note; JD accepted L1 to L6 on 2026-12-02):**
+  - L1 if control of him changes while a counter trigger is queued, the counter choice goes to the new controller (the hook reads the source's current controller).
+  - L2 a sacrificed animated land gives no counter (a land sacrifice carries the card, not the permanent).
+  - L3 Rest in Peace and Hushbringer drop the Sacrifice event for every card that listens for it, on the death path, not only for him (shared and pre-existing; Mirkwood Bats misses its drain the same way).
+  - L4 Mikaeus-undying gaps for a commander: a destroy-all that kills Mikaeus first loses the undying granted to him (a sequential wipe); the undying return overwrites counter replacement and prohibition effects such as Doubling Season and Solemnity; a commander borrowed by an opponent cannot use that player's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; a human owner is not offered the command-zone choice when undying returns him (the engine never offered it for creature commanders).
+  - L5 the small engine change in `engine/zones.rs` `die_rest` that lets a commander return through Mikaeus's undying.
+  - L6 AI: it declines his counter while its own Mikaeus is out and he has no counter (even with Marchesa out, and even when the counter would be lethal commander damage), has no threat rating for him in the opponents' value table, and its sacrifice valuation (`sac_worth`, `sac_doomed`, `sac_before_wipe`) does not count the counter he gains.
+- **To check next:** his cast rate and turn at t3 and t4; how often Marchesa returns him; the Stairwell and Monument lines with him; Black Market Connections's lost Treasure and draw in the explain output; the Commander Spellbook refetch (`data/spellbook/marchesa.json` still lists Marchesa as commander and the old list; no test or sim reads it, and a refetch needs JD's approval).
 
 ## 2026-12-01 (latest): Eldrazi Monument for Walking Ballista, Fleshbag Marauder for Stitcher's Supplier (JD's choices; engine model Approximate; not simulated)
 JD approved the Monument swap on 2026-12-01 after Opus's strategy review (`/tmp/handoff/opus-monument-stairwell.md`) and chose Fleshbag Marauder himself because he does not own Stitcher's Supplier. Opus designed the Monument's engine model (`/tmp/handoff/opus-monument-design.md`), a Sonnet built it, a fresh Sonnet reviewed it adversarially (Sol was out of usage), Opus did the final review (approved with changes: a wipe that destroys the Monument with your creatures must not kill the creatures after it, and the Marauder engine's rate and its Accursed Marauder source had to be named; both fixed). No paired run has been made.
