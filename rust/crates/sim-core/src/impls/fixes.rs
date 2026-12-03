@@ -417,9 +417,12 @@ fn gamble(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let pl = g.player_mut(p);
         remove_card(&mut pl.hand, x);
         pl.gy.push(x);
+        g.discard_events += 1;
+        let ev = g.discard_events; // its own discard event, so Necropotence's "that card" finds it (it does not go through `discard_cards`)
+        g.player_mut(p).discard_pending.push((x, ev));
         crate::glog!(g, "    Gamble discards {}", g.db.get(x).name);
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev: 0 })?;
+            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev })?;
         }
     }
     Ok("gy")

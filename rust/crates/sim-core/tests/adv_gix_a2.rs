@@ -1007,3 +1007,39 @@ fn a_person_with_a_swamp_stops_for_cycling_on_an_opponents_turn() {
     let _h = seat(&mut g, P0, vec![]);
     assert!(sim_core::human::human::can_respond(&g, P0));
 }
+
+// ======================================================== Gamble's own discard event
+/// P0 casts Gamble with one other card in hand and one in the library; returns the two cards Gamble could discard
+fn gamble_table(necro: bool) -> (Game, [CardId; 2]) {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    if necro {
+        perm(&mut g, P0, NECRO);
+    }
+    lands(&mut g, P0, "Mountain", 1, false);
+    clear_hand(&mut g, P0);
+    let gamble = hand(&mut g, P0, &["Gamble", "Swamp"])[0];
+    let other = card(&g, "Swamp");
+    let found = card(&g, "Dark Ritual");
+    g.player_mut(P0).library = vec![found];
+    cast::cast_card(&mut g, P0, gamble, "hand", Ctx::default()).unwrap();
+    (g, [other, found])
+}
+
+#[test]
+fn gambles_random_discard_is_exiled_by_necropotence() {
+    let (g, [a, b]) = gamble_table(true);
+    let gone: Vec<CardId> = [a, b].into_iter().filter(|c| !g.player(P0).hand.contains(c)).collect();
+    assert_eq!(gone.len(), 1, "Gamble discarded one card at random: hand {:?}", g.player(P0).hand);
+    assert_eq!(g.player(P0).exile, gone, "Necropotence exiled the discarded card");
+    assert!(!g.player(P0).gy.contains(&gone[0]), "and it is not in the graveyard");
+    assert!(g.player(P0).discard_pending.is_empty(), "its entry was used up");
+}
+
+#[test]
+fn gambles_random_discard_goes_to_the_graveyard_without_necropotence() {
+    let (g, [a, b]) = gamble_table(false);
+    let gone: Vec<CardId> = [a, b].into_iter().filter(|c| !g.player(P0).hand.contains(c)).collect();
+    assert_eq!(gone.len(), 1, "Gamble discarded one card at random: hand {:?}", g.player(P0).hand);
+    assert!(g.player(P0).gy.contains(&gone[0]) && g.player(P0).exile.is_empty());
+}
