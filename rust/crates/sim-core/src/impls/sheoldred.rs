@@ -97,14 +97,14 @@ fn gy_creatures(g: &Game, p: PlayerId) -> Vec<CardId> {
     g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect()
 }
 
-fn selfpt_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+pub(crate) fn selfpt_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src {
         g.selfpt = true;
     }
     Ok(())
 }
 
-fn selfpt_as(g: &mut Game, _p: PlayerId, _m: PermId) -> Res {
+pub(crate) fn selfpt_as(g: &mut Game, _p: PlayerId, _m: PermId) -> Res {
     g.selfpt = true;
     Ok(())
 }

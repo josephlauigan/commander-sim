@@ -107,6 +107,7 @@ Curiosity | Etb | S
 Curse of Opulence | Etb | S
 Dack Fayden, Helping Hand | Etb | T
 Dakkon Blackblade | Etb | S |  | a state registration (size rule)
+Dark Matter Manipulator | Etb | S |  | a state registration (size rule)
 Daxos, Blessed by the Sun | Etb | S
 Daybreak Coronet | Etb | S
 Deluge Virtuoso | Etb | T
@@ -253,6 +254,8 @@ Latulla's Orders | Etb | S
 Lena, Selfless Champion | Etb | T
 Light of Promise | Etb | S
 Light-Paws, Emperor's Voice | Etb | T
+Liliana the Repentant | Etb | T
+Liliana the Repentant | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Linvala, the Preserver | Etb | T
 Loki's Scepter | Etb | T
 Loran of the Third Path | Etb | T

@@ -11,8 +11,8 @@ tiers = ["t3", "t4"]
 
 [marchesa]
 file = "JD/marchesa-grixis-sacrifice-recursion.md"
-name = "Marchesa"
-commander = "Marchesa, the Black Rose"
+name = "Thraximundar"
+commander = "Thraximundar"
 ident = "UBR"
 tiers = ["t3", "t4"]
 

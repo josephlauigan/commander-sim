@@ -1,0 +1,266 @@
+ 905G
+   Compiling libc v0.2.190
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling rustls-webpki v0.103.15
+   Compiling rustls v0.23.45
+   Compiling ureq v2.12.1
+   Compiling cardgen v0.1.0 (/home/joseph/projects/wt-thraximundar/rust/crates/cardgen)
+warning: unused import: `HashMap`
+  --> crates/cardgen/src/ownership.rs:22:44
+   |
+22 | use std::collections::{BTreeMap, BTreeSet, HashMap};
+   |                                            ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cardgen` (lib) generated 1 warning (run `cargo fix --lib -p cardgen` to apply 1 suggestion)
+   Compiling sim-cli v0.1.0 (/home/joseph/projects/wt-thraximundar/rust/crates/sim-cli)
+warning: function `new_problems` is never used
+  --> crates/sim-cli/src/swapcmd.rs:96:8
+   |
+96 | pub fn new_problems(
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sim-cli` (bin "commander-sim") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.51s
+Cards modeled from Scryfall text (check the abilities below):
+   Thraximundar [pool] C 4UBR :: leg pow=6 tgh=6 haste
+   Marchesa, the Black Rose [pool] C 1UBR :: leg human wizard pow=3 tgh=3 marchesa
+Model status of the swapped-in cards (cardgen audit):
+  Thraximundar: Full (haste, 6/6, a commander (command zone, tax); card code (impls/thraximundar.rs): whenever it attacks, the player it attacks (its own target in a split attack) sacrifices a creature of their choice, even if it has left or changed control by then (the AI gives up the creature it values least, a person is asked); whenever a player sacrifices a creature (an outlet, an edict, a cost, any player's, a creature token too), a separate trigger each, you may put a +1/+1 counter on it; Food, Treasure, Clue and Blood tokens, lands, noncreature permanents and anything destroyed give none; the AI declines the counter only while its own Mikaeus, the Unhallowed is out and it has no counter yet (a counter turns its undying off))
+  Marchesa, the Black Rose: Full (dethrone, and other creatures you control have dethrone; a creature you control with a +1/+1 counter that dies (a stolen one too, and those dying in the same wipe as Marchesa) returns under your control at the beginning of the next end step; she returns herself from the command zone the same way)
+
+Model coverage (cardgen audit statuses of the 99 + commander; names: Unmodeled, then Partial, commander and engine cards first, at most 5):
+  marchesa                    100 cards: Full 94, Full-auto 2, Approximate 4, Partial 0, Unmodeled 0
+  marchesa (swapped)          100 cards: Full 94, Full-auto 2, Approximate 4, Partial 0, Unmodeled 0
+  opponents Tier 3 (High B3)  5 decks, 500 cards: Full 444, Full-auto 37, Approximate 19, Partial 0, Unmodeled 0
+  opponents Tier 4 (Low B4)   5 decks, 500 cards: Full 435, Full-auto 37, Approximate 28, Partial 0, Unmodeled 0
+
+Preflight (--no-preflight skips it): is each swapped-in card ever cast by marchesa's AI?
+  AI: Thraximundar: priority 90 (generic)
+  AI: Marchesa, the Black Rose: priority 60 (generic)
+200 games (preflight dry run: swapped list, 200 per profile on t3), adaptive AI, 24 worker threads: about 0 seconds
+  progress  10.0%  0m00s elapsed, ~0m00s left
+  progress  20.0%  0m00s elapsed, ~0m00s left
+  progress  30.0%  0m00s elapsed, ~0m00s left
+  progress  40.0%  0m00s elapsed, ~0m00s left
+  progress  50.0%  0m00s elapsed, ~0m00s left
+  progress  60.0%  0m00s elapsed, ~0m00s left
+  progress  70.0%  0m00s elapsed, ~0m00s left
+  progress  80.0%  0m00s elapsed, ~0m00s left
+  progress  90.0%  0m00s elapsed, ~0m00s left
+  progress 100.0%  0m00s elapsed, ~0m00s left
+  dry run: 200 adaptive-AI games per profile (loose) of the swapped list vs Tier 3 (High B3)
+  dry run: commander Thraximundar: cast in 61.0% of games (122)
+  dry run: Marchesa, the Black Rose: drawn in 21.5% of games (43), cast in 79.1% of those (34)
+
+12,200 games (current list and the swapped one, 3,000 per list per tier, profile loose), lookahead AI, 24 worker threads: about 25 minutes
+Swaps: commander Marchesa, the Black Rose -> Thraximundar; Black Market Connections -> Marchesa, the Black Rose
+
+=== Marchesa vs Tier 3 (High B3): baseline vs variant (paired, same opponents and draws) ===
+[loose       ] win  15.5% ->  18.2%  (delta +2.7 pts, noise ±1.8, paired)   n=3000
+               eliminated by (variant): Atraxa 10.1%  Marwyn 18.8%  Aurelia 20.2%  Tergrid 19.7%  Korvold 12.4%
+               game ends (baseline): timeout 10 (0.3%), engine step cap 0, no winner 0
+               game ends (variant):  timeout 9 (0.3%), engine step cap 0, no winner 0
+VERDICT: BETTER under the loose profile (the only one run)
+
+--- What changed, by strength axis (marchesa) ---
+  Each cell: current -> new, change, and the noise band (±2 standard errors) for that change.
+  * = the change is larger than its noise band, so it is unlikely to be luck.
+  game plan for marchesa: 
+                                                                     [loose]                
+
+  Outcome
+    Win rate                                          15.5% ->  18.2%  +2.7pt   ±1.9*
+    Rounds survived (or game length)                   9.89 ->  10.16   +0.27  ±0.14*
+
+  Mana & consistency
+    Extra mulligans per game                           0.13 ->   0.13   +0.00  ±0.03 
+    Missed land drops, turns 1-5                       0.81 ->   0.82   +0.01  ±0.05 
+    Mana available on your turn 4                      4.11 ->   4.11   -0.00  ±0.05 
+    Mana available on your turn 6                      5.50 ->   5.48   -0.02  ±0.08 
+
+  Speed
+    Games where the game plan came online              7.9% ->   7.2%  -0.8pt   ±1.4 
+    Turn the game plan came online                     9.10 ->   8.95   -0.15  ±0.42 
+    Turn the commander first resolved                  4.81 ->   7.51   +2.71  ±0.12*
+
+  Card flow
+    Cards drawn per game (incl. draw step)            10.80 ->  10.94   +0.14  ±0.22 
+    Tutors resolved per game                           0.77 ->   0.81   +0.04  ±0.04 
+    Spells cast per game                               9.95 ->   9.63   -0.32  ±0.20*
+
+  Interaction
+    Counterspells cast                                 0.36 ->   0.38   +0.02  ±0.03 
+    Spot removal cast                                  0.96 ->   0.97   +0.00  ±0.05 
+    Board wipes cast                                   0.19 ->   0.19   +0.00  ±0.02 
+
+  Resilience
+    Protection used (HI/sac/Tidebinder/counter-war)    0.00 ->   0.00   +0.00  ±0.00 
+    Your key permanents removed by opponents           0.34 ->   0.46   +0.12  ±0.03*
+    Your spells countered                              0.02 ->   0.02   -0.00  ±0.01 
+
+  Threat & pressure
+    Damage dealt to opponents per game                23.49 ->  24.52   +1.04  ±1.48 
+      ...of which combat damage                       15.59 ->  17.76   +2.17  ±1.21*
+      ...of which magecraft / burn                     0.01 ->   0.00   -0.00  ±0.01 
+      ...of which drain triggers                       3.83 ->   3.43   -0.40  ±0.41 
+      ...of which other triggers                       3.86 ->   3.22   -0.64  ±0.52*
+
+--- Reading it ---
+  Outcome: the bottom line; everything else explains why it moved.
+    better - Win rate (both profiles)
+    better - Rounds survived (or game length) (both profiles)
+  Speed: how fast the deck does the thing it is built to do.
+    worse  - Turn the commander first resolved (both profiles)
+  Card flow: how many resources the deck sees; more cards seen means more options and fewer dead draws.
+    worse  - Spells cast per game (both profiles)
+  Resilience: how well the plan survives opposing interaction.
+    worse  - Your key permanents removed by opponents (both profiles)
+  Threat & pressure: how much the deck pushes the game toward a win.
+    better -   ...of which combat damage (both profiles)
+    worse  -   ...of which other triggers (both profiles)
+  With ~40 checks per run, one or two stars can appear by chance; trust the ones that show
+  up under both profiles, or that line up with the card's job.
+  Note: per-game counts rise with game length, so check 'Rounds survived' before reading
+  more cards drawn or more spells cast as a pure gain.
+
+-- Why: paired breakdown [loose profile, 3000 games per list, same seeds] --
+  Swapped IN (from the swapped list)
+    card                                drawn%    cast%*   avg round   stuck%   win%cast lost/game
+    Thraximundar (cmdr)                  100.0      56.4         7.5     43.6       25.3      0.18
+    Marchesa, the Black Rose              17.5      66.7         6.7     33.3       21.7      0.01
+  Swapped OUT (from the current list, what they were doing)
+    card                                drawn%    cast%*   avg round   stuck%   win%cast lost/game
+    Marchesa, the Black Rose (cmdr)      100.0      92.0         4.8      8.0       16.5      0.22
+    Black Market Connections              17.3      69.4         5.8     30.6       23.0      0.01
+    (*cast% = share of the games the card was drawn in; avg round = own-turn count of the first cast;
+     a commander (cmdr) starts in the command zone: drawn 100%, cast% of all games, stuck = never cast;
+     lost/game = times opponents removed it. A land is never 'cast'. Correlation, not causation.)
+
+  Game shape                                       current   swapped   change
+    win rate %                                        15.5      18.2     +2.7
+    rounds survived                                   9.89     10.16    +0.27
+    eliminated, % of games                            84.4      81.7     -2.7
+    opponents it eliminated, per game                 0.44      0.53    +0.09
+    damage dealt, per game                            23.3      24.4     +1.1
+    commander resolved by turn 4, %                   48.9       1.6    -47.3
+    commander resolved by turn 6, %                   79.4      19.8    -59.7
+    commander removals, per game                      0.22      0.18    -0.04
+    lands on the battlefield, turn 4                  3.59      3.59    -0.00
+    lands on the battlefield, turn 8                  5.59      5.57    -0.02
+    mana available, turn 4                            4.11      4.11    -0.00
+    mana available, turn 8                            6.48      6.42    -0.06
+    cards in hand after the land drop, turn 4         5.08      4.92    -0.16
+    cards in hand after the land drop, turn 8         3.08      2.71    -0.37
+    wins by (current):  damage 50%, combo 49%, timeout 1%
+    wins by (swapped):  damage 62%, combo 37%, timeout 1%
+    eliminated by (current): Aurelia via combat 16.5%, Tergrid via combat 10.7%, Marwyn via combat 10.1%, Marwyn via combo 7.3%
+    eliminated by (swapped): Aurelia via combat 14.8%, Marwyn via combat 10.5%, Tergrid via combat 10.3%, Marwyn via combo 6.8%
+  progress 100.0%  43m49s elapsed, ~0m00s left
+Swaps: commander Marchesa, the Black Rose -> Thraximundar; Black Market Connections -> Marchesa, the Black Rose
+
+=== Marchesa vs Tier 4 (Low B4): baseline vs variant (paired, same opponents and draws) ===
+[loose       ] win  14.2% ->  14.5%  (delta +0.3 pts, noise ±1.7, paired)   n=3000
+               eliminated by (variant): Chulane 13.2%  Prosper 14.1%  Edgar Markov 22.0%  Yuriko 13.0%  Krenko 23.1%
+               game ends (baseline): timeout 3 (0.1%), engine step cap 0, no winner 1
+               game ends (variant):  timeout 6 (0.2%), engine step cap 0, no winner 1
+VERDICT: NO CLEAR EFFECT (within noise)
+
+--- What changed, by strength axis (marchesa) ---
+  Each cell: current -> new, change, and the noise band (±2 standard errors) for that change.
+  * = the change is larger than its noise band, so it is unlikely to be luck.
+  game plan for marchesa: 
+                                                                     [loose]                
+
+  Outcome
+    Win rate                                          14.2% ->  14.5%  +0.3pt   ±1.8 
+    Rounds survived (or game length)                   8.83 ->   8.96   +0.13  ±0.13 
+
+  Mana & consistency
+    Extra mulligans per game                           0.13 ->   0.13   +0.00  ±0.03 
+    Missed land drops, turns 1-5                       0.74 ->   0.76   +0.02  ±0.05 
+    Mana available on your turn 4                      4.17 ->   4.16   -0.01  ±0.05 
+    Mana available on your turn 6                      5.54 ->   5.56   +0.02  ±0.08 
+
+  Speed
+    Games where the game plan came online              5.9% ->   6.1%  +0.2pt   ±1.2 
+    Turn the game plan came online                     8.68 ->   9.00   +0.32  ±0.47 
+    Turn the commander first resolved                  4.63 ->   7.20   +2.58  ±0.12*
+
+  Card flow
+    Cards drawn per game (incl. draw step)             9.42 ->   9.43   +0.00  ±0.20 
+    Tutors resolved per game                           0.75 ->   0.78   +0.04  ±0.04 
+    Spells cast per game                               9.27 ->   8.96   -0.31  ±0.20*
+
+  Interaction
+    Counterspells cast                                 0.42 ->   0.44   +0.02  ±0.03 
+    Spot removal cast                                  0.93 ->   0.95   +0.02  ±0.05 
+    Board wipes cast                                   0.23 ->   0.23   -0.00  ±0.02 
+
+  Resilience
+    Protection used (HI/sac/Tidebinder/counter-war)    0.00 ->   0.00   -0.00  ±0.00 
+    Your key permanents removed by opponents           0.36 ->   0.47   +0.12  ±0.04*
+    Your spells countered                              0.25 ->   0.23   -0.02  ±0.03 
+
+  Threat & pressure
+    Damage dealt to opponents per game                19.45 ->  17.75   -1.71  ±1.18*
+      ...of which combat damage                       13.20 ->  12.06   -1.14  ±0.91*
+      ...of which magecraft / burn                     0.03 ->   0.01   -0.02  ±0.02*
+      ...of which drain triggers                       3.09 ->   2.89   -0.20  ±0.32 
+      ...of which other triggers                       3.02 ->   2.75   -0.26  ±0.45 
+
+--- Reading it ---
+  Speed: how fast the deck does the thing it is built to do.
+    worse  - Turn the commander first resolved (both profiles)
+  Card flow: how many resources the deck sees; more cards seen means more options and fewer dead draws.
+    worse  - Spells cast per game (both profiles)
+  Resilience: how well the plan survives opposing interaction.
+    worse  - Your key permanents removed by opponents (both profiles)
+  Threat & pressure: how much the deck pushes the game toward a win.
+    worse  - Damage dealt to opponents per game (both profiles)
+    worse  -   ...of which combat damage (both profiles)
+    worse  -   ...of which magecraft / burn (both profiles)
+  With ~40 checks per run, one or two stars can appear by chance; trust the ones that show
+  up under both profiles, or that line up with the card's job.
+  Note: per-game counts rise with game length, so check 'Rounds survived' before reading
+  more cards drawn or more spells cast as a pure gain.
+
+-- Why: paired breakdown [loose profile, 3000 games per list, same seeds] --
+  Swapped IN (from the swapped list)
+    card                                drawn%    cast%*   avg round   stuck%   win%cast lost/game
+    Thraximundar (cmdr)                  100.0      46.6         7.2     53.4       22.1      0.17
+    Marchesa, the Black Rose              16.1      74.9         6.1     25.1       18.2      0.01
+  Swapped OUT (from the current list, what they were doing)
+    card                                drawn%    cast%*   avg round   stuck%   win%cast lost/game
+    Marchesa, the Black Rose (cmdr)      100.0      88.7         4.6     11.3       15.4      0.22
+    Black Market Connections              15.8      62.3         6.0     37.7       19.9      0.01
+    (*cast% = share of the games the card was drawn in; avg round = own-turn count of the first cast;
+     a commander (cmdr) starts in the command zone: drawn 100%, cast% of all games, stuck = never cast;
+     lost/game = times opponents removed it. A land is never 'cast'. Correlation, not causation.)
+
+  Game shape                                       current   swapped   change
+    win rate %                                        14.2      14.5     +0.3
+    rounds survived                                   8.83      8.96    +0.13
+    eliminated, % of games                            85.8      85.4     -0.4
+    opponents it eliminated, per game                 0.42      0.41    -0.00
+    damage dealt, per game                            19.3      17.7     -1.6
+    commander resolved by turn 4, %                   51.1       1.8    -49.2
+    commander resolved by turn 6, %                   78.9      18.5    -60.4
+    commander removals, per game                      0.22      0.17    -0.05
+    lands on the battlefield, turn 4                  3.63      3.63    -0.00
+    lands on the battlefield, turn 8                  5.65      5.58    -0.07
+    mana available, turn 4                            4.17      4.16    -0.01
+    mana available, turn 8                            6.57      6.48    -0.09
+    cards in hand after the land drop, turn 4         5.33      5.15    -0.18
+    cards in hand after the land drop, turn 8         3.81      3.38    -0.43
+    wins by (current):  damage 62%, combo 38%
+    wins by (swapped):  damage 62%, combo 38%
+    eliminated by (current): Edgar Markov via combat 11.7%, Chulane via combo 11.1%, Krenko via combat 10.7%, Yuriko via triggers 9.4%
+    eliminated by (swapped): Krenko via combat 13.1%, Edgar Markov via combat 12.2%, Chulane via combo 10.5%, Yuriko via triggers 8.0%
+
+(2630s total)
+PAIRED_DONE 0

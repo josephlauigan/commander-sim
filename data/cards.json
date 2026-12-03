@@ -10044,7 +10044,8 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "c": "B"
+    "c": "B",
+    "leg": true
    },
    "pow": 0,
    "tgh": 0,
@@ -77369,6 +77370,53 @@
    "spell_prio": false
   },
   {
+   "name": "Liliana the Repentant",
+   "types": "C",
+   "generic": 1,
+   "pips": "B",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "pow": "2",
+    "tgh": "2"
+   },
+   "pow": 2,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "exhaust",
+    "mill"
+   ],
+   "subtypes": [
+    "human",
+    "warlock"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Liliana's Caress",
    "types": "E",
    "generic": 1,
@@ -90781,7 +90829,8 @@
    "generic": 0,
    "pips": "UBBBR",
    "tags": {
-    "bolas": true
+    "bolas": true,
+    "leg": true
    },
    "pow": 0,
    "tgh": 0,
@@ -138089,6 +138138,52 @@
    "unparsed": [],
    "derived": {
     "cmc": 2,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Thraximundar",
+   "types": "C",
+   "generic": 4,
+   "pips": "UBR",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "6",
+    "haste": true
+   },
+   "pow": 6,
+   "tgh": 6,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "haste"
+   ],
+   "subtypes": [
+    "assassin",
+    "zombie"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BRU",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 7,
     "land": false,
     "creature": true,
     "instant": false,

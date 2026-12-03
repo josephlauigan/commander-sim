@@ -1,5 +1,4 @@
 1 Accursed Marauder (mh3) 80
-1 Altar of Dementia (brr) 3
 1 An Offer You Can't Refuse (fdn) 311
 1 Arcane Denial (all) 22a
 1 Arcane Signet (msc) 191
@@ -10,7 +9,6 @@
 1 Bastion of Remembrance (iko) 73
 1 Bedevil (brc) 121
 1 Bitter Triumph (soa) 26
-1 Black Market Connections (clb) 669
 1 Blasphemous Act (soc) 238
 1 Blood Artist (2x2) 352
 1 Blood Crypt (trk) 278
@@ -23,6 +21,7 @@
 1 Command Tower (scd) 297
 1 Counterspell (fdc) 61
 1 Crumbling Necropolis (ddh) 74
+1 Dark Matter Manipulator (fra) 52
 1 Deadly Dispute (sld) 2091
 1 Diabolic Tutor (m14) 95
 1 Drowned Catacomb (trc) 525
@@ -32,10 +31,10 @@
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Grim Servant (mh3) 97
-1 Grim Tutor (m21) 315
 1 Hexing Squelcher (ecl) 317
 3 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
+1 Liliana the Repentant (fra) 231
 1 Luxury Suite (msc) 252
 1 Marchesa, the Black Rose (2x2) 382
 1 Mikaeus, the Unhallowed (cmm) 675
@@ -60,16 +59,17 @@
 1 Sol Ring (slz) 356
 1 Sorin, Imperious Bloodlord (sld) 1244
 1 Steam Vents (rvr) 298
+1 Stitcher's Supplier (tdc) 196
 1 Sulfur Falls (isd) 248
 9 Swamp (3ed) 300
 1 Syr Konrad, the Grim (fca) 10
-1 Talisman of Creativity (trc) 504
 1 Talisman of Dominance (mic) 164
-1 Talisman of Indulgence (trc) 507
 1 Terminate (dmc) 172
+1 Thraximundar (sld) 142
 1 Triskelion (dmr) 389
 1 Underground River (wc98) bs362
 1 Underground Sea (3ed) 290
+1 Unmarked Grave (mh2) 106
 1 Unsummon (fdn) 599
 1 Viscera Seer (soc) 229
 1 Volcanic Island (3ed) 291

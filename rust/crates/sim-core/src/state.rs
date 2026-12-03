@@ -296,6 +296,12 @@ pub enum DataKey {
     /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
     /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
     ClampedDoomed,
+    /// a permanent whose exhaust ability was used (`Val::Bool`): once per object, so a new object (a return, a blink, a
+    /// copy) can use it again (`impls/self_mill.rs`: Liliana the Repentant); appended last so no discriminant moves
+    Exhausted,
+    /// a Liliana the Repentant that the AI's rule is sacrificing (`Val::Bool`, set for the duration of the sacrifice so her death
+    /// or exile hook counts the exit once; `impls/self_mill.rs`)
+    RuleSac,
 }
 
 /// A value in per-card state.

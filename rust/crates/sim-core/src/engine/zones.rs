@@ -272,6 +272,7 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
             g.player_mut(p).perms.push(a);
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
             permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created
+            crate::impls::self_mill::army_entered(g, p, a)?; // Liliana the Repentant: the Army is a creature entering
             a
         }
     };
@@ -1117,10 +1118,12 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0
         && x.orig == p
-        && !is_cmd_card
         && trigger_window(g, p, Some(m), "undying", None)?
     {
+        // a commander is still on its way to the graveyard here (`to_zone_card` puts it in the command zone below), so
+        // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
         let n = enter(g, p, cd, Enter { undying: true, ..Enter::default() })?;
+        g.perm_mut(n).is_cmd = x.is_cmd;
         if !person {
             g.perm_mut(n).plus = 1; // (for a person the enter step's counters stay: Triskelion comes back with 3 + 1)
         }
