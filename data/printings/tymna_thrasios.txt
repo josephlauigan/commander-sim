@@ -7,20 +7,23 @@
 1 Bloodstained Mire (mh3) 352
 1 Boseiju, Who Endures (neo) 412
 1 Breeding Pool (rvr) 293
+1 Cabal Coffers (mh2) 325
 1 Chromatic Lantern (sld) 202
 1 Chrome Mox (2xm) 240
 1 City of Brass (2x2) 403
 1 Command Tower (sld) 7030
 1 Counterspell (pf26) 5
 1 Crucible of Worlds (2x2) 393
-1 Cyclonic Rift (sld) 1869
+1 Cyclonic Rift (2xm) 339
 1 Dark Ritual (3ed) 99
 1 Demonic Consultation (ice) 121
 1 Demonic Tutor (cmm) 696
-1 Diabolic Intent (fca) 34
+1 Diabolic Intent (ltc) 526
+1 Doomsday (sld) 1115
 1 Dovin's Veto (p30a) 27
 1 Enlightened Tutor (dmr) 412
-1 Ephemerate (sta) 68
+1 Ephemerate (sta) 5
+1 Expedition Map (2xm) 359
 1 Faeburrow Elder (plst) ELD-190
 1 Farewell (neo) 436
 1 Fellwar Stone (4ed) 319
@@ -50,11 +53,12 @@
 1 Mystic Confluence (tsr) 312
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
-1 Necropotence (wot) 74
+1 Necropotence (dkm) 7
 1 Otawara, Soaring City (neo) 414
 1 Overgrown Tomb (rvr) 296
 1 Paradise Druid (pwar) 171
 1 Polluted Delta (mh3) 356
+1 Power Artifact (atq) 11
 1 Primeval Titan (fca) 48
 1 Reality Shift (sld) 1781
 1 Rings of Brighthearth (ltc) 352
@@ -70,8 +74,8 @@
 1 Tainted Pact (ody) 164
 1 Talisman of Dominance (drc) 141
 1 Talisman of Progress (msc) 221
-1 Teferi's Protection (sta) 74
-1 Teferi, Time Raveler (rvr) 232
+1 Teferi, Time Raveler (sld) 252
+1 Teferi's Protection (mar) 51
 1 Temple Garden (ecl) 351
 1 Tezzeret, Cruel Captain (eoe) 287
 1 Thassa's Oracle (thb) 73
@@ -83,12 +87,14 @@
 1 Tymna the Weaver (fca) 18
 1 Underground River (wc98) bs362
 1 Underground Sea (ced) 286
-1 Urza's Saga (plst) MH2-259
+1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Urza, Lord High Artificer (fca) 5
+1 Urza's Saga (plst) MH2-259
 1 Vampiric Tutor (soa) 100
 1 Verdant Catacombs (spg) 113
 1 Voltaic Key (dde) 17
 1 Walking Ballista (sld) 58
 1 Watery Grave (pgrn) 259p
 1 Windswept Heath (mh3) 360
+1 World Map (fin) 270
 1 Worldly Tutor (dmr) 442
