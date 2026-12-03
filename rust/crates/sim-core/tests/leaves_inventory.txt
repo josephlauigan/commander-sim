@@ -75,6 +75,8 @@ Lazav, Wearer of Faces | Sacrifice | N | | 'whenever you sacrifice': a sacrifice
 Liesa, Forgotten Archangel | Dies | T
 Liesa, Forgotten Archangel | SelfDies | S | | bookkeeping: notes the wipe so creatures dying after her still return (her trigger is the Dies row)
 Lightning, Security Sergeant | Leaves | N | | 'for as long as you control Lightning': a duration ending that the engine queues, not a triggered ability
+Liliana the Repentant | SelfDies | S |  | a stat counter (how she left): runs at once, not a triggered ability
+Liliana the Repentant | SelfExiled | S |  | a stat counter (how she left): runs at once, not a triggered ability
 Liliana, Dreadhorde General | Dies | T
 Luminous Broodmoth | Dies | T
 Magnetic Snuffler | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving

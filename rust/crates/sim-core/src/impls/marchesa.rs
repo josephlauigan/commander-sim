@@ -71,7 +71,10 @@ pub fn marchesa_dies(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// marchesa.marchesa_return: at the beginning of the end step, the cards Marchesa's triggers are waiting on come back
 /// (if still there)
 pub fn marchesa_return(g: &mut Game) -> Res {
-    let due = std::mem::take(&mut g.marchesa_due);
+    let mut due = std::mem::take(&mut g.marchesa_due);
+    // each return is its own delayed trigger and its controller orders them: a Liliana the Repentant comes first, so she
+    // sees the creatures that come back after her (a stable sort: the rest keep their order)
+    due.sort_by_key(|&(_, cd, _)| &*g.db.get(cd).name != "Liliana the Repentant");
     for (p, cd, owner) in due {
         if g.over || !g.player(p).alive {
             continue;
@@ -648,6 +651,15 @@ fn stair_cycle(g: &Game, p: PlayerId) -> f64 {
 /// Gravecrawler in the current list: it does nothing there), else 60
 fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if gy_creatures(g, p) < STAIR_MIN_GY || repl::no_graveyard(g, p) {
+        return 0;
+    }
+    // a Liliana the Repentant out with no free outlet to sacrifice her through: the Stairwell's round of creature cards
+    // would mill the library out under her (the AI sacrifices her first, and only an outlet can)
+    if g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && &*x.name == "Liliana the Repentant"
+    }) && common::outlets(g, p).is_empty()
+    {
         return 0;
     }
     let opps = (g.players.iter().filter(|q| q.alive).count() as f64 - 1.0).max(1.0);

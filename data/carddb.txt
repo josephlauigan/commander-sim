@@ -191,7 +191,7 @@ Veyran, Voice of Duality|C|1UR|veyran pow=2 leg noatk
 Vibrant Outburst|I|UR|rem=dmg3 tgt=c face
 Aggravated Assault|E|2R|assault
 Arcane Denial|I|1U|ctr=any denial
-Barad-dûr|L|-|c=B
+Barad-dûr|L|-|c=B leg
 Bedevil|I|BBR|rem=destroy tgt=cap
 Big Score|I|3R|draw=2 treas=2 discard1
 Bitter Triumph|I|1B|rem=destroy tgt=cp lose=3
@@ -282,7 +282,7 @@ Mycoloth|C|3GG|pow=4 mycoloth
 Mystic Remora|E|U|eng=1 remora
 Najeela, the Blade-Blossom|C|2R|najeela pow=3 tgh=2 warrior leg
 Nature's Lore|S|1G|lr=1
-Nicol Bolas, Dragon-God|P|UBBBR|bolas
+Nicol Bolas, Dragon-God|P|UBBBR|bolas leg
 Overwhelming Stampede|S|3GG|stampede
 Prairie Stream|L|-|c=WU t
 Professional Face-Breaker|C|2R|pow=2 tgh=3 warrior facebreaker
