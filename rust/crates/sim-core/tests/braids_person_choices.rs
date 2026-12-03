@@ -170,6 +170,107 @@ fn chapter_three_uses_the_opponent_the_person_picked() {
     assert_eq!(g.player(P2).life, l2 - 2, "the second opponent lost 2");
 }
 
+// ================================================================== later chapters
+#[test]
+fn a_persons_braids_runs_one_chapter_per_upkeep() {
+    let mut g = game();
+    bury(&mut g, P0, "Vampire Nighthawk");
+    let h = person(
+        &mut g,
+        P0,
+        vec![
+            (READ, 0),
+            ("Braids's Frightful Return: return which", 0),
+            ("Braids's Frightful Return: target opponent", 0),
+        ],
+    );
+    cast_braids(&mut g);
+    assert_eq!(lore(&g), Some(1));
+    let life = g.player(P1).life;
+    turn::upkeep(&mut g, P0).unwrap();
+    assert_eq!(lore(&g), Some(2), "only chapter II ran in the first upkeep");
+    assert!(in_hand(&g, P0, "Vampire Nighthawk"));
+    assert_eq!(asked_with(&h, "Braids's Frightful Return: return which").len(), 1);
+    assert_eq!(g.player(P1).life, life, "chapter III has not run yet");
+    turn::upkeep(&mut g, P0).unwrap();
+    assert_eq!(lore(&g), None);
+    assert!(in_gy(&g, P0, BRAIDS));
+    assert_eq!(g.player(P1).life, life - 2, "chapter III ran once");
+    assert_eq!(asked_with(&h, "Braids's Frightful Return: target opponent").len(), 1);
+}
+
+#[test]
+fn a_persons_gix_runs_one_chapter_per_upkeep() {
+    const GIX: &str = "The Cruelty of Gix";
+    let mut g = game();
+    bury(&mut g, P0, "Vampire Nighthawk");
+    let h = person(
+        &mut g,
+        P0,
+        vec![("The Cruelty of Gix (read ahead)", 0), ("Search your library", 0), ("The Cruelty of Gix: put which", 0)],
+    );
+    let saga = perm(&mut g, P0, GIX);
+    assert_eq!(g.perm(saga).data.int(DataKey::Lore), 1);
+    let life = g.player(P0).life;
+    let cards = g.player(P0).hand.len();
+    turn::upkeep(&mut g, P0).unwrap();
+    assert!(g.perm(saga).on_bf, "only chapter II ran in the first upkeep");
+    assert_eq!(g.perm(saga).data.int(DataKey::Lore), 2);
+    assert_eq!(g.player(P0).hand.len(), cards + 1);
+    assert_eq!(g.player(P0).life, life - 3);
+    assert!(in_gy(&g, P0, "Vampire Nighthawk"));
+    turn::upkeep(&mut g, P0).unwrap();
+    assert!(!g.perm(saga).on_bf);
+    assert!(has_perm(&g, P0, "Vampire Nighthawk"));
+    assert_eq!(asked_with(&h, "The Cruelty of Gix: put which").len(), 1);
+    assert_eq!(g.player(P0).life, life - 3, "chapter II ran once");
+}
+
+#[test]
+fn a_persons_braids_advances_past_chapter_two_without_a_target() {
+    let mut g = game();
+    person(&mut g, P0, vec![(READ, 0), ("Braids's Frightful Return: target opponent", 0)]);
+    cast_braids(&mut g);
+    turn::upkeep(&mut g, P0).unwrap();
+    assert_eq!(lore(&g), Some(2), "a chapter without a target still adds its lore counter");
+    turn::upkeep(&mut g, P0).unwrap();
+    assert_eq!(lore(&g), None);
+    assert!(in_gy(&g, P0, BRAIDS));
+}
+
+#[test]
+fn a_persons_sagas_advance_once_with_another_upkeep_trigger_in_either_order() {
+    const GIX: &str = "The Cruelty of Gix";
+    for first in 0..2 {
+        let mut g = game();
+        bury(&mut g, P0, "Vampire Nighthawk");
+        let h = person(
+            &mut g,
+            P0,
+            vec![
+                (READ, 0),
+                ("The Cruelty of Gix (read ahead)", 0),
+                ("Braids's Frightful Return: return which", 0),
+                ("Your triggers: which resolves first?", first),
+            ],
+        );
+        cast_braids(&mut g);
+        let gix = perm(&mut g, P0, GIX);
+        let life = g.player(P0).life;
+        turn::upkeep(&mut g, P0).unwrap();
+        assert_eq!(lore(&g), Some(2));
+        assert!(g.perm(gix).on_bf);
+        assert_eq!(g.perm(gix).data.int(DataKey::Lore), 2);
+        assert!(in_hand(&g, P0, "Vampire Nighthawk"));
+        assert_eq!(g.player(P0).life, life - 3);
+        let order = asked_with(&h, "Your triggers: which resolves first?");
+        assert_eq!(order.len(), 1);
+        assert_eq!(order[0].choices.len(), 2, "both upkeep triggers were queued");
+        assert_eq!(asked_with(&h, "Braids's Frightful Return: return which").len(), 1);
+        assert!(g.stack.is_empty() && g.trig_queue.is_empty());
+    }
+}
+
 // ================================================================== the AI is unchanged
 #[test]
 fn an_ai_seat_still_starts_on_two_with_a_returnable_creature_and_asks_nothing() {

@@ -792,13 +792,18 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
                 return Ok(());
             }
             let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let k = crate::human::choices::choose_one(
-                g,
-                p,
-                "target",
-                "Braids's Frightful Return: return which creature card from your graveyard to your hand?",
-                &labels,
-            )?;
+            // The probe only needs to know that a target exists; ask once when the hook runs for real.
+            let k = if g.trig_probe {
+                0
+            } else {
+                crate::human::choices::choose_one(
+                    g,
+                    p,
+                    "target",
+                    "Braids's Frightful Return: return which creature card from your graveyard to your hand?",
+                    &labels,
+                )?
+            };
             let c = cands[k];
             if crate::engine::stack::trigger_window(g, p, Some(src), "chapter II: creature card to hand", Some(3.0))?
                 && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
@@ -863,7 +868,7 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
             };
             let count =
                 |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).token).count();
-            let q = if human {
+            let q = if human && !g.trig_probe {
                 // a person controlling the card chooses which opponent is the target
                 if g.opps(p).next().is_none() {
                     return Ok(());
@@ -962,8 +967,17 @@ fn braids_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    // A person's hook is probed, then called again to resolve: the probe must not spend a lore counter.
+    // Preserve the AI path, including when another seat is a person.
+    let probe = g.trig_probe && crate::human::is_human(g, p);
+    if !probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     braids_chapter(g, src, p, n)?;
+    if probe {
+        // No window (for example, an empty graveyard at II): this hook will not be called again.
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     if n >= 3 && live(g, src) {
         die(g, src, "sac")?;
     }
@@ -1195,8 +1209,15 @@ fn gix_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    // As in braids_lore, a person's probe must leave the counter for the resolving call.
+    let probe = g.trig_probe && crate::human::is_human(g, p);
+    if !probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     gix_chapter(g, src, p, n)?;
+    if probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     if n >= 3 && live(g, src) {
         die(g, src, "sac")?;
     }
