@@ -2,16 +2,19 @@
 # policy (ai/plans.rs `config`). JD's Gix, Yawgmoth Praetor deck (key `gix`, tiers t4-t5:
 # decklists/JD/gix-discard-engine-evasive-swarm.md, mono-black discard engine with an evasive-threat backup). The plan:
 # mana first (Sol Ring, Mana Vault, Mox Diamond, Arcane Signet, Jet Medallion), Gix on curve, the cheap outlets and the cheap
-# payoffs before the late ones (Archfiend of Ifnir, Bone Miser, Tergrid), and a keep rule of lands plus an outlet or a payoff.
+# payoffs before the late ones (Archfiend of Ifnir, Bone Miser, Cryptcaller Chariot), and a keep rule of lands plus an outlet or a payoff.
 # The tutors (Demonic Tutor, Vampiric Tutor, Imperial Seal) go for Archfiend of Ifnir once two or more outlets are in hand or on
-# the battlefield, otherwise for Bone Miser or Tergrid.
+# the battlefield, otherwise for Bone Miser.
+# 2026-12-03 (JD's list change, not measured): Tergrid, Cryptbreaker, Hymn to Tourach and Bloodgift Demon left the deck, so they left this file;
+# Urborg Syphon-Mage (a repeatable outlet that costs three mana, like Bog Witch) takes Cryptbreaker's place in the cheap group and the outlets, and
+# Dark Deal joins the outlets. Gonti, Lord of Luxury and Reassembling Skeleton have no row: card code and the generic policy play them.
 # PROVISIONAL: every priority, wish and the keep rule below is NOT MEASURED (no sim has run on this list; the baseline goes in
 # audit/gix/FINDINGS.md). There is no [[line]]: the deck has no combo line. Card behaviour (the discard payoffs, the outlets,
 # Gix's draw trigger and his {4}{B}{B}{B} ability) is CARD CODE, not a plan row.
 deck = "gix"
 default = "plan"
 # card engines the tutors want once no line wants a card: the discard payoffs with the most cards behind them
-engines = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
+engines = ["Archfiend of Ifnir", "Bone Miser"]
 
 # the commander on curve, as the neighbours do (not measured)
 [commander]
@@ -24,30 +27,29 @@ value = 88
 
 # The cheap outlets and payoffs, before the late ones (not measured).
 [[prio]]
-cards = ["Cryptbreaker", "Bog Witch", "Zombie Infestation", "Mask of Memory", "Smuggler's Copter", "Liliana of the Veil",
+cards = ["Bog Witch", "Urborg Syphon-Mage", "Zombie Infestation", "Mask of Memory", "Smuggler's Copter", "Liliana of the Veil",
     "Containment Construct", "Faith of the Devoted"]
 value = 70
 
 # The late payoffs (not measured).
 [[prio]]
-cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern", "Cryptcaller Chariot", "Feast of Sanity",
-    "Moonstone, Harsh Mistress"]
+cards = ["Archfiend of Ifnir", "Bone Miser", "Cryptcaller Chariot", "Feast of Sanity", "Moonstone, Harsh Mistress"]
 value = 55
 
-# What the tutors fetch (not measured): Archfiend of Ifnir once two or more outlets are on hand or in play, else Bone Miser or Tergrid.
+# What the tutors fetch (not measured): Archfiend of Ifnir once two or more outlets are on hand or in play, else Bone Miser.
 [[wish]]
 cards = ["Archfiend of Ifnir"]
 when = ["hand:outlets+bf:outlets>=2"]
 score = 90
 
 [[wish]]
-cards = ["Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
+cards = ["Bone Miser"]
 score = 80
 
 # The keep rule (not measured): two to five lands and an outlet or a payoff.
 [sets]
-outlets = ["Cryptbreaker", "Bog Witch", "Zombie Infestation", "Mask of Memory", "Zephyr Boots", "Smuggler's Copter",
-    "Liliana of the Veil", "Delirium Skeins", "Bone Shards"]
+outlets = ["Bog Witch", "Zombie Infestation", "Mask of Memory", "Zephyr Boots", "Smuggler's Copter", "Liliana of the Veil",
+    "Urborg Syphon-Mage", "Delirium Skeins", "Dark Deal", "Bone Shards"]
 payoffs = ["Archfiend of Ifnir", "Bone Miser", "Containment Construct", "Cryptcaller Chariot", "Faith of the Devoted",
     "Feast of Sanity", "Moonstone, Harsh Mistress"]
 
