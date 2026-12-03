@@ -23,6 +23,7 @@
 1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
 1 Karn, Legacy Reforged (mb2) 255
+1 Karn, Living Legacy (dmu) 372
 1 Karn, Scion of Urza (dom) 1
 1 Karn, the Great Creator (war) 1★
 1 Karn's Bastion (onc) 156
@@ -46,7 +47,6 @@
 1 Ornithopter (dmr) 386
 1 Pithing Needle (2x2) 397
 1 Platinum Angel (brr) 41
-1 Portal to Phyrexia (bro) 365
 1 Quicksilver Amulet (ulg) 130
 1 Retrofitter Foundry (drc) 136
 1 Rogue's Passage (ddm) 77
