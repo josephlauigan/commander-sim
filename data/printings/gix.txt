@@ -40,7 +40,7 @@
 1 Jet Medallion (plst) TMP-292
 1 Kitchen Imp (mh2) 89
 1 Lightning Greaves (trc) 496
-1 Liliana of the Veil (dmu) 373
+1 Liliana of the Veil (pdmu) 97p
 1 Mana Vault (2x2) 308
 1 Mask of Memory (fic) 350
 1 Massacre Wurm (m21) 316
@@ -55,7 +55,6 @@
 1 Rankle, Master of Pranks (otc) 148
 1 Ravenous Chupacabra (rix) 82
 1 Reassembling Skeleton (plst) M19-116
-1 Sangromancer (j25) 122
 1 Sign in Blood (m13) 110
 1 Skullclamp (fic) 355
 1 Smuggler's Copter (nec) 160
@@ -64,6 +63,7 @@
 1 Sword of Feast and Famine (2xm) 364
 1 Sword of Light and Shadow (trc) 502
 1 Takenuma, Abandoned Mire (neo) 416
+1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 Terror (dmr) 103
 1 The One Ring (ltr) 246
 1 Urborg Syphon-Mage (dmr) 106

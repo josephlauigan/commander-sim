@@ -5,12 +5,13 @@ mana or cards, Cryptcaller Chariot makes Zombies, Faith of the Devoted and Feast
 Mistress and Containment Construct let you play the discarded card. Cheap outlets (Zombie
 Infestation, Bog Witch, Urborg Syphon-Mage, the cycling lands) run the engine early; Gix's own {4}{B}{B}{B} ability is the late sink that discards a
 whole hand at once. Behind it sits a package of small, mid and big evasive creatures, so that Gix's draw trigger fires on
-every hit, and Gonti, Lord of Luxury takes the best of four cards from an opponent's library. The deck is weak to a
+every hit, Gonti, Lord of Luxury takes the best of four cards from an opponent's library, and Tergrid, God of Fright takes the
+permanents the opponents discard or sacrifice. The deck is weak to a
 sweeper that kills the creature payoffs before the outlets are out, to a table that races the life it pays, and to
 a hand of payoffs with no outlet.
 
 - **Commander:** Gix, Yawgmoth Praetor ({1}{B}{B}, 3/3 Phyrexian Praetor)
-- **Bracket:** 4: eight Game Changers, no extra turns, no mass land destruction (see "Bracket and Rule 0")
+- **Bracket:** 4: nine Game Changers, no extra turns, no mass land destruction (see "Bracket and Rule 0")
 - **Simulator:** deck key `gix` (tiers t4 and t5); plan file `data/plans/gix.toml`; findings in `audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ## Strategy
@@ -70,14 +71,17 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
   makes each player discard three cards and draw nothing back; Dark Deal makes each player discard the whole hand and then
   draw one card fewer than they discarded. Both give every payoff on the battlefield one trigger per card you discard and
   both cast madness cards. Skeins leaves your hand three cards smaller, which Gix's X wants to be large; Dark Deal leaves
-  you one card fewer than you held and replaces the rest with new ones. Cast either once the payoffs are out. Sangromancer
-  gains 3 life for each card an opponent discards.
+  you one card fewer than you held and replaces the rest with new ones. Cast either once the payoffs are out.
 - **Engine madness (3):** Kitchen Imp, Asylum Visitor, Dark Withering. Cards that are better discarded than cast:
   discarding one casts it for its madness cost ({B}, {1}{B}, {B}). Dark Withering costs six without a discard.
 - **Engine fodder (1):** Reassembling Skeleton ({1}{B}, 1/1; {1}{B}: return it from your graveyard to the battlefield
   tapped). Discard fodder that comes back: a discarded Skeleton makes a Zombie with Bone Miser and
   can return to the battlefield; with Skullclamp, equip {1} kills it (2/0) for two cards and {1}{B} returns it, so three
   mana draws two cards, as often as the mana lasts.
+- **Opponent-discard payoff (1):** Tergrid, God of Fright ({3}{B}{B}, 4/5 menace). Whenever an opponent sacrifices a
+  nontoken permanent or discards a permanent card, you may put that card from a graveyard onto the battlefield under your
+  control. Liliana of the Veil, Delirium Skeins, Dark Deal, Hypnotic Specter, Rankle, Aclazotz and Sword of Feast and Famine
+  feed it. It can also be cast as Tergrid's Lantern ({3}{B}) instead.
 - **Support, card advantage (1):** Gonti, Lord of Luxury ({2}{B}{B}, 2/3 deathtouch). When it enters, look at the top
   four cards of target opponent's library, exile one face down and put the rest on the bottom in a random order; you may
   cast the exiled card for as long as it stays exiled, with mana of any type. A deathtouch blocker that also takes the
@@ -85,10 +89,9 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Backup, small evasive (3):** Changeling Outcast, Bitterblossom, Bitterbloom Bearer. Cheap evasive pieces (an
   unblockable 1/1; Bitterblossom and Bitterbloom Bearer each cost 1 life and make a 1/1 flying Faerie every upkeep) that
   connect early for Gix's draw, carry equipment and crew Smuggler's Copter.
-- **Backup, mid evasive (8):** Vampire Nighthawk, Hypnotic Specter, Drana, Liberator of Malakir, Rankle, Master of Pranks,
-  Sangromancer, Bloodline Keeper, Falkenrath Noble, Mirkwood Bats. Fliers that win the race and feed the table's
-  discards: Hypnotic Specter and Rankle make opponents discard, Sangromancer gains 3 life when an opponent discards or an
-  opposing creature dies, Nighthawk and Noble gain life, Bloodline Keeper makes a flying Vampire each turn, Mirkwood Bats
+- **Backup, mid evasive (7):** Vampire Nighthawk, Hypnotic Specter, Drana, Liberator of Malakir, Rankle, Master of Pranks,
+  Bloodline Keeper, Falkenrath Noble, Mirkwood Bats. Fliers that win the race and feed the table's
+  discards: Hypnotic Specter and Rankle make opponents discard, Nighthawk and Noble gain life, Bloodline Keeper makes a flying Vampire each turn, Mirkwood Bats
   drains for each token you create or sacrifice, and Drana puts a counter on each attacker.
 - **Backup, big evasive and Skullclamp (3):** Aclazotz, Deepest Betrayal, Doom Whisperer, Skullclamp. Two
   4/4-to-6/6 fliers (Aclazotz makes each opponent discard when it attacks and returns as a land when it dies; Archfiend of
@@ -127,23 +130,24 @@ Four lines. Line 1 and line 2 are the plan; lines 3 and 4 are what the engine pr
    free (lands and spells), one opponent at a time. Madness cards and the payoffs on the battlefield make the same
    discards worth more.
 4. **Evasive damage.** The backup creatures hit through blockers; each hit draws a card for 1 life, and the life gained
-   from Sangromancer, Nighthawk, Falkenrath Noble, Aclazotz and Sword of Light and Shadow pays for it.
+   from Nighthawk, Falkenrath Noble, Aclazotz and Sword of Light and Shadow pays for it. Tergrid takes what the
+   opponents discard or sacrifice on the way.
 
 ### Game plan
 
 1. **Turns 1-2: mana and the cheapest pieces.** Sol Ring, Mox Diamond (discarding a spare land), Changeling Outcast,
    Bitterblossom, Reassembling Skeleton, Zombie Infestation, a cycling land. Bog Witch and Urborg Syphon-Mage are three-drops that
-   discard from turn 4 on curve, so the first discards come from Zombie Infestation, the cycling lands and Mox Diamond. Hold Delirium Skeins and Dark Deal until the payoffs are out: they discard your own cards too.
+   discard from turn 4 on curve, so the first discards come from Zombie Infestation, the cycling lands and Mox Diamond. Hold Delirium Skeins and Dark Deal until the payoffs or Tergrid are out: they discard your own cards too.
 2. **Turn 3: Gix, or an engine piece and a payoff.** Gix on curve starts the draw trigger; Bog Witch, Urborg Syphon-Mage, Liliana of the Veil,
    Faith of the Devoted and Containment Construct are the cheap payoffs and outlets.
-3. **Turns 4-5: the payoffs and the backup.** Archfiend of Ifnir, Bone Miser, Cryptcaller Chariot, Gonti (a deathtouch
+3. **Turns 4-5: the payoffs and the backup.** Archfiend of Ifnir, Bone Miser, Tergrid, Cryptcaller Chariot, Gonti (a deathtouch
    blocker that takes a card from an opponent's top four); the mid evasive creatures and an Equipment; removal for the blocker that would stop the evasive damage.
 4. **Turn 7: Gix's ability,** discarding the cards the hand can spare. Bog Witch with Bone Miser out gets there
    earlier: a land discarded to Bog Witch makes {B}{B}{B}{B}{B} for {B}.
 5. **Order the triggers.** When the discard triggers several payoffs, put Necropotence's trigger on the stack first so it
    resolves last; pay Faith of the Devoted's {1} for each trigger you can afford.
 6. **Keep life above the table's reach.** Gix, Necropotence, Vampiric Tutor, Imperial Seal, The One Ring, Mana Vault,
-   Bitterblossom, Night's Whisper, Sign in Blood, Bitter Triumph and Dismember all cost life; Sangromancer, Vampire
+   Bitterblossom, Night's Whisper, Sign in Blood, Bitter Triumph and Dismember all cost life; Vampire
    Nighthawk, Falkenrath Noble, Aclazotz, Feast of Sanity, Faith of the Devoted, Gray Merchant and Sword of Light and
    Shadow gain it.
 
@@ -157,7 +161,7 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 ### What to tutor for
 
 - **Demonic Tutor, Vampiric Tutor, Imperial Seal:** Archfiend of Ifnir when two or more outlets are in hand or on the
-  battlefield (it wins the board by itself); otherwise Bone Miser (a draw, a Zombie or mana per discard). Bog Witch or Urborg Syphon-Mage when the hand holds
+  battlefield (it wins the board by itself); otherwise Bone Miser or Tergrid (a draw, a Zombie or mana per discard; or a permanent taken from an opponent's discard). Bog Witch or Urborg Syphon-Mage when the hand holds
   payoffs and no outlet (or Zombie Infestation, which needs no mana);
   Necropotence when the hand is a few good cards and life is high.
 - **Vampiric Tutor and Imperial Seal put the card on top of the library:** with Necropotence out you skip your draw
@@ -185,6 +189,8 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   she connects. The counters themselves, on every attacking creature of yours, are right.
 - **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
   Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
+- **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
+  can cast and use the Lantern.
 - **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
   list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
@@ -202,6 +208,8 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   could have exiled him to cast.
 - **"That card" triggers find the card by name.** If the discarded card leaves the graveyard and comes back before
   Necropotence's, Moonstone's or Containment Construct's trigger resolves, the trigger can find it again.
+- **Tergrid's steal always comes first.** It beats an opponent's Necropotence trigger even where turn order would let
+  Necropotence resolve first.
 - **Copies of one card are the same card.** With 27 Swamps, a Swamp that was exiled with permission to play and a real
   Swamp in your hand cannot be told apart.
 - **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
@@ -236,12 +244,12 @@ and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless ma
 - **Castle Locthwain** ({1}{B}{B}, {T}: draw a card, then lose life equal to the cards in your hand) is a late draw.
 - **Heavy black:** Gix and Vampire Nighthawk ({1}{B}{B}), Necropotence ({B}{B}{B}), Massacre Wurm ({3}{B}{B}{B}) and
   Gix's ability ({4}{B}{B}{B}) are the hardest costs.
-- **Mana value:** the 64 spells average 2.89 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 13 at 4, 5 at
-  5 and 3 at 6; eight cards cost 5 or more.
+- **Mana value:** the 64 spells average 2.91 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 12 at 4, 6 at
+  5 and 3 at 6; nine cards cost 5 or more.
 
 ## Bracket and Rule 0
 
-Bracket 4. Eight Game Changers: Mana Vault, Mox Diamond, Demonic Tutor, Vampiric Tutor, Imperial
+Bracket 4. Nine Game Changers: Tergrid, God of Fright, Mana Vault, Mox Diamond, Demonic Tutor, Vampiric Tutor, Imperial
 Seal, Necropotence, The One Ring and Orcish Bowmasters. The deck has no extra turns, no mass land destruction and no
 infinite combo; its tutors find any card (Demonic Tutor into the hand, Vampiric Tutor and Imperial Seal onto the library).
 Tell the table before the game that the deck discards its own hand as an engine, that Archfiend of Ifnir
@@ -255,7 +263,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (27).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Mirkwood Bats, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Sangromancer, Urborg Syphon-Mage, Vampire Nighthawk
+**Creatures (27).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Mirkwood Bats, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk
 
 **Planeswalkers (1).** Liliana of the Veil
 
@@ -327,7 +335,6 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Rankle, Master of Pranks
 1 Ravenous Chupacabra
 1 Reassembling Skeleton
-1 Sangromancer
 1 Sign in Blood
 1 Skullclamp
 1 Smuggler's Copter
@@ -335,6 +342,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Sword of Feast and Famine
 1 Sword of Light and Shadow
 1 Takenuma, Abandoned Mire
+1 Tergrid, God of Fright // Tergrid's Lantern
 1 Terror
 1 The One Ring
 1 Urborg Syphon-Mage

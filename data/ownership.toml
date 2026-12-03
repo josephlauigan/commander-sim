@@ -746,11 +746,12 @@ missing = []
 
 [deck.gix]
 confirmed = "2026-12-03"
-# 2026-12-03 (JD, his Gix list with tags): every card is marked. Have, Getting and no tag are recorded `have`; proxy and to_print are `proxy`. His list differs from the 2026-12-02 list by four pairs, all his choices: Tergrid, God of Fright // Tergrid's Lantern => Gonti, Lord of Luxury (`have`: he owns a Gonti for this deck, otc 135), Hymn to Tourach => Dark Deal (`have`), Bloodgift Demon => Urborg Syphon-Mage (`have`) and Cryptbreaker => Reassembling Skeleton (`have`). Bitter Triumph (Getting) is `have` here: he marked a copy for each of the Gix, Marchesa and Sheoldred decks (`copies = 3` in all three). Dismember and Moonstone, Harsh Mistress (Getting) are `have` as asked. Printings: data/printings/gix.txt.
+# 2026-12-03 (JD, his Gix list with tags): every card is marked. Have, Getting and no tag are recorded `have`; proxy and to_print are `proxy`. His list differs from the 2026-12-02 list by four pairs, all his choices: Tergrid, God of Fright // Tergrid's Lantern => Gonti, Lord of Luxury (`have`: he owns a Gonti for this deck, otc 135), Hymn to Tourach => Dark Deal (`have`), Bloodgift Demon => Urborg Syphon-Mage (`have`) and Cryptbreaker => Reassembling Skeleton (`have`). Bitter Triumph (Getting) is `have` here: he marked a copy for each of the Gix, Marchesa and Sheoldred decks (`copies = 3` in all three). Dismember and Moonstone, Harsh Mistress (Getting) are `have` as asked. Printings: data/printings/gix.txt. Later the same day he swapped Sangromancer for Tergrid, God of Fright // Tergrid's Lantern (`have`, khm 307) and re-tagged two cards: Bitterbloom Bearer is `have` (was to_print) and Liliana of the Veil is `have` as the pdmu 97p copy (was to_print, dmu 373). Neither is in another deck, so no `copies` count changes.
 have = [
   "Asylum Visitor",
   "Barren Moor",
   { card = "Bitter Triumph", copies = 3 },
+  "Bitterbloom Bearer",
   "Bog Witch",
   "Bone Shards",
   "Changeling Outcast",
@@ -771,6 +772,7 @@ have = [
   "Hero's Downfall",
   "Hypnotic Specter",
   "Kitchen Imp",
+  "Liliana of the Veil",
   "Mask of Memory",
   "Massacre Wurm",
   "Moonstone, Harsh Mistress",
@@ -782,6 +784,7 @@ have = [
   "Reassembling Skeleton",
   "Sign in Blood",
   { card = "Skullclamp", copies = 2 },
+  "Tergrid, God of Fright // Tergrid's Lantern",
   "Terror",
   "Urborg Syphon-Mage",
   "Vampire Nighthawk",
@@ -792,7 +795,6 @@ proxy = [
   "Arcane Signet",
   "Archfiend of Ifnir",
   "Baleful Mastery",
-  "Bitterbloom Bearer",
   "Bitterblossom",
   "Bloodline Keeper // Lord of Lineage",
   "Bone Miser",
@@ -807,13 +809,11 @@ proxy = [
   "Infernal Grasp",
   "Jet Medallion",
   "Lightning Greaves",
-  "Liliana of the Veil",
   "Mana Vault",
   "Mirkwood Bats",
   "Mox Diamond",
   "Orcish Bowmasters",
   "Rankle, Master of Pranks",
-  "Sangromancer",
   "Smuggler's Copter",
   "Sol Ring",
   "Sword of Feast and Famine",
