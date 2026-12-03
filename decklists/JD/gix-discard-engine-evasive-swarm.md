@@ -89,7 +89,7 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
   generic part to discount) but does not discount Gix's ability, which is not a spell. Mox Diamond is also a one-shot
   discard of a land.
 - **Support, removal (11):** Infernal Grasp, Go for the Throat, Bitter Triumph, Feed the Swarm, Hero's Downfall, Baleful
-  Mastery, Dismember, Ravenous Chupacabra, Shriekmaw, Noxious Gearhulk, Massacre Wurm. Spot removal for the creature that
+  Mastery, Dismember, Ravenous Chupacabra, Terror, Noxious Gearhulk, Massacre Wurm. Spot removal for the creature that
   would block or race (Bitter Triumph discards as a cost), and Massacre Wurm as a one-sided sweeper of small creatures.
   Baleful Mastery's alternative cost gives an opponent a card, which Orcish Bowmasters punishes.
 - **Support, tutors and card flow (7):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, The One Ring,
@@ -222,8 +222,8 @@ and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless ma
 - **Castle Locthwain** ({1}{B}{B}, {T}: draw a card, then lose life equal to the cards in your hand) is a late draw.
 - **Heavy black:** Gix and Vampire Nighthawk ({1}{B}{B}), Necropotence ({B}{B}{B}), Massacre Wurm ({3}{B}{B}{B}) and
   Gix's ability ({4}{B}{B}{B}) are the hardest costs.
-- **Mana value:** the 64 spells average 2.95 (counting Mox Diamond as 0): 1 at 0, 9 at 1, 19 at 2, 12 at 3, 12 at 4, 8 at
-  5 and 3 at 6; eleven cards cost 5 or more.
+- **Mana value:** the 64 spells average 2.91 (counting Mox Diamond as 0): 1 at 0, 9 at 1, 20 at 2, 12 at 3, 12 at 4, 7 at
+  5 and 3 at 6; ten cards cost 5 or more.
 
 ## Bracket and Rule 0
 
@@ -241,7 +241,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (28).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Bitterbloom Bearer, Bloodgift Demon, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Cryptbreaker, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Mirkwood Bats, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Rankle Master of Pranks, Ravenous Chupacabra, Sangromancer, Shriekmaw, Tergrid God of Fright // Tergrid's Lantern, Vampire Nighthawk
+**Creatures (27).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Bitterbloom Bearer, Bloodgift Demon, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Cryptbreaker, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Mirkwood Bats, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Rankle Master of Pranks, Ravenous Chupacabra, Sangromancer, Tergrid God of Fright // Tergrid's Lantern, Vampire Nighthawk
 
 **Planeswalkers (1).** Liliana of the Veil
 
@@ -251,7 +251,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Sorceries (8).** Bone Shards, Delirium Skeins, Demonic Tutor, Feed the Swarm, Hymn to Tourach, Imperial Seal, Night's Whisper, Sign in Blood
 
-**Instants (9).** Baleful Mastery, Bitter Triumph, Dark Withering, Dismember, Fell the Profane // Fell Mire, Go for the Throat, Hero's Downfall, Infernal Grasp, Vampiric Tutor
+**Instants (10).** Baleful Mastery, Bitter Triumph, Dark Withering, Dismember, Fell the Profane // Fell Mire, Go for the Throat, Hero's Downfall, Infernal Grasp, Terror, Vampiric Tutor
 
 ## Import list (100)
 
@@ -314,7 +314,6 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Rankle, Master of Pranks
 1 Ravenous Chupacabra
 1 Sangromancer
-1 Shriekmaw
 1 Sign in Blood
 1 Skullclamp
 1 Smuggler's Copter
@@ -323,6 +322,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Sword of Light and Shadow
 1 Takenuma, Abandoned Mire
 1 Tergrid, God of Fright // Tergrid's Lantern
+1 Terror
 1 The One Ring
 1 Urborg, Tomb of Yawgmoth
 1 Vampire Nighthawk
