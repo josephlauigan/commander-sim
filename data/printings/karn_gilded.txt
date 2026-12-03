@@ -8,16 +8,20 @@
 1 Bayou (3ed) 283
 1 Birthing Pod (nph) 104
 1 Blood Crypt (trk) 278
+1 Brain Freeze (soa) 78
+1 Brainstorm (slz) 255
 1 Breeding Pool (unf) 286
 1 Breya, Etherium Shaper (sld) 454
+1 Bruvac the Grandiloquent (sds) 8
 1 Caves of Koilos (dmu) 378
 1 City of Brass (2x2) 403
 1 Coalition Relic (dmc) 180
 1 Command Tower (sld) 1697
 1 Conjurer's Closet (inr) 321
-1 Consecrated Sphinx (sld) 1657
+1 Consecrated Sphinx (2x2) 345
 1 Counterspell (wc00) tvdl61b
 1 Cursed Mirror (mh3) 279
+1 Demonic Consultation (ice) 121
 1 Demonic Tutor (sta) 90
 1 Dread Tiller (ecc) 40
 1 Elesh Norn, Mother of Machines (one) 416
@@ -29,14 +33,21 @@
 1 Force of Will (all) 28
 1 Gandalf the White (ltr) 442
 1 Giver of Runes (h1r) 3
-1 Gleaming Splendor (hob) 15
+1 Gleaming Splendor (hob) 239
 1 Godless Shrine (rvr) 294
 1 Gold-Forged Thopteryx (mat) 31
 1 Hallowed Fountain (rvr) 295
 1 Imperial Seal (2x2) 354
 1 Infinite Guideline Station (eoe) 219
 1 Iron Man, Armored Avenger (msc) 33
+1 Jace, Wielder of Mysteries (war) 54★
+1 Jidoor, Aristocratic Capital // Overture (fin) 284
 1 Karn, Gilded Guardian (fra) 316
+1 Laboratory Maniac (slz) 263
+1 Leyline of the Guildpact (mkm) 217
+1 Lotho, Corrupt Shirriff (hoc) 34
+1 Lotus Petal (p30m) 2
+1 Maddening Cacophony (znr) 67
 1 Mana Confluence (sld) 1012a
 1 Marsh Flats (spg) 110
 1 Mistrise Village (tdm) 397
@@ -47,6 +58,7 @@
 1 Path to Exile (cmm) 626
 1 Plateau (3ed) 284
 1 Polluted Delta (mh3) 356
+1 Psychic Corrosion (plst) M19-68
 1 Ranger-Captain of Eos (fca) 2
 1 Reaper King (sld) 9
 1 Reliquary Tower (sld) 7104
@@ -59,11 +71,15 @@
 1 Skyclave Apparition (blc) 154
 1 Sol Ring (fic) 357
 1 Solitude (mh2) 307
+1 Sphinx's Tutelage (plst) ORI-76
 1 Steam Vents (trk) 298
+1 Stroke of Genius (soc) 203
 1 Swords to Plowshares (ice) 54
 1 Taiga (3ed) 287
-1 Teferi's Protection (sta) 74
+1 Tainted Pact (ody) 164
 1 Teferi, Time Raveler (sld) 252
+1 Teferi's Protection (sta) 74
+1 Teferi's Tutelage (m21) 78
 1 Teleportation Circle (afr) 39
 1 Temple Garden (rvr) 300
 1 The Fire Crystal (fin) 337
@@ -74,8 +90,11 @@
 1 Tropical Island (3ed) 288
 1 Tundra (3ed) 289
 1 Underground Sea (3ed) 290
+1 Underworld Breach (pza) 10
 1 Vampiric Tutor (dmr) 430
+1 Visions of Beyond (uma) 81
 1 Volcanic Island (3ed) 291
 1 Watery Grave (rvr) 301
 1 Wooded Foothills (mh3) 236
+1 Wrath of God (dmr) 416
 1 Yoshimaru, Ever Faithful (pf25) 5

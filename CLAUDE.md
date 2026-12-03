@@ -197,7 +197,7 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
 
 1. Start from the deck's plan (its guide in `decklists/`, its `data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
    name its packages before naming any card.
-2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck, spare cards,
+2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck,
    buy); each card out with the job lost and why it was chosen (evidence, proxy or not owned, a weaker sub-plan); the
    `Out=>In` pairs; the change in roles, curve, lands and colour sources, Game Changers and any count or invariant the
    plan relies on.

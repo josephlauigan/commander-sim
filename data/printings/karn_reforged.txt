@@ -1,54 +1,58 @@
 1 All Is Dust (sld) 268
 1 Ancient Tomb (plst) TMP-315
 1 Batterskull (2xm) 356
-1 Blightsteel Colossus (sld) 2223
+1 Blightsteel Colossus (mbs) 99
 1 Bonders' Enclave (cmm) 988
 1 Buried Ruin (brc) 177
 1 Buster Sword (fin) 351
 1 Champion's Helm (cmm) 654
-1 Cityscape Leveler (bro) 233
 1 Coalition Relic (m3c) 286
-1 Command Beacon (trc) 520
-1 Darksteel Citadel (fdc) 300
+1 Command Beacon (sld) 470
+1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
 1 Duplicant (mrd) 165
+1 Emrakul, the Aeons Torn (2x2) 413
 1 Everflowing Chalice (lcc) 111
-1 Expedition Map (fdn) 724
+1 Expedition Map (2xm) 359
+1 Eye of Ugin (mm2) 242
 1 Fellwar Stone (sld) 2557
-1 Foundry Inspector (fdc) 259
+1 Foundry Inspector (brr) 79
+1 Galvanic Key (mrd) 173
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
 1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
-1 Karn's Bastion (onc) 156
 1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Scion of Urza (dom) 1
 1 Karn, the Great Creator (war) 1★
+1 Karn's Bastion (onc) 156
+1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek's Command (mh3) 11
 1 Lightning Greaves (sld) 2558
 1 Liquimetal Torque (sld) 2559
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
 1 Mind Stone (soc) 352
-1 Mishra's Bauble (sld) 2041
 1 Mishra's Workshop (atq) 81
-1 Mithril Coat (ltr) 245
+1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 275
-1 Mutavault (trc) 542
+1 Mutavault (pgpx) 2018
 1 Mycosynth Golem (slz) 350
-1 Mycosynth Lattice (plst) BBD-241
+1 Mycosynth Lattice (p23) 3
 1 Mystic Forge (brr) 36
 1 Nevinyrral's Disk (4ed) 338
 1 Ornithopter (dmr) 386
+1 Pithing Needle (2x2) 397
 1 Platinum Angel (brr) 41
 1 Portal to Phyrexia (bro) 365
+1 Quicksilver Amulet (ulg) 130
 1 Retrofitter Foundry (drc) 136
 1 Rogue's Passage (ddm) 77
-1 Scroll Rack (cmr) 337
+1 Scroll Rack (tmp) 308
 1 Sculpting Steel (sld) 864
-1 Sensei's Divining Top (2x2) 314
+1 Sensei's Divining Top (2x2) 398
 1 Shadowspear (ltc) 353
 1 Skullclamp (sld) 1112
 1 Sol Ring (slz) 356
@@ -57,28 +61,30 @@
 1 Steel Hellkite (fdn) 681
 1 Steel Overseer (brc) 164
 1 Swiftfoot Boots (fdn) 355
-1 Sword of Feast and Famine (acr) 124
+1 Sword of Feast and Famine (plst) 2XM-296
 1 Sword of Fire and Ice (2xm) 365
-1 Sword of Forge and Frontier (one) 244
 1 Sword of the Animist (ltc) 355
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238
 1 The One Ring (ltr) 451
 1 Thought Vessel (sld) 2561
 1 Thran Dynamo (cmm) 658
-1 Triplicate Titan (c21) 406
+1 Thran Weaponry (ulg) 135
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
-1 Umezawa's Jitte (plst) BOK-163
+1 Ulamog, the Defiler (mh3) 476
+1 Umezawa's Jitte (pza) 19
 1 Unstable Obelisk (40k) 260
 1 Unwinding Clock (brr) 61
+1 Urza's Incubator (uds) 142
 1 Urza's Mine (chr) 114a
 1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (mh2) 259
 1 Urza's Tower (2xm) 372
+1 Voltaic Key (usg) 314
 1 War Room (pcmr) 361p
-1 Wasteland (ema) 248
-11 Wastes (plg25) 2
+1 Wasteland (olgc) 2021A
+10 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
 1 Worn Powerstone (lcc) 120
