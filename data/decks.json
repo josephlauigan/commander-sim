@@ -271,8 +271,8 @@
   },
   {
    "key": "marchesa",
-   "name": "Marchesa",
-   "commander": "Marchesa, the Black Rose",
+   "name": "Thraximundar",
+   "commander": "Thraximundar",
    "ident": "UBR",
    "tiers": [
     "t3",
@@ -292,7 +292,6 @@
     "Bedevil",
     "Beseech the Mirror",
     "Bitter Triumph",
-    "Black Market Connections",
     "Blasphemous Act",
     "Blood Artist",
     "Blood Crypt",
@@ -368,6 +367,7 @@
     "Talisman of Dominance",
     "Talisman of Indulgence",
     "Terminate",
+    "Thraximundar",
     "Tombstone Stairwell",
     "Triskelion",
     "Underground River",

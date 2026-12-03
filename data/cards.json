@@ -137308,6 +137308,52 @@
    "spell_prio": false
   },
   {
+   "name": "Thraximundar",
+   "types": "C",
+   "generic": 4,
+   "pips": "UBR",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "6",
+    "haste": true
+   },
+   "pow": 6,
+   "tgh": 6,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "haste"
+   ],
+   "subtypes": [
+    "assassin",
+    "zombie"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BRU",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 7,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Three Dreams",
    "types": "S",
    "generic": 4,

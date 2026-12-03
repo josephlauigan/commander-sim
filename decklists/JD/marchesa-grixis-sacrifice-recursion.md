@@ -1,8 +1,10 @@
-# Marchesa, the Black Rose — Grixis Sacrifice and Recursion
+# Thraximundar — Grixis Sacrifice and Recursion
 
 A Grixis (blue-black-red) sacrifice and recursion deck. Sacrifice outlets and death payoffs turn every creature that
 dies into drain, and two returning effects bring the creatures back: Mikaeus, the Unhallowed gives the non-Humans undying,
-and Marchesa returns any creature card that dies with a +1/+1 counter. Enter-the-battlefield creatures (Grave Titan,
+and Marchesa returns any creature card that dies with a +1/+1 counter. The commander, Thraximundar, is the top end: a
+seven-mana 6/6 with haste that makes a player sacrifice a creature every time he attacks and grows from every creature
+any player sacrifices. Enter-the-battlefield creatures (Grave Titan,
 Grim Servant, Plaguecrafter, Fleshbag Marauder, Gonti) pay out again each time they come back, and a few loops win on the spot, all of them with Mikaeus on the battlefield: Mikaeus with
 Triskelion, Yawgmoth with two undying creatures. Eldrazi Monument gives every creature of yours flying and indestructible and, with
 Tombstone Stairwell, turns the Zombies into a permanent army.
@@ -14,29 +16,61 @@ decks that punish the life it pays (Grim Tutor, Grim Servant, the Talismans, the
 
 | | |
 |---|---|
-| **Commander** | Marchesa, the Black Rose ({1}{U}{B}{R}, 3/3 Human Wizard) |
+| **Commander** | Thraximundar ({4}{U}{B}{R}, 6/6 haste Zombie Assassin) |
 | **Simulator** | Deck key `marchesa`; plan `data/plans/marchesa.toml`; model coverage from `scripts/cardgen audit --mine` |
 
 ### The commander
 
-**Marchesa, the Black Rose** ({1}{U}{B}{R}, 3/3, Human Wizard). *Dethrone. Other creatures you control have dethrone.
-Whenever a creature you control with a +1/+1 counter on it dies, return that card to the battlefield under your control at
-the beginning of the next end step.*
+**Thraximundar** ({4}{U}{B}{R}, 6/6, Zombie Assassin). *Haste. Whenever Thraximundar attacks, defending player sacrifices a
+creature of their choice. Whenever a player sacrifices a creature, you may put a +1/+1 counter on Thraximundar.*
 
-- **Dethrone** puts a +1/+1 counter on a creature whenever it attacks the player with the most life or tied for most.
-  Marchesa gives it to every creature you control, so each attack at the life leader makes counters.
+- **The attack edict.** He has haste, so the turn he lands the player he attacks sacrifices a creature of their choice
+  (usually the least valuable one). Their sacrifice is a death for Blood Artist and Syr Konrad (the other payoffs count only your creatures) and a counter for him.
+- **The counter comes from every sacrifice, by any player.** Your outlets (Viscera Seer, Carrion Feeder, the Altars,
+  Goblin Bombardment, Yawgmoth), your costs (Priest of Forgotten Gods's two creatures, Lash of the Balrog, Diabolic Intent),
+  the edicts of Accursed Marauder, Plaguecrafter and Fleshbag Marauder (every player sacrifices, you too), Grave Pact,
+  Eldrazi Monument's upkeep, and the opponents' own sacrifices (their edict effects, their outlets, their costs). Each
+  sacrificed creature is a separate trigger and a separate "may". A token that is a creature counts (a Snake, Spawn,
+  Scion, Zombie or Goat sacrificed). A Treasure, Food, Clue or Blood token, a land and anything that is destroyed, exiled or
+  milled gives none: Tombstone Stairwell's Tombspawn give a counter only when they are sacrificed, not when the end step
+  destroys them. A Priest activation is two counters for its cost and one more for each opponent's forced sacrifice.
+- **He comes late.** Seven mana, with {U}{B}{R} among it, and every cast from the command zone after the first costs {2}
+  more (9, then 11). Count the sources before you commit to the turn. The deck's wins do not wait for him: the loops and the
+  drain run without him, and he is the top end that turns a built board into a clock.
+- **What protects him: Mikaeus's undying first, then Marchesa.** He is a non-Human Zombie, so Mikaeus gives him +1/+1 and
+  undying. He dies with no +1/+1 counter and undying returns him with one, still a commander and with no tax. He dies with
+  a counter and Marchesa, if she is out, returns him at the beginning of the next end step with no tax: leave him in the
+  graveyard instead of putting him in the command zone, because her trigger returns "that card" and a commander in the
+  command zone is not in the graveyard. Without Marchesa out, a death with a counter sends him to the command zone and the
+  next cast costs {2} more.
+- **Counters and undying cover each other.** A creature with no +1/+1 counter dies and Mikaeus's undying returns it with
+  one; the next time it dies it has a counter, so Marchesa returns it instead. Undying checks for "no +1/+1 counters", so a
+  creature that has a counter (Carrion Feeder after it eats, Triskelion while it holds counters) is Marchesa's to return,
+  not Mikaeus's. Thraximundar's counter is a "may", so choose:
+  - **Marchesa out:** take every counter; Marchesa returns him whenever he dies with one, and Mikaeus's undying covers a death before he has one.
+  - **Mikaeus out and Marchesa not:** decline his counter while he has none. The counter turns undying off, and without
+    her nothing returns him.
+  - **Neither out:** take the counter; it is a bigger body and one step toward lethal commander damage.
+- **Wipes.** A creature that dies in the same wipe as Marchesa still triggers her (leaves-the-battlefield triggers look
+  back), so with counters or undying on the board Blasphemous Act is a mostly one-sided sweeper, and with Eldrazi Monument
+  out it is fully one-sided (see its paragraph).
+
+**Marchesa, the Black Rose** ({1}{U}{B}{R}) is a 3/3 Human Wizard in the 99, a four-mana card. *Dethrone. Other creatures you
+control have dethrone. Whenever a creature you control with a +1/+1 counter on it dies, return that card to the battlefield
+under your control at the beginning of the next end step.* Her jobs:
+
+- **She returns any creature that dies with a +1/+1 counter,** Thraximundar first among them: he gains a counter from every
+  sacrifice by any player, so with her out he is rarely without one. She returns herself the same way if she dies with a
+  counter.
+- **Dethrone for every creature.** Each attack at the player with the most life, or tied for most, puts a +1/+1 counter on
+  the attacker, Thraximundar and Marchesa included, so each attack at the life leader makes counters.
 - **She returns cards, not tokens.** A creature card that dies with a +1/+1 counter comes back at the next end step as a
   new object, with its enters trigger again and no counter. A token ceases to exist when it dies, so it never returns: the
   Zombies from Grave Titan, the Goat from Woe Strider, the Human Soldier from Bastion of Remembrance and the Orc Army
   are fodder only.
-- **Counters and undying cover each other.** A creature with no +1/+1 counter dies and Mikaeus's undying returns it
-  with one; the next time it dies it has a counter, so Marchesa returns it instead. Undying checks for "no +1/+1
-  counters", so a creature that has a counter (Carrion Feeder after it eats, Triskelion while it holds counters) is Marchesa's to return, not Mikaeus's.
-- **She is a Human.** Mikaeus gives her no undying. If she dies with a +1/+1 counter on her, leave her in the graveyard
-  instead of putting her in the command zone: the trigger returns "that card", and a card in the command zone is not in the
-  graveyard to return.
-- **Wipes.** A creature that dies in the same wipe as Marchesa still triggers her (leaves-the-battlefield triggers look
-  back), so with counters or undying on the board Blasphemous Act is a mostly one-sided sweeper, and with Eldrazi Monument out it is fully one-sided (see its paragraph).
+- **She is a Human.** Mikaeus gives her no undying, so she comes back only if she dies with a counter of her own
+  (from her dethrone). She is a card in the library now: the tutors can find her, and she can be countered or discarded, so
+  do not count on her being out when he dies.
 
 ### The packages
 
@@ -45,6 +79,7 @@ The list has 65 noncommander spells and 34 lands. Its recurring package cores in
 | Package | Cards | Job |
 |---|---|---|
 | Undying, counters and combo pieces (4) | Mikaeus, Triskelion, Yawgmoth, Arnim Zola | Mikaeus gives undying; Triskelion enters with counters; Arnim Zola ({3}, {T}, only with two or more creature cards in the graveyard) makes a tapped 2/1 menace Villain token, more fodder for the outlets; Yawgmoth turns two undying creatures into a loop |
+| Return and dethrone (1) | Marchesa, the Black Rose | Marchesa ({1}{U}{B}{R}, 3/3 Human Wizard): returns any creature card that dies with a +1/+1 counter at the next end step (Thraximundar above all, who gains a counter from every sacrifice) and gives every creature of yours dethrone. A Human, so Mikaeus gives her no undying. See "The commander" |
 | Tutors (5) | Diabolic Intent, Beseech the Mirror, Gamble, Grim Tutor, Diabolic Tutor | Find Mikaeus and the loop piece, or the engine the hand is missing (Grim Servant is a sixth tutor, in the enters-the-battlefield row). Diabolic Intent ({1}{B}) needs a creature to sacrifice as an additional cost: a token or a cheap body. Beseech the Mirror ({1}{B}{B}{B}) bargained (sacrifice an artifact, enchantment or token as you cast it) casts the card it finds free if its mana value is 4 or less, otherwise the card goes to hand. See "What to tutor for" |
 | Edict body (1) | Fleshbag Marauder | Fleshbag Marauder ({2}{B}, 3/1 Zombie Warrior): when it enters, each player sacrifices a creature of their choice. The third edict creature beside Accursed Marauder and Plaguecrafter. It is a non-Human, so Mikaeus gives it undying and +1/+1: undying returns it with a +1/+1 counter, and Marchesa returns it at the next end step if it died with a counter. Every return replays the edict. The edict is symmetric: you sacrifice a creature too, so keep a token or an expendable body out first and sacrifice that to it. On an empty board you give up Fleshbag itself: it trades itself for one creature of each opponent, and with Mikaeus it comes back and does it again (see Rule 0). While Tombstone Stairwell is out, the opponents' Tombspawn eat the edict, and so does your own doomed one (without Eldrazi Monument). It is a Yawgmoth body only next to Pawn of Ulamog or Carrier Thrall (see Line 2) |
 | Fodder engines (2) | Pawn of Ulamog, Carrier Thrall | Bodies that leave bodies. Pawn of Ulamog ({1}{B}{B}, 2/2 Vampire): whenever it or another nontoken creature of yours dies, you may make a 0/1 Eldrazi Spawn (sacrifice: {C}), a second death for every payoff and Grave Pact, a {C} when sacrificed, and a Skullclamp draw (a 0/1 with a {1} clamp dies and draws two; with Mikaeus out or under Eldrazi Monument it is a 1/2 and survives). Carrier Thrall ({1}{B}, 2/1 Vampire): when it dies it makes a 1/1 Eldrazi Scion (sacrifice: {C}), two bodies for two mana. Both are non-Human, so Mikaeus gives them undying. The Spawn and Scion are tokens: they feed the outlets but Marchesa never returns them |
@@ -138,7 +173,7 @@ sacrifice a creature of their choice. You add {B}{B} and draw a card. (Activate 
   sacrifices is often a doomed Tombspawn, so hold the edict half for turns when it is not.
 - **Bats and the Humans.** Mikaeus gives the Bats undying: it comes back with a +1/+1 counter, so Marchesa takes over the next
   time it dies. Priest, Ophiomancer and Marionette Apprentice are Humans: they get no undying and come back only if they die
-  with a +1/+1 counter (Marchesa), so sacrifice a token before one of them when you have the choice.
+  with a +1/+1 counter and Marchesa is out, so sacrifice a token before one of them when you have the choice.
 - **Fodder comes from tokens first.** Grave Titan's Zombies, Woe Strider's Goat, Pawn of Ulamog's Spawn, Carrier Thrall's
   Scion, Arnim Zola's Villain, Bastion of Remembrance's Soldier and Barad-dûr's Army are all fodder; none returns, so
   sacrifice them before the nontoken creatures.
@@ -220,8 +255,12 @@ your upkeep, sacrifice a creature. If you can't, sacrifice this artifact.*
 
 ### Game plan
 
-**Turns 4-6.** Marchesa (an outlet first), then Mikaeus (6 mana, BBB), Grave
+**Turns 4-6.** Marchesa if you hold her (an outlet first), then Mikaeus (6 mana, BBB), Grave
 Titan, Sauron, Mirkwood Bats, the draw. Hold Counterspell or Mindbreak Trap mana on the turn that completes a loop.
+
+**Turn 7 and later.** Thraximundar (seven mana, {U}{B}{R} among it) once an outlet and fodder are out and, ideally, Marchesa
+or Mikaeus too, so that he has a way back. He has haste: attack the turn he lands, so the defender sacrifices a creature and
+he grows. When Marchesa is out, attack the player with the most life, so dethrone makes counters. Then keep feeding him: every sacrifice, yours or theirs, is a counter.
 
 **Hold up or go.** Go when the table is tapped low, when the loop is two pieces and you hold both, or when someone else
 is about to win. Hold Mikaeus or the loop piece when the table has open counters you can't match: Mindbreak Trap exiles any
@@ -229,12 +268,14 @@ number of spells (free if an opponent cast three or more spells this turn), Coun
 any noncreature spell (the opponent gets two Treasures).
 
 **Sequencing rules.** An outlet before Marchesa. Fodder before the loop piece. Attack the player with the most life so
-dethrone makes counters. Never sacrifice Marchesa unless she carries a counter and you leave her in the graveyard.
+dethrone makes counters. Never sacrifice Marchesa unless she carries a counter, and never Thraximundar unless he carries one and
+Marchesa is out: leave him in the graveyard, not the command zone.
 
 ### Mulligans
 
 The first mulligan is free (you see two 7-card hands). After that it is a London mulligan: draw 7, put one card on the
-bottom for each mulligan after the free one. Marchesa is in the command zone, so she is never in the hand.
+bottom for each mulligan after the free one. Thraximundar is in the command zone, so he is never in the hand; a hand with Marchesa
+and an outlet is a fine start, but a hand does not need her.
 
 | Hand | Keep when |
 |---|---|
@@ -261,7 +302,8 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | Mikaeus out, no Triskelion, 6 mana for Triskelion | Triskelion | Line 1. Cast it second |
 | Triskelion out, no Mikaeus | Mikaeus | He is a creature: bring him down when the table can't answer. {3}{B}{B}{B} |
 | Mikaeus and Yawgmoth out, one other nontoken non-Human creature | A second one: Blood Artist, Viscera Seer, Carrion Feeder, Pawn of Ulamog | Line 2 needs two. Pick a creature with toughness 1 or higher that survives a -1/-1 counter. Never Accursed Marauder (each return replays its edict and costs you a nontoken creature). Fleshbag Marauder only next to Pawn of Ulamog or Carrier Thrall, whose token pays its edict |
-| Beseech the Mirror, with a spare rock, a Treasure, a token or a Tombstone Stairwell you are about to let go to bargain | The card of mana value 4 or less you want now: Yawgmoth, Grave Pact, Mirkwood Bats, Priest of Forgotten Gods, Skullclamp, an Altar or Grim Servant | A bargained Beseech casts it free the same turn; without a bargain the card goes to hand and you pay for it. A Black Market Connections Treasure or Mercenary is bargain fodder, and so is Tombstone Stairwell itself (mana value 4, a free cast) |
+| Thraximundar out or coming down next, Marchesa not out | Marchesa | She returns him at the next end step with no tax and gives him dethrone. Diabolic Intent, Gamble, Grim Tutor and Diabolic Tutor find her (Beseech the Mirror puts her in your hand, mana value 4: bargained, it casts her free) |
+| Beseech the Mirror, with a spare rock, a Treasure, a token or a Tombstone Stairwell you are about to let go to bargain | The card of mana value 4 or less you want now: Yawgmoth, Grave Pact, Mirkwood Bats, Priest of Forgotten Gods, Skullclamp, an Altar or Grim Servant | A bargained Beseech casts it free the same turn; without a bargain the card goes to hand and you pay for it. A Treasure (Deadly Dispute makes one), a token or a spare rock is bargain fodder, and so is Tombstone Stairwell itself (mana value 4, a free cast) |
 | Two or more creature cards in your graveyard, a payoff, Syr Konrad, Skullclamp or Yawgmoth out, no loop piece one tutor away | Tombstone Stairwell | Cast it on the board the Stairwell paragraph above allows |
 | Two or more creatures on the board (one expendable), five mana, and the Stairwell in hand or three creature cards in your graveyard | Eldrazi Monument | Diabolic Intent, Gamble, Grim Tutor and Diabolic Tutor find it; Beseech the Mirror cannot cast it free (mana value 5, so it goes to hand and you pay for it); Grim Servant finds it only at devotion to black 5 or more (the Monument and Tombspawn add none). Cast it first and the Stairwell a turn later, with a counter held |
 | An outlet and fodder are out, no payoff yet | Blood Artist, Mirkwood Bats or Marionette Apprentice | The first drain: Bats pays on every token made or sacrificed, Marionette Apprentice on every creature or artifact that goes to the graveyard |
@@ -278,7 +320,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | Graveyard hate (Farewell, Bojuka Bog, Dauthi Voidwalker, Skullsnatcher) | Sauron's attack, Arnim Zola's ability, Syr Konrad's graveyard pings and Tombstone Stairwell are off; Counterspell or An Offer You Can't Refuse the exile; the loops on the battlefield (Lines 1 and 2) and the token drain (Line 4) don't need the graveyard |
 | Edicts | Keep tokens (Snake, Zombies, Goat, Soldier) and cheap fodder on the board, so the edict takes those; sacrifice a creature in response if it is the one that will be taken. Tombspawn, held while the Stairwell is out and kept for good under Eldrazi Monument, are tokens too |
 | Counters | Cast the loop piece with Counterspell or Mindbreak Trap mana up; An Offer You Can't Refuse can't hit creatures |
-| Exile effects, bounce | Recast from hand or the command zone (Marchesa costs {2} more for each earlier cast); creature cards in your graveyard are still there for Sauron's attack and the Stairwell count |
+| Exile effects, bounce | Recast from hand or the command zone (Thraximundar costs {2} more for each earlier cast from the command zone); creature cards in your graveyard are still there for Sauron's attack and the Stairwell count |
 
 ### Interaction on opponents' turns
 
@@ -292,7 +334,7 @@ bottom for each mulligan after the free one. Marchesa is in the command zone, so
 | Chaos Warp | {2}{R} instant | A permanent that is not worth a creature-removal spell, or a creature that must go now: the owner shuffles it into their library and reveals the top card, which enters if it is a permanent card |
 | Lash of the Balrog | {B} sorcery (extra cost: sacrifice a creature or pay {4}) | On your own turn: destroy target creature; the sacrifice can be a token, a creature with undying or one that Marchesa returns |
 | Deadly Dispute | {1}{B} instant | In response to removal or an edict on a creature: sacrifice it, draw two and make a Treasure |
-| Unsummon | {U} instant | Save Marchesa, Mikaeus or Yawgmoth (Humans: no undying) from exile, tuck, a steal, an edict or a wipe (Marchesa returns to hand with no tax if you choose); return a creature of yours that was stolen; bounce a token (it vanishes, with no death trigger) or an opponent's commander (+2 tax). Do not bounce your own nontoken creature to replay its enters trigger: it loses its +1/+1 counter, gives no death trigger, Skullclamp draw or Spawn, and the recast costs full price |
+| Unsummon | {U} instant | Save Thraximundar, Marchesa, Mikaeus or Yawgmoth from exile, tuck, a steal, an edict or a wipe (Thraximundar may go to hand instead of the command zone and is then cast from hand with no tax; Marchesa and Yawgmoth are Humans: no undying); return a creature of yours that was stolen; bounce a token (it vanishes, with no death trigger) or an opponent's commander (+2 tax). Do not bounce your own nontoken creature to replay its enters trigger: it loses its +1/+1 counter, gives no death trigger, Skullclamp draw or Spawn, and the recast costs full price |
 | Outlets: Viscera Seer, Carrion Feeder, Woe Strider, the Altars, Phyrexian Tower | Free | In response to a steal effect or removal, to get a drain from a creature that is about to die |
 
 ### Matchups (Tiers 3 and 4)
@@ -323,9 +365,9 @@ Terminate) takes the commander.
 2. Sacrificing a creature with no outlet-and-payoff plan, or while Tergrid is out.
 3. Expecting Priest of Forgotten Gods, Ophiomancer or Marionette Apprentice to return: they are Humans, so Mikaeus gives them no undying.
 4. Running the Yawgmoth loop with one undying creature, or with Mikaeus as one of the two.
-5. Putting Marchesa in the command zone when she died with a counter and you want her back.
+5. Putting Thraximundar in the command zone when he died with a counter, Marchesa is out and you want him back. Or taking his counter with Mikaeus out and Marchesa not: the counter turns undying off and nothing returns him.
 6. Casting Triskelion before Mikaeus is safe, or before the table is tapped.
-7. Paying Priest of Forgotten Gods's cost with Mikaeus, Marchesa or a creature that carries a counter when a token would do.
+7. Paying Priest of Forgotten Gods's cost with Mikaeus, Marchesa, Thraximundar or a creature that carries a counter when a token would do.
 8. Counting on a token to come back: Marchesa returns cards only, so the Snake, Servo, Spawn, Scion and Zombies are fodder.
 9. Tutoring while an opponent controls Opposition Agent.
 10. Overextending into a wipe when the recursion isn't online (no Mikaeus, no counters).
@@ -341,16 +383,19 @@ Terminate) takes the commander.
 - **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
   picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
   undying, Carrion Feeder and Triskelion rather than from combat.
-- **There is no Marchesa-specific AI.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
-  outlets, payoffs and Marchesa). When to sacrifice a countered creature before the end step and when to cast Blasphemous Act
+- **There is no commander-specific AI beyond Thraximundar's two triggers.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
+  outlets, payoffs, Marchesa and the commander). When to sacrifice a countered creature before the end step and when to cast Blasphemous Act
   are not modelled as plans.
+- **Thraximundar's counter and the AI.** The AI declines his counter while its own Mikaeus is out and he has no counter, even with Marchesa out and even when the counter would be lethal commander damage. It has no threat rating for him when it picks what to remove, and its sacrifice choices (which creature to give up, whether to sacrifice before a wipe) do not count the counter he gains.
+- **Rest in Peace and Hushbringer** blank his counter in the simulator, and every other card that triggers on a sacrifice (Mirkwood Bats too): the engine skips the sacrifice event on that death path. A sacrificed land that is a creature (an animated land) gives no counter, and if control of Thraximundar changes while a counter trigger is waiting, the new controller makes the choice.
+- **Mikaeus's undying on a commander.** The simulator returns Thraximundar through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
 - **Commander return.** Marchesa's return (and Kaya's Ghostform's) takes a commander only from the graveyard, as the rules do:
-  a commander put in the command zone is a new object and cannot be returned, so the simulator leaves her in the graveyard
-  while her own return is pending.
+  a commander put in the command zone is a new object and cannot be returned, so the simulator leaves Thraximundar in the graveyard
+  while her return is pending.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
 - **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying and Marchesa returns and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
-- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus or Yawgmoth and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Marchesa in hand, rule 903.9b).
+- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus, Yawgmoth or Thraximundar and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Thraximundar in hand, rule 903.9b).
 
 ## Mana
 
@@ -364,7 +409,7 @@ deal 1 damage to you for coloured mana, and so do Shivan Reef ({U} or {R}) and U
 - **Heavy black:** Mikaeus ({3}{B}{B}{B}), Bolas's Citadel ({3}{B}{B}{B}), Grave Pact ({1}{B}{B}{B}), Beseech the Mirror
   ({1}{B}{B}{B}) and Nicol Bolas, Dragon-God ({U}{B}{B}{B}{R}) are the hardest costs; the rest of the black cards need one or two {B}.
 
-- **Marchesa needs all three** ({1}{U}{B}{R}): count the sources before you cast her.
+- **Marchesa and Thraximundar need all three colours** ({1}{U}{B}{R}, and {4}{U}{B}{R} for him): count the sources before you cast either.
 
 ## Bracket and Rule 0
 
@@ -383,7 +428,7 @@ these combos come up in some games, usually from turn six or later. Commander Sp
 Tombstone Stairwell + Blood Artist as a two-card "Ruthless" (Bracket 4 and up) combo, so an online bracket checker may rate
 the list higher than this section does; in play it is one drain per Tombspawn at each end step, sized by the graveyards, and
 it ends when you decline the upkeep, not a loop. Tell the table before the game; if the group plays Bracket 3 without infinite combos, agree to win
-through the drain instead.
+through the drain instead. Thraximundar is not a Game Changer and adds no combo of his own; under a loop that already wins he only grows larger.
 
 Three engines to name at Rule 0:
 
@@ -392,7 +437,7 @@ Three engines to name at Rule 0:
   upkeeps and any artifact answer ends it, but say so before the game.
 - **Eldrazi Monument + Grave Pact** is an edict on every opponent at each of your upkeeps, a grinding engine that is fair but slow
   and visible.
-- **Marchesa + Mikaeus + Accursed Marauder (12 mana) or Fleshbag Marauder (13 mana)** is two edicts on each opponent at every end
+- **Marchesa + Mikaeus + Accursed Marauder (12 mana) or Fleshbag Marauder (13 mana)** (Marchesa is a card in the 99: it needs her drawn or tutored first) is two edicts on each opponent at every end
   step, every player's turn: about eight a round at a four-player table, sixteen with Grave Pact doubling them.
   - The Marauder enters and you sacrifice it; undying returns it with a counter, it enters again and you sacrifice it again; it dies
     with a counter and Marchesa returns it at the beginning of the next end step, whoever's turn that is. On the turn you cast it
@@ -424,11 +469,11 @@ instant) adds {B}{B}{B}, or {B}{B}{B}{B}{B} with seven or more cards in your gra
 toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Creativity ({2}) taps for {C}, or for {U} or {R} and 1 damage to you.
 
 ## Decklist by type (100)
-**Commander (1).** Marchesa, the Black Rose
+**Commander (1).** Thraximundar
 
-**Creatures (25).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Fleshbag Marauder, Gonti Lord of Luxury, Grave Titan, Grim Servant, Hexing Squelcher, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Ophiomancer, Pawn of Ulamog, Plaguecrafter, Priest of Forgotten Gods, Priest of Gix, Sauron the Necromancer, Syr Konrad the Grim, Triskelion, Viscera Seer, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (26).** Accursed Marauder, Arnim Zola Bio-Fanatic, Blood Artist, Carrier Thrall, Carrion Feeder, Fleshbag Marauder, Gonti Lord of Luxury, Grave Titan, Grim Servant, Hexing Squelcher, Marchesa the Black Rose, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Ophiomancer, Pawn of Ulamog, Plaguecrafter, Priest of Forgotten Gods, Priest of Gix, Sauron the Necromancer, Syr Konrad the Grim, Triskelion, Viscera Seer, Woe Strider, Yawgmoth Thran Physician, Zulaport Cutthroat
 
-**Enchantments (6).** Bastion of Remembrance, Black Market Connections, Goblin Bombardment, Grave Pact, Propaganda, Tombstone Stairwell
+**Enchantments (5).** Bastion of Remembrance, Goblin Bombardment, Grave Pact, Propaganda, Tombstone Stairwell
 
 **Artifacts (12, non-creature; Triskelion and Arnim Zola are under Creatures).** Altar of Dementia, Arcane Signet, Ashnod's Altar, Bolas's Citadel, Eldrazi Monument, Phyrexian Altar, Rakdos Signet, Skullclamp, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence
 
@@ -456,7 +501,6 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Bedevil
 1 Beseech the Mirror
 1 Bitter Triumph
-1 Black Market Connections
 1 Blasphemous Act
 1 Blood Artist
 1 Blood Crypt
@@ -518,6 +562,7 @@ toward Mikaeus's {B}{B}{B} or Grave Titan the turn it is needed. Talisman of Cre
 1 Talisman of Dominance
 1 Talisman of Indulgence
 1 Terminate
+1 Thraximundar
 1 Tombstone Stairwell
 1 Triskelion
 1 Underground River

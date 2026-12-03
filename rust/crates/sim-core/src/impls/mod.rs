@@ -128,6 +128,7 @@ pub mod t6_redirects;
 pub mod t6_scion; // --- scion
 pub mod t6_stax;
 pub mod t6_thanos; // --- thanos
+pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the marchesa deck
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
@@ -264,6 +265,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
     kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
+    thraximundar::register(&mut r, db)?; // --- marchesa: Thraximundar
     trostani_counters::register(&mut r, db)?; // --- trostani: batch A
     trostani_life::register(&mut r, db)?; // --- trostani: batch B
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C

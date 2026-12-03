@@ -10,7 +10,6 @@
 1 Bastion of Remembrance (iko) 73
 1 Bedevil (brc) 121
 1 Bitter Triumph (soa) 26
-1 Black Market Connections (clb) 669
 1 Blasphemous Act (soc) 238
 1 Blood Artist (2x2) 352
 1 Blood Crypt (trk) 278
@@ -67,6 +66,7 @@
 1 Talisman of Dominance (mic) 164
 1 Talisman of Indulgence (trc) 507
 1 Terminate (dmc) 172
+1 Thraximundar (sld) 142
 1 Triskelion (dmr) 389
 1 Underground River (wc98) bs362
 1 Underground Sea (3ed) 290
