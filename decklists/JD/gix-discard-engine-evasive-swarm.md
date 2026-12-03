@@ -64,12 +64,14 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Engine outlets (10):** Bog Witch, Zombie Infestation, Urborg Syphon-Mage, Mask of Memory, Zephyr Boots, Smuggler's
   Copter, Liliana of the Veil, Delirium Skeins, Dark Deal, Bone Shards. The cards that discard. Bog Witch ({B}, {T},
   discard: {B}{B}{B}), Zombie Infestation (discard two: a 2/2 Zombie, instant speed, no mana), Urborg Syphon-Mage
-  ({2}{B}, {T}, discard: each other player loses 2 life and you gain that much) and Liliana of the Veil (+1: each player
+  ({2}{B}, {T}, discard a card: each other player loses 2 life and you gain the life lost) and Liliana of the Veil (+1: each player
   discards) work without combat; Mask of Memory, Zephyr Boots and Smuggler's
   Copter loot when the creature connects or the Vehicle attacks; Bone Shards discards as a cost of removal; Delirium Skeins
-  makes each player discard three and Dark Deal makes each player discard the whole hand and draw one card fewer (both
-  give every payoff on the battlefield one trigger per card you discard, cast madness cards, and empty the hand that
-  Gix's X wants, so cast them once the payoffs are out; Sangromancer gains 3 life for each card an opponent discards).
+  makes each player discard three cards and draw nothing back; Dark Deal makes each player discard the whole hand and then
+  draw one card fewer than they discarded. Both give every payoff on the battlefield one trigger per card you discard and
+  both cast madness cards. Skeins leaves your hand three cards smaller, which Gix's X wants to be large; Dark Deal leaves
+  you one card fewer than you held and replaces the rest with new ones. Cast either once the payoffs are out. Sangromancer
+  gains 3 life for each card an opponent discards.
 - **Engine madness (3):** Kitchen Imp, Asylum Visitor, Dark Withering. Cards that are better discarded than cast:
   discarding one casts it for its madness cost ({B}, {1}{B}, {B}). Dark Withering costs six without a discard.
 - **Engine fodder (1):** Reassembling Skeleton ({1}{B}, 1/1; {1}{B}: return it from your graveyard to the battlefield
@@ -79,7 +81,7 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Support, card advantage (1):** Gonti, Lord of Luxury ({2}{B}{B}, 2/3 deathtouch). When it enters, look at the top
   four cards of target opponent's library, exile one face down and put the rest on the bottom in a random order; you may
   cast the exiled card for as long as it stays exiled, with mana of any type. A deathtouch blocker that also takes the
-  best of four cards from one opponent (any card of the four is castable with black mana).
+  best of four cards from one opponent (any nonland card of the four is castable with black mana, whatever its colour; a land cannot be cast from Gonti's exile).
 - **Backup, small evasive (3):** Changeling Outcast, Bitterblossom, Bitterbloom Bearer. Cheap evasive pieces (an
   unblockable 1/1; Bitterblossom and Bitterbloom Bearer each cost 1 life and make a 1/1 flying Faerie every upkeep) that
   connect early for Gix's draw, carry equipment and crew Smuggler's Copter.
@@ -120,7 +122,7 @@ Four lines. Line 1 and line 2 are the plan; lines 3 and 4 are what the engine pr
    and each creature that dies costs its controller 2 life.
 2. **The drain and the Zombie engine.** Faith of the Devoted (2 drained per card for {1}), Feast of Sanity (1 damage and 1
    life per discard), Cryptcaller Chariot, Bone Miser and Zombie Infestation make Zombies (Chariot's Zombies enter tapped); Urborg Syphon-Mage
-   drains 2 from each other player for each discard it is paid; Gray Merchant drains for the devotion on the board.
+   drains 2 from each other player once each time it untaps ({2}{B}, {T}, discard a card); Gray Merchant drains for the devotion on the board.
 3. **Gix's ability.** Seven mana and X cards from the hand turn into the top X cards of an opponent's library, played
    free (lands and spells), one opponent at a time. Madness cards and the payoffs on the battlefield make the same
    discards worth more.
@@ -181,6 +183,11 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
   combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
   she connects. The counters themselves, on every attacking creature of yours, are right.
+- **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
+  Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
+- **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
+  list has none, so the AI never returns it and never plays the Skullclamp line above. A person is offered the return ({1}{B})
+  whenever it is in the graveyard.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.

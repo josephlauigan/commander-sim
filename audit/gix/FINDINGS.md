@@ -76,16 +76,18 @@ JD's own choices, made on the registered list; no sim has run on either list, so
 - **Tergrid, God of Fright // Tergrid's Lantern => Gonti, Lord of Luxury** (a package pair: the job changes, mana value 5 to 4).
   Job lost: the deck's only opponent-discard payoff (a 4/5 menace body that puts permanents the opponents sacrifice or discard
   onto your side, and a Lantern back face). Job gained: a cheap deathtouch blocker whose enter trigger takes the best of four
-  cards from one opponent's library, castable with any mana. Hymn to Tourach and Delirium Skeins keep their hand attack, but no
-  card pays for the cards they strip. Game Changers 9 to 8.
-- **Hymn to Tourach => Dark Deal** (slot-for-slot: both are opponent-discard sorceries; mana value 2 to 3). Job lost: the
+  cards from one opponent's library, castable with any mana. Delirium Skeins, Dark Deal, Liliana of the Veil, Hypnotic Specter, Rankle and Aclazotz keep their
+  hand attack; what pays for the cards the opponents discard is Sangromancer's 3 life per card and Aclazotz's Bat per land.
+  Game Changers 9 to 8.
+- **Hymn to Tourach => Dark Deal** (a package pair: Hymn was a hand attack in the guide's "Support, other" row, Dark Deal is an
+  outlet in "Engine outlets"; both are sorceries, mana value 2 to 3). Job lost: the
   turn-2 strip of two random cards from one opponent. Job gained: each player discards the whole hand, so every payoff
   (Archfiend of Ifnir, Faith of the Devoted, Feast of Sanity, Bone Miser, Cryptcaller Chariot) triggers once per card you
-  discard and madness cards are cast; it also empties the hand that Gix's {4}{B}{B}{B} ability wants, so it belongs after
-  the payoffs are out, like Delirium Skeins.
+  discard and madness cards are cast; each player then draws one card fewer than they discarded, so your hand is refilled
+  one card short (Delirium Skeins discards three and refills nothing). It belongs after the payoffs are out.
 - **Bloodgift Demon => Urborg Syphon-Mage** (a package pair: mana value 5 to 3). Job lost: a 5/4 flier that draws a card every
   upkeep, one of the deck's three big fliers. Job gained: a repeatable discard outlet that needs no combat ({2}{B}, {T},
-  discard a card: each other player loses 2 life and you gain that much).
+  discard a card: each other player loses 2 life and you gain the life lost, once each time it untaps).
 - **Cryptbreaker => Reassembling Skeleton** (a package pair: mana value 1 to 2). Job lost: the one-mana repeatable outlet that
   also makes Zombies and draws by tapping three of them; no one-mana outlet remains, and the creature
   outlets (Bog Witch, Urborg Syphon-Mage) cost three and start on turn 4 on curve. Job gained: discard fodder that returns for
@@ -104,6 +106,18 @@ unchanged at 7. Black spells with a generic part for Jet Medallion 41 and 43.
 
 Ownership (JD's tags, 2026-12-03; see `data/ownership.toml`): Gonti, Dark Deal, Urborg Syphon-Mage and Reassembling Skeleton are
 all `Have`, so `have`.
+
+### Engine facts about two incoming cards (current facts, not limits JD has accepted)
+
+- **Dark Deal:** the AI never casts it in this deck. Its only AI play (`sheoldred::deal_options`) is written for the Sheoldred
+  deck: it returns nothing unless this deck's plan lists the card under `plays` and Sheoldred, the Apocalypse is on the
+  battlefield, and its card priority is `zero_prio`, so the general cast path skips it. A person can cast it. A throwaway
+  test (deleted) put it in a Gix AI seat's hand: the AI's decision lines never listed it and it was not cast.
+- **Reassembling Skeleton:** the AI returns it from the graveyard only through `t3::skeleton`, which needs a free sacrifice outlet
+  (`common::outlets`) on its side; the Gix list has none, so the AI never returns it and never plays the Skullclamp line. A
+  person is offered the return through `human::alt::gy_alts` (`practice_ability_probe`, `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person`). A
+  throwaway test (deleted) showed the AI's decision lines list "return Reassembling Skeleton" with an Ashnod's Altar out and
+  never without one.
 
 ### No longer in this deck
 
