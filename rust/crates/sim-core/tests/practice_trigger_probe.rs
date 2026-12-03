@@ -1002,7 +1002,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "marchesa: Braids's Frightful Return (Start)", // a person is not asked the chapter I sacrifice, the chapter II card or the chapter III target (found when the card joined the list of 2026-12-02; JD accepted this as a named limit on 2026-12-03).
+    "marchesa: Braids's Frightful Return (Start)", // a person is asked only yes or no for each chapter: the simulator picks the starting chapter, the chapter I creature (one worth under 1.8, never the commander), the chapter II card and the chapter III target (found when the card joined the list of 2026-12-02; JD accepted the chapter I sacrifice, chapter II card and chapter III target on 2026-12-03, his yes for the wider scope is pending).
     "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
