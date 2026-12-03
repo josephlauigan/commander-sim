@@ -8584,8 +8584,8 @@
       },
       "deck": "gix",
       "events": 133,
-      "game_hash": "3ddeb4321c3bdeaf",
-      "hash": "875ac29768dcf874",
+      "game_hash": "5d9e73ec78a9b431",
+      "hash": "54be0c07906992ce",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
