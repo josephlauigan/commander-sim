@@ -231,7 +231,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     ),
     (
         "gix: Reassembling Skeleton",
-        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (`human::alt::gy_alts` lists \"{1}{B}: return it to the battlefield tapped\" for a Skeleton in the graveyard with {1}{B} in the pool)",
+        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (
         "marchesa: Arnim Zola, Bio-Fanatic",
@@ -263,4 +263,20 @@ fn check(found: &BTreeMap<String, Vec<String>>) {
         new.len(),
         fixed.len()
     );
+}
+
+/// the Skeleton's only ability works from the graveyard, which the probe above does not drive: a person is offered it there
+#[test]
+fn reassembling_skeleton_in_the_graveyard_is_offered_to_a_person() {
+    let mut g: Game = table(&["gix", "seph"]);
+    let sk = card(&g, "Reassembling Skeleton");
+    g.player_mut(P0).gy.push(sk);
+    g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).pool.add('B', 1);
+    g.player_mut(P0).pool.add('C', 1);
+    let alts = alt::gy_alts(&mut g, P0, sk).unwrap();
+    let labels: Vec<String> = alts.into_iter().map(|a| a.0).collect();
+    assert_eq!(labels, vec!["{1}{B}: return it to the battlefield tapped".to_string()]);
 }
