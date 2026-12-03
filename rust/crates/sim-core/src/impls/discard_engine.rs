@@ -362,6 +362,7 @@ pub fn crew_vehicle(g: &mut Game, src: PermId, p: PlayerId, need: i32, pt: (i32,
     };
     for m in pick {
         g.perm_mut(m).tapped = true;
+        crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let st = g.turn_stamp();
     let v = g.perm_mut(src);

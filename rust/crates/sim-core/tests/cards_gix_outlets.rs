@@ -1391,3 +1391,15 @@ fn abeyance_and_split_second_do_not_stop_bog_witchs_mana_ability() {
     assert!(!sim_core::cardcode::ability_locked(&g, w, P0), "a mana ability: split second does not stop it");
     assert!(sim_core::cardcode::ability_locked(&g, cb, P0), "other abilities are stopped");
 }
+
+#[test]
+fn crewing_a_vehicle_counts_as_becoming_tapped_for_captain_america() {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    perm(&mut g, P0, "Captain America, Living Legend");
+    let cop = perm(&mut g, P0, COPTER);
+    let t = token(&mut g, P0, 1);
+    crew(&mut g, P0);
+    assert!(g.is_creature(cop), "the token crewed it");
+    assert!(!g.perm(t).tapped, "its first tap this turn untapped it (Captain America, Living Legend)");
+}
