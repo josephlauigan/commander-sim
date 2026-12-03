@@ -42,7 +42,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, trigger_window};
 use crate::engine::values::{epow, etgh, has, indestructible, no_sac, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy,
@@ -1021,11 +1021,13 @@ fn rankle_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _
     if a != src || p != owner(g, src) {
         return Ok(());
     }
+    // practice mode: a person chooses the modes themselves ("any number", none included) as the trigger resolves
+    let human = crate::human::is_human(g, p);
     let (dis, drw, sac) = rankle_modes(g, p, src);
-    if !(dis || drw || sac) || !trigger_window(g, p, Some(src), "Rankle's pranks", None)? {
+    if !(human || dis || drw || sac) || !trigger_window(g, p, Some(src), "Rankle's pranks", None)? {
         return Ok(());
     }
-    let (dis, drw, sac) = rankle_modes(g, p, src);
+    let (dis, drw, sac) = if human { crate::human::gix::rankle_modes(g, p)? } else { rankle_modes(g, p, src) };
     let order = apnap(g, p);
     if dis {
         for &q in &order {
@@ -1058,7 +1060,7 @@ fn rankle_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _
 /// Whenever an opponent discards a card, you may gain 3 life.
 fn sangro_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     let o = owner(g, src);
-    if q != o && trigger_window(g, o, Some(src), "gain 3 life", None)? {
+    if q != o && may_window_ask(g, o, Some(src), "gain 3 life", None, "Sangromancer: gain 3 life?")? {
         gain(g, o, 3)?;
     }
     Ok(())

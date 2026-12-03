@@ -1112,6 +1112,13 @@ pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, p
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
 }
 
+/// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
+/// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
+/// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
+pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+}
+
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
 /// reduction applied and the Trinisphere minimum (a cost increase such as Grand Arbiter Augustin IV's {1}, Aura of
 /// Silence's {2} or Thalia's {1} is paid even for a free cast; Eminence, Urza's Incubator and the like still take theirs off).

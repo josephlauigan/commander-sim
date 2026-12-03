@@ -1,6 +1,7 @@
 {
   "about": "Pins Commander practice (tests/commander_practice_fixture.rs); regenerate with UPDATE_PRACTICE_FIXTURE=1",
   "decks": [
+    "gix",
     "karn_gilded",
     "karn_reforged",
     "marchesa",
@@ -133,15 +134,15 @@
   },
   "save": {
     "answers_at_save": 30,
-    "deck": "karn_gilded",
+    "deck": "gix",
     "partner": null,
     "replay": {
       "events": 65,
-      "game_hash": "d1338a09f1368cc8",
-      "hash": "b80c8923c638e14a",
+      "game_hash": "6cadaeaaaa0db1ff",
+      "hash": "b58db54ac8c26e32",
       "live_answers": 5,
       "live_by_seat": {
-        "karn_gilded": 5
+        "gix": 5
       },
       "over": {
         "how": "timeout",
@@ -156,7 +157,6 @@
           "card": 0,
           "do": "land"
         },
-        0,
         {
           "do": "tap",
           "source": 0
@@ -180,39 +180,7 @@
           "do": "pass"
         },
         {
-          "card": 1,
-          "do": "land"
-        },
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 3,
+          "card": 6,
           "do": "land"
         },
         {
@@ -224,10 +192,6 @@
           "source": 0
         },
         {
-          "do": "tap",
-          "source": 0
-        },
-        {
           "do": "pass"
         },
         {
@@ -239,92 +203,6 @@
         {
           "do": "pass"
         },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        }
-      ],
-      "autopass": {
-        "karn_gilded": "respond"
-      },
-      "autopass_log": [],
-      "deck": "karn_gilded",
-      "finished": false,
-      "max_rounds": 3,
-      "profile": "loose",
-      "round": 3,
-      "seats": [
-        "karn_gilded",
-        "chulane-bant-value-combo",
-        "edgar-markov-mardu-vampires",
-        "krenko-mono-red-goblins"
-      ],
-      "seed": 7,
-      "shadow": [],
-      "tape": [],
-      "tier": "t4",
-      "version": 1
-    },
-    "seed": 7,
-    "tier": "t4"
-  },
-  "save_partner": {
-    "answers_at_save": 30,
-    "deck": "karn_gilded",
-    "partner": "karn_reforged",
-    "replay": {
-      "events": 92,
-      "game_hash": "f3f81225f7dad0ee",
-      "hash": "861adfb63e881745",
-      "live_answers": 34,
-      "live_by_seat": {
-        "karn_gilded": 19,
-        "karn_reforged": 15
-      },
-      "over": {
-        "how": "timeout",
-        "winner": "edgar-markov-mardu-vampires"
-      }
-    },
-    "saved": {
-      "ai": "adaptive",
-      "answer_seats": [
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_reforged",
-        "karn_gilded",
-        "karn_gilded",
-        "karn_gilded"
-      ],
-      "answers": [
-        0,
-        0,
         {
           "do": "pass"
         },
@@ -346,6 +224,115 @@
           "source": 0
         },
         {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        }
+      ],
+      "autopass": {
+        "gix": "respond"
+      },
+      "autopass_log": [],
+      "deck": "gix",
+      "finished": false,
+      "max_rounds": 3,
+      "profile": "loose",
+      "round": 3,
+      "seats": [
+        "gix",
+        "chulane-bant-value-combo",
+        "edgar-markov-mardu-vampires",
+        "krenko-mono-red-goblins"
+      ],
+      "seed": 7,
+      "shadow": [],
+      "tape": [],
+      "tier": "t4",
+      "version": 1
+    },
+    "seed": 7,
+    "tier": "t4"
+  },
+  "save_partner": {
+    "answers_at_save": 30,
+    "deck": "gix",
+    "partner": "karn_gilded",
+    "replay": {
+      "events": 98,
+      "game_hash": "976168c7b64b1c73",
+      "hash": "07c5d404ccaffd66",
+      "live_answers": 36,
+      "live_by_seat": {
+        "gix": 19,
+        "karn_gilded": 17
+      },
+      "over": {
+        "how": "timeout",
+        "winner": "edgar-markov-mardu-vampires"
+      }
+    },
+    "saved": {
+      "ai": "adaptive",
+      "answer_seats": [
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
+        "gix",
+        "gix",
+        "gix",
+        "gix",
+        "gix",
+        "karn_gilded",
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "gix",
+        "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
+        "karn_gilded",
+        "gix",
+        "gix",
+        "gix"
+      ],
+      "answers": [
+        0,
+        0,
+        {
+          "do": "pass"
+        },
+        {
           "do": "pass"
         },
         {
@@ -373,22 +360,8 @@
           "do": "pass"
         },
         {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
+          "card": 0,
+          "do": "land"
         },
         {
           "do": "tap",
@@ -400,7 +373,24 @@
         {
           "do": "pass"
         },
-        0,
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
         {
           "do": "pass"
         },
@@ -411,24 +401,41 @@
         {
           "do": "tap",
           "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "card": 6,
+          "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
         }
       ],
       "autopass": {
-        "karn_gilded": "respond",
-        "karn_reforged": "respond"
+        "gix": "respond",
+        "karn_gilded": "respond"
       },
       "autopass_log": [],
-      "deck": "karn_gilded",
+      "deck": "gix",
       "finished": false,
       "max_rounds": 3,
-      "partner": "karn_reforged",
+      "partner": "karn_gilded",
       "partner_shadow": [],
       "profile": "loose",
       "round": 2,
       "seats": [
         "edgar-markov-mardu-vampires",
-        "karn_reforged",
         "karn_gilded",
+        "gix",
         "chulane-bant-value-combo"
       ],
       "seed": 7,
@@ -486,6 +493,36 @@
       }
     ],
     "exact": {
+      "gix": {
+        "one_person": {
+          "again": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "gix",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "short": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        },
+        "two_people": {
+          "again": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "gix",
+            "karn_gilded"
+          ],
+          "short": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        }
+      },
       "karn_gilded": {
         "one_person": {
           "again": [
@@ -686,7 +723,7 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "short": {
             "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
@@ -698,6 +735,380 @@
       }
     },
     "one_person": {
+      "gix": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "gix",
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers"
+          ],
+          "10": [
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers",
+            "teysa-orzhov-aristocrats",
+            "gix"
+          ],
+          "2": [
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron",
+            "gix",
+            "tatyova-simic-landfall"
+          ],
+          "3": [
+            "tatyova-simic-landfall",
+            "isshin-mardu-attack-triggers",
+            "gix",
+            "teysa-orzhov-aristocrats"
+          ],
+          "4": [
+            "isshin-mardu-attack-triggers",
+            "gix",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall"
+          ],
+          "5": [
+            "light-paws-aura-voltron",
+            "lathril-golgari-elves",
+            "tatyova-simic-landfall",
+            "gix"
+          ],
+          "6": [
+            "gix",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "lathril-golgari-elves"
+          ],
+          "7": [
+            "gix",
+            "isshin-mardu-attack-triggers",
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "gix",
+            "light-paws-aura-voltron"
+          ],
+          "9": [
+            "lathril-golgari-elves",
+            "teysa-orzhov-aristocrats",
+            "tatyova-simic-landfall",
+            "gix"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "gix",
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control"
+          ],
+          "10": [
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control",
+            "sythis-selesnya-enchantress",
+            "gix"
+          ],
+          "2": [
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands",
+            "gix",
+            "meren-golgari-recursion"
+          ],
+          "3": [
+            "meren-golgari-recursion",
+            "brago-azorius-blink-control",
+            "gix",
+            "sythis-selesnya-enchantress"
+          ],
+          "4": [
+            "brago-azorius-blink-control",
+            "gix",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion"
+          ],
+          "5": [
+            "lord-windgrace-jund-lands",
+            "kaalia-mardu-creature-cheat",
+            "meren-golgari-recursion",
+            "gix"
+          ],
+          "6": [
+            "gix",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "7": [
+            "gix",
+            "brago-azorius-blink-control",
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "gix",
+            "lord-windgrace-jund-lands"
+          ],
+          "9": [
+            "kaalia-mardu-creature-cheat",
+            "sythis-selesnya-enchantress",
+            "meren-golgari-recursion",
+            "gix"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "gix",
+            "korvold-jund-sacrifice",
+            "atraxa-infect"
+          ],
+          "10": [
+            "korvold-jund-sacrifice",
+            "atraxa-infect",
+            "tergrid-mono-black-disruption",
+            "gix"
+          ],
+          "2": [
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice",
+            "gix",
+            "marwyn-mono-green-elves"
+          ],
+          "3": [
+            "marwyn-mono-green-elves",
+            "atraxa-infect",
+            "gix",
+            "tergrid-mono-black-disruption"
+          ],
+          "4": [
+            "atraxa-infect",
+            "gix",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves"
+          ],
+          "5": [
+            "korvold-jund-sacrifice",
+            "aurelia-boros-extra-combats",
+            "marwyn-mono-green-elves",
+            "gix"
+          ],
+          "6": [
+            "gix",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "aurelia-boros-extra-combats"
+          ],
+          "7": [
+            "gix",
+            "atraxa-infect",
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "gix",
+            "korvold-jund-sacrifice"
+          ],
+          "9": [
+            "aurelia-boros-extra-combats",
+            "tergrid-mono-black-disruption",
+            "marwyn-mono-green-elves",
+            "gix"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "gix",
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo"
+          ],
+          "10": [
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo",
+            "yuriko-dimir-ninjas",
+            "gix"
+          ],
+          "2": [
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins",
+            "gix",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "3": [
+            "prosper-rakdos-exile-treasure",
+            "chulane-bant-value-combo",
+            "gix",
+            "yuriko-dimir-ninjas"
+          ],
+          "4": [
+            "chulane-bant-value-combo",
+            "gix",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "5": [
+            "krenko-mono-red-goblins",
+            "edgar-markov-mardu-vampires",
+            "prosper-rakdos-exile-treasure",
+            "gix"
+          ],
+          "6": [
+            "gix",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "edgar-markov-mardu-vampires"
+          ],
+          "7": [
+            "gix",
+            "chulane-bant-value-combo",
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "gix",
+            "krenko-mono-red-goblins"
+          ],
+          "9": [
+            "edgar-markov-mardu-vampires",
+            "yuriko-dimir-ninjas",
+            "prosper-rakdos-exile-treasure",
+            "gix"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "gix",
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo"
+          ],
+          "10": [
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo",
+            "zur-esper-enchantment-control",
+            "gix"
+          ],
+          "2": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "gix",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "3": [
+            "yawgmoth-mono-black-aristocrats",
+            "kinnan-simic-mana-combo",
+            "gix",
+            "zur-esper-enchantment-control"
+          ],
+          "4": [
+            "kinnan-simic-mana-combo",
+            "gix",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "5": [
+            "urza-mono-blue-artifacts",
+            "miirym-temur-dragons",
+            "yawgmoth-mono-black-aristocrats",
+            "gix"
+          ],
+          "6": [
+            "gix",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "miirym-temur-dragons"
+          ],
+          "7": [
+            "gix",
+            "kinnan-simic-mana-combo",
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "gix",
+            "urza-mono-blue-artifacts"
+          ],
+          "9": [
+            "miirym-temur-dragons",
+            "zur-esper-enchantment-control",
+            "yawgmoth-mono-black-aristocrats",
+            "gix"
+          ]
+        },
+        "t6": {
+          "1": [
+            "rograkh-thrasios-creature-combo",
+            "gix",
+            "kinnan-bonder-mana-combo",
+            "sisay-legends-toolbox"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "gix",
+            "kinnan-bonder-mana-combo",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "gix",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "3": [
+            "rograkh-thrasios-creature-combo",
+            "gix",
+            "kinnan-bonder-mana-combo",
+            "dack-fayden-white-stax"
+          ],
+          "4": [
+            "gix",
+            "rograkh-silas-turbo-breach",
+            "sisay-legends-toolbox",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "rograkh-silas-turbo-breach",
+            "gix",
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-thrasios-creature-combo",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange",
+            "gix"
+          ],
+          "7": [
+            "dack-fayden-white-stax",
+            "rograkh-silas-turbo-breach",
+            "gix",
+            "kinnan-bonder-mana-combo"
+          ],
+          "8": [
+            "dack-fayden-white-stax",
+            "kinnan-bonder-mana-combo",
+            "gix",
+            "rograkh-silas-turbo-breach"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "kinnan-bonder-mana-combo",
+            "gix",
+            "rograkh-thrasios-creature-combo"
+          ]
+        }
+      },
       "karn_gilded": {
         "t1": {
           "1": [
@@ -3318,6 +3729,52 @@
       }
     },
     "opponents": {
+      "gix": {
+        "t5": {
+          "1": {
+            "one_person": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "gix"
+            ],
+            "two_people": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "gix",
+              "karn_gilded"
+            ]
+          },
+          "2": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "gix"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "gix",
+              "karn_gilded"
+            ]
+          },
+          "3": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "gix",
+              "kinnan-simic-mana-combo"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "gix",
+              "karn_gilded",
+              "kinnan-simic-mana-combo"
+            ]
+          }
+        }
+      },
       "karn_gilded": {
         "t5": {
           "1": {
@@ -3607,7 +4064,7 @@
               "kinnan-simic-mana-combo",
               "miirym-temur-dragons",
               "urdragon",
-              "karn_gilded"
+              "gix"
             ]
           },
           "2": {
@@ -3621,7 +4078,7 @@
               "miirym-temur-dragons",
               "kinnan-simic-mana-combo",
               "urdragon",
-              "karn_gilded"
+              "gix"
             ]
           },
           "3": {
@@ -3634,7 +4091,7 @@
             "two_people": [
               "miirym-temur-dragons",
               "urdragon",
-              "karn_gilded",
+              "gix",
               "kinnan-simic-mana-combo"
             ]
           }
@@ -3642,6 +4099,140 @@
       }
     },
     "seat": {
+      "gix": {
+        "t5": {
+          "1": {
+            "1": [
+              "gix",
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "gix",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "gix",
+              "kinnan-simic-mana-combo"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo",
+              "gix"
+            ]
+          },
+          "2": {
+            "1": [
+              "gix",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "miirym-temur-dragons",
+              "gix",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "gix",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "gix"
+            ]
+          },
+          "3": {
+            "1": [
+              "gix",
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "gix",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "gix",
+              "zur-esper-enchantment-control"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control",
+              "gix"
+            ]
+          },
+          "4": {
+            "1": [
+              "gix",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "kinnan-simic-mana-combo",
+              "gix",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "gix",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "gix"
+            ]
+          },
+          "5": {
+            "1": [
+              "gix",
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "urza-mono-blue-artifacts",
+              "gix",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "gix",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats",
+              "gix"
+            ]
+          }
+        }
+      },
       "karn_gilded": {
         "t5": {
           "1": {
@@ -4582,6 +5173,380 @@
       }
     },
     "two_people": {
+      "gix": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "light-paws-aura-voltron",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "teysa-orzhov-aristocrats",
+            "karn_gilded",
+            "gix",
+            "isshin-mardu-attack-triggers"
+          ],
+          "2": [
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "teysa-orzhov-aristocrats",
+            "gix",
+            "karn_gilded",
+            "isshin-mardu-attack-triggers"
+          ],
+          "4": [
+            "light-paws-aura-voltron",
+            "gix",
+            "karn_gilded",
+            "isshin-mardu-attack-triggers"
+          ],
+          "5": [
+            "karn_gilded",
+            "tatyova-simic-landfall",
+            "gix",
+            "lathril-golgari-elves"
+          ],
+          "6": [
+            "tatyova-simic-landfall",
+            "karn_gilded",
+            "light-paws-aura-voltron",
+            "gix"
+          ],
+          "7": [
+            "lathril-golgari-elves",
+            "karn_gilded",
+            "gix",
+            "isshin-mardu-attack-triggers"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "teysa-orzhov-aristocrats",
+            "lathril-golgari-elves",
+            "karn_gilded",
+            "gix"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "lord-windgrace-jund-lands",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "sythis-selesnya-enchantress",
+            "karn_gilded",
+            "gix",
+            "brago-azorius-blink-control"
+          ],
+          "2": [
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "sythis-selesnya-enchantress",
+            "gix",
+            "karn_gilded",
+            "brago-azorius-blink-control"
+          ],
+          "4": [
+            "lord-windgrace-jund-lands",
+            "gix",
+            "karn_gilded",
+            "brago-azorius-blink-control"
+          ],
+          "5": [
+            "karn_gilded",
+            "meren-golgari-recursion",
+            "gix",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "6": [
+            "meren-golgari-recursion",
+            "karn_gilded",
+            "lord-windgrace-jund-lands",
+            "gix"
+          ],
+          "7": [
+            "kaalia-mardu-creature-cheat",
+            "karn_gilded",
+            "gix",
+            "brago-azorius-blink-control"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "sythis-selesnya-enchantress",
+            "kaalia-mardu-creature-cheat",
+            "karn_gilded",
+            "gix"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "korvold-jund-sacrifice",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "tergrid-mono-black-disruption",
+            "karn_gilded",
+            "gix",
+            "atraxa-infect"
+          ],
+          "2": [
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "tergrid-mono-black-disruption",
+            "gix",
+            "karn_gilded",
+            "atraxa-infect"
+          ],
+          "4": [
+            "korvold-jund-sacrifice",
+            "gix",
+            "karn_gilded",
+            "atraxa-infect"
+          ],
+          "5": [
+            "karn_gilded",
+            "marwyn-mono-green-elves",
+            "gix",
+            "aurelia-boros-extra-combats"
+          ],
+          "6": [
+            "marwyn-mono-green-elves",
+            "karn_gilded",
+            "korvold-jund-sacrifice",
+            "gix"
+          ],
+          "7": [
+            "aurelia-boros-extra-combats",
+            "karn_gilded",
+            "gix",
+            "atraxa-infect"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "tergrid-mono-black-disruption",
+            "aurelia-boros-extra-combats",
+            "karn_gilded",
+            "gix"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "krenko-mono-red-goblins",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "yuriko-dimir-ninjas",
+            "karn_gilded",
+            "gix",
+            "chulane-bant-value-combo"
+          ],
+          "2": [
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "yuriko-dimir-ninjas",
+            "gix",
+            "karn_gilded",
+            "chulane-bant-value-combo"
+          ],
+          "4": [
+            "krenko-mono-red-goblins",
+            "gix",
+            "karn_gilded",
+            "chulane-bant-value-combo"
+          ],
+          "5": [
+            "karn_gilded",
+            "prosper-rakdos-exile-treasure",
+            "gix",
+            "edgar-markov-mardu-vampires"
+          ],
+          "6": [
+            "prosper-rakdos-exile-treasure",
+            "karn_gilded",
+            "krenko-mono-red-goblins",
+            "gix"
+          ],
+          "7": [
+            "edgar-markov-mardu-vampires",
+            "karn_gilded",
+            "gix",
+            "chulane-bant-value-combo"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "yuriko-dimir-ninjas",
+            "edgar-markov-mardu-vampires",
+            "karn_gilded",
+            "gix"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "urza-mono-blue-artifacts",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "zur-esper-enchantment-control",
+            "karn_gilded",
+            "gix",
+            "kinnan-simic-mana-combo"
+          ],
+          "2": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "zur-esper-enchantment-control",
+            "gix",
+            "karn_gilded",
+            "kinnan-simic-mana-combo"
+          ],
+          "4": [
+            "urza-mono-blue-artifacts",
+            "gix",
+            "karn_gilded",
+            "kinnan-simic-mana-combo"
+          ],
+          "5": [
+            "karn_gilded",
+            "yawgmoth-mono-black-aristocrats",
+            "gix",
+            "miirym-temur-dragons"
+          ],
+          "6": [
+            "yawgmoth-mono-black-aristocrats",
+            "karn_gilded",
+            "urza-mono-blue-artifacts",
+            "gix"
+          ],
+          "7": [
+            "miirym-temur-dragons",
+            "karn_gilded",
+            "gix",
+            "kinnan-simic-mana-combo"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "zur-esper-enchantment-control",
+            "miirym-temur-dragons",
+            "karn_gilded",
+            "gix"
+          ]
+        },
+        "t6": {
+          "1": [
+            "sisay-legends-toolbox",
+            "rograkh-thrasios-creature-combo",
+            "gix",
+            "karn_gilded"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "karn_gilded",
+            "gix",
+            "kinnan-bonder-mana-combo"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange",
+            "gix",
+            "karn_gilded"
+          ],
+          "3": [
+            "kinnan-bonder-mana-combo",
+            "gix",
+            "karn_gilded",
+            "rograkh-thrasios-creature-combo"
+          ],
+          "4": [
+            "sisay-legends-toolbox",
+            "gix",
+            "karn_gilded",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "karn_gilded",
+            "sisay-legends-toolbox",
+            "gix",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-silas-turbo-breach",
+            "karn_gilded",
+            "rograkh-thrasios-creature-combo",
+            "gix"
+          ],
+          "7": [
+            "rograkh-silas-turbo-breach",
+            "karn_gilded",
+            "gix",
+            "dack-fayden-white-stax"
+          ],
+          "8": [
+            "rograkh-silas-turbo-breach",
+            "dack-fayden-white-stax",
+            "gix",
+            "karn_gilded"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "rograkh-thrasios-creature-combo",
+            "karn_gilded",
+            "gix"
+          ]
+        }
+      },
       "karn_gilded": {
         "t1": {
           "1": [
@@ -6832,11 +7797,11 @@
             "tatyova-simic-landfall",
             "light-paws-aura-voltron",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "teysa-orzhov-aristocrats",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "isshin-mardu-attack-triggers"
           ],
@@ -6844,35 +7809,35 @@
             "light-paws-aura-voltron",
             "tatyova-simic-landfall",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "teysa-orzhov-aristocrats",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "isshin-mardu-attack-triggers"
           ],
           "4": [
             "light-paws-aura-voltron",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "isshin-mardu-attack-triggers"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "tatyova-simic-landfall",
             "urdragon",
             "lathril-golgari-elves"
           ],
           "6": [
             "tatyova-simic-landfall",
-            "karn_gilded",
+            "gix",
             "light-paws-aura-voltron",
             "urdragon"
           ],
           "7": [
             "lathril-golgari-elves",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "isshin-mardu-attack-triggers"
           ],
@@ -6880,12 +7845,12 @@
             "tatyova-simic-landfall",
             "teysa-orzhov-aristocrats",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "teysa-orzhov-aristocrats",
             "lathril-golgari-elves",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         },
@@ -6894,11 +7859,11 @@
             "meren-golgari-recursion",
             "lord-windgrace-jund-lands",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "sythis-selesnya-enchantress",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "brago-azorius-blink-control"
           ],
@@ -6906,35 +7871,35 @@
             "lord-windgrace-jund-lands",
             "meren-golgari-recursion",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "sythis-selesnya-enchantress",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "brago-azorius-blink-control"
           ],
           "4": [
             "lord-windgrace-jund-lands",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "brago-azorius-blink-control"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "meren-golgari-recursion",
             "urdragon",
             "kaalia-mardu-creature-cheat"
           ],
           "6": [
             "meren-golgari-recursion",
-            "karn_gilded",
+            "gix",
             "lord-windgrace-jund-lands",
             "urdragon"
           ],
           "7": [
             "kaalia-mardu-creature-cheat",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "brago-azorius-blink-control"
           ],
@@ -6942,12 +7907,12 @@
             "meren-golgari-recursion",
             "sythis-selesnya-enchantress",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "sythis-selesnya-enchantress",
             "kaalia-mardu-creature-cheat",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         },
@@ -6956,11 +7921,11 @@
             "marwyn-mono-green-elves",
             "korvold-jund-sacrifice",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "tergrid-mono-black-disruption",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "atraxa-infect"
           ],
@@ -6968,35 +7933,35 @@
             "korvold-jund-sacrifice",
             "marwyn-mono-green-elves",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "tergrid-mono-black-disruption",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "atraxa-infect"
           ],
           "4": [
             "korvold-jund-sacrifice",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "atraxa-infect"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "marwyn-mono-green-elves",
             "urdragon",
             "aurelia-boros-extra-combats"
           ],
           "6": [
             "marwyn-mono-green-elves",
-            "karn_gilded",
+            "gix",
             "korvold-jund-sacrifice",
             "urdragon"
           ],
           "7": [
             "aurelia-boros-extra-combats",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "atraxa-infect"
           ],
@@ -7004,12 +7969,12 @@
             "marwyn-mono-green-elves",
             "tergrid-mono-black-disruption",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "tergrid-mono-black-disruption",
             "aurelia-boros-extra-combats",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         },
@@ -7018,11 +7983,11 @@
             "prosper-rakdos-exile-treasure",
             "krenko-mono-red-goblins",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "yuriko-dimir-ninjas",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "chulane-bant-value-combo"
           ],
@@ -7030,35 +7995,35 @@
             "krenko-mono-red-goblins",
             "prosper-rakdos-exile-treasure",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "yuriko-dimir-ninjas",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "chulane-bant-value-combo"
           ],
           "4": [
             "krenko-mono-red-goblins",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "chulane-bant-value-combo"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "prosper-rakdos-exile-treasure",
             "urdragon",
             "edgar-markov-mardu-vampires"
           ],
           "6": [
             "prosper-rakdos-exile-treasure",
-            "karn_gilded",
+            "gix",
             "krenko-mono-red-goblins",
             "urdragon"
           ],
           "7": [
             "edgar-markov-mardu-vampires",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "chulane-bant-value-combo"
           ],
@@ -7066,12 +8031,12 @@
             "prosper-rakdos-exile-treasure",
             "yuriko-dimir-ninjas",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "yuriko-dimir-ninjas",
             "edgar-markov-mardu-vampires",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         },
@@ -7080,11 +8045,11 @@
             "yawgmoth-mono-black-aristocrats",
             "urza-mono-blue-artifacts",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "zur-esper-enchantment-control",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "kinnan-simic-mana-combo"
           ],
@@ -7092,35 +8057,35 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "zur-esper-enchantment-control",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "kinnan-simic-mana-combo"
           ],
           "4": [
             "urza-mono-blue-artifacts",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "kinnan-simic-mana-combo"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "yawgmoth-mono-black-aristocrats",
             "urdragon",
             "miirym-temur-dragons"
           ],
           "6": [
             "yawgmoth-mono-black-aristocrats",
-            "karn_gilded",
+            "gix",
             "urza-mono-blue-artifacts",
             "urdragon"
           ],
           "7": [
             "miirym-temur-dragons",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "kinnan-simic-mana-combo"
           ],
@@ -7128,12 +8093,12 @@
             "yawgmoth-mono-black-aristocrats",
             "zur-esper-enchantment-control",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "zur-esper-enchantment-control",
             "miirym-temur-dragons",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         },
@@ -7142,11 +8107,11 @@
             "sisay-legends-toolbox",
             "rograkh-thrasios-creature-combo",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "10": [
             "sisay-legends-toolbox",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "kinnan-bonder-mana-combo"
           ],
@@ -7154,35 +8119,35 @@
             "sisay-legends-toolbox",
             "kraum-tymna-blue-breach-midrange",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "3": [
             "kinnan-bonder-mana-combo",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "rograkh-thrasios-creature-combo"
           ],
           "4": [
             "sisay-legends-toolbox",
             "urdragon",
-            "karn_gilded",
+            "gix",
             "kinnan-bonder-mana-combo"
           ],
           "5": [
-            "karn_gilded",
+            "gix",
             "sisay-legends-toolbox",
             "urdragon",
             "kraum-tymna-blue-breach-midrange"
           ],
           "6": [
             "rograkh-silas-turbo-breach",
-            "karn_gilded",
+            "gix",
             "rograkh-thrasios-creature-combo",
             "urdragon"
           ],
           "7": [
             "rograkh-silas-turbo-breach",
-            "karn_gilded",
+            "gix",
             "urdragon",
             "dack-fayden-white-stax"
           ],
@@ -7190,12 +8155,12 @@
             "rograkh-silas-turbo-breach",
             "dack-fayden-white-stax",
             "urdragon",
-            "karn_gilded"
+            "gix"
           ],
           "9": [
             "kraum-tymna-blue-breach-midrange",
             "rograkh-thrasios-creature-combo",
-            "karn_gilded",
+            "gix",
             "urdragon"
           ]
         }
@@ -7203,6 +8168,54 @@
     }
   },
   "sessions": [
+    {
+      "answers": 33,
+      "answers_by_seat": {
+        "gix": 33
+      },
+      "deck": "gix",
+      "events": 87,
+      "game_hash": "e0fc1f2facc029ad",
+      "hash": "3aa444c8245df034",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "krenko-mono-red-goblins"
+      },
+      "partner": null,
+      "seats": [
+        "prosper-rakdos-exile-treasure",
+        "gix",
+        "krenko-mono-red-goblins",
+        "chulane-bant-value-combo"
+      ],
+      "seed": 1,
+      "tier": "t4"
+    },
+    {
+      "answers": 36,
+      "answers_by_seat": {
+        "gix": 36
+      },
+      "deck": "gix",
+      "events": 96,
+      "game_hash": "1896407aaefa5016",
+      "hash": "7bcd03f443e338dd",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "miirym-temur-dragons"
+      },
+      "partner": null,
+      "seats": [
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "gix",
+        "yawgmoth-mono-black-aristocrats"
+      ],
+      "seed": 2,
+      "tier": "t5"
+    },
     {
       "answers": 27,
       "answers_by_seat": {
@@ -7542,23 +8555,23 @@
     {
       "answers": 58,
       "answers_by_seat": {
-        "karn_gilded": 27,
-        "karn_reforged": 31
+        "gix": 30,
+        "karn_gilded": 28
       },
-      "deck": "karn_gilded",
+      "deck": "gix",
       "events": 119,
-      "game_hash": "e48951ca912ffa8d",
-      "hash": "89ad6d32cfa23591",
+      "game_hash": "6e19a1ed0575bd37",
+      "hash": "8a844437ea248ce7",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
         "winner": "yuriko-dimir-ninjas"
       },
-      "partner": "karn_reforged",
+      "partner": "karn_gilded",
       "seats": [
         "yuriko-dimir-ninjas",
+        "gix",
         "karn_gilded",
-        "karn_reforged",
         "chulane-bant-value-combo"
       ],
       "seed": 3,
@@ -7567,12 +8580,12 @@
     {
       "answers": 50,
       "answers_by_seat": {
-        "karn_gilded": 50
+        "gix": 50
       },
-      "deck": "karn_gilded",
-      "events": 130,
-      "game_hash": "19e7025688a036bb",
-      "hash": "f3779196553802b1",
+      "deck": "gix",
+      "events": 135,
+      "game_hash": "5047bc9086770970",
+      "hash": "7f2e37d108443172",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7581,7 +8594,7 @@
       "partner": null,
       "seats": [
         "rograkh-thrasios-creature-combo",
-        "karn_gilded",
+        "gix",
         "kinnan-bonder-mana-combo",
         "dack-fayden-white-stax"
       ],
@@ -7589,23 +8602,23 @@
       "tier": "t6"
     },
     {
-      "answers": 70,
+      "answers": 84,
       "answers_by_seat": {
-        "karn_gilded": 70
+        "gix": 84
       },
-      "deck": "karn_gilded",
-      "events": 214,
-      "game_hash": "8f9b4dc3b3d8589e",
-      "hash": "659cd2c96557a569",
+      "deck": "gix",
+      "events": 242,
+      "game_hash": "ef2e8aa42761fe54",
+      "hash": "8b160fb959cf6369",
       "max_rounds": 30,
       "over": {
         "how": "combo",
-        "winner": "prosper-rakdos-exile-treasure"
+        "winner": "chulane-bant-value-combo"
       },
       "partner": null,
       "seats": [
         "chulane-bant-value-combo",
-        "karn_gilded",
+        "gix",
         "krenko-mono-red-goblins",
         "prosper-rakdos-exile-treasure"
       ],

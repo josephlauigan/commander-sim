@@ -290,6 +290,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
                     && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
             && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
+            || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
         return true;
     }
@@ -1204,7 +1205,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut discard_cost = false;
     if cname == "Bitter Triumph" {
         // additional cost: discard a card, or pay 3 life
-        let others = g.player(p).hand.iter().any(|&x| x != c);
+        let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
         let mut labels = vec!["pay 3 life".to_string()];
         if others {
             labels.push("discard a card".into());
@@ -1409,7 +1410,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         choices::sac_artifact_or_creature(g, p, &cname)?;
     }
     if discard_cost {
-        let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&y| y != c).collect();
+        let others: Vec<CardId> = engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c).collect();
         let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
         zones::discard_cards(g, p, &[x])?;
         ctx.paid_otherwise = true;
@@ -1484,6 +1485,9 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
 
 // ------------------------------------------------------------------ simultaneous triggers
 fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
+    if let crate::hooks::TrigAct::Madness { c, .. } = &t.act {
+        return format!("{}: {}", g.db.get(*c).name, t.name.unwrap_or("None")); // a madness trigger has no source permanent
+    }
     let n = match t.src {
         Some(m) => g.perm(m).cd.map(|c| g.db.get(c).name.to_string()).unwrap_or_else(|| g.perm(m).name.to_string()),
         None => String::new(),

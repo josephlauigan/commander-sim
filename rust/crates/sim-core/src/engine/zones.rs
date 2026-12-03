@@ -300,6 +300,8 @@ pub struct Tokens {
     pub fly: bool,
     pub warrior: bool,
     pub attacking: bool,
+    /// enter tapped (set before any hook sees the token)
+    pub tapped: bool,
     pub lifelink: bool,
     pub sick: bool,
     pub dt: bool,
@@ -318,6 +320,7 @@ impl Tokens {
             fly: false,
             warrior: false,
             attacking: false,
+            tapped: false,
             lifelink: false,
             sick: true,
             dt: false,
@@ -375,7 +378,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         g.enter_no += 1;
         g.perm_mut(m).born = g.enter_no;
         let x = g.perm_mut(m);
-        if spec.attacking {
+        if spec.attacking || spec.tapped {
             x.tapped = true;
         }
         g.player_mut(p).perms.push(m);
@@ -1320,17 +1323,11 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     let mut cd = cd;
     if g.db.get(cd).tag(Tag::Moxd) && !how.was_cast {
         // Mox Diamond put onto the battlefield (Urza's Saga): the same replacement as when cast
-        let lands: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).land).collect();
-        if lands.is_empty() {
+        if !mox_discard(g, p)? {
             g.player_mut(p).gy.push(cd);
-            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land to discard)");
+            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
             return Ok(g.new_perm(p, Some(cd), "Token", 0, 0)); // never on the battlefield
         }
-        let x = min_by(&lands, |c| mox_discard_key(g, p, c)).unwrap();
-        let pl = g.player_mut(p);
-        let i = pl.hand.iter().position(|&c| c == x).unwrap();
-        pl.hand.remove(i);
-        pl.gy.push(x);
     }
     // "enters as a copy of ...": a replacement effect, applied as the permanent is created (no 0/0 stand-in, no
     // enters triggers of the clone itself: the copied card's are the ones that fire)
@@ -1495,6 +1492,26 @@ fn held_triggers_go(g: &mut Game, m: PermId) -> Res<PermId> {
         crate::engine::stack::flush_triggers(g)?;
     }
     Ok(m)
+}
+
+/// Mox Diamond's replacement effect ("if this artifact would enter, you may discard a land card instead"): p discards a
+/// land card from the hand as one discard event (the AI's land is the lowest `mox_discard_key`; a person picks one, or
+/// none). True if a land was discarded, so the Mox enters; false (nothing discarded): no land card in the hand, or the
+/// person declined, and the Mox goes to the graveyard.
+pub fn mox_discard(g: &mut Game, p: PlayerId) -> Res<bool> {
+    let lands: Vec<CardId> =
+        crate::engine::values::hand_proper(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    if lands.is_empty() {
+        return Ok(false);
+    }
+    let pick = if crate::human::is_human(g, p) {
+        crate::human::gix::mox_land(g, p, &lands)?
+    } else {
+        min_by(&lands, |c| mox_discard_key(g, p, c))
+    };
+    let Some(x) = pick else { return Ok(false) };
+    discard_cards(g, p, &[x])?;
+    Ok(true)
 }
 
 /// which land Mox Diamond discards (the lowest key): the one making the fewest colours, a tapped land first.
@@ -2449,7 +2466,9 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// reached the graveyard fire `Event::CardsToGy`, the batch fires `Event::DiscardBatch` once, Tergrid takes what is in
 /// a graveyard, and the queue is flushed. Only cards really in the hand (`values::hand_proper`) are discarded: a card
 /// exiled with "you may play it" is held in `hand` here but is in exile. A commander goes to the command zone (still
-/// discarded). Necropotence is a late `Event::Discard` hook, not code here.
+/// discarded). Necropotence is a late `Event::Discard` hook, not code here. A card with madness (`madness::MADNESS`) is
+/// exiled instead of going to a graveyard (it fires `Event::Discard` but not `Event::CardsToGy`, and no `discard_pending`
+/// entry: Tergrid and Necropotence never see it); its madness trigger is queued after the cards' own Discard triggers.
 pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if cards.is_empty() {
         return Ok(());
@@ -2457,11 +2476,28 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
 }
 
-/// use up the `discard_pending` entry of card c of q's (a card a discard put in q's graveyard, not yet taken out by one
-/// of the triggers that act on "that card"): false when there is none, so the trigger finds nothing to act on
-pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
+/// Channel (and every "discard this card" cost): p discards card c from the hand as a cost, one discard event, so
+/// Necropotence, Tergrid, madness and the discard payoffs see it. False, nothing done, when c is not really in the hand
+/// (an exiled card held there with permission to play it cannot be channelled). The caller pays the mana first.
+pub fn channel_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(false);
+    }
+    discard_cards(g, p, &[c])?;
+    Ok(true)
+}
+
+/// q has a `discard_pending` entry for card c from discard event `ev` (`Game::discard_ev` inside a Discard trigger)
+pub fn has_discard_pending(g: &Game, q: PlayerId, c: CardId, ev: u32) -> bool {
+    g.player(q).discard_pending.contains(&(c, ev))
+}
+
+/// use up the `discard_pending` entry of card c from discard event `ev` of q's (a card that discard put in q's graveyard,
+/// not yet taken out by one of the triggers that act on "that card"): false when there is none, so the trigger finds
+/// nothing to act on. An entry of another event is never used.
+pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bool {
     let pl = g.player_mut(q);
-    match pl.discard_pending.iter().position(|&x| x == c) {
+    match pl.discard_pending.iter().position(|&x| x == (c, ev)) {
         Some(i) => {
             pl.discard_pending.remove(i);
             true
@@ -2472,9 +2508,12 @@ pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
 
 /// the body of `discard_cards`, run with the trigger queue held
 fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
+    g.discard_events += 1;
+    let ev = g.discard_events; // this call is one discard event: its entries and its triggers carry this number
     let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
     let mut to_gy = vec![];
+    let mut madness = vec![];
     for &c in cards {
         // each real copy is used up as it is discarded: a list that names a card twice cannot take the exiled copy
         let Some(k) = proper.iter().position(|&x| x == c) else {
@@ -2489,13 +2528,18 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
             continue;
         }
+        if crate::impls::madness::madness_cost(g, c).is_some() {
+            crate::impls::madness::exile_discarded(g, q, c); // madness: exiled instead; its trigger is queued below
+            madness.push(c);
+            continue;
+        }
         let back = crate::impls::karn_cards::shuffles_back(g, c); // Blightsteel Colossus: not put in a graveyard
         put_in_gy(g, q, c);
         if !back {
             crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
             to_gy.push(c);
             if g.player(q).gy.contains(&c) {
-                g.player_mut(q).discard_pending.push(c); // the card the "that card" triggers look for
+                g.player_mut(q).discard_pending.push((c, ev)); // the card the "that card" triggers look for
             }
         }
     }
@@ -2504,7 +2548,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     }
     for &c in &done {
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
+            fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;
         }
         // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
         g.player_mut(q).discarded_turn = Some(g.turn_stamp());
@@ -2512,18 +2556,19 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if !g.hooks.is_empty() && !to_gy.is_empty() {
         fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
     }
-    crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
+    crate::impls::kefka::discarded(g, q, &done)?; // mayhem
+    crate::impls::madness::queue(g, q, &madness)?; // after the cards' own Discard triggers (one late trigger per card)
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::DiscardBatch, Call::Cards { p: q, cards: done.clone() })?;
     }
     for c in done {
         // Tergrid takes the card an entry stands for, and uses it up: the triggers of the discard then find nothing
-        if g.player(q).discard_pending.contains(&c) {
+        if has_discard_pending(g, q, c, ev) {
             let here = |g: &Game| g.player(q).gy.iter().filter(|&&x| x == c).count();
             let before = here(g);
             tergrid_steal(g, q, c, q)?;
             if here(g) < before {
-                take_discard_pending(g, q, c);
+                take_discard_pending(g, q, c, ev);
             }
         }
     }
@@ -2645,6 +2690,10 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
     for i in 0..g.players.len() {
         let t = PlayerId(i as u8);
         if !g.player(t).alive || t == loser || !has(g, t, Tag::Tergrid) {
+            continue;
+        }
+        // "you may": a person is asked (the AI always takes it)
+        if crate::human::is_human(g, t) && !crate::human::gix::tergrid_takes(g, t, c, loser)? {
             continue;
         }
         let gy = &mut g.player_mut(gy_owner).gy;

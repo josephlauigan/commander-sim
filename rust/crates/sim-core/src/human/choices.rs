@@ -316,8 +316,8 @@ pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>
 }
 
 // ------------------------------------------------------------------ the top of the library
-/// Scry n (`to_gy` false: the rest on the bottom) or surveil n (`to_gy` true): each card on top or away, in the
-/// order kept.
+/// Scry n (`to_gy` false: the rest on the bottom) or surveil n (`to_gy` true): each card on top or away, then the order
+/// of the cards kept on top (not asked for one card).
 pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     let n = n.min(g.player(p).library.len());
     if n == 0 {
@@ -338,11 +338,22 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     } else {
         pl.library.splice(0..0, away);
     }
-    for &c in keep.iter().rev() {
-        pl.library.push(c); // kept cards stay in the order they were
+    // the kept cards go back "in any order": the person picks which goes on top while two or more are left, the cards are
+    // listed in their current order (top first), so answering 0 each time keeps that order
+    let mut left = keep;
+    let mut order: Vec<CardId> = vec![];
+    while left.len() >= 2 {
+        let labels: Vec<String> = left.iter().map(|&c| card_label(g, c)).collect();
+        let k = choose_one(g, p, "choose", "Order the cards kept on top: which goes on top now?", &labels)?;
+        order.push(left.remove(k));
+    }
+    order.extend(left);
+    let pl = g.player_mut(p);
+    for &c in order.iter().rev() {
+        pl.library.push(c); // the first pick ends on top
     }
     let name = pl.name;
-    crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, keep.len());
+    crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, order.len());
     Ok(())
 }
 

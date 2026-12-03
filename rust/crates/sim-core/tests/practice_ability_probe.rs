@@ -92,7 +92,19 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         for b in ["Plains", "Island", "Swamp", "Mountain", "Forest"] {
             lands(&mut g, P0, b, 3, false);
         }
-        let m = if land { lands(&mut g, P0, name, 1, false)[0] } else { perm(&mut g, P0, name) };
+        let m = if land {
+            lands(&mut g, P0, name, 1, false)[0]
+        } else if name == "Tergrid, God of Fright // Tergrid's Lantern" {
+            perm(&mut g, P0, "Tergrid's Lantern") // the back face is the permanent with the ability
+        } else if name == "Aclazotz, Deepest Betrayal // Temple of the Dead" {
+            // the back face is a land: the Temple of the Dead, with a player holding one card or fewer
+            g.player_mut(P1).hand.truncate(1);
+            let l = lands(&mut g, P0, name, 1, false)[0];
+            g.perm_mut(l).data.set(sim_core::state::DataKey::LandFace, sim_core::state::Val::Bool(true));
+            l
+        } else {
+            perm(&mut g, P0, name)
+        };
         if key == "trostani" {
             // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
             // {1}{G}{W} (which also needs a creature token to copy)
@@ -218,6 +230,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {6}{B} and exiles a creature you control: the probe's table does not give that mana, so nothing is offered in its state",
     ),
     (
+        "gix: Reassembling Skeleton",
+        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
+    ),
+    (
         "marchesa: Arnim Zola, Bio-Fanatic",
         "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
@@ -247,4 +263,20 @@ fn check(found: &BTreeMap<String, Vec<String>>) {
         new.len(),
         fixed.len()
     );
+}
+
+/// the Skeleton's only ability works from the graveyard, which the probe above does not drive: a person is offered it there
+#[test]
+fn reassembling_skeleton_in_the_graveyard_is_offered_to_a_person() {
+    let mut g: Game = table(&["gix", "seph"]);
+    let sk = card(&g, "Reassembling Skeleton");
+    g.player_mut(P0).gy.push(sk);
+    g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).pool.add('B', 1);
+    g.player_mut(P0).pool.add('C', 1);
+    let alts = alt::gy_alts(&mut g, P0, sk).unwrap();
+    let labels: Vec<String> = alts.into_iter().map(|a| a.0).collect();
+    assert_eq!(labels, vec!["{1}{B}: return it to the battlefield tapped".to_string()]);
 }

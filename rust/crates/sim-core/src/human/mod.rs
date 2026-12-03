@@ -21,6 +21,7 @@ pub mod fetch;
 pub mod gaps_a;
 pub mod gaps_c;
 pub mod gaps_t2;
+pub mod gix;
 pub mod human;
 pub mod karn;
 pub mod legal;

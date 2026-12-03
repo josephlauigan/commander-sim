@@ -403,9 +403,8 @@ fn emeritus_of_woe_casts_a_prepared_demonic_tutor() {
 fn markov_baron_is_cast_for_madness() {
     let mut g = edgar();
     lands(&mut g, P0, "Swamp", 3, false);
-    let c = take(&mut g, P0, "Markov Baron");
-    g.player_mut(P0).gy.push(c);
-    t45_edgar::madness(&mut g, P0, &[c]).unwrap();
+    let c = hand(&mut g, P0, &["Markov Baron"])[0];
+    zones::discard_cards(&mut g, P0, &[c]).unwrap();
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c)), "cast for {{2}}{{B}}");
 }
 

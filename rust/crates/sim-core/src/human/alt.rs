@@ -62,18 +62,27 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
     if super::specs::spec(&g.db.get(c).name).is_some() {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
-    if !timing_ok(g, p, c) || crate::engine::values::silenced(g, p) {
-        return Ok(vec![]);
-    }
+    // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
+    let silenced = crate::engine::values::silenced(g, p);
+    // cycling and channel are activated abilities from the hand: any time the person has priority, not only at the
+    // card's own casting speed
+    let on_time = timing_ok(g, p, c);
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() {
+    if out.is_empty() && on_time && !silenced {
         out.extend(forced_hand(g, c));
     }
     Ok(out)
+}
+
+/// a hook option that is cycling or channel: an activated ability of a card in the hand, at instant speed
+fn instant_ability(label: &str) -> bool {
+    let l = label.to_lowercase();
+    l.contains("cycling") || l.contains("channel")
 }
 
 /// The hook options for a card in p's graveyard. `normal`: the person can already cast it the usual way (so its

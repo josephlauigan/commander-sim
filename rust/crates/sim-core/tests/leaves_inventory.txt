@@ -4,6 +4,7 @@
 
 Abduction | Dies | T
 Abduction | Leaves | S | | control returns as the Aura leaves: a static effect ending (the creature's death is the queued Dies row)
+Aclazotz, Deepest Betrayal // Temple of the Dead | SelfDies | T
 Admonition Angel | Leaves | T | | 'When this creature leaves the battlefield, return all cards exiled with it': a trigger
 Al Bhed Salvagers | Dies | T
 Al Bhed Salvagers | Sacrifice | T | | a Treasure, Food or Clue token (an artifact) put into a graveyard from the battlefield by a sacrifice
