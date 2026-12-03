@@ -53,9 +53,10 @@
 # 2026-12-02 (JD): Marchesa deck: Thraximundar (his copy: `have`) is now the commander; Marchesa, the Black Rose moves into the 99 for Black Market Connections (a `proxy`, out).
 # 2026-12-02 (JD): Marchesa deck: Liliana the Repentant, Unmarked Grave, Stitcher's Supplier (his copy: `have`) and Dark Matter Manipulator come in for Altar of Dementia, Grim Tutor, Talisman of Indulgence and Talisman of Creativity (all four `proxy`, out); the three new non-Supplier cards are `proxy` (PROVISIONAL: not recorded as owned).
 # 2026-12-02 (JD): Marchesa deck: Cabal Ritual (`proxy`) out for Braids's Frightful Return, which JD owns (`have`).
-# 2026-12-02 (JD): Karn, Legacy Reforged: Triplicate Titan, Cityscape Leveler, Sword of Forge and Frontier and Mishra's Bauble (all `proxy` here; they leave the list and nothing goes to `[spare]`) and one Wastes (basic lands are never listed) out for Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn, Urza's Incubator and Eye of Ugin. JD owns all five incoming cards (`have`) and has a second copy of Urza's Incubator, so the Ur-Dragon keeps its own (`copies = 2` in both decks).
+# 2026-12-02 (JD): Karn, Legacy Reforged: Triplicate Titan, Cityscape Leveler, Sword of Forge and Frontier and Mishra's Bauble (all `proxy` here; they leave the list) and one Wastes (basic lands are never listed) out for Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn, Urza's Incubator and Eye of Ugin. JD owns all five incoming cards (`have`) and has a second copy of Urza's Incubator, so the Ur-Dragon keeps its own (`copies = 2` in both decks).
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
 # 2026-12-03 (JD): JD pasted every deck's list with a tag on each card (`Have`, `Getting` and no tag => `have`; `proxy` and `to_print` => `proxy`) for the Ur-Dragon, Sheoldred, Trostani, Tymna/Thrasios, Karn Legacy Reforged, Thraximundar (`marchesa`) and Karn Gilded Guardian decks. Each of those `[deck.KEY]` sections is rewritten from his paste (`confirmed = "2026-12-03"`, `missing` empty: a `Getting` card is `have`), and `copies` is the number of decks that have the card. The Gix deck's section is not part of this change. Basic lands are never listed.
+# 2026-12-03 (JD): the `[spare]` list is removed ("don't keep a spares file"): ownership is recorded per deck only, and a card that leaves a deck is only removed from that deck's records. Earlier lines above that mention the spare list are history.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -669,87 +670,6 @@ proxy = [
 ]
 missing = [
 
-]
-
-[spare]
-cards = [
-  "Ad Nauseam",
-  "Ardenn, Intrepid Archaeologist",
-  "Arrest",
-  { card = "Austere Command", copies = 2 },
-  "Baleful Strix",
-  "Brushland",
-  "Call of the Ring",
-  "Cast Away Doubt",
-  "Cloud, Midgar Mercenary",
-  "Coalition Relic",
-  "Court of Ardenvale",
-  "Debt to the Deathless",
-  "Decimate",
-  "Deflecting Swat",
-  "Disdainful Stroke",
-  "Dread Tiller",
-  "Dreadhorde Invasion",
-  "Elvish Mystic",
-  "Ephemerate",
-  "Exotic Orchard",
-  "Expedition Map",
-  { card = "Exsanguinate", copies = 2 },
-  "Fact or Fiction",
-  "Flawless Maneuver",
-  "Forge Anew",
-  "Garth One-Eye",
-  "Generous Gift",
-  "Infinite Guideline Station",
-  "Jeska's Will",
-  "Kor Outfitter",
-  "Massacre Wurm",
-  "Memory Jar",
-  "Mind Stone",
-  "Mithril Coat",
-  "Nature's Lore",
-  "Nicol Bolas, the Ravager",
-  "Notion Thief",
-  "Path to Exile",
-  "Perigee Beckoner",
-  { card = "Plaza of Heroes", copies = 2 },
-  "Puresteel Paladin",
-  "Ranger-Captain of Eos",
-  "Sanguine Bond",
-  "Sapphire Medallion",
-  "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
-  "Shivan Dragon",
-  "Silence the Echo",
-  "Skyclave Apparition",
-  "Smothering Tithe",
-  "Sphere of Safety",
-  "Steelshaper's Gift",
-  "Sting, the Glinting Dagger",
-  "Stormcarved Coast",
-  "Strip Mine",
-  "Stroke of Midnight",
-  "Sunpearl Kirin",
-  "Sunpetal Grove",
-  "Swiftfoot Boots",
-  "Sword of Feast and Famine",
-  "Sword of Fire and Ice",
-  "Sword of Hearth and Home",
-  "Sylvan Library",
-  "Thanos, the Mad Titan",
-  "The Reaper, King No More",
-  "Triple Triad",
-  "Undercity Dire Rat",
-  "Urborg, Tomb of Yawgmoth",
-  "Utvara Hellkite",
-  "Victimize",
-  "Wayfarer's Bauble",
-  "Windborn Muse",
-  "Woodland Cemetery",
-  "Yavimaya Coast",
-  "Young Pyromancer",
-  "Your Fate Ends Here",
-  "Zack Fair",
-  "Zur the Enchanter",
 ]
 
 [deck.trostani]
