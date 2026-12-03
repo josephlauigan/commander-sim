@@ -186,8 +186,8 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
   Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
 - **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
-  list has none, so the AI never returns it and never plays the Skullclamp line above. A person is offered the return ({1}{B})
-  whenever it is in the graveyard.
+  list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
+  only in their own main phase with an empty stack; the card allows it whenever they have priority.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.

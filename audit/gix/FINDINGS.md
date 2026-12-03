@@ -107,7 +107,7 @@ unchanged at 7. Black spells with a generic part for Jet Medallion 41 and 43.
 Ownership (JD's tags, 2026-12-03; see `data/ownership.toml`): Gonti, Dark Deal, Urborg Syphon-Mage and Reassembling Skeleton are
 all `Have`, so `have`.
 
-### Engine facts about two incoming cards (current facts, not limits JD has accepted)
+### Engine facts about two incoming cards (accepted by JD 2026-12-03)
 
 - **Dark Deal:** the AI never casts it in this deck. Its only AI play (`sheoldred::deal_options`) is written for the Sheoldred
   deck: it returns nothing unless this deck's plan lists the card under `plays` and Sheoldred, the Apocalypse is on the
@@ -115,7 +115,7 @@ all `Have`, so `have`.
   test (deleted) put it in a Gix AI seat's hand: the AI's decision lines never listed it and it was not cast.
 - **Reassembling Skeleton:** the AI returns it from the graveyard only through `t3::skeleton`, which needs a free sacrifice outlet
   (`common::outlets`) on its side; the Gix list has none, so the AI never returns it and never plays the Skullclamp line. A
-  person is offered the return through `human::alt::gy_alts` (`practice_ability_probe`, `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person`). A
+  person is offered the return through `human::alt::gy_alts` (at sorcery timing only) (`practice_ability_probe`, `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person`). A
   throwaway test (deleted) showed the AI's decision lines list "return Reassembling Skeleton" with an Ashnod's Altar out and
   never without one.
 
