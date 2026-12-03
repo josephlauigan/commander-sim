@@ -70992,6 +70992,50 @@
    "spell_prio": false
   },
   {
+   "name": "Karn, Living Legacy",
+   "types": "P",
+   "generic": 4,
+   "pips": "",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": "4",
+   "kws": [],
+   "subtypes": [
+    "karn"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "+1: Create a tapped Powerstone token.",
+    "−1: Pay any amount of mana. Look at that many cards from the top of your library, then put one of those cards into your hand and the rest on the bottom of your library in a random order.",
+    "−7: You get an emblem with \"Tap an untapped artifact you control: This emblem deals 1 damage to any target.\""
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Karn, Scion of Urza",
    "types": "P",
    "generic": 4,

@@ -275,13 +275,13 @@
     "deck": "karn_gilded",
     "partner": "karn_reforged",
     "replay": {
-      "events": 92,
-      "game_hash": "f3f81225f7dad0ee",
-      "hash": "861adfb63e881745",
-      "live_answers": 34,
+      "events": 97,
+      "game_hash": "caa2fd897d5af38a",
+      "hash": "5f7f5ab044a6e730",
+      "live_answers": 36,
       "live_by_seat": {
-        "karn_gilded": 19,
-        "karn_reforged": 15
+        "karn_gilded": 20,
+        "karn_reforged": 16
       },
       "over": {
         "how": "timeout",
@@ -318,7 +318,7 @@
         "karn_reforged",
         "karn_reforged",
         "karn_reforged",
-        "karn_gilded",
+        "karn_reforged",
         "karn_gilded",
         "karn_gilded"
       ],
@@ -338,7 +338,7 @@
           "do": "pass"
         },
         {
-          "card": 7,
+          "card": 1,
           "do": "land"
         },
         {
@@ -391,6 +391,14 @@
           "do": "pass"
         },
         {
+          "card": 6,
+          "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
           "do": "tap",
           "source": 0
         },
@@ -400,17 +408,12 @@
         {
           "do": "pass"
         },
-        0,
         {
           "do": "pass"
         },
         {
           "card": 1,
           "do": "land"
-        },
-        {
-          "do": "tap",
-          "source": 0
         }
       ],
       "autopass": {
@@ -7258,8 +7261,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "e26c4e5791692f28",
-      "hash": "04dce71edc46ae03",
+      "game_hash": "d9d37125fdee0540",
+      "hash": "30502cc0dff56627",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7282,8 +7285,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "bd066b4faf5ac5bb",
-      "hash": "a317cff826d1f775",
+      "game_hash": "787216dcb3c8b58d",
+      "hash": "100db2bd81d7ddc1",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -7547,8 +7550,8 @@
       },
       "deck": "karn_gilded",
       "events": 119,
-      "game_hash": "e48951ca912ffa8d",
-      "hash": "89ad6d32cfa23591",
+      "game_hash": "3fd74a5ce8554223",
+      "hash": "a95f15f375dcb407",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

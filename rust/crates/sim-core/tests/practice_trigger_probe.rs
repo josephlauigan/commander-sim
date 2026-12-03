@@ -1064,6 +1064,10 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
     (
+        "karn_reforged: Karn, Living Legacy",
+        "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
+    ),
+    (
         "karn_reforged: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
