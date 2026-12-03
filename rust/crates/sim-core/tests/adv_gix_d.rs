@@ -112,10 +112,6 @@ fn questions(h: &ScriptHuman) -> Vec<String> {
     h.asked().iter().filter(|r| r.kind != "priority").map(|r| r.prompt.clone()).collect()
 }
 
-fn bf(g: &Game, p: PlayerId, name: &str) -> usize {
-    g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.perm(m).name == name).count()
-}
-
 fn tokens_with(g: &Game, p: PlayerId, ty: &str) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && values::has_type(g, m, ty)).collect()
 }

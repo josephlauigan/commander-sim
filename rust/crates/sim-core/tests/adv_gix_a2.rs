@@ -512,7 +512,7 @@ fn a_stale_entry_lets_necropotence_exile_the_older_card() {
 }
 
 #[test]
-#[ignore = "L8b (limitation for JD): needs graveyard object identity"]
+#[ignore = "L8b (accepted by JD 2026-12-02): needs graveyard object identity"]
 fn the_discarded_card_exiled_first_leaves_its_entry_for_an_older_card() {
     // the residual case of the builder's open question 2, with a probe that exiles the discarded card from the
     // graveyard before Moonstone's trigger resolves (a person's instant-speed exile, a gy-hate effect)
