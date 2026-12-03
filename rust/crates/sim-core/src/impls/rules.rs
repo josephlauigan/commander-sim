@@ -487,8 +487,11 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
             return true;
         }
     }
-    if g.locks_used && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g)) {
-        return true; // Abeyance / split second (mana abilities are used through the mana code, not here)
+    if g.locks_used
+        && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
+        && !HAND_WRITTEN_MANA_ABILITIES.contains(&name)
+    {
+        return true; // Abeyance / split second: not mana abilities (those go through the mana code; Bog Witch's is hand-written)
     }
     if !g.auras.is_empty() && crate::cardcode::locked(g, src, "noact") {
         return true;

@@ -1351,3 +1351,43 @@ fn pithing_needle_does_not_stop_bog_witch_but_a_revoker_does() {
     name(&mut g, P1, "Phyrexian Revoker", WITCH);
     assert!(sim_core::cardcode::ability_locked(&g, w, P0), "Revoker has no mana-ability exception");
 }
+
+#[test]
+fn abeyance_and_split_second_do_not_stop_bog_witchs_mana_ability() {
+    let mut g = gix_table();
+    g.active = Some(P0);
+    let w = perm(&mut g, P0, WITCH);
+    let cb = perm(&mut g, P0, CRYPT);
+    // Abeyance: P0 can't activate abilities that aren't mana abilities this turn
+    sim_core::engine::cast::lock_this_turn(&mut g, P0, sim_core::state::LockKind::InstSorcAbilities);
+    assert!(sim_core::engine::cast::abilities_locked(&g, P0));
+    assert!(!sim_core::cardcode::ability_locked(&g, w, P0), "a mana ability: Abeyance does not stop it");
+    assert!(sim_core::cardcode::ability_locked(&g, cb, P0), "other abilities are stopped");
+    // split second: a split-second spell on the stack
+    let mut g = gix_table();
+    g.active = Some(P0);
+    let w = perm(&mut g, P0, WITCH);
+    let cb = perm(&mut g, P0, CRYPT);
+    let c = hand(&mut g, P1, &["Angel's Grace"])[0];
+    let id = g.stack_pushes + 1;
+    g.stack_pushes = id;
+    g.stack.push(sim_core::state::StackItem {
+        id,
+        controller: P1,
+        card: Some(c),
+        ctx: Default::default(),
+        zone: "hand",
+        imp: 5.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: "Angel's Grace".to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    g.locks_used = true;
+    assert!(sim_core::engine::cast::split_second_up(&g));
+    assert!(!sim_core::cardcode::ability_locked(&g, w, P0), "a mana ability: split second does not stop it");
+    assert!(sim_core::cardcode::ability_locked(&g, cb, P0), "other abilities are stopped");
+}
