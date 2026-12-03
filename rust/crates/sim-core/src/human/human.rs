@@ -745,6 +745,7 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         let pl = g.player_mut(p);
         let i = pl.hand.iter().position(|&x| x == c).unwrap();
         pl.hand.remove(i);
+        crate::engine::zones::played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
         turn::play_land_card(g, p, c, "plays")?;
         engine::life::check_state(g)?;
         return Ok(None);

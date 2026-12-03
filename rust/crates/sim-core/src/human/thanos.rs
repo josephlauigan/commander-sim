@@ -338,6 +338,7 @@ pub fn led(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let colour = ['W', 'U', 'B', 'R', 'G'][k];
     let hand = g.player(p).hand.clone();
+    let n = crate::engine::values::hand_count(g, p); // the cards really discarded
     zones::discard_cards(g, p, &hand)?;
     zones::die(g, m, "sac")?;
     g.player_mut(p).pool.add(colour, 3);
@@ -345,7 +346,7 @@ pub fn led(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         g,
         "  {} cracks Lion's Eye Diamond for {{{colour}}}{{{colour}}}{{{colour}}} ({} cards discarded)",
         pname(g, p),
-        hand.len()
+        n
     );
     g.player_mut(p).stat("led_used", 1);
     Ok(None)

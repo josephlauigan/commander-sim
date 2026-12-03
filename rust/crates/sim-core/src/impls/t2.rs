@@ -1129,10 +1129,10 @@ fn own_one(g: &Game, src: Src, p: PlayerId) -> i32 {
     (p == owner(g, src)) as i32
 }
 
-/// you discarded a land: draw
-fn gitrog_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
+/// you discarded one or more land cards (one discard event): draw
+fn gitrog_discards(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
     if q == owner(g, src)
-        && g.db.get(c).land
+        && cards.iter().any(|&c| g.db.get(c).land)
         && g.player(q).library.len() > 8
         && trigger_window(g, q, Some(src), "draw a card", None)?
     {
@@ -1826,7 +1826,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.upkeep = Some(gitrog_up);
     c.land_gy = Some(gitrog_draw);
     c.extra_lands = Some(own_one);
-    c.discard = Some(gitrog_discard);
+    c.discard_batch = Some(gitrog_discards);
     let c = r.card(db, "Courser of Kruphix")?;
     c.lands_from_top = Some(own_one);
     c.landfall = Some(courser_life);

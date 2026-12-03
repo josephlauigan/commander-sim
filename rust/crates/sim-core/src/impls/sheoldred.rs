@@ -1963,7 +1963,7 @@ fn deal_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         (0..n).map(|k| PlayerId(((p.0 as usize + k) % n) as u8)).filter(|&q| g.player(q).alive).collect();
     let mut counts = vec![];
     for &q in &order {
-        let hand = g.player(q).hand.clone();
+        let hand = crate::engine::values::hand_proper(g, q); // exactly the cards discarded: not the exiled ones held in hand
         counts.push(hand.len());
         discard_cards(g, q, &hand)?;
     }

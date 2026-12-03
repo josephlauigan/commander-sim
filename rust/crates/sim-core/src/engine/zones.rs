@@ -2084,7 +2084,7 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let Some(q) = q.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok(()) };
     edict(g, q, false)?;
-    let n = g.player(q).hand.len() as u64;
+    let n = hand_count(g, q) as u64;
     if n > 0 {
         let i = g.rng.below(n) as usize;
         discard_index(g, q, i)?;
@@ -2441,11 +2441,43 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ------------------------------------------------------------------ discards, Tergrid, Opposition Agent
-/// q discards these cards from hand: to the graveyard (exiled instead under Necropotence), then Tergrid
+/// q discards these cards from hand: ONE discard event (CR 603.2: "one or more cards" triggers once for the whole
+/// instruction). The trigger queue is held while the cards move; then each card fires `Event::Discard`, the cards that
+/// reached the graveyard fire `Event::CardsToGy`, the batch fires `Event::DiscardBatch` once, Tergrid takes what is in
+/// a graveyard, and the queue is flushed. Only cards really in the hand (`values::hand_proper`) are discarded: a card
+/// exiled with "you may play it" is held in `hand` here but is in exile. A commander goes to the command zone (still
+/// discarded). Necropotence is a late `Event::Discard` hook, not code here.
 pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    let necro = has(g, q, Tag::Necro);
+    if cards.is_empty() {
+        return Ok(());
+    }
+    crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
+}
+
+/// use up the `discard_pending` entry of card c of q's (a card a discard put in q's graveyard, not yet taken out by one
+/// of the triggers that act on "that card"): false when there is none, so the trigger finds nothing to act on
+pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId) -> bool {
+    let pl = g.player_mut(q);
+    match pl.discard_pending.iter().position(|&x| x == c) {
+        Some(i) => {
+            pl.discard_pending.remove(i);
+            true
+        }
+        None => false,
+    }
+}
+
+/// the body of `discard_cards`, run with the trigger queue held
+fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
+    let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
+    let mut to_gy = vec![];
     for &c in cards {
+        // each real copy is used up as it is discarded: a list that names a card twice cannot take the exiled copy
+        let Some(k) = proper.iter().position(|&x| x == c) else {
+            continue; // not in the hand (exiled and playable)
+        };
+        proper.remove(k);
         let pl = g.player_mut(q);
         let Some(i) = pl.hand.iter().position(|&x| x == c) else { continue }; // paid away meanwhile
         pl.hand.remove(i);
@@ -2454,50 +2486,150 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
             continue;
         }
-        if necro {
-            pl.exile.push(c)
-        } else {
-            put_in_gy(g, q, c); // (Blightsteel Colossus is shuffled into the library)
-        }
-        if !necro {
+        let back = crate::impls::karn_cards::shuffles_back(g, c); // Blightsteel Colossus: not put in a graveyard
+        put_in_gy(g, q, c);
+        if !back {
             crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
+            to_gy.push(c);
+            if g.player(q).gy.contains(&c) {
+                g.player_mut(q).discard_pending.push(c); // the card the "that card" triggers look for
+            }
         }
+    }
+    if done.is_empty() {
+        return Ok(());
+    }
+    for &c in &done {
         if !g.hooks.is_empty() {
             fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
-            g.player_mut(q).discarded_turn = Some(g.turn_stamp());
         }
+        // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
+        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
     }
-    if !g.hooks.is_empty() && !necro {
-        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: done.clone() })?;
+    if !g.hooks.is_empty() && !to_gy.is_empty() {
+        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
     }
     crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
-    if !necro {
-        for c in done {
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::DiscardBatch, Call::Cards { p: q, cards: done.clone() })?;
+    }
+    for c in done {
+        // Tergrid takes the card an entry stands for, and uses it up: the triggers of the discard then find nothing
+        if g.player(q).discard_pending.contains(&c) {
+            let here = |g: &Game| g.player(q).gy.iter().filter(|&&x| x == c).count();
+            let before = here(g);
             tergrid_steal(g, q, c, q)?;
+            if here(g) < before {
+                take_discard_pending(g, q, c);
+            }
         }
     }
     Ok(())
 }
 
-/// q discards the card at position i in hand (random discards)
+/// the marks that let p play card id c from the hand as an exiled card: `impulse` ("this turn") and `impulse_long` ("until
+/// the end of a turn"). Plot and foretell marks (`u32::MAX - 1 - turn`) are not among them: their own options use them up.
+fn play_marks(g: &Game, p: PlayerId, c: CardId) -> usize {
+    let pl = g.player(p);
+    pl.impulse.iter().filter(|&&x| x == c).count()
+        + pl.impulse_long.iter().filter(|x| x.0 == c && x.1 < u32::MAX / 2).count()
+}
+
+/// remove one play mark of c: the first `impulse` entry, else the `impulse_long` entry that runs out soonest. By
+/// position, one entry per exiled object (never `retain`). True if one was removed.
+fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player_mut(p);
+    if let Some(i) = pl.impulse.iter().position(|&x| x == c) {
+        pl.impulse.remove(i);
+        return true;
+    }
+    let soonest =
+        pl.impulse_long.iter().enumerate().filter(|(_, x)| x.0 == c && x.1 < u32::MAX / 2).min_by_key(|(_, x)| x.1);
+    if let Some((i, _)) = soonest {
+        pl.impulse_long.remove(i);
+        return true;
+    }
+    false
+}
+
+/// card c leaves p's hand to be cast or played: when it is held there as an exiled card with a permission to play it
+/// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
+/// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn
+/// (`t45_prosper::cast_from_exile`). A card taken from another player (`stolen`, `agent_ids`) is left to the cast code,
+/// which has its own rule for it. True if a mark was used up.
+pub fn played_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) || !take_play_mark(g, p, c) {
+        return false;
+    }
+    crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    true
+}
+
+/// a backstop for card code that plays a land from the hand on its own: marks of c that no copy of c in the hand can
+/// carry any more are stale, and are removed
+pub fn trim_play_marks(g: &mut Game, p: PlayerId, c: CardId) {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) {
+        return;
+    }
+    let held = pl.hand.iter().filter(|&&x| x == c).count();
+    let mut any = false;
+    while play_marks(g, p, c) > held && take_play_mark(g, p, c) {
+        any = true;
+    }
+    if any {
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    }
+}
+
+/// q discards the card at position i of `values::hand_proper` (the cards really in the hand)
 pub fn discard_index(g: &mut Game, q: PlayerId, i: usize) -> Res {
-    let c = g.player_mut(q).hand.remove(i);
-    if g.player(q).is_commander(c) {
-        g.player_mut(q).set_cmd_zone(c, true);
-        return Ok(());
+    let c = crate::engine::values::hand_proper(g, q)[i];
+    discard_cards(g, q, &[c])
+}
+
+/// q discards n cards at random from the cards really in the hand, as one discard event. Each pick is `below(len)` on
+/// what is left (the old one-card-at-a-time loop's RNG calls), so a seed reproduces while no card is exiled-and-playable.
+pub fn discard_random(g: &mut Game, q: PlayerId, n: usize) -> Res {
+    let mut hand = crate::engine::values::hand_proper(g, q);
+    let mut picks = vec![];
+    for _ in 0..n {
+        if hand.is_empty() {
+            break;
+        }
+        let i = g.rng.below(hand.len() as u64) as usize;
+        picks.push(hand.remove(i));
     }
-    if !g.hooks.is_empty() {
-        fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
-        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
+    discard_cards(g, q, &picks)
+}
+
+/// Choose n cards of p's hand to discard, one after another with the chooser `pick` (given the cards really in the hand
+/// as they would be after the earlier picks), without discarding yet: the caller makes one `discard_cards` call. While
+/// the chooser runs the earlier picks are out of the hand, so a chooser that reads the hand (card worth, lands held) sees
+/// what a one-card-at-a-time discard showed it; the hand is restored before this returns.
+pub fn choose_discards(
+    g: &mut Game,
+    p: PlayerId,
+    n: usize,
+    mut pick: impl FnMut(&Game, &[CardId]) -> Option<CardId>,
+) -> Vec<CardId> {
+    let saved = g.player(p).hand.clone();
+    let mut picks = vec![];
+    for _ in 0..n {
+        let hand = crate::engine::values::hand_proper(g, p);
+        if hand.is_empty() {
+            break;
+        }
+        let Some(x) = pick(g, &hand) else { break };
+        let h = &mut g.player_mut(p).hand;
+        if let Some(i) = h.iter().position(|&y| y == x) {
+            h.remove(i);
+        }
+        picks.push(x);
     }
-    if has(g, q, Tag::Necro) {
-        g.player_mut(q).exile.push(c);
-        return Ok(());
-    }
-    put_in_gy(g, q, c); // (Blightsteel Colossus is shuffled into the library)
-    crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
-    crate::impls::kefka::discarded(g, q, &[c])?; // mayhem / madness
-    tergrid_steal(g, q, c, q)
+    g.player_mut(p).hand = saved;
+    picks
 }
 
 /// Tergrid, God of Fright: whenever an opponent sacrifices a nontoken permanent or discards a permanent card, you may
