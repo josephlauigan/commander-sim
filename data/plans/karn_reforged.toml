@@ -50,4 +50,4 @@ value = 84
 # exiled cards staged in the hand and a phased-out commander. Voltaic Key keeps its derived priority (it is in another deck too).
 
 [sets]
-golem_followups = ["Blightsteel Colossus", "Wurmcoil Engine", "Cityscape Leveler", "Hangarback Walker", "Solemn Simulacrum", "Duplicant", "Foundry Inspector", "Karn, Legacy Reforged", "Ornithopter", "Platinum Angel", "Steel Hellkite", "Steel Overseer", "Triplicate Titan"]
+golem_followups = ["Blightsteel Colossus", "Wurmcoil Engine", "Hangarback Walker", "Solemn Simulacrum", "Duplicant", "Foundry Inspector", "Karn, Legacy Reforged", "Ornithopter", "Platinum Angel", "Steel Hellkite", "Steel Overseer"]

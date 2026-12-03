@@ -172,13 +172,13 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Commander (1).** Karn, Legacy Reforged
 
-**Creatures (14).** Blightsteel Colossus, Cityscape Leveler, Duplicant, Foundry Inspector, Hangarback Walker, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Steel Overseer, Triplicate Titan, Wurmcoil Engine
+**Creatures (15).** Blightsteel Colossus, Duplicant, Emrakul the Aeons Torn, Foundry Inspector, Hangarback Walker, Kozilek Butcher of Truth, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Steel Overseer, Ulamog the Defiler, Wurmcoil Engine
 
-**Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 11 Wastes
+**Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 10 Wastes
 
 **Planeswalkers (5).** Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (50).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mishra's Bauble, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of Forge and Frontier, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (49).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 
@@ -195,14 +195,15 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Buried Ruin
 1 Buster Sword
 1 Champion's Helm
-1 Cityscape Leveler
 1 Coalition Relic
 1 Command Beacon
 1 Darksteel Citadel
 1 Darksteel Forge
 1 Duplicant
+1 Emrakul, the Aeons Torn
 1 Everflowing Chalice
 1 Expedition Map
+1 Eye of Ugin
 1 Fellwar Stone
 1 Foundry Inspector
 1 Galvanic Key
@@ -215,12 +216,12 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Karn, Scion of Urza
 1 Karn, the Great Creator
 1 Kozilek's Command
+1 Kozilek, Butcher of Truth
 1 Lightning Greaves
 1 Liquimetal Torque
 1 Lotus Petal
 1 Mana Vault
 1 Mind Stone
-1 Mishra's Bauble
 1 Mishra's Workshop
 1 Mithril Coat
 1 Molecule Man
@@ -251,7 +252,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Swiftfoot Boots
 1 Sword of Feast and Famine
 1 Sword of Fire and Ice
-1 Sword of Forge and Frontier
 1 Sword of the Animist
 1 Tezzeret, Cruel Captain
 1 The Mightstone and Weakstone
@@ -259,12 +259,13 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Thought Vessel
 1 Thran Dynamo
 1 Thran Weaponry
-1 Triplicate Titan
 1 Ugin, the Ineffable
 1 Ugin, the Spirit Dragon
+1 Ulamog, the Defiler
 1 Umezawa's Jitte
 1 Unstable Obelisk
 1 Unwinding Clock
+1 Urza's Incubator
 1 Urza's Mine
 1 Urza's Power Plant
 1 Urza's Saga
@@ -276,5 +277,5 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Whispersilk Cloak
 1 Worn Powerstone
 1 Wurmcoil Engine
-11 Wastes
+10 Wastes
 ```
