@@ -8271,8 +8271,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "e52804bde8093342",
-      "hash": "f6b7ac51a9229403",
+      "game_hash": "e26c4e5791692f28",
+      "hash": "04dce71edc46ae03",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8289,14 +8289,14 @@
       "tier": "t4"
     },
     {
-      "answers": 35,
+      "answers": 37,
       "answers_by_seat": {
-        "karn_reforged": 35
+        "karn_reforged": 37
       },
       "deck": "karn_reforged",
-      "events": 94,
-      "game_hash": "b361483d61bbf78a",
-      "hash": "81a588056362f858",
+      "events": 99,
+      "game_hash": "bd066b4faf5ac5bb",
+      "hash": "a317cff826d1f775",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

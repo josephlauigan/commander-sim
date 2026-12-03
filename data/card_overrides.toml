@@ -1677,6 +1677,9 @@ dsl = []
 status = "Full"
 note = "each opponent loses X life and you gain the total; the AI casts it for a kill or a big X (sephfs: option in impls/sephfs.rs, X = all spare mana, when lethal or X >= 4 and the board is safe; plan from impls/yshtola.rs x_drain_go)"
 
+["Eye of Ugin"]
+paths_ok = "compiled: the {7}, {T} tutor, which never runs (a land is no permanent in the sim: dsl::ability_options reads permanents only); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
 ["Eyeblight Cullers"]
 tags = "pow=3 warrior"
 dsl = []

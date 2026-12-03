@@ -417,7 +417,6 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
     assert!(ownership["deck"]["trostani"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
-    assert!(!ownership["spare"]["cards"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
     assert!(
         !ownership["deck"]["trostani"]["proxy"]
             .as_array()

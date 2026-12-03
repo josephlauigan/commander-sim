@@ -41844,6 +41844,63 @@
    "spell_prio": false
   },
   {
+   "name": "Emrakul, the Aeons Torn",
+   "types": "C",
+   "generic": 15,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "15",
+    "bomb": "9",
+    "fly": true,
+    "unc": true
+   },
+   "pow": 15,
+   "tgh": 15,
+   "bomb": 9,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "uncounterable"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "annihilator",
+    "flying",
+    "protection"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "When you cast ~, take an extra turn after this one.",
+    "Flying, protection from spells that are one or more colors, annihilator 6",
+    "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
+   ],
+   "derived": {
+    "cmc": 15,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Emrakul, the Promised End",
    "types": "C",
    "generic": 13,
@@ -44759,6 +44816,66 @@
     "land": false,
     "creature": false,
     "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Eye of Ugin",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "c": "C"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "7",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "search",
+       "filter": {
+        "type": "creature"
+       },
+       "to": "hand",
+       "n": 1,
+       "tapped": false
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
     "sorcery": false,
     "perm": false
    },
@@ -74337,6 +74454,54 @@
    "phyrexian": "",
    "hybrid": [],
    "xcount": 1,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Kozilek, Butcher of Truth",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "12",
+    "bomb": "9"
+   },
+   "pow": 12,
+   "tgh": 12,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "annihilator"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, draw four cards.",
+    "Annihilator 4",
+    "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
+   ],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
    "enters_rule": null,
    "land_types": [],
    "basic": false,
@@ -142686,6 +142851,59 @@
    "python_hooks": [
     "options"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Ulamog, the Defiler",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "7",
+    "bomb": "7"
+   },
+   "pow": 7,
+   "tgh": 7,
+   "bomb": 7,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters with a number of +1/+1 counters on it equal to the greatest mana value among cards in exile"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "ward"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "When you cast ~, target opponent exiles the top half of their library, rounded up.",
+    "~ has annihilator X, where X is the number of +1/+1 counters on it."
+   ],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {

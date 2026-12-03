@@ -2,7 +2,7 @@
 1 Arcane Signet (soc) 127
 1 Bitter Triumph (sch) 42
 1 Black Market Connections (acr) 87
-1 Bloodthirsty Conqueror (fdn) 318
+1 Bloodthirsty Conqueror (fdn) 426
 1 Bonders' Enclave (fic) 376
 1 Cabal Coffers (mh2) 325
 1 Charcoal Diamond (plst) MIR-296
@@ -10,12 +10,13 @@
 1 Damnable Pact (ncc) 245
 1 Dark Ritual (itp) 19
 1 Deadly Rollick (cmm) 695
+1 Decorum Dissertation (sos) 78
 1 Demonic Tutor (cmm) 696
 1 Diabolic Tutor (sld) 1592
 1 Diamond Mare (fdn) 672
 1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
-1 Exsanguinate (som) 61
+1 Exsanguinate (cmm) 638
 1 Fate Unraveler (bng) 68
 1 Feed the Swarm (mar) 16
 1 Foolish Fate (sos) 83
@@ -44,11 +45,13 @@
 1 Polluted Bonds (wot) 75
 1 Profane Tutor (mh2) 401
 1 Psychosis Crawler (c15) 263
+1 Read the Bones (j25) 479
 1 Rooftop Assassin (otj) 103
 1 Sanguine Bond (tsr) 330
 1 Seizan, Perverter of Truth (mul) 145
 1 Sephiroth's Intervention (fin) 116
 1 Sheoldred, the Apocalypse (dmu) 436
+1 Snuff Out (mb2) 187
 1 Sol Ring (fdc) 286
 31 Swamp (mdd) 296
 1 Swiftfoot Boots (brr) 58

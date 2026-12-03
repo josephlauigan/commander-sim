@@ -476,17 +476,16 @@ upgrade. The record will be `data/ownership.toml` (tracked; planned, not in the 
 - Each deck in `data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
   `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
   `proxy` is a proxy standing in for the card; `missing` is JD's "Don't Have" (not owned, no proxy). Both count as not owned.
-- `[spare]` lists owned copies that are in no deck (a second copy of a card a deck plays goes here). There is no other
-  category.
+- Ownership is recorded per deck only: there is no list of owned cards that are in no deck, and a card that leaves a deck
+  is only removed from that deck's records.
 - An entry is a name or `{ card = "Name", copies = N }`; `copies` defaults to 1.
 - A deck has `confirmed = "<date>"` once JD has checked it. An unconfirmed deck is unknown: ask JD which cards are
   proxies or not owned.
-- Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards: `spare`, then another
-  deck (`d:` in the digest), then buy. A card taken from another of JD's decks is a cut in that deck: name it there,
+- Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
+  deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
 - Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `data/decks.json`, every name
-  resolves in the catalog, no card has two statuses in a deck, a `spare` card that a deck also lists is shown for JD to confirm
-  (a second copy), not an error, and a `have` card in two decks is a warning until JD records the confirmed copies
+  resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
   (how is defined with the tool).
 
 The file is JD's record. Anything seeded from past records is not true until JD confirms the deck.
