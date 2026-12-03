@@ -33,9 +33,9 @@ is a named constant or a heuristic that no sim has tuned. The first paired run's
 
 ## Accepted limitations
 
-JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A and L-F reach this list; the guide's "What the
-simulator cannot do yet" states each in plain words). Drana's L4 and the Lantern policy were accepted earlier and are in
-the guide too.
+JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A, L-F, L-C1, L-C2 and L-D1 reach this list; the
+guide's "What the simulator cannot do yet" states each in plain words). Drana's L4 and the Lantern policy were accepted
+earlier and are in the guide too.
 
 - **L1 (2026-12-02):** Vehicles crew only on their controller's turn, before combat, to attack. Smuggler's Copter never
   loots when it blocks and Cryptcaller Chariot never blocks.
@@ -53,6 +53,15 @@ the guide too.
   in hand are the same card.
 - **L-F (2026-12-02):** nothing exiled "playable this turn" during cleanup can be cast in that cleanup (Containment
   Construct's card). The AI never casts in cleanup, so only a person loses the option.
+- **L-C1 (2026-12-02):** Asylum Visitor under engine tickets T6 and T7: the fast path resolves the active player's upkeep
+  triggers first, and the Visitor's "no cards in hand" check runs only as it resolves. It misses a draw only on an
+  opponent's upkeep with an empty hand and an upkeep trigger that gives them a card (Herald's Horn in edgar t4, Padeem in
+  urza t5). Its test is ignored with this reason (`adv_gix_c`).
+- **L-C2 (2026-12-02):** Hypnotic Specter triggers on combat damage only (Oracle: any damage to an opponent). Size today:
+  zero; nothing in any deck gives it noncombat damage.
+- **L-D1 (2026-12-02, interim until PR3):** Falkenrath Noble does not drain on its own death (1 life each way per Noble
+  death); the same gap exists in Cordial Vampire, Vengeful Bloodwitch, Rundvelt Hordemaster and Butcher of Malakir. Its
+  test is ignored with the PR3 reason (`adv_gix_d`). The first Gix baseline waits on PR3, so no measured run has it.
 - **Policy:** the AI never casts Tergrid's Lantern; a person can cast and use it.
 
 Accepted too but not reaching this list (named in the PR text only): L10 (cards exiled with permission are held in the hand
@@ -61,10 +70,6 @@ lands and counts land deaths singly), L-E (discard triggers from a mana ability'
 
 Fixed, not limits: L2 (AI opponents now choose their discards for a compiled "discards N") and L5 (Gix's draw for
 opposing creatures); L3 does not occur (`adv_fell_mire_from_moonstone_exile`).
-
-Not yet accepted by JD (the guide does not list them until he does): L-C1 (Asylum Visitor under engine tickets T6 and T7),
-L-C2 (Hypnotic Specter triggers on combat damage only) and L-D1 (Falkenrath Noble does not drain on its own death until
-engine ticket PR3).
 
 ## Engine tickets that touch this deck
 

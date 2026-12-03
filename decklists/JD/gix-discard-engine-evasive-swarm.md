@@ -192,6 +192,13 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   Swamp in your hand cannot be told apart.
 - **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
   card exiled there is lost.
+- **Asylum Visitor's "if that player has no cards in hand" is checked only when the trigger resolves,** and in a
+  simulation the active player's upkeep triggers resolve before the Visitor's. So the Visitor can miss its draw when an
+  opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
+- **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
+  decks it plays against deals that damage today.
+- **Falkenrath Noble does not drain when it dies itself.** Every other creature's death still drains: 1 life lost and
+  1 gained.
 
 ## Mana
 
