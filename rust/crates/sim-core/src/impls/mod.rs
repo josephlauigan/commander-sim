@@ -24,6 +24,7 @@ pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
 pub mod combos;
 pub mod common;
+pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (Necropotence's late discard trigger)
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
@@ -272,5 +273,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C
     trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
     guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
+    discard_engine::register(&mut r, db)?; // --- gix: Necropotence
     Ok(r)
 }

@@ -161,7 +161,7 @@ pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     if hum && !find(g, p, Tag::Sauron).is_empty() {
-        let q = format!("Sauron: discard your hand ({} cards) and draw four?", g.player(p).hand.len());
+        let q = format!("Sauron: discard your hand ({} cards) and draw four?", crate::engine::values::hand_count(g, p));
         if choices::yes_no(g, p, &q)? {
             let hand = g.player(p).hand.clone();
             discard_cards(g, p, &hand)?;
@@ -3095,7 +3095,7 @@ fn ralz_minus1(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     pw_use(g, src, -1)?;
     if ability_window_card(g, p, cd, "-1", None, None)? {
         for q in g.opps(p).collect::<Vec<_>>() {
-            let n = g.player(q).hand.len();
+            let n = crate::engine::values::hand_count(g, q);
             if n > 0 {
                 let i = g.rng.below(n as u64) as usize;
                 discard_index(g, q, i)?;

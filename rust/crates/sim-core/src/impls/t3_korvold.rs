@@ -586,7 +586,7 @@ fn pit_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let o = owner(g, src);
     if trigger_window(g, o, Some(src), "discard a card at random", None)? {
-        let n = g.player(p).hand.len() as u64;
+        let n = crate::engine::values::hand_count(g, p) as u64;
         if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, p, i)?;
@@ -981,7 +981,12 @@ fn mindslicer_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         for q in apnap(g, o) {
             let hand = g.player(q).hand.clone();
             if !hand.is_empty() {
-                crate::glog!(g, "    {} discards {} card(s) (Mindslicer)", pname(g, q), hand.len());
+                crate::glog!(
+                    g,
+                    "    {} discards {} card(s) (Mindslicer)",
+                    pname(g, q),
+                    crate::engine::values::hand_count(g, q)
+                );
                 discard_cards(g, q, &hand)?;
             }
         }

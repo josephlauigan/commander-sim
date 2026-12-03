@@ -997,8 +997,11 @@ fn nath_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
         && trigger_window(g, p, Some(src), "target opponent discards at random", None)?
         && !g.player(q).hand.is_empty()
     {
-        let i = g.rng.below(g.player(q).hand.len() as u64) as usize;
-        discard_index(g, q, i)?;
+        let n = crate::engine::values::hand_count(g, q);
+        if n > 0 {
+            let i = g.rng.below(n as u64) as usize;
+            discard_index(g, q, i)?;
+        }
     }
     Ok(())
 }

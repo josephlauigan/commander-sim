@@ -217,7 +217,7 @@ pub fn mulligan(g: &mut Game, p: PlayerId, rng: &mut crate::rng::Rng) -> Res {
 // ------------------------------------------------------------------ discards and sacrifices
 /// p discards n cards of their choice.
 pub fn discard(g: &mut Game, p: PlayerId, n: usize, why: &str) -> Res {
-    let hand = g.player(p).hand.clone();
+    let hand = engine::values::hand_proper(g, p); // (not the exiled cards held in the hand: impulse, Prosper)
     let cards = pick_cards(g, p, &hand, n, why, "choose")?;
     if !cards.is_empty() {
         zones::discard_cards(g, p, &cards)?;

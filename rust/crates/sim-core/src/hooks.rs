@@ -41,6 +41,7 @@ pub enum Event {
     Defend,
     Dies,
     Discard,
+    DiscardBatch,
     Draw,
     EachCombat,
     EndStep,
@@ -110,7 +111,7 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 85] = [
+pub const EVENTS: [(Event, &str); 86] = [
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -129,6 +130,7 @@ pub const EVENTS: [(Event, &str); 85] = [
     (Event::Defend, "defend"),
     (Event::Dies, "dies"),
     (Event::Discard, "discard"),
+    (Event::DiscardBatch, "discard_batch"),
     (Event::Draw, "draw"),
     (Event::EachCombat, "each_combat"),
     (Event::EndStep, "end_step"),
@@ -199,7 +201,7 @@ pub const EVENTS: [(Event, &str); 85] = [
 ];
 
 /// Python's `engine.TRIGGER_EVENTS`
-pub const TRIGGER_EVENTS: [Event; 27] = [
+pub const TRIGGER_EVENTS: [Event; 28] = [
     Event::Attack,
     Event::Blocks,
     Event::CardsToGy,
@@ -210,6 +212,7 @@ pub const TRIGGER_EVENTS: [Event; 27] = [
     Event::CreatureToGy,
     Event::Dies,
     Event::Discard,
+    Event::DiscardBatch,
     Event::Draw,
     Event::EachCombat,
     Event::EndStep,
@@ -422,7 +425,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 105] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 106] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -479,6 +482,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 105] = [
     ("land_play", SlotClass::Rule),
     ("token_created", SlotClass::Rule),
     ("discard", SlotClass::Rule),
+    ("discard_batch", SlotClass::Rule),
     ("land_gy", SlotClass::Rule),
     ("hand_defend", SlotClass::Rule),
     ("land_defend", SlotClass::Rule),
@@ -604,6 +608,8 @@ pub struct CardImpl {
     pub token_created: Option<TokenCreatedFn>,
     /// discard(g, src, q, c): q discarded c
     pub discard: Option<CastFn>,
+    /// discard_batch(g, src, q, cards): q discarded these cards, all at once (one discard event: "one or more cards")
+    pub discard_batch: Option<CardsToGyFn>,
     /// land_gy(g, src, p, c): land card c of p's went to the graveyard from the battlefield
     pub land_gy: Option<CastFn>,
     pub hand_defend: Option<HandDefendFn>,
@@ -717,7 +723,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 105] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 106] {
         let CardImpl {
             etb,
             enter_copy,
@@ -775,6 +781,7 @@ impl CardImpl {
             land_play,
             token_created,
             discard,
+            discard_batch,
             land_gy,
             hand_defend,
             land_defend,
@@ -887,6 +894,7 @@ impl CardImpl {
             ("land_play", land_play.is_some()),
             ("token_created", token_created.is_some()),
             ("discard", discard.is_some()),
+            ("discard_batch", discard_batch.is_some()),
             ("land_gy", land_gy.is_some()),
             ("hand_defend", hand_defend.is_some()),
             ("land_defend", land_defend.is_some()),
@@ -1062,6 +1070,7 @@ impl CardImpl {
             Event::LandPlay => self.land_play.is_some(),
             Event::TokenCreated => self.token_created.is_some(),
             Event::Discard => self.discard.is_some(),
+            Event::DiscardBatch => self.discard_batch.is_some(),
             Event::LandGy => self.land_gy.is_some(),
             Event::HandDefend => self.hand_defend.is_some(),
             Event::LandDefend => self.land_defend.is_some(),
@@ -1174,7 +1183,7 @@ pub enum Call {
         p: PlayerId,
         what: Sacrificed,
     },
-    /// cards_to_gy: these cards of p's are going to the graveyard
+    /// cards_to_gy: these cards of p's are going to the graveyard (discard_batch: p discarded these cards at once)
     Cards {
         p: PlayerId,
         cards: Vec<CardId>,

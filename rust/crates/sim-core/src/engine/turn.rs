@@ -172,6 +172,7 @@ pub fn play_land(g: &mut Game, p: PlayerId) -> Res {
     let pl = g.player_mut(p);
     if let Some(i) = pl.hand.iter().position(|&x| x == c) {
         pl.hand.remove(i);
+        played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
     } else {
         let from_yawg = pl.yawg && pl.yawg_gy.contains(&c);
         if muld && !from_yawg {
@@ -345,6 +346,7 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
 
 /// put land card c (already taken from its zone) onto the battlefield as p's land drop. Python's `play_land_card`.
 pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
+    trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
     let rule = g.db.get(c).enters_rule;
     let l = match rule {
         Some(EnterRule::Pay(n))
@@ -885,7 +887,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
 
 fn random_discards(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
-        let n = g.player(q).hand.len() as u64;
+        let n = crate::engine::values::hand_count(g, q) as u64;
         if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, q, i)?;
@@ -1114,17 +1116,24 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         crate::engine::values::hand_proper(g, p) // (also leaves out the exiled cards held in the hand: impulse, Prosper)
     };
     let human = crate::human::is_human(g, p);
-    if human && !nomax(g) {
-        crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
-    }
-    while !human && held(g).len() > 7 && !nomax(g) {
+    // CR 514.3a: one discard (one event) down to seven; a payoff that draws (Bone Miser) can leave the hand over seven again
+    while held(g).len() > 7 && !nomax(g) {
         g.tick()?; // each discard can set off triggers (Tergrid): count it
-        let h = held(g);
+        if human {
+            crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
+            continue;
+        }
+        let over = held(g).len() - 7;
         // --- ai-fix: G: keep the line's pieces, the lands and protection it needs and what it can cast soonest (it
         // threw away the dearest card, Thassa's Oracle included)
-        let c = ai::cleanup_discard(g, p, &h);
-        crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
-        discard_cards(g, p, &[c])?;
+        let cs = crate::engine::zones::choose_discards(g, p, over, |g, h| Some(ai::cleanup_discard(g, p, h)));
+        for &c in &cs {
+            crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
+        }
+        discard_cards(g, p, &cs)?;
+    }
+    for pl in g.players.iter_mut() {
+        pl.discard_pending.clear(); // no "that card" trigger of a discard is waiting any more
     }
     g.player_mut(p).last_turn_end = g.enter_no; // Premature Burial: what entered since this turn ended
     Ok(())

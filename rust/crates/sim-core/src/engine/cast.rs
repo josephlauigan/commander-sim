@@ -143,7 +143,10 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
         {
             choice = Some(Choice::Sac(f));
         }
-        if choice.is_none() && t.contains("discard a card") && g.player(p).hand.iter().any(|&x| x != c) {
+        if choice.is_none()
+            && t.contains("discard a card")
+            && crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c)
+        {
             choice = Some(Choice::Discard);
         }
         // --- Tiers 4/5 (edgar): "tap an untapped Vampire you control" (New Blood): a summoning-sick one first, then
@@ -199,13 +202,15 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             Choice::Behold(b) => crate::impls::t12_lathril::behold_pay(g, p, c, b)?,
             Choice::Discard if crate::human::is_human(g, p) => {
                 // practice mode: the person chooses the card they discard as the additional cost
-                let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
+                let others: Vec<CardId> =
+                    crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
                 let prompt = format!("{}: discard a card as an additional cost", g.db.get(c).name);
                 let x = crate::human::choices::pick_cards(g, p, &others, 1, &prompt, "choose")?[0];
                 discard_cards(g, p, &[x])?;
             }
             Choice::Discard => {
-                let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
+                let others: Vec<CardId> =
+                    crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
                 let others = crate::ai::rules::spare_tutored(g, p, &others).unwrap_or(others); // --- phase4-rules
                 let lands: Vec<CardId> = others.iter().copied().filter(|&x| g.db.get(x).land).collect();
                 let spells: Vec<CardId> = others.iter().copied().filter(|&x| !g.db.get(x).land).collect();
@@ -689,55 +694,51 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
     Ok(())
 }
 
-/// p discards its n least useful cards (outside decks keep combo pieces and wished cards)
+/// p discards its n least useful cards (outside decks keep combo pieces and wished cards), as ONE discard event: all n
+/// are chosen first (each choice sees the hand without the earlier ones, as a one-card-at-a-time discard did), then one
+/// `discard_cards` call moves them
 pub fn discard_worst(g: &mut Game, p: PlayerId, n: u32) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::choices::discard(g, p, n as usize, "Discard a card");
     }
     let keep = ai::discard_keep(g, p);
-    for _ in 0..n {
-        if g.player(p).hand.is_empty() {
-            return Ok(());
+    let picks =
+        crate::engine::zones::choose_discards(g, p, n as usize, |g, hand| Some(worst_discard(g, p, hand, &keep)));
+    discard_cards(g, p, &picks)
+}
+
+/// the card an AI player discards first from `hand` (cards really in the hand, not empty)
+fn worst_discard(g: &Game, p: PlayerId, hand: &[CardId], keep: &[CardId]) -> CardId {
+    let hand = ai::rules::spare_tutored(g, p, hand).unwrap_or_else(|| hand.to_vec()); // --- phase4-rules: not a card just tutored
+    // Tergrid, God of Fright takes a discarded permanent card: an instant or sorcery goes first, else the cheapest
+    if g.opps(p).any(|q| crate::engine::values::has(g, q, crate::tag::Tag::Tergrid)) {
+        let spells: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).perm && !g.db.get(x).land).collect();
+        let pick =
+            |v: &[CardId]| min_by(v, |x: CardId| g.db.get(x).cmc as f64 + if keep.contains(&x) { 100.0 } else { 0.0 });
+        if let Some(x) = pick(&spells).or_else(|| pick(&hand)) {
+            return x;
         }
-        let hand = g.player(p).hand.clone();
-        let hand = ai::rules::spare_tutored(g, p, &hand).unwrap_or(hand); // --- phase4-rules: not a card just tutored
-        // Tergrid, God of Fright takes a discarded permanent card: an instant or sorcery goes first, else the cheapest
-        if g.opps(p).any(|q| crate::engine::values::has(g, q, crate::tag::Tag::Tergrid)) {
-            let spells: Vec<CardId> =
-                hand.iter().copied().filter(|&x| !g.db.get(x).perm && !g.db.get(x).land).collect();
-            let pick = |v: &[CardId]| {
-                min_by(v, |x: CardId| g.db.get(x).cmc as f64 + if keep.contains(&x) { 100.0 } else { 0.0 })
-            };
-            if let Some(x) = pick(&spells).or_else(|| pick(&hand)) {
-                discard_cards(g, p, &[x])?;
-                continue;
-            }
-        }
-        let lands: Vec<CardId> = hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
-        let nonl: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).land).collect();
-        let cmc = |x: CardId| g.db.get(x).cmc as f64;
-        if !keep.is_empty() {
-            let spare: Vec<CardId> = nonl.iter().copied().filter(|x| !keep.contains(x)).collect();
-            if spare.len() + lands.len() > 0 {
-                let x = if lands.len() > 2 || spare.is_empty() {
-                    lands.first().copied().unwrap_or_else(|| min_by(&nonl, cmc).unwrap())
-                } else {
-                    max_by(&spare, cmc).unwrap()
-                };
-                discard_cards(g, p, &[x])?;
-                continue;
-            }
-        }
-        let x = if lands.len() > 2 || nonl.is_empty() {
-            lands[0]
-        } else if ai::values::on(g, p) {
-            min_by(&nonl, |x| ai::values::worth(g, p, x, true)).unwrap() // --- phase4-values: the least worth
-        } else {
-            max_by(&nonl, cmc).unwrap()
-        };
-        discard_cards(g, p, &[x])?;
     }
-    Ok(())
+    let lands: Vec<CardId> = hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
+    let nonl: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).land).collect();
+    let cmc = |x: CardId| g.db.get(x).cmc as f64;
+    if !keep.is_empty() {
+        let spare: Vec<CardId> = nonl.iter().copied().filter(|x| !keep.contains(x)).collect();
+        if spare.len() + lands.len() > 0 {
+            return if lands.len() > 2 || spare.is_empty() {
+                lands.first().copied().unwrap_or_else(|| min_by(&nonl, cmc).unwrap())
+            } else {
+                max_by(&spare, cmc).unwrap()
+            };
+        }
+    }
+    if lands.len() > 2 || nonl.is_empty() {
+        lands[0]
+    } else if ai::values::on(g, p) {
+        min_by(&nonl, |x| ai::values::worth(g, p, x, true)).unwrap() // --- phase4-values: the least worth
+    } else {
+        max_by(&nonl, cmc).unwrap()
+    }
 }
 
 /// burn: kill a worthwhile creature if possible, otherwise go face on the weakest opponent
@@ -959,6 +960,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         {
             ctx.owner = Some(owner); // Gonti, Hostage Taker: still theirs
         }
+    }
+    if zone == "hand" {
+        // an exiled card held in the hand (impulse, Prosper ...) is the copy cast: its mark is used up, and it counts as
+        // cast from exile (before `on_cast`: Prosper's Treasure)
+        played_from_hand(g, p, c);
     }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
