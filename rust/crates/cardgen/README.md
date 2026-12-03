@@ -82,8 +82,8 @@ cardgen export
 ```
 
 For one of your decks, also update `data/ownership.toml`: in `[deck.KEY]` add each new card under the status JD gives
-(`have`, `proxy` or `missing`; ask JD, do not assume `have`), remove each card that left (move it to `[spare]` if JD
-keeps it), then run `cardgen ownership --check`.
+(`have`, `proxy` or `missing`; ask JD, do not assume `have`), remove each card that left (JD keeps no spare list: a
+card that leaves a deck is only removed from that deck's records), then run `cardgen ownership --check`.
 
 `cardgen validate` runs the same checks over every pool deck (36 in seven tiers).
 
@@ -452,6 +452,8 @@ missing = []
 [spare]
 cards = []                           # owned cards in no deck, or a second copy of a card a deck plays
 ```
+
+JD keeps no `[spare]` table since 2026-12-03; the validator still accepts one.
 
 Only `have`, `proxy` and `missing` exist. Basic lands are never listed. Names match the catalog (case, accents,
 apostrophes and face names fold like `find --name`; the deck lists' names are compared the same way). `copies` is
