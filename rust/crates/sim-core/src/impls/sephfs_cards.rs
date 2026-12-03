@@ -935,21 +935,27 @@ fn braids_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let n = if crate::human::is_human(g, o) {
-        let labels: Vec<String> = [
-            "I: you may sacrifice a creature; if you do, each opponent discards a card",
-            "II: return target creature card from your graveyard to your hand",
-            "III: target opponent may sacrifice a nonland, nontoken permanent; if they don't, they lose 2 life and you draw a card",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
-        1 + crate::human::choices::choose_one(
-            g,
-            o,
-            "choose",
-            "Braids's Frightful Return (read ahead): start on which chapter?",
-            &labels,
-        )? as i64
+        // read ahead is chosen as the Saga enters: the probe run of this trigger asks and puts the lore counters, and
+        // the resolving run keeps them, so the person is asked once (a new permanent has fresh data)
+        if let Some(k) = g.perm(src).data.get(DataKey::Lore).map(Val::int) {
+            k
+        } else {
+            let labels: Vec<String> = [
+                "I: you may sacrifice a creature; if you do, each opponent discards a card",
+                "II: return target creature card from your graveyard to your hand",
+                "III: target opponent may sacrifice a nonland, nontoken permanent; if they don't, they lose 2 life and you draw a card",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+            1 + crate::human::choices::choose_one(
+                g,
+                o,
+                "choose",
+                "Braids's Frightful Return (read ahead): start on which chapter?",
+                &labels,
+            )? as i64
+        }
     } else {
         braids_start(g, o)
     };
@@ -1177,21 +1183,26 @@ fn gix_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let n = if crate::human::is_human(g, o) {
-        let labels: Vec<String> = [
-            "I: target opponent reveals their hand; you choose a creature or planeswalker card there to be discarded",
-            "II: search your library for a card, put it into your hand, lose 3 life",
-            "III: put a creature card from a graveyard onto the battlefield under your control",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
-        1 + crate::human::choices::choose_one(
-            g,
-            o,
-            "choose",
-            "The Cruelty of Gix (read ahead): start on which chapter?",
-            &labels,
-        )? as i64
+        // as in braids_etb: the probe run asks, and the resolving run keeps its answer
+        if let Some(k) = g.perm(src).data.get(DataKey::Lore).map(Val::int) {
+            k
+        } else {
+            let labels: Vec<String> = [
+                "I: target opponent reveals their hand; you choose a creature or planeswalker card there to be discarded",
+                "II: search your library for a card, put it into your hand, lose 3 life",
+                "III: put a creature card from a graveyard onto the battlefield under your control",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+            1 + crate::human::choices::choose_one(
+                g,
+                o,
+                "choose",
+                "The Cruelty of Gix (read ahead): start on which chapter?",
+                &labels,
+            )? as i64
+        }
     } else {
         gix_start(g, o)
     };

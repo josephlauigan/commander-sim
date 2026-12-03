@@ -62,6 +62,7 @@ fn a_person_chooses_chapter_one_and_it_resolves_at_once() {
     let h = person(&mut g, P0, vec![(READ, 0), ("Braids's Frightful Return: sacrifice", 0)]);
     cast_braids(&mut g);
     let q = &asked_with(&h, READ)[0];
+    assert_eq!(asked_with(&h, READ).len(), 1, "asked once");
     assert_eq!(q.choices.len(), 3, "three chapters: {:?}", q.choices);
     assert_eq!(lore(&g), Some(1), "one lore counter");
     assert!(!g.perm(t).on_bf, "chapter I sacrificed the token");
@@ -74,6 +75,7 @@ fn a_person_chooses_chapter_two_and_it_resolves_at_once() {
     bury(&mut g, P0, "Vampire Nighthawk");
     let h = person(&mut g, P0, vec![(READ, 1), ("Braids's Frightful Return: return which", 0)]);
     cast_braids(&mut g);
+    assert_eq!(asked_with(&h, READ).len(), 1, "asked once");
     assert_eq!(lore(&g), Some(2), "two lore counters");
     assert!(in_hand(&g, P0, "Vampire Nighthawk"), "chapter II returned the creature card");
     assert!(!asked_with(&h, "Braids's Frightful Return: return which").is_empty());
@@ -84,8 +86,9 @@ fn a_person_chooses_chapter_two_and_it_resolves_at_once() {
 fn a_person_chooses_chapter_three_and_the_saga_is_sacrificed_after_it() {
     let mut g = game();
     let life = g.player(P1).life;
-    person(&mut g, P0, vec![(READ, 2), ("Braids's Frightful Return: target opponent", 0)]);
+    let h = person(&mut g, P0, vec![(READ, 2), ("Braids's Frightful Return: target opponent", 0)]);
     cast_braids(&mut g);
+    assert_eq!(asked_with(&h, READ).len(), 1, "asked once");
     assert_eq!(g.player(P1).life, life - 2, "no permanent to give up, so they lose 2");
     assert!(!has_perm(&g, P0, BRAIDS), "sacrificed after III");
 }
@@ -211,6 +214,7 @@ fn a_persons_gix_runs_one_chapter_per_upkeep() {
     );
     let saga = perm(&mut g, P0, GIX);
     assert_eq!(g.perm(saga).data.int(DataKey::Lore), 1);
+    assert_eq!(asked_with(&h, "The Cruelty of Gix (read ahead)").len(), 1);
     let life = g.player(P0).life;
     let cards = g.player(P0).hand.len();
     turn::upkeep(&mut g, P0).unwrap();
@@ -268,6 +272,31 @@ fn a_persons_sagas_advance_once_with_another_upkeep_trigger_in_either_order() {
         assert_eq!(order[0].choices.len(), 2, "both upkeep triggers were queued");
         assert_eq!(asked_with(&h, "Braids's Frightful Return: return which").len(), 1);
         assert!(g.stack.is_empty() && g.trig_queue.is_empty());
+    }
+}
+
+#[test]
+fn a_person_is_asked_the_read_ahead_chapter_once_for_every_chapter_of_the_cruelty_of_gix() {
+    const GIX: &str = "The Cruelty of Gix";
+    for start in 0..3 {
+        let mut g = game();
+        bury(&mut g, P0, "Vampire Nighthawk");
+        let h = person(
+            &mut g,
+            P0,
+            vec![
+                ("The Cruelty of Gix (read ahead)", start),
+                ("Search your library", 0),
+                ("The Cruelty of Gix: put which", 0),
+            ],
+        );
+        let saga = perm(&mut g, P0, GIX);
+        assert_eq!(asked_with(&h, "The Cruelty of Gix (read ahead)").len(), 1, "start {start}: asked once");
+        if start < 2 {
+            assert_eq!(g.perm(saga).data.int(DataKey::Lore), start as i64 + 1, "start {start}");
+        } else {
+            assert!(!g.perm(saga).on_bf, "sacrificed after III");
+        }
     }
 }
 
