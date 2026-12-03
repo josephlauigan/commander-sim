@@ -1002,6 +1002,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
+    "marchesa: Braids's Frightful Return (Start)", // a person is not asked the chapter I sacrifice, the chapter II card or the chapter III target (found when the card joined the list of 2026-12-02; JD has not accepted this as a named limit).
     "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
@@ -1057,7 +1058,15 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "karn_reforged: Eye of Ugin",
+        "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
+    ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
+    (
+        "karn_reforged: Ulamog, the Defiler",
+        "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
+    ),
     ("marchesa: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),

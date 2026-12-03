@@ -263,6 +263,10 @@ const TO_FIX: &[&str] = &[];
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
+        "karn_reforged: Eye of Ugin",
+        "the search is an activated ability, not an enter effect, and the card is not modelled yet (the Karn engine work adds the tutor and its person path)",
+    ),
+    (
         "karn_reforged: Inventors' Fair",
         "the search is an activated ability, not an enter effect; the probe never activates this non-fetch land (play_karn_abilities inventors_fair_searches_with_three_artifacts covers the person path)",
     ),
