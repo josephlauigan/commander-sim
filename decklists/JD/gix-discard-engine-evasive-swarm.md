@@ -188,6 +188,10 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
   list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
+- **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
+  you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
+- **Fell Mire and landfall.** Fell the Profane // Fell Mire that enters tapped is tapped a moment after it enters, so a card
+  that watches lands enter sees it untapped. No card in any deck that meets this list reads that.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.

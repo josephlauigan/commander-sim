@@ -59,6 +59,16 @@ earlier and is in the guide too.
   death); the same gap exists in Cordial Vampire, Vengeful Bloodwitch, Rundvelt Hordemaster and Butcher of Malakir. Its
   test is ignored with the PR3 reason (`adv_gix_d`). The first Gix baseline waits on PR3, so no measured run has it.
 
+Accepted by JD on 2026-12-03, practice only (no simulation reaches them):
+
+- **P1 (practice):** a person is offered Reassembling Skeleton's return ({1}{B}) only in their own main phase with an empty
+  stack; the card allows it whenever they have priority. The AI never returns it in this deck (accepted the same day).
+- **P2 (practice):** when an AI controls Gix and a person's creature deals combat damage to one of that AI's opponents, the
+  person is asked whether to pay 1 life and draw, with no chance to respond to the trigger first.
+- **P3 (PR3 ticket, the shared modal-land rule):** Fell the Profane // Fell Mire and Witch Enchanter // Witch-Blessed Meadow
+  are tapped a moment after they enter, so a card that watches lands enter sees them untapped. No card in any deck that
+  meets them reads that.
+
 Accepted too but not reaching this list (named in the PR text only): L10 (cards exiled with permission are held in the hand
 list), L-B (one taken card per card id), L-C (other raw-hand choosers can use an exiled card), L-D (Gitrog misses milled
 lands and counts land deaths singly), L-E (discard triggers from a mana ability's cost resolve early).
