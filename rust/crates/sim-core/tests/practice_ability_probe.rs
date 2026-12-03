@@ -230,6 +230,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {6}{B} and exiles a creature you control: the probe's table does not give that mana, so nothing is offered in its state",
     ),
     (
+        "gix: Reassembling Skeleton",
+        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (`human::alt::gy_alts` lists \"{1}{B}: return it to the battlefield tapped\" for a Skeleton in the graveyard with {1}{B} in the pool)",
+    ),
+    (
         "marchesa: Arnim Zola, Bio-Fanatic",
         "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
