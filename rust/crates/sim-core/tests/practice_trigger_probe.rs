@@ -1013,10 +1013,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger (a late `Event::Discard` hook, impls/discard_engine.rs) exiles the discarded card and asks a person nothing; before the Gix discard engine the discard code exiled it directly and the line only matched \"discard a\" (\"state only\")",
     ),
     (
-        "gix: Necropotence (Discard)",
-        "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
-    ),
-    (
         "trostani: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
