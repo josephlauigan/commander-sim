@@ -463,6 +463,7 @@ Terminate) takes the commander.
 - **Braids's Frightful Return gets its lore counters at your upkeep, not after your draw step.** The chapter you start on happens when it enters, and each later chapter comes one step earlier in the same turn than at the table. It matters only with a Tombstone Stairwell or an Eldrazi Monument out at that upkeep: a creature card that chapter II returns is already in your hand when the Stairwell counts your graveyard, so it makes no Tombspawn that upkeep (at the table it would), and a creature the Monument sacrifices cannot be chapter II's target (at the table it could).
 - **The AI's proliferate never adds a lore counter to Braids's Frightful Return; a person's does.** The simulated Yawgmoth never pays {B}{B} and a discard to bring chapter II early, so the simulator slightly undervalues Braids with Yawgmoth out.
 - **At chapter III the AI opponent gives up only a permanent of mana value 0 or 1.** Any other opponent loses 2 life and you draw a card; at the table an opponent usually sacrifices a spent permanent of any cost instead. The simulator therefore gives chapter III more cards and fewer creature sacrifices (fewer counters on Thraximundar) than the table would. In a practice game a person who is the target is made to sacrifice whenever any eligible permanent exists: the "lose 2 life and you draw" choice is not offered.
+- **In a practice game a person is not asked Braids's Frightful Return's choices.** The simulator picks the chapter I sacrifice, the chapter II card and the chapter III target for you.
 
 ## Mana
 
