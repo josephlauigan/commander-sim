@@ -73,6 +73,7 @@ Mossborn Hydra | [fixture] Raw observer installation bypasses its enters-with co
 Nessian Wanderer | [fixture] The standard observer entrants contain no enchantment; their constellation/enchantment-enter condition is not exercised (the own-entry path remains checked).
 Nest of Scarabs | [deferred] Tok=2 entry proxy invents an ETB for placing -1/-1 counters. Correcting the underlying card model is outside the source/event-copy scope.
 Norn's Choirmaster | [fixture] No standard observer entrant is a commander; raw observer installation is not an entry event.
+Noxious Gearhulk | [exhausted] The first instance destroys its chosen creature (Serra Angel) and gains life equal to its toughness; the extra instance destroys another creature of lower toughness, so the life gained does not repeat (every other metric is linear: two creatures die).
 Oath of Teferi | [exhausted] oath_cands offers only Thraben Inspector as a worthwhile blink in the fixture; the first instance exiles it and the extra has no second worthwhile candidate.
 Ob Nixilis, the Fallen | [nonlinear] The extra drain re-evaluates threat and selects another opponent; the original opponent's life metric is not decremented twice.
 Oblivion Ring | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).

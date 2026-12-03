@@ -24,7 +24,7 @@ pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
 pub mod combos;
 pub mod common;
-pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (Necropotence's late discard trigger)
+pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
@@ -34,6 +34,8 @@ pub mod garland;
 pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
+pub mod gix_backup; // --- gix (2026-12-02): Doom Whisperer's AI rule, Fell the Profane's land face
+pub mod gix_outlets; // --- gix (2026-12-02): the discard outlets (Cryptbreaker's draw, Smuggler's Copter, Bog Witch, Bitter Triumph)
 pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
 pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
@@ -52,6 +54,7 @@ pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
 pub mod lands;
 pub mod legends;
+pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
 pub mod mine;
@@ -59,6 +62,7 @@ pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
 pub mod mycosynth_golem;
 pub mod newcards_b;
+pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
 pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
 pub mod rules;
@@ -273,6 +277,10 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C
     trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
     guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
-    discard_engine::register(&mut r, db)?; // --- gix: Necropotence
+    discard_engine::register(&mut r, db)?; // --- gix: the discard payoffs, cycling, Necropotence
+    gix_outlets::register(&mut r, db)?; // --- gix: Cryptbreaker, Smuggler's Copter, Bog Witch
+    madness::register(&mut r, db)?; // --- gix: Dark Withering, Asylum Visitor
+    opp_discard::register(&mut r, db)?; // --- gix: Hypnotic Specter, Aclazotz
+    gix_backup::register(&mut r, db)?; // --- gix: Doom Whisperer, Fell the Profane
     Ok(r)
 }

@@ -141,6 +141,8 @@ enum Sc {
     LoseLife,
     OppLife,
     Discard,
+    /// an opponent discards a land card ("whenever an opponent ... discards a permanent card": Tergrid)
+    OppDiscard,
     Draw,
     OppDraw,
     Token,
@@ -238,6 +240,9 @@ fn scenarios(lines: &[TLine]) -> (BTreeSet<Sc>, Vec<String>) {
         }
         if has("discard") {
             out.insert(Sc::Discard);
+            if has("opponent") {
+                out.insert(Sc::OppDiscard);
+            }
         }
         if has("sacrifice") {
             out.insert(Sc::SacOwn);
@@ -710,6 +715,10 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
                 let n = g.player(P0).hand.len();
                 zones::discard_index(&mut g, P0, n - 1)?
             }
+            Sc::OppDiscard => {
+                let c = hand(&mut g, P1, &["Swamp"])[0];
+                zones::discard_cards(&mut g, P1, &[c])?
+            }
             Sc::Draw => zones::draw(&mut g, P0, 1, false)?,
             Sc::OppDraw => zones::draw(&mut g, P1, 1, false)?,
             Sc::Token => {
@@ -1014,12 +1023,28 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger (a late `Event::Discard` hook, impls/discard_engine.rs) exiles the discarded card and asks a person nothing; before the Gix discard engine the discard code exiled it directly and the line only matched \"discard a\" (\"state only\")",
     ),
     (
+        "gix: Necropotence (Discard)",
+        "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "gix: Archfiend of Ifnir (Discard)",
+        "no choice: a mandatory trigger that puts a -1/-1 counter on each creature the opponents control (no target, no \"may\"); a person only gets the trigger-order prompt against their other discard triggers (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "gix: Bone Miser (Discard)",
+        "no choice: three mandatory triggers by the type of the discarded card (a Zombie, {B}{B} into the pool, a card drawn); \"discard a\" only matched the trigger condition (tests/cards_gix_discard.rs)",
+    ),
+    (
         "trostani: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
         "marchesa: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
+    ),
+    (
+        "gix: Mirkwood Bats (Token)",
+        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in marchesa",
     ),
     (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",

@@ -198,12 +198,13 @@ pub fn eiganjo_cost(g: &Game, p: PlayerId) -> u32 {
 /// pay and discard Eiganjo; false when it can't be done (the caller then does nothing)
 fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<bool> {
     let gn = eiganjo_cost(g, who);
-    if !g.player(who).hand.contains(&c) || !can_pay(g, who, gn, "W", false) || !pay(g, who, gn, "W", false)? {
+    if !crate::engine::values::hand_proper(g, who).contains(&c)
+        || !can_pay(g, who, gn, "W", false)
+        || !pay(g, who, gn, "W", false)?
+    {
         return Ok(false);
     }
-    let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(who).hand.remove(i);
-    g.player_mut(who).gy.push(c);
+    crate::engine::zones::channel_discard(g, who, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Eiganjo: 4 damage to {}", g.player(who).name, g.perm(t).name);
     if ability_window_card(g, who, c, "4 damage to an attacking or blocking creature", None, Some(t))?
         && g.perm(t).on_bf

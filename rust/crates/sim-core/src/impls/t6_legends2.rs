@@ -530,12 +530,13 @@ fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 /// pay a channel cost and discard the turtle; false when it can't be done
 fn turtle_channel(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, generic, pips, false) || !pay(g, p, generic, pips, false)? {
+    if !crate::engine::values::hand_proper(g, p).contains(&c)
+        || !can_pay(g, p, generic, pips, false)
+        || !pay(g, p, generic, pips, false)?
+    {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
-    Ok(true)
+    crate::engine::zones::channel_discard(g, p, c) // a discard: one event, before the ability
 }
 
 pub fn turtle_regrow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

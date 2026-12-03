@@ -970,7 +970,7 @@ mod tier_tests {
     fn the_repository_decks_have_their_tiers() {
         let root = crate::decks::root().unwrap();
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
-        let want: [(&str, &[&str], Option<&str>); 7] = [
+        let want: [(&str, &[&str], Option<&str>); 8] = [
             ("sheoldred", &["t3", "t4"], None), // JD 10/18 bands: 1 t5, 2 t3-t4, 3 t3, 4 t1-t3
             ("marchesa", &["t3", "t4"], None),
             ("tymna_thrasios", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
@@ -978,6 +978,7 @@ mod tier_tests {
             ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
             ("karn_reforged", &["t4", "t5"], None),
             ("trostani", &["t3", "t4"], None),
+            ("gix", &["t4", "t5"], None),
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {
@@ -1053,6 +1054,7 @@ mod tier_tests {
             ("karn_gilded".to_string(), v(&["t4", "t5"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("trostani".to_string(), v(&["t3", "t4"])),
+            ("gix".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
@@ -1064,14 +1066,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["urdragon", "karn_gilded", "karn_reforged"]
+            ["urdragon", "karn_gilded", "karn_reforged", "gix"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["sheoldred", "marchesa", "urdragon", "karn_gilded", "karn_reforged", "trostani"]
+            ["sheoldred", "marchesa", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

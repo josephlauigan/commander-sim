@@ -538,7 +538,13 @@ pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
         (Event::Sacrifice, Call::Sacrifice { p, what }) => imp.sacrifice.map_or(Ok(()), |f| f(g, src, *p, *what)),
         (Event::LandPlay, Call::Cards { p, cards }) => imp.land_play.map_or(Ok(()), |f| f(g, src, *p, cards[0])),
         (Event::LandGy, Call::Cards { p, cards }) => imp.land_gy.map_or(Ok(()), |f| f(g, src, *p, cards[0])),
-        (Event::Discard, Call::Discard { p, c }) => imp.discard.map_or(Ok(()), |f| f(g, src, *p, *c)),
+        (Event::Discard, Call::Discard { p, c, ev }) => {
+            // the trigger's own discard event, for the "that card" payoffs (`zones::has_discard_pending`)
+            let saved = std::mem::replace(&mut g.discard_ev, *ev);
+            let r = imp.discard.map_or(Ok(()), |f| f(g, src, *p, *c));
+            g.discard_ev = saved;
+            r
+        }
         (Event::DiscardBatch, Call::Cards { p, cards }) => imp.discard_batch.map_or(Ok(()), |f| f(g, src, *p, cards)),
         (Event::TokensEnter, Call::Tokens { p, toks }) => imp.tokens_enter.map_or(Ok(()), |f| f(g, src, *p, toks)),
         (Event::TokenCreated, Call::ArtifactTokens { p, kinds, n }) => {

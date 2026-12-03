@@ -271,11 +271,7 @@ fn takenuma_effect(g: &mut Game, p: PlayerId) -> Res {
 
 /// p channels Takenuma c, its cost paid: discarded as a cost, then the ability on the stack
 pub fn takenuma_channel(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(
         g,
         "  {} channels Takenuma: mill three, then return a creature or planeswalker card",
@@ -313,7 +309,7 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
 fn takenuma_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = arg as u32;
     let Some(c) = g.db.id(TAKENUMA) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, cost, "B", false) {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !can_pay(g, p, cost, "B", false) {
         return Ok(false);
     }
     if !pay(g, p, cost, "B", false)? {

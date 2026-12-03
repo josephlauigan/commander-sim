@@ -572,7 +572,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         };
         opps[k]
     };
-    let hand = g.player(p).hand.clone();
+    let hand = values::hand_proper(g, p); // (not the exiled cards held in the hand)
     let xs: Vec<usize> = (0..=hand.len()).collect();
     let labels: Vec<String> =
         xs.iter().map(|x| format!("X = {x} (discard {x} card{})", if *x == 1 { "" } else { "s" })).collect();
