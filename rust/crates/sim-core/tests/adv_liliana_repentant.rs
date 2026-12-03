@@ -501,13 +501,14 @@ fn an_opponents_outlet_is_no_outlet_for_her_and_an_unpayable_stairwell_in_hand_c
 }
 
 #[test]
-fn the_sacrifice_boundaries_at_fifteen_cards_when_the_exhaust_is_usable() {
-    for (lib, sac_listed) in [(16, false), (15, false), (14, true)] {
+fn the_sacrifice_boundaries_at_ten_cards_when_the_exhaust_is_usable() {
+    // (boundary moved from 15 to 10 with SAC_WAIT_LIBRARY, Opus decision 5a: the cases were 16, 15, 14)
+    for (lib, sac_listed) in [(11, false), (10, false), (9, true)] {
         let (mut g, l) = rule_board(60);
         six_lands(&mut g);
         to_gy(&mut g, P0, &["Grave Titan"]);
         set_library(&mut g, P0, lib);
-        // the rule's floor is 25: library 14-16 is under it. In her main phase with the exhaust usable, withheld at 15+
+        // the rule's floor is 25: library 9-11 is under it. In her main phase with the exhaust usable, withheld at 10+
         let o = opts(&mut g, l, Some(false));
         assert!(find(&o, "exhaust").is_some(), "{:?}", labels(&o));
         assert_eq!(find(&o, "sacrifice").is_some(), sac_listed, "library {lib}: {:?}", labels(&o));

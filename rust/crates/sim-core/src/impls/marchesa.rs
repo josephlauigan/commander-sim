@@ -655,11 +655,10 @@ fn stairwell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     }
     // a Liliana the Repentant out with no free outlet to sacrifice her through: the Stairwell's round of creature cards
     // would mill the library out under her (the AI sacrifices her first, and only an outlet can)
-    if common::outlets(g, p).is_empty()
-        && g.player(p).perms.iter().any(|&m| {
-            let x = g.perm(m);
-            x.on_bf && !x.phased && &*x.name == "Liliana the Repentant"
-        })
+    if g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && &*x.name == "Liliana the Repentant"
+    }) && common::outlets(g, p).is_empty()
     {
         return 0;
     }

@@ -23,7 +23,7 @@
 //!   `lili_enter_round`, `lili_cast`, `lili_cast_round`, `lili_exhaust`, `lili_ex_<card>` (the exhaust's target),
 //!   `lili_left_rule_floor`, `lili_left_rule_stairwell`, `lili_left_rule_no_graveyard`, `lili_left_sac_other`,
 //!   `lili_left_removal`, `lili_left_exiled`, `lili_rule_n` and `lili_rule_lib` (the rule's firings and the library sizes
-//!   then: their ratio is the mean), `mills_dmm` (Dark Matter Manipulator's enter mill, one per entering), `lili_stair_cast`
+//!   then: their ratio is the mean), `lili_rule_forfeit` (the rule sacrificed her with the exhaust payable, unexhausted and worth using), `mills_dmm` (Dark Matter Manipulator's enter mill, one per entering), `lili_stair_cast`
 //!   (a Stairwell cast while she is out), `ug_cast` and `ug_pick_<card>` (Unmarked Grave). She stays on the battlefield
 //!   when `lili_enters` is more than the `lili_left_*` counts; decking is the engine's own `death_kind` ("decked").
 
@@ -73,7 +73,7 @@ pub const LILI_SAC_UTIL: f64 = 8.0;
 /// PROVISIONAL: threat value of Liliana for opposing removal (Grave Pact is 6.0)
 pub const LILI_PVAL: f64 = 3.5;
 /// the sacrifice waits for the exhaust in her controller's main phase while the library has this many cards or more
-const SAC_WAIT_LIBRARY: usize = 15;
+const SAC_WAIT_LIBRARY: usize = 10;
 /// PROVISIONAL: Unmarked Grave bins a card only when it scores at least this
 pub const UG_MIN: f64 = 3.0;
 /// PROVISIONAL: Unmarked Grave is not cast when the graveyard already holds this many cards the exhaust wants
@@ -215,7 +215,7 @@ fn exhaust_score(g: &Game, p: PlayerId, c: CardId, need: &[&str]) -> f64 {
     let base = if completes {
         SC_LOOP
     } else if n == "Thraximundar" {
-        if g.step == Step::Main1 { SC_THRAX } else { 0.0 }
+        if g.step == Step::Main1 { SC_THRAX } else { SC_KEY }
     } else if n == "Grave Titan" {
         SC_TITAN
     } else if n == "Mikaeus, the Unhallowed" || n.starts_with("Sauron") {
@@ -386,14 +386,20 @@ fn lili_sac_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         _ => ("the library", "lili_left_rule_floor"),
     };
     let lib = lib_len(g, p) as i64;
+    // the exhaust she could have used is lost: unexhausted, payable, and a card worth it in the graveyard
+    let forfeits =
+        !exhausted(g, src) && can_pay(g, p, 5, "B", false) && exhaust_best(g, p, None).is_some_and(|b| b.1 >= EXH_MIN);
     crate::glog!(g, "  {} sacrifices Liliana the Repentant ({why}, {lib} cards in the library)", g.player(p).name);
     let pl = g.player_mut(p);
     pl.stat(key, 1);
     pl.stat("lili_rule_n", 1);
     pl.stat("lili_rule_lib", lib);
-    pl.stats.insert("lili_rule_pending", 1);
+    if forfeits {
+        pl.stat("lili_rule_forfeit", 1);
+    }
+    g.perm_mut(src).data.set(DataKey::RuleSac, Val::Bool(true)); // read by her death or exile hook, which counts the exit once
     common::sac_through(g, p, o, src)?;
-    g.player_mut(p).stats.insert("lili_rule_pending", 0); // (consumed by her death or exile hook; never left set)
+    g.perm_mut(src).data.remove(DataKey::RuleSac); // (never left set)
     Ok(true)
 }
 
@@ -426,7 +432,7 @@ fn lili_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
             });
         }
     }
-    // the sacrifice waits for the exhaust in her controller's main phase (a library of 15 or more)
+    // the sacrifice waits for the exhaust in her controller's main phase (a library of 10 or more)
     let wait = ready && sorcery_time(g, p) && lib_len(g, p) >= SAC_WAIT_LIBRARY;
     if !wait
         && let Some(why) = sac_reason(g, p)
@@ -444,11 +450,10 @@ fn lili_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 /// how she left: the rule's sacrifice is counted where it is made; any other sacrifice and every death by removal here
 fn lili_self_dies(g: &mut Game, src: Src, _m: PermId, cause: Sym) -> Res {
     let p = owner(g, src);
+    let by_rule = g.perm_mut(src).data.remove(DataKey::RuleSac).is_some();
     let pl = g.player_mut(p);
     if cause == "sac" {
-        if pl.stats.get("lili_rule_pending").copied().unwrap_or(0) > 0 {
-            pl.stats.insert("lili_rule_pending", 0);
-        } else {
+        if !by_rule {
             pl.stat("lili_left_sac_other", 1);
         }
     } else {
@@ -459,12 +464,9 @@ fn lili_self_dies(g: &mut Game, src: Src, _m: PermId, cause: Sym) -> Res {
 
 fn lili_self_exiled(g: &mut Game, src: Src, _m: PermId) -> Res {
     let p = owner(g, src);
-    let pl = g.player_mut(p);
-    if pl.stats.get("lili_rule_pending").copied().unwrap_or(0) > 0 {
-        // the rule's sacrifice under graveyard hate: she is exiled instead of dying, and that exit is counted already
-        pl.stats.insert("lili_rule_pending", 0);
-    } else {
-        pl.stat("lili_left_exiled", 1);
+    // the rule's sacrifice under graveyard hate: she is exiled instead of dying, and that exit is counted already
+    if g.perm_mut(src).data.remove(DataKey::RuleSac).is_none() {
+        g.player_mut(p).stat("lili_left_exiled", 1);
     }
     Ok(())
 }

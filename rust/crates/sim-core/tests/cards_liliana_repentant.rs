@@ -636,6 +636,82 @@ fn the_stairwell_guard_holds_it_while_she_is_out_with_no_outlet() {
     assert!(prio(&g, P0, STAIR) > 0, "with an outlet it is cast (she is sacrificed first)");
 }
 
+/// the Stairwell is in hand with its cast rule satisfied (four creature cards, Blood Artist, mana); Liliana is out
+fn stairwell_board(outlet: bool) -> (Game, PermId) {
+    let mut g = board();
+    perm(&mut g, P0, "Blood Artist");
+    if outlet {
+        perm(&mut g, P0, "Viscera Seer");
+    }
+    let l = perm(&mut g, P0, LILI);
+    to_gy(&mut g, P0, &["Guttersnipe", "Burglar Rat", "Stinkweed Imp", "Triskelion"]);
+    lands(&mut g, P0, "Swamp", 6, false);
+    hand(&mut g, P0, &[STAIR]);
+    set_library(&mut g, P0, 60);
+    (g, l)
+}
+
+#[test]
+fn brain_with_a_stairwell_in_hand_sacrifices_her_before_it_and_without_an_outlet_holds_it() {
+    // with a free outlet: through the real decision step she is gone (and the Stairwell is cast) before the next upkeep
+    let (mut g, l) = stairwell_board(true);
+    log_on(&mut g);
+    sim_core::ai::brain::main(&mut g, P0, false).unwrap();
+    assert!(!g.perm(l).on_bf, "sacrificed in the main phase");
+    assert!(log_has(&g, "sacrifices Liliana the Repentant to Viscera Seer"));
+    assert_eq!(on_bf(&g, P0, STAIR).len(), 1, "and then the Stairwell was cast");
+    assert_eq!(stat(&g, "lili_left_rule_stairwell"), 1);
+    assert_eq!(stat(&g, "lili_stair_cast"), 0, "never cast while she was out");
+
+    // without one: she cannot be removed, so the Stairwell is held
+    let (mut g, l) = stairwell_board(false);
+    sim_core::ai::brain::main(&mut g, P0, false).unwrap();
+    assert!(g.perm(l).on_bf);
+    assert!(on_bf(&g, P0, STAIR).is_empty(), "the Stairwell is not cast under a Liliana nothing can sacrifice");
+    assert!(g.player(P0).hand.iter().any(|&c| &*g.db.get(c).name == STAIR));
+}
+
+#[test]
+fn the_forfeit_counter_counts_a_rule_sacrifice_that_loses_a_usable_exhaust() {
+    // library 9: under the wait (10), so the sacrifice is offered in her main phase with the exhaust usable: it is forfeited
+    let (mut g, l) = rule_board(9);
+    six_lands(&mut g);
+    to_gy(&mut g, P0, &["Grave Titan"]);
+    let o = opts(&mut g, l, Some(false));
+    assert!(run(&mut g, find(&o, "sacrifice").unwrap()));
+    assert_eq!(stat(&g, "lili_rule_forfeit"), 1);
+    assert_eq!(stat(&g, "lili_left_rule_floor"), 1);
+    assert!(!g.player(P0).stats.contains_key("lili_rule_pending"), "no helper flag in the stats");
+    // no mana for the exhaust: nothing was forfeited
+    let (mut g, l) = rule_board(9);
+    to_gy(&mut g, P0, &["Grave Titan"]);
+    let o = opts(&mut g, l, Some(false));
+    assert!(run(&mut g, find(&o, "sacrifice").unwrap()));
+    assert_eq!(stat(&g, "lili_rule_forfeit"), 0);
+}
+
+#[test]
+fn thraximundar_scores_8_in_main_1_and_6_in_main_2_and_a_third_of_that_when_he_waits_on_marchesa() {
+    for (step, due) in [(Step::Main1, false), (Step::Main2, false), (Step::Main2, true)] {
+        let mut g = board();
+        let l = perm(&mut g, P0, LILI);
+        six_lands(&mut g);
+        let thrax = take(&mut g, P0, "Thraximundar");
+        g.player_mut(P0).gy.push(thrax);
+        if due {
+            g.marchesa_due.push((P0, thrax, P0));
+        }
+        g.step = step;
+        let o = opts(&mut g, l, Some(step == Step::Main2));
+        // utility = min(0.8 * score, 8.8): 6.4 in main 1, 4.8 in main 2; waiting on Marchesa the score is 1.8: not offered
+        match (step, due) {
+            (Step::Main1, _) => assert!((find(&o, "exhaust").unwrap().utility - 6.4).abs() < 1e-9),
+            (_, false) => assert!((find(&o, "exhaust").unwrap().utility - 4.8).abs() < 1e-9),
+            _ => assert!(find(&o, "exhaust").is_none(), "{:?}", labels(&o)),
+        }
+    }
+}
+
 #[test]
 fn under_rest_in_peace_the_ai_sacrifices_her_and_does_not_cast_her() {
     let (mut g, l) = rule_board(60);
