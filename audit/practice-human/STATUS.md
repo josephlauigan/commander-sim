@@ -51,7 +51,7 @@ have a spec). If either is still open when you start, check `gh pr list`.
    - Restoration Angel, Sun Titan (hand-written, `dsl: null`), Recruiter of the Guard and Planar Genesis: their "may"
      isn't asked yet.
    - Accursed Marauder-style edicts are done; Annex, Kefka's {8}, Sauron's ward, Obliterator, Despair, End of the
-     Hunt, Devourer and Braids III (#108) have no direct test.
+     Hunt and Devourer (#108) have no direct test.
    - Hints (`practice/src/advisor/`) don't know about the new choices yet (they give a general tip for them).
 
 ## How the work was done (keep doing it this way)
