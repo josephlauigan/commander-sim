@@ -233,7 +233,7 @@ fn f1_rest_in_peace_exiles_without_dies_trigger() {
 }
 // Damnation destroys all creatures together; CR 603.10a: Noble sees its own death AND creatures dying with it.
 #[test]
-#[ignore = "ADV3-005: sequential wipe misses simultaneous deaths after Noble leaves"]
+#[ignore = "ticket T-wipe: creatures in a wipe die one at a time"]
 fn f1_wipe_noble_sees_later_listed_creatures_too() {
     let mut g = game();
     perm(&mut g, P0, NOBLE);
@@ -630,7 +630,7 @@ fn control_change_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 // CR 603.3a: once Tinybones' trigger is on the stack, another trigger stealing the source cannot transfer its reward.
 #[test]
-#[ignore = "ADV3-002: a stacked Tinybones trigger follows a later controller"]
+#[ignore = "ticket T-ctl: a hand-written trigger on the stack reads its controller from its source as it resolves"]
 fn tinybones_control_change_after_trigger_does_not_transfer_draw_and_life_loss() {
     let mut g = game();
     let mut r = sim_core::impls::registry(&g.db).unwrap();

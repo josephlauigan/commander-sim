@@ -168,8 +168,20 @@ over 10, library over 5) stays out of this deck's provisional AI rules.
   rule for the modal lands (`turn::modal_land_pay3_tapped`), Gamble's and Mardu Charm's discards through
   `discard_cards`, Tinybones' real end-step trigger, Atzal and Itlimoc as land faces with Growing Rites' trigger window,
   and the crew taps of Captain America, Living Legend. Tickets it leaves:
-  - surveil and Gamble skip `put_in_gy` (Blightsteel Colossus is not shuffled back, a flashback mark is not forgotten);
-    `surveil_bin` is the hook point for the graveyard-arrival rule the Karn engine will need;
+  - surveil skips `put_in_gy` (Blightsteel Colossus is not shuffled back, a flashback mark is not forgotten);
+    `zones::surveil_bin` is the hook point for the graveyard-arrival rule the Karn engine will need;
+  - Rest in Peace is not checked when a card is discarded or milled (`put_in_gy` and `mill` put it in the graveyard), so
+    Tergrid can take a card discarded under it and Syr Konrad pings for it (zur-esper-enchantment-control, t5, meets this
+    deck at t5); surveil checks it;
+  - T-ctl: a hand-written trigger already on the stack is run again from its source as it resolves and reads its
+    controller then, so if the source changed control in between the new controller gets the effect (CR 603.3a; Tinybones,
+    The Raven Man; compiled triggers keep theirs); its repro in `adv_pr3_edges` is ignored;
+  - life loss passed as damage (the `"triggers"` kind) in hand-written triggers, e.g. Marionette Apprentice
+    (`t3_korvold.rs`), `t4.rs` `each_opp_loses`, `fixes.rs`, `rules.rs`, `t0_anikthea.rs`, `human/marvin_hooks.rs`:
+    damage prevention, Phyrexian Unlife and the damage multipliers apply to it;
+  - Blood Moon is checked before an opposing Thalia, Heretic Cathar or Archon of Emeria, so a nonbasic land enters
+    untapped under both (`turn::land_enters_tapped`, `turn::modal_land_pay3_tapped`); no deck holds Thalia or Archon;
+  - `kefka::surveil` (Corroding Dragonstorm, Grave Researcher) chooses for a person by the AI rule (no deck holds either);
   - other graveyard arrivals fire no `CardsToGy`: `human/choices.rs` `fill` (Entomb, Buried Alive, Unmarked Grave, Grisly
     Salvage), the `ai/pool.rs` and `ai/mod.rs` direct pushes, and `mill` fires before it moves its cards;
   - `mardu_discard_value` counts the raw hand (L-C);
@@ -177,7 +189,8 @@ over 10, library over 5) stays out of this deck's provisional AI rules.
   - Captain America, Living Legend's untap is inline, not a trigger.
 - **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
 - **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
-  source for the later ones (CR 603.10a).
+  source for the later ones (CR 603.10a). Its repro in `adv_pr3_edges` is ignored on it; PR3 makes the dying source count
+  its own death, not the later ones.
 - **AI scry and surveil with a tiny library:** `topdeck::scry` has no library-size guard.
 - **Practice-UX list:** compiled sacrifice-cost abilities with a target (Death Cultist, Grima Wormtongue) should ask the
   target at activation, with a cancel, as Blightspeaker does; Rankle's modes are asked at resolution, not as the trigger
