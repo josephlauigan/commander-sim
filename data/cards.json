@@ -42153,9 +42153,7 @@
     "pow": "12",
     "bomb": "9",
     "fly": true,
-    "trample": true,
-    "dork": "C",
-    "noatk": true
+    "trample": true
    },
    "pow": 12,
    "tgh": 12,
@@ -42174,11 +42172,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, untap all lands you control.",
-    "Ward—Sacrifice three permanents."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,

@@ -213,6 +213,38 @@ pub fn lands_any_colour(g: &Game, p: PlayerId) -> bool {
         || (pl.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Worldtree)) && pl.lands.len() >= 6)
 }
 
+/// land l has Emrakul, the Exigent Doom's grant: "{T}: Add {C}{C}" (`DataKey::ExigentGrant`)
+pub fn exigent_grant(g: &Game, l: PermId) -> bool {
+    g.perm(l).data.get(DataKey::ExigentGrant).is_some()
+}
+
+/// land l's unit once Emrakul's grant is counted: `own` is the unit its own ability makes for this payment (None: it makes
+/// none the payment can use, a restricted land like Mishra's Workshop for a nonartifact spell, or an Ancient Tomb at 2 life
+/// or less). The granted ability is an alternative, one per tap: {C}{C}, unrestricted and painless. A land whose own ability
+/// makes more than two mana, or two or more coloured ones (Urza's Tower with Tron, a Karoo), keeps it; a land that makes one
+/// coloured mana gets `Shape::Alt` (one mana of its colour, or {C}{C}); the rest tap for {C}{C}. Damping Sphere turns the
+/// granted {C}{C} into one {C}.
+fn with_exigent_grant(g: &Game, p: PlayerId, l: PermId, own: Option<Unit>, hooked: bool) -> Option<Unit> {
+    if !exigent_grant(g, l) {
+        return own;
+    }
+    if let Some(w) = own
+        && (w.amt > 2 || (w.amt == 2 && !w.cols.is_empty()))
+    {
+        return Some(w);
+    }
+    let mut cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free };
+    if let Some(w) = own
+        && !w.cols.is_empty()
+    {
+        cc = Unit { cols: w.cols, shape: Shape::Alt(Colors::NONE), ..cc };
+    }
+    if hooked && hooks::land_colorless(g, p, l, 2) {
+        cc = Unit { cols: Colors::NONE, amt: 1, shape: Shape::Free, ..cc };
+    }
+    Some(cc)
+}
+
 fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<CardId>) -> Vec<Unit> {
     let pl = g.player(p);
     let ident = pl.ident;
@@ -234,6 +266,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // Blood Moon: a plain Mountain with no abilities of its own (the board-wide check was made above)
         let plain = moon && !BASIC_NAMES.contains(&&*g.db.get(land.card()).name);
         if !plain && !restr_ok_for(g, p, pay_for, g.db.get(land.card()).mana_restr) {
+            u.extend(with_exigent_grant(g, p, l, None, hooked)); // Emrakul's {C}{C} has no restriction
             continue; // Mishra's Workshop: artifact spells only
         }
         let leyline = !plain && !granted_cols_for(g, p, Colors::NONE, plain).is_empty();
@@ -248,6 +281,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                     amt: 1,
                     shape: Shape::Alt(Colors::NONE),
                 });
+            } else {
+                u.extend(with_exigent_grant(g, p, l, None, hooked)); // Emrakul's {C}{C} deals no damage
             }
             continue;
         }
@@ -289,7 +324,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 cols = Colors::from_letters("WUBRG");
             }
         }
-        u.push(Unit { src: Source::Land(l), cols, amt, shape });
+        u.extend(with_exigent_grant(g, p, l, Some(Unit { src: Source::Land(l), cols, amt, shape }), hooked));
     }
     let rite = has(g, p, Tag::Rite);
     let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
@@ -585,7 +620,7 @@ fn is_pain(g: &Game, src: Source) -> bool {
         Source::Land(l) => {
             let d = g.db.get(g.perm(l).card());
             // Mana Confluence (1 life per tap) and City of Brass (1 damage per tap) hurt like a painland: tapped late
-            let hurts = d.tags.has(Tag::Tomb)
+            let hurts = (d.tags.has(Tag::Tomb) && !exigent_grant(g, l)) // (a granted Tomb taps for the painless {C}{C})
                 || d.tags.has(Tag::Pain)
                 || matches!(&*d.name, "Mana Confluence" | "City of Brass");
             hurts && !moon_land(g, l)
@@ -648,7 +683,10 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     let mut order: Vec<char> = pips.chars().collect();
     // --- thanos: a {C} pip (colourless mana, not generic: Thanos's power-up) is paid only by a colourless unit
     let fits = |w: &Unit, c: char| match w.shape {
-        Shape::Alt(a) => c != 'C' || (a.is_empty() && w.amt >= 2), // Leyline's any colour, or its own {C}{C}
+        // Leyline's any colour (`cols` is WUBRG then; a granted coloured land's own colours), or its own {C}{C}
+        Shape::Alt(a) => {
+            (c != 'C' && (w.cols.has(c) || w.cols.count() == 5)) || (c == 'C' && a.is_empty() && w.amt >= 2)
+        }
         _ if c == 'C' => w.cols.is_empty(),
         _ => w.cols.has(c),
     };
@@ -686,7 +724,9 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             .iter()
             .map(|&c| (c, (0..u.len()).filter(|&i| u[i].cols.has(c)).map(|i| rem[i]).sum::<u32>()))
             .collect();
-        type Key = (bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, waste, colours, scarcity
+        // Emrakul, the Exigent Doom: its cast untaps the lands, so they pay first (after the painless ones, before the pain)
+        let lands_first = g.pay_for.is_some_and(|c| &*g.db.get(c).name == "Emrakul, the Exigent Doom");
+        type Key = (bool, bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, rocks after lands (Emrakul), waste, colours, scarcity
         let mut best: Option<(usize, Key)> = None;
         for (i, w) in u.iter().enumerate() {
             if rem[i] == 0 {
@@ -700,6 +740,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
                 !restricted_float(w.src),
                 last_resort(w.src),
                 is_pain(g, w.src) && !leyline_one,
+                lands_first && !matches!(w.src, Source::Land(_)),
                 waste,
                 w.cols.count(),
                 -(scarce as i64),
@@ -955,7 +996,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
             let own = !matches!(w.shape, Shape::Alt(a) if !alt_uses_own(a, n, col));
-            let (tomb, pain) = (!plain && own && t.has(Tag::Tomb), !plain && t.has(Tag::Pain));
+            let (tomb, pain) = (!plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l), !plain && t.has(Tag::Pain));
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }

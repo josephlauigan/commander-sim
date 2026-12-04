@@ -182,6 +182,7 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     }
     let st = g.turn_stamp();
     let mut out = vec![];
+    out.extend(may_cast_options(g, p)?);
     for (name, utility) in [(VOIDBORN, 4.5), (HALIYA, 4.0)] {
         let Some(&when) = g.player(p).flag_turn.get(&warp_flag(name)) else { continue };
         if when == st {
@@ -196,6 +197,35 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         out.push(Opt {
             utility,
             label: format!("{name} (from exile)"),
+            act: Some(Action::Plan { f: warped_from_exile, arg: c.0 as i64 }),
+        });
+    }
+    Ok(out)
+}
+
+/// the cards p may cast from their own exile for as long as they remain exiled (`ExileObj::may_cast`: Emrakul, the Exigent
+/// Doom): in a main phase with an empty stack (a creature), affordable and allowed (Drannith Magistrate), worth what the
+/// deck's AI gives the card in hand
+fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
+    let mut out = vec![];
+    if !matches!(g.step, crate::state::Step::Main1 | crate::state::Step::Main2) || !g.stack.is_empty() {
+        return Ok(out);
+    }
+    let s = crate::ai::brain::Situation::new(g, p);
+    for (c, _) in g.player(p).exile.entries().filter(|(_, o)| o.may_cast) {
+        let d = g.db.get(c);
+        if !d.creature && !d.types.has(crate::cards::Types::ARTIFACT) && !d.types.has(crate::cards::Types::ENCHANTMENT)
+        {
+            continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
+        }
+        let (cg, cp) = cost_of(g, p, c);
+        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, cg, &cp, false) {
+            continue;
+        }
+        let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
+        out.push(Opt {
+            utility: u,
+            label: format!("{} (from exile)", d.name),
             act: Some(Action::Plan { f: warped_from_exile, arg: c.0 as i64 }),
         });
     }
@@ -224,7 +254,13 @@ pub fn warped_in_exile(g: &Game, p: PlayerId) -> Vec<CardId> {
         .copied()
         .filter(|&c| g.db.get(c).has_kw("warp"))
         .filter(|&c| pl.flag_turn.get(&warp_flag(&g.db.get(c).name)).is_some_and(|&w| w != st))
-        .collect()
+        .chain(pl.exile.entries().filter(|(_, o)| o.may_cast).map(|(c, _)| c)) // Emrakul, the Exigent Doom: for as long as it is exiled
+        .fold(vec![], |mut v, c| {
+            if !v.contains(&c) {
+                v.push(c);
+            }
+            v
+        })
 }
 
 /// A warped permanent's delayed exile (Warp: "Exile this creature at the beginning of the next end step, then you may cast
@@ -255,6 +291,17 @@ pub fn warp_exile(g: &mut Game, caster: PlayerId, m: PermId) -> Res {
 
 /// a warped card leaves p's exile as p casts it (and is no longer waiting there)
 pub fn warp_leaves_exile(g: &mut Game, p: PlayerId, c: CardId) {
+    // the object p may cast for as long as it remains exiled (Emrakul, the Exigent Doom) is the one cast, not the oldest
+    // copy of the card; the land it gave "{T}: Add {C}{C}" loses it now that the card is cast from exile (after the cost
+    // was paid, so the land could pay for it), and the cast counts as one from exile
+    if let Some(&(_, id)) = g.player(p).exile.may_cast_ids().iter().find(|x| x.0 == c) {
+        if let Some(i) = g.player(p).exile.find(id) {
+            g.player_mut(p).exile.remove(i);
+        }
+        crate::impls::exigent_doom::grant_ends(g, p, id);
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+        return;
+    }
     let key = warp_flag(&g.db.get(c).name);
     let pl = g.player_mut(p);
     pl.exile.take(c);

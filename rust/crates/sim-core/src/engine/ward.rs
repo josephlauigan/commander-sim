@@ -3,7 +3,8 @@
 //!
 //! `pay_ward` is the one place every ward is paid: ward {N} (a card's own, `CardDef::ward`, and Sheltered by Ghosts'),
 //! Sauron's "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life",
-//! Valgavoth's "sacrifice three nonland permanents". It is called where a targeted effect lands on its target: every
+//! Valgavoth's "sacrifice three nonland permanents", and "sacrifice N permanents" (lands and abstract tokens included:
+//! `SAC_WARDS`, Emrakul, the Exigent Doom). It is called where a targeted effect lands on its target: every
 //! removal kind (`removal::apply_removal_rest`: destroy, exile, bounce, damage, -X/-X, tuck ...), the steal effects
 //! (`control::steal`), and the targeted tap effects. The AI pays when it can afford it (a spell it chose to cast at a
 //! warded target was priced with the ward in `removal_options`); a person is asked.
@@ -85,6 +86,12 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if !crate::impls::t12_kaalia_sythis::sac_ward(g, actor, m)? {
         return countered(g);
     }
+    // "Ward—Sacrifice N permanents" (SAC_WARDS)
+    if let Some(n) = sac_ward_n(g, m)
+        && !pay_sac_ward(g, actor, m, n)?
+    {
+        return countered(g);
+    }
     Ok(true)
 }
 
@@ -102,6 +109,7 @@ pub fn has_ward(g: &Game, m: PermId) -> bool {
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
+        || sac_ward_n(g, m).is_some()
 }
 
 /// Can `actor` pay for a spell or ability that targets `m` (the AI's look-ahead): no ward, or one it can afford now
@@ -119,5 +127,187 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
         return false;
     }
-    !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
+    !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m) && !sac_ward_blocks(g, actor, m)
+}
+
+// ================================================================== Ward—Sacrifice N permanents
+/// The cards with "Ward—Sacrifice N permanents" (any permanents, lands and Treasure, Food, Clue and Blood tokens included),
+/// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" is one more row (its code is not built yet).
+/// Valgavoth's nonland version is `t12_kaalia_sythis::sac_ward`.
+pub const SAC_WARDS: &[(&str, usize)] = &[("Emrakul, the Exigent Doom", 3)];
+
+/// PROVISIONAL: what the AI counts as lost with a token it sacrifices (a Treasure is worth the most: it is mana)
+const WARD_TOKEN_WORTH: [(&str, f64); 4] = [("Food", 0.3), ("Blood", 0.3), ("Clue", 0.6), ("Treasure", 1.0)];
+/// PROVISIONAL: what a land the AI sacrifices to a ward counts as lost, while it keeps more than `WARD_KEEP_LANDS`
+const WARD_LAND_WORTH: f64 = 1.5;
+/// PROVISIONAL: the AI sacrifices no land to a ward that would leave it fewer lands than this
+pub const WARD_KEEP_LANDS: usize = 4;
+
+/// N, if m has a sacrifice-N-permanents ward
+pub fn sac_ward_n(g: &Game, m: PermId) -> Option<usize> {
+    let name = &*g.perm(m).name;
+    SAC_WARDS.iter().find(|w| w.0 == name).map(|w| w.1)
+}
+
+/// one thing a ward can take: a permanent (a land too) or an abstract token (the engine counts Treasures, Food, Clues and
+/// Blood as numbers on the player, not as permanents)
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Fodder {
+    Perm(PermId),
+    Token(&'static str),
+}
+
+fn token_count(g: &Game, p: PlayerId, kind: &str) -> u32 {
+    let pl = g.player(p);
+    match kind {
+        "Food" => pl.foods,
+        "Blood" => pl.bloods,
+        "Clue" => pl.clues,
+        _ => pl.treasures,
+    }
+}
+
+/// every permanent p can sacrifice to a ward (lands included, a creature land once) and each token it has, one entry each
+pub fn sac_fodder(g: &Game, p: PlayerId) -> Vec<Fodder> {
+    let pl = g.player(p);
+    let mut out: Vec<Fodder> = vec![];
+    for &m in pl.perms.iter().chain(pl.lands.iter()) {
+        if g.perm(m).on_bf && !g.perm(m).phased && !no_sac(g, m) && !out.contains(&Fodder::Perm(m)) {
+            out.push(Fodder::Perm(m));
+        }
+    }
+    for (kind, _) in WARD_TOKEN_WORTH {
+        for _ in 0..token_count(g, p, kind).min(100) {
+            out.push(Fodder::Token(kind));
+        }
+    }
+    out
+}
+
+/// can `actor` not pay m's sacrifice ward (fewer things to sacrifice than it asks): the AI does not aim at it
+pub fn sac_ward_blocks(g: &Game, actor: PlayerId, m: PermId) -> bool {
+    g.perm(m).owner != actor && sac_ward_n(g, m).is_some_and(|n| sac_fodder(g, actor).len() < n)
+}
+
+fn fodder_name(g: &Game, actor: PlayerId, f: Fodder) -> String {
+    match f {
+        Fodder::Perm(x) => crate::human::legal::describe_target(g, actor, crate::human::Target::Perm(x)),
+        Fodder::Token(k) => format!("a {k} token"),
+    }
+}
+
+/// what the AI loses with f: a token's worth, a nonland permanent's `sac_worth`, a land's `WARD_LAND_WORTH`; and the order it
+/// gives them up in (tokens, then nonland permanents, then lands: a land only while it keeps more than `WARD_KEEP_LANDS`,
+/// else it comes last at a cost that makes the AI decline)
+fn fodder_rank(g: &Game, actor: PlayerId, f: Fodder, lands_left: usize) -> (u8, f64) {
+    match f {
+        Fodder::Token(k) => (0, WARD_TOKEN_WORTH.iter().find(|w| w.0 == k).map_or(1.0, |w| w.1)),
+        Fodder::Perm(x) if g.player(actor).lands.contains(&x) => {
+            (2, WARD_LAND_WORTH + if lands_left > WARD_KEEP_LANDS { 0.0 } else { 100.0 })
+        }
+        Fodder::Perm(x) => (1, sac_worth(g, x)),
+    }
+}
+
+/// the AI's `n` cheapest things to sacrifice (tokens, then nonland permanents, then lands) and what they cost; None if there
+/// are fewer than n
+fn ai_fodder(g: &Game, actor: PlayerId, n: usize) -> Option<(Vec<Fodder>, f64)> {
+    let mut left = sac_fodder(g, actor);
+    let mut lands_left = g.player(actor).lands.len();
+    let (mut chosen, mut cost) = (vec![], 0.0);
+    for _ in 0..n {
+        let mut best: Option<(usize, (u8, f64))> = None;
+        for (i, &f) in left.iter().enumerate() {
+            let k = fodder_rank(g, actor, f, lands_left);
+            if best.is_none_or(|b| k.0 < b.1.0 || (k.0 == b.1.0 && k.1 < b.1.1)) {
+                best = Some((i, k));
+            }
+        }
+        let (i, k) = best?;
+        let f = left.remove(i);
+        if matches!(f, Fodder::Perm(x) if g.player(actor).lands.contains(&x)) {
+            lands_left -= 1;
+        }
+        chosen.push(f);
+        cost += k.1;
+    }
+    Some((chosen, cost))
+}
+
+/// actor sacrifices f
+fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
+    match f {
+        Fodder::Token(k) => {
+            let pl = g.player_mut(actor);
+            match k {
+                "Food" => pl.foods = pl.foods.saturating_sub(1),
+                "Blood" => pl.bloods = pl.bloods.saturating_sub(1),
+                "Clue" => pl.clues = pl.clues.saturating_sub(1),
+                _ => pl.sac_treasure(),
+            }
+            if !g.hooks.is_empty() {
+                crate::engine::hooks::fire_trigger(
+                    g,
+                    crate::hooks::Event::Sacrifice,
+                    crate::hooks::Call::Sacrifice { p: actor, what: crate::hooks::Sacrificed::Token(k) },
+                )?;
+            }
+        }
+        Fodder::Perm(x) if g.player(actor).lands.contains(&x) && !g.is_creature(x) => {
+            let cd = g.perm(x).real_card();
+            let went = crate::engine::turn::remove_land(g, actor, x, Some(Zone::Gy));
+            if !g.hooks.is_empty() {
+                let what = crate::hooks::Call::Sacrifice { p: actor, what: crate::hooks::Sacrificed::Card(cd) };
+                crate::engine::hooks::fire_trigger_for_land(g, x, crate::hooks::Event::Sacrifice, what)?;
+                if went {
+                    crate::engine::hooks::fire_trigger_for_land(
+                        g,
+                        x,
+                        crate::hooks::Event::LandGy,
+                        crate::hooks::Call::Cards { p: actor, cards: vec![cd] },
+                    )?;
+                }
+            }
+        }
+        Fodder::Perm(x) => die(g, x, "sac")?,
+    }
+    Ok(())
+}
+
+/// Ward—Sacrifice n permanents, paid by `actor` for the spell or ability that targets m. False: it is not paid (it cannot
+/// be, the person lets it be countered, or the AI judges m not worth what it would lose), so the spell or ability is
+/// countered. The AI pays only when the cost is below what it values m at (`pval`), as for Valgavoth's.
+fn pay_sac_ward(g: &mut Game, actor: PlayerId, m: PermId, n: usize) -> Res<bool> {
+    if crate::human::is_human(g, actor) {
+        let mut left = sac_fodder(g, actor);
+        let mut chosen = vec![];
+        for i in 0..n {
+            if left.is_empty() {
+                return Ok(false);
+            }
+            let labels: Vec<String> = left.iter().map(|&f| fodder_name(g, actor, f)).collect();
+            let prompt =
+                format!("{}: ward - sacrifice {n} permanents ({} of {n}), or it is countered", shown(g, m), i + 1);
+            let Some(k) =
+                crate::human::choices::choose(g, actor, "choose", &prompt, &labels, Some("let it be countered"), None)?
+            else {
+                return Ok(false);
+            };
+            chosen.push(left.remove(k));
+        }
+        for f in chosen {
+            crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
+            sacrifice_fodder(g, actor, f)?;
+        }
+        return Ok(true);
+    }
+    let Some((chosen, cost)) = ai_fodder(g, actor, n) else { return Ok(false) };
+    if cost >= pval(g, m) {
+        return Ok(false);
+    }
+    for f in chosen {
+        crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
+        sacrifice_fodder(g, actor, f)?;
+    }
+    Ok(true)
 }

@@ -50,6 +50,7 @@ fn activated_label(label: &str) -> bool {
         "transmute",
         "ninjutsu",
         "bloodrush",
+        "exile this card", // Emrakul, the Exigent Doom's {3}, exile this card from your hand
     ]
     .iter()
     .any(|k| l.contains(k))
@@ -82,7 +83,7 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
 /// a hook option that is cycling or channel: an activated ability of a card in the hand, at instant speed
 fn instant_ability(label: &str) -> bool {
     let l = label.to_lowercase();
-    l.contains("cycling") || l.contains("channel")
+    l.contains("cycling") || l.contains("channel") || l.contains("exile this card")
 }
 
 /// The hook options for a card in p's graveyard. `normal`: the person can already cast it the usual way (so its
