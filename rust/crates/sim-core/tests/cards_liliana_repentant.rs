@@ -394,14 +394,15 @@ fn exhaust_is_sorcery_speed_and_needs_five_and_black() {
 
 #[test]
 fn the_ai_picks_by_the_scores_never_an_opponents_graveyard() {
-    // Triskelion with Mikaeus out completes the catalogued loop: it beats Grave Titan
+    // Triskelion with Mikaeus out would complete a catalogued loop, but the deck no longer plays Triskelion (a loop piece
+    // the deck does not play is never a need): Grave Titan wins
     let mut g = board();
     perm(&mut g, P0, MIK);
     let l = perm(&mut g, P0, LILI);
     six_lands(&mut g);
     to_gy(&mut g, P0, &["Grave Titan", "Triskelion"]);
     let o = opts(&mut g, l, Some(false));
-    assert!(find(&o, "Triskelion").is_some(), "{:?}", labels(&o));
+    assert!(find(&o, "Grave Titan").is_some() && find(&o, "Triskelion").is_none(), "{:?}", labels(&o));
     // without Mikaeus out: Grave Titan
     let mut g = board();
     let l = perm(&mut g, P0, LILI);
