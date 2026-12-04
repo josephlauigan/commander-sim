@@ -17,8 +17,10 @@ use std::sync::Arc;
 
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
 const WALL: &str = "Wall of Omens";
 const RING: &str = "Sol Ring";
+const SIGNET: &str = "Arcane Signet";
 
 /// what the fixture changes before its window
 #[derive(Clone, Copy)]
@@ -79,19 +81,25 @@ fn clean_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     Ok(())
 }
 
-/// a stack-path table (an Azorius Guildmage that cannot pay: nobody can respond) with the dirty fixture on P1's Wall of
-/// Omens and the clean one on P0's Sol Ring, the audit on; P0's upkeep batch, both triggers probed
-fn audited(d: Dirt) -> ProbeAudit {
+/// A table of three seats with the dirty fixture on P1's Wall of Omens (the middle seat: it is second in the batch
+/// whichever way the order runs) and the clean one on P0's Sol Ring and P2's Arcane Signet, the audit on, then P0's upkeep.
+/// `stack`: an Azorius Guildmage that cannot pay is on the table, so nobody can respond and the stack path probes every
+/// trigger; otherwise the fast path probes all but the one that resolves first.
+fn audited(d: Dirt, stack: bool) -> ProbeAudit {
     set_dirt(d);
-    let mut g = table(&["gix", "sheoldred"]);
+    let mut g = table(&["gix", "sheoldred", "marchesa"]);
     let mut r = sim_core::impls::registry(&g.db).unwrap();
     r.card(&g.db, WALL).unwrap().upkeep = Some(dirty_hook);
     r.card(&g.db, RING).unwrap().upkeep = Some(clean_hook);
+    r.card(&g.db, SIGNET).unwrap().upkeep = Some(clean_hook);
     g.registry = Arc::new(r);
-    perm(&mut g, P1, "Azorius Guildmage");
-    assert!(abilities_answered(&g, None));
+    if stack {
+        perm(&mut g, P2, "Azorius Guildmage");
+    }
+    assert_eq!(abilities_answered(&g, None), stack);
     perm(&mut g, P0, RING);
     perm(&mut g, P1, WALL);
+    perm(&mut g, P2, SIGNET);
     g.probe_audit = Some(Default::default());
     g.active = Some(P0);
     fire_trigger(&mut g, Event::Upkeep, Call::Player { p: P0 }).unwrap();
@@ -100,37 +108,152 @@ fn audited(d: Dirt) -> ProbeAudit {
 
 #[test]
 fn trigger_probe_audit_flags_a_probe_that_changes_the_game() {
-    let a = audited(Dirt::Life);
-    assert_eq!(a.impure.len(), 1, "{a:?}");
-    assert!(a.impure.iter().next().unwrap().starts_with("Wall of Omens [Upkeep]: players"), "{a:?}");
-    assert!(a.stat_only.is_empty() && a.rng_only.is_empty(), "{a:?}");
-    assert_eq!(a.probes, 2, "both triggers are probed on the stack path: {a:?}");
+    for stack in [true, false] {
+        let a = audited(Dirt::Life, stack);
+        assert_eq!(a.impure.len(), 1, "stack={stack} {a:?}");
+        assert!(a.impure.iter().next().unwrap().starts_with("Wall of Omens [Upkeep]: players"), "{a:?}");
+        assert!(a.stat_only.is_empty() && a.rng_only.is_empty(), "{a:?}");
+        // the stack path probes all three; the fast path all but the first to resolve
+        assert_eq!(a.probes, if stack { 3 } else { 2 }, "stack={stack} {a:?}");
+    }
 }
 
 #[test]
 fn a_clean_probe_is_not_named() {
-    let a = audited(Dirt::None);
-    assert!(a.impure.is_empty() && a.stat_only.is_empty() && a.rng_only.is_empty(), "{a:?}");
-    assert_eq!(a.probes, 2);
+    for stack in [true, false] {
+        let a = audited(Dirt::None, stack);
+        assert!(a.impure.is_empty() && a.stat_only.is_empty() && a.rng_only.is_empty(), "{a:?}");
+        assert_eq!(a.probes, if stack { 3 } else { 2 }, "stack={stack}");
+    }
 }
 
 #[test]
 fn a_probe_that_only_writes_a_report_statistic_is_listed_apart() {
-    let a = audited(Dirt::Report);
-    assert!(a.impure.is_empty(), "{a:?}");
-    assert_eq!(a.stat_only.iter().cloned().collect::<Vec<_>>(), vec!["Wall of Omens [Upkeep]: fixture_report"]);
+    for stack in [true, false] {
+        let a = audited(Dirt::Report, stack);
+        assert!(a.impure.is_empty(), "{a:?}");
+        assert_eq!(a.stat_only.iter().cloned().collect::<Vec<_>>(), vec!["Wall of Omens [Upkeep]: fixture_report"]);
+    }
 }
 
 #[test]
 fn a_probe_that_writes_a_statistic_game_code_reads_is_impure() {
-    let a = audited(Dirt::ReadStat);
-    assert_eq!(a.impure.len(), 1, "{a:?}");
-    assert!(a.impure.iter().next().unwrap().contains("combo_attempt"), "{a:?}");
+    for stack in [true, false] {
+        let a = audited(Dirt::ReadStat, stack);
+        assert_eq!(a.impure.len(), 1, "{a:?}");
+        assert!(a.impure.iter().next().unwrap().contains("combo_attempt"), "{a:?}");
+    }
 }
 
 #[test]
 fn a_probe_that_only_draws_from_the_rng_is_drift_not_impure() {
-    let a = audited(Dirt::Rng);
-    assert!(a.impure.is_empty() && a.stat_only.is_empty(), "{a:?}");
-    assert_eq!(a.rng_only.iter().cloned().collect::<Vec<_>>(), vec!["Wall of Omens [Upkeep]"]);
+    for stack in [true, false] {
+        let a = audited(Dirt::Rng, stack);
+        assert!(a.impure.is_empty() && a.stat_only.is_empty(), "{a:?}");
+        assert_eq!(a.rng_only.iter().cloned().collect::<Vec<_>>(), vec!["Wall of Omens [Upkeep]"]);
+    }
+}
+
+// ====================================================================== the census over real cards
+/// Every seating of the census: each of JD's decks at each of its tiers with three rotations of three opponents of that
+/// tier's pool, and each pool tier t3-t6 alone with five rotations of four of its decks.
+fn seatings() -> Vec<Vec<&'static str>> {
+    let mut out = vec![];
+    for d in decks().iter().filter(|d| !d.tiers.is_empty()) {
+        for t in &d.tiers {
+            let pool = tier(t);
+            for i in 0..3 {
+                let mut seats = vec![&*d.key];
+                seats.extend((0..3).map(|j| pool[(i + j) % pool.len()]));
+                out.push(seats);
+            }
+        }
+    }
+    for t in ["t3", "t4", "t5", "t6"] {
+        let pool = tier(t);
+        for i in 0..5 {
+            out.push((0..4).map(|j| pool[(i + j) % pool.len()]).collect());
+        }
+    }
+    out
+}
+
+/// the `card | event` keys of the drops file (`trigger_probe_drops.txt`): one line per trigger the probe pass may
+/// remove, with the Oracle reason: `card | event | CR 603.4 intervening if: "<words>"` or `card | event | CR 603.3d no
+/// legal target`. A line that has neither reason does not belong there: the hook checks a resolution-time condition
+/// before its window and is fixed (a `probe-safe` commit), never listed.
+fn listed_drops() -> std::collections::BTreeSet<String> {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/trigger_probe_drops.txt")).unwrap();
+    let mut out = std::collections::BTreeSet::new();
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        let f: Vec<&str> = line.split(" | ").collect();
+        assert!(
+            f.len() == 3 && (f[2].starts_with("CR 603.4 intervening if: \"") || f[2] == "CR 603.3d no legal target"),
+            "a drops line needs a card, an event and a rules reason: {line:?}"
+        );
+        out.insert(format!("{} [{}]", f[0], f[1]));
+    }
+    out
+}
+
+#[test]
+#[ignore = "PR4 split rule: the census lists hooks that change the game before their window; run with --ignored for the list"]
+fn fast_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
+    let seatings = seatings();
+    // seeds 1-4 (about 260 games); TRIGGER_CENSUS_SEEDS=n widens it to seeds 1-n for a one-off look
+    let n: u64 = std::env::var("TRIGGER_CENSUS_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
+    let seeds: Vec<u64> = (1..=n).collect();
+    let jobs: Vec<(usize, u64)> = (0..seatings.len()).flat_map(|i| seeds.iter().map(move |&s| (i, s))).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let total = std::sync::Mutex::new(ProbeAudit::default());
+    let games = jobs.len();
+    std::thread::scope(|sc| {
+        for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get().min(8)) {
+            sc.spawn(|| {
+                loop {
+                    let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(&(i, seed)) = jobs.get(k) else { break };
+                    let mut g = play_audited(&seatings[i], seed);
+                    let a = g.probe_audit.take().expect("the audit stays on");
+                    let mut t = total.lock().unwrap();
+                    t.batches += a.batches;
+                    t.multi += a.multi;
+                    t.lone += a.lone;
+                    t.skipped_first += a.skipped_first;
+                    t.probes += a.probes;
+                    t.impure.extend(a.impure);
+                    t.stat_only.extend(a.stat_only);
+                    t.rng_only.extend(a.rng_only);
+                    t.dropped.extend(a.dropped);
+                }
+            });
+        }
+    });
+    let t = total.into_inner().unwrap();
+    let per = |n: u64| n as f64 / games as f64;
+    println!(
+        "census: {games} adaptive games; per game: {:.1} fast-path batches ({:.1} of two or more, {:.1} lone), {:.1} first-to-resolve hooks skipped, {:.1} probes ({} in all)",
+        per(t.batches),
+        per(t.multi),
+        per(t.lone),
+        per(t.skipped_first),
+        per(t.probes),
+        t.probes
+    );
+    for (name, list) in
+        [("impure", &t.impure), ("stat_only", &t.stat_only), ("rng_only", &t.rng_only), ("dropped", &t.dropped)]
+    {
+        println!("{name} ({}):", list.len());
+        for l in list {
+            println!("  {l}");
+        }
+    }
+    assert!(t.probes >= 2000, "the census probes enough to mean something: {} probes", t.probes);
+    assert!(t.impure.is_empty(), "a probe changed the game before its window: {:#?}", t.impure);
+    let listed = listed_drops();
+    let unlisted: Vec<_> = t.dropped.iter().filter(|d| !listed.contains(*d)).collect();
+    assert!(
+        unlisted.is_empty(),
+        "the probe pass dropped a trigger that is not in trigger_probe_drops.txt: {unlisted:#?}"
+    );
 }

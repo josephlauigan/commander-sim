@@ -447,10 +447,9 @@ fn upkeep_thresholds_and_opponents_upkeep() {
 }
 
 /// CR 603.4: gaining the missing life after upkeep begins cannot create a trigger that did not trigger then.
-/// (The no-response path calls each upkeep hook in turn, so Test's "if" is read after the earlier hook gained life;
-/// Felidar Sovereign's hook had the same shape before Batch B. The stack-path twin below passes.)
+/// (The no-response path probes each hook's "if" before the batch resolves, as the stack path does, so Test's "if" is read
+/// before the earlier hook gains life; Felidar Sovereign's hook has the same shape. The stack-path twin below passes too.)
 #[test]
-#[ignore = "T6: pending JD"]
 fn test_of_endurance_cannot_trigger_retroactively_on_fast_path() {
     let mut g = tbl();
     fixture_upkeep(&mut g, raise);

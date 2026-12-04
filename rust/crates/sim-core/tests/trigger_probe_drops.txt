@@ -1,0 +1,8 @@
+# The triggers the fast path's probe pass (T6) may remove: a hook whose guard failed when the batch began and holds at its
+# own slot (CR 603.4: whether it triggers is settled when the event happens), or a targeted hook with no legal target when the
+# batch began (CR 603.3d). One line each: card | event | reason, the reason either
+#   CR 603.4 intervening if: "<the Oracle words>"
+#   CR 603.3d no legal target
+# A drop whose Oracle text has neither reason is a hook that checks a resolution-time condition before its window: fix the hook
+# (a `probe-safe` commit), never list it here. A line missing here fails `trigger_probe_census`; a listed drop that did not
+# happen in the sampled games does not (the census samples).

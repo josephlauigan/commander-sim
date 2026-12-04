@@ -2,8 +2,9 @@
 //!
 //! Triggers wait in `g.trig_queue` until whatever is resolving finishes, then go on the stack in APNAP order. A
 //! card's hook is probed first (run in probe mode until its `trigger_window`, which stops it with `Stop::Probe`) to
-//! find out whether it really triggers, then pushed, then run for real top first: its `trigger_window` gives every
-//! player priority on it and says whether it was countered.
+//! find out whether it really triggers (CR 603.4: that was settled when the event happened), then pushed, then run for
+//! real top first: its `trigger_window` gives every player priority on it and says whether it was countered. When nobody
+//! could respond, the batch resolves without the stack, after the same probe pass (`triggered_now`).
 
 use crate::ai;
 use crate::engine::altcost;
@@ -455,16 +456,66 @@ pub struct ProbeAudit {
     pub dropped: std::collections::BTreeSet<String>,
 }
 
+/// The fast path's probe pass (the stack path probes every trigger as it builds the stack): which of `order`, the order
+/// the batch resolves in, trigger. `None`: all of them, with nothing probed. The trigger that resolves first is never
+/// probed (nothing happens before it, so its own guard sees the same game), nor is a known one (the engine's and the
+/// ability language's: they trigger for sure). Each other hook is probed now, before any of them resolves, and the
+/// controller, name and importance it reports are not used: the trigger keeps its queue-time controller.
+fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<bool>>> {
+    if let Some(a) = g.probe_audit.as_mut() {
+        a.batches += 1;
+        if order.len() == 1 {
+            a.lone += 1;
+        } else if order.len() >= 2 {
+            a.multi += 1;
+            a.skipped_first += u64::from(!order[0].known);
+        }
+    }
+    if order.len() < 2 || order[1..].iter().all(|t| t.known) {
+        return Ok(None);
+    }
+    let mut keep = vec![true; order.len()];
+    for (i, t) in order.iter().enumerate().skip(1) {
+        if !t.known {
+            keep[i] = probe(g, t)?.is_some();
+        }
+    }
+    Ok(Some(keep))
+}
+
+/// Audit only: the probe pass removed `t`. Probe it again where it would have resolved; if it triggers now, its guard
+/// failed when the batch began and holds now, which is the change T6 makes: record it. (A hook with no window runs its
+/// effect again in this second probe, so the game of an audited run is not the unaudited one; the audit lists such a
+/// hook as impure anyway.)
+fn audit_drop(g: &mut Game, t: &Trigger) -> Res {
+    if g.probe_audit.is_none() || t.known {
+        return Ok(());
+    }
+    if probe(g, t)?.is_some() {
+        let label = audit_label(g, t);
+        g.probe_audit.as_mut().expect("probe_audit is on").dropped.insert(label);
+    }
+    Ok(())
+}
+
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
     let copier = |g: &Game, q: PlayerId| camera_ready(g, q) || crate::impls::t12_brago_meren::resonator_ready(g, q);
     if !abilities_answered(g, None) && !batch.iter().any(|t| copier(g, t.controller)) {
-        // nobody could respond: as before the stack, in order (a late trigger last in its controller's group)
+        // nobody could respond: in order (a late trigger last in its controller's group), without a round of priority
         crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
-        for t in &late_order(g, batch, true) {
+        let order = late_order(g, batch, true);
+        // CR 603.4: which of them trigger was settled when the event happened, so each hook's guard is read now, before
+        // the first of them resolves, as on the stack path; one whose guard fails then does not exist
+        let keep = triggered_now(g, &order)?;
+        for (i, t) in order.iter().enumerate() {
             if g.over {
                 break;
+            }
+            if keep.as_ref().is_some_and(|k| !k[i]) {
+                audit_drop(g, t)?;
+                continue;
             }
             call(g, t)?;
         }

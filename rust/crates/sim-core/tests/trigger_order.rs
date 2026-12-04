@@ -1,0 +1,222 @@
+//! PR4: the order and the guards of simultaneous triggers on the no-response path (the "fast path" of
+//! `stack::resolve_batch`, taken when nobody could respond), against the stack path (a person seated, or a player who
+//! could respond).
+//!
+//! - T7 (CR 603.3b, 101.4): the active player puts their triggers on the stack first, then each other player in turn
+//!   order, so they resolve in the reverse order: the last seat first, the active player last. The fast path does the
+//!   same for the controllers' groups. Inside one controller's group the fast path keeps queue order (the stack path
+//!   resolves it in reverse queue order; the controller chooses, CR 603.3b, and the AI's choice differs: ticket T7b).
+//! - T6 (CR 603.4): whether a triggered ability triggers is decided when the trigger event happens, so a hook's
+//!   pre-window guard is read for every trigger of the batch before the first one resolves, as the stack path does.
+//!   The trigger that resolves first is never probed, nor a lone trigger.
+//!
+//! The fixtures sit on Wall of Omens and Sol Ring (cards with no upkeep rules) and write to thread-local logs. "Both
+//! paths": once with no person and nobody who could respond (fast), and once with an Azorius Guildmage on a seat that
+//! has no mana, so that `abilities_answered` holds and nobody can answer (stack).
+
+use sim_core::engine::hooks::fire_trigger;
+use sim_core::engine::stack::{abilities_answered, trigger_window};
+use sim_core::flow::Res;
+use sim_core::hooks::{Call, Event, PlayerFn, Src};
+use sim_core::ids::PlayerId;
+use sim_core::state::Game;
+use sim_core::testkit::*;
+use std::cell::{Cell, RefCell};
+use std::sync::Arc;
+
+const P0: PlayerId = PlayerId(0);
+const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
+const WALL: &str = "Wall of Omens";
+const RING: &str = "Sol Ring";
+const SIGNET: &str = "Arcane Signet";
+
+thread_local! {
+    static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    static FLAG: Cell<bool> = const { Cell::new(false) };
+}
+
+fn log(s: String) {
+    LOG.with(|l| l.borrow_mut().push(s));
+}
+
+fn logged() -> Vec<String> {
+    LOG.with(|l| l.borrow().clone())
+}
+
+fn reset() {
+    LOG.with(|l| l.borrow_mut().clear());
+    FLAG.with(|f| f.set(false));
+}
+
+fn owner(g: &Game, src: Src) -> PlayerId {
+    g.perm(src).owner
+}
+
+/// the hooks with the probe's calls counted: a call made while `trig_probe` is set logs `probe <name>`
+fn count_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if g.trig_probe {
+        log(format!("probe {}", g.perm(src).name));
+    }
+    if trigger_window(g, o, Some(src), "fixture: count", None)? {
+        log(format!("run {}", g.perm(src).name));
+    }
+    Ok(())
+}
+
+/// A: raises the flag after its window
+fn raiser(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: raise the flag", None)? {
+        FLAG.with(|f| f.set(true));
+        log("acted A".into());
+    }
+    Ok(())
+}
+
+/// A: lowers the flag after its window
+fn lowerer(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: lower the flag", None)? {
+        FLAG.with(|f| f.set(false));
+        log("acted A".into());
+    }
+    Ok(())
+}
+
+/// B: its guard, read before its window, needs the flag
+fn reader(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if !FLAG.with(Cell::get) {
+        return Ok(());
+    }
+    if trigger_window(g, o, Some(src), "fixture: needs the flag", None)? {
+        log("acted B".into());
+    }
+    Ok(())
+}
+
+/// C: no guard
+fn plain(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: no guard", None)? {
+        log("acted C".into());
+    }
+    Ok(())
+}
+
+fn install(g: &mut Game, name: &str, f: PlayerFn, late: bool) {
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    set(&mut r, g, name, f, late);
+    g.registry = Arc::new(r);
+}
+
+fn set(r: &mut sim_core::hooks::Registry, g: &Game, name: &str, f: PlayerFn, late: bool) {
+    let c = r.card(&g.db, name).unwrap();
+    c.upkeep = Some(f);
+    if late {
+        *c = c.late(Event::Upkeep);
+    }
+}
+
+fn strs(v: &[&str]) -> Vec<String> {
+    v.iter().map(|s| s.to_string()).collect()
+}
+
+/// a table of `n` seats; the stack path gets a Guildmage on the last seat (no mana: nobody can respond)
+fn table_n(n: usize, stack: bool) -> Game {
+    let keys = ["gix", "sheoldred", "marchesa", "trostani"];
+    let mut g = table(&keys[..n]);
+    if stack {
+        perm(&mut g, PlayerId((n - 1) as u8), "Azorius Guildmage");
+        assert!(abilities_answered(&g, None));
+    } else {
+        assert!(!abilities_answered(&g, None));
+    }
+    g
+}
+
+fn upkeep(g: &mut Game, active: PlayerId) {
+    g.active = Some(active);
+    fire_trigger(g, Event::Upkeep, Call::Player { p: active }).unwrap();
+}
+
+#[test]
+fn a_lone_trigger_and_the_first_to_resolve_are_never_probed() {
+    // one trigger: no probe
+    reset();
+    let mut g = table_n(3, false);
+    install(&mut g, WALL, count_hook, false);
+    perm(&mut g, P1, WALL);
+    upkeep(&mut g, P0);
+    assert_eq!(logged(), strs(&["run Wall of Omens"]));
+
+    // three controllers: the two that do not resolve first are probed, and the first to resolve is not
+    reset();
+    let mut g = table_n(3, false);
+    install(&mut g, WALL, count_hook, false);
+    for p in [P0, P1, P2] {
+        perm(&mut g, p, WALL);
+    }
+    upkeep(&mut g, P0);
+    let l = logged();
+    // both probes come before the first of the three resolves
+    assert_eq!(
+        l,
+        strs(&[
+            "probe Wall of Omens",
+            "probe Wall of Omens",
+            "run Wall of Omens",
+            "run Wall of Omens",
+            "run Wall of Omens"
+        ])
+    );
+
+    // a late trigger queued first resolves after the plain one of its controller: the plain one resolves first and is not
+    // probed, the late one is
+    reset();
+    let mut g = table_n(3, false);
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    set(&mut r, &g, WALL, count_hook, false);
+    set(&mut r, &g, RING, count_hook, true);
+    g.registry = Arc::new(r);
+    perm(&mut g, P1, RING); // queued first, late
+    perm(&mut g, P1, WALL);
+    upkeep(&mut g, P0);
+    assert_eq!(logged(), strs(&["probe Sol Ring", "run Wall of Omens", "run Sol Ring"]));
+}
+
+/// one controller's group of A (Sol Ring), C (Arcane Signet) and B (Wall of Omens), queued in that order, so that B is the
+/// last probe; it resolves in queue order on the fast path
+fn group_run(flag_at_start: bool, a: PlayerFn, b: PlayerFn) -> Vec<String> {
+    reset();
+    FLAG.with(|f| f.set(flag_at_start));
+    let mut g = table_n(3, false);
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    set(&mut r, &g, RING, a, false);
+    set(&mut r, &g, WALL, b, false);
+    set(&mut r, &g, SIGNET, plain, false);
+    g.registry = Arc::new(r);
+    for n in [RING, SIGNET, WALL] {
+        perm(&mut g, P1, n);
+    }
+    upkeep(&mut g, P0);
+    logged()
+}
+
+#[test]
+fn fast_path_drops_a_trigger_whose_guard_failed_before_the_batch_resolved() {
+    // A raises the flag; B's guard needs it. The flag was down when the batch began, so B never triggered (CR 603.4),
+    // though the flag is up when its turn comes. C has no guard and acts.
+    assert_eq!(group_run(false, raiser, reader), strs(&["acted A", "acted C"]));
+}
+
+#[test]
+fn fast_path_rechecks_a_trigger_whose_guard_held_at_the_start() {
+    // The flag is up when the batch begins: B triggers. A lowers it; B's guard is read again as it resolves and fails, so
+    // B does nothing (the probe adds no effect). C, whose guard held throughout, acts.
+    assert_eq!(group_run(true, lowerer, reader), strs(&["acted A", "acted C"]));
+    // and with the flag up throughout, B acts too
+    assert_eq!(group_run(true, raiser, reader), strs(&["acted A", "acted C", "acted B"]));
+}
