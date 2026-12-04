@@ -90,7 +90,6 @@ fn necro_short_library_pays_full_cost_in_either_mode() {
 }
 
 #[test]
-#[ignore = "finding 5: paying to zero exiles cards before the controller is eliminated"]
 fn necro_payment_to_zero_eliminates_before_the_ability_exiles() {
     // Paying all remaining life is legal, but state-based actions eliminate its controller before resolution.
     let mut effects = vec![];
@@ -164,7 +163,6 @@ fn flute_blocks_necro_for_both_activation_modes() {
 }
 
 #[test]
-#[ignore = "finding 2: Triskaidekaphile draws through Disruptor Flute"]
 fn flute_blocks_trisk_draw() {
     let mut g = tbl();
     perm(&mut g, P0, TRISK);
@@ -187,7 +185,6 @@ fn flute_blocks_trisk_draw() {
 }
 
 #[test]
-#[ignore = "finding 3: Greaves moves away from Doom while it still needs haste"]
 fn greaves_stays_on_doom_that_needs_its_haste() {
     // Test only U3's reservation decision, never the U1 Doom outlet stub.
     let mut g = tbl();
@@ -417,7 +414,6 @@ fn trisk_hold_trials_leave_real_hand_mana_rng_log_and_people_untouched() {
 }
 
 #[test]
-#[ignore = "finding 4: a person's own Protection gets no Necropotence priority against AI opponents"]
 fn person_own_protection_gets_necro_priority_with_only_ai_opponents() {
     let mut g = line();
     let h = passing(&mut g, P0);
@@ -635,7 +631,6 @@ fn trisk_hold_allows_commander_cast_but_bars_thrasios_draw() {
 }
 
 #[test]
-#[ignore = "finding 2: the Triskaidekaphile equip action ignores Disruptor Flute"]
 fn flute_blocks_trisk_greaves_equip() {
     let mut g = tbl();
     let t = perm(&mut g, P0, TRISK);

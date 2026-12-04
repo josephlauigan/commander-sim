@@ -129,6 +129,12 @@ pub fn necro_activate(g: &mut Game, p: PlayerId, n: i32, each: bool) -> Res<bool
     }
     lose_life(g, p, n, Some(p), "other", None)?;
     crate::glog!(g, "  {} pays {} life to Necropotence", g.player(p).name, n);
+    // paying all the life left is legal; the state-based loss comes before the ability resolves (no cards are exiled for a
+    // player who is gone)
+    check_state(g)?;
+    if g.over || !g.player(p).alive {
+        return Ok(true);
+    }
     let human = crate::human::is_human(g, p);
     if !human {
         crate::t6stats::flow_life(g, p, NECROPOTENCE, n as i64); // --- ai-flow
@@ -331,8 +337,8 @@ pub fn person_end_stop(g: &Game, q: PlayerId) -> bool {
         && tp_in_hand(g, q).is_some()
 }
 
-/// a person gets priority on their own Teferi's Protection on the stack when Necropotence is usable and they have at
-/// least 2 life (today an own spell gives none unless auto-pass is "all"): they pay Necropotence's life there
+/// a person gets priority on their own Teferi's Protection on the stack when Near-Death Experience is out, Necropotence is
+/// usable and they have at least 2 life (today an own spell gives none unless auto-pass is "all"): they pay Necropotence's life there
 pub fn person_spell_window(g: &Game, q: PlayerId, top: &StackItem) -> bool {
     top.controller == q
         && top.kind == StackKind::Spell
@@ -340,6 +346,7 @@ pub fn person_spell_window(g: &Game, q: PlayerId, top: &StackItem) -> bool {
         && g.player(q).novel_outlets
         && !g.player(q).life_locked
         && g.player(q).life >= 2
+        && nde_live(g, q).is_some()
         && necro_usable(g, q).is_some()
 }
 

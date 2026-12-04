@@ -27,8 +27,8 @@ use crate::cardcode::ability_locked;
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
-use crate::engine::stack::{ability_run, ability_run_w, trigger_window};
-use crate::engine::values::hand_proper;
+use crate::engine::stack::{ability_run, trigger_window};
+use crate::engine::values::{hand_proper, stopped};
 use crate::engine::zones::draw;
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -110,7 +110,12 @@ fn trisk_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// {3}{U}: draw a card. A person may always (when the mana is there); the AI never draws its last card
 fn trisk_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let human = crate::human::is_human(g, p);
-    if !g.perm(src).on_bf || g.perm(src).phased || g.perm(src).neutered || !can_pay(g, p, 3, "U", false) {
+    if !g.perm(src).on_bf
+        || g.perm(src).phased
+        || g.perm(src).neutered
+        || stopped(g, TRISK) // a Disruptor Flute names it
+        || !can_pay(g, p, 3, "U", false)
+    {
         return Ok(false);
     }
     if !human && g.player(p).library.len() < 2 {
@@ -139,30 +144,17 @@ fn greaves_move(g: &Game, p: PlayerId, trisk: PermId) -> Option<PermId> {
         let x = g.perm(m);
         x.on_bf && !x.phased && !x.neutered && &*x.name == GREAVES && !ability_locked(g, m, p)
     })?;
+    if stopped(g, GREAVES) {
+        return None; // a Disruptor Flute names it
+    }
     let on = g.perm(gv).attached;
     if on == Some(trisk) {
         return None;
     }
-    // Greaves on a Doctor Doom that is still summoning-sick is there for its haste
-    let needed =
-        on.is_some_and(|d| g.perm(d).on_bf && &*g.perm(d).name == DOOM && crate::engine::combat::tap_sick(g, d));
+    // Greaves on a Doctor Doom that is still summoning-sick is there for its haste (`tap_sick` already counts the Greaves'
+    // haste, so the raw flag is read)
+    let needed = on.is_some_and(|d| g.perm(d).on_bf && &*g.perm(d).name == DOOM && g.perm(d).sick);
     (!needed).then_some(gv)
-}
-
-/// move Lightning Greaves onto Triskaidekaphile (equip {0}, on the stack like any equip)
-fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
-    let to = PermId(arg as u32);
-    if !g.perm(src).on_bf || g.perm(src).owner != p || !g.perm(to).on_bf || g.perm(to).owner != p {
-        return Ok(false);
-    }
-    crate::glog!(g, "  {} moves Lightning Greaves to {}", g.player(p).name, g.perm(to).name);
-    ability_run_w(g, p, Some(src), None, "equip {0}", None, Some(to), 0.0, |g, _is_copy| {
-        if g.perm(to).on_bf {
-            g.perm_mut(src).attached = Some(to);
-        }
-        Ok(())
-    })?;
-    Ok(true)
 }
 
 /// the cards p could cast now to leave a hand over thirteen cards smaller by one (cost and legality checked): Dark Ritual,
@@ -221,12 +213,13 @@ fn trisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         label: "Triskaidekaphile: {3}{U}: draw a card".into(),
         act: Some(Action::Ability { src, f: trisk_draw, arg: 0 }),
     };
+    let can_draw = !stopped(g, TRISK) && can_pay(g, p, 3, "U", false); // (a Disruptor Flute naming it stops the draw)
     if crate::human::is_human(g, p) {
-        return Ok(if can_pay(g, p, 3, "U", false) { vec![draw_opt(1.0)] } else { vec![] });
+        return Ok(if can_draw { vec![draw_opt(1.0)] } else { vec![] });
     }
     let h = held(g, p);
     if post.is_none() && before_own_turn(g, p) {
-        if h < THIRTEEN && g.player(p).library.len() >= 2 && can_pay(g, p, 3, "U", false) {
+        if h < THIRTEEN && g.player(p).library.len() >= 2 && can_draw {
             return Ok(vec![draw_opt(TUNE_UTILITY)]);
         }
         if h > THIRTEEN {
@@ -243,7 +236,7 @@ fn trisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![Opt {
             utility: GREAVES_UTILITY,
             label: "Triskaidekaphile: move Lightning Greaves onto it".into(),
-            act: Some(Action::Ability { src: gv, f: greaves_go, arg: src.0 as i64 }),
+            act: Some(Action::Ability { src: gv, f: super::alela::greaves_go, arg: src.0 as i64 }),
         }]);
     }
     Ok(vec![])
