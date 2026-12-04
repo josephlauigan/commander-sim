@@ -114,7 +114,7 @@ Deck key `godo` (removed), `decklists/JD/godo-cedh-equipment.md` (removed).
 
 ## Karn, Gilded Guardian — Colour-Draw Blink (WUBRG, High Bracket 4)
 
-Deck key `karn_gilded`, `decklists/JD/karn-gilded-guardian.md`. Tiers t4-t5. Not simulated yet.
+Deck key `karn_gilded`, `decklists/JD/karn_gilded_artifacts.md`. Tiers t4-t5. Not simulated yet.
 
 ### Changes
 
@@ -151,7 +151,7 @@ Deck key `karn` (until 2026-11-05), `decklists/JD/karn-colorless-artifacts.md` (
 
 ## Karn, Legacy Reforged — Artifact Tempo (Colourless, Bracket 4)
 
-Deck key `karn_reforged`, `decklists/JD/karn-reforged-tempo.md`. Tiers t4-t5. Sims and findings: `audit/karn_reforged/FINDINGS.md`.
+Deck key `karn_reforged`, `decklists/JD/karn_reforged_ramp.md`. Tiers t4-t5. Sims and findings: `audit/karn_reforged/FINDINGS.md`.
 
 ### Changes
 
@@ -237,7 +237,7 @@ Deck key `sauron` (retired), `decklists/pool/retired/sauron-grixis-amass.md`.
 - **2026-10-13 (Swords).** Out: Sword of Feast and Famine, Sword of Hearth and Home. In: Chaos Warp, Spell Pierce. JD's choice: both Swords go to the Cloud deck; Chaos Warp and Spell Pierce come back from bulk (both had been cut earlier on 10-13) as answers. Paired test, look-ahead, 500 games per tier: -1.7 over four tiers (t1 +1.6, t2 -3.4, t3 -1.2, t5 -3.6; t4 was blocked by a Conspicuous Snoop crash, since fixed); `audit/cloud/2026-10-13/screen/D1-*`. The Sword of Feast and Famine + Aggravated Assault infinite-combat combo (made 09-22) is gone. Game Changers unchanged (2).
 - **2026-10-13 (rebuild).** Out: Blasphemous Act, Brain Freeze, Chaos Warp, Conqueror's Flail, Dark Ritual, Deepglow Skate, Flux Channeler, Lotus Petal, Spell Pierce, Sword of Fire and Ice, Toxic Deluge, Underworld Breach. In: Chandra's Ignition, Comet Storm, Dimir Signet, Dreadhorde Invasion, Exsanguinate, Fellwar Stone, Inferno Titan, Lazotep Reaver, Massacre Wurm, Rakdos Signet, Ral and the Implicit Maze, Talisman of Indulgence. JD's choice, from the 2026-10-12/13 audit (audit/sauron/2026-10-12-weakness/): one-sided removal in place of the symmetric wipes, a faster start (rocks, Dreadhorde Invasion, Lazotep Reaver), and the Underworld Breach package replaced by Exsanguinate, Comet Storm and two rocks. Measured +8.3 over all tiers with Torment of Hailfire in Comet Storm's slot (24.3% -> 32.6%; T1 +6.8, T2 +8.8, T3 +10.0, T4 +9.9, T5 +5.8; look-ahead, loose, 1,000 paired games per tier); Comet Storm for Torment then measured -0.6, within noise. Brain Freeze, Dark Ritual and Lotus Petal go to Kefka, Flux Channeler to Veyran. Two Game Changers now (Cyclonic Rift, Orcish Bowmasters; Underworld Breach left). The rebuild made the deck faster (the first Army hit about a turn earlier) and kinder to the Army. Removed softest cards: the Breach package, the symmetric wipes, Deepglow Skate and the Swords that never connected.
 - **2026-10-11 (fifth change).** Out: Phyrexian Arena. In: Cost of Brilliance. JD's choice: Arena moves to the Sheoldred deck (saving a buy); Cost of Brilliance (bulk; {2}{B} sorcery: target player draws two and loses 2 life, and a +1/+1 counter on up to one creature, the Army) takes the slot. Measured +0.6 over all tiers, within noise (look-ahead, loose, 1,000 paired games per tier; audit/sauron/2026-10-11-arena-cost-of-brilliance/).
-- **2026-10-11 (fourth change).** Out: Sheoldred, the Apocalypse. In: Bedevil. JD's choice: Sheoldred leaves to lead her own mono-black deck (decklists/JD/sheoldred-mono-black.md); Bedevil comes back from the binder for the slot. Measured -2.1 points over all tiers (look-ahead, loose, 1,000 paired games per tier; Bedevil vs Sheoldred: T1 27.5 vs 28.9, T2 30.8 vs 34.6, T3 22.0 vs 25.5, T4 22.3 vs 24.2, T5 22.0 vs 22.1; audit/sauron/2026-10-11-sheoldred-bedevil/). No card in the deck was there mainly for her: Jace's Archivist's wheel still pays off with Orcish Bowmasters.
+- **2026-10-11 (fourth change).** Out: Sheoldred, the Apocalypse. In: Bedevil. JD's choice: Sheoldred leaves to lead her own mono-black deck (decklists/JD/sheoldred_drain.md); Bedevil comes back from the binder for the slot. Measured -2.1 points over all tiers (look-ahead, loose, 1,000 paired games per tier; Bedevil vs Sheoldred: T1 27.5 vs 28.9, T2 30.8 vs 34.6, T3 22.0 vs 25.5, T4 22.3 vs 24.2, T5 22.0 vs 22.1; audit/sauron/2026-10-11-sheoldred-bedevil/). No card in the deck was there mainly for her: Jace's Archivist's wheel still pays off with Orcish Bowmasters.
 - **2026-10-11 (third change).** Out: Thought Vessel. In: Relic of Legends. JD's choice: Thought Vessel moves to Y'shtola, whose draw engines (Necropotence, Consecrated Sphinx, Notion Thief) overflow the hand most. Relic of Legends (taken from the Zada deck, which is being taken apart) keeps a mana rock toward the six-mana commander (Arcane Signet is already in the deck); it taps for any colour, or tap a legendary creature for one more. Not measured.
 - **2026-10-11 (second change).** Out: Bedevil. In: Sephiroth, Planet's Heir. JD's choice, not measured: Sephiroth, Planet's Heir ({4}{U}{B}, 4/4 vigilance) gives opponents' creatures -2/-2 when he enters and grows as their creatures die, a board-control threat in Kefka's old slot. From the bulk list.
 - **2026-10-11.** Out: Kefka, Court Mage. In: Bedevil. JD's choice: Kefka leaves to become the commander of his own deck (decklists/JD/kefka-grixis-discard.md); Bedevil ({B}{B}{R} instant: destroy target artifact, creature or planeswalker), cut on 10-01, comes back from the binder for the slot. Measured -1.8 points on average (look-ahead, loose, 1,000 paired games per tier; Bedevil vs Kefka: T1 24.1 vs 26.9, T2 30.6 vs 32.2, T3 23.1 vs 23.4, T4 19.5 vs 22.4, T5 20.4 vs 21.9). Each tier is within its own noise (about ±3), but all five favour Kefka, so losing him costs Sauron about two points (audit/sauron/2026-10-11-kefka-bedevil/).
@@ -401,7 +401,7 @@ Deck key `seph` (until 2026-10-30), `decklists/JD/sephiroth-phyrexian-reanimator
 
 ## Sheoldred, the Apocalypse — Mono-Black Drain
 
-Deck key `sheoldred`, `decklists/JD/sheoldred-mono-black.md`.
+Deck key `sheoldred`, `decklists/JD/sheoldred_drain.md`.
 
 ### Changes
 
@@ -597,7 +597,7 @@ Deck key `kraum` (removed), `decklists/JD/tymna-kraum-partners.md` (removed).
 
 ## The Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
-Deck key `urdragon`, `decklists/JD/urdragon-five-colour-dragons.md` since 2026-11-13 (tier t5). The earlier Ur-Dragon key was retired on 2026-11-05.
+Deck key `urdragon`, `decklists/JD/urdragon_dragons.md` since 2026-11-13 (tier t5). The earlier Ur-Dragon key was retired on 2026-11-05.
 
 ### Changes
 
@@ -735,7 +735,7 @@ Deck key `yshtola`, `decklists/pool/retired/yshtola-esper-drain.md`. Tier t5 (re
 
 ### Changes
 
-- **2026-11-24.** Retired (JD): the deck is dismantled and its drain and Doomsday cards moved to the Karn, Gilded Guardian deck (`decklists/JD/karn-gilded-guardian.md`). The guide moved to `decklists/pool/retired/` with a "Retired" banner and the findings to `audit/retired/yshtola/`. The key left `data/my_decks.toml`, the simulator and practice mode; the card code stays and `yshtola` remains a testkit seat (`testkit::retired_decks`).
+- **2026-11-24.** Retired (JD): the deck is dismantled and its drain and Doomsday cards moved to the Karn, Gilded Guardian deck (`decklists/JD/karn_gilded_artifacts.md`). The guide moved to `decklists/pool/retired/` with a "Retired" banner and the findings to `audit/retired/yshtola/`. The key left `data/my_decks.toml`, the simulator and practice mode; the card code stays and `yshtola` remains a testkit seat (`testkit::retired_decks`).
 - **2026-11-24.** Paired test of the Gleaming Splendor swap (main 654db206, t5, loose, 1,500 games, seed 500000): new 32.4% against the old Esper Sentinel list's 31.3% (new minus old +1.1, paired noise ±2.1), a tie (`audit/yshtola/FINDINGS.md`).
 - **2026-11-23.** Out: Esper Sentinel. In: Gleaming Splendor. JD's choice (11/23), not simulated. Gleaming Splendor ({1}{W} enchantment: you create a Treasure whenever an opponent draws their second card each turn; {2}{W}: two target players each draw a card; model status Full) takes Esper Sentinel's slot (a proxy).
 - **2026-11-22.** Out: Loran of the Third Path. In: Sapphire Medallion. Sapphire Medallion takes Loran of the Third Path's slot: blue spells cost {1} less (JD's choice, not simulated).
@@ -819,7 +819,7 @@ Deck key `yoshimaru`, `decklists/pool/retired/yoshimaru-tymna-blink.md`. Tiers t
 
 ### Changes
 
-- **2026-11-24.** Retired (JD): the deck is dismantled and its blink package moved to the Karn, Gilded Guardian deck (`decklists/JD/karn-gilded-guardian.md`). The guide moved to `decklists/pool/retired/` with a "Retired" banner and the findings to `audit/retired/yoshimaru/`. The key left `data/my_decks.toml`, the simulator and practice mode; the card code stays and `yoshimaru` remains a testkit seat with both commanders (`testkit::retired_decks`).
+- **2026-11-24.** Retired (JD): the deck is dismantled and its blink package moved to the Karn, Gilded Guardian deck (`decklists/JD/karn_gilded_artifacts.md`). The guide moved to `decklists/pool/retired/` with a "Retired" banner and the findings to `audit/retired/yoshimaru/`. The key left `data/my_decks.toml`, the simulator and practice mode; the card code stays and `yoshimaru` remains a testkit seat with both commanders (`testkit::retired_decks`).
 - **2026-11-24.** Paired test of the Akroma's Will swap (main 654db206, loose, 1,500 games per tier, seed 500000): t4 new 27.3% against the old Teferi's Protection list's 26.6% (new minus old +0.7), t5 23.7% against 24.1% (-0.3), both within the paired noise of ±1.5 (`audit/yoshimaru/FINDINGS.md`).
 - **2026-11-23.** Out: Teferi's Protection. In: Akroma's Will. JD's choice (11/23), not simulated. Akroma's Will ({3}{W} instant, flying, vigilance and double strike or lifelink, indestructible and protection from each colour for your creatures; the engine casts it only on its own turn after blockers; with a commander out it has both modes) takes Teferi's Protection's slot (a proxy; the card comes from the Arzakon deck).
 - **2026-11-22.** Out: Zack Fair. In: Skrelv, Defector Mite. JD's choice, not simulated. Skrelv, Defector Mite ({W}, a legendary artifact creature 1/1 with toxic 1 that can't block; {W/P}, {T}: another creature we control gains toxic 1 and hexproof from a chosen colour and can't be blocked by creatures of that colour until end of turn; model status Full; a proxy) takes Zack Fair's slot. Both are one-mana legendary white creatures, so the count of legendary permanents that give Yoshimaru a counter stays at 21 and Mox Amber still turns on with it. What it gains: protection against targeted removal of the chosen colour (exile, bounce, -X/-X as well as destroy), and evasion plus toxic for the creature it helps, which can feed Tymna's draws. What it gives up: Zack Fair's {1} sacrifice worked the turn he came down and saved one creature from a destroy wrath (Skrelv needs to be untapped and not summoning sick, so it does nothing the turn it lands), and the deck's Equipment mover (Zack moved one Equipment to another creature). Not measured.
@@ -1020,7 +1020,7 @@ t3-t4 (Seph's seat from 2026-10-30).
 
 ## Tymna and Thrasios — Artifact Combo
 
-Deck key `tymna_thrasios` (it was `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna-thrasios-artifact-combo.md` (it was `kyodai-artifact-combo.md`, and `thanos-artifact-combo.md` before) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon since; the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
+Deck key `tymna_thrasios` (it was `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna_thrasios_combo.md` (it was `kyodai-artifact-combo.md`, and `thanos-artifact-combo.md` before) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon since; the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
 
 ### Changes
 
@@ -1068,7 +1068,7 @@ Commander list above.
 
 ## Marchesa, the Black Rose
 
-Deck key `marchesa`, `decklists/JD/marchesa-grixis-sacrifice-recursion.md`.
+Deck key `marchesa`, `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Changes
 
@@ -1081,7 +1081,7 @@ Deck key `marchesa`, `decklists/JD/marchesa-grixis-sacrifice-recursion.md`.
 
 ## Thraximundar — Grixis Sacrifice and Recursion
 
-Deck key `marchesa`, `decklists/JD/marchesa-grixis-sacrifice-recursion.md`.
+Deck key `marchesa`, `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Changes
 
@@ -1099,7 +1099,7 @@ Deck key `marchesa`, `decklists/JD/marchesa-grixis-sacrifice-recursion.md`.
 
 ## Trostani, Selesnya's Voice — Selesnya Counters, Blink and Lifegain
 
-Deck key `trostani`, `decklists/JD/trostani-selesnya-counters-blink.md`.
+Deck key `trostani`, `decklists/JD/trostani_counters.md`.
 
 ### Changes
 
@@ -1117,7 +1117,7 @@ Deck key `trostani`, `decklists/JD/trostani-selesnya-counters-blink.md`.
 
 ## Gix, Yawgmoth Praetor — Discard Engine with an Evasive Swarm
 
-Deck key `gix`, `decklists/JD/gix-discard-engine-evasive-swarm.md`.
+Deck key `gix`, `decklists/JD/gix_discard.md`.
 
 ### Changes
 

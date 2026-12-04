@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/urdragon-five-colour-dragons.md`, built 2026-11-13: an optimised high-bracket-4 Dragons list with
+**List:** `decklists/JD/urdragon_dragons.md`, built 2026-11-13: an optimised high-bracket-4 Dragons list with
 proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (24 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; ten original duals, seven fetches, six shocks). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
 

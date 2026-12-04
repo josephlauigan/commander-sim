@@ -2,7 +2,7 @@
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tried and why it did or didn't
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs the deck's matched
-tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/marchesa-grixis-sacrifice-recursion.md`; the
+tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/thraximundar_sacrifice.md`; the
 plan file is `data/plans/marchesa.toml`.
 
 ## 2026-12-03 (latest): Beseech the Mirror => Liliana, the Last Hope; Triskelion => Scuttlemutt (JD's choices, not simulated)

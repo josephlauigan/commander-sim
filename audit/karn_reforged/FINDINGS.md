@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/karn-reforged-tempo.md`, registered 2026-11-26 (Karn, Legacy Reforged, colourless; since 2026-11-27 28 lands, 71 spells; six
+**List:** `decklists/JD/karn_reforged_ramp.md`, registered 2026-11-26 (Karn, Legacy Reforged, colourless; since 2026-11-27 28 lands, 71 spells; six
 Game Changers, Bracket 4). **Tiers:** t4 and t5 (`data/my_decks.toml`, JD: Commander Bracket 4). Baseline and a re-run after the stax cut are under Tested.
 
 ## Plan (what the deck is meant to do)

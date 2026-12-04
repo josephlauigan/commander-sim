@@ -2,7 +2,7 @@
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tested and why. No paired run or
 sim has been made for this list yet, so there are no numbers here; the sections below record what is unmeasured and what
-JD has accepted. The guide is `decklists/JD/gix-discard-engine-evasive-swarm.md`; the plan file is `data/plans/gix.toml`.
+JD has accepted. The guide is `decklists/JD/gix_discard.md`; the plan file is `data/plans/gix.toml`.
 
 ## Provisional AI rules (unmeasured)
 

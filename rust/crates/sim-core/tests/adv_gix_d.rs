@@ -1274,12 +1274,16 @@ fn person_scry_answering_zero_keeps_the_old_order() {
 }
 
 #[test]
-fn adv_the_guide_says_drana_is_approximate_with_the_l4_wording_and_lists_no_full_auto_cards() {
-    let path = sim_core::testkit::data_dir().parent().unwrap().join("decklists/JD/gix-discard-engine-evasive-swarm.md");
-    let text = std::fs::read_to_string(path).unwrap();
+fn adv_the_engine_document_says_drana_is_approximate_with_the_l4_wording_and_lists_no_full_auto_cards() {
+    // Engine statuses live in documents/engine-support.md, not in the deck guide (JD, 2026-12-03).
+    let root = sim_core::testkit::data_dir().parent().unwrap().to_path_buf();
+    let doc = std::fs::read_to_string(root.join("documents/engine-support.md")).unwrap();
+    let text = doc.split("\n## Gix\n").nth(1).unwrap().split("\n## ").next().unwrap();
     assert!(text.contains("Drana, Liberator of Malakir (Approximate)"), "the status line");
     assert!(text.contains("arrive after this") && text.contains("regular damage"), "L4 wording");
     assert!(!text.contains("Full-auto"), "no Full-auto cards are left in the Gix list");
+    let guide = std::fs::read_to_string(root.join("decklists/JD/gix_discard.md")).unwrap();
+    assert!(!guide.contains("Approximate") && !guide.contains("Full-auto"), "the deck guide carries no engine status");
 }
 
 #[test]

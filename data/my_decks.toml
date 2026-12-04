@@ -3,21 +3,21 @@
 # Ban waivers (optional, per deck; Commander house rules JD plays): `allow_banned = ["Card Name", ...]` lets only those named cards past the banned-list check (cardgen validate fails if a named card is not in the deck; a card that is not legal at all, the colour identity and the size are still checked); `ignore_bans` set to true skips the banned-list check of the deck's format for the whole deck. Nothing else is waived.
 
 [sheoldred]
-file = "JD/sheoldred-mono-black.md"
+file = "JD/sheoldred_drain.md"
 name = "Sheoldred"
 commander = "Sheoldred, the Apocalypse"
 ident = "B"
 tiers = ["t3", "t4"]
 
 [marchesa]
-file = "JD/marchesa-grixis-sacrifice-recursion.md"
+file = "JD/thraximundar_sacrifice.md"
 name = "Thraximundar"
 commander = "Thraximundar"
 ident = "UBR"
 tiers = ["t3", "t4"]
 
 [tymna_thrasios]
-file = "JD/tymna-thrasios-artifact-combo.md"
+file = "JD/tymna_thrasios_combo.md"
 name = "Tymna/Thrasios"
 commander = "Tymna the Weaver"
 commander2 = "Thrasios, Triton Hero"
@@ -27,35 +27,35 @@ tiers = ["t5", "t6"]
 
 [urdragon]
 allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn"]
-file = "JD/urdragon-five-colour-dragons.md"
+file = "JD/urdragon_dragons.md"
 name = "Ur-Dragon"
 commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 
 [karn_gilded]
-file = "JD/karn-gilded-guardian.md"
+file = "JD/karn_gilded_artifacts.md"
 name = "Karn, Gilded Guardian"
 commander = "Karn, Gilded Guardian"
 ident = "WUBRG"
 tiers = ["t4", "t5"]
 
 [karn_reforged]
-file = "JD/karn-reforged-tempo.md"
+file = "JD/karn_reforged_ramp.md"
 name = "Karn, Legacy Reforged"
 commander = "Karn, Legacy Reforged"
 ident = "C"
 tiers = ["t4", "t5"]
 
 [trostani]
-file = "JD/trostani-selesnya-counters-blink.md"
+file = "JD/trostani_counters.md"
 name = "Trostani"
 commander = "Trostani, Selesnya's Voice"
 ident = "WG"
 tiers = ["t3", "t4"]
 
 [gix]
-file = "JD/gix-discard-engine-evasive-swarm.md"
+file = "JD/gix_discard.md"
 name = "Gix"
 commander = "Gix, Yawgmoth Praetor"
 ident = "B"

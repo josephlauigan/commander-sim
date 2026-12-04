@@ -36,7 +36,7 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## Gix
 
-Deck document: `decklists/JD/gix-discard-engine-evasive-swarm.md`.
+Deck document: `decklists/JD/gix_discard.md`.
 
 ### Header row
 
@@ -89,7 +89,7 @@ Deck document: `decklists/JD/gix-discard-engine-evasive-swarm.md`.
 
 ## Karn, Gilded Guardian
 
-Deck document: `decklists/JD/karn-gilded-guardian.md`.
+Deck document: `decklists/JD/karn_gilded_artifacts.md`.
 
 ### Header row
 
@@ -107,7 +107,7 @@ These are the current packages; simulations have not evaluated this final list.
 
 ## Karn, Legacy Reforged
 
-Deck document: `decklists/JD/karn-reforged-tempo.md`.
+Deck document: `decklists/JD/karn_reforged_ramp.md`.
 
 ### Header row
 
@@ -138,7 +138,7 @@ The AI loops only when it kills the last opponent, or with Clock out, or with on
 
 ## Thraximundar
 
-Deck document: `decklists/JD/marchesa-grixis-sacrifice-recursion.md`.
+Deck document: `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Header row
 
@@ -182,7 +182,7 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Sheoldred
 
-Deck document: `decklists/JD/sheoldred-mono-black.md`.
+Deck document: `decklists/JD/sheoldred_drain.md`.
 
 ### Header row
 
@@ -194,7 +194,7 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Trostani
 
-Deck document: `decklists/JD/trostani-selesnya-counters-blink.md`.
+Deck document: `decklists/JD/trostani_counters.md`.
 
 ### Header row
 
@@ -220,7 +220,7 @@ Deck document: `decklists/JD/trostani-selesnya-counters-blink.md`.
 
 ## Tymna/Thrasios
 
-Deck document: `decklists/JD/tymna-thrasios-artifact-combo.md`.
+Deck document: `decklists/JD/tymna_thrasios_combo.md`.
 
 ### Header row
 
@@ -233,7 +233,7 @@ Deck document: `decklists/JD/tymna-thrasios-artifact-combo.md`.
 
 ## Ur-Dragon
 
-Deck document: `decklists/JD/urdragon-five-colour-dragons.md`.
+Deck document: `decklists/JD/urdragon_dragons.md`.
 
 ### Header row
 

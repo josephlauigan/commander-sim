@@ -1,6 +1,6 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
 # policy (ai/plans.rs `config`). JD's Karn, Legacy Reforged deck (key `karn_reforged`, tiers t4-t5:
-# decklists/JD/karn-reforged-tempo.md, colourless artifact tempo, Commander Bracket 4). The plan: fast mana and cheap
+# decklists/JD/karn_reforged_ramp.md, colourless artifact tempo, Commander Bracket 4). The plan: fast mana and cheap
 # artifacts first, Karn on turn 2-3, his upkeep mana spent on equip and artifact spells, equipment on Karn. The list has no
 # infinite line that ends the game; the one
 # modelled combo is Karn, the Great Creator + Mycosynth Lattice. Karn's cast priority and his mana are CARD

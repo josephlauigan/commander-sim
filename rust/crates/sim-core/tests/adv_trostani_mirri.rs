@@ -467,7 +467,7 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
 
 #[test]
 fn guide_import_types_packages_fixture_and_export_agree() {
-    let guide = include_str!("../../../../decklists/JD/trostani-selesnya-counters-blink.md");
+    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
