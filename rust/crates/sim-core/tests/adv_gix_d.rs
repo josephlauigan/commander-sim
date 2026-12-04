@@ -1153,17 +1153,6 @@ fn adv_the_eight_audit_notes_say_what_is_built() {
 }
 
 #[test]
-fn zz_debug_labels() {
-    let mut g = gix_table();
-    for n in ["Death Cultist", "Blightspeaker", SWORD, "Falkenrath Noble"] {
-        let m = perm(&mut g, P0, n);
-        let a = sim_core::human::abilities::permanent_abilities(&g, P0, m);
-        eprintln!("LABELS {n}: {:?}", a.iter().map(|x| x.label.clone()).collect::<Vec<_>>());
-    }
-}
-
-#[test]
-#[ignore = "engine ticket PR3 (dies look-back): fire_inner skips a dying permanent's non-self triggers"]
 fn adv_falkenrath_its_own_death_drains_for_the_ai() {
     // "Whenever Falkenrath Noble or another creature dies": the AI's Noble dying alone still drains
     let mut g = gix_table();
