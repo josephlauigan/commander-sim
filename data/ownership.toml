@@ -210,7 +210,6 @@ have = [
   "Terminate",
   "Thraximundar",
   "Tombstone Stairwell",
-  "Triskelion",
   { card = "Underground River", copies = 2 },
   "Unmarked Grave",
   "Unsummon",
@@ -230,6 +229,7 @@ proxy = [
   "Morphic Pool",
   "Polluted Delta",
   "Scalding Tarn",
+  "Scuttlemutt",
   "Sol Ring",
   "Steam Vents",
   "Syr Konrad, the Grim",
@@ -749,6 +749,7 @@ missing = []
 confirmed = "2026-12-03"
 # 2026-12-03 (JD, his Gix list with tags): every card is marked. Have, Getting and no tag are recorded `have`; proxy and to_print are `proxy`. His list differs from the 2026-12-02 list by four pairs, all his choices: Tergrid, God of Fright // Tergrid's Lantern => Gonti, Lord of Luxury (`have`: he owns a Gonti for this deck, otc 135), Hymn to Tourach => Dark Deal (`have`), Bloodgift Demon => Urborg Syphon-Mage (`have`) and Cryptbreaker => Reassembling Skeleton (`have`). Bitter Triumph (Getting) is `have` here: he marked a copy for each of the Gix, Marchesa and Sheoldred decks (`copies = 3` in all three). Dismember and Moonstone, Harsh Mistress (Getting) are `have` as asked. Printings: data/printings/gix.txt. Later the same day he swapped Sangromancer for Tergrid, God of Fright // Tergrid's Lantern (`have`, khm 307) and re-tagged two cards: Bitterbloom Bearer is `have` (was to_print) and Liliana of the Veil is `have` as the pdmu 97p copy (was to_print, dmu 373). Neither is in another deck, so no `copies` count changes.
 # 2026-12-03 (JD): Marchesa: Beseech the Mirror (`proxy`) out for Liliana, the Last Hope (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"). Karn, Legacy Reforged: Emrakul, the Aeons Torn (his copy, `have`; banned in Commander, so it leaves the list and the `allow_banned` waiver goes) out for Emrakul, the Exigent Doom (`proxy`, PROVISIONAL, same reason).
+# 2026-12-03 (JD): Marchesa: Triskelion (his copy, `have`; it leaves no spare record) out for Scuttlemutt (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"), to remove the two-card Mikaeus + Triskelion infinite combo.
 have = [
   "Asylum Visitor",
   "Barren Moor",
