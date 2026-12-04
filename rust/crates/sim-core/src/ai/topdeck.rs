@@ -102,15 +102,13 @@ pub fn scry(g: &mut Game, p: PlayerId, n: i32, surveil: bool) -> Res {
     // --- phase4-rules: a card a tutor just put on top stays there
     let (keep, rest): (Vec<CardId>, Vec<CardId>) =
         top.into_iter().partition(|&c| desire(g, p, c) >= KEEP || super::rules::tutored(g, p, c));
-    let pl = g.player_mut(p);
+    let binned = if surveil { rest.clone() } else { vec![] }; // the cards heard in the graveyard once the library is whole
     if surveil {
-        pl.gy.extend(rest.iter().copied());
-        for c in rest {
-            crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
-        }
+        crate::engine::zones::surveil_bin(g, p, &rest);
     } else {
-        pl.library.splice(0..0, rest);
+        g.player_mut(p).library.splice(0..0, rest);
     }
     arrange(g, p, &keep);
+    crate::engine::zones::heard_in_gy(g, p, binned)?;
     Ok(())
 }

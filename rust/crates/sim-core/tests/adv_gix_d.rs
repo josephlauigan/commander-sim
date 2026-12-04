@@ -4,10 +4,8 @@
 //! Noble's target and the shared `lose_life` arm, Sangromancer, Rankle, Liliana of the Veil -2) and the shared-code lines
 //! (the Blood Moon line in `cardcode::land_etb`, `may_window_ask`).
 //!
-//! A test that passes stays and is named for what it protects. A test that exposes a defect the engine does not fix in
-//! this branch is `#[ignore]`d with the engine ticket (PR3) that fixes it; run it with `-- --ignored`. Probe hooks sit
-//! on Sol Ring (a card with no rules of its own) and write to a thread-local log. A `CardId` is a card DEFINITION: two
-//! Swamps are the same id.
+//! Every test here runs: a test is named for what it protects. Probe hooks sit on Sol Ring (a card with no rules of its
+//! own) and write to a thread-local log. A `CardId` is a card DEFINITION: two Swamps are the same id.
 
 mod play_common;
 use play_common::*;
@@ -409,7 +407,6 @@ fn adv_doom_whisperer_ai_surveil_is_not_a_discard_and_tergrid_necropotence_do_no
 }
 
 #[test]
-#[ignore = "engine ticket PR3: surveil does not fire CardsToGy"]
 fn adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy() {
     // the card goes to the graveyard (not a discard): the graveyard arrival is an event other cards see
     let mut g = table_probe(&["gix", "sheoldred"], 7);
