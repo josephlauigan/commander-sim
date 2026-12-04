@@ -610,7 +610,9 @@ fn harvest_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).lands_played >= allowed || !remove_card(&mut g.player_mut(p).hand, c) {
         return Ok(false);
     }
-    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(true))?; // This land enters tapped.
+    // "This land enters tapped.": under Blood Moon it is a Mountain without that ability (CR 305.7)
+    let tapped = !crate::engine::mana::moon_card(g, c);
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(tapped))?;
     Ok(true)
 }
 

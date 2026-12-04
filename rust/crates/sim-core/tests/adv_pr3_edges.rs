@@ -465,7 +465,6 @@ fn landfall_payment_cannot_tap_momentarily_untapped_modal_land() {
 }
 // Blood Moon: nonbasic lands are Mountains with no own enters-tapped ability (CR 305.7 / 614.12).
 #[test]
-#[ignore = "ADV3-004: Blood Moon does not suppress the modal enters-tapped override"]
 fn land_moon_removes_haven_enters_tapped_ability() {
     let mut g = game();
     perm(&mut g, P1, "Blood Moon");
@@ -474,7 +473,6 @@ fn land_moon_removes_haven_enters_tapped_ability() {
 }
 // Same Moon rule for Malakir Mire (CR 305.7 / 614.12).
 #[test]
-#[ignore = "ADV3-004: Blood Moon does not suppress the modal enters-tapped override"]
 fn land_moon_removes_mire_enters_tapped_ability() {
     let mut g = game();
     perm(&mut g, P1, "Blood Moon");

@@ -959,7 +959,9 @@ fn rebirth_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(true))?; // This land enters tapped.
+    // "This land enters tapped.": under Blood Moon it is a Mountain without that ability (CR 305.7)
+    let tapped = !crate::engine::mana::moon_card(g, c);
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(tapped))?;
     Ok(true)
 }
 
