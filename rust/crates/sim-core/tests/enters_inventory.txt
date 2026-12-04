@@ -4,6 +4,7 @@
 Abduction | Etb | M | opponent_elesh_blanks_abduction_untap_but_not_control | control and attaching are setup; the untap is the trigger
 Accursed Marauder | Etb | T
 Acidic Slime | Etb | T
+Aclazotz, Deepest Betrayal // Temple of the Dead | LandEtb | S |  | the face a card enters as (the Temple of the Dead) is not an ability
 Additive Evolution | Etb | T
 Admonition Angel | Landfall | T
 Aesi, Tyrant of Gyre Strait | Landfall | T
@@ -159,6 +160,7 @@ Faeburrow Elder | Etb | S |  | a state registration (size rule)
 Feather of Flight | Etb | M | opponent_elesh_blanks_feather_of_flight_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
 Felidar Guardian | Etb | T
 Felidar Umbra | Etb | S
+Fell the Profane // Fell Mire | LandEtb | S |  | the face a modal card enters as is not an ability
 Fiend Hunter | Etb | T
 Fiery Emancipation | Etb | S
 Fighter Class | Etb | T

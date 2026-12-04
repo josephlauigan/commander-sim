@@ -508,7 +508,7 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
             v = v.max(5.0);
         }
         // cardimpl.ENGINE_EVENTS
-        const ENGINE: [Event; 17] = [
+        const ENGINE: [Event; 18] = [
             Event::Options,
             Event::Cast,
             Event::Dies,
@@ -525,6 +525,7 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
             Event::LandMana,
             Event::GrantKw,
             Event::Discard,
+            Event::DiscardBatch,
             Event::LandGy,
         ];
         if ENGINE.iter().any(|&e| h.handles(e)) {

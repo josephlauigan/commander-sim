@@ -49,6 +49,9 @@ dsl = []
 status = "Full"
 note = "deathtouch; destroys the best opposing artifact or enchantment, else a nonbasic land"
 
+["Aclazotz, Deepest Betrayal // Temple of the Dead"]
+dsl = []
+
 ["Adarkar Wastes"]
 add_tags = ["pain"]
 status = "Full"
@@ -487,6 +490,31 @@ note = "enters prepared: a Seething Song copy ({2}{R}: five red) is cast when th
 
 ["Blight Mound"]
 # --- Tiers 4/5 (urza-yawgmoth): its Pests are hand-written (impls/t45_urza_yawgmoth.rs), not an enter token
+pool_remove_tags = ["tok", "tokp"]
+
+["Cryptbreaker"]
+# --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
+dsl = []
+
+["Doom Whisperer"]
+# --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
+dsl = []
+
+["Fell the Profane // Fell Mire"]
+# --- gix (D): the spell side stays compiled; the land face is card code (the Witch-Blessed Meadow pattern)
+paths_ok = "compiled: the spell side (destroy target creature or planeswalker); card code: the land face only (land_cols makes {B}, land_etb marks it LandFace as it enters (under Blood Moon cardcode::land_etb marks it instead), hand_options plays it as a land), which no compiled ability covers (impls/gix_backup.rs)"
+
+["Zombie Infestation"]
+# --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
+dsl = []
+
+["Bog Witch"]
+# --- gix (B): {B}, {T}, discard a card: add {B}{B}{B} is hand-written (impls/gix_outlets.rs), a mana ability that discards: it is not a free `dork`
+tags = "human pow=1 noatk"
+dsl = []
+
+["Bone Miser"]
+# --- gix (A2): its discard triggers are hand-written (impls/discard_engine.rs); the autotag `tok tokp` would make a Zombie when it enters
 pool_remove_tags = ["tok", "tokp"]
 
 ["Blood Artist"]
@@ -1067,6 +1095,10 @@ note = "search for any card; spell mastery (two or more instants and sorceries i
 dsl = []
 status = "Full"
 note = ""
+
+["Dark Withering"]
+tags = "rem=destroy tgt=c nonblack"
+dsl = []
 
 ["Darksteel Mutation"]
 types = "E"
@@ -1682,7 +1714,7 @@ note = "flash, flying; draws when an opponent draws their second card each turn 
 
 ["Falkenrath Noble"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "flying; whenever this creature or another creature dies, target player loses 1 life and you gain 1 life (compiled; a person names the player). Until the dies look-back fix (engine ticket PR3) it does not drain on its own death"
 
 ["Fallen Shinobi"]
 dsl = []
@@ -2436,7 +2468,7 @@ types = "S"
 tags = ""
 dsl = []
 status = "Full"
-note = "two random discards from the fullest hand"
+note = "two random discards from the player a person names as they cast it (asked), else the AI's: the opponent with the most cards"
 
 ["Ichormoon Gauntlet"]
 types = "A"
@@ -5084,7 +5116,7 @@ note = "a Saproling each upkeep; Saprolings +2/+2 with the city's blessing"
 ["Tergrid, God of Fright // Tergrid's Lantern"]
 kws = ["menace"]
 status = "Full"
-note = "steals permanents opponents sacrifice or discard (hand-coded); the Lantern back face is not used"
+note = "steals permanents opponents sacrifice or discard (hand-coded, zones::tergrid_steal; a person controlling it is asked: \"you may\"); the Lantern back face ({3}{B} legendary artifact, {T}: target player loses 3 life unless they sacrifice a nonland permanent or discard a card; {3}{B}: untap it) is cast and used by a person (impls/opp_discard.rs, human/gix.rs); the AI never casts it (policy: it casts the creature)"
 
 ["Terror of the Peaks"]
 tags = "pow=5 tgh=4 fly bomb=6"
@@ -5999,7 +6031,7 @@ note = "additional cost: discard a card (the AI's discard policy); draw two; 2 d
 tags = "rem=shrink3 tgt=c"
 dsl = []
 status = "Full"
-note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B}: cast when discarded if there is a creature it kills"
+note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B} (the general madness path, impls/madness.rs): cast when discarded if there is a creature it kills (the AI), a person is asked and picks the target"
 
 ["Inner Fire"]
 tags = ""

@@ -1506,9 +1506,14 @@ fn fifty(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     50
 }
 
-/// two random discards from the fullest hand
-fn hymn(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(q) = fullest_hand(g, p) {
+/// two random discards: from the player a person named as they cast it (`ctx.face`; a target that is dead or no longer
+/// targetable makes it fizzle), else from the fullest hand (the AI's choice)
+fn hymn(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let q = match ctx.face {
+        Some(q) => crate::impls::sheoldred::player_target_ok(g, p, c, q).then_some(q),
+        None => fullest_hand(g, p),
+    };
+    if let Some(q) = q {
         discard_random(g, q, 2)?;
     }
     Ok("gy")
@@ -1839,26 +1844,28 @@ fn regisaur(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// draw for combat damage (paying 1 life); the discard-to-play ability is not used
-fn gix(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
+/// "Whenever a creature deals combat damage to one of your opponents, its controller may pay 1 life. If they do, they draw
+/// a card": any creature (Gix's controller's or not) that hits an opponent of Gix's controller; the creature's controller
+/// decides and draws. The trigger is Gix's controller's (the window); the AI pays when its life is over 10 and its
+/// library over 10.
+fn gix(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(a).owner == o
-        && d != o
-        && (crate::human::is_human(g, p) || (g.player(p).life > 10 && g.player(p).library.len() > 10))
-        && g.player(p).life > 0
-        && crate::engine::stack::may_window_ask(
-            g,
-            p,
-            Some(src),
-            "pay 1 life: draw a card",
-            None,
-            "Gix, Yawgmoth Praetor: pay 1 life to draw a card?",
-        )?
-    {
-        lose_life(g, p, 1, Some(p), "other", None)?;
-        draw(g, p, 1, false)?;
+    let who = g.perm(a).owner; // the creature's controller
+    if d == o || !g.player(d).alive || !g.player(who).alive || g.player(who).life <= 0 {
+        return Ok(());
     }
-    Ok(())
+    let human = crate::human::is_human(g, who);
+    if !human && !(g.player(who).life > 10 && g.player(who).library.len() > 10) {
+        return Ok(());
+    }
+    if !crate::engine::stack::trigger_window(g, o, Some(src), "its controller may pay 1 life: draw a card", None)? {
+        return Ok(());
+    }
+    if human && !crate::human::choices::yes_no(g, who, "Gix, Yawgmoth Praetor: pay 1 life to draw a card?")? {
+        return Ok(());
+    }
+    lose_life(g, who, 1, Some(who), "other", None)?;
+    draw(g, who, 1, false)
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

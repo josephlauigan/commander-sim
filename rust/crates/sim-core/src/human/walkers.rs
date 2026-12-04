@@ -17,6 +17,9 @@
 //!   ask nothing.
 //! - **Venser, the Sojourner**: +2 the permanent you own to exile until the next end step, -1 (the AI's creatures-can't-be-
 //!   blocked flag, which a person never got), -8 the emblem.
+//! - **Liliana of the Veil**: +1 (the AI's: a person chooses their discard), -2 the target player (any, you included),
+//!   -6 the target player (any, you included), then the piles (split them yourself, one answer per permanent, or the
+//!   AI's value-balanced split; the target picks the pile it sacrifices).
 //! - **Elspeth, Knight-Errant**: +1 the Soldier, +1 the creature that gets +3/+3 and flying (asked once, before the
 //!   loyalty is paid; legal again, and any ward paid, as the ability resolves), -8 the emblem.
 //!
@@ -30,6 +33,7 @@ use crate::engine::chars::card_types;
 use crate::engine::values::{colors_of, protected_from, untargetable};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::rules;
 use crate::impls::yoshimaru_p7 as emp;
 use crate::state::{DataKey, Game, Val};
 
@@ -113,6 +117,15 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
                 -7,
                 "each player shuffles their hand and graveyard into their library, then draws seven cards",
                 arzakon_minus7,
+            ),
+        ]),
+        "Liliana of the Veil" => walker(&[
+            (1, "each player discards a card", lotv_plus),
+            (-2, "target player sacrifices a creature", lotv_minus2),
+            (
+                -6,
+                "separate all permanents target player controls into two piles; that player sacrifices all permanents in the pile of their choice",
+                lotv_minus6,
             ),
         ]),
         "Sorin, Vengeful Bloodlord" => {
@@ -580,6 +593,65 @@ fn emperor_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
             }
         }
         Ok(())
+    })
+}
+
+// ------------------------------------------------------------------ Liliana of the Veil
+/// +1: each player discards a card (the AI's resolution: a person is asked what to discard)
+fn lotv_plus(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    go(move |g| crate::impls::t3::lotv_plus(g, p, m))
+}
+
+/// the target player (any, you included) the person picks for Liliana's -2 or -6, before the loyalty is paid (None:
+/// cancelled)
+fn lotv_target(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<PlayerId>> {
+    let ps: Vec<PlayerId> =
+        g.players.iter().filter(|q| q.alive).map(|q| q.id).filter(|&q| legal::player_targetable(g, q)).collect();
+    let labels: Vec<String> =
+        ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+    Ok(choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)?.map(|k| ps[k]))
+}
+
+/// -2: the person picks the target player (any, you included) before the loyalty is paid; that player sacrifices a
+/// creature of their choice (a person is asked, an AI seat sacrifices the one it values least)
+fn lotv_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    let Some(q) = lotv_target(g, p, "Liliana of the Veil -2: which player sacrifices a creature?")? else {
+        return Ok(Ready::Cancel);
+    };
+    go(move |g| {
+        if g.player(q).alive {
+            crate::engine::zones::edict(g, q, false)?;
+        }
+        Ok(())
+    })
+}
+
+/// -6: the person picks the target player (any, you included) before the loyalty is paid. As it resolves they may
+/// separate the piles themselves (one answer per permanent) or leave it to the AI's value-balanced split; the target,
+/// a person or an AI seat, picks the pile it sacrifices.
+fn lotv_minus6(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    let Some(q) = lotv_target(g, p, "Liliana of the Veil -6: which player separates their permanents into two piles?")?
+    else {
+        return Ok(Ready::Cancel);
+    };
+    go(move |g| {
+        if !g.player(q).alive {
+            return Ok(());
+        }
+        let stuff = rules::stuff_of(g, q);
+        let own = stuff.len() >= 2 && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
+        let piles = if own {
+            let (mut a, mut b) = (vec![], vec![]);
+            for s in stuff {
+                let labels = vec!["Pile 1".to_string(), "Pile 2".to_string()];
+                let prompt = format!("Liliana of the Veil -6: {} goes in which pile?", rules::stuff_list(g, &[s]));
+                if choices::choose_one(g, p, "choose", &prompt, &labels)? == 0 { a.push(s) } else { b.push(s) }
+            }
+            (a, b)
+        } else {
+            rules::lotv_piles(g, q)
+        };
+        rules::lotv_ult_at(g, p, q, piles)
     })
 }
 

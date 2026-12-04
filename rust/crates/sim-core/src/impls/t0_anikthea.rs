@@ -815,11 +815,10 @@ fn tanuki_channel(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn tanuki_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(c) = g.db.id(TANUKI) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !crate::engine::mana::pay(g, p, 2, "G", false)? {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !crate::engine::mana::pay(g, p, 2, "G", false)? {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Greater Tanuki", g.player(p).name);
     crate::engine::zones::land_ramp(g, p, 1, true)?;
     Ok(true)

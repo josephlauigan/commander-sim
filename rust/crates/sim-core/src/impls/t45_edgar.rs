@@ -30,7 +30,7 @@
 //!   yours enters (tokens too): your best creature gets +1/+1 until end of turn.
 //! - Knight of the Ebon Legion: your end step, a +1/+1 counter if a player lost 4 or more life this turn (its pump is
 //!   compiled).
-//! - Markov Baron: madness {2}{B} when discarded (the anthem, lifelink and convoke are compiled / tags).
+//! - Markov Baron: madness {2}{B} when discarded (`impls/madness.rs`; the anthem, lifelink and convoke are compiled / tags).
 //! - New Blood: gain control of the best opposing creature; it becomes a Vampire. Left out: the rest of the text
 //!   change (its other words naming the replaced type).
 //! - Olivia's Wrath: each non-Vampire creature gets -X/-X until end of turn, X the Vampires you control (cast when it
@@ -83,7 +83,6 @@ const DAMN: &str = "Damn";
 const EMERITUS: &str = "Emeritus of Woe // Demonic Tutor";
 const FORERUNNER: &str = "Forerunner of the Legion";
 const KNIGHT: &str = "Knight of the Ebon Legion";
-const BARON: &str = "Markov Baron";
 const NEW_BLOOD: &str = "New Blood";
 const WRATH: &str = "Olivia's Wrath";
 const SORIN: &str = "Sorin, Imperious Bloodlord";
@@ -598,22 +597,6 @@ fn knight_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let lost = g.players.iter().any(|q| q.lost_turn.is_some_and(|x| x.0 == st && x.1 >= 4));
     if p == owner(g, src) && live(g, src) && lost && trigger_window(g, p, Some(src), "a +1/+1 counter", None)? {
         repl::put_plus(g, src, 1);
-    }
-    Ok(())
-}
-
-// ------------------------------------------------------------------ Markov Baron: madness
-/// discarded Markov Baron (kefka::discarded, every discard path): cast it for {2}{B}, or it stays in the graveyard
-pub fn madness(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    for &c in cards {
-        if g.over || !g.player(q).alive || cname(g, c) != BARON || !g.player(q).gy.contains(&c) {
-            continue;
-        }
-        if !can_pay_spell(g, q, c, 2, "B", false) || !pay_spell(g, q, c, 2, "B", false)? {
-            continue;
-        }
-        crate::glog!(g, "    {} casts Markov Baron for its madness cost", g.player(q).name);
-        cast_card(g, q, c, "escape", Ctx::default())?;
     }
     Ok(())
 }

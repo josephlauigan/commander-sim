@@ -131,8 +131,8 @@ fn table_with_probe(keys: &[&str], seed: u64) -> Game {
     table_hooks(keys, seed, |_, _| {})
 }
 
-fn discard_table() -> Game {
-    table_with_probe(&["tymna_thrasios", "sheoldred"], 7)
+fn gix_table() -> Game {
+    table_with_probe(&["gix", "sheoldred"], 7)
 }
 
 fn names(g: &Game, cs: &[CardId]) -> Vec<String> {
@@ -162,7 +162,7 @@ const NINE: [&str; 9] = [
 // ======================================================== 1. choose_discards
 #[test]
 fn choose_discards_restores_the_hand_in_order_and_never_offers_an_exiled_card() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     let hs = hand(&mut g, P1, &["Dark Ritual", "Counterspell", "Island", "Lightning Bolt", "Swords to Plowshares"]);
     g.player_mut(P1).impulse.push(hs[2]); // the Island is exiled and playable
@@ -192,7 +192,7 @@ fn choose_discards_restores_the_hand_in_order_and_never_offers_an_exiled_card() 
 
 #[test]
 fn choose_discards_never_returns_a_card_twice() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     hand(&mut g, P1, &NINE);
     // a chooser that always asks for the first card it is shown
@@ -207,8 +207,8 @@ fn choose_discards_never_returns_a_card_twice() {
 fn discard_worst_batch_equals_sequential_with_agent_stolen_and_exiled_cards_in_the_hand() {
     for seed in 1..=6u64 {
         for n in 1..=3u32 {
-            let mut a = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
-            let mut b = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
+            let mut a = table_with_probe(&["gix", "sheoldred"], seed);
+            let mut b = table_with_probe(&["gix", "sheoldred"], seed);
             for g in [&mut a, &mut b] {
                 g.player_mut(P1).hand.clear();
                 let hs = hand(g, P1, &NINE);
@@ -234,7 +234,7 @@ fn discard_worst_batch_equals_sequential_with_agent_stolen_and_exiled_cards_in_t
 #[test]
 fn stolen_and_agent_cards_are_never_discarded_by_any_chooser() {
     for seed in 1..=4u64 {
-        let mut g = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
+        let mut g = table_with_probe(&["gix", "sheoldred"], seed);
         perm(&mut g, P0, PROBE);
         g.player_mut(P1).hand.clear();
         let real = hand(&mut g, P1, &["Counterspell"])[0];
@@ -258,7 +258,7 @@ fn stolen_and_agent_cards_are_never_discarded_by_any_chooser() {
 
 #[test]
 fn a_person_with_only_exiled_cards_in_hand_is_asked_nothing() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     let ex = hand(&mut g, P1, &["Dark Ritual"])[0];
     g.player_mut(P1).impulse.push(ex);
@@ -270,8 +270,8 @@ fn a_person_with_only_exiled_cards_in_hand_is_asked_nothing() {
 
 #[test]
 fn discard_random_zero_and_beyond_the_hand_make_the_old_loops_rng_calls() {
-    let mut a = discard_table();
-    let mut b = discard_table();
+    let mut a = gix_table();
+    let mut b = gix_table();
     for g in [&mut a, &mut b] {
         g.player_mut(P1).hand.clear();
         hand(g, P1, &["Island", "Dark Ritual"]);
@@ -297,7 +297,7 @@ fn discard_random_zero_and_beyond_the_hand_make_the_old_loops_rng_calls() {
 // filters by id and hides it.
 #[test]
 fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_worst() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     let sw = hand(&mut g, P1, &["Swamp", "Swamp"])[0];
     g.player_mut(P1).impulse.push(sw); // ONE of the two Swamps is the exiled card
@@ -308,13 +308,13 @@ fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_worst() {
 
 #[test]
 fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_cards_and_random() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     let sw = hand(&mut g, P1, &["Swamp", "Swamp"])[0];
     g.player_mut(P1).impulse.push(sw);
     zones::discard_cards(&mut g, P1, &[sw]).unwrap();
     assert_eq!(g.player(P1).gy.len(), 1, "discard_cards of the real Swamp");
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     let sw = hand(&mut g, P1, &["Swamp", "Swamp"])[0];
     g.player_mut(P1).impulse_long.push((sw, 3));
@@ -325,7 +325,7 @@ fn adv_dup_id_exiled_copy_hides_the_real_copy_from_discard_cards_and_random() {
 #[test]
 fn adv_dup_id_cleanup_counts_the_real_copy() {
     // eight real cards (a Swamp among them) and the exiled-and-playable Swamp: the hand is over seven
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P0, &NINE[..8]);
@@ -340,7 +340,7 @@ fn adv_dup_id_cleanup_counts_the_real_copy() {
 // ======================================================== 2. the held queue
 #[test]
 fn a_hook_that_discards_again_runs_cleanly_and_leaves_nothing_held() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     perm(&mut g, P0, HOOK2);
     g.player_mut(P1).hand.clear();
@@ -360,7 +360,7 @@ fn a_hook_that_discards_again_runs_cleanly_and_leaves_nothing_held() {
 
 #[test]
 fn a_failing_run_now_hook_does_not_leave_the_hold_raised() {
-    let mut g = table_hooks(&["tymna_thrasios", "sheoldred"], 7, |r, db| {
+    let mut g = table_hooks(&["gix", "sheoldred"], 7, |r, db| {
         let c = r.card(db, HOOK2).unwrap();
         c.discard = Some(failing_discard);
         *c = c.at_once(Event::Discard);
@@ -375,7 +375,7 @@ fn a_failing_run_now_hook_does_not_leave_the_hold_raised() {
 
 #[test]
 fn liliana_plus_two_players_the_active_players_trigger_resolves_first() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     let li = perm(&mut g, P0, "Liliana of the Veil");
     g.active = Some(P0);
@@ -395,7 +395,7 @@ fn liliana_plus_two_players_the_active_players_trigger_resolves_first() {
 fn cleanup_ends_when_every_pass_draws_more_cards_than_it_discards() {
     // a payoff that draws two for every discard event: the hand is over seven after each pass. The loop is bounded by
     // the engine's step budget (and the library), never a hang
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, HOOK2);
     g.active = Some(P0);
     g.work_cap = g.work + 400;
@@ -408,7 +408,7 @@ fn cleanup_ends_when_every_pass_draws_more_cards_than_it_discards() {
 
 #[test]
 fn adv_person_cleanup_loops_while_over_seven() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     g.active = Some(P0);
     g.humans.add(
@@ -428,7 +428,7 @@ fn adv_person_cleanup_loops_while_over_seven() {
 // ======================================================== 5. Necropotence
 #[test]
 fn two_necropotences_exile_the_card_once() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, NECRO);
     perm(&mut g, P0, NECRO);
     g.player_mut(P0).hand.clear();
@@ -440,7 +440,7 @@ fn two_necropotences_exile_the_card_once() {
 
 #[test]
 fn an_opponents_necropotence_does_not_take_your_discard() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P1, NECRO);
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P0, &["Dark Ritual"]);
@@ -452,7 +452,7 @@ fn an_opponents_necropotence_does_not_take_your_discard() {
 #[test]
 fn a_phased_out_or_neutered_necropotence_exiles_nothing() {
     for neutered in [false, true] {
-        let mut g = discard_table();
+        let mut g = gix_table();
         let m = perm(&mut g, P0, NECRO);
         if neutered {
             g.perm_mut(m).neutered = true;
@@ -469,7 +469,7 @@ fn a_phased_out_or_neutered_necropotence_exiles_nothing() {
 
 #[test]
 fn necropotence_and_a_discarded_blightsteel_no_card_in_two_places() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, NECRO);
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P0, &["Blightsteel Colossus", "Dark Ritual"]);
@@ -482,7 +482,7 @@ fn necropotence_and_a_discarded_blightsteel_no_card_in_two_places() {
 #[test]
 fn a_necropotence_cleanup_after_the_delivery_exiles_every_discard_and_keeps_seven() {
     // the end step's delivery put cards in hand; the cleanup then discards the excess, each exiled by the trigger
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, NECRO);
     perm(&mut g, P0, PROBE);
     g.active = Some(P0);
@@ -502,7 +502,7 @@ fn a_necropotence_cleanup_after_the_delivery_exiles_every_discard_and_keeps_seve
 // ======================================================== 7. Tergrid
 #[test]
 fn two_tergrids_take_a_discarded_card_once() {
-    let mut g = table_with_probe(&["tymna_thrasios", "sheoldred", "urdragon"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
     perm(&mut g, P0, TERGRID);
     perm(&mut g, P2, TERGRID);
     g.player_mut(P1).hand.clear();
@@ -516,7 +516,7 @@ fn two_tergrids_take_a_discarded_card_once() {
 #[test]
 fn tergrid_and_necropotence_never_put_one_card_in_two_places() {
     // the discarder's own Necropotence loses to the inline steal (L9); the card is on the battlefield only
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, TERGRID);
     perm(&mut g, P1, NECRO);
     g.player_mut(P1).hand.clear();
@@ -529,7 +529,7 @@ fn tergrid_and_necropotence_never_put_one_card_in_two_places() {
 
 #[test]
 fn a_commander_discard_is_not_stolen_and_not_exiled() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, TERGRID);
     perm(&mut g, P1, NECRO);
     let cmd = g.player(P1).cmd;
@@ -545,7 +545,7 @@ fn a_commander_discard_is_not_stolen_and_not_exiled() {
 // ======================================================== 9. the events
 #[test]
 fn cards_to_gy_is_for_the_cards_that_reached_a_graveyard_only_commander() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     let cmd = g.player(P0).cmd;
     g.player_mut(P0).cmd_in_zone = false;
@@ -567,7 +567,7 @@ fn cards_to_gy_is_for_the_cards_that_reached_a_graveyard_only_commander() {
 
 #[test]
 fn adv_cards_to_gy_leaves_out_a_discarded_blightsteel() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P0, &["Blightsteel Colossus", "Dark Ritual"]);
@@ -580,7 +580,7 @@ fn adv_cards_to_gy_leaves_out_a_discarded_blightsteel() {
 
 #[test]
 fn the_batch_event_lists_every_discarded_card_in_the_order_given_and_never_fires_empty() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     g.player_mut(P1).hand.clear();
     let hs = hand(&mut g, P1, &["Dark Ritual", "Counterspell", "Island"]);
@@ -597,7 +597,7 @@ fn the_batch_event_lists_every_discarded_card_in_the_order_given_and_never_fires
 #[test]
 fn two_copies_of_one_card_discarded_in_one_call_are_two_discards() {
     // a CardId is a definition: two Swamps in the hand are the same id twice
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     g.player_mut(P1).hand.clear();
     let sw = hand(&mut g, P1, &["Swamp", "Swamp", "Island"])[0];
@@ -611,7 +611,7 @@ fn two_copies_of_one_card_discarded_in_one_call_are_two_discards() {
 // ======================================================== madness path unchanged
 #[test]
 fn markov_baron_madness_is_still_cast_from_a_discard_inside_the_hold() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     lands(&mut g, P0, "Swamp", 3, false);
     g.player_mut(P0).hand.clear();
@@ -627,7 +627,7 @@ fn markov_baron_madness_is_still_cast_from_a_discard_inside_the_hold() {
 // ======================================================== 8. drift: decks that already had a Discard hook
 #[test]
 fn per_card_payoffs_fire_once_for_each_card_of_a_batch() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     for n in ["Sangromancer", "Liliana's Caress", "Megrim", "Geth's Grimoire", "Waste Not"] {
         perm(&mut g, P0, n);
     }
@@ -648,7 +648,7 @@ fn per_card_payoffs_fire_once_for_each_card_of_a_batch() {
 
 #[test]
 fn adv_gitrog_draws_once_for_a_batch_of_land_cards() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P1, "The Gitrog Monster");
     g.player_mut(P1).hand.clear();
     let hs = hand(&mut g, P1, &["Swamp", "Island"]);
@@ -661,8 +661,8 @@ fn adv_gitrog_draws_once_for_a_batch_of_land_cards() {
 #[test]
 fn smallpox_makes_each_player_choose_and_each_discard_is_its_own_event() {
     for seed in 1..=4u64 {
-        let mut a = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
-        let mut b = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
+        let mut a = table_with_probe(&["gix", "sheoldred"], seed);
+        let mut b = table_with_probe(&["gix", "sheoldred"], seed);
         perm(&mut a, P0, PROBE);
         for g in [&mut a, &mut b] {
             g.player_mut(P0).hand.clear();
@@ -684,7 +684,7 @@ fn smallpox_makes_each_player_choose_and_each_discard_is_its_own_event() {
 #[test]
 fn a_person_opponent_is_still_asked_for_an_each_opponent_discard_and_three_players_all_choose() {
     // Rank Rat: when it enters, each opponent discards a card
-    let mut g = table_with_probe(&["tymna_thrasios", "sheoldred", "urdragon"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
     g.player_mut(P1).hand.clear();
     g.player_mut(P2).hand.clear();
     hand(&mut g, P1, &["Island", "Dark Ritual", "Counterspell"]);
@@ -705,7 +705,7 @@ fn a_person_opponent_is_still_asked_for_an_each_opponent_discard_and_three_playe
     assert!(!h.asked().is_empty(), "the person is prompted");
     assert_eq!(gy_names(&g, P1), ["Counterspell"], "and their pick is the card discarded");
     assert_eq!(g.player(P2).gy.len(), 1, "the AI opponent discards one, by choice");
-    let mut twin = table_with_probe(&["tymna_thrasios", "sheoldred", "urdragon"], 7);
+    let mut twin = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
     twin.player_mut(P2).hand.clear();
     hand(&mut twin, P2, &NINE);
     cast::discard_worst(&mut twin, P2, 1).unwrap();
@@ -715,8 +715,8 @@ fn a_person_opponent_is_still_asked_for_an_each_opponent_discard_and_three_playe
 #[test]
 fn mind_twist_stays_random_and_is_one_batch() {
     for seed in 1..=4u64 {
-        let mut a = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
-        let mut b = table_with_probe(&["tymna_thrasios", "sheoldred"], seed);
+        let mut a = table_with_probe(&["gix", "sheoldred"], seed);
+        let mut b = table_with_probe(&["gix", "sheoldred"], seed);
         perm(&mut a, P0, PROBE);
         for g in [&mut a, &mut b] {
             g.player_mut(P1).hand.clear();
@@ -742,7 +742,7 @@ fn mind_twist_stays_random_and_is_one_batch() {
 // ======================================================== counts that read the raw hand (A1 now skips the exiled card)
 #[test]
 fn adv_dark_deal_draws_the_real_cards_discarded_minus_one() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     g.player_mut(P1).hand.clear();
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P1, &["Island", "Dark Ritual", "Counterspell", "Lightning Bolt"]);
@@ -756,7 +756,7 @@ fn adv_dark_deal_draws_the_real_cards_discarded_minus_one() {
 
 #[test]
 fn adv_pyretic_charge_pumps_for_the_cards_really_discarded() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     let bear = perm(&mut g, P0, "Llanowar Elves");
     g.player_mut(P0).hand.clear();
     let hs = hand(&mut g, P0, &["Island", "Dark Ritual"]);
@@ -772,7 +772,7 @@ fn adv_pyretic_charge_pumps_for_the_cards_really_discarded() {
 // ======================================================== 9. the order of one discard event
 #[test]
 fn one_event_runs_per_card_hooks_then_cards_to_gy_then_the_batch_then_tergrid() {
-    let mut g = discard_table();
+    let mut g = gix_table();
     perm(&mut g, P0, PROBE);
     perm(&mut g, P0, TERGRID);
     g.player_mut(P1).hand.clear();

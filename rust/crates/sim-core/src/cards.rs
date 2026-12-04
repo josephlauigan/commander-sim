@@ -468,6 +468,16 @@ pub fn engine_made() -> Vec<RawCard> {
     hf.tags.insert("leg".to_string(), TagValue::Flag(true));
     hf.derived = hf.compute_derived();
     out.push(hf);
+    // Tergrid's back face (impls/opp_discard.rs `LANTERN`): a legendary artifact, {3}{B}
+    let mut tl = r.clone();
+    tl.name = "Tergrid's Lantern".into();
+    tl.types = "A".into();
+    tl.generic = 3;
+    tl.pips = "B".into();
+    tl.tags = indexmap::IndexMap::new();
+    tl.tags.insert("leg".to_string(), TagValue::Flag(true));
+    tl.derived = tl.compute_derived();
+    out.push(tl);
     // the back faces mine.py's prepared cards cast copies of, when the card data has no card of that name
     // (engine.back_face: `CD(name, 'I' if instant else 'S', '0', '')`)
     for (name, types) in [("Ancestral Recall", "I"), ("Wild Idea", "S")] {
