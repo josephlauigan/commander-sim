@@ -1,4 +1,4 @@
-# Thraximundar (deck key `thraximundar`) — findings (living file)
+# Thraximundar (deck key `thraximundar`, `marchesa` until 2026-12-03) — findings (living file)
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tried and why it did or didn't
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs the deck's matched

@@ -1068,7 +1068,7 @@ Commander list above.
 
 ## Marchesa, the Black Rose
 
-Deck key `thraximundar`, `decklists/JD/thraximundar_sacrifice.md`.
+Deck key `thraximundar` (it was `marchesa` until 2026-12-03), `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Changes
 
@@ -1081,7 +1081,7 @@ Deck key `thraximundar`, `decklists/JD/thraximundar_sacrifice.md`.
 
 ## Thraximundar — Grixis Sacrifice and Recursion
 
-Deck key `thraximundar`, `decklists/JD/thraximundar_sacrifice.md`.
+Deck key `thraximundar` (it was `marchesa` until 2026-12-03), `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Changes
 

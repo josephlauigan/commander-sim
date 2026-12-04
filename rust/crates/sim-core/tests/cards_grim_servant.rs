@@ -14,7 +14,7 @@ const GS: &str = "Grim Servant";
 const MARCHESA: &str = "Marchesa, the Black Rose";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
-/// P0 plays the marchesa deck (UBR); the opponents have empty boards
+/// P0 plays the thraximundar deck (UBR); the opponents have empty boards
 fn tbl() -> Game {
     table(&["thraximundar", "yshtola", "sauron"])
 }

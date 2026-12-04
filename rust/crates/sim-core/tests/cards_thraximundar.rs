@@ -17,7 +17,7 @@ mod thraximundar_tests {
     const THRAX: &str = "Thraximundar";
     const MIKAEUS: &str = "Mikaeus, the Unhallowed";
 
-    /// P0 plays the marchesa deck (UBR) with Thraximundar on the battlefield; P1 and P2 have empty boards
+    /// P0 plays the thraximundar deck (UBR) with Thraximundar on the battlefield; P1 and P2 have empty boards
     fn tbl() -> (Game, PermId) {
         let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         let t = perm(&mut g, P0, THRAX);

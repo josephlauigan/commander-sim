@@ -201,8 +201,8 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "marchesa: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
-    "marchesa: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "thraximundar: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
+    "thraximundar: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
@@ -235,7 +235,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (
-        "marchesa: Arnim Zola, Bio-Fanatic",
+        "thraximundar: Arnim Zola, Bio-Fanatic",
         "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
 ];

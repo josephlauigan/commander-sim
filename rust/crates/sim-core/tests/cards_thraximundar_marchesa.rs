@@ -23,7 +23,7 @@ mod thraximundar_marchesa_tests {
     const MARCHESA: &str = "Marchesa, the Black Rose";
     const MIKAEUS: &str = "Mikaeus, the Unhallowed";
 
-    /// P0 plays the marchesa deck's seat, with a log kept
+    /// P0 plays the thraximundar deck's seat, with a log kept
     fn tbl() -> Game {
         let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         g.log = Some(vec![]);

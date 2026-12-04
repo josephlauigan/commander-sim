@@ -11,7 +11,7 @@ use sim_core::state::Ctx;
 
 const UNSUMMON: &str = "Unsummon";
 
-/// P0 plays the marchesa deck (UBR); P1 is Y'shtola's, P2 Sauron's
+/// P0 plays the thraximundar deck (UBR); P1 is Y'shtola's, P2 Sauron's
 fn tbl() -> Game {
     table(&["thraximundar", "yshtola", "sauron"])
 }
