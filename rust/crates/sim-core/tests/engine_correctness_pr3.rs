@@ -704,3 +704,95 @@ fn gamble_discarding_a_permanent_card_lets_an_opposing_tergrid_take_it() {
     assert!(!g.player(P0).gy.contains(&others[0]), "Tergrid took it: {:?}", g.log);
     assert_eq!(perms_named(&g, P1, "Sol Ring").len(), 1, "it is on the battlefield under Tergrid's controller");
 }
+
+// ================================================================== Mardu Charm discards through the discard path
+/// Mardu Charm's discard mode before this change: the raw hand, the card moved by hand, nothing else
+fn old_mardu_discard(g: &mut Game, p: PlayerId) {
+    use sim_core::engine::tutors::card_worth;
+    use sim_core::engine::values::threat;
+    use sim_core::engine::zones::max_by;
+    let os: Vec<PlayerId> = g.opps(p).collect();
+    let q = max_by(&os, |q| threat(g, p, q)).unwrap();
+    let cs: Vec<CardId> =
+        g.player(q).hand.iter().copied().filter(|&x| !g.db.get(x).creature && !g.db.get(x).land).collect();
+    if let Some(x) = max_by(&cs, |x| card_worth(g, q, x, false)) {
+        let pl = g.player_mut(q);
+        if let Some(i) = pl.hand.iter().position(|&y| y == x) {
+            pl.hand.remove(i);
+        }
+        pl.gy.push(x);
+        sim_core::glog!(g, "    {} discards {}", g.player(q).name, g.db.get(x).name);
+    }
+}
+
+const MARDU_HANDS: [&[&str]; 4] = [
+    &["Counterspell", "Grave Titan", "Island", "Demonic Tutor", "Swamp"],
+    &["Lightning Bolt", "Sol Ring", "Swamp", "Dark Ritual", "Vampire Nighthawk", "Brainstorm"],
+    &["Swamp", "Island", "Grave Titan"],
+    &["Counterspell", "Counterspell", "Demonic Tutor", "Sol Ring"],
+];
+
+#[test]
+fn mardu_charm_discard_picks_the_same_card_as_the_old_code_with_no_exiled_cards() {
+    for (n, cards) in MARDU_HANDS.iter().enumerate() {
+        for seed in 0..4u64 {
+            let mut g = table_with(&["gix", "sheoldred"], seed, 40);
+            g.log = Some(vec![]);
+            g.player_mut(P1).hand.clear();
+            hand(&mut g, P1, cards);
+            let (mut a, mut b) = (g.clone(), g.clone());
+            sim_core::impls::partials::mardu_discard(&mut a, P0).unwrap();
+            old_mardu_discard(&mut b, P0);
+            let (pa, pb) = (a.player(P1), b.player(P1));
+            let why = format!("hand {n}, seed {seed}");
+            assert_eq!(pa.hand, pb.hand, "{why}: the same card is discarded");
+            assert_eq!(pa.gy, pb.gy, "{why}");
+            assert_eq!(pa.library, pb.library, "{why}");
+            assert_eq!(a.log, b.log, "{why}");
+            assert_eq!(a.rng.clone().next_u64(), b.rng.clone().next_u64(), "{why}: Mardu Charm draws no random number");
+            // (a hand with no noncreature, nonland card loses nothing)
+            let discarded = !pa.gy.is_empty();
+            assert_eq!(pa.discarded_turn.is_some(), discarded, "{why}: the discard is recorded now");
+            assert!(pb.discarded_turn.is_none(), "{why}");
+        }
+    }
+}
+
+#[test]
+fn mardu_charm_never_takes_an_exiled_card_held_in_hand() {
+    use sim_core::engine::tutors::card_worth;
+    let mut g = table_with(&["gix", "sheoldred"], 7, 40);
+    g.player_mut(P1).hand.clear();
+    let cards = hand(&mut g, P1, &["Lightning Bolt", "Demonic Tutor"]);
+    let (real, exiled) = (cards[0], cards[1]);
+    assert!(card_worth(&g, P1, exiled, false) > card_worth(&g, P1, real, false), "the exiled card is the better one");
+    g.player_mut(P1).impulse.push(exiled); // exiled with "you may play it this turn": held in the hand list
+    sim_core::impls::partials::mardu_discard(&mut g, P0).unwrap();
+    assert!(g.player(P1).gy.contains(&real) && !g.player(P1).gy.contains(&exiled), "{:?}", g.log);
+    assert!(g.player(P1).hand.contains(&exiled));
+}
+
+#[test]
+fn mardu_charm_discard_is_one_discard_event() {
+    let mut g = table_probe(&["gix", "sheoldred"], 7);
+    perm(&mut g, P0, PROBE);
+    hand(&mut g, P1, &["Lightning Bolt"]);
+    sim_core::impls::partials::mardu_discard(&mut g, P0).unwrap();
+    let l = logged();
+    assert_eq!(l.len(), 3, "{l:?}");
+    assert_eq!(l[0], "discard Lightning Bolt p1");
+    assert!(l[1].starts_with("togy Lightning Bolt p1"), "{l:?}");
+    assert_eq!(l[2], "batch Lightning Bolt p1");
+    assert_eq!(g.player(P1).discarded_turn, Some(g.turn_stamp()));
+}
+
+#[test]
+fn mardu_charm_discarding_a_permanent_card_lets_tergrid_take_it() {
+    let mut g = table_with(&["gix", "sheoldred"], 7, 40);
+    perm(&mut g, P0, TERGRID);
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Sol Ring"]);
+    sim_core::impls::partials::mardu_discard(&mut g, P0).unwrap();
+    assert!(g.player(P1).gy.is_empty(), "Tergrid took it: {:?}", g.log);
+    assert_eq!(perms_named(&g, P0, "Sol Ring").len(), 1, "it is on the battlefield under Tergrid's controller");
+}

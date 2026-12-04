@@ -763,16 +763,7 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     if ctx.mode == Some("discard") {
-        let os: Vec<PlayerId> = g.opps(p).collect();
-        let q = max_by(&os, |q| threat(g, p, q)).unwrap();
-        let cs: Vec<CardId> =
-            g.player(q).hand.iter().copied().filter(|&x| !g.db.get(x).creature && !g.db.get(x).land).collect();
-        if let Some(x) = max_by(&cs, |x| card_worth(g, q, x, false)) {
-            let pl = g.player_mut(q);
-            remove_card(&mut pl.hand, x);
-            pl.gy.push(x);
-            crate::glog!(g, "    {} discards {}", pname(g, q), g.db.get(x).name);
-        }
+        mardu_discard(g, p)?;
         return Ok("gy");
     }
     let spec =
@@ -781,6 +772,22 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         eot_kw(g, m, "first strike");
     }
     Ok("gy")
+}
+
+/// Mardu Charm's third mode: the most threatening opponent reveals their hand; p takes the noncreature, nonland card worth
+/// most among the cards really in it (`hand_proper`); one discard event (`zones::discard_cards`)
+pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
+    let os: Vec<PlayerId> = g.opps(p).collect();
+    let q = max_by(&os, |q| threat(g, p, q)).unwrap();
+    let cs: Vec<CardId> = crate::engine::values::hand_proper(g, q)
+        .into_iter()
+        .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
+        .collect();
+    if let Some(x) = max_by(&cs, |x| card_worth(g, q, x, false)) {
+        crate::glog!(g, "    {} discards {}", pname(g, q), g.db.get(x).name);
+        crate::engine::zones::discard_cards(g, q, &[x])?;
+    }
+    Ok(())
 }
 
 /// Bug fix (phase 6): Python's resolve reads `ctx['mode']` for the discard mode, which nothing sets, so the charm
