@@ -10,6 +10,7 @@ use play_common::*;
 use sim_core::cards::{Colors, Types};
 use sim_core::engine::chars;
 use sim_core::engine::control::{Duration, gain_control};
+use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::turn;
 use sim_core::engine::zones;
 use sim_core::flow::Res;
@@ -46,6 +47,12 @@ fn probe_togy(g: &mut Game, _s: Src, q: PlayerId, cards: &[CardId]) -> Res {
     Ok(())
 }
 
+fn probe_batch(g: &mut Game, _s: Src, q: PlayerId, cards: &[CardId]) -> Res {
+    let names: Vec<String> = cards.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+    log(format!("batch {} p{}", names.join(","), q.0));
+    Ok(())
+}
+
 /// the probe's land-play event: whether the newest land of the player's was tapped when the event ran
 fn probe_land_play(g: &mut Game, _s: Src, p: PlayerId, c: CardId) -> Res {
     let tapped = g.player(p).lands.last().is_some_and(|&l| g.perm(l).tapped);
@@ -70,6 +77,7 @@ fn table_probe(keys: &[&str], seed: u64) -> Game {
     let c = r.card(&g.db, PROBE).unwrap();
     c.discard = Some(probe_discard);
     c.cards_to_gy = Some(probe_togy);
+    c.discard_batch = Some(probe_batch);
     c.end_step = Some(probe_end);
     c.land_play = Some(probe_land_play);
     let c = r.card(&g.db, PROBE2).unwrap();
@@ -594,4 +602,105 @@ fn agadeem_a_person_is_asked_to_pay_3_life_and_pays() {
     let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).expect("the land is on the battlefield");
     assert_eq!(g.player(P0).life, 37, "paid 3 life: {:?}", g.log);
     assert!(!g.perm(l).tapped, "paid, so untapped");
+}
+
+// ================================================================== Gamble discards through the discard path
+const TERGRID: &str = "Tergrid, God of Fright // Tergrid's Lantern";
+
+/// the discard of Gamble before this change (PR2's body), kept as the reference: no `hand_proper`, the card moved by
+/// hand, the event numbered and its entry queued, the Discard hook fired, nothing else
+fn old_gamble_discard(g: &mut Game, p: PlayerId, c: CardId) {
+    let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
+    if let Some(&x) = g.rng.choice(&rest) {
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.hand.iter().position(|&y| y == x) {
+            pl.hand.remove(i);
+        }
+        pl.gy.push(x);
+        g.discard_events += 1;
+        let ev = g.discard_events;
+        g.player_mut(p).discard_pending.push((x, ev));
+        sim_core::glog!(g, "    Gamble discards {}", g.db.get(x).name);
+        if !g.hooks.is_empty() {
+            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev }).unwrap();
+        }
+    }
+}
+
+/// P0 holds Gamble and `others` (the library emptied: nothing for Gamble's tutor to find)
+fn gamble_hand(g: &mut Game, others: &[&str]) -> (CardId, Vec<CardId>) {
+    g.player_mut(P0).hand.clear();
+    g.player_mut(P0).library.clear();
+    let gamble = hand(g, P0, &["Gamble"])[0];
+    (gamble, hand(g, P0, others))
+}
+
+#[test]
+fn gamble_discard_draws_the_same_card_as_the_old_code_with_no_exiled_cards() {
+    for seed in 0..32u64 {
+        let mut g = table_with(&["gix", "sheoldred"], seed, 40);
+        g.log = Some(vec![]);
+        let (gamble, _) = gamble_hand(&mut g, &["Swamp", "Dark Ritual", "Sol Ring", "Lightning Bolt", "Counterspell"]);
+        let (mut a, mut b) = (g.clone(), g.clone());
+        sim_core::impls::fixes::gamble_discard(&mut a, P0, gamble).unwrap();
+        old_gamble_discard(&mut b, P0, gamble);
+        let (pa, pb) = (a.player(P0), b.player(P0));
+        assert_eq!(pa.hand, pb.hand, "seed {seed}: the same card is discarded");
+        assert_eq!(pa.gy, pb.gy, "seed {seed}");
+        assert_eq!(pa.library, pb.library, "seed {seed}");
+        assert_eq!(format!("{:?}", pa.exile), format!("{:?}", pb.exile), "seed {seed}");
+        assert_eq!(pa.discard_pending, pb.discard_pending, "seed {seed}: the same entry, the same event number");
+        assert_eq!(a.discard_events, b.discard_events, "seed {seed}: one event, counted once");
+        assert_eq!(a.log, b.log, "seed {seed}");
+        assert_eq!(a.rng.clone().next_u64(), b.rng.clone().next_u64(), "seed {seed}: no extra random draw");
+        assert_eq!((g.player(P1).life, a.player(P1).life, b.player(P1).life), (40, 40, 40));
+        assert!(pa.discarded_turn.is_some() && pb.discarded_turn.is_none(), "seed {seed}: the discard is recorded now");
+    }
+}
+
+#[test]
+fn gamble_never_discards_an_exiled_card_held_in_hand() {
+    for seed in 0..32u64 {
+        let mut g = table_with(&["gix", "sheoldred"], seed, 40);
+        let (gamble, others) = gamble_hand(&mut g, &["Swamp", "Lightning Bolt"]);
+        let (real, exiled) = (others[0], others[1]);
+        g.player_mut(P0).impulse.push(exiled); // exiled with "you may play it this turn": held in the hand list
+        sim_core::impls::fixes::gamble_discard(&mut g, P0, gamble).unwrap();
+        assert!(g.player(P0).gy.contains(&real) && !g.player(P0).gy.contains(&exiled), "seed {seed}");
+        assert!(g.player(P0).hand.contains(&exiled), "seed {seed}: the exiled card stays");
+    }
+}
+
+#[test]
+fn gamble_discard_is_one_discard_event() {
+    let mut g = table_probe(&["gix", "sheoldred"], 7);
+    perm(&mut g, P1, PROBE);
+    let (gamble, others) = gamble_hand(&mut g, &["Swamp"]);
+    sim_core::impls::fixes::gamble_discard(&mut g, P0, gamble).unwrap();
+    assert_eq!(logged(), ["discard Swamp p0", "togy Swamp p0 library=0", "batch Swamp p0"]);
+    assert_eq!(g.player(P0).discarded_turn, Some(g.turn_stamp()));
+    assert_eq!(g.player(P0).gy, [others[0]]);
+}
+
+#[test]
+fn gamble_discarding_the_commander_sends_it_to_the_command_zone() {
+    let mut g = table_with(&["gix", "sheoldred"], 7, 40);
+    set_commander(&mut g, P0, "Shivan Dragon");
+    let (gamble, _) = gamble_hand(&mut g, &[]);
+    let dragon = card(&g, "Shivan Dragon");
+    g.player_mut(P0).hand.push(dragon);
+    g.player_mut(P0).cmd_in_zone = false; // the commander is in the hand
+    sim_core::impls::fixes::gamble_discard(&mut g, P0, gamble).unwrap();
+    assert!(g.player(P0).cmd_zone_of(dragon), "the commander goes to the command zone");
+    assert!(!g.player(P0).gy.contains(&dragon) && !g.player(P0).hand.contains(&dragon));
+}
+
+#[test]
+fn gamble_discarding_a_permanent_card_lets_an_opposing_tergrid_take_it() {
+    let mut g = table_with(&["gix", "sheoldred"], 7, 40);
+    perm(&mut g, P1, TERGRID);
+    let (gamble, others) = gamble_hand(&mut g, &["Sol Ring"]);
+    sim_core::impls::fixes::gamble_discard(&mut g, P0, gamble).unwrap();
+    assert!(!g.player(P0).gy.contains(&others[0]), "Tergrid took it: {:?}", g.log);
+    assert_eq!(perms_named(&g, P1, "Sol Ring").len(), 1, "it is on the battlefield under Tergrid's controller");
 }
