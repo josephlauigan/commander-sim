@@ -769,7 +769,7 @@ fn the_pawn_gravecrawler_altar_blood_artist_board_runs_a_turn_without_looping() 
 }
 
 #[test]
-fn whole_games_with_the_marchesa_deck_finish() {
+fn whole_games_with_the_thraximundar_deck_finish() {
     for seed in [3u64, 5, 8, 13] {
         let g = play(&["thraximundar", "yshtola", "sauron"], seed, false);
         assert!(g.players.iter().any(|p| p.alive), "seed {seed}");

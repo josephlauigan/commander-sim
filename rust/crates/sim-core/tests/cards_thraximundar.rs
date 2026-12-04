@@ -383,7 +383,7 @@ mod thraximundar_tests {
     }
 
     // ------------------------------------------------------------------ when the AI casts him
-    /// The marchesa seat with Thraximundar as its commander (what `--swap-commander` builds) against the yshtola and sauron
+    /// The thraximundar seat with Thraximundar as its commander (what `--swap-commander` builds) against the yshtola and sauron
     /// seats, under the loose profile and the heuristic AI: the round of P0's first cast of its commander, and the lands it
     /// had on the battlefield then. A short game, not a sim: the opponents play their own decks.
     fn first_cast(seed: u64, rounds: u32) -> Option<(u32, usize, i32)> {

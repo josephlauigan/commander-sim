@@ -133,7 +133,7 @@ pub mod t6_redirects;
 pub mod t6_scion; // --- scion
 pub mod t6_stax;
 pub mod t6_thanos; // --- thanos
-pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the marchesa deck
+pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the thraximundar deck
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
