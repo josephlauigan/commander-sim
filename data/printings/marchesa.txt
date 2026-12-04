@@ -8,7 +8,6 @@
 1 Barad-dûr (ltr) 425
 1 Bastion of Remembrance (iko) 73
 1 Bedevil (brc) 121
-1 Beseech the Mirror (woe) 82
 1 Bitter Triumph (soa) 26
 1 Blasphemous Act (soc) 238
 1 Blood Artist (2x2) 352
@@ -40,6 +39,7 @@
 3 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Liliana the Repentant (fra) 305
+1 Liliana, the Last Hope (2x2) 81
 1 Luxury Suite (msc) 252
 1 Marchesa, the Black Rose (2x2) 382
 1 Marionette Apprentice (mh3) 100

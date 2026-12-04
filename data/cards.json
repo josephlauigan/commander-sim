@@ -41901,6 +41901,59 @@
    "spell_prio": false
   },
   {
+   "name": "Emrakul, the Exigent Doom",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "12",
+    "bomb": "9",
+    "fly": true,
+    "trample": true,
+    "dork": "C",
+    "noatk": true
+   },
+   "pow": 12,
+   "tgh": 12,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "flying",
+    "trample",
+    "ward"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, untap all lands you control.",
+    "Ward—Sacrifice three permanents."
+   ],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Emrakul, the Promised End",
    "types": "C",
    "generic": 13,
@@ -77827,6 +77880,71 @@
    "unparsed": [],
    "derived": {
     "cmc": 4,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Liliana, the Last Hope",
+   "types": "P",
+   "generic": 1,
+   "pips": "BB",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "loyalty",
+     "loyalty": -2,
+     "effects": [
+      {
+       "do": "mill",
+       "n": 2,
+       "who": "you"
+      },
+      {
+       "do": "regrow",
+       "filter": {
+        "type": "creature"
+       },
+       "from": "yours",
+       "optional": true
+      }
+     ]
+    }
+   ],
+   "start_loyalty": "3",
+   "kws": [
+    "mill"
+   ],
+   "subtypes": [
+    "liliana"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "up to one target creature gets -2/-1 until your next turn",
+    "you get an emblem with \"at the beginning of your end step, create x 2/2 black zombie creature tokens.\""
+   ],
+   "derived": {
+    "cmc": 3,
     "land": false,
     "creature": false,
     "instant": false,

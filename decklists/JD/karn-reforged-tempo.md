@@ -6,7 +6,7 @@ ability cost: equip, Mystic Forge, Skullclamp and land abilities such as Karn's 
 him on turn 2 or 3 with fast mana, then turn each later artifact into more mana: a Sword or a Clamp ramps like a rock, so
 the plan is to cast cheap artifacts, equip, and end the game with a hexproof or unblockable Karn, with Wurmcoil Engine,
 Blightsteel Colossus, the three Eldrazi titans and the planeswalkers behind him. Mana Crypt and Jeweled Lotus (the turn-1 Karn line) are banned in
-Commander, so the fastest start is turn 2. Emrakul, the Aeons Torn is banned in Commander too, and is played here as JD's house rule.
+Commander, so the fastest start is turn 2.
 The deck is colourless, so All Is Dust, Ugin, the Spirit Dragon's -X and Ugin, the Ineffable's -3 hit only the
 opponents' coloured permanents. It is weak to artifact removal that exiles or destroys everything (Vandalblast, Bane of
 Progress, Austere Command), to Collector Ouphe, Null Rod and Stony Silence, to a counterspell on Karn when he is cast, and
@@ -17,7 +17,6 @@ to chump blockers when Karn has no evasion. **Every number below is a count from
 | **Commander** | Karn, Legacy Reforged ({5}, legendary artifact creature — Golem, power and toughness each equal to the greatest mana value among artifacts you control; colourless) |
 | **Bracket** | 4: six Game Changers, one lock and one one-sided sweeper (Nevinyrral's Disk with Darksteel Forge); no infinite line that ends the game. Played against Tier 4 and Tier 5 |
 | **Game Changers (6)** | Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond, The One Ring |
-| **House rule** | Emrakul, the Aeons Torn is banned in Commander and is in this list by JD's house rule (`allow_banned` for `karn_reforged` in `data/my_decks.toml`). Do not take it out for legality |
 | **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits |
 | **Buys** | None: every card not owned is proxied; current statuses are in `data/ownership.toml` |
 
@@ -43,7 +42,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
   and lethal damage; Karn's upkeep mana pays for it. None of them stops an exile or bounce wipe. **Nevinyrral's Disk** ({4}, enters
   tapped; {1}, {T}: destroy all artifacts, creatures and enchantments) is a one-sided sweeper only while Darksteel Forge is out:
   Karn and every artifact we control are indestructible, the Disk included, so the opponents' permanents die and only a
-  nonartifact creature of ours (Molecule Man and any Eldrazi titan; Kozilek and Emrakul then shuffle your graveyard in) goes with them. Without the Forge it destroys Karn and the whole artifact board,
+  nonartifact creature of ours (Molecule Man and any Eldrazi titan; Kozilek then shuffles your graveyard in) goes with them. Without the Forge it destroys Karn and the whole artifact board,
   so it is useless or harmful then: do not activate it. Karn's upkeep mana pays its {1}.
 
 ### The packages
@@ -94,8 +93,8 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    drawn that way costs nothing, and Scroll Rack or Sensei's Divining Top can set the top card first; it is a nonartifact spell, so Karn's
    mana cannot pay for it), Quicksilver Amulet and Steel Overseer. Quicksilver Amulet ({4}, {T}: put a creature card from your hand
    onto the battlefield, at instant speed and without casting it, so a counterspell and cast triggers never see it) is paid by Karn's mana:
-   it puts Blightsteel Colossus, Mycosynth Golem or a titan (Kozilek, Ulamog or Emrakul, which then skips its cast trigger: no four cards, no
-   half-library exile, no extra turn) onto the battlefield for
+   it puts Blightsteel Colossus, Mycosynth Golem or a titan (Kozilek, Ulamog or Emrakul, the Exigent Doom, which then skips its cast trigger: no four cards, no
+   half-library exile, no land untap) onto the battlefield for
    {4}. It works only from the hand (not the command zone: after Command Beacon returns Karn to your hand it can put him in), and with only 15 other creatures it often has nothing worth casting: keep
    it for a hand that holds a seven-drop or bigger.
 8. **The pump (3).** Thran Weaponry ({4}, echo {4}; you may choose not to untap it; {2}, {T}: all creatures get +2/+2 for as long as it
@@ -110,7 +109,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    Echo is paid at the next upkeep: order Karn's mana trigger first and pay it with his mana. Removal on Weaponry in response makes every
    pending activation do nothing.
 
-9. **The Eldrazi titans (5).** Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn, Eye of Ugin and Urza's Incubator. The
+9. **The Eldrazi titans (5).** Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Exigent Doom, Eye of Ugin and Urza's Incubator. The
    three titans are colourless creatures, not artifacts: Karn's mana cannot cast them, lands and rocks pay, and Darksteel Forge does not cover them.
    - **Kozilek** ({10}, 12/12): when you cast it, draw four cards (a refuel). Annihilator 4. When it is put into a graveyard from anywhere, its
      owner shuffles their graveyard into their library.
@@ -118,26 +117,27 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
      +1/+1 counters equal to the greatest mana value among cards in exile and has annihilator X, X being its +1/+1 counters. The cast trigger
      resolves before Ulamog does, so the cards it exiles count. Ward, sacrifice two permanents: an opponent who targets it pays two permanents
      or the spell or ability is countered.
-   - **Emrakul** ({15}, 15/15 flier): can't be countered; when you cast it, take an extra turn after this one (a second Karn upkeep and a second attack).
-     Protection from spells that are one or more colours: coloured removal spells and coloured damage spells (Swords to Plowshares, Path to Exile,
-     Blasphemous Act) cannot target or hurt her, while a wrath, Toxic Deluge, an edict, an overloaded Cyclonic Rift and any ability of a coloured
-     permanent still can. Annihilator 6. Shuffles the graveyard in like Kozilek. Banned in Commander: JD's house rule.
+   - **Emrakul, the Exigent Doom** ({10}, 12/12 legendary flier with trample): when you cast it, untap all lands you control, so the {10} is
+     paid back at once and the same turn's mana is free for the next spell or for Eye of Ugin's {7} tutor. Ward, sacrifice three permanents: an
+     opponent who targets it pays three permanents or the spell or ability is countered. It has no annihilator and no extra turn. {3}, exile it
+     from your hand: target land gains "{T}: Add {C}{C}" until the card is cast from exile, and you may cast it from exile for as long as it stays
+     there, so a copy that is stuck in hand becomes a land that makes two mana now and a titan later (cast from exile it still untaps your lands).
    - **Eye of Ugin** (legendary land that makes no mana): colourless Eldrazi spells you cast cost {2} less (the three titans, All Is Dust and
      Kozilek's Command). {7}, {T}: search your library for a colourless creature card, reveal it and put it into your hand: a titan, Wurmcoil Engine,
      Blightsteel Colossus, Platinum Angel and the rest. Karn's mana pays the {7}: with seven artifacts, his upkeep alone pays one tutor each turn.
      Expedition Map can fetch it.
    - **Urza's Incubator** ({3} artifact): as it enters, name Eldrazi; creature spells of that type cost {2} less (the three titans, not All Is Dust or
      Kozilek's Command). It is an artifact, so Karn's mana pays for it and it counts toward Karn's size and upkeep mana.
-   - **What each titan costs:** {10} Kozilek, {10} Ulamog, {15} Emrakul at base; {8}, {8} and {13} with Eye of Ugin; {6}, {6} and {11} with Eye and
-     the Incubator; {4}, {4} and {9} with Ugin, the Ineffable out as well (it takes {2} off every colourless spell). Lands and rocks pay all of it.
+   - **What each titan costs:** {10} each at base; {8} with Eye of Ugin; {6} with Eye and
+     the Incubator; {4} with Ugin, the Ineffable out as well (it takes {2} off every colourless spell). Lands and rocks pay all of it.
    - **What Karn's mana does pay:** the Incubator, Eye's {7} tutor, Quicksilver Amulet's {4}, equip for Swiftfoot Boots (Lightning Greaves equips for {0}, so Karn's mana pays only the Boots' {1}; either gives a
      titan haste) and Grim Monolith's {4} untap (which turns Karn's mana into {C}{C}{C} from the Monolith that can pay for a titan). Mystic Forge lets you cast a
      titan from the top of your library, paid with lands and rocks.
-   - **The free routes keep the cast trigger:** Buster Sword's free cast on a combat hit of 10 or more damage (Kozilek, Ulamog) or 15 or more (Emrakul), and
+   - **The free routes keep the cast trigger:** Buster Sword's free cast on a combat hit of 10 or more damage (Kozilek, Ulamog, Emrakul), and
      Molecule Man's miracle {0} on the first card you draw each turn. Quicksilver Amulet puts a titan in without casting it and loses the trigger.
    - **The Disk and the Forge:** the titans are not artifacts, so Darksteel Forge does not make them indestructible and Nevinyrral's Disk destroys
-     them; Kozilek and Emrakul then shuffle the graveyard back in. With Mycosynth Lattice out, every permanent is an artifact: the Forge covers the
-     titans, Karn's size and upkeep count them (Emrakul makes Karn 15/15), and every spell is colourless, which turns off Emrakul's protection.
+     them; Kozilek then shuffles the graveyard back in. With Mycosynth Lattice out, every permanent is an artifact: the Forge covers the
+     titans, Karn's size and upkeep count them (a {10} titan makes Karn 10/10).
    - **They are all colourless,** so All Is Dust and Ugin, the Spirit Dragon's -X spare them. None of them answers a combo on its own cast.
 
 ### How the deck wins
@@ -148,9 +148,9 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
 2. **Karn, the Great Creator + Mycosynth Lattice.** Every opposing permanent is an artifact and its activated abilities can't
    be activated, so the opponents' lands stop making mana.
 3. **Wurmcoil, Blightsteel and the Ugins** close when the commander plan is stopped.
-4. **The titans.** Lands and rocks cast Kozilek or Ulamog ({10}, down to {4} with Eye of Ugin, the Incubator and Ugin, the Ineffable) and Emrakul
-   ({15}, down to {9}). Each attack of a titan makes the defender sacrifice four, six or X permanents of their choice, lands included, so a
-   few swings strip a board.
+4. **The titans.** Lands and rocks cast Kozilek, Ulamog or Emrakul, the Exigent Doom ({10}, down to {4} with Eye of Ugin, the Incubator and Ugin, the Ineffable).
+   Each attack of Kozilek or Ulamog makes the defender sacrifice four or X permanents of their choice, lands included, so a
+   few swings strip a board; the Exigent Doom is a 12/12 flier with trample and no annihilator.
 5. **The Living Legacy emblem.** Karn, Living Legacy reaches loyalty 7 after three +1s, so the -7 comes on her fourth turn (her third if Karn's Bastion proliferates her at the end of her first two turns); its -7 emblem
    turns every untapped artifact into a 1-damage ping at instant speed, which clears X/1 token boards and finishes a player when the artifact
    board is large.
@@ -179,7 +179,7 @@ Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only f
 - Liquimetal Torque's second ability is used by the AI in one case only (Karn is ready to attack and a nonartifact permanent of ours has a mana value two or more above his size); a person can always use it.
 - Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked. The AI casts the highest-mana-value permanent in hand that the damage covers (or an instant or sorcery worth casting free); a person picks or declines.
 - Sword of the Animist can fetch only Wastes here (the deck's only basic land type; ten in the library).
-- Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn and Eye of Ugin are not modelled yet. The simulator plays them without their effects (no annihilator, no cast triggers, no graveyard shuffle, no protection, no ward, no cost reduction and no tutor) until the Karn engine work lands.
+- Ulamog, the Defiler, Kozilek, Butcher of Truth and Eye of Ugin are not modelled yet. The simulator plays them without their effects (no annihilator, no cast triggers, no graveyard shuffle, no protection, no ward, no cost reduction and no tutor) until the Karn engine work lands.
 - Urza's Incubator: the simulator's AI names the creature type that is most common in the deck, which is Golem here, not Eldrazi, until the Karn engine work lands.
 - Karn, Living Legacy is not modelled yet (Unmodeled: a stub record with her three abilities unparsed). The simulator plays her without her abilities (no Powerstone, no dig, no emblem). Her -1 is paid from Karn's upkeep mana, which lasts the turn, and from Powerstones. Practice mode does not offer a person any of her abilities yet, so at a real table she does all of this and in the simulator's practice mode she is a {4} planeswalker with no activations.
 
@@ -207,7 +207,7 @@ Expedition Map can fetch. Eye of Ugin taps for nothing: it is a reducer and a tu
 ## Bracket and Rule 0
 
 **Bracket 4,** with six Game Changers: **Ancient Tomb**, **Grim Monolith**, **Mana Vault**, **Mishra's Workshop**,
-**Mox Diamond** and **The One Ring**. It has one extra turn (Emrakul, the Aeons Torn's cast trigger). It does have land destruction (Wasteland, one land).
+**Mox Diamond** and **The One Ring**. It has no extra turns. It does have land destruction (Wasteland, one land).
 
 Disclose before the game:
 
@@ -217,7 +217,7 @@ Disclose before the game:
 - **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while our artifacts are indestructible.
 - **Repeatable damage:** Karn, Living Legacy's -7 emblem pings for 1 for each untapped artifact; it is not an infinite and not a lock, but it can kill a table with a large artifact board.
 - **Land destruction:** Wasteland.
-- **Extra turn and annihilator:** Emrakul, the Aeons Torn takes one extra turn when it is cast, and it is banned in Commander, played here as JD's house rule. Ulamog (annihilator X), Kozilek (4) and Emrakul (6) make the defending player sacrifice that many permanents of their choice each time they attack, lands included; Ulamog also exiles half of an opponent's library when it is cast.
+- **Annihilator:** Ulamog (annihilator X) and Kozilek (4) make the defending player sacrifice that many permanents of their choice each time they attack, lands included; Ulamog also exiles half of an opponent's library when it is cast.
 - **Tutors:** Urza's Saga (an artifact with mana cost {0} or {1}), Expedition Map (a land) and Karn, the Great Creator's -2 (an artifact from exile).
 - **Fast mana:** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Ancient Tomb and Mishra's Workshop.
 
@@ -227,7 +227,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Commander (1).** Karn, Legacy Reforged
 
-**Creatures (15).** Blightsteel Colossus, Duplicant, Emrakul the Aeons Torn, Foundry Inspector, Hangarback Walker, Kozilek Butcher of Truth, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Steel Overseer, Ulamog the Defiler, Wurmcoil Engine
+**Creatures (15).** Blightsteel Colossus, Duplicant, Emrakul the Exigent Doom, Foundry Inspector, Hangarback Walker, Kozilek Butcher of Truth, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Steel Overseer, Ulamog the Defiler, Wurmcoil Engine
 
 **Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 10 Wastes
 
@@ -255,7 +255,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Darksteel Citadel
 1 Darksteel Forge
 1 Duplicant
-1 Emrakul, the Aeons Torn
+1 Emrakul, the Exigent Doom
 1 Everflowing Chalice
 1 Expedition Map
 1 Eye of Ugin
