@@ -923,12 +923,14 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.necro_pay: Necropotence, pay 1 life per card (exiled face down, to hand at this end step); keep life at the
 /// floor (`necro_floor`: what the table could hit you for) and don't overshoot the hand size
 pub fn necro_pay(g: &mut Game, p: PlayerId, floor: Option<i32>) -> Res {
-    if blocked(g, p, "Necropotence") {
-        return Ok(());
+    if blocked(g, p, "Necropotence") || g.player(p).life_locked {
+        return Ok(()); // a life total that can't change (Teferi's Protection) can't pay life
     }
     let floor = floor.unwrap_or_else(|| super::necro_floor(g, p));
     let pl = g.player(p);
-    let n = 0.max((pl.life - floor).min(8 - pl.hand.len() as i32).min(pl.library.len() as i32));
+    // with Triskaidekaphile out the target is exactly thirteen cards in hand, not eight (`triskaidekaphile::necro_target`)
+    let n = crate::impls::triskaidekaphile::necro_target(g, p, floor)
+        .unwrap_or_else(|| 0.max((pl.life - floor).min(8 - pl.hand.len() as i32).min(pl.library.len() as i32)));
     if n == 0 {
         return Ok(());
     }

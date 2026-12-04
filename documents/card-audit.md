@@ -435,7 +435,7 @@ Engine-wide limits still apply: there's no attacking of planeswalkers, and trigg
 | Force of Will | Modeled | tags: `ctr=any free` (pitch a blue card and 1 life) |
 | Imperial Seal | Modeled | tutored card on top of the library, lose 2 life |
 | Mystical Tutor | Modeled | tags: `tut=is` (to hand rather than top, as in the existing tag) |
-| Necropotence | Modeled | skips your draw step; at your end step pays life for cards (keeps 20 life, up to eight in hand); your discards are exiled |
+| Necropotence | Modeled | skips your draw step; at your end step pays life for cards (keeps 20 life, up to eight in hand); your discards are exiled; the AI also activates it for real in its lines (the Doomsday Vault, the Near-Death Experience pay-down, Doctor Doom, Triskaidekaphile): `near_death::necro_activate` |
 | Opposition Agent | Modeled | while it's out, cards an opponent finds with any search (tutors, land ramp, Entomb, Gifts) are exiled and yours to play with mana of any type. Held in hand; they go to your graveyard, not the owner's, if they are discarded |
 | Tergrid, God of Fright // Tergrid's Lantern | Approximate | whenever an opponent sacrifices a nontoken permanent or discards a permanent card, it enters under your control. Menace and the Lantern back face aren't modeled |
 | Vampiric Tutor | Modeled | instant: tutored card on top of the library, lose 2 life |

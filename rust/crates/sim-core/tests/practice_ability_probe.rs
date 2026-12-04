@@ -113,6 +113,12 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
             }
             token(&mut g, P0, 1);
         }
+        if key == "tymna_thrasios" {
+            // Triskaidekaphile's {3}{U}: draw a card, which a person pays from their pool
+            for (c, n) in [('U', 1), ('C', 3)] {
+                g.player_mut(P0).pool.add(c, n);
+            }
+        }
         // the person sits down after the card entered: its enter prompts (Stoneforge Mystic, Inferno Titan) are not the probe's
         g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
         g.active = Some(active);
