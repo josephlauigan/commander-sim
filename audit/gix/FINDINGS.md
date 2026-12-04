@@ -206,7 +206,7 @@ JD's own choice, made on the list after the Priest swap; no sim has run, so ther
 - **Checks (`scripts/cardgen find --name ... --full`):** Beast of Burden is Commander-legal, colourless (inside the deck's `B`), not a
   Game Changer; Mirkwood Bats was in the `gix` entry of `data/decks.json`.
 - **Ownership:** Beast of Burden is `have` (JD owns it; `9ed` 288, PROVISIONAL: the Scryfall printing, to be changed if his copy differs).
-- **Spellbook file:** `data/spellbook/gix.json` was not refetched for either 2026-12-04 swap: one `almost_included` variant still assumes Mirkwood Bats, and it has no entries for Priest of Yawgmoth or Beast of Burden.
+- **Spellbook file:** `data/spellbook/gix.json` was refetched after both 2026-12-04 swaps (0 included combos, 11 almost included; no combo uses Mirkwood Bats, Arcane Signet, Priest of Yawgmoth or Beast of Burden).
 - **Engine status (separate from the verdict):** Partial: the export runs its power and toughness as 3 instead of the creature count.
   JD chose to skip the engine work; a sim of this list would play Beast as a 3/3 and measure nothing about the card. The plan file
   has no row for it.
