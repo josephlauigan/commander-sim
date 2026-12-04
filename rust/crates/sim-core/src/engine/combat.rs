@@ -1604,7 +1604,11 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             if atk.is_empty() {
                 break;
             }
-            let plan = if ncomb == 1 { ai::choose_attack(g, p)? } else { None }; // the look-ahead's plan (M4)
+            let plan = if ncomb == 1 && !crate::impls::library_out::fblthp_armed_now(g, p) {
+                ai::choose_attack(g, p)?
+            } else {
+                None
+            }; // the look-ahead's plan (M4)
             if plan.is_some_and(|x| x.1 == "none") {
                 break;
             }
@@ -1628,6 +1632,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 split_attack(g, p, d, &atk, &held)
             };
             let groups = crate::impls::tymna_partners::spread(g, p, groups, &pool); // thrasios, kraum only
+            let groups = crate::impls::library_out::fblthp_groups(g, p, groups, &pool);
             (d, groups)
         };
         let declared: Vec<PermId> = groups.iter().flat_map(|x| x.1.iter().copied()).collect();
@@ -1760,6 +1765,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             Ok(())
         })();
+        let r = r.and_then(|_| crate::impls::library_out::fblthp_damage(g, p, &conn));
         let r = r.and_then(|_| crate::impls::t0_zurgo::end_of_combat(g, p)); // t0-zurgo: myriad tokens are exiled
         let r = r.and_then(|_| crate::impls::kr_weaponry::end_of_combat(g, p)); // Thran Weaponry: a held-back Key ends the pump
         g.in_combat.clear();
