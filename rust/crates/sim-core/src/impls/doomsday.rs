@@ -1669,11 +1669,16 @@ pub fn tutor_stat(g: &mut Game, p: PlayerId) {
 }
 
 pub fn doomsday_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if crate::human::is_human(g, p) || !g.player(p).alive || active(g, p) {
+    if crate::human::is_human(g, p) || !g.player(p).alive {
         return Ok(vec![]);
     }
+    // a novel seat's line is played to its end in one go, so `active` (some Doomsday resolved earlier in the game) says
+    // nothing about the Doomsday in hand now
     if g.player(p).novel_outlets {
         return novel_options(g, c, p, post);
+    }
+    if active(g, p) {
+        return Ok(vec![]);
     }
     let scn = match post {
         None if g.active != Some(p) => Scn::EndStep,
@@ -1885,16 +1890,30 @@ fn named_in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     crate::engine::values::hand_proper(g, p).into_iter().find(|&c| &*g.db.get(c).name == name)
 }
 
-/// the cards Doomsday would keep: library and graveyard, one of each name, in a stable order (library top first)
+/// the cards Doomsday may keep: library and graveyard in a stable order (library top first), one of each name first and
+/// the repeats of a name (basic lands) after them. Doomsday searches for five cards, not five names, so a pile takes the
+/// repeats only when there are fewer than five names; Gifts Ungiven's four need different names (`distinct_names`)
 fn novel_avail(g: &Game, p: PlayerId) -> Vec<CardId> {
     let pl = g.player(p);
     let mut out: Vec<CardId> = vec![];
+    let mut repeats: Vec<CardId> = vec![];
     for &c in pl.library.iter().rev().chain(pl.gy.iter()) {
-        if !out.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
+        if out.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
+            repeats.push(c);
+        } else {
             out.push(c);
         }
     }
+    out.extend(repeats);
     out
+}
+
+/// how many different names the cards of `avail` (from `novel_avail`) hold
+fn distinct_names(g: &Game, avail: &[CardId]) -> usize {
+    let mut names: Vec<&str> = avail.iter().map(|&c| &*g.db.get(c).name).collect();
+    names.sort_unstable();
+    names.dedup();
+    names.len()
 }
 
 /// the life after Doomsday resolves
@@ -1956,6 +1975,21 @@ fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
     risk_ok(g, p, false)
 }
 
+/// does a one-spell limit on p's own side of the table (Rule of Law, Archon of Emeria, Deafening Silence, Ethersworn
+/// Canonist) bind p as well: the limits apply to each player, so a line of Doomsday plus a second spell in the turn is
+/// not complete. `second_creature`: the second spell is a creature spell, which Deafening Silence (noncreature spells)
+/// does not count. (An opponent's limit is `base_checks`'s, for every line.)
+fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
+    g.player(p).perms.iter().any(|&m| {
+        !g.perm(m).phased
+            && g.perm(m).cd.is_some_and(|x| match &*g.db.get(x).name {
+                "Rule of Law" | "Archon of Emeria" | "Ethersworn Canonist" => true,
+                "Deafening Silence" => !second_creature,
+                _ => false,
+            })
+    })
+}
+
 /// can the novel line `kind` be played now with this Doomsday (`c`): its needs, the mana for the whole line, the life
 fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost: bool) -> bool {
     let life = life_after(g, p);
@@ -1973,7 +2007,11 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
             plain_cost
                 && doom
                 && life >= 1
-                && novel_avail(g, p).len() >= PILE
+                && {
+                    let avail = novel_avail(g, p);
+                    avail.len() >= PILE && distinct_names(g, &avail) >= 4 // Gifts takes four different names
+                }
+                && !own_spell_limit(g, p, false)
                 && castable(g, p, gf, "hand")
                 && can_pay(g, p, t.0, &t.1, false)
                 && protected_enough(g, p, &t)
@@ -1987,6 +2025,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
             }
             let t = total(in_hand.map_or((0, String::new()), |f| cost_of(g, p, f)));
             plain_cost
+                && (in_hand.is_none() || !own_spell_limit(g, p, true)) // Fblthp is a second spell
                 && necro
                 && k > 0
                 && life - k >= 1
@@ -2006,7 +2045,12 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
             }
             // Doomsday's {B}{B}{B} and Teferi's Protection's {2}{W} of the end step are both for this turn's lands
             let t = total((2, "W".to_string()));
-            plain_cost && k > 0 && life - k >= 2 && can_pay(g, p, t.0, &t.1, false) && protected_enough(g, p, &t)
+            plain_cost
+                && !own_spell_limit(g, p, false) // Teferi's Protection is a second spell of the turn
+                && k > 0
+                && life - k >= 2
+                && can_pay(g, p, t.0, &t.1, false)
+                && protected_enough(g, p, &t)
         }
         NovelKind::Thirteen => {
             let h = crate::engine::values::hand_proper(g, p).len().saturating_sub(1) as i32;
@@ -2056,6 +2100,20 @@ fn novel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
+/// `avail` (from `novel_avail`) ordered by `key` within its two parts, the first of each name and then the repeats: a pile
+/// keeps a repeated name only when there are not enough names
+fn sort_names_first<K: Ord>(g: &Game, avail: Vec<CardId>, key: impl Fn(CardId) -> K) -> Vec<CardId> {
+    let (mut first, mut repeats): (Vec<CardId>, Vec<CardId>) = (vec![], vec![]);
+    for c in avail {
+        let seen = first.iter().any(|&x| g.db.get(x).name == g.db.get(c).name);
+        if seen { repeats.push(c) } else { first.push(c) }
+    }
+    first.sort_by_key(|&c| key(c));
+    repeats.sort_by_key(|&c| key(c));
+    first.extend(repeats);
+    first
+}
+
 /// the card ranking of a vault pile (smaller first): the backup finisher, Teferi's Protection, then the counters and the
 /// cover the deck holds, then everything else by `card_worth`
 fn vault_rank(name: &str, backup: Option<&str>) -> usize {
@@ -2077,13 +2135,12 @@ fn vault_rank(name: &str, backup: Option<&str>) -> usize {
 /// the five cards of a vault, top first (the order does not matter: they are never drawn). `must` first, then `backup`,
 /// then the ranking above
 fn vault_pile(g: &Game, p: PlayerId, must: Option<&str>, backup: Option<&str>) -> Vec<CardId> {
-    let mut avail = novel_avail(g, p);
     let key = |c: CardId| {
         let n = &*g.db.get(c).name;
         let first = usize::from(Some(n) != must);
         (first, vault_rank(n, backup), std::cmp::Reverse((card_worth(g, p, c, false) * 1000.0) as i64), c.0)
     };
-    avail.sort_by_key(|&c| key(c));
+    let mut avail = sort_names_first(g, novel_avail(g, p), key);
     avail.truncate(PILE);
     avail
 }
@@ -2091,14 +2148,13 @@ fn vault_pile(g: &Game, p: PlayerId, must: Option<&str>, backup: Option<&str>) -
 /// Thirteen's pile: `n` cards for the hand first (counters, the free ones first, then the cheap), then the refills by worth
 fn thirteen_pile(g: &Game, p: PlayerId, n: usize) -> Vec<CardId> {
     use crate::tag::Tag;
-    let mut avail = novel_avail(g, p);
-    avail.sort_by_key(|&c| {
+    let avail = sort_names_first(g, novel_avail(g, p), |c| {
         let d = g.db.get(c);
         (!d.tag(Tag::Ctr), !d.tag(Tag::Free), d.cmc, c.0)
     });
     let mut pile: Vec<CardId> = avail.iter().copied().take(n).collect();
-    let mut rest: Vec<CardId> = avail.into_iter().filter(|c| !pile.contains(c)).collect();
-    rest.sort_by_key(|&c| (std::cmp::Reverse((card_worth(g, p, c, false) * 1000.0) as i64), c.0));
+    let rest: Vec<CardId> = avail.into_iter().filter(|c| !pile.contains(c)).collect();
+    let rest = sort_names_first(g, rest, |c| (std::cmp::Reverse((card_worth(g, p, c, false) * 1000.0) as i64), c.0));
     pile.extend(rest.into_iter().take(PILE - pile.len().min(PILE)));
     pile
 }
