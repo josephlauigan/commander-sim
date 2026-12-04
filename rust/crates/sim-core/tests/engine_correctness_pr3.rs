@@ -10,15 +10,18 @@ use play_common::*;
 use sim_core::cards::{Colors, Types};
 use sim_core::engine::chars;
 use sim_core::engine::control::{Duration, gain_control};
+use sim_core::engine::turn;
 use sim_core::engine::zones;
 use sim_core::flow::Res;
-use sim_core::hooks::Src;
+use sim_core::hooks::{Call, Event, Src};
 use sim_core::ids::CardId;
 use sim_core::state::{DataKey, Step};
 use std::cell::RefCell;
 use std::sync::Arc;
 
 const PROBE: &str = "Sol Ring";
+/// a second probe card (no rules of its own either), so that a trigger sits on each side of another
+const PROBE2: &str = "Arcane Signet";
 
 thread_local! {
     static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -43,6 +46,15 @@ fn probe_togy(g: &mut Game, _s: Src, q: PlayerId, cards: &[CardId]) -> Res {
     Ok(())
 }
 
+/// the probe's end-step trigger, with a window of its own: it logs how many lands its controller had when it resolved
+fn probe_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = g.perm(src).owner;
+    if sim_core::engine::stack::trigger_window(g, o, Some(src), "probe end step", None)? {
+        log(format!("probe end step: lands={}", g.player(o).lands.len()));
+    }
+    Ok(())
+}
+
 /// a table whose Sol Ring carries probe hooks (live while a Sol Ring is on the battlefield) and with every hand empty
 fn table_probe(keys: &[&str], seed: u64) -> Game {
     LOG.with(|l| l.borrow_mut().clear());
@@ -51,6 +63,9 @@ fn table_probe(keys: &[&str], seed: u64) -> Game {
     let c = r.card(&g.db, PROBE).unwrap();
     c.discard = Some(probe_discard);
     c.cards_to_gy = Some(probe_togy);
+    c.end_step = Some(probe_end);
+    let c = r.card(&g.db, PROBE2).unwrap();
+    c.end_step = Some(probe_end);
     g.registry = Arc::new(r);
     for p in 0..keys.len() {
         g.player_mut(PlayerId(p as u8)).hand.clear();
@@ -329,7 +344,7 @@ const LAND_FACES: [&str; 12] = [
 ];
 
 /// the two land faces that enter through their own card code, not the land play (Journey to Eternity's Atzal, Growing
-/// Rites of Itlimoc's Itlimoc)
+/// Rites of Itlimoc's Itlimoc): their code calls `land_etb` itself (the tests below run it, the census runs the rule)
 const SELF_ENTERING: [&str; 2] =
     ["Journey to Eternity // Atzal, Cave of Eternity", "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun"];
 
@@ -365,7 +380,7 @@ fn land_face_census_every_nonland_card_with_land_cols_enters_as_its_land_face() 
     let mut want: Vec<String> = LAND_FACES.iter().chain(&SELF_ENTERING).map(|s| s.to_string()).collect();
     want.sort();
     assert_eq!(land_face_cards(&g), want, "a new land face: add it here, and to the PR3 drift list");
-    for name in LAND_FACES {
+    for name in LAND_FACES.iter().chain(&SELF_ENTERING) {
         let c = card(&g, name);
         let l = enter_as_land(&mut g, c);
         assert_is_only_a_land(&g, l, name);
@@ -376,7 +391,7 @@ fn land_face_census_every_nonland_card_with_land_cols_enters_as_its_land_face() 
 fn land_face_census_under_blood_moon() {
     let mut g = gix_table();
     perm(&mut g, P1, "Blood Moon");
-    for name in LAND_FACES {
+    for name in LAND_FACES.iter().chain(&SELF_ENTERING) {
         let c = card(&g, name);
         let l = enter_as_land(&mut g, c);
         assert_is_only_a_land(&g, l, name);
@@ -411,4 +426,53 @@ fn hydroelectric_laboratory_played_by_yuriko_is_not_a_creature() {
     assert!(sim_core::ai::act::perform(&mut g, P0, o[0].act.as_ref().unwrap()).unwrap());
     let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).expect("it is on the battlefield as a land");
     assert_is_only_a_land(&g, l, "Hydroelectric Laboratory");
+}
+
+const JOURNEY: &str = SELF_ENTERING[0];
+const RITES: &str = SELF_ENTERING[1];
+
+#[test]
+fn journey_to_eternity_atzal_is_only_a_land() {
+    let mut g = table(&["meren-golgari-recursion", "seph", "sauron"]);
+    let host = perm(&mut g, P0, "Elvish Mystic");
+    perm(&mut g, P0, JOURNEY);
+    zones::die(&mut g, host, "destroy").unwrap();
+    let jc = card(&g, JOURNEY);
+    let atzal = g.player(P0).lands.iter().copied().find(|&l| g.perm(l).card() == jc).expect("Atzal is a land now");
+    assert_is_only_a_land(&g, atzal, "Atzal, Cave of Eternity");
+}
+
+fn rites_table() -> Game {
+    let mut g = table_probe(&["gix", "sheoldred"], 7);
+    for _ in 0..4 {
+        token(&mut g, P0, 1);
+    }
+    g
+}
+
+#[test]
+fn growing_rites_itlimoc_is_only_a_land() {
+    let mut g = rites_table();
+    perm(&mut g, P0, RITES);
+    turn::end_step(&mut g, P0).unwrap();
+    let rc = card(&g, RITES);
+    let itlimoc = g.player(P0).lands.iter().copied().find(|&l| g.perm(l).card() == rc).expect("Itlimoc is a land now");
+    assert_is_only_a_land(&g, itlimoc, "Itlimoc, Cradle of the Sun");
+}
+
+#[test]
+fn growing_rites_transform_waits_for_its_place_among_the_end_step_triggers() {
+    // a person at the table makes the engine probe the end-step triggers first. Rites sits between two other triggers:
+    // it must not transform while the batch is only being probed (the first trigger to resolve still sees no land), and
+    // it transforms once, at its own place (the last one to resolve sees the land)
+    let mut g = rites_table();
+    let _h = person(&mut g, P1, |_, _| Some(0));
+    perm(&mut g, P0, PROBE);
+    perm(&mut g, P0, RITES);
+    perm(&mut g, P0, PROBE2);
+    sim_core::engine::hooks::fire_trigger(&mut g, Event::EndStep, Call::Player { p: P0 }).unwrap();
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(logged(), ["probe end step: lands=0", "probe end step: lands=1"], "{:?}", g.log);
+    assert_eq!(g.player(P0).lands.len(), 1, "it transformed once: {:?}", g.log);
+    assert!(perms_named(&g, P0, RITES).is_empty(), "the enchantment is gone");
 }
