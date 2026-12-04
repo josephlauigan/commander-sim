@@ -29,9 +29,9 @@ to chump blockers when Karn has no evasion. **Every number below is a count from
 artifacts you control. At the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to
 cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.*
 
-- He is an artifact himself, so he is at least 5/5 and counts himself. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge and Portal to Phyrexia (mana value 9) make him 9/9.
+- He is an artifact himself, so he is at least 5/5 and counts himself. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge (mana value 9) makes him 9/9.
 - The mana comes at upkeep and lasts the turn: with six artifacts that is {C}{C}{C}{C}{C}{C} for artifact spells and
-  abilities, on top of your lands. The eleven nonartifact spells in the deck (five planeswalkers, All Is Dust, Molecule Man, Kozilek's Command and the three Eldrazi titans) need lands,
+  abilities, on top of your lands. The twelve nonartifact spells in the deck (six planeswalkers, All Is Dust, Molecule Man, Kozilek's Command and the three Eldrazi titans) need lands,
   Sol Ring or other rocks, not Karn's mana. Mishra's Workshop pays for artifact spells only, so it also can't cast them.
 - **Fast starts.** Turn 2 Karn needs {5}: Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or
   Mishra's Workshop, or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts,
@@ -71,16 +71,25 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    equipped creature deals combat damage to a player, draws a card and then casts a spell from hand with mana value up to that damage
    for free. Karn's power is his greatest artifact's mana value (9 with Darksteel Forge, 12 with Blightsteel), so a hit deals 8 to 15
    damage and casts nearly anything in hand: Molecule Man, a planeswalker, Mycosynth Lattice, Blightsteel.
-5. **Planeswalkers (5).** Tezzeret, Cruel Captain, Karn, the Great Creator (opponents' artifacts can't use their abilities),
-   Karn, Scion of Urza, Ugin, the Ineffable and Ugin, the Spirit Dragon.
+5. **Planeswalkers (6).** Tezzeret, Cruel Captain, Karn, the Great Creator (opponents' artifacts can't use their abilities),
+   Karn, Scion of Urza, Karn, Living Legacy, Ugin, the Ineffable and Ugin, the Spirit Dragon. **Karn, Living Legacy** ({4}, loyalty 4, a
+   nonartifact spell: lands and rocks cast it, not Karn's mana). +1: a tapped Powerstone token, an artifact that taps for {C} that pays
+   for artifact spells and abilities only; each one is one more artifact for Karn's upkeep mana and for Tezzeret's loyalty trigger.
+   -1: pay any amount of mana, look at that many cards from the top of your library, put one into your hand and the rest on the bottom
+   in a random order; Karn's upkeep mana lasts the turn, so it pays the {X} (and so do the Powerstones), and with eight artifacts that is
+   a dig eight deep. -7: an emblem, "tap an untapped artifact you control: this emblem deals 1 damage to any target": with Unwinding Clock
+   it fires again in each opponent's untap step, and with Mycosynth Lattice every permanent you control can tap for it. She is its own name, so the legend
+   rule never touches her beside the other two Karns; Karn's Bastion proliferates her loyalty with the others. She is weak to a table that
+   attacks her: at loyalty 5 after the first +1 she dies to a token board (Krenko's or Edgar's tokens) or any creature with power 5 or more,
+   and Powerstone tokens do not block, so she is a card for turns when the table is not attacking her.
 6. **Interaction (7).** Pithing Needle, Duplicant, Spine of Ish Sah, All Is Dust, The Mightstone and
    Weakstone (-5/-5 or draw two, and it is an artifact that Karn's mana pays for), Kozilek's Command ({X}{C}{C} instant, choose two:
    exile a creature with mana value X or less, scry X then draw, X 0/1 Spawn tokens, or exile X cards from graveyards; lands and
    rocks pay, not Karn's mana) and Nevinyrral's Disk (a sweeper that works only with Darksteel Forge, see above).
-7. **Late engines (5) and enablers (2).** Mycosynth Golem, Mycosynth Lattice (every permanent becomes an artifact, so Karn's upkeep mana
+7. **Late engines (4) and enablers (2).** Mycosynth Golem, Mycosynth Lattice (every permanent becomes an artifact, so Karn's upkeep mana
    counts every permanent you control and his size is the greatest mana value among your permanents; it also makes everything
    colourless, which turns off All Is Dust and Ugin, the Spirit Dragon's -X, so don't count them live with it out; with Karn,
-   the Great Creator it locks the opponents' lands, see below), Platinum Angel, Portal to Phyrexia, Molecule Man ({6}, a legendary 5/5 colourless
+   the Great Creator it locks the opponents' lands, see below), Platinum Angel, Molecule Man ({6}, a legendary 5/5 colourless
    creature: nonland cards in your hand have miracle {0}, so the card you draw first each turn can be cast for {0}; a stuck seven-drop
    drawn that way costs nothing, and Scroll Rack or Sensei's Divining Top can set the top card first; it is a nonartifact spell, so Karn's
    mana cannot pay for it), Quicksilver Amulet and Steel Overseer. Quicksilver Amulet ({4}, {T}: put a creature card from your hand
@@ -138,10 +147,13 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    Sword or Batterskull.
 2. **Karn, the Great Creator + Mycosynth Lattice.** Every opposing permanent is an artifact and its activated abilities can't
    be activated, so the opponents' lands stop making mana.
-3. **Wurmcoil, Blightsteel, Portal and the Ugins** close when the commander plan is stopped.
+3. **Wurmcoil, Blightsteel and the Ugins** close when the commander plan is stopped.
 4. **The titans.** Lands and rocks cast Kozilek or Ulamog ({10}, down to {4} with Eye of Ugin, the Incubator and Ugin, the Ineffable) and Emrakul
    ({15}, down to {9}). Each attack of a titan makes the defender sacrifice four, six or X permanents of their choice, lands included, so a
    few swings strip a board.
+5. **The Living Legacy emblem.** Karn, Living Legacy reaches loyalty 7 after three +1s, so the -7 comes on her fourth turn (her third if Karn's Bastion proliferates her at the end of her first two turns); its -7 emblem
+   turns every untapped artifact into a 1-damage ping at instant speed, which clears X/1 token boards and finishes a player when the artifact
+   board is large.
 
 ### Game plan
 
@@ -169,6 +181,7 @@ Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only f
 - Sword of the Animist can fetch only Wastes here (the deck's only basic land type; ten in the library).
 - Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn and Eye of Ugin are not modelled yet. The simulator plays them without their effects (no annihilator, no cast triggers, no graveyard shuffle, no protection, no ward, no cost reduction and no tutor) until the Karn engine work lands.
 - Urza's Incubator: the simulator's AI names the creature type that is most common in the deck, which is Golem here, not Eldrazi, until the Karn engine work lands.
+- Karn, Living Legacy is not modelled yet (Unmodeled: a stub record with her three abilities unparsed). The simulator plays her without her abilities (no Powerstone, no dig, no emblem). Her -1 is paid from Karn's upkeep mana, which lasts the turn, and from Powerstones. Practice mode does not offer a person any of her abilities yet, so at a real table she does all of this and in the simulator's practice mode she is a {4} planeswalker with no activations.
 
 ### Affinity, copy land and named-ability denial
 
@@ -185,7 +198,7 @@ Eye of Ugin and ten Wastes. The three Urza lands make {C}{C}{C} together and Urz
 Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
 Shadowspear, Sensei's Divining Top, Expedition Map, Mycosynth Golem, Retrofitter Foundry). With
 the sixteen mana artifacts, that is 43 mana sources before Karn (Eye of Ugin makes no mana). Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
-mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Tezzeret and both Ugins), a charge
+mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge
 counter to Everflowing Chalice, +1/+1 counters to Hangarback Walker, and a lore counter to Urza's Saga. War Room draws for {3} and no life, because Karn has no
 colours. Bonders' Enclave draws for {3} and {T} when you control a creature with power 4 or more (Karn is at least 5/5).
 Ten Wastes are the only basic lands, so Sword of the Animist and Wayfarer's Bauble each find one of ten; neither can find Eye of Ugin, a nonbasic land that
@@ -202,6 +215,7 @@ Disclose before the game:
 - **Lock:** Karn, the Great Creator with Mycosynth Lattice (the opponents' lands can't be activated).
 - **Infinite card draw, no kill:** Sensei's Divining Top with Mystic Forge and Foundry Inspector (or Ugin, the Ineffable) draws the library; no card in the list turns it into damage. There is no infinite line that ends the game.
 - **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while our artifacts are indestructible.
+- **Repeatable damage:** Karn, Living Legacy's -7 emblem pings for 1 for each untapped artifact; it is not an infinite and not a lock, but it can kill a table with a large artifact board.
 - **Land destruction:** Wasteland.
 - **Extra turn and annihilator:** Emrakul, the Aeons Torn takes one extra turn when it is cast, and it is banned in Commander, played here as JD's house rule. Ulamog (annihilator X), Kozilek (4) and Emrakul (6) make the defending player sacrifice that many permanents of their choice each time they attack, lands included; Ulamog also exiles half of an opponent's library when it is cast.
 - **Tutors:** Urza's Saga (an artifact with mana cost {0} or {1}), Expedition Map (a land) and Karn, the Great Creator's -2 (an artifact from exile).
@@ -217,9 +231,9 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 10 Wastes
 
-**Planeswalkers (5).** Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
+**Planeswalkers (6).** Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (49).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Portal to Phyrexia, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (48).** Batterskull, Buster Sword, Champion's Helm, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Shadowspear, Skullclamp, Sol Ring, Spine of Ish Sah, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thought Vessel, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 
@@ -254,6 +268,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Inventors' Fair
 1 Karn's Bastion
 1 Karn, Legacy Reforged
+1 Karn, Living Legacy
 1 Karn, Scion of Urza
 1 Karn, the Great Creator
 1 Kozilek's Command
@@ -276,7 +291,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Ornithopter
 1 Pithing Needle
 1 Platinum Angel
-1 Portal to Phyrexia
 1 Quicksilver Amulet
 1 Retrofitter Foundry
 1 Rogue's Passage
