@@ -12,7 +12,6 @@ a hand of payoffs with no outlet.
 
 - **Commander:** Gix, Yawgmoth Praetor ({1}{B}{B}, 3/3 Phyrexian Praetor)
 - **Bracket:** 4: nine Game Changers, no extra turns, no mass land destruction (see "Bracket and Rule 0")
-- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `data/plans/gix.toml`; findings in `audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ## Strategy
 
@@ -176,51 +175,6 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
 - **Archfiend and Massacre Wurm are the deck's own sweepers,** both one-sided: cast them before the table's board gets large.
 - **Keep removal for the creature that stops the evasive damage or races;** Infernal Grasp, Go for the Throat and Hero's
   Downfall are cheap enough to hold up with an outlet.
-
-## What the simulator cannot do yet
-
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
-  priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
-  outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), one is below
-  Full: Drana, Liberator of Malakir (Approximate).
-- **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
-  combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
-  she connects. The counters themselves, on every attacking creature of yours, are right.
-- **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
-  Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
-- **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
-  can cast and use the Lantern.
-- **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
-  list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
-  only in their own main phase with an empty stack; the card allows it whenever they have priority.
-- **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
-  you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
-- **Fell Mire and landfall.** Fell the Profane // Fell Mire that enters tapped is tapped a moment after it enters, so a card
-  that watches lands enter sees it untapped. No card in any deck that meets this list reads that.
-- **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
-  madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
-  opposing nonblack creature worth killing.
-- **Vehicles crew only on your own turn, to attack.** Smuggler's Copter never loots when it blocks, and Cryptcaller
-  Chariot never blocks.
-- **Bitter Triumph's 3 life is paid as it resolves,** so a Triumph that is countered costs no life.
-- **A discarded Gix always goes to the command zone.** The simulator never leaves him in the graveyard, where Moonstone
-  could have exiled him to cast.
-- **"That card" triggers find the card by name.** If the discarded card leaves the graveyard and comes back before
-  Necropotence's, Moonstone's or Containment Construct's trigger resolves, the trigger can find it again.
-- **Tergrid's steal always comes first.** It beats an opponent's Necropotence trigger even where turn order would let
-  Necropotence resolve first.
-- **Copies of one card are the same card.** With 27 Swamps, a Swamp that was exiled with permission to play and a real
-  Swamp in your hand cannot be told apart.
-- **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
-  card exiled there is lost.
-- **Asylum Visitor's "if that player has no cards in hand" is checked only when the trigger resolves,** and in a
-  simulation the active player's upkeep triggers resolve before the Visitor's. So the Visitor can miss its draw when an
-  opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
-- **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
-  decks it plays against deals that damage today.
-- **Falkenrath Noble does not drain when it dies itself.** Every other creature's death still drains: 1 life lost and
-  1 gained.
 
 ## Mana
 

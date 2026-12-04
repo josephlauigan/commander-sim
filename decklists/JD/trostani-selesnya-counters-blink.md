@@ -13,7 +13,6 @@ table that races it before the life total climbs.
 |---|---|
 | **Commander** | Trostani, Selesnya's Voice ({G}{G}{W}{W}, 2/5 Dryad) |
 | **Bracket** | 2: no Game Changers, no two-card infinite combo, no extra turns, no mass land destruction (see "Bracket and Rule 0") |
-| **Simulator** | deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md` |
 
 ## Strategy
 
@@ -164,24 +163,6 @@ costs 4 life for each extra card, which this deck's lifegain pays back.
   destroy sweeper; Akroma's Will gives indestructible and protection from each colour. Nothing answers an exile, bounce or -X/-X
   sweeper (Farewell, an overloaded Cyclonic Rift, Toxic Deluge), and nothing shields the deck from lethal damage or a drain or combo win.
 - **Boseiju, Who Endures** answers a problem artifact, enchantment or nonbasic land from the hand for {1}{G} (one less for each legendary creature you control).
-
-## What the simulator cannot do yet
-
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/trostani.toml` holds the
-  priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
-  Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
-  Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
-  and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
-  {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
-- **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
-  Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
-  (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
-- **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
-  her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
-  Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
-- **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step
-  or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing
-  what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
 
 ## Mana
 

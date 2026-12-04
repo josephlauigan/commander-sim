@@ -10,14 +10,13 @@ Commander, so the fastest start is turn 2.
 The deck is colourless, so All Is Dust, Ugin, the Spirit Dragon's -X and Ugin, the Ineffable's -3 hit only the
 opponents' coloured permanents. It is weak to artifact removal that exiles or destroys everything (Vandalblast, Bane of
 Progress, Austere Command), to Collector Ouphe, Null Rod and Stony Silence, to a counterspell on Karn when he is cast, and
-to chump blockers when Karn has no evasion. **Every number below is a count from the list or a labelled estimate; sim results are in `audit/karn_reforged/FINDINGS.md`.**
+to chump blockers when Karn has no evasion. **Every number below is a count from the list or a labelled estimate.**
 
 | | |
 |---|---|
 | **Commander** | Karn, Legacy Reforged ({5}, legendary artifact creature — Golem, power and toughness each equal to the greatest mana value among artifacts you control; colourless) |
 | **Bracket** | 4: six Game Changers, one lock and one one-sided sweeper (Nevinyrral's Disk with Darksteel Forge); no infinite line that ends the game. Played against Tier 4 and Tier 5 |
 | **Game Changers (6)** | Ancient Tomb, Grim Monolith, Mana Vault, Mishra's Workshop, Mox Diamond, The One Ring |
-| **Simulator** | Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits |
 | **Buys** | None: every card not owned is proxied; current statuses are in `data/ownership.toml` |
 
 ## Strategy
@@ -104,7 +103,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    the two Keys can untap it twice, so three activations (+6/+6) for about {10}, and a Key can untap the other Key, but that only restores one
    untap for each one spent. Use it only after blockers are declared with Karn unblocked (Whispersilk Cloak, Rogue's Passage): it pumps every
    creature, so before blocks it grows the blockers, and left tapped through the opponents' turns it grows their attackers. Play it with
-   Unwinding Clock out, which untaps Weaponry at the next opponent's untap step and ends the pump, or hold back one untap to end it yourself. The AI loops only when
+   Unwinding Clock out, which untaps Weaponry at the next opponent's untap step and ends the pump, or hold back one untap to end it yourself. Loop it only when
    it kills the last opponent, or with Clock out, or with one untap held back to end the pump after combat damage.
    Echo is paid at the next upkeep: order Karn's mana trigger first and pay it with his mana. Removal on Weaponry in response makes every
    pending activation do nothing.
@@ -168,20 +167,14 @@ Keep: any hand with a fast rock and Karn in reach (two or more of Sol Ring, Mox 
 Monolith, Mox Opal, Lotus Petal, Mishra's Workshop); any hand with a cheap artifact engine (Skullclamp plus Hangarback
 Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only five-plus-drops; no land and no fast mana.
 
-## Limits (what the simulator and the engine do not do)
+## Known limits of the list
 
-- Sim results are in `audit/karn_reforged/FINDINGS.md`; nothing here is a measured number.
-- Karn's mana is modelled to cast only artifact spells and to pay ability costs.
-- The list has no infinite line that ends the game. The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card, and the simulator plays no loop.
-- Nevinyrral's Disk is a liability without Darksteel Forge: the AI activates it when the opponents lose clearly more than we do (indestructible is counted); whether it casts or holds the Disk before the Forge is out was not checked.
-- Kozilek's Command: the simulator pays its {C}{C} with any two mana (a real table needs colourless mana); few of this deck's sources make coloured mana, so the overstatement is small. The AI spends all spare mana on X and takes the best two modes; it may not hold the card for a response.
-- Karn's Bastion proliferates at the end of the turn when it helps; whether Karn's upkeep mana can pay for it at the end step in the engine was not checked.
-- Liquimetal Torque's second ability is used by the AI in one case only (Karn is ready to attack and a nonartifact permanent of ours has a mana value two or more above his size); a person can always use it.
-- Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked. The AI casts the highest-mana-value permanent in hand that the damage covers (or an instant or sorcery worth casting free); a person picks or declines.
+- The list has no infinite line that ends the game. The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card.
+- Nevinyrral's Disk is a liability without Darksteel Forge: do not activate it unless the opponents lose clearly more than you do (indestructible permanents are counted).
+- Kozilek's Command's {C}{C} must be colourless mana.
+- Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked.
 - Sword of the Animist can fetch only Wastes here (the deck's only basic land type; ten in the library).
-- Ulamog, the Defiler, Kozilek, Butcher of Truth and Eye of Ugin are not modelled yet. The simulator plays them without their effects (no annihilator, no cast triggers, no graveyard shuffle, no protection, no ward, no cost reduction and no tutor) until the Karn engine work lands.
-- Urza's Incubator: the simulator's AI names the creature type that is most common in the deck, which is Golem here, not Eldrazi, until the Karn engine work lands.
-- Karn, Living Legacy is not modelled yet (Unmodeled: a stub record with her three abilities unparsed). The simulator plays her without her abilities (no Powerstone, no dig, no emblem). Her -1 is paid from Karn's upkeep mana, which lasts the turn, and from Powerstones. Practice mode does not offer a person any of her abilities yet, so at a real table she does all of this and in the simulator's practice mode she is a {4} planeswalker with no activations.
+- Karn, Living Legacy: her -1 can be paid from Karn's upkeep mana (it lasts the turn) and from Powerstones.
 
 ### Affinity, copy land and named-ability denial
 

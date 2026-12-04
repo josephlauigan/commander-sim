@@ -8,7 +8,6 @@ mana into selection, lands and cards. The deck combines fast artifact mana, tuto
 | **Commanders** | Tymna the Weaver and Thrasios, Triton Hero (Partner; WUBG together) |
 | **Format** | Commander, four seats, 40 life; JD ignores the ban list for this deck only |
 | **Game Changers (18)** | Ancient Tomb, Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Farewell, Fierce Guardianship, Force of Will, Gifts Ungiven, Imperial Seal, Mana Vault, Mystical Tutor, Necropotence, Teferi's Protection, Thassa's Oracle, The One Ring, Vampiric Tutor, Worldly Tutor |
-| **Simulator** | Key `tymna_thrasios`; plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice |
 
 ## Strategy
 

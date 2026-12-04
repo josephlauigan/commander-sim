@@ -6,7 +6,6 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon, using combat, enters-th
 |---|---|
 | **Commander** | Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier); all five colours. {2}: puts a Dragon permanent card from your library into your graveyard and becomes a copy of it until end of turn. The Ur-Dragon is a normal card in the 99 |
 | **Bracket** | 4: 8 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
-| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml` |
 | **Buys** | None: every card not owned is proxied |
 
 ### The commander
@@ -159,7 +158,7 @@ engines below. Plan the attack for the turn you have protection up.
   which feeds every one of those triggers again.
 - **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
 
-The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
+The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line.
 
 #### Fair wins and backups
 

@@ -23,7 +23,6 @@ time a creature enters, to a long game in which she stays out (see "Liliana the 
 | | |
 |---|---|
 | **Commander** | Thraximundar ({4}{U}{B}{R}, 6/6 haste Zombie Assassin) |
-| **Simulator** | Deck key `marchesa`; plan `data/plans/marchesa.toml`; model coverage from `scripts/cardgen audit --mine` |
 
 ### The commander
 
@@ -367,7 +366,7 @@ and an outlet is a fine start, but a hand does not need her.
 ### Matchups (Tiers 3 and 4)
 
 Your tiers are t3 (Atraxa, Aurelia, Korvold, Marwyn, Tergrid) and t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko).
-The list below is the cards and plans against each commander; it is not a simulated result.
+The list below is the cards and plans against each commander.
 
 **Against combat decks** (Aurelia, Krenko, Edgar Markov, Marwyn's Craterhoof, Atraxa's poison). **Propaganda** ({2}{U}:
 creatures can't attack you unless their controller pays {2} for each attacking creature) is the first answer; **Blasphemous
@@ -405,38 +404,6 @@ Terminate) takes the commander.
 15. Fetching a legendary card with Unmarked Grave (it cannot): Mikaeus, Yawgmoth, Sauron, Marchesa, Syr Konrad, Arnim Zola and Gonti are not targets.
 16. Using Stitcher's Supplier as one of the two Yawgmoth bodies: it mills six cards for each cycle.
 17. Starting Braids's Frightful Return on chapter I or III with Tergrid out, or sacrificing a nontoken creature to chapter I.
-
-## What the simulator cannot do yet
-
-- **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
-- **Eldrazi Monument's AI numbers are provisional too,** and so are the Stairwell's with it: when to cast the Monument, which creature it sacrifices and when to let the Stairwell go have not been tuned by a paired run.
-- **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
-  picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
-  undying and Carrion Feeder rather than from combat.
-- **There is no commander-specific AI beyond Thraximundar's two triggers.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
-  outlets, payoffs, Marchesa and the commander). When to sacrifice a countered creature before the end step and when to cast Blasphemous Act
-  are not modelled as plans.
-- **Thraximundar's counter and the AI.** The AI declines his counter while its own Mikaeus is out and he has no counter, even with Marchesa out and even when the counter would be lethal commander damage. It has no threat rating for him when it picks what to remove, and its sacrifice choices (which creature to give up, whether to sacrifice before a wipe) do not count the counter he gains.
-- **Rest in Peace and Hushbringer** blank his counter in the simulator, and every other card that triggers on a sacrifice (Mirkwood Bats too): the engine skips the sacrifice event on that death path. A sacrificed land that is a creature (an animated land) gives no counter, and if control of Thraximundar changes while a counter trigger is waiting, the new controller makes the choice.
-- **Mikaeus's undying on a commander.** The simulator returns Thraximundar through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
-- **Commander return.** Marchesa's return (and Kaya's Ghostform's) takes a commander only from the graveyard, as the rules do:
-  a commander put in the command zone is a new object and cannot be returned, so the simulator leaves Thraximundar in the graveyard
-  while her return is pending.
-- **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
-  loop, as the rules do.
-- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying and Marchesa returns, Liliana's exhaust and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
-- **Liliana's mill is not applied for each iteration of a catalogued loop.** The loop Yawgmoth with undying creatures resolves in the simulator as one result, so the simulator cannot deck the pilot inside a loop and never tests the "sacrifice her before a loop" rule.
-- **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two (the AI then also holds the Stairwell).
-- **Other self-mill and draws ignore the library size.** Apart from Liliana's own rule, the AI's Stitcher's Supplier death mill, the fillers' enter mills once cast, Skullclamp, Priest of Forgotten Gods and single Yawgmoth activations do not read it: only casting Liliana, the Supplier, the Manipulator and Unmarked Grave stops at 30 cards in the library (Syr Konrad's own mill keeps an 8-card floor).
-- **A new Orc Army fires no enters event for any other card.** Barad-dûr's amass wires only Liliana's trigger to it (Mirkwood Bats has its own call).
-- **Tishana's Tidebinder silences other permanents' enters triggers.** When its trigger counters the entering creature's own ability, the simulator also skips every other permanent's enters trigger, Liliana's mill among them (no deck plays Tidebinder).
-- **Mill ignores Rest in Peace.** The simulator's mill (Liliana's, Stitcher's Supplier's, Syr Konrad's, the turn-based mills) puts cards into the graveyard under it; Dark Matter Manipulator's enter mill exiles them. The AI sacrifices Liliana under Rest in Peace, so only the triggers before that are affected.
-- **A creature token that dies at once to 0 toughness gives no Liliana trigger** (no token this deck makes has toughness 0).
-- **A person's Unmarked Grave ignores an opponent's Opposition Agent** in practice games; the AI's search honours it.
-- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Marchesa, Mikaeus, Yawgmoth or Thraximundar and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Thraximundar in hand, rule 903.9b).
-- **Braids's Frightful Return gets its lore counters at your upkeep, not after your draw step.** The chapter you start on happens when it enters, and each later chapter comes one step earlier in the same turn than at the table. It matters only with a Tombstone Stairwell or an Eldrazi Monument out at that upkeep: a creature card that chapter II returns is already in your hand when the Stairwell counts your graveyard, so it can make no Tombspawn that upkeep (whether it does depends on the order of the two upkeep triggers; at the table it would), and a creature the Monument sacrifices cannot be chapter II's target (at the table it could).
-- **The AI's proliferate never adds a lore counter to Braids's Frightful Return; a person's does.** The simulated Yawgmoth never pays {B}{B} and a discard to bring chapter II early, so the simulator slightly undervalues Braids with Yawgmoth out.
-- **At chapter III the AI opponent gives up only a permanent of mana value 0 or 1.** Any other opponent loses 2 life and you draw a card; at the table an opponent usually sacrifices a spent permanent of any cost instead. The simulator therefore gives chapter III more cards and fewer creature sacrifices (fewer counters on Thraximundar) than the table would. In a practice game a person who is the target is made to sacrifice whenever any eligible permanent exists: the "lose 2 life and you draw" choice is not offered.
 
 ## Mana
 

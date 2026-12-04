@@ -8,7 +8,6 @@ draws into pressure on the table. Laboratory Maniac and Jace protect a win attem
 |---|---|
 | **Commander** | Karn, Gilded Guardian ({2/W}{2/U}{2/B}{2/R}{2/G}; WUBRG identity) |
 | **Game Changers (11)** | Consecrated Sphinx, Demonic Tutor, Enlightened Tutor, Force of Will, Imperial Seal, Mystical Tutor, Orcish Bowmasters, Rhystic Study, Teferi's Protection, Underworld Breach, Vampiric Tutor |
-| **Simulator** | Key `karn_gilded`, tiers t4-t5; plan `data/plans/karn_gilded.toml`; findings `audit/karn_gilded/FINDINGS.md` |
 
 ## Strategy
 
@@ -47,12 +46,6 @@ before using this package: do not assume the three cards alone guarantee a loop 
 **Combat and recovery.** Karn, the coloured artifact creatures and blink creatures retain a combat route. Use the tutors to find a
 missing payoff, protection or outlet according to the current board, rather than to assemble a departed win line.
 
-## Limits
-
-The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
-hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
-decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
-
 ## Mana
 
 33 lands and 66 noncommander spells. Leyline fixes lands while present; the original duals, shocks and fetches must
@@ -62,7 +55,7 @@ Overture first exiles it with permission to play the land later. Keep early colo
 ## Bracket and Rule 0
 
 Disclose the 11 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package, the empty-library
-win replacements and the self-deck backup with Demonic Consultation and Tainted Pact. These are the current packages; simulations have not evaluated this final list.
+win replacements and the self-deck backup with Demonic Consultation and Tainted Pact. These are the current packages.
 
 ## Decklist by type (100)
 
