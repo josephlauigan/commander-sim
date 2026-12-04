@@ -139,7 +139,7 @@
     "replay": {
       "events": 65,
       "game_hash": "6cadaeaaaa0db1ff",
-      "hash": "b58db54ac8c26e32",
+      "hash": "016ff2130c9d8e57",
       "live_answers": 5,
       "live_by_seat": {
         "gix": 5
@@ -281,7 +281,7 @@
     "replay": {
       "events": 98,
       "game_hash": "976168c7b64b1c73",
-      "hash": "07c5d404ccaffd66",
+      "hash": "bc6598546f6d5c4d",
       "live_answers": 36,
       "live_by_seat": {
         "gix": 19,
@@ -8199,8 +8199,8 @@
       },
       "deck": "gix",
       "events": 96,
-      "game_hash": "1896407aaefa5016",
-      "hash": "7bcd03f443e338dd",
+      "game_hash": "966e154c2cfd6fa2",
+      "hash": "50df68439716ca44",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8602,14 +8602,14 @@
       "tier": "t6"
     },
     {
-      "answers": 84,
+      "answers": 83,
       "answers_by_seat": {
-        "gix": 84
+        "gix": 83
       },
       "deck": "gix",
-      "events": 242,
-      "game_hash": "ef2e8aa42761fe54",
-      "hash": "8b160fb959cf6369",
+      "events": 239,
+      "game_hash": "2984478c10b63edf",
+      "hash": "dfd197db48f977fa",
       "max_rounds": 30,
       "over": {
         "how": "combo",
