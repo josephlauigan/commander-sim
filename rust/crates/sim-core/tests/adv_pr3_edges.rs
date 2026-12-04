@@ -880,7 +880,6 @@ fn tinybones_life_loss_is_not_prevented_by_solitary_confinement() {
 }
 // Phyrexian Unlife changes damage at <=0 to poison; Tinybones' direct loss of life must still reduce life, with no poison.
 #[test]
-#[ignore = "ADV3-001: Tinybones direct life loss is handled as damage"]
 fn tinybones_life_loss_at_zero_is_not_poison_under_phyrexian_unlife() {
     let mut g = game();
     perm(&mut g, P0, TINY);
@@ -918,7 +917,6 @@ fn f5_rest_in_peace_surveil_exiles_and_does_not_generate_false_konrad_arrival() 
 
 // Glacial Chasm prevents damage, not Tinybones' "lose 1 life" (CR 119.3 / 120.3).
 #[test]
-#[ignore = "ADV3-001: Tinybones direct life loss is handled as damage"]
 fn tinybones_direct_life_loss_ignores_glacial_chasm_damage_prevention() {
     let mut g = game();
     perm(&mut g, P0, TINY);

@@ -1816,7 +1816,7 @@ fn tinybones(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     }
     if trigger_window(g, o, Some(src), "draw a card and lose 1 life", None)? {
         draw(g, o, 1, false)?;
-        lose_life(g, o, 1, Some(o), "triggers", None)?;
+        lose_life(g, o, 1, Some(o), "life", Some(false))?; // "you lose 1 life": life loss, not damage (CR 120.3)
     }
     Ok(())
 }
