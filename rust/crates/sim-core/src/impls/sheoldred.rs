@@ -1214,6 +1214,7 @@ fn ribskiff_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     for m in pick {
         g.perm_mut(m).tapped = true;
+        crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let st = g.turn_stamp();
     let s = g.perm_mut(src);

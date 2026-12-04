@@ -870,3 +870,56 @@ fn tinybones_sees_an_opponents_gamble_discard() {
     sim_core::impls::fixes::gamble_discard(&mut g, P1, cards[0]).unwrap();
     assert_eq!(tinybones_end_step(&mut g, P0), (1, 39), "Gamble's discard sets `discarded_turn`: {:?}", g.log);
 }
+
+// ================================================================== Captain America, Living Legend: crew taps
+const LEGEND: &str = "Captain America, Living Legend";
+
+/// P0 crews `vehicle` (its own crew hook, with summoning-sick 2-power tokens to tap) on its own turn, with or without
+/// Captain America, Living Legend: (the vehicle is a creature now, some creature of P0's other than it is still tapped)
+fn crew_taps(vehicle: &str, with_legend: bool) -> (bool, bool) {
+    let mut g = gix_table();
+    g.player_mut(P0).library.clear(); // (an enters draw finds nothing)
+    for _ in 0..3 {
+        token(&mut g, P0, 2);
+    }
+    for m in g.player(P0).perms.clone() {
+        g.perm_mut(m).sick = true;
+    }
+    if with_legend {
+        perm(&mut g, P0, LEGEND);
+    }
+    let v = perm(&mut g, P0, vehicle);
+    if vehicle == "Smoldering Stagecoach" {
+        let gy = g.player_mut(P0);
+        gy.gy.extend(["Lightning Bolt", "Brainstorm"].map(|n| sim_core::testkit::db().id(n).unwrap()));
+    }
+    let f = g.registry.get(card(&g, vehicle)).unwrap().crew.expect("a crew hook");
+    f(&mut g, v, P0).unwrap();
+    let others_tapped = g.player(P0).perms.iter().any(|&m| m != v && g.is_creature(m) && g.perm(m).tapped);
+    (g.perm(v).data.truthy(DataKey::Anim), others_tapped)
+}
+
+fn crew_check(vehicle: &str) {
+    assert_eq!(crew_taps(vehicle, false), (true, true), "{vehicle}: crewed, the crew is tapped");
+    assert_eq!(crew_taps(vehicle, true), (true, false), "{vehicle}: Living Legend untaps each creature that crewed");
+}
+
+#[test]
+fn living_legend_untaps_the_creatures_that_crew_esikas_chariot() {
+    crew_check("Esika's Chariot");
+}
+
+#[test]
+fn living_legend_untaps_the_creatures_that_crew_strixhaven_skycoach() {
+    crew_check("Strixhaven Skycoach");
+}
+
+#[test]
+fn living_legend_untaps_the_creatures_that_crew_ribskiff() {
+    crew_check("Ribskiff");
+}
+
+#[test]
+fn living_legend_untaps_the_creatures_that_crew_smoldering_stagecoach() {
+    crew_check("Smoldering Stagecoach");
+}
