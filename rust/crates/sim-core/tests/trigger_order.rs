@@ -286,3 +286,27 @@ fn a_saga_probed_in_its_upkeep_batch_adds_one_lore_counter() {
         assert_eq!(tokens, 1, "stack={stack}: the 2/1 Cat Warrior of chapter II");
     }
 }
+
+/// an enters trigger with a window and nothing else
+fn etb_window(g: &mut Game, src: Src, _p: PlayerId, _m: sim_core::ids::PermId) -> Res {
+    let o = owner(g, src);
+    trigger_window(g, o, Some(src), "fixture: enters", None)?;
+    Ok(())
+}
+
+#[test]
+fn summon_bahamut_counts_its_enters_statistic_once() {
+    // the hook counted "bahamut_enters" before its window, so a probe counted it too and urdragon's report showed it twice.
+    // A Wall of Omens whose enters trigger goes first in the batch makes Bahamut's the second, probed one on the fast path.
+    for stack in [false, true] {
+        reset();
+        let mut g = table_n(2, stack);
+        let mut r = sim_core::impls::registry(&g.db).unwrap();
+        r.card(&g.db, WALL).unwrap().etb = Some(etb_window);
+        g.registry = Arc::new(r);
+        perm(&mut g, P0, WALL);
+        let m = perm(&mut g, P0, "Summon: Bahamut");
+        assert!(g.perm(m).on_bf);
+        assert_eq!(g.player(P0).stats.get("bahamut_enters").copied(), Some(1), "stack={stack}");
+    }
+}
