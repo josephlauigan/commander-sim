@@ -196,8 +196,6 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
 - **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
   you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
-- **Fell Mire and landfall.** Fell the Profane // Fell Mire that enters tapped is tapped a moment after it enters, so a card
-  that watches lands enter sees it untapped. No card in any deck that meets this list reads that.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.
@@ -219,8 +217,6 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
 - **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
   decks it plays against deals that damage today.
-- **Falkenrath Noble does not drain when it dies itself.** Every other creature's death still drains: 1 life lost and
-  1 gained.
 
 ## Mana
 
