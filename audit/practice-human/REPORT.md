@@ -45,13 +45,13 @@ the code by hand; the per-card rows are the agents' readings and each needs a lo
 ## When you are the opponent (the AI chooses your side)
 Fact or Fiction (no piles: the AI splits and picks), Accursed Marauder and Plaguecrafter (your sacrifice), Kefka,
 Ruler of Ruin's {8} (your sacrifice), Invoke Despair, Torment of Hailfire, Intellect Devourer, End of the Hunt,
-Braids's Frightful Return ch. III, Sauron's ward, Phyrexian Obliterator, Esper Sentinel (pays your {X} for you),
+Sauron's ward, Phyrexian Obliterator, Esper Sentinel (pays your {X} for you),
 Norn's Annex (auto-pays or drops your attackers). The generic edict and discard (`zones::edict`, `discard_worst`)
 already ask you; these cards bypass them.
 
 ## Highest-impact cards, by deck
 - **sephfs:** Presumed Dead and Stargaze do nothing; Pestilence and Phyrexian Tower can't be activated; Reassembling
-  Skeleton can't come back; Blood on the Snow, Extinction Event and Braids's Frightful Return choose for you;
+  Skeleton can't come back; Blood on the Snow and Extinction Event choose for you;
   Accursed Marauder, Plaguecrafter pick your sacrifice.
 - **sheoldred:** Lethal Throwdown does nothing; Otherworld Atlas, Geier Reach Sanitarium, Mikokoro, Leech Collector's
   Bloodletting unreachable; Cost of Brilliance, Painful Lesson, Peer into the Abyss always target you.

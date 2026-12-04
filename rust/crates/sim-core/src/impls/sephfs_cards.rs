@@ -754,7 +754,66 @@ fn braids_start(g: &Game, p: PlayerId) -> i64 {
 
 /// one chapter of Braids's Frightful Return (the trigger window is the chapter's commit point)
 fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
+    let human = crate::human::is_human(g, p);
     match n {
+        1 if human => {
+            // a person may sacrifice any creature they control (a token, the commander), or none
+            let cands: Vec<PermId> =
+                g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+            if cands.is_empty()
+                || !crate::engine::stack::trigger_window(
+                    g,
+                    p,
+                    Some(src),
+                    "chapter I: sacrifice, each opponent discards",
+                    Some(3.0),
+                )?
+            {
+                return Ok(());
+            }
+            let labels: Vec<String> = cands
+                .iter()
+                .map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m)))
+                .collect();
+            let pr = "Braids's Frightful Return: sacrifice a creature? (if you do, each opponent discards a card)";
+            if let Some(k) = crate::human::choices::choose(g, p, "choose", pr, &labels, Some("none"), None)?
+                && live(g, cands[k])
+            {
+                die(g, cands[k], "sac")?;
+                for q in g.opps(p).collect::<Vec<_>>() {
+                    crate::engine::cast::discard_worst(g, q, 1)?;
+                }
+            }
+        }
+        2 if human => {
+            // return target creature card from your graveyard: not optional, so a person only picks which
+            let cands: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+            if cands.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            // The probe only needs to know that a target exists; ask once when the hook runs for real.
+            let k = if g.trig_probe {
+                0
+            } else {
+                crate::human::choices::choose_one(
+                    g,
+                    p,
+                    "target",
+                    "Braids's Frightful Return: return which creature card from your graveyard to your hand?",
+                    &labels,
+                )?
+            };
+            let c = cands[k];
+            if crate::engine::stack::trigger_window(g, p, Some(src), "chapter II: creature card to hand", Some(3.0))?
+                && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
+            {
+                g.player_mut(p).gy.remove(i);
+                g.player_mut(p).hand.push(c);
+                crate::glog!(g, "    Braids's Frightful Return returns {} to hand", g.db.get(c).name);
+                stat(g, p, "sf_braids_returns", 1);
+            }
+        }
         1 => {
             // you may sacrifice a creature; if you do, each opponent discards a card
             if let Some(f) = braids_fodder(g, p)
@@ -809,7 +868,18 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
             };
             let count =
                 |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).token).count();
-            let Some(q) = g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)) else { return Ok(()) };
+            let q = if human && !g.trig_probe {
+                // a person controlling the card chooses which opponent is the target
+                if g.opps(p).next().is_none() {
+                    return Ok(());
+                }
+                crate::human::choices::target_opponent(g, p, BRAIDS)?
+            } else {
+                let Some(q) = g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)) else {
+                    return Ok(());
+                };
+                q
+            };
             if !crate::engine::stack::trigger_window(
                 g,
                 p,
@@ -856,15 +926,39 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     Ok(())
 }
 
-/// **Braids's Frightful Return** (read ahead Saga): enters on the chapter `braids_start` picks, with that many lore
-/// counters; skipped chapters don't trigger. Sacrificed after III. Lore counters are added at the upkeep (`braids_lore`)
+/// **Braids's Frightful Return** (read ahead Saga): enters on the chapter `braids_start` picks (a person is asked), with
+/// that many lore counters; skipped chapters don't trigger. Sacrificed after III. Lore counters are added at the upkeep (`braids_lore`)
 /// rather than after the draw step; the AI's proliferate does not add one (a rare case in this deck), a person's may.
 fn braids_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    let n = braids_start(g, o);
+    let n = if crate::human::is_human(g, o) {
+        // read ahead is chosen as the Saga enters: the probe run of this trigger asks and puts the lore counters, and
+        // the resolving run keeps them, so the person is asked once (a new permanent has fresh data)
+        if let Some(k) = g.perm(src).data.get(DataKey::Lore).map(Val::int) {
+            k
+        } else {
+            let labels: Vec<String> = [
+                "I: you may sacrifice a creature; if you do, each opponent discards a card",
+                "II: return target creature card from your graveyard to your hand",
+                "III: target opponent may sacrifice a nonland, nontoken permanent; if they don't, they lose 2 life and you draw a card",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+            1 + crate::human::choices::choose_one(
+                g,
+                o,
+                "choose",
+                "Braids's Frightful Return (read ahead): start on which chapter?",
+                &labels,
+            )? as i64
+        }
+    } else {
+        braids_start(g, o)
+    };
     g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
     crate::glog!(g, "    {} reads ahead to chapter {n}", g.perm(src).name);
     braids_chapter(g, src, o, n)?;
@@ -879,8 +973,17 @@ fn braids_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    // The hook is probed (run up to its trigger window, then stopped) and run again to resolve: the probe must not
+    // spend a lore counter. A probe runs in every game with a person at the table, for an AI seat's Saga too.
+    let probe = g.trig_probe;
+    if !probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     braids_chapter(g, src, p, n)?;
+    if probe {
+        // No window (for example, an empty graveyard at II): this hook will not be called again.
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     if n >= 3 && live(g, src) {
         die(g, src, "sac")?;
     }
@@ -1080,21 +1183,26 @@ fn gix_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let n = if crate::human::is_human(g, o) {
-        let labels: Vec<String> = [
-            "I: target opponent reveals their hand; you choose a creature or planeswalker card there to be discarded",
-            "II: search your library for a card, put it into your hand, lose 3 life",
-            "III: put a creature card from a graveyard onto the battlefield under your control",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
-        1 + crate::human::choices::choose_one(
-            g,
-            o,
-            "choose",
-            "The Cruelty of Gix (read ahead): start on which chapter?",
-            &labels,
-        )? as i64
+        // as in braids_etb: the probe run asks, and the resolving run keeps its answer
+        if let Some(k) = g.perm(src).data.get(DataKey::Lore).map(Val::int) {
+            k
+        } else {
+            let labels: Vec<String> = [
+                "I: target opponent reveals their hand; you choose a creature or planeswalker card there to be discarded",
+                "II: search your library for a card, put it into your hand, lose 3 life",
+                "III: put a creature card from a graveyard onto the battlefield under your control",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+            1 + crate::human::choices::choose_one(
+                g,
+                o,
+                "choose",
+                "The Cruelty of Gix (read ahead): start on which chapter?",
+                &labels,
+            )? as i64
+        }
     } else {
         gix_start(g, o)
     };
@@ -1112,8 +1220,15 @@ fn gix_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    // As in braids_lore, a probe must leave the counter for the resolving call.
+    let probe = g.trig_probe;
+    if !probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     gix_chapter(g, src, p, n)?;
+    if probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     if n >= 3 && live(g, src) {
         die(g, src, "sac")?;
     }

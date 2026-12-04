@@ -27,7 +27,7 @@ Paths under rust/crates/sim-core/src/impls/.
 | Pestilence | sephfs | sephfs_cards.rs:394 | unreachable | "{B}: 1 damage to each creature and player" not available |
 | Blood on the Snow | sephfs | sephfs_cards.rs:189 | skipped / chosen | Forced creature mode; X = 0 for the return half |
 | Extinction Event | sephfs | sephfs_cards.rs:143/117 | chosen | Odd/even picked by AI |
-| Braids's Frightful Return | sephfs | sephfs_cards.rs:670/681/745 | chosen / opponent-choice | Read-ahead chapter, sac fodder, returned card AI-picked; ch. III target opponent (a person) never chooses |
+| Braids's Frightful Return | sephfs | sephfs_cards.rs:670/681/745 | fixed 2026-12-03 | A person now chooses the read-ahead chapter, the chapter I sacrifice, the chapter II card and the chapter III target opponent (tests: braids_person_choices.rs) |
 | Otherworld Atlas | sheoldred | sheoldred.rs:1993 | unreachable | |
 | Geier Reach Sanitarium, Mikokoro | sheoldred | sheoldred.rs:2028/2034 | unreachable | land_options |
 | Phyrexian Tower | sephfs | sheoldred.rs:2445 | unreachable | No sacrifice for {B}{B} |
