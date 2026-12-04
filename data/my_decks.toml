@@ -26,7 +26,7 @@ ignore_bans = true
 tiers = ["t5", "t6"]
 
 [urdragon]
-allow_banned = ["Dockside Extortionist"]
+allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn"]
 file = "JD/urdragon-five-colour-dragons.md"
 name = "Ur-Dragon"
 commander = "Scion of the Ur-Dragon"
