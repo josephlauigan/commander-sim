@@ -158,7 +158,7 @@ engines below. Plan the attack for the turn you have protection up.
   which feeds every one of those triggers again.
 - **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
 
-The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line.
+The loop was worked by hand from the Oracle text.
 
 #### Fair wins and backups
 
@@ -303,8 +303,9 @@ The One Ring, Vampiric Tutor and Worldly Tutor. Disclose the Dockside and Emraku
 Sneak Attack puts a creature from hand onto the battlefield for {R}, gives it haste, then sacrifices it at the next
 end step. Kiki-Jiki, Mirror Breaker makes a hasty temporary copy of a nonlegendary creature you control.
 
-**Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from spells that are one or more colours; banned in Commander, played here as JD's house rule) is the one non-Dragon, and the deck does not cast it: Sneak Attack puts it onto the battlefield for {R} with haste, so it attacks that turn, annihilator makes the defending player sacrifice six permanents, and with Terror of the Peaks out its entering deals 15 damage to any target. Demonic Tutor finds it to hand; Vampiric Tutor and Worldly Tutor put it on top of the library for the next draw. Hold it for Sneak Attack: 15 mana is out of reach in most games, Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life. When it is put into a graveyard from anywhere its owner shuffles their graveyard into their library, so do not bin it with Entomb or Buried Alive, and expect Sneak Attack's end-step sacrifice to shuffle your graveyard in: use Reanimate, Animate Dead and Scion's copies of binned Dragons first.
- Elven Chorus
+**Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from spells that are one or more colours; banned in Commander, played here as JD's house rule) is the one non-Dragon threat, and the deck does not cast it: Sneak Attack puts it onto the battlefield for {R} with haste, so it attacks that turn, annihilator makes the defending player sacrifice six permanents, and with Terror of the Peaks out its entering deals 15 damage to any target. Demonic Tutor finds it to hand; Vampiric Tutor and Worldly Tutor put it on top of the library for the next draw. Hold it for Sneak Attack: 15 mana is out of reach in most games, Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life. When it is put into a graveyard from anywhere its owner shuffles their graveyard into their library, so do not bin it with Entomb or Buried Alive, and expect Sneak Attack's end-step sacrifice to shuffle your graveyard in: use Reanimate, Animate Dead and Scion's copies of binned Dragons first.
+
+Elven Chorus
 lets you cast creatures from the library top and gives your creatures a tap-for-any-colour ability. Dockside
 Extortionist supplies Treasures according to opposing artifacts and enchantments; its Commander ban is waived for
 this deck only. Ragavan supplies a Treasure and an exiled opposing card after connecting with a player.

@@ -135,10 +135,12 @@ is a storm turn that empties them in one burst.
 
 #### Line 1: Karn and the mill engines
 
-- **Count the mill before the draw.** Each card drawn mills each opponent for two per engine out, doubled by Bruvac.
-  Karn's trigger with five colours is five draws: with Psychic Corrosion, Sphinx's Tutelage and Bruvac out that is
-  5 × (2 + 2) × 2 = 40 cards from each opponent (more when Sphinx's Tutelage repeats). With one doubler it is 80, and with
-  Gandalf and Elesh Norn together 120.
+- **Count the mill before the draw.** Psychic Corrosion mills each opponent two cards per draw; Sphinx's Tutelage and
+  Teferi's Tutelage each mill one target opponent two cards per draw (choose the target on each draw); Bruvac doubles
+  all of it. Karn's trigger with five colours is five draws: with Psychic Corrosion, Sphinx's Tutelage and Bruvac out
+  that is 20 cards from every opponent and 20 more aimed where you choose (more when Sphinx's Tutelage repeats). With
+  one doubler (two triggers, ten draws) it is 40 and 40, and with Gandalf and Elesh Norn together (three triggers,
+  fifteen draws) 60 and 60.
 - **The order of the turn.**
   1. Engines first: Psychic Corrosion, Sphinx's Tutelage or Teferi's Tutelage, then Bruvac. A draw before them mills nothing.
   2. A protection piece next: Teferi, Time Raveler, or Force of Will or Counterspell mana up.
@@ -156,7 +158,7 @@ is a storm turn that empties them in one burst.
 3. Maddening Cacophony kicked ({1}{U} plus the kicker {3}{U}: six mana including {U}{U}). Each opponent mills half their
    library rounded up, Bruvac doubles it, and that is each opponent's whole library. If Bruvac is removed in response,
    each library loses only half.
-4. Make each emptied opponent draw before they get a turn to answer: Gleaming Splendor ({2}{W}) hits two opponents,
+4. Make each emptied opponent draw before they get a turn to answer: Gleaming Splendor on the battlefield ({2}{W}: two target players draw) hits two opponents,
    Stroke of Genius ({X}{2}{U}) with X of 1 hits one. A player who draws from an empty library loses the next time
    state-based actions are checked, and any opponent you do not reach loses at their next draw step.
 - **One opponent only:** Overture from Jidoor ({4}{U}{U}) with Bruvac empties an even-sized library and leaves one card in
@@ -252,7 +254,7 @@ Hands:
 - **Keep:** Underground Sea, Hallowed Fountain, Command Tower, Sol Ring, Rhystic Study, Baleful Strix, Swords to Plowshares. Three
   colours in the lands, Sol Ring on turn 1, Strix on turn 2 draws a card, Rhystic Study on turn 3 and Swords for the first threat.
 - **Keep:** Leyline of the Guildpact, Tropical Island, Watery Grave, Esper Sentinel, Thought Vessel, Psychic Corrosion,
-  Counterspell. Leyline is free, Sentinel on turn 1, Thought Vessel on 2, Psychic Corrosion on 3 with Counterspell up.
+  Counterspell. Leyline is free, Sentinel on turn 1, Thought Vessel on 2, Psychic Corrosion on 3, or Counterspell held with a third land.
 - **Keep:** Plateau, Tundra, Flooded Strand, Arcane Signet, Gold-Forged Thopteryx, Brainstorm, Demonic Tutor. Three lands
   (white, blue and a fetchland), a rock, a body that colours Karn's draw, a draw spell and a tutor.
 - **Keep:** Watery Grave, Mana Confluence, Sol Ring, Bruvac the Grandiloquent, Orcish Bowmasters, Force of Will, Mystical
@@ -317,7 +319,7 @@ trigger, Brainstorm or your next draw step.
   indestructible. Keep two mill engines in play rather than one, with Bruvac as the multiplier.
 - **Their enters triggers.** Elesh Norn, Mother of Machines: permanents entering do not cause abilities of your opponents'
   permanents to trigger. That turns off Craterhoof Behemoth, Peregrine Drake, Reclamation Sage, Aura Shards, Impact Tremors,
-  Purphoros, Terror of the Peaks, Miirym's copy, Gray Merchant of Asphodel and their Orcish Bowmasters.
+  Purphoros, Terror of the Peaks, Miirym's copy, Gray Merchant of Asphodel and the enter ping of their Orcish Bowmasters.
 - **Draw punishers.** Your draws feed them: Sheoldred, the Apocalypse (you lose 2 life per card), Orcish Bowmasters (1
   damage per extra card), Smothering Tithe (a Treasure unless you pay {2} per card) and Narset, Parter of Veils (you draw
   one card per turn). Kill Sheoldred, Bowmasters and Narset before Karn's trigger. Narset is a planeswalker: Skyclave
@@ -437,7 +439,7 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
     rely on artifact mana. Teferi, Time Raveler on your turn for the counters.
 - **Miirym, Sentinel Wyrm** (t5, blue-red-green Dragons).
   - **Their threat:** Dragons (Goldspan Dragon, Terror of the Peaks, Old Gnawbone, Atarka, World Render) copied by Miirym, ramp,
-    Panharmonicon. Cyclonic Rift, Blasphemous Act, counters (Mana Drain, Counterspell, Fierce Guardianship, Heroic Intervention).
+    Panharmonicon. Cyclonic Rift, Blasphemous Act, counters (Mana Drain, Counterspell, Fierce Guardianship); Heroic Intervention protects their board.
   - **Your plan:** Elesh Norn, Mother of Machines stops Miirym's copy and Terror of the Peaks's damage. Swords, Path and Solitude
     on the first Dragon; Wrath of God and Akroma's Will protect the board; Baleful Strix and Restoration Angel block fliers.
 - **Yawgmoth, Thran Physician** (t5, mono-black aristocrats).

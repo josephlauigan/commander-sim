@@ -14,7 +14,6 @@ mana into selection, lands and cards. The deck combines fast artifact mana, tuto
 **Commanders.** Tymna costs {1}{W}{B}, has lifelink, and in each postcombat main phase lets you pay life equal to
 the number of opponents dealt combat damage that turn to draw that many cards. Thrasios costs {G}{U}; his {4}
 activation scries 1, then reveals the top card, putting a land onto the battlefield tapped or drawing a nonland.
-The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list.
 
 **Mana and outlets.** Basalt Monolith with Rings of Brighthearth makes unbounded colourless mana when the loop can
 be started. Power Artifact on the Monolith is a second partner for it: the untap costs {1} instead of {3}, so each
@@ -100,7 +99,7 @@ Five lines: Oracle with an exile spell, Doomsday, unbounded mana from Basalt Mon
 **Doomsday** ({B}{B}{B}, sorcery): *Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up.* At 40 life you drop to 20. Life you pay before it is halved too; life you pay after it (Probe's 2, Mana Crypt's 3, a shockland) is not, so count both against what the table can deal you.
 
 - **Cheapest pile (Oracle and Gitaxian Probe in hand).** Top card Demonic Consultation, then any four cards. Cast Doomsday, then Probe ({U/P}) to draw Consultation, then Oracle ({U}{U}), and with its trigger on the stack Consultation. Seven mana, or six and 2 life. Dark Ritual turns one black source into the {B}{B}{B} for Doomsday.
-- **Thrasios pile (Oracle in hand, Thrasios on the battlefield).** Any five cards. Doomsday leaves five and Oracle plus Thrasios is devotion 3, so two cards must leave the library before Oracle resolves: Probe draws one, Thrasios's {4} draws one or puts a land onto the battlefield. With three cards left, Oracle wins. Ten mana, or nine and 2 life.
+- **Thrasios pile (Oracle and Gitaxian Probe in hand, Thrasios on the battlefield).** Any five cards. Doomsday leaves five and Oracle plus Thrasios is devotion 3, so two cards must leave the library before Oracle resolves: Probe draws one, Thrasios's {4} draws one or puts a land onto the battlefield. With three cards left, Oracle wins. Ten mana, or nine and 2 life.
 - **Graveyard cards are legal pile cards.** Gifts Ungiven or a countered Consultation puts them there.
 - **Opposition Agent stops it.** Doomsday searches your library, and while you search, its controller controls you. Consultation and Tainted Pact exile cards but do not search.
 
@@ -186,12 +185,12 @@ Find the piece you are missing, not the best card in the deck. Demonic Tutor, Gr
 - **A counterspell you cannot beat.** Mystical Tutor for Silence ({W}); Worldly Tutor for Grand Abolisher ({W}{W}); Vampiric Tutor or Demonic Tutor for Teferi, Time Raveler ({1}{W}{U}). Tutor in your own turn only if you can still go the same turn; otherwise tutor at the end of an opponent's turn.
 - **A permanent is stopping you (Trinisphere, an opposing Karn, the Great Creator, a stax artifact, a mana lock).** Tinker for Meteor Golem, Mystical Tutor for Cyclonic Rift or Farewell, Demonic Tutor or Vampiric Tutor for Karn Liberated; Boseiju, Who Endures if it is an artifact or enchantment.
 - **You need a second turn of protection.** Enlightened Tutor for The One Ring (protection from everything until your next turn when cast), Mystical Tutor for Teferi's Protection.
-- **Gifts Ungiven ({3}{U}, instant).** Name two cards you want in hand and two that the graveyard does not hurt: Demonic Consultation and Tainted Pact come back with Snapcaster Mage, and Doomsday searches the graveyard. Under Rest in Peace the two chosen cards are exiled instead.
+- **Gifts Ungiven ({3}{U}, instant).** Name four cards where any two in hand do the job, or where the binned ones still work: the opponent chooses which two go to your graveyard, so Demonic Consultation and Tainted Pact come back with Snapcaster Mage, and Doomsday searches the graveyard. Under Rest in Peace the two chosen cards are exiled instead.
 - **Under Opposition Agent: do not search.** While you search, its controller controls you, and you exile each card you find for them to play. That covers every tutor, Tinker, Gifts Ungiven, Urza's Saga and your fetchlands. Kill the Agent first (Swords to Plowshares, Reality Shift).
 
 ### Protecting the engine
 
-- **Counterspells and free spells (Force of Will, Force of Negation, Fierce Guardianship, Pact of Negation, Daze, Flusterstorm, Swan Song, Mana Drain, Counterspell).** Bait first: cast the spell you can afford to lose, then the piece. Silence ({W}) makes the rest of the turn spell-proof; Grand Abolisher does it every turn of yours, to spells and to abilities of artifacts, creatures and enchantments (not lands or planeswalkers); Teferi, Time Raveler limits opponents to sorcery timing, which shuts off free counterspells on your turn. Dovin's Veto cannot be countered. Keep {1} spare for Daze and Flusterstorm, and {3} for Mystic Confluence.
+- **Counterspells and free spells (Force of Will, Force of Negation, Fierce Guardianship, Pact of Negation, Daze, Flusterstorm, Swan Song, Mana Drain, Counterspell).** Bait first: cast the spell you can afford to lose, then the piece. Silence ({W}) makes the rest of the turn spell-proof; Grand Abolisher does it every turn of yours, to spells and to abilities of artifacts, creatures and enchantments (not lands or planeswalkers); Teferi, Time Raveler limits opponents to sorcery timing, which shuts off free counterspells on your turn. Dovin's Veto cannot be countered. Keep {1} spare for Daze and Flusterstorm.
 - **Artifact removal and hate (Boseiju, Pithing Needle, Cursed Totem, Karn, the Great Creator).** The loop pieces die to one removal spell: run them under Silence or Abolisher, and hold Force of Will for the removal. Lightning Greaves (shroud) keeps a targeted spell off Faeburrow Elder or Walking Ballista. Pithing Needle on Basalt Monolith stops the untap ability but not the mana ability; Cursed Totem shuts off Thrasios, Birds, Paradise Druid, the Elder and Walking Ballista (creature abilities).
 - **Wipes (Toxic Deluge, Damnation, Supreme Verdict, Blasphemous Act, The Meathook Massacre).** Teferi's Protection ({2}{W}) phases out all your permanents until your next turn; Ephemerate ({W}) saves one creature (with rebound); Hangarback Walker leaves Thopters. Wipes are sorceries on the opponent's turn, so hold Counterspell or Force of Will for them. Cast Farewell with only the modes that leave your own board standing.
 - **Spell-count and cost stax (Rule of Law, Eidolon of Rhetoric, Deafening Silence, Trinisphere, Damping Sphere).** Rule of Law and Eidolon of Rhetoric allow one spell each turn, so Oracle plus Consultation cannot happen in one turn: use the loops of abilities (Monolith, Staff) or remove the permanent first. Deafening Silence allows one noncreature spell each turn, which still lets Oracle (a creature) and Consultation both be cast. Trinisphere makes every spell cost at least three: Oracle and Consultation cost six together. Damping Sphere makes each spell cost {1} more for every other spell you have cast that turn. Boseiju, Cyclonic Rift or Farewell removes the permanent.
@@ -266,9 +265,8 @@ of expensive artifacts with no way to deploy them.
 ## Format and Rule 0
 
 JD's deck-wide ban waiver admits Mana Crypt, Primeval Titan and Tinker here. They remain banned under normal
-Commander rules. Necropotence is Commander-legal in the local catalog. Colour identity, singleton, size and partner
+Commander rules. Necropotence is Commander-legal. Colour identity, singleton, size and partner
 eligibility still apply. Tell the table about the waiver and the library-exile and infinite-mana packages.
-The former Cali format remains available to pool decks in `data/formats.toml`; it is not this deck's format.
 
 ## Decklist by type (100)
 

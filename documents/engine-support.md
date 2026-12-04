@@ -16,22 +16,22 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## State on 2026-12-03
 
-- **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** have no engine record on `main` (`cardgen find`
-  shows NO RECORD: they are not in `data/cards.json` there). On the list branches, after `cardgen export`, each gets a
-  record built from its compiled Oracle text and `cardgen audit` shows it as Partial (the cast, ward, exile and
-  colour-change clauses are not all modelled). A worker built engine records for all three in three commits on the branch
+- **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** had no engine record before the list changes
+  (`cardgen find` on `origin/main` shows NO RECORD: they are not in its `data/cards.json`). With the list changes,
+  `cardgen export` builds a record for each from its compiled Oracle text and `cardgen audit` shows it as Partial (the
+  cast, ward, exile and colour-change clauses are not all modelled). A worker built engine records for all three in three commits on the branch
   `lists-liliana-exigent-2026-12-03` (`efc8aeb6`, `98e6e291`, `83e9bce0`) and claimed Full for each. JD stopped the engine
   work on 2026-12-03 before any of it was reviewed, so none of it is verified, merged or pushed. The worker also reported
   two existing tests that fail identically on the base commit (`practice/tests/commander_practice_fixture.rs` and
   `sim-core/tests/ai_eldrazi_monument.rs::a15_three_rounds_on_the_deck_table`) and one difference from the design (the
-  Liliana emblem makes 3 Zombies, then 6, by the Oracle text). Its handoff is `/tmp/handoff/lili-exigent-model.md`.
-- **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit` (the keyword annihilator is not modelled), and
+  Liliana emblem makes 3 Zombies, then 6, by the Oracle text).
+- **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit`: the body and "can't be countered" are modelled; annihilator 6 is a keyword not modelled, and the status line lists the extra-turn cast trigger, protection from coloured spells and the graveyard shuffle among the clauses not built. Also,
   `data/plans/urdragon.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
   not start (stopped 2026-12-03).
 - **Triskelion** left the Thraximundar list on 2026-12-03; Scuttlemutt replaced it. The engine's combo catalogue still has a
   Mikaeus + Triskelion entry (`rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
-- **Karn, Legacy Reforged:** Ulamog, the Defiler, Kozilek, Butcher of Truth, Eye of Ugin, Urza's Incubator and Karn, Living
-  Legacy are not modelled; see that deck's section below.
+- **Karn, Legacy Reforged:** Ulamog, the Defiler, Kozilek, Butcher of Truth, Eye of Ugin and Karn, Living
+  Legacy are not modelled (Urza's Incubator is modelled; its AI names Golem, not Eldrazi); see that deck's section below.
 
 
 ## Gix
@@ -225,6 +225,11 @@ Deck document: `decklists/JD/tymna-thrasios-artifact-combo.md`.
 ### Header row
 
 - Key `tymna_thrasios`; plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice
+
+### Text removed from the guide
+
+- Strategy: "The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list."
+- Format and Rule 0: "Necropotence is Commander-legal in the local catalog" (the guide now says "Necropotence is Commander-legal.") and "The former Cali format remains available to pool decks in `data/formats.toml`; it is not this deck's format."
 
 ## Ur-Dragon
 
