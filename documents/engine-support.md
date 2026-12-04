@@ -16,9 +16,10 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## State on 2026-12-03
 
-- **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** have no hand-verified engine record on `main`.
-  `cardgen audit` shows each as Partial (built from the compiled Oracle text; the cast, ward, exile and colour-change
-  clauses are not all modelled). A worker built engine records for all three in three commits on the branch
+- **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** have no engine record on `main` (`cardgen find`
+  shows NO RECORD: they are not in `data/cards.json` there). On the list branches, after `cardgen export`, each gets a
+  record built from its compiled Oracle text and `cardgen audit` shows it as Partial (the cast, ward, exile and
+  colour-change clauses are not all modelled). A worker built engine records for all three in three commits on the branch
   `lists-liliana-exigent-2026-12-03` (`efc8aeb6`, `98e6e291`, `83e9bce0`) and claimed Full for each. JD stopped the engine
   work on 2026-12-03 before any of it was reviewed, so none of it is verified, merged or pushed. The worker also reported
   two existing tests that fail identically on the base commit (`practice/tests/commander_practice_fixture.rs` and
