@@ -226,3 +226,17 @@ fn an_oracle_seat_has_no_option_while_its_pile_is_in_play() {
     let c = card(&g, DD);
     assert!(doomsday::doomsday_options(&mut g, c, P0, Some(false)).unwrap().is_empty());
 }
+
+/// a look-ahead copy made while Fblthp's trigger window is open (`lib_win_pending` raised by the Rust frame of the real game)
+/// must not keep an outlet that nothing in the copy lowers: after its stack settles the count is back to 0
+#[test]
+fn lib_win_pending_does_not_outlive_a_settled_search_copy() {
+    let mut g = tbl();
+    g.player_mut(P0).lib_win_pending = 1;
+    assert!(sim_core::impls::library_out::outlet_live(&g, P0), "a pending Fblthp trigger is an outlet");
+    let mut copy = search::clone(&mut g);
+    copy.in_search = true;
+    stack::settle_stack(&mut copy).unwrap();
+    assert_eq!(copy.player(P0).lib_win_pending, 0);
+    assert!(!sim_core::impls::library_out::outlet_live(&copy, P0), "no Doom, no Lab Man, no pending trigger");
+}

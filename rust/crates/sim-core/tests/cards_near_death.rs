@@ -470,10 +470,9 @@ fn tp_countered_leaves_p_at_one_unlocked() {
     assert!(g.player(P0).gy.contains(&card(&g, TP)) || g.player(P0).exile.contains(&card(&g, TP)));
 }
 
-/// the reservation: with the line open, a main phase does not spend the mana Teferi's Protection needs. It reads
-/// `library_out::keep_payable`, which another worker owns (a stub until it merges).
+/// the reservation: with the line open, a main phase does not spend the mana Teferi's Protection needs (`near_death::filter_opts`,
+/// which prices the reservation with `library_out::keep_payable`)
 #[test]
-#[ignore = "waits for library_out::keep_payable (unit U1, worker A): the stub returns the options unchanged"]
 fn main_phase_keeps_tp_mana() {
     let mut g = tbl();
     perm(&mut g, P0, NDE);
