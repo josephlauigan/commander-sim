@@ -1021,6 +1021,9 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     let copy_sacs = copy_sacs_due(g); // The Fire Crystal's token copies, captured the same way
     cardcode::necro_deliver(g, p)?;
     cardcode::delayed_end_step(g, p)?; // Marchesa, The Eternal Wanderer, Eerie Interlude, Memory Jar
+    if !g.player(p).emblems.is_empty() {
+        crate::impls::lili_last_hope::emblem_end_step(g, p)?; // Liliana, the Last Hope's emblem
+    }
     if g.doomed_turn == Some(p) {
         // Final Fortune, Last Chance: "at the beginning of that turn's end step, you lose the game"
         g.doomed_turn = None;

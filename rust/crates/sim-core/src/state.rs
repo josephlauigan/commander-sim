@@ -207,6 +207,9 @@ pub enum DataKey {
     Stun,
     /// creatures weakened until their caster's next turn: [caster, caster's turn count, power lost] (Mouth of the Storm)
     Weaken,
+    /// until-your-next-turn P/T changes (Liliana, the Last Hope's +1): flat entries of four, `[caster, the caster's turn
+    /// count, power change, toughness change]`; read by `chars::power` and `chars::toughness` (`lili_last_hope::until_pt`)
+    PtUntil,
     /// Elrond, Lord of Rivendell: how many times his ability has resolved, and on which turn
     Resolved,
     ResolvedAt,

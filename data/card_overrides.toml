@@ -9813,6 +9813,11 @@ dsl = [] # the walker is hand-written in impls/vondam_elspeth.rs (the AI) and hu
 status = "Full"
 note = "+1: a 1/1 white Soldier token; +1: target creature gets +3/+3 and flying until end of turn (the AI pumps its best creature that can attack; a person picks any creature that is a legal target once, before the loyalty is paid, and a ward is paid as it resolves, or the ability is countered); -8: you get an emblem: your artifacts, creatures, enchantments and lands have indestructible (not planeswalkers; a sacrifice, toughness 0 and -X/-X still kill)"
 
+["Liliana, the Last Hope"]
+dsl = [] # the walker is hand-written in impls/lili_last_hope.rs (the AI) and human/walkers.rs (a person)
+status = "Full"
+note = "+1: up to one target creature gets -2/-1 until your next turn (the target is committed on activation and checked again as it resolves; ward is paid then; a creature left at toughness 0 dies even if indestructible; no target still adds the loyalty; the AI aims at a creature the -1 toughness kills, else the hardest hitter, else none; a person picks any creature she may target or none); -2: mill two, then you may return a creature card from your graveyard to your hand (a card just milled can be chosen; the AI returns one worth at least 3, a person may return none; Syr Konrad's third clause, a creature card leaving your graveyard, is not modelled, so the return does not ping); -7: the emblem makes 2 + Zombies you control 2/2 black Zombies at the beginning of each of your end steps (counted as the trigger resolves, once per emblem); the AI's numbers are provisional"
+
 ["Forerunner of the Legion"]
 dsl = [] # the compiled enter search found any card; the Vampire search and the +1/+1 trigger are hand-written
 
