@@ -1587,6 +1587,9 @@ pub struct Game {
     /// --- ai-audit: the goldfish loss accounting of the deck under test (gf_audit.rs); None outside goldfish games
     /// and in look-ahead copies
     pub audit: Option<Box<crate::gf_audit::Audit>>,
+    /// the trigger-probe audit (`stack::probe`): what each probe of a pending hook changed in the game. None in every
+    /// simulation and in look-ahead copies; `testkit::play_audited` turns it on for the census test
+    pub probe_audit: Option<Box<crate::engine::stack::ProbeAudit>>,
 }
 
 impl Game {
@@ -1762,6 +1765,7 @@ impl Game {
             t0c: Default::default(),
             t12lp: Default::default(),
             audit: None, // --- ai-audit
+            probe_audit: None,
         }
     }
 

@@ -416,6 +416,19 @@ pub fn play_at(keys: &[&str], seed: u64, trace: bool, ai: AiMode, rules: Rules, 
     g
 }
 
+/// `play_with` (adaptive AI, Commander rules, no trace) with the trigger-probe audit on: the game, whose
+/// `probe_audit` holds what every probe of a pending hook changed (`stack::ProbeAudit`)
+pub fn play_audited(keys: &[&str], seed: u64) -> Game {
+    let seats: Vec<_> = keys.iter().map(|k| seat_spec(k)).collect();
+    let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);
+    settings.rules = Rules::COMMANDER;
+    settings.table = crate::format::TableAi::COMMANDER;
+    let mut g = crate::engine::turn::setup_game(db(), registry(), Arc::new(settings), seed, &seats, false);
+    g.probe_audit = Some(Default::default());
+    crate::engine::turn::run_rounds(&mut g, 20);
+    g
+}
+
 /// the decks of a tier ('t1' ... 't5'), in file order
 pub fn tier(t: &str) -> Vec<&'static str> {
     decks().iter().filter(|d| d.tier.as_deref() == Some(t)).map(|d| &*d.key).collect()

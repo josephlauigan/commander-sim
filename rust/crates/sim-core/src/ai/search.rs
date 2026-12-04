@@ -109,9 +109,11 @@ fn diag_for(g: &Game, p: PlayerId) -> bool {
 pub fn clone(g: &mut Game) -> Game {
     let log = g.log.take();
     let audit = g.audit.take(); // --- ai-audit: a copy keeps no loss accounting
+    let probe_audit = g.probe_audit.take(); // a copy keeps no probe audit either
     let mut g2 = g.clone();
     g.log = log;
     g.audit = audit; // --- ai-audit
+    g.probe_audit = probe_audit;
     // A playout owns a new call stack: no Visitor driver is running in the copy.
     for p in &mut g2.players {
         p.visitor_busy = false;

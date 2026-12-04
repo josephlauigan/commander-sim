@@ -307,6 +307,154 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
     src.map_or_else(|| "A token".into(), |m| g.perm(m).name.to_string())
 }
 
+/// Run a pending hook trigger in probe mode: up to its `trigger_window`, where it stops with `Stop::Probe` (it triggers:
+/// the controller, name and importance it reported), or to its end without reaching one (`None`: its guard failed, or
+/// it has no window). A hook must not change the game before its window (CR 603.4: whether it triggers is decided now,
+/// it does something only as it resolves); with `Game::probe_audit` on, a probe that does is recorded.
+fn probe(g: &mut Game, t: &Trigger) -> Res<Option<Probe>> {
+    let before = g.probe_audit.is_some().then(|| fingerprint(g));
+    let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
+    let prev = std::mem::replace(&mut g.trig_probe, true);
+    let r = call(g, t);
+    g.trig_probe = prev;
+    g.last_cast_etb = prev_ce;
+    if let Some(before) = before {
+        audit_probe(g, t, &before, &r);
+    }
+    match r {
+        Err(Stop::Probe(pr)) => Ok(Some(pr)),
+        Err(e) => Err(e),
+        Ok(()) => Ok(None),
+    }
+}
+
+/// What the probe audit compares before and after a probe: everything the players hold and the permanents, with each
+/// player's report statistics kept apart, the RNG, the step count and the sizes of the stack structures. (The game log
+/// is trace only and is not compared.)
+struct Fingerprint {
+    players: Vec<crate::state::Player>,
+    stats: Vec<indexmap::IndexMap<Sym, i64>>,
+    perms: Vec<crate::state::Perm>,
+    rng: crate::rng::Rng,
+    work: u64,
+    pushes: u32,
+    queue: usize,
+    stack: usize,
+}
+
+fn fingerprint(g: &Game) -> Fingerprint {
+    let mut players = g.players.clone();
+    let stats = players.iter_mut().map(|q| std::mem::take(&mut q.stats)).collect();
+    Fingerprint {
+        players,
+        stats,
+        perms: g.perms.clone(),
+        rng: g.rng.clone(),
+        work: g.work,
+        pushes: g.stack_pushes,
+        queue: g.trig_queue.len(),
+        stack: g.stack.len(),
+    }
+}
+
+/// The report statistics (`Player::stat`) that game code reads back to decide something: a probe that changes one has
+/// changed the game, not only a report. Exact names, and the prefixes of the keys built from a name or a permanent.
+const GAME_READ_STATS: [&str; 7] =
+    ["combo_attempt", "doomsday", "city_blessing", "sf_flips", "mull_try", "mull_n", "mulls"];
+const GAME_READ_STAT_PREFIXES: [&str; 2] = ["ty_tn_", "thanos|powerup"];
+
+/// The kind of a trigger for the audit lists: the hook's event, or the engine trigger's name.
+fn act_kind(t: &Trigger) -> String {
+    match &t.act {
+        TrigAct::Hook { event, .. } => format!("{event:?}"),
+        TrigAct::RivazExile { .. } => "RivazExile".into(),
+        TrigAct::WarpExile { .. } => "WarpExile".into(),
+        TrigAct::EtbOnce { .. } => "EtbOnce".into(),
+        TrigAct::Dsl { .. } => "Dsl".into(),
+        TrigAct::Scourge { .. } => "Scourge".into(),
+        TrigAct::Madness { .. } => "Madness".into(),
+    }
+}
+
+/// `"<source> [<kind>]"`: how the audit lists name a trigger
+fn audit_label(g: &Game, t: &Trigger) -> String {
+    let name = match (&t.act, t.src) {
+        (TrigAct::Madness { c, .. }, _) => g.db.get(*c).name.to_string(),
+        (_, src) => src_name(g, src),
+    };
+    format!("{name} [{}]", act_kind(t))
+}
+
+/// Record one probe in `Game::probe_audit`: `impure` (it changed the game), `stat_only` (only report statistics),
+/// `rng_only` (only drew from the RNG: drift, not a defect). `r` says whether it reached a window (`Err(Probe)`).
+fn audit_probe(g: &mut Game, t: &Trigger, before: &Fingerprint, r: &Res) {
+    let after = fingerprint(g);
+    let mut impure: Vec<String> = vec![];
+    if before.players != after.players {
+        impure.push("players".into());
+    }
+    if before.perms != after.perms {
+        impure.push("permanents".into());
+    }
+    if before.work != after.work {
+        impure.push("work".into());
+    }
+    if before.pushes != after.pushes || before.stack != after.stack {
+        impure.push("stack".into());
+    }
+    if before.queue != after.queue {
+        impure.push("trigger queue".into());
+    }
+    let mut stats: Vec<String> = vec![];
+    for (b, a) in before.stats.iter().zip(&after.stats) {
+        for k in b.keys().chain(a.keys()) {
+            if b.get(k) != a.get(k) && !stats.iter().any(|x| x.as_str() == *k) {
+                stats.push(k.to_string());
+            }
+        }
+    }
+    for k in &stats {
+        if GAME_READ_STATS.contains(&k.as_str()) || GAME_READ_STAT_PREFIXES.iter().any(|p| k.starts_with(p)) {
+            impure.push(format!("statistic {k:?}, which game code reads"));
+        }
+    }
+    let rng = before.rng != after.rng;
+    let label = audit_label(g, t);
+    let tag = if matches!(r, Err(Stop::Probe(_))) { "" } else { " (no window)" };
+    let a = g.probe_audit.as_mut().expect("probe_audit is on");
+    a.probes += 1;
+    if !impure.is_empty() {
+        a.impure.insert(format!("{label}{tag}: {}", impure.join(", ")));
+    } else if !stats.is_empty() {
+        a.stat_only.insert(format!("{label}{tag}: {}", stats.join(", ")));
+    }
+    if rng && impure.is_empty() {
+        a.rng_only.insert(format!("{label}{tag}"));
+    }
+}
+
+/// The probe audit (`Game::probe_audit`, on only in the census test): counters and findings, over every probe of a game.
+/// Entries are `"<source> [<kind>]"`, with a reason after a colon for the first three lists.
+#[derive(Debug, Clone, Default)]
+pub struct ProbeAudit {
+    /// fast-path batches, the ones of two or more triggers, the lone ones, and those whose first trigger to resolve
+    /// is a hook that was skipped (it is never probed)
+    pub batches: u64,
+    pub multi: u64,
+    pub lone: u64,
+    pub skipped_first: u64,
+    /// probes made
+    pub probes: u64,
+    /// a probe changed the game: the players, permanents, work, stack, or a statistic game code reads
+    pub impure: std::collections::BTreeSet<String>,
+    /// a probe changed only report statistics
+    pub stat_only: std::collections::BTreeSet<String>,
+    /// a probe drew from the RNG and changed nothing else of the game (it may also be in `stat_only`)
+    pub rng_only: std::collections::BTreeSet<String>,
+    /// a fast-path trigger the probe pass removed that would have triggered at its own slot (T6)
+    pub dropped: std::collections::BTreeSet<String>,
+}
+
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
@@ -329,21 +477,12 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             real.push(t);
             continue;
         }
-        let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
-        let prev = std::mem::replace(&mut g.trig_probe, true);
-        let r = call(g, &t);
-        g.trig_probe = prev;
-        g.last_cast_etb = prev_ce;
-        match r {
-            Err(Stop::Probe(pr)) => {
-                t.controller = pr.controller;
-                t.name = Some(crate::sym::intern(&pr.name));
-                t.imp = Some(pr.imp);
-                real.push(t);
-            }
-            Err(e) => return Err(e),
-            Ok(()) => {} // its guard failed: it doesn't trigger
-        }
+        if let Some(pr) = probe(g, &t)? {
+            t.controller = pr.controller;
+            t.name = Some(crate::sym::intern(&pr.name));
+            t.imp = Some(pr.imp);
+            real.push(t);
+        } // else: its guard failed: it doesn't trigger
     }
     let real = crate::human::human::order_triggers(g, real)?; // a person orders their own simultaneous triggers
     let mut items = vec![];
