@@ -35371,35 +35371,13 @@
    "pips": "BB",
    "tags": {
     "leg": true,
-    "human": true,
     "pow": "4",
-    "lifelink": true
+    "tgh": "4"
    },
    "pow": 4,
    "tgh": 4,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "activated",
-     "cost": {
-      "tap": true
-     },
-     "effects": [
-      {
-       "do": "draw",
-       "n": 1,
-       "who": "you"
-      },
-      {
-       "do": "lose_life",
-       "n": 1,
-       "who": "you"
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "lifelink"
@@ -35413,10 +35391,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "{T}: You draw a card and lose 1 life. Then if your library has no cards in it, you win the game.   [partly: if your library has no cards in it, you win the game]"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -46400,7 +46376,8 @@
    "pips": "U",
    "tags": {
     "leg": true,
-    "pow": "1"
+    "pow": "1",
+    "tgh": "1"
    },
    "pow": 1,
    "tgh": 1,
@@ -46415,10 +46392,8 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When one or more of your opponents are dealt combat damage during your turn, draw two cards. If your library has no cards in it, you win the game. ~'s owner shuffles him into their library."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -90354,10 +90329,8 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "At the beginning of your upkeep, if you have exactly 1 life, you win the game."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -141911,35 +141884,14 @@
    "generic": 1,
    "pips": "U",
    "tags": {
-    "human": true,
-    "wizard": true,
     "pow": "1",
-    "tgh": "3"
+    "tgh": "3",
+    "nomax": true
    },
    "pow": 1,
    "tgh": 3,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "static",
-     "static": "no_max_hand"
-    },
-    {
-     "type": "activated",
-     "cost": {
-      "mana": "3U"
-     },
-     "effects": [
-      {
-       "do": "draw",
-       "n": 1,
-       "who": "you"
-      }
-     ],
-     "sorcery": false,
-     "once": false
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [
@@ -141950,10 +141902,8 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "At the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,

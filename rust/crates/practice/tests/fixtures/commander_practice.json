@@ -8457,14 +8457,14 @@
       "tier": "t4"
     },
     {
-      "answers": 35,
+      "answers": 32,
       "answers_by_seat": {
-        "tymna_thrasios": 35
+        "tymna_thrasios": 32
       },
       "deck": "tymna_thrasios",
-      "events": 91,
-      "game_hash": "b6f3312498c63971",
-      "hash": "473588316e1049da",
+      "events": 84,
+      "game_hash": "08e66c41a9f39884",
+      "hash": "25f0d2ee8c1baa88",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

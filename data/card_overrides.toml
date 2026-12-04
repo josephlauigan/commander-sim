@@ -10731,3 +10731,28 @@ note = "hand-written (impls/self_mill.rs) for outside decks: cast in a main phas
 ["Stitcher's Supplier"]
 status = "Full"
 note = "1/1 Zombie (Mikaeus gives it undying: each return mills again); mills three cards as it enters (an enters trigger) and three as it dies (once for each time it dies: Teysa-style doublers count; none under Rest in Peace or Hushbringer), engine/zones.rs; the death mill runs before the card reaches the graveyard and is not a trigger on the stack (no response); never attacks. AI (the marchesa deck): cast priority 56 on turns 1-4 and 40 later, 0 with 30 or fewer cards in the library or under Rest in Peace (PROVISIONAL, impls/self_mill.rs); its mills are not library-aware once it is cast"
+
+["Doctor Doom, Unrivaled"]
+tags = "leg pow=4 tgh=4"
+dsl = []
+status = "Partial"
+note = "being built (impls/library_out.rs)"
+
+["Fblthp, Impossibly Lost"]
+tags = "leg pow=1 tgh=1"
+dsl = []
+status = "Partial"
+note = "being built (impls/library_out.rs)"
+
+["Near-Death Experience"]
+types = "E"
+tags = ""
+dsl = []
+status = "Partial"
+note = "being built (impls/near_death.rs)"
+
+["Triskaidekaphile"]
+tags = "pow=1 tgh=3 nomax"
+dsl = []
+status = "Partial"
+note = "being built (impls/triskaidekaphile.rs)"

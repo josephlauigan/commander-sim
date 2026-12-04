@@ -54,6 +54,7 @@ pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
 pub mod lands;
 pub mod legends;
+pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
@@ -61,6 +62,7 @@ pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
 pub mod mycosynth_golem;
+pub mod near_death; // --- tymna_thrasios: Near-Death Experience, Necropotence on the stack (scaffold)
 pub mod newcards_b;
 pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
@@ -137,11 +139,13 @@ pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander fo
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
+pub mod triskaidekaphile; // --- tymna_thrasios: Triskaidekaphile (scaffold)
 pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
 pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
 pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
 pub mod tymna_cards;
+pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
@@ -282,5 +286,8 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     madness::register(&mut r, db)?; // --- gix: Dark Withering, Asylum Visitor
     opp_discard::register(&mut r, db)?; // --- gix: Hypnotic Specter, Aclazotz
     gix_backup::register(&mut r, db)?; // --- gix: Doom Whisperer, Fell the Profane
+    library_out::register(&mut r, db)?; // --- tymna_thrasios: Fblthp, Doctor Doom (scaffold)
+    near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
+    triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     Ok(r)
 }
