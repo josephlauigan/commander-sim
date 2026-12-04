@@ -14,9 +14,9 @@ const GS: &str = "Grim Servant";
 const MARCHESA: &str = "Marchesa, the Black Rose";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
-/// P0 plays the marchesa deck (UBR); the opponents have empty boards
+/// P0 plays the thraximundar deck (UBR); the opponents have empty boards
 fn tbl() -> Game {
-    table(&["marchesa", "yshtola", "sauron"])
+    table(&["thraximundar", "yshtola", "sauron"])
 }
 
 /// p's library is exactly these cards, top first
@@ -320,7 +320,7 @@ fn a_person_may_find_nothing_and_still_loses_3_life() {
 fn ai_picks(board: &[&str]) -> Vec<(String, u32)> {
     let mut out = vec![];
     for seed in 1..=12u64 {
-        let mut g = table_with(&["marchesa", "yshtola", "sauron"], seed, 40);
+        let mut g = table_with(&["thraximundar", "yshtola", "sauron"], seed, 40);
         for b in board {
             perm(&mut g, P0, b);
         }

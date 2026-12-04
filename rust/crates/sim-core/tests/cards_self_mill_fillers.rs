@@ -1,5 +1,5 @@
 //! Dark Matter Manipulator's size rule, Stitcher's Supplier's mills, Unmarked Grave and the `leg` tags it reads
-//! (impls/self_mill.rs; the `marchesa` deck). Each expectation follows the Oracle text (data/scryfall_cache.json).
+//! (impls/self_mill.rs; the `thraximundar` deck). Each expectation follows the Oracle text (data/scryfall_cache.json).
 mod play_common;
 use play_common::*;
 use sim_core::ai::act::perform;
@@ -14,7 +14,7 @@ const GRAVE: &str = "Unmarked Grave";
 const MIK: &str = "Mikaeus, the Unhallowed";
 
 fn board() -> Game {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

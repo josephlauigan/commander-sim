@@ -1170,7 +1170,7 @@ const GIX_SEAT: PlayerId = P0;
 #[test]
 fn gix_draw_for_opponents_creature_hitting_another_opponent() {
     // P0 controls Gix; P1's creature hits P2, another opponent of P0: P1 (its controller) pays 1 life and draws
-    let mut g = table_with_probe(&["gix", "sheoldred", "marchesa"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "thraximundar"], 7);
     perm(&mut g, P0, GIX);
     let a = token(&mut g, P1, 2);
     let (l1, h1, h0, l0) = (g.player(P1).life, g.player(P1).hand.len(), g.player(P0).hand.len(), g.player(P0).life);
@@ -1199,7 +1199,7 @@ fn gix_draw_for_opponents_creature_hitting_another_opponent() {
 #[test]
 fn gix_draw_the_creatures_controller_decides() {
     // an AI at 10 life or a small library declines; a person is asked, and it is the creature's controller who is asked
-    let mut g = table_with_probe(&["gix", "sheoldred", "marchesa"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "thraximundar"], 7);
     perm(&mut g, P0, GIX);
     let a = token(&mut g, P1, 2);
     g.player_mut(P1).life = 10;
@@ -1208,7 +1208,7 @@ fn gix_draw_the_creatures_controller_decides() {
         .unwrap();
     assert_eq!(g.player(P1).hand.len(), h1, "the AI declines at 10 life");
     // the person controls the creature: asked, may decline; Gix's AI controller is not asked
-    let mut g = table_with_probe(&["gix", "sheoldred", "marchesa"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "thraximundar"], 7);
     perm(&mut g, P0, GIX);
     let a = token(&mut g, P1, 2);
     let h = person(&mut g, P1, |_, _| Some(1)); // "no"
@@ -1218,7 +1218,7 @@ fn gix_draw_the_creatures_controller_decides() {
     assert_eq!(g.player(P1).hand.len(), h1);
     assert!(questions(&h).iter().any(|q| q.starts_with("Gix, Yawgmoth Praetor: pay 1 life to draw a card?")));
     // a person controlling Gix is not asked about a creature that is not theirs
-    let mut g = table_with_probe(&["gix", "sheoldred", "marchesa"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "thraximundar"], 7);
     perm(&mut g, P0, GIX);
     let a = token(&mut g, P1, 2);
     let h = person(&mut g, P0, |_, _| Some(0));

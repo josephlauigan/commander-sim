@@ -715,7 +715,7 @@ fn fell_mire_under_blood_moon_is_a_mountain_and_still_only_a_land() {
 // ======================================================== the person paths of the practice trigger probe
 #[test]
 fn falkenrath_noble_a_person_names_the_player_who_loses_one() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "thraximundar"], 7, 40);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }
@@ -796,7 +796,7 @@ fn rankle_a_person_chooses_any_number_of_modes_none_included() {
 
 #[test]
 fn liliana_of_the_veil_a_person_picks_the_player_who_sacrifices_and_may_cancel() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "thraximundar"], 7, 40);
     let li = perm(&mut g, P0, "Liliana of the Veil");
     g.perm_mut(li).loyalty = Some(3);
     let a = perm(&mut g, P1, "Grave Titan");
@@ -909,7 +909,7 @@ fn liliana_of_the_veil_minus_six_the_ai_ultimate_is_unchanged() {
     use sim_core::impls::rules::{LOTV_ULT, Stuff, stuff_of, stuff_value};
     // the AI's -6, run on cloned states: it equals the algorithm as it was before the split into target, piles and
     // resolution (greedy value-balanced piles, the chooser sacrifices the pile worth less), and draws no random number
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "thraximundar"], 7, 40);
     let li = perm(&mut g, P0, "Liliana of the Veil");
     perm(&mut g, P1, "Grave Titan");
     perm(&mut g, P1, "Sol Ring");

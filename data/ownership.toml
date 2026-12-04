@@ -55,9 +55,12 @@
 # 2026-12-02 (JD): Marchesa deck: Cabal Ritual (`proxy`) out for Braids's Frightful Return, which JD owns (`have`).
 # 2026-12-02 (JD): Karn, Legacy Reforged: Triplicate Titan, Cityscape Leveler, Sword of Forge and Frontier and Mishra's Bauble (all `proxy` here; they leave the list) and one Wastes (basic lands are never listed) out for Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn, Urza's Incubator and Eye of Ugin. JD owns all five incoming cards (`have`) and has a second copy of Urza's Incubator, so the Ur-Dragon keeps its own (`copies = 2` in both decks).
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
-# 2026-12-03 (JD): JD pasted every deck's list with a tag on each card (`Have`, `Getting` and no tag => `have`; `proxy` and `to_print` => `proxy`) for the Ur-Dragon, Sheoldred, Trostani, Tymna/Thrasios, Karn Legacy Reforged, Thraximundar (`marchesa`) and Karn Gilded Guardian decks. Each of those `[deck.KEY]` sections is rewritten from his paste (`confirmed = "2026-12-03"`, `missing` empty: a `Getting` card is `have`), and `copies` is the number of decks that have the card. The Gix deck's section (below) follows the same rule, and `copies` counts it. Basic lands are never listed.
+# 2026-12-03 (JD): JD pasted every deck's list with a tag on each card (`Have`, `Getting` and no tag => `have`; `proxy` and `to_print` => `proxy`) for the Ur-Dragon, Sheoldred, Trostani, Tymna/Thrasios, Karn Legacy Reforged, Thraximundar (key `thraximundar`; it was `marchesa` until 2026-12-03) and Karn Gilded Guardian decks. Each of those `[deck.KEY]` sections is rewritten from his paste (`confirmed = "2026-12-03"`, `missing` empty: a `Getting` card is `have`), and `copies` is the number of decks that have the card. The Gix deck's section (below) follows the same rule, and `copies` counts it. Basic lands are never listed.
 # 2026-12-03 (JD): the `[spare]` list is removed ("don't keep a spares file"): ownership is recorded per deck only, and a card that leaves a deck is only removed from that deck's records. Earlier lines above that mention the spare list are history.
 # 2026-12-03 (JD): Karn, Legacy Reforged: Portal to Phyrexia (`proxy`; it leaves the list) out for Karn, Living Legacy (his copy: `have`; Dominaria United printing, dmu 372).
+# 2026-12-03 (JD): Thraximundar: Beseech the Mirror (`proxy`) out for Liliana, the Last Hope (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"). Karn, Legacy Reforged: Emrakul, the Aeons Torn (his copy, `have`; banned in Commander, so it leaves the list and the `allow_banned` waiver goes) out for Emrakul, the Exigent Doom (`proxy`, PROVISIONAL, same reason).
+# 2026-12-03 (JD): Thraximundar: Triskelion (his copy, `have`; it leaves no spare record) out for Scuttlemutt (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"), to remove the two-card Mikaeus + Triskelion infinite combo.
+# 2026-12-03 (JD): Ur-Dragon: Scourge of Valkas (`proxy`) out for Emrakul, the Aeons Torn (his copy, `have`; it leaves the Karn, Legacy Reforged deck, which now plays Emrakul, the Exigent Doom). Emrakul is banned in Commander: `allow_banned` in `data/my_decks.toml`.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -145,7 +148,7 @@ proxy = [
 ]
 missing = []
 
-[deck.marchesa]
+[deck.thraximundar]
 confirmed = "2026-12-03"
 have = [
   "Accursed Marauder",
@@ -210,7 +213,6 @@ have = [
   "Terminate",
   "Thraximundar",
   "Tombstone Stairwell",
-  "Triskelion",
   { card = "Underground River", copies = 2 },
   "Unmarked Grave",
   "Unsummon",
@@ -221,15 +223,16 @@ have = [
 ]
 proxy = [
   "Badlands",
-  "Beseech the Mirror",
   "Blood Crypt",
   "Bloodstained Mire",
   "Counterspell",
   "Drowned Catacomb",
+  "Liliana, the Last Hope",
   "Luxury Suite",
   "Morphic Pool",
   "Polluted Delta",
   "Scalding Tarn",
+  "Scuttlemutt",
   "Sol Ring",
   "Steam Vents",
   "Syr Konrad, the Grim",
@@ -351,12 +354,17 @@ missing = []
 confirmed = "2026-12-03"
 have = [
   "Animate Dead",
-  { card = "Arcane Signet", copies = 4 },
   "Arzakon",
   "Avacyn's Pilgrim",
+  { card = "Arcane Signet", copies = 4 },
   { card = "Chaos Warp", copies = 2 },
-  "City of Brass",
   { card = "Command Tower", copies = 5 },
+  { card = "Exotic Orchard", copies = 2 },
+  { card = "Path of Ancestry", copies = 4 },
+  { card = "Path to Exile", copies = 2 },
+  { card = "Sol Ring", copies = 4 },
+  { card = "Urza's Incubator", copies = 2 },
+  "City of Brass",
   "Cosmic Cube",
   "Crux of Fate",
   "Delighted Halfling",
@@ -366,8 +374,8 @@ have = [
   "Dragonlord Ojutai",
   "Dragonspeaker Shaman",
   "Elven Chorus",
+  "Emrakul, the Aeons Torn",
   "Entomb",
-  { card = "Exotic Orchard", copies = 2 },
   "Field of the Dead",
   "Giver of Runes",
   "Glorybringer",
@@ -382,8 +390,6 @@ have = [
   "Minas Tirith",
   "Mox Jasper",
   "Niv-Mizzet, the Firemind",
-  { card = "Path of Ancestry", copies = 4 },
-  { card = "Path to Exile", copies = 2 },
   "Phyrexian Delver",
   "Ragavan, Nimble Pilferer",
   "Reanimate",
@@ -397,7 +403,6 @@ have = [
   "Smaug the Magnificent",
   "Sneak Attack",
   "Sokenzan, Crucible of Defiance",
-  { card = "Sol Ring", copies = 4 },
   "Spark Double",
   "Sulfurous Springs",
   "Summon: Bahamut",
@@ -406,7 +411,6 @@ have = [
   "The Theorist, Jace Beleren",
   "The Ur-Dragon",
   "Thundermaw Hellkite",
-  { card = "Urza's Incubator", copies = 2 },
 ]
 proxy = [
   "Ancient Brass Dragon",
@@ -435,7 +439,6 @@ proxy = [
   "Sacred Foundry",
   "Savannah",
   "Scalding Tarn",
-  "Scourge of Valkas",
   "Scrubland",
   "Steam Vents",
   "Stomping Ground",
@@ -571,7 +574,6 @@ have = [
   "Buster Sword",
   "Darksteel Citadel",
   "Darksteel Forge",
-  "Emrakul, the Aeons Torn",
   "Eye of Ugin",
   { card = "Fellwar Stone", copies = 2 },
   "Foundry Inspector",
@@ -628,6 +630,7 @@ proxy = [
   "Coalition Relic",
   "Command Beacon",
   "Duplicant",
+  "Emrakul, the Exigent Doom",
   "Everflowing Chalice",
   "Expedition Map",
   "Inventors' Fair",
@@ -644,8 +647,8 @@ proxy = [
   "Sensei's Divining Top",
   "Shadowspear",
   "Skullclamp",
-  "Sol Ring",
   "Solemn Simulacrum",
+  "Sol Ring",
   "Spine of Ish Sah",
   "Steel Overseer",
   "Swiftfoot Boots",

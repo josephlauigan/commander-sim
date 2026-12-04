@@ -13,7 +13,7 @@ const KORVOLD: &str = "korvold-jund-sacrifice";
 const MARWYN: &str = "marwyn-mono-green-elves";
 const TERGRID: &str = "tergrid-mono-black-disruption";
 const ATRAXA: &str = "atraxa-infect";
-const MARCHESA: &str = "marchesa";
+const THRAXIMUNDAR: &str = "thraximundar";
 
 fn tbl(first: &str) -> Game {
     let others: Vec<&str> = [AURELIA, KORVOLD, MARWYN, ATRAXA].into_iter().filter(|k| *k != first).take(3).collect();
@@ -143,7 +143,7 @@ const P1: PlayerId = PlayerId(1);
 const NIM_LINE: &str = "Nim Deathmantle + Ashnod's Altar + Marionette Apprentice";
 
 fn nim_table() -> Game {
-    let mut g = table(&[MARCHESA, KORVOLD, MARWYN, ATRAXA]);
+    let mut g = table(&[THRAXIMUNDAR, KORVOLD, MARWYN, ATRAXA]);
     for p in g.players.iter_mut() {
         p.cmd_in_zone = false;
         p.hand.clear();

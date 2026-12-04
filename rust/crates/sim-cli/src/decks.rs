@@ -10,19 +10,19 @@ use std::path::{Path, PathBuf};
 
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
 pub const FILES: [(&str, &str, &str); 8] = [
-    ("sheoldred", "JD", "sheoldred-mono-black.md"),
-    ("marchesa", "JD", "marchesa-grixis-sacrifice-recursion.md"),
-    ("tymna_thrasios", "JD", "tymna-thrasios-artifact-combo.md"),
-    ("urdragon", "JD", "urdragon-five-colour-dragons.md"),
-    ("karn_gilded", "JD", "karn-gilded-guardian.md"),
-    ("karn_reforged", "JD", "karn-reforged-tempo.md"),
-    ("trostani", "JD", "trostani-selesnya-counters-blink.md"),
-    ("gix", "JD", "gix-discard-engine-evasive-swarm.md"),
+    ("sheoldred", "JD", "sheoldred_drain.md"),
+    ("thraximundar", "JD", "thraximundar_sacrifice.md"),
+    ("tymna_thrasios", "JD", "tymna_thrasios_combo.md"),
+    ("urdragon", "JD", "urdragon_dragons.md"),
+    ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
+    ("karn_reforged", "JD", "karn_reforged_ramp.md"),
+    ("trostani", "JD", "trostani_counters.md"),
+    ("gix", "JD", "gix_discard.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["sheoldred", "marchesa", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
+    ["sheoldred", "thraximundar", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 

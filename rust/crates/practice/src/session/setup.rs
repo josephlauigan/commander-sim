@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 /// the decks people can play: every deck in data/my_decks.toml, in its order (a test checks it against decks.json)
 pub const MY_DECKS: [&str; 8] =
-    ["sheoldred", "marchesa", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
+    ["sheoldred", "thraximundar", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
 /// the pool decks of a tier, sorted by key

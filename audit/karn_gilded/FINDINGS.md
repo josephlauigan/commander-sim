@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/karn-gilded-guardian.md`, registered 2026-11-24 (Karn, Gilded Guardian, WUBRG; 64 spells and 35 lands, no basics;
+**List:** `decklists/JD/karn_gilded_artifacts.md`, registered 2026-11-24 (Karn, Gilded Guardian, WUBRG; 64 spells and 35 lands, no basics;
 15 Game Changers, Bracket 4). **Tiers:** t4 and t5 (`data/my_decks.toml`). First runs 2026-11-24 on the Felidar list (see Tested); the current list is not simulated. The deck replaces the Y'shtola and Yoshimaru/Tymna
 decks, whose findings are in `audit/retired/yshtola/` and `audit/retired/yoshimaru/`.
 

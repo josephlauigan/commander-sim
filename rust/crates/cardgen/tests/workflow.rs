@@ -300,8 +300,8 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("gix", "commander"),
             ("karn_gilded", "commander"),
             ("karn_reforged", "commander"),
-            ("marchesa", "commander"),
             ("sheoldred", "commander"),
+            ("thraximundar", "commander"),
             ("trostani", "commander"),
             ("tymna_thrasios", "commander"),
             ("urdragon", "commander")
@@ -357,11 +357,12 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
     assert!(report.iter().all(|(_, probs, _)| probs.is_empty()));
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
-    let strict =
-        original.replace("allow_banned = [\"Dockside Extortionist\"]\n", "").replace("ignore_bans = true\n", "");
+    let strict = original
+        .replace("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]\n", "")
+        .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
     for (key, expected) in [
-        ("urdragon", "banned in Commander: Dockside Extortionist"),
+        ("urdragon", "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn"),
         ("tymna_thrasios", "banned in Commander: Mana Crypt, Primeval Titan, Tinker"),
     ] {
         let (_, cards) = list_of(&p, key);
@@ -389,8 +390,10 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let p = scratch("ban_waiver_stray");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
-    let typo =
-        original.replace("allow_banned = [\"Dockside Extortionist\"]", "allow_banned = [\"Dockside Extortionst\"]");
+    let typo = original.replace(
+        "allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]",
+        "allow_banned = [\"Dockside Extortionst\", \"Emrakul, the Aeons Torn\"]",
+    );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
@@ -410,9 +413,9 @@ fn ban_waiver_fields_reject_wrong_types() {
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
-        ("allow_banned = [\"Dockside Extortionist\"]", "allow_banned = true"),
-        ("allow_banned = [\"Dockside Extortionist\"]", "allow_banned = [1]"),
-        ("allow_banned = [\"Dockside Extortionist\"]", "allow_banned = [\"\"]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = true"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = [1]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = [\"\"]"),
     ] {
         std::fs::write(p.data("my_decks.toml"), original.replace(from, to)).unwrap();
         assert!(cardgen::data::load_my_decks(&p).is_err(), "{to}");

@@ -11,7 +11,7 @@
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
 1 Duplicant (mrd) 165
-1 Emrakul, the Aeons Torn (2x2) 413
+1 Emrakul, the Exigent Doom (fra) 1
 1 Everflowing Chalice (lcc) 111
 1 Expedition Map (2xm) 359
 1 Eye of Ugin (mm2) 242

@@ -332,7 +332,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_thrasios", "karn_gilded", "sheoldred", "marchesa", "urdragon", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_thrasios", "karn_gilded", "sheoldred", "thraximundar", "urdragon", "kraum-tymna-blue-breach-midrange"]
     {
         let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
         let mut seats: Vec<String> = vec![deck.to_string()];

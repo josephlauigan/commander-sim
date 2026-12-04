@@ -4,7 +4,7 @@ Key `tymna_thrasios` since 2026-11-29: JD's Tymna/Thrasios partner list replaced
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/tymna-thrasios-artifact-combo.md` (JD's final list, 2026-11-29; Tymna the Weaver and Thrasios, Triton Hero as partner commanders, four-player Commander). The rest of this paragraph describes the old Arzakon list, `decklists/cali_commander/arzakon-artifact-combo.md` (file deleted 2026-11-29), built 2026-11-13 for Cali Commander (1v1, 30 life) from
+**List:** `decklists/JD/tymna_thrasios_combo.md` (JD's final list, 2026-11-29; Tymna the Weaver and Thrasios, Triton Hero as partner commanders, four-player Commander). The rest of this paragraph describes the old Arzakon list, `decklists/cali_commander/arzakon-artifact-combo.md` (file deleted 2026-11-29), built 2026-11-13 for Cali Commander (1v1, 30 life) from
 the previous Thanos list, the Aragorn deck and cards taken from the other decks. Routes: Basalt Monolith + Rings of
 Brighthearth, Staff of Domination + Faeburrow Elder, Tinker into Blightsteel Colossus (Sneak Attack as a second way to
 put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Underworld Breach with Brain Freeze as a storm

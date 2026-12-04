@@ -12,7 +12,6 @@ with no punisher out, because they then just refuel the table.
 |---|---|
 | **Commander** | Sheoldred, the Apocalypse ({2}{B}{B}, 4/5 deathtouch, black) |
 | **Bracket** | 4 (4 Game Changers: The One Ring, Demonic Tutor, Orcish Bowmasters, Vampiric Tutor; Exquisite Blood or Bloodthirsty Conqueror with Sanguine Bond, Enduring Tenacity, Vito or Marauding Blight-Priest is an infinite drain) |
-| **Simulator** | Deck key `sheoldred`; plan `data/plans/sheoldred.toml`; model coverage from `scripts/cardgen audit --mine` |
 
 ### The commander
 
@@ -473,7 +472,7 @@ The deck's instant-speed answers. Everything else is a sorcery.
 ### Matchups (Tiers 3 and 4)
 
 Your tiers are t3 (Atraxa, Aurelia, Korvold, Marwyn, Tergrid) and t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko).
-The list below is the cards and plans against each commander; it is not a simulated result.
+The list below is the cards and plans against each commander.
 
 **Types of deck that are bad for you:**
 - **Decks that stop draws or punish the symmetric cards.** If a deck is built around card draw, or has a combo that

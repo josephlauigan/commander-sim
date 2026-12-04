@@ -1011,7 +1011,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "thraximundar: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
 
@@ -1038,12 +1038,12 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "marchesa: Mirkwood Bats (Token)",
+        "thraximundar: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
         "gix: Mirkwood Bats (Token)",
-        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in marchesa",
+        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in thraximundar",
     ),
     (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",
@@ -1095,7 +1095,15 @@ const UNPROBED: &[(&str, &str)] = &[
         "karn_reforged: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
-    ("marchesa: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    ("thraximundar: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    (
+        "thraximundar: Liliana, the Last Hope",
+        "not modelled yet: a stub record with her loyalty abilities unparsed, so the driven moments never offer them (her engine work adds them)",
+    ),
+    (
+        "thraximundar: Scuttlemutt",
+        "not modelled yet: no record on main, so its tap ability does not exist until its engine work",
+    ),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

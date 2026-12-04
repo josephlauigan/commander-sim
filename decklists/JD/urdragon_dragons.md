@@ -6,7 +6,6 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon, using combat, enters-th
 |---|---|
 | **Commander** | Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier); all five colours. {2}: puts a Dragon permanent card from your library into your graveyard and becomes a copy of it until end of turn. The Ur-Dragon is a normal card in the 99 |
 | **Bracket** | 4: 8 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
-| **Simulator** | Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml` |
 | **Buys** | None: every card not owned is proxied |
 
 ### The commander
@@ -46,8 +45,7 @@ The {2} ability:
   copy of, the two share a name and the legend rule makes you keep one: return a different Dragon, or wait for the end of
   the turn.
 
-Scion is itself a Dragon. When it enters, Scourge of Valkas deals damage equal to the number of Dragons you control,
-Ganax makes a Treasure, Terror of the Peaks deals damage equal to its power (4), Lathliss makes a 5/5 flying Dragon token
+Scion is itself a Dragon. When it enters, Ganax makes a Treasure, Terror of the Peaks deals damage equal to its power (4), Lathliss makes a 5/5 flying Dragon token
 and Miirym makes a token copy of it that is not legendary (and has the same {2} ability).
 
 Protection from the deck:
@@ -106,17 +104,17 @@ in the graveyard. It is Scion's {2}, **Entomb** and **Buried Alive** (the filler
   that Scion, Entomb or Buried Alive binned can be cast instead of returned.
 
 What to bin:
-- **The Dragons that do something the turn they arrive:** Scourge of Valkas (damage as it enters), Thundermaw Hellkite (1
+- **The Dragons that do something the turn they arrive:** Thundermaw Hellkite (1
   damage to each opposing flier and taps them), Ganax (a Treasure), Glorybringer, Goldspan Dragon and Smaug the
   Impenetrable (haste), Summon: Bahamut (its first chapter destroys a nonland permanent as it enters).
-- **Every Dragon that returns is a nontoken Dragon entering:** Terror of the Peaks, Scourge of Valkas, Ganax, Lathliss and
+- **Every Dragon that returns is a nontoken Dragon entering:** Terror of the Peaks, Ganax, Lathliss and
   Miirym trigger on it.
 - **The Ur-Dragon** (nine mana) is the biggest swing: it puts Eminence and the attack trigger on the battlefield.
 - **Ancient Brass Dragon** (seven mana): returning it saves the seven mana, and its first hit returns more creatures.
 - **Not Tiamat.** Her search happens only if you cast her. Reanimated, or copied by Scion, she does nothing.
 
 Life budget (a Dragon's mana value is the life Reanimate costs):
-- **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Ganax) cost 5
+- **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Ganax) cost 5
   life; **seven-drops** (Old Gnawbone, Smaug the Impenetrable, Morophon, Ancient Brass Dragon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
 - **Phyrexian Delver costs the same life as Reanimate** (the returned card's mana value). Ancient Brass Dragon's return costs none.
 - **Use Animate Dead on the nine-drops when your life is under about 20.** It costs no life.
@@ -155,14 +153,12 @@ engines below. Plan the attack for the turn you have protection up.
 
 - **Terror of the Peaks** ({3}{R}{R}): whenever another creature you control enters, it deals damage equal to that
   creature's power to any target. Spells that target it cost the opponent 3 life. Each Dragon you drop is a burst of damage.
-- **Scourge of Valkas** ({2}{R}{R}{R}): whenever it or another Dragon enters, it deals damage to
-  any target equal to the number of Dragons you control.
-- **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror or Scourge trigger
+- **Miirym, Sentinel Wyrm** ({3}{G}{U}{R}) copies every nontoken Dragon that enters, so a Terror trigger
   happens twice. **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon for each nontoken Dragon,
   which feeds every one of those triggers again.
 - **Cosmic Cube** ({5}, Ward {2}): whenever you attack, look at the top six cards of your library and cast one of them free if its mana value is at most the greatest power among your attackers; the rest go to the bottom in a random order. One Dragon attacking (power 4 to 7) reaches most of the deck. It does nothing until something attacks, lands can't be cast, and the free spell still pays a cost increase (Grand Arbiter Augustin IV, Aura of Silence).
 
-The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
+The loop was worked by hand from the Oracle text.
 
 #### Fair wins and backups
 
@@ -180,7 +176,7 @@ The loop was worked by hand from the Oracle text and also appears as a combo-cat
 | Cost | Dragons | Role |
 |---|---|---|
 | 4 | Smaug the Magnificent, Kyodai, Soul of Kamigawa | Early hasty flier with a Treasure every upkeep; a flash flier that protects one permanent (see Protection) |
-| 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Scourge of Valkas, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
+| 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
 | 7 | Tiamat, Old Gnawbone, Smaug the Impenetrable, Morophon, Ancient Brass Dragon | The seven-drops; Tiamat is cast, not reanimated. Ancient Brass Dragon is a 7/6 flier whose combat damage to a player rolls a d20 and returns creature cards with that total mana value or less from any graveyard (Scion's {2} can bin it and copy it). Morophon is a Dragon (changeling) and takes {W}{U}{B}{R}{G} off Scion and The Ur-Dragon; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
 | 9 | Summon: Bahamut, The Ur-Dragon | The finishers: a slow four-chapter removal, card draw and burn; and the 10/10 flier with Eminence and the attack draw |
 | Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types |
@@ -240,7 +236,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 |---|---|---|
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor or Vampiric Tutor (to the top) |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor, hold the mana (it is free only with a commander out) and the card |
-| Scion is out and you hold Reanimate, Animate Dead or Phyrexian Delver | The Dragon to return: Scourge of Valkas, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only), Entomb (any card, for {B}) or Buried Alive (up to three creature cards) |
+| Scion is out and you hold Reanimate, Animate Dead or Phyrexian Delver | The Dragon to return: Terror of the Peaks, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only), Entomb (any card, for {B}) or Buried Alive (up to three creature cards) |
 | A creature with the table's best card | Swords, Path or Chaos Warp | Any tutor |
 
 ### Protecting the key turn
@@ -299,20 +295,23 @@ The matchup notes are expectations, not measured.
 ## Bracket and Rule 0
 
 Eight Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Rhystic Study,
-The One Ring, Vampiric Tutor and Worldly Tutor. Disclose the Dockside ban waiver and the mandatory Dragon-token loop.
+The One Ring, Vampiric Tutor and Worldly Tutor. Disclose the Dockside and Emrakul ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
 33 lands, all nonbasic; the list below gives the current mana sources.
 
 ### Deployment, copies and token engines
 
 Sneak Attack puts a creature from hand onto the battlefield for {R}, gives it haste, then sacrifices it at the next
-end step. Kiki-Jiki, Mirror Breaker makes a hasty temporary copy of a nonlegendary creature you control. Elven Chorus
+end step. Kiki-Jiki, Mirror Breaker makes a hasty temporary copy of a nonlegendary creature you control.
+
+**Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from spells that are one or more colours; banned in Commander, played here as JD's house rule) is the one non-Dragon threat, and the deck does not cast it: Sneak Attack puts it onto the battlefield for {R} with haste, so it attacks that turn, annihilator makes the defending player sacrifice six permanents, and with Terror of the Peaks out its entering deals 15 damage to any target. Demonic Tutor finds it to hand; Vampiric Tutor and Worldly Tutor put it on top of the library for the next draw. Hold it for Sneak Attack: 15 mana is out of reach in most games, Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life. When it is put into a graveyard from anywhere its owner shuffles their graveyard into their library, so do not bin it with Entomb or Buried Alive, and expect Sneak Attack's end-step sacrifice to shuffle your graveyard in: use Reanimate, Animate Dead and Scion's copies of binned Dragons first.
+
+Elven Chorus
 lets you cast creatures from the library top and gives your creatures a tap-for-any-colour ability. Dockside
 Extortionist supplies Treasures according to opposing artifacts and enchantments; its Commander ban is waived for
 this deck only. Ragavan supplies a Treasure and an exiled opposing card after connecting with a player.
 
 Ganax, Astral Hunter makes a Treasure when it or another Dragon enters. Draconic Visitor replaces artifact-token
-creation with 5/5 flying Dragons. Together they create a mandatory repeating token sequence; Terror of the Peaks or
-Scourge of Valkas supplies the damage outlet. Do not deploy both loop pieces without understanding
+creation with 5/5 flying Dragons. Together they create a mandatory repeating token sequence; Terror of the Peaks supplies the damage outlet (Arzakon and Sarkhan, Dragonsoul are the backups, so one removal or counter on Terror leaves the loop without a dedicated outlet). Do not deploy both loop pieces without understanding
 the mandatory loop and the table's ability to interrupt it. Cosmic Cube remains an artifact engine. Arzakon supplies
 damage, a Black Lotus token or a wheel. Sarkhan, Dragonsoul supplies damage and a -9 that puts Dragon creatures from
 the library onto the battlefield. Heroic Intervention gives your permanents hexproof and indestructible for the turn.
@@ -321,7 +320,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (35).** Ancient Brass Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
+**Creatures (35).** Ancient Brass Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Emrakul, the Aeons Torn, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Old Gnawbone, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
 
@@ -362,6 +361,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Dragonlord Ojutai
 1 Dragonspeaker Shaman
 1 Elven Chorus
+1 Emrakul, the Aeons Torn
 1 Entomb
 1 Exotic Orchard
 1 Field of the Dead
@@ -407,7 +407,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Scalding Tarn
 1 Scion of Draco
 1 Scion of the Ur-Dragon
-1 Scourge of Valkas
 1 Scrubland
 1 Smaug the Impenetrable
 1 Smaug the Magnificent

@@ -2,9 +2,20 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/urdragon-five-colour-dragons.md`, built 2026-11-13: an optimised high-bracket-4 Dragons list with
+**List:** `decklists/JD/urdragon_dragons.md`, built 2026-11-13: an optimised high-bracket-4 Dragons list with
 proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (24 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; ten original duals, seven fetches, six shocks). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
+
+## 2026-12-03 (latest): Scourge of Valkas => Emrakul, the Aeons Torn, a Sneak Attack package (JD's choice, not simulated)
+
+JD's decision, not simulated, and no paired test: Emrakul is below Full (Partial), so a delta would not be evidence about it. A package change, not slot for slot (a five-mana Dragon for a fifteen-mana non-Dragon).
+- **The package:** Emrakul, the Aeons Torn with the pieces already in the list: Sneak Attack puts it onto the battlefield for {R} with haste (it attacks that turn: annihilator 6, and with Terror of the Peaks out its entering deals 15 damage to any target); Demonic Tutor finds it to hand, Vampiric Tutor and Worldly Tutor put it on top of the library. No new tutor: Gamble and Imperial Seal are Game Changers and the deck has eight.
+- **Out: Scourge of Valkas** (`proxy`, {2}{R}{R}{R}). Job lost: a five-mana Dragon whose enter trigger deals damage equal to the Dragons you control, a Dragon body for Scion's copy and the count, and the second dedicated damage outlet of the mandatory Ganax + Draconic Visitor loop. **JD accepted that limit on 2026-12-03** ("Keep scourge out"): Terror of the Peaks is now the only dedicated outlet, Arzakon and Sarkhan, Dragonsoul the backups, so one removal or counter on Terror leaves the loop without one. JD kept Old Gnawbone, the other candidate cut.
+- **Banned in Commander:** `allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn"]` for `urdragon` (JD's house rule, as in the Karn deck until 2026-12-03). The guide's Rule 0 line discloses it and the extra turn a cast gives; Sneak Attack skips the cast.
+- **Costs of the plan (rules facts, not measured):** it is dead in hand unless Sneak Attack is out or 15 mana is (about 12% to see it on its own by turn 6 and about 40% with the three finders, a rough estimate); each tutor spent on it is not spent on a Dragon; when it goes to any graveyard its owner shuffles their graveyard into their library, so Sneak Attack's end-step sacrifice sends the graveyard back and Entomb and Buried Alive must not bin it; Reanimate would cost 15 life; Kiki-Jiki cannot copy it (legendary).
+- **Checks (`scripts/cardgen find --name ... --full --legal any`, catalog data 2026-11-22):** Emrakul is `banned` (waiver above), colourless so inside WUBRG, not a Game Changer; Scourge was in the `urdragon` entry of `data/decks.json` (100 cards before and after).
+- **Ownership and printing:** Emrakul is JD's copy (`have`; it leaves the Karn, Legacy Reforged deck, which now plays Emrakul, the Exigent Doom); `(2x2) 413`. Scourge of Valkas leaves the `proxy` list.
+- **Engine status (separate from the verdict):** Partial: annihilator is not modelled, and the AI has no rule to put Emrakul in with Sneak Attack. Modelling annihilator and the plan rule are JD-approved follow-up work on this branch.
 
 ## 2026-11-30 (later): Fact or Fiction, Doubling Season, Ancient Copper Dragon => Phyrexian Delver, Buried Alive, Ancient Brass Dragon (JD's choice, not simulated)
 

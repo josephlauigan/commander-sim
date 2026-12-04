@@ -8,7 +8,6 @@
 1 Barad-dûr (ltr) 425
 1 Bastion of Remembrance (iko) 73
 1 Bedevil (brc) 121
-1 Beseech the Mirror (woe) 82
 1 Bitter Triumph (soa) 26
 1 Blasphemous Act (soc) 238
 1 Blood Artist (2x2) 352
@@ -40,6 +39,7 @@
 3 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Liliana the Repentant (fra) 305
+1 Liliana, the Last Hope (2x2) 81
 1 Luxury Suite (msc) 252
 1 Marchesa, the Black Rose (2x2) 382
 1 Marionette Apprentice (mh3) 100
@@ -63,6 +63,7 @@
 1 Rakdos Signet (gk2) 76
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
+1 Scuttlemutt (jmp) 484
 1 Shivan Reef (m15) 246
 1 Skullclamp (sld) 1663
 1 Sol Ring (slz) 356
@@ -76,7 +77,6 @@
 1 Terminate (dmc) 172
 1 Thraximundar (sld) 142
 1 Tombstone Stairwell (mir) 149
-1 Triskelion (dmr) 389
 1 Underground River (wc98) bs362
 1 Underground Sea (3ed) 290
 1 Unmarked Grave (mh2) 106
