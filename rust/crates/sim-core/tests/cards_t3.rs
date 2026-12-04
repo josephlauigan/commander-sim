@@ -6,7 +6,7 @@ use sim_core::ai::act::perform;
 use sim_core::engine::pool::Kind;
 use sim_core::engine::{cast, combat, stack, zones};
 use sim_core::hooks::{Action, Opt, Sacrificed};
-use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::{rules, t3};
 use sim_core::state::{Ctx, DataKey, Game, Val};
 use sim_core::testkit::*;
@@ -37,10 +37,6 @@ fn tokens_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.perm(m).name == name).collect()
-}
-
-fn count_in(v: &[CardId], c: CardId) -> usize {
-    v.iter().filter(|&&x| x == c).count()
 }
 
 // ------------------------------------------------------------------ fix: Bloodchief's Thirst's kicker
@@ -417,18 +413,18 @@ fn phyrexian_obliterator_makes_the_attacker_sacrifice() {
 }
 
 #[test]
-fn tinybones_plays_a_cheap_permanent_after_a_discard() {
+fn tinybones_draws_a_card_and_loses_a_life_at_the_end_step_after_an_opponents_discard() {
+    // Oracle: "At the beginning of each end step, if an opponent discarded a card this turn, you draw a card and you
+    // lose 1 life."
     let mut g = table(&["tergrid-mono-black-disruption", "sauron"]);
     let t = perm(&mut g, P0, "Tinybones, Trinket Thief");
-    let ring = card(&g, "Sol Ring");
-    g.player_mut(P1).gy.push(ring);
     let f = g.registry.get(card(&g, "Tinybones, Trinket Thief")).unwrap().end_step.unwrap();
+    let (hand, life) = (g.player(P0).hand.len(), g.player(P0).life);
     f(&mut g, t, P0).unwrap();
-    assert!(named(&g, P0, "Sol Ring").is_empty(), "no discard this turn");
+    assert_eq!((g.player(P0).hand.len(), g.player(P0).life), (hand, life), "no discard this turn");
     g.player_mut(P1).discarded_turn = Some(g.turn_stamp());
     f(&mut g, t, P0).unwrap();
-    assert_eq!(named(&g, P0, "Sol Ring").len(), 1);
-    assert_eq!(count_in(&g.player(P1).gy, ring), 0);
+    assert_eq!((g.player(P0).hand.len(), g.player(P0).life), (hand + 1, life - 1));
 }
 
 #[test]

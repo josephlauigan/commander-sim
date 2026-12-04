@@ -796,3 +796,77 @@ fn mardu_charm_discarding_a_permanent_card_lets_tergrid_take_it() {
     assert!(g.player(P1).gy.is_empty(), "Tergrid took it: {:?}", g.log);
     assert_eq!(perms_named(&g, P0, "Sol Ring").len(), 1, "it is on the battlefield under Tergrid's controller");
 }
+
+// ================================================================== Tinybones, Trinket Thief: its end-step draw
+const TINYBONES: &str = "Tinybones, Trinket Thief";
+
+/// P0's Tinybones with the end step of `active` fired through the engine's own dispatch: (hand size, life) of P0 after
+fn tinybones_end_step(g: &mut Game, active: PlayerId) -> (usize, i32) {
+    fire_trigger(g, Event::EndStep, Call::Player { p: active }).unwrap();
+    sim_core::engine::stack::flush_triggers(g).unwrap();
+    (g.player(P0).hand.len(), g.player(P0).life)
+}
+
+fn tinybones_table(keys: &[&str]) -> Game {
+    let mut g = table_with(keys, 7, 40);
+    for p in 0..keys.len() {
+        g.player_mut(PlayerId(p as u8)).hand.clear();
+    }
+    g.active = Some(P0);
+    perm(&mut g, P0, TINYBONES);
+    g
+}
+
+#[test]
+fn tinybones_draws_and_loses_1_life_at_its_controllers_end_step_after_an_opponents_discard() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    g.player_mut(P1).discarded_turn = Some(g.turn_stamp());
+    assert_eq!(tinybones_end_step(&mut g, P0), (1, 39), "{:?}", g.log);
+}
+
+#[test]
+fn tinybones_triggers_at_each_end_step_an_opponents_too() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    g.active = Some(P1);
+    g.player_mut(P1).discarded_turn = Some(g.turn_stamp());
+    assert_eq!(tinybones_end_step(&mut g, P1), (1, 39), "{:?}", g.log);
+}
+
+#[test]
+fn tinybones_does_nothing_when_nobody_discarded() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    assert_eq!(tinybones_end_step(&mut g, P0), (0, 40));
+}
+
+#[test]
+fn tinybones_does_nothing_for_its_controllers_own_discard() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    g.player_mut(P0).discarded_turn = Some(g.turn_stamp());
+    assert_eq!(tinybones_end_step(&mut g, P0), (0, 40));
+}
+
+#[test]
+fn tinybones_does_nothing_for_a_discard_on_an_earlier_turn() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    let before = g.turn_stamp();
+    g.player_mut(P1).discarded_turn = Some(before);
+    g.round += 1;
+    assert_ne!(before, g.turn_stamp(), "a new turn");
+    assert_eq!(tinybones_end_step(&mut g, P0), (0, 40));
+}
+
+#[test]
+fn tinybones_counts_any_opponents_discard_at_a_larger_table() {
+    let mut g = tinybones_table(&["gix", "sheoldred", "marchesa"]);
+    g.player_mut(P2).discarded_turn = Some(g.turn_stamp());
+    assert_eq!(tinybones_end_step(&mut g, P0), (1, 39));
+}
+
+#[test]
+fn tinybones_sees_an_opponents_gamble_discard() {
+    let mut g = tinybones_table(&["gix", "sheoldred"]);
+    g.player_mut(P1).library.clear();
+    let cards = hand(&mut g, P1, &["Gamble", "Swamp"]);
+    sim_core::impls::fixes::gamble_discard(&mut g, P1, cards[0]).unwrap();
+    assert_eq!(tinybones_end_step(&mut g, P0), (1, 39), "Gamble's discard sets `discarded_turn`: {:?}", g.log);
+}

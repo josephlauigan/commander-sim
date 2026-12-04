@@ -1,5 +1,5 @@
 //! A card played from another player's deck stays theirs (CR 400.3: it goes to its owner's graveyard): Dauthi
-//! Voidwalker, Fallen Shinobi, Gix, Tinybones and a spell countered by Jin-Gitaxias. Before these fixes the card went
+//! Voidwalker, Fallen Shinobi, Gix and a spell countered by Jin-Gitaxias. Before these fixes the card went
 //! to the graveyard of the player who cast it (found in a search playout of the 2026-10-12 run: Jodah cast Yuriko's
 //! Treasure Cruise with her Dauthi Voidwalker, and its delve priced itself until the stack overflowed). Also the
 //! plan milestones of the omnath and sheoldred decks.
@@ -73,24 +73,6 @@ fn gix_casts_an_opponents_library_cards_into_their_graveyard() {
     assert!(perform(&mut g, P0, &a).unwrap());
     assert_eq!((in_gy(&g, P1, bs), in_gy(&g, P1, po)), (1, 1));
     assert_eq!((in_gy(&g, P0, bs), in_gy(&g, P0, po)), (0, 0));
-}
-
-#[test]
-fn tinybones_takes_one_permanent_from_one_graveyard_and_it_stays_its_owners() {
-    let mut g = table(&["tergrid-mono-black-disruption", "sauron", "galadriel"]);
-    let t = perm(&mut g, P0, "Tinybones, Trinket Thief");
-    let (ring, bolt) = (card(&g, "Sol Ring"), card(&g, "Lightning Bolt"));
-    g.player_mut(P1).gy.extend([ring, bolt]);
-    g.player_mut(P2).gy.push(ring);
-    g.player_mut(P1).discarded_turn = Some(g.turn_stamp());
-    let f = g.registry.get(card(&g, "Tinybones, Trinket Thief")).unwrap().end_step.unwrap();
-    f(&mut g, t, P0).unwrap();
-    let rings: Vec<PermId> = g.player(P0).perms.iter().copied().filter(|&m| g.perm(m).cd == Some(ring)).collect();
-    assert_eq!(rings.len(), 1);
-    let owner = g.perm(rings[0]).orig;
-    assert!(owner == P1 || owner == P2, "Sol Ring stays its owner's");
-    assert_eq!(in_gy(&g, P1, ring) + in_gy(&g, P2, ring), 1, "only one Sol Ring leaves a graveyard");
-    assert_eq!(in_gy(&g, P1, bolt), 1, "an instant is not played, so it stays");
 }
 
 #[test]
