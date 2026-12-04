@@ -156,11 +156,8 @@ pub fn fell_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if paid {
         lose_life(g, p, 3, Some(p), "other", None)?;
     }
-    crate::engine::turn::play_land_card(g, p, c, "plays")?;
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(!paid && !free))?;
     if let Some(&l) = g.player(p).lands.last().filter(|&&l| g.perm(l).card() == c) {
-        if !paid && !free {
-            g.perm_mut(l).tapped = true;
-        }
         super::t6_lands::traitors_check(g, p, l)?;
     }
     crate::engine::life::check_state(g)?; // paying the life to 0 is lost at once

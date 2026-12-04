@@ -610,10 +610,7 @@ fn harvest_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).lands_played >= allowed || !remove_card(&mut g.player_mut(p).hand, c) {
         return Ok(false);
     }
-    crate::engine::turn::play_land_card(g, p, c, "plays")?;
-    if let Some(&l) = g.player(p).lands.last().filter(|&&l| g.perm(l).card() == c) {
-        g.perm_mut(l).tapped = true; // This land enters tapped.
-    }
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(true))?; // This land enters tapped.
     Ok(true)
 }
 

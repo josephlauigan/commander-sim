@@ -351,10 +351,19 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
 
 /// put land card c (already taken from its zone) onto the battlefield as p's land drop. Python's `play_land_card`.
 pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
+    play_land_card_tapped(g, p, c, how, None)
+}
+
+/// `play_land_card`, with the tapped state decided by the caller (`Some`: a modal land's own "pay 3 life or tapped" or
+/// "enters tapped", already settled; `None`: the land's own rules, as `play_land_card`). The land is tapped as it
+/// enters, so what runs as it enters (its enters ability, City of Traitors, landfall, the land-play event) sees it
+/// tapped.
+pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, tapped: Option<bool>) -> Res {
     trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
     let rule = g.db.get(c).enters_rule;
-    let l = match rule {
-        Some(EnterRule::Pay(n))
+    let l = match (tapped, rule) {
+        (Some(t), _) => g.add_land(p, c, t),
+        (None, Some(EnterRule::Pay(n)))
             if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             let paid = if crate::human::is_human(g, p) {
@@ -369,7 +378,7 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
             }
             g.add_land(p, c, !paid)
         }
-        _ => {
+        (None, _) => {
             let tapped = land_enters_tapped(g, p, c);
             g.add_land(p, c, tapped)
         }

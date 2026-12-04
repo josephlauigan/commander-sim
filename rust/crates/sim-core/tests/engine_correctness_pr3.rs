@@ -46,6 +46,13 @@ fn probe_togy(g: &mut Game, _s: Src, q: PlayerId, cards: &[CardId]) -> Res {
     Ok(())
 }
 
+/// the probe's land-play event: whether the newest land of the player's was tapped when the event ran
+fn probe_land_play(g: &mut Game, _s: Src, p: PlayerId, c: CardId) -> Res {
+    let tapped = g.player(p).lands.last().is_some_and(|&l| g.perm(l).tapped);
+    log(format!("land_play {} tapped={tapped}", g.db.get(c).name));
+    Ok(())
+}
+
 /// the probe's end-step trigger, with a window of its own: it logs how many lands its controller had when it resolved
 fn probe_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = g.perm(src).owner;
@@ -64,6 +71,7 @@ fn table_probe(keys: &[&str], seed: u64) -> Game {
     c.discard = Some(probe_discard);
     c.cards_to_gy = Some(probe_togy);
     c.end_step = Some(probe_end);
+    c.land_play = Some(probe_land_play);
     let c = r.card(&g.db, PROBE2).unwrap();
     c.end_step = Some(probe_end);
     g.registry = Arc::new(r);
@@ -475,4 +483,51 @@ fn growing_rites_transform_waits_for_its_place_among_the_end_step_triggers() {
     assert_eq!(logged(), ["probe end step: lands=0", "probe end step: lands=1"], "{:?}", g.log);
     assert_eq!(g.player(P0).lands.len(), 1, "it transformed once: {:?}", g.log);
     assert!(perms_named(&g, P0, RITES).is_empty(), "the enchantment is gone");
+}
+
+// ================================================================== the tapped state passed into the land play
+const FELL: &str = "Fell the Profane // Fell Mire";
+const MEADOW: &str = "Witch Enchanter // Witch-Blessed Meadow";
+const RAZORGRASS: &str = "Razorgrass Ambush // Razorgrass Field";
+const HAVEN: &str = "Strength of the Harvest // Haven of the Harvest";
+const MIRE: &str = "Malakir Rebirth // Malakir Mire";
+
+/// the AI at P0 (with the probe's land-play hook live) plays modal card `name` as its land: the option its hand hook
+/// offers, performed
+fn ai_plays_as_land(g: &mut Game, name: &str) -> CardId {
+    let c = hand(g, P0, &[name])[0];
+    let hook = g.registry.get(c).and_then(|i| i.hand_options).expect("a hand_options hook");
+    let o = hook(g, c, P0, Some(false)).unwrap();
+    assert_eq!(o.len(), 1, "{name}: offered as a land");
+    assert!(sim_core::ai::act::perform(g, P0, o[0].act.as_ref().unwrap()).unwrap(), "{name}: played");
+    c
+}
+
+fn land_table() -> Game {
+    let mut g = table_probe(&["gix", "sheoldred"], 7);
+    perm(&mut g, P1, PROBE); // the probe's hooks are live while a Sol Ring is on the battlefield
+    g.player_mut(P0).life = 12; // too low for the AI to pay 3 life
+    g
+}
+
+#[test]
+fn modal_lands_unpaid_are_tapped_when_land_play_observers_see_them() {
+    for name in [FELL, MEADOW, RAZORGRASS, HAVEN, MIRE] {
+        let mut g = land_table();
+        let c = ai_plays_as_land(&mut g, name);
+        let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
+        assert!(g.perm(l).tapped, "{name}: it enters tapped");
+        let plays: Vec<String> = logged().into_iter().filter(|s| s.starts_with("land_play")).collect();
+        assert_eq!(plays.len(), 1, "{name}: one land-play event: {plays:?}");
+        assert!(plays[0].ends_with("tapped=true"), "{name}: the land-play event saw it tapped: {plays:?}");
+    }
+}
+
+#[test]
+fn haven_of_the_harvest_under_spelunking_enters_untapped() {
+    let mut g = land_table();
+    perm(&mut g, P0, "Spelunking");
+    let c = ai_plays_as_land(&mut g, HAVEN);
+    let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
+    assert!(!g.perm(l).tapped, "Spelunking: lands you control enter untapped: {:?}", g.log);
 }
