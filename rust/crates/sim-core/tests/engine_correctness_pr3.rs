@@ -119,6 +119,10 @@ fn creatures_of(g: &Game, p: PlayerId) -> usize {
     g.player(p).perms.iter().filter(|&&m| g.is_creature(m)).count()
 }
 
+fn questions(h: &ScriptHuman) -> Vec<String> {
+    h.asked().iter().filter(|r| r.kind != "priority").map(|r| r.prompt.clone()).collect()
+}
+
 // ================================================================== F1: the dies look-back
 /// every card whose compiled "dies" trigger is not its own ("self") and not "another" only: its own death now fires it
 fn dies_census(g: &Game) -> (Vec<String>, Vec<String>) {
@@ -503,11 +507,16 @@ fn ai_plays_as_land(g: &mut Game, name: &str) -> CardId {
     c
 }
 
-fn land_table() -> Game {
+/// the AI at P0 with `life`: 12 is too low for it to pay 3 life for a land, 40 is not
+fn land_table_at(life: i32) -> Game {
     let mut g = table_probe(&["gix", "sheoldred"], 7);
     perm(&mut g, P1, PROBE); // the probe's hooks are live while a Sol Ring is on the battlefield
-    g.player_mut(P0).life = 12; // too low for the AI to pay 3 life
+    g.player_mut(P0).life = life;
     g
+}
+
+fn land_table() -> Game {
+    land_table_at(12)
 }
 
 #[test]
@@ -530,4 +539,59 @@ fn haven_of_the_harvest_under_spelunking_enters_untapped() {
     let c = ai_plays_as_land(&mut g, HAVEN);
     let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
     assert!(!g.perm(l).tapped, "Spelunking: lands you control enter untapped: {:?}", g.log);
+}
+
+// ================================================================== the t6 modal lands use the shared pay-3-life rule
+/// P0, the AI at 40 life, plays Razorgrass Ambush as its land after `setup`: (its life, whether the land is tapped)
+fn razorgrass_played(setup: impl Fn(&mut Game)) -> (i32, bool) {
+    let mut g = land_table_at(40);
+    setup(&mut g);
+    let c = ai_plays_as_land(&mut g, RAZORGRASS);
+    let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
+    (g.player(P0).life, g.perm(l).tapped)
+}
+
+#[test]
+fn t6_modal_land_pays_three_life_for_an_untapped_land_when_nothing_stops_it() {
+    // the control for the tests below: at 40 life the AI pays
+    assert_eq!(razorgrass_played(|_| {}), (37, false));
+}
+
+#[test]
+fn t6_modal_land_under_blood_moon_pays_nothing_and_enters_untapped() {
+    assert_eq!(razorgrass_played(|g| _ = perm(g, P1, "Blood Moon")), (40, false));
+}
+
+#[test]
+fn t6_modal_land_under_spelunking_pays_nothing() {
+    assert_eq!(razorgrass_played(|g| _ = perm(g, P0, "Spelunking")), (40, false));
+}
+
+#[test]
+fn t6_modal_land_under_an_opposing_thalia_pays_nothing_and_enters_tapped() {
+    assert_eq!(razorgrass_played(|g| _ = perm(g, P1, "Thalia, Heretic Cathar")), (40, true));
+}
+
+#[test]
+fn t6_modal_land_with_life_locked_pays_nothing() {
+    assert_eq!(razorgrass_played(|g| g.player_mut(P0).life_locked = true), (40, true));
+}
+
+#[test]
+fn agadeem_a_person_is_asked_to_pay_3_life_and_pays() {
+    let mut g = table_with(&["yuriko-dimir-ninjas", "sheoldred"], 7, 40);
+    for p in [P0, P1] {
+        g.player_mut(p).hand.clear();
+    }
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    let c = hand(&mut g, P0, &["Agadeem's Awakening // Agadeem, the Undercrypt"])[0];
+    let h = person(&mut g, P0, |r, _| if r.contains("pay 3 life") { Some(0) } else { None });
+    let ways = sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap();
+    let (_, o) = ways.into_iter().find(|(l, _)| l.contains("as a land")).expect("a person can play it as a land");
+    sim_core::human::alt::run(&mut g, P0, c, &o).unwrap();
+    assert_eq!(questions(&h), ["Agadeem, the Undercrypt: pay 3 life so it enters untapped?"]);
+    let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).expect("the land is on the battlefield");
+    assert_eq!(g.player(P0).life, 37, "paid 3 life: {:?}", g.log);
+    assert!(!g.perm(l).tapped, "paid, so untapped");
 }
