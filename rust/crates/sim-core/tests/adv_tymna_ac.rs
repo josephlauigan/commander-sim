@@ -81,7 +81,6 @@ fn answer(g: &mut Game, spell: &'static str, when: &'static str, target: &'stati
 }
 
 #[test]
-#[ignore = "finding 1: combat batch invents later triggers after the source leaves or loses abilities"]
 fn double_strike_cannot_retrigger_a_source_shuffled_in_first_strike() {
     let (mut g, f, a) = fblthp_game();
     zones::leave(&mut g, a).unwrap();
@@ -93,7 +92,6 @@ fn double_strike_cannot_retrigger_a_source_shuffled_in_first_strike() {
 }
 
 #[test]
-#[ignore = "finding 1: combat batch invents later triggers after the source leaves or loses abilities"]
 fn lethal_first_strike_does_not_invent_a_regular_damage_trigger() {
     let (mut g, _, a) = fblthp_game();
     zones::leave(&mut g, a).unwrap();
@@ -109,7 +107,6 @@ fn lethal_first_strike_does_not_invent_a_regular_damage_trigger() {
 }
 
 #[test]
-#[ignore = "finding 3: a phased source is incorrectly shuffled into the library"]
 fn fblthp_phased_in_response_stays_on_battlefield() {
     let (mut g, f, a) = fblthp_game();
     hand(&mut g, P0, &["Teferi's Protection", CONSULT]);
@@ -184,7 +181,6 @@ fn narset_one_card_remaining_does_not_win_if_no_draw_is_allowed() {
 }
 
 #[test]
-#[ignore = "finding 1: combat batch invents later triggers after the source leaves or loses abilities"]
 fn countered_first_strike_trigger_does_not_retrigger_a_neutered_source() {
     let (mut g, f, a) = fblthp_game();
     zones::leave(&mut g, a).unwrap();
@@ -199,7 +195,6 @@ fn countered_first_strike_trigger_does_not_retrigger_a_neutered_source() {
 }
 
 #[test]
-#[ignore = "finding 5: armed mana reservation remains active on an opponents turn"]
 fn armed_reservation_does_not_survive_into_an_opponents_turn() {
     let (mut g, _, _) = fblthp_game();
     hand(&mut g, P0, &[CONSULT]);
@@ -221,7 +216,6 @@ fn armed_reservation_does_not_survive_the_next_own_turn() {
 }
 
 #[test]
-#[ignore = "finding 5: armed mana reservation remains active on an opponents turn"]
 fn opponent_turn_reservation_does_not_drop_a_tutor() {
     let (mut g, _, _) = fblthp_game();
     hand(&mut g, P0, &[CONSULT, "Vampiric Tutor"]);
@@ -344,7 +338,6 @@ fn vault_life_arithmetic_and_short_piles() {
 }
 
 #[test]
-#[ignore = "finding 6: Doomsday keeps fewer than five cards when basic land names repeat"]
 fn novel_pile_does_not_exile_duplicate_basics_to_keep_fewer_than_five() {
     let mut g = tbl();
     let island = card(&g, "Island");
@@ -467,7 +460,6 @@ fn gix_necropotence_remains_a_quiet_combo_piece() {
 }
 
 #[test]
-#[ignore = "finding 1: combat batch invents later triggers after the source leaves or loses abilities"]
 fn double_strike_does_not_create_a_false_library_out_win() {
     let (mut g, _, a) = fblthp_game();
     zones::leave(&mut g, a).unwrap();
@@ -479,7 +471,6 @@ fn double_strike_does_not_create_a_false_library_out_win() {
 }
 
 #[test]
-#[ignore = "finding 2: combat batch loses the trigger of a source dying in the same damage step"]
 fn source_dying_to_simultaneous_combat_damage_still_triggers() {
     let (mut g, f, a) = fblthp_game();
     g.perm_mut(f).sick = false;
@@ -495,7 +486,6 @@ fn source_dying_to_simultaneous_combat_damage_still_triggers() {
 }
 
 #[test]
-#[ignore = "finding 8: the winning empty-library attack still requires an emptier"]
 fn already_empty_library_needs_no_emptier_to_arm_a_winning_attack() {
     let (mut g, _, _) = fblthp_game();
     g.player_mut(P0).library.clear();
@@ -531,7 +521,6 @@ fn fblthp_left_and_returned_is_a_different_object() {
 }
 
 #[test]
-#[ignore = "finding 7: inherited Gifts intent suppresses an unrelated later search"]
 fn gifts_intent_expires_after_settling_an_inherited_stack() {
     let mut g = tbl();
     let d = perm(&mut g, P0, DOOM);
@@ -649,7 +638,6 @@ fn oracle_decline_reason_and_rng_are_stable_with_either_emptier() {
 }
 
 #[test]
-#[ignore = "finding 4: a copy shuffles its copied identity instead of its physical card"]
 fn copied_fblthp_shuffles_its_physical_card_not_the_copied_card() {
     let mut g = tbl();
     let original = perm(&mut g, P0, FB);
@@ -696,7 +684,6 @@ fn gifts_line_at_two_or_three_life_wins_before_zero_life_state_check() {
 }
 
 #[test]
-#[ignore = "finding 9: the Gifts plan ignores its controllers Rule of Law"]
 fn own_rule_of_law_stops_the_two_spell_gifts_plan() {
     let mut g = tbl();
     perm(&mut g, P0, DOOM);
@@ -736,7 +723,6 @@ fn f2_does_not_add_own_spell_windows_for_other_decks_or_other_spells() {
 }
 
 #[test]
-#[ignore = "finding 10: a resolved Doomsday permanently suppresses later novel options"]
 fn an_earlier_resolved_doomsday_does_not_disable_future_novel_options() {
     let mut g = tbl();
     perm(&mut g, P0, DOOM);
