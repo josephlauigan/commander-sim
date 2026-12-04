@@ -803,6 +803,18 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
 
 /// q casts Teferi's Protection from hand at instant speed, if it can; true if it resolved
 pub fn cast_teferis_protection(g: &mut Game, q: PlayerId, imp: f64) -> Res<bool> {
+    cast_teferis_protection_then(g, q, imp, &mut |_| Ok(()))
+}
+
+/// `cast_teferis_protection`, with `pre` run after the spell is cast (paid, exiled, its cast triggers on the stack) and before
+/// anyone can respond: q holds priority and does something first (Near-Death Experience's line pays Necropotence's life
+/// here, so the table answers the spell with q at 1 life). With a `pre` that does nothing this is the old function.
+pub fn cast_teferis_protection_then(
+    g: &mut Game,
+    q: PlayerId,
+    imp: f64,
+    pre: &mut dyn FnMut(&mut Game) -> Res,
+) -> Res<bool> {
     let Some(c) = g.db.id(TEFERIS_PROTECTION).filter(|c| g.player(q).hand.contains(c)) else { return Ok(false) };
     let d = g.db.get(c);
     let (gn, pips) = (d.generic, d.pips.to_string());
@@ -821,6 +833,7 @@ pub fn cast_teferis_protection(g: &mut Game, q: PlayerId, imp: f64) -> Res<bool>
     pl.cast_names.insert(c);
     crate::engine::cast::on_cast(g, q, c)?;
     g.player_mut(q).exile.push(c);
+    pre(g)?;
     if !crate::engine::stack::counter_window(g, q, c, imp, vec![])? {
         return Ok(false);
     }

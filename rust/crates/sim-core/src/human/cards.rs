@@ -2842,13 +2842,22 @@ fn turn_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 // ------------------------------------------------------------------ Necropotence (Zur's deck)
-fn necro(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+/// Necropotence's ability for a person: they pick how much life to pay (up to their life total: the cost is only life, so
+/// an empty library does not stop it); `near_death::necro_activate` pays it, puts the ability on the stack and exiles the
+/// cards face down until the next end step. Refused while their life total can't change (Teferi's Protection).
+fn necro(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
     if crate::engine::combat::blocked(g, p, "Necropotence") {
         return Ok(Some("Disruptor Flute names Necropotence: its ability can't be activated.".into()));
     }
-    let most = (g.player(p).life.min(g.player(p).library.len() as i32)).min(30);
+    if crate::impls::near_death::necro_usable(g, p).is_none() {
+        return Ok(Some("Necropotence's ability can't be activated.".into()));
+    }
+    if g.player(p).life_locked {
+        return Ok(Some("Your life total can't change (Teferi's Protection): you can't pay life.".into()));
+    }
+    let most = g.player(p).life;
     if most < 1 {
-        return Ok(Some("You have no life or no library to pay with.".into()));
+        return Ok(Some("You have no life to pay with.".into()));
     }
     let labels: Vec<String> = (1..=most).map(|n| format!("pay {n} life")).collect();
     let prompt = format!(
@@ -2856,62 +2865,8 @@ fn necro(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         g.player(p).life
     );
     let Some(k) = pick(g, p, "choose", &prompt, &labels)? else { return Ok(None) };
-    let n = k as i32 + 1;
-    crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-    crate::glog!(g, "  {} pays {} life to Necropotence", pname(g, p), n);
-    if n > 1 && !crate::engine::stack::rings_of(g, p).is_empty() {
-        // each of the n life payments is an activation of its own, as Walking Ballista's pings are: Rings of
-        // Brighthearth is asked once for the run
-        let q = format!("Rings of Brighthearth: pay {{2}} to copy each of the {n} activations (one more card each)?");
-        let auto = Some(choices::yes_no(g, p, &q)?);
-        crate::engine::stack::with_rings_auto(auto, || -> Res {
-            for _ in 0..n {
-                if g.over {
-                    break;
-                }
-                crate::engine::stack::ability_run(
-                    g,
-                    p,
-                    Some(m),
-                    None,
-                    "exile the top card face down",
-                    None,
-                    None,
-                    |g| {
-                        if !g.over {
-                            necro_exile(g, p, 1);
-                        }
-                        Ok(())
-                    },
-                )?;
-            }
-            Ok(())
-        })?;
-    } else {
-        let what = format!("exile the top {n} card(s) face down");
-        crate::engine::stack::ability_run(g, p, Some(m), None, &what, None, None, |g| {
-            if !g.over {
-                necro_exile(g, p, n as usize);
-            }
-            Ok(())
-        })?;
-    }
-    crate::engine::life::check_state(g)?;
+    crate::impls::near_death::necro_activate(g, p, k as i32 + 1, false)?;
     Ok(None)
-}
-
-/// ais.necro_exile: Necropotence, activated n times by the person: the top n cards exiled face down until p's next end
-/// step (this turn's if it's p's turn before the end step, else the next)
-fn necro_exile(g: &mut Game, p: PlayerId, n: usize) {
-    let ready = if g.active == Some(p) && g.step != crate::state::Step::End {
-        g.player(p).turns
-    } else {
-        g.player(p).turns + 1
-    };
-    for _ in 0..n.min(g.player(p).library.len()) {
-        let c = g.player_mut(p).library.pop().unwrap();
-        g.player_mut(p).necro_wait.push((c, ready));
-    }
 }
 
 // ------------------------------------------------------------------ Y'shtola's deck (Esper Drain)
