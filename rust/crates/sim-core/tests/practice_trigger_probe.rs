@@ -1096,6 +1096,14 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
     ("thraximundar: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    (
+        "thraximundar: Liliana, the Last Hope",
+        "not modelled yet: a stub record with her loyalty abilities unparsed, so the driven moments never offer them (her engine work adds them)",
+    ),
+    (
+        "thraximundar: Scuttlemutt",
+        "not modelled yet: no record on main, so its tap ability does not exist until its engine work",
+    ),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

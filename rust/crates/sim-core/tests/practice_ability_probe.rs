@@ -210,6 +210,8 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
+    "thraximundar: Liliana, the Last Hope", // not modelled yet: a stub record with her loyalty abilities unparsed, so practice mode offers a person none of them until her engine work.
+    "thraximundar: Scuttlemutt", // not modelled yet: no record on main, so practice mode offers a person no activation until its engine work.
 ];
 
 /// listed by the probe but not a gap, each with why
