@@ -158,6 +158,50 @@ payoffs unchanged. Black spells with a generic part for Jet Medallion 43 and 43.
 Ownership (JD's tags, 2026-12-03): Tergrid is `Have`, so `have` (khm 307). His new list also re-tags two cards, Bitterbloom Bearer
 (to_print to Have) and Liliana of the Veil (to_print dmu 373 to Have pdmu 97p); neither is in another deck.
 
+### 2026-12-04: Arcane Signet => Priest of Yawgmoth
+
+JD's own choice, made on the registered list; no sim has run, so there are no numbers. The deck guard fixture, `data/decks.json`,
+ownership and printings (`data/printings/gix.txt`) were updated together. Slot for slot in role family: a two-mana mana source
+(mana value 2 for 2), land count and spell count unchanged.
+
+- **Arcane Signet => Priest of Yawgmoth** ({1}{B}, 1/2 creature; {T}, sacrifice an artifact: add {B} for each point of the
+  sacrificed artifact's mana value). Job lost: a steady {B} from turn 2 that needs nothing else. Job gained: a burst of black mana
+  toward Gix's {4}{B}{B}{B} from the deck's expensive artifacts (Cryptcaller Chariot and The One Ring, mana value 4; Noxious Gearhulk,
+  6; the two Swords, 3), and an answer to artifact removal (sacrifice the target in response). Sacrificing Sol Ring, Mana Vault or
+  another one-mana artifact nets one {B} and gives up the mana it makes every turn, so the Priest is not ramp by itself.
+- **Counts after (before), commander not counted:** creatures 28 (27); artifacts 13 (14); black sources before Cabal Coffers 35
+  (36); lands, spells and Game Changers (9) unchanged. Black spells with a generic part for Jet Medallion unchanged.
+- **Checks (`scripts/cardgen find --name ... --full`):** Priest of Yawgmoth is Commander-legal, black (inside the deck's `B`), not a
+  Game Changer; Arcane Signet was in the `gix` entry of `data/decks.json`.
+- **Ownership:** Priest of Yawgmoth is `have` (JD owns it; `atq` 19, the Scryfall printing, to be changed if his copy differs).
+  Arcane Signet was a `proxy` and leaves the list.
+- **Paired test: not run.** JD chose to skip the engine work. The Priest has no engine record: the export gives it a regex "mana
+  creature" tag only, so a sim would treat it as a dork without its sacrifice cost and would overstate it. Any delta for this pair is
+  not evidence about the card until a hand-verified record exists.
+
+### 2026-12-04 (later): Mirkwood Bats => Beast of Burden
+
+JD's own choice, made on the list after the Priest swap; no sim has run, so there are no numbers. The deck guard fixture,
+`data/decks.json`, ownership, printings (`data/printings/gix.txt`) and the plan file were updated together.
+
+- **Mirkwood Bats => Beast of Burden** (a package pair: a flier for a big ground body, mana value 4 to 6). Job lost: a 2/3 flier that
+  connects for Gix's draw, and the drain of 1 for each token you create or sacrifice (Bitterblossom's Faeries, Zombie
+  Infestation's and Bone Miser's Zombies, Bloodline Keeper's Vampires, Cryptcaller Chariot's Zombies). Job gained: a colourless
+  artifact creature whose power and toughness each equal the number of creatures on the battlefield; a blocker and a threat on a
+  crowded board; and a mana value 6 artifact for Priest of Yawgmoth to sacrifice for six {B}, which with one land pays Gix's
+  {4}{B}{B}{B} ability. It has no evasion, so it does not connect for Gix's draw through blockers, and it shrinks whenever the
+  table's creatures die (Massacre Wurm, Archfiend of Ifnir, spot removal, a wipe).
+- **Why Bats was the cut:** the pair is not slot for slot (two more mana value), so it is a package change; Bats was a `proxy` here
+  (Gray Merchant of Asphodel, JD's two copies, would have been an owned card cut). Bats stays in the Thraximundar deck.
+- **Counts after (before), commander not counted:** creatures 28 (28); artifacts 14 (13); cards costing 5 or more 10 (9); mana value
+  6 cards 4 (3); average mana value 2.95 (2.92 over the 65 nonland cards); evasive creatures one fewer; Game Changers 9 (9).
+- **Checks (`scripts/cardgen find --name ... --full`):** Beast of Burden is Commander-legal, colourless (inside the deck's `B`), not a
+  Game Changer; Mirkwood Bats was in the `gix` entry of `data/decks.json`.
+- **Ownership:** Beast of Burden is `have` (JD owns it; `9ed` 288, the Scryfall printing, to be changed if his copy differs).
+- **Engine status (separate from the verdict):** Partial: the export runs its power and toughness as 3 instead of the creature count.
+  JD chose to skip the engine work; a sim of this list would play Beast as a 3/3 and measure nothing about the card. The plan file
+  has no row for it.
+
 ### Back in this deck (2026-12-03)
 
 Tergrid is in the list again, so two accepted limits touch this deck again (JD re-accepted both with the swap on 2026-12-03): the

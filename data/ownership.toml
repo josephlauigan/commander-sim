@@ -61,6 +61,7 @@
 # 2026-12-03 (JD): Thraximundar: Beseech the Mirror (`proxy`) out for Liliana, the Last Hope (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"). Karn, Legacy Reforged: Emrakul, the Aeons Torn (his copy, `have`; banned in Commander, so it leaves the list and the `allow_banned` waiver goes) out for Emrakul, the Exigent Doom (`proxy`, PROVISIONAL, same reason).
 # 2026-12-03 (JD): Thraximundar: Triskelion (his copy, `have`; it leaves no spare record) out for Scuttlemutt (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"), to remove the two-card Mikaeus + Triskelion infinite combo.
 # 2026-12-03 (JD): Ur-Dragon: Scourge of Valkas (`proxy`) out for Emrakul, the Aeons Torn (his copy, `have`; it leaves the Karn, Legacy Reforged deck, which now plays Emrakul, the Exigent Doom). Emrakul is banned in Commander: `allow_banned` in `data/my_decks.toml`.
+# 2026-12-04 (JD): Gix: Arcane Signet (a proxy; it leaves the list) out for Priest of Yawgmoth (his copy, `have`). Karn, Legacy Reforged: one Wastes (basic lands are never listed) out for Urza's Factory (his copy, `have`). Gix: Mirkwood Bats (a proxy; it leaves the list) out for Beast of Burden (his copy, `have`).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -613,6 +614,7 @@ have = [
   "Ulamog, the Defiler",
   "Umezawa's Jitte",
   "Unwinding Clock",
+  "Urza's Factory",
   { card = "Urza's Incubator", copies = 2 },
   "Urza's Mine",
   "Urza's Power Plant",
@@ -754,6 +756,7 @@ confirmed = "2026-12-03"
 have = [
   "Asylum Visitor",
   "Barren Moor",
+  "Beast of Burden",
   { card = "Bitter Triumph", copies = 3 },
   "Bitterbloom Bearer",
   "Bog Witch",
@@ -784,6 +787,7 @@ have = [
   { card = "Night's Whisper", copies = 2 },
   "Noxious Gearhulk",
   "Polluted Mire",
+  "Priest of Yawgmoth",
   "Ravenous Chupacabra",
   "Reassembling Skeleton",
   "Sign in Blood",
@@ -796,7 +800,6 @@ have = [
 ]
 proxy = [
   "Aclazotz, Deepest Betrayal // Temple of the Dead",
-  "Arcane Signet",
   "Archfiend of Ifnir",
   "Baleful Mastery",
   "Bitterblossom",
@@ -814,7 +817,6 @@ proxy = [
   "Jet Medallion",
   "Lightning Greaves",
   "Mana Vault",
-  "Mirkwood Bats",
   "Mox Diamond",
   "Orcish Bowmasters",
   "Rankle, Master of Pranks",
