@@ -336,6 +336,27 @@ fn ai_surveil_is_heard_once_for_the_binned_cards_with_the_library_whole() {
 }
 
 #[test]
+fn kefka_surveil_is_heard_in_the_graveyard_and_exiled_under_rest_in_peace() {
+    // the second surveil routine (Corroding Dragonstorm, Grave Researcher): the same event as the other two surveils
+    let (mut g, sw) = ai_surveil_table();
+    let (lib, gy) = (g.player(P0).library.len(), g.player(P0).gy.len());
+    sim_core::impls::kefka::surveil(&mut g, P0, 3).unwrap();
+    let togy: Vec<String> = logged().into_iter().filter(|s| s.starts_with("togy")).collect();
+    assert_eq!(g.player(P0).gy.len(), gy + 2, "both Swamps binned");
+    assert_eq!(togy, [format!("togy Swamp,Swamp p0 library={}", lib - 2)], "one event, the library whole");
+    // Rest in Peace: the cards are exiled, they never reach the graveyard, so nothing is heard (CR 614.6)
+    let (mut g, _) = ai_surveil_table();
+    LOG.with(|l| l.borrow_mut().clear());
+    perm(&mut g, P1, "Rest in Peace");
+    let (gy, ex) = (g.player(P0).gy.len(), g.player(P0).exile.cards().len());
+    sim_core::impls::kefka::surveil(&mut g, P0, 3).unwrap();
+    assert_eq!(g.player(P0).gy.len(), gy, "nothing reaches the graveyard under Rest in Peace");
+    assert_eq!(g.player(P0).exile.cards().len(), ex + 2, "both Swamps are exiled");
+    assert!(g.player(P0).exile.cards().contains(&sw));
+    assert!(logged().iter().all(|s| !s.starts_with("togy")), "nothing heard: {:?}", logged());
+}
+
+#[test]
 fn ai_scry_to_the_bottom_is_not_heard_in_the_graveyard() {
     let (mut g, sw) = ai_surveil_table();
     let (lib, gy) = (g.player(P0).library.len(), g.player(P0).gy.len());

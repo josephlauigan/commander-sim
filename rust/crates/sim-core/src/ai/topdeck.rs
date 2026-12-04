@@ -102,12 +102,12 @@ pub fn scry(g: &mut Game, p: PlayerId, n: i32, surveil: bool) -> Res {
     // --- phase4-rules: a card a tutor just put on top stays there
     let (keep, rest): (Vec<CardId>, Vec<CardId>) =
         top.into_iter().partition(|&c| desire(g, p, c) >= KEEP || super::rules::tutored(g, p, c));
-    let binned = if surveil { rest.clone() } else { vec![] }; // the cards heard in the graveyard once the library is whole
-    if surveil {
-        crate::engine::zones::surveil_bin(g, p, &rest);
+    let binned = if surveil {
+        crate::engine::zones::surveil_bin(g, p, &rest) // heard in the graveyard once the library is whole
     } else {
         g.player_mut(p).library.splice(0..0, rest);
-    }
+        vec![]
+    };
     arrange(g, p, &keep);
     crate::engine::zones::heard_in_gy(g, p, binned)?;
     Ok(())

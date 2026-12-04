@@ -891,7 +891,6 @@ fn tinybones_life_loss_at_zero_is_not_poison_under_phyrexian_unlife() {
 }
 // Rest in Peace replaces library->graveyard too: a surveilled creature is exiled and never triggers Konrad (CR 614.6).
 #[test]
-#[ignore = "ADV3-003: surveil bypasses graveyard replacement and causes false Konrad damage"]
 fn f5_rest_in_peace_surveil_exiles_and_does_not_generate_false_konrad_arrival() {
     let mut results = vec![];
     for human in [false, true] {

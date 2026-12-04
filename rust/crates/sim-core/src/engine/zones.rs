@@ -254,12 +254,21 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
     Ok(())
 }
 
-/// cards p surveils into the graveyard, from the library (not a discard, not a mill), in this order
-pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) {
+/// cards p surveils into the graveyard, from the library (not a discard, not a mill), in this order; returns the cards
+/// that reached it (the ones `heard_in_gy` announces). Under Rest in Peace they are exiled instead: the graveyard event
+/// never happens (CR 614.6), so nothing is heard. (Blightsteel Colossus and flashback marks, `put_in_gy`: a ticket.)
+pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) -> Vec<CardId> {
+    if repl::no_graveyard(g, p) {
+        for &c in cards {
+            g.player_mut(p).exile.push(c);
+        }
+        return vec![];
+    }
     for &c in cards {
         g.player_mut(p).gy.push(c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     }
+    cards.to_vec()
 }
 
 /// cards that just reached p's graveyard from somewhere other than the battlefield: the arrival is heard

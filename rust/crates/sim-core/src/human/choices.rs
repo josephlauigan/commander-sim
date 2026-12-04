@@ -332,12 +332,12 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
         let k = choose_one(g, p, "choose", &prompt, &labels)?;
         if k == 0 { keep.push(c) } else { away.push(c) }
     }
-    let binned = if to_gy { away.clone() } else { vec![] }; // heard in the graveyard once the library is whole
-    if to_gy {
-        crate::engine::zones::surveil_bin(g, p, &away);
+    let binned = if to_gy {
+        crate::engine::zones::surveil_bin(g, p, &away) // heard in the graveyard once the library is whole
     } else {
         g.player_mut(p).library.splice(0..0, away);
-    }
+        vec![]
+    };
     // the kept cards go back "in any order": the person picks which goes on top while two or more are left, the cards are
     // listed in their current order (top first), so answering 0 each time keeps that order
     let mut left = keep;
