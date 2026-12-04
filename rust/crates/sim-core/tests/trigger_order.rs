@@ -220,3 +220,46 @@ fn fast_path_rechecks_a_trigger_whose_guard_held_at_the_start() {
     // and with the flag up throughout, B acts too
     assert_eq!(group_run(true, raiser, reader), strs(&["acted A", "acted C", "acted B"]));
 }
+
+// ====================================================================== probe-safe hooks
+const HORN: &str = "Herald's Horn";
+const HERO: &str = "Thor, Asgard's Avenger";
+
+/// the fixture: as it resolves, a Hero card goes on top of its controller's library
+fn hero_on_top(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: a Hero on top", None)? {
+        let hero = card(g, HERO);
+        g.player_mut(o).library.push(hero);
+    }
+    Ok(())
+}
+
+#[test]
+fn heralds_horn_looks_at_the_top_card_as_it_resolves() {
+    // Oracle: "At the beginning of your upkeep, look at the top card of your library. If it's a creature card of the
+    // chosen type, you may reveal it and put it into your hand." The ability exists at every one of its owner's upkeeps;
+    // the top card is looked at as it resolves, so a Hero an earlier trigger of the same upkeep put on top is taken.
+    for stack in [false, true] {
+        reset();
+        let mut g = table_n(2, stack);
+        install(&mut g, WALL, hero_on_top, false);
+        let hero = card(&g, HERO);
+        assert!(g.db.get(hero).creature && g.db.get(hero).has_subtype("hero"));
+        // a group resolves in queue order on the fast path and in reverse on the stack path: the Wall goes first in both
+        let order = if stack { [HORN, WALL] } else { [WALL, HORN] };
+        let mut horn = None;
+        for n in order {
+            let m = perm(&mut g, P0, n);
+            if n == HORN {
+                horn = Some(m);
+            }
+        }
+        g.perm_mut(horn.unwrap()).data.set(sim_core::state::DataKey::Ctype, sim_core::state::Val::Str("hero"));
+        let island = card(&g, "Island");
+        g.player_mut(P0).library.push(island); // a card that is no Hero on top as the upkeep begins
+        upkeep(&mut g, P0);
+        assert!(g.player(P0).hand.contains(&hero), "stack={stack}: the Hero put on top is taken as the Horn resolves");
+        assert_eq!(g.player(P0).library.last(), Some(&island), "stack={stack}");
+    }
+}
