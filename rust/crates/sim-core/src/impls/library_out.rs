@@ -247,60 +247,57 @@ pub static COMBOS: [Combo; 2] = [
     },
 ];
 
-/// One batch after all defenders' combat damage, with one trigger for each distinct damage step.
-pub fn fblthp_damage(g: &mut Game, p: PlayerId, connected: &[PermId]) -> Res {
+/// Snapshot before a combat damage step: a source dying in that damage still triggers.
+pub(crate) fn fblthp_sources(g: &Game, p: PlayerId) -> Vec<PermId> {
     if g.active != Some(p) || g.over || !g.player(p).alive {
+        return vec![];
+    }
+    g.player(p).perms.iter().copied().filter(|&m| named_live(g, m, FBLTHP)).collect()
+}
+
+/// A single damage step, also used by callers supplying an already-connected attacker.
+pub fn fblthp_damage(g: &mut Game, p: PlayerId, connected: &[PermId]) -> Res {
+    let sources = fblthp_sources(g, p);
+    fblthp_damage_step(g, p, &sources, connected)
+}
+
+/// Resolve the triggers noted in this step, independently of whether their sources survived it.
+pub(crate) fn fblthp_damage_step(g: &mut Game, p: PlayerId, sources: &[PermId], connected: &[PermId]) -> Res {
+    if !connected.iter().any(|&a| &*g.perm(a).name != "Szadek, Lord of Secrets") {
         return Ok(());
     }
-    let fbs: Vec<_> = g.player(p).perms.iter().copied().filter(|&m| named_live(g, m, FBLTHP)).collect();
-    if fbs.is_empty() {
-        return Ok(());
-    }
-    let mut first = false;
-    let mut regular = false;
-    for &a in connected {
-        if &*g.perm(a).name == "Szadek, Lord of Secrets" {
+    for &fb in sources {
+        if g.over || !g.player(p).alive {
+            return Ok(());
+        }
+        g.player_mut(p).lib_win_pending += 1;
+        let r = (|| -> Res<bool> {
+            if !crate::human::is_human(g, p)
+                && g.player(p).library.len() > 2
+                && let Some(e) = emptier(g, p, false)
+            {
+                empty(g, p, e)?;
+            }
+            let imp = if g.player(p).library.len() <= 2 { 9.0 } else { 3.0 };
+            stack::trigger_window(g, p, Some(fb), "draw two cards; win if your library is empty", Some(imp))
+        })();
+        g.player_mut(p).lib_win_pending -= 1;
+        if !r? {
             continue;
         }
-        let double = combat::double_strike(g, a);
-        let fs = combat::first_strike(g, a);
-        first |= fs || double;
-        regular |= !fs || double;
-    }
-    // Snapshot before any resolution: the second step's trigger survives the first shuffling Fblthp away.
-    for _ in 0..usize::from(first) + usize::from(regular) {
-        for &fb in &fbs {
-            if g.over || !g.player(p).alive {
-                return Ok(());
-            }
-            g.player_mut(p).lib_win_pending += 1;
-            let r = (|| -> Res<bool> {
-                if !crate::human::is_human(g, p)
-                    && g.player(p).library.len() > 2
-                    && let Some(e) = emptier(g, p, false)
-                {
-                    empty(g, p, e)?;
-                }
-                let imp = if g.player(p).library.len() <= 2 { 9.0 } else { 3.0 };
-                stack::trigger_window(g, p, Some(fb), "draw two cards; win if your library is empty", Some(imp))
-            })();
-            g.player_mut(p).lib_win_pending -= 1;
-            if !r? {
-                continue;
-            }
-            zones::draw(g, p, 2, false)?;
-            if !g.over && g.player(p).library.is_empty() {
-                ai::win(g, p, "Fblthp", Some(false))?;
-            }
-            if g.perm(fb).on_bf {
-                let (owner, card, token) = (g.perm(fb).orig, g.perm(fb).cd, g.perm(fb).token);
-                zones::leave(g, fb)?;
-                if !token && let Some(c) = card {
-                    let mut lib = std::mem::take(&mut g.player_mut(owner).library);
-                    lib.push(c);
-                    g.rng.shuffle(&mut lib);
-                    g.player_mut(owner).library = lib;
-                }
+        zones::draw(g, p, 2, false)?;
+        if !g.over && g.player(p).library.is_empty() {
+            ai::win(g, p, "Fblthp", Some(false))?;
+        }
+        if g.perm(fb).on_bf && !g.perm(fb).phased {
+            let x = g.perm(fb);
+            let (owner, card, token) = (x.orig, x.phys.or(x.cd), x.token);
+            zones::leave(g, fb)?;
+            if !token && let Some(c) = card {
+                let mut lib = std::mem::take(&mut g.player_mut(owner).library);
+                lib.push(c);
+                g.rng.shuffle(&mut lib);
+                g.player_mut(owner).library = lib;
             }
         }
     }
@@ -348,7 +345,7 @@ fn fblthp_live(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| named_live(g, m, FBLTHP))
 }
 pub fn fblthp_armed_now(g: &Game, p: PlayerId) -> bool {
-    g.player(p).fblthp_armed == Some(g.player(p).turns) && fblthp_live(g, p)
+    g.active == Some(p) && g.player(p).fblthp_armed == Some(g.player(p).turns) && fblthp_live(g, p)
 }
 pub fn fblthp_groups(
     g: &Game,
@@ -467,6 +464,7 @@ fn price_cast(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> bool {
 }
 /// The cast (if needed), its source reservation, and the emptier payable afterwards.
 fn arm_plan(g: &Game, p: PlayerId, emptier_needed: bool) -> Option<(Option<CardId>, Vec<PermId>, Option<Emptier>)> {
+    let emptier_needed = emptier_needed && !g.player(p).library.is_empty();
     let cast = if fblthp_live(g, p) {
         None
     } else {

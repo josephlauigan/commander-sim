@@ -278,15 +278,15 @@ fn one_trigger_for_two_opponents_hit() {
     assert_eq!(g.player(P0).hand.len(), 2);
 }
 #[test]
-fn double_strike_gives_two_triggers() {
+fn double_strike_shuffles_the_source_before_regular_damage() {
     let (mut g, f, a) = fblthp_game();
     sim_core::engine::zones::leave(&mut g, a).unwrap();
     perm(&mut g, P0, "Fencing Ace");
     library(&mut g, 20);
     combat::combat(&mut g, P0).unwrap();
-    assert_eq!(g.player(P0).hand.len(), 4);
+    assert_eq!(g.player(P0).hand.len(), 2);
     assert!(!g.perm(f).on_bf);
-    assert_eq!(g.player(P0).library.len(), 17);
+    assert_eq!(g.player(P0).library.len(), 19);
 }
 #[test]
 fn planeswalker_only_or_prevented_damage_gives_no_trigger() {
