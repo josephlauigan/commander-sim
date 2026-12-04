@@ -113,7 +113,7 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Support, other (6):** Sword of Light and Shadow, Sword of Feast and Famine, Orcish Bowmasters, Gray Merchant of
   Asphodel, Lightning Greaves, Beast of Burden. Equipment that makes a creature a threat and drains or gains life; Bowmasters punishes
   the draws the table makes; Gray Merchant drains for the devotion the engine builds; Greaves protects Gix from
-  targeted removal. Beast of Burden ({6}, an artifact creature with no abilities) has power and toughness each equal to the number
+  targeted removal. Beast of Burden ({6}, an artifact creature with no other abilities) has power and toughness each equal to the number
   of creatures on the battlefield, yours and theirs: Faeries, Zombies and Skeletons grow it, and a board wipe or your own
   Massacre Wurm and Archfiend of Ifnir shrink it. It does not fly, so it does not connect for Gix's draw through blockers; use
   it as a blocker and a threat on a board with many creatures, or sacrifice it to Priest of Yawgmoth for {B}{B}{B}{B}{B}{B}.
@@ -309,8 +309,8 @@ and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless ma
 - **Castle Locthwain** ({1}{B}{B}, {T}: draw a card, then lose life equal to the cards in your hand) is a late draw.
 - **Heavy black:** Gix and Vampire Nighthawk ({1}{B}{B}), Necropotence ({B}{B}{B}), Massacre Wurm ({3}{B}{B}{B}) and
   Gix's ability ({4}{B}{B}{B}) are the hardest costs.
-- **Mana value:** the 64 spells average 2.91 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 12 at 4, 6 at
-  5 and 3 at 6; nine cards cost 5 or more.
+- **Mana value:** the 64 spells average 2.94 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 11 at 4, 6 at
+  5 and 4 at 6; ten cards cost 5 or more.
 
 ## Bracket and Rule 0
 

@@ -250,5 +250,5 @@ JD's decision; a land-for-land swap, no paired test. Slot for slot: both make {C
   effects. It is not one of the three Urza lands that make {C}{C}{C} together.
 - **Checks (`scripts/cardgen find --name ... --full`):** Urza's Factory is Commander-legal, colourless (inside the deck's `C`), not a
   Game Changer; the deck had ten Wastes in the current `data/decks.json`. Game Changers stay at 6.
-- **Ownership and printing:** Urza's Factory is `have` (JD owns it); `(tsr) 288`, the Scryfall printing, to be changed if his copy differs.
+- **Ownership and printing:** Urza's Factory is `have` (JD owns it); `(tsr) 288`, PROVISIONAL: the Scryfall printing, to be changed if his copy differs.
 - **Engine status (separate from the verdict):** Full on `main`.
