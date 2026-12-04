@@ -136,8 +136,8 @@ protects = ["commander", "The One Ring"]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Worldly Tutor", "Grim Tutor",
     "Tinker"]
 engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
-pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Thassa's Oracle",
-    "Blightsteel Colossus"]
+pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Fblthp, Impossibly Lost",
+    "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile", "Blightsteel Colossus"]
 
 [mulligan]
 fast_mana = true
