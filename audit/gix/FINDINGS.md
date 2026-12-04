@@ -26,12 +26,17 @@ is a named constant or a heuristic that no sim has tuned. The first paired run's
   only with 5 or more cards in the library (`WHISPERER_MIN_LIBRARY`: the surveil can bin both top cards), at most once a
   turn, only in the end-of-turn window before its own turn, utility 1.0. The general `topdeck::scry` (Kaito and other
   surveils) has no library-size guard yet (ticket below).
+- **Tergrid, God of Fright:** the plan rows are the 2026-12-02 values, restored with the card (an engine for the tutors, a late
+  payoff at priority 55 with the other late payoffs, and a tutor wish at 80 with Bone Miser); the AI casts the creature face
+  only and always takes the steal (a person is asked). When a person's Tergrid's Lantern targets an AI, the AI loses the 3
+  life above 12 life, else discards a card worth under 30, else sacrifices a nonland permanent worth under 2, else discards,
+  else sacrifices, else loses the life (`opp_discard::lantern_effect`).
 - **Fell the Profane // Fell Mire:** the AI plays it as a land only when short of lands (the shared modal-land rule
   `t6_lands::mdfc_land_opt`) and pays the 3 life by the shared land-payment rule.
 
 ## Accepted limitations
 
-JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L-A, L-F, L-C1, L-C2 and L-D1 reach this list; the
+JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A, L-F, L-C1, L-C2, L-D1 and the Lantern policy reach this list; JD re-accepted L9 and the Lantern policy on 2026-12-03 when Tergrid came back; the
 guide's "What the simulator cannot do yet" states each in plain words). Drana's L4 was accepted
 earlier and is in the guide too.
 
@@ -58,6 +63,10 @@ earlier and is in the guide too.
 - **L-D1 (2026-12-02, interim until PR3):** Falkenrath Noble does not drain on its own death (1 life each way per Noble
   death); the same gap exists in Cordial Vampire, Vengeful Bloodwitch, Rundvelt Hordemaster and Butcher of Malakir. Its
   test is ignored with the PR3 reason (`adv_gix_d`). The first Gix baseline waits on PR3, so no measured run has it.
+- **L9 (2026-12-02, re-accepted 2026-12-03 when Tergrid came back):** Tergrid's steal is inline, not a trigger, so it always beats an
+  opponent's own Necropotence even where APNAP would let Necropotence resolve first.
+- **Lantern policy (2026-12-02, re-accepted 2026-12-03):** the AI casts Tergrid's creature face and never Tergrid's Lantern; a
+  person can cast and use the Lantern.
 
 Accepted by JD on 2026-12-03, practice only (no simulation reaches them):
 
@@ -129,13 +138,31 @@ all `Have`, so `have`.
   throwaway test (deleted) showed the AI's decision lines list "return Reassembling Skeleton" with an Ashnod's Altar out and
   never without one.
 
-### No longer in this deck
+### 2026-12-03 (later): Sangromancer => Tergrid
 
-Tergrid's card code, Aclazotz and the discard engine stay in the engine (other decks and the engine tests use them), but
-these accepted limits no longer touch this deck: the Lantern policy (the AI never casts Tergrid's Lantern; a person can) and
-L9 (Tergrid's steal is inline, not a trigger, so it always beats an opponent's own Necropotence even where APNAP would let
-Necropotence resolve first). Cryptbreaker's draw rule (3 untapped Zombies, life over 10, library over 5) is also out of this
-deck's provisional AI rules.
+JD's own choice, made on the registered list; no sim has run on either list, so there are no numbers. The deck guard fixture,
+`data/decks.json`, the plan file, ownership and printings (`data/printings/gix.txt`) were updated together.
+
+- **Sangromancer => Tergrid, God of Fright // Tergrid's Lantern** (a package pair: the job changes, mana value 4 to 5). Job lost:
+  a 3/3 flier that connects for Gix's draw, and the 3 life per opponent discard or opposing creature death that pays for the
+  deck's life costs. Job gained: the opponent-discard payoff. Whenever an opponent sacrifices a nontoken permanent or discards a
+  permanent card, Tergrid puts that card from a graveyard onto the battlefield under your control (the steal is a "you may" and a
+  person is asked); Liliana of the Veil, Delirium Skeins, Dark Deal, Hypnotic Specter, Rankle, Aclazotz and Sword of Feast and
+  Famine feed it. It is a 4/5 menace creature, and its back face, Tergrid's Lantern ({3}{B}), is for a person to cast.
+
+Counts before and after: creatures 27 and 27; other types unchanged. The 64 spells average 2.89 before and 2.91 after (curve 4:
+13 to 12, 5: 5 to 6); cards costing 5 or more 8 and 9. Game Changers 8 and 9 (Tergrid is one; Bracket 4 has no limit). Evasive
+creatures (flying, menace, fear, intimidate or shadow) 15 and 15 (a flier out, a menace creature in). Discard outlets and engine
+payoffs unchanged. Black spells with a generic part for Jet Medallion 43 and 43. Engine status of the incoming card: Full.
+
+Ownership (JD's tags, 2026-12-03): Tergrid is `Have`, so `have` (khm 307). His new list also re-tags two cards, Bitterbloom Bearer
+(to_print to Have) and Liliana of the Veil (to_print dmu 373 to Have pdmu 97p); neither is in another deck.
+
+### Back in this deck (2026-12-03)
+
+Tergrid is in the list again, so two accepted limits touch this deck again (JD re-accepted both with the swap on 2026-12-03): the
+Lantern policy and L9 (both in the list of accepted limitations above). Cryptbreaker's draw rule (3 untapped Zombies, life
+over 10, library over 5) stays out of this deck's provisional AI rules.
 
 ## Engine tickets that touch this deck
 
