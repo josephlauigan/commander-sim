@@ -263,3 +263,26 @@ fn heralds_horn_looks_at_the_top_card_as_it_resolves() {
         assert_eq!(g.player(P0).library.last(), Some(&island), "stack={stack}");
     }
 }
+
+const AJANI: &str = "Ajani Fells the Godsire";
+
+#[test]
+fn a_saga_probed_in_its_upkeep_batch_adds_one_lore_counter() {
+    // Ajani Fells the Godsire is second in its controller's upkeep batch, so it is probed first (both paths): the probe is a
+    // run up to the trigger window and must not add a lore counter. One counter makes chapter II (a 2/1 Cat Warrior); two
+    // would skip it and sacrifice the Saga at chapter III.
+    for stack in [false, true] {
+        reset();
+        let mut g = table_n(2, stack);
+        install(&mut g, WALL, plain, false);
+        perm(&mut g, P0, WALL);
+        let saga = perm(&mut g, P0, AJANI);
+        let lore = |g: &Game| g.perm(saga).data.int(sim_core::state::DataKey::Lore);
+        assert_eq!(lore(&g), 1);
+        upkeep(&mut g, P0);
+        assert_eq!(lore(&g), 2, "stack={stack}");
+        assert!(g.perm(saga).on_bf, "chapter II, not III: it is still there");
+        let tokens = g.player(P0).perms.iter().filter(|&&m| g.perm(m).token && g.perm(m).on_bf).count();
+        assert_eq!(tokens, 1, "stack={stack}: the 2/1 Cat Warrior of chapter II");
+    }
+}
