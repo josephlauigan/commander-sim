@@ -22,6 +22,7 @@
 1 Dragonlord Ojutai (slc) 2015
 1 Dragonspeaker Shaman (pw25) 3
 1 Elven Chorus (hoc) 26
+1 Emrakul, the Aeons Torn (2x2) 413
 1 Entomb (dmr) 426
 1 Exotic Orchard (brc) 185
 1 Field of the Dead (spg) 28
@@ -67,7 +68,6 @@
 1 Scalding Tarn (mh2) 439
 1 Scion of Draco (mh2) 323
 1 Scion of the Ur-Dragon (sld) 1531
-1 Scourge of Valkas (sld) 1490
 1 Scrubland (3ed) 286
 1 Smaug the Impenetrable (hoc) 9
 1 Smaug the Magnificent (hob) 229
