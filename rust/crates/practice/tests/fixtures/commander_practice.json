@@ -4,8 +4,8 @@
     "gix",
     "karn_gilded",
     "karn_reforged",
-    "thraximundar",
     "sheoldred",
+    "thraximundar",
     "trostani",
     "tymna_thrasios",
     "urdragon"
@@ -573,36 +573,6 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
-            "thraximundar"
-          ],
-          "short": {
-            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          },
-          "wrong": {
-            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          }
-        }
-      },
-      "thraximundar": {
-        "one_person": {
-          "again": [
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts",
-            "thraximundar",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "short": {
-            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          },
-          "wrong": {
-            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          }
-        },
-        "two_people": {
-          "again": [
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar",
             "sheoldred"
           ],
           "short": {
@@ -633,6 +603,36 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "sheoldred",
+            "thraximundar"
+          ],
+          "short": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        }
+      },
+      "thraximundar": {
+        "one_person": {
+          "again": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "thraximundar",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "short": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        },
+        "two_people": {
+          "again": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar",
             "trostani"
           ],
           "short": {
@@ -1857,380 +1857,6 @@
           ]
         }
       },
-      "thraximundar": {
-        "t1": {
-          "1": [
-            "tatyova-simic-landfall",
-            "thraximundar",
-            "light-paws-aura-voltron",
-            "isshin-mardu-attack-triggers"
-          ],
-          "10": [
-            "light-paws-aura-voltron",
-            "isshin-mardu-attack-triggers",
-            "teysa-orzhov-aristocrats",
-            "thraximundar"
-          ],
-          "2": [
-            "lathril-golgari-elves",
-            "light-paws-aura-voltron",
-            "thraximundar",
-            "tatyova-simic-landfall"
-          ],
-          "3": [
-            "tatyova-simic-landfall",
-            "isshin-mardu-attack-triggers",
-            "thraximundar",
-            "teysa-orzhov-aristocrats"
-          ],
-          "4": [
-            "isshin-mardu-attack-triggers",
-            "thraximundar",
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall"
-          ],
-          "5": [
-            "light-paws-aura-voltron",
-            "lathril-golgari-elves",
-            "tatyova-simic-landfall",
-            "thraximundar"
-          ],
-          "6": [
-            "thraximundar",
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall",
-            "lathril-golgari-elves"
-          ],
-          "7": [
-            "thraximundar",
-            "isshin-mardu-attack-triggers",
-            "lathril-golgari-elves",
-            "light-paws-aura-voltron"
-          ],
-          "8": [
-            "tatyova-simic-landfall",
-            "teysa-orzhov-aristocrats",
-            "thraximundar",
-            "light-paws-aura-voltron"
-          ],
-          "9": [
-            "lathril-golgari-elves",
-            "teysa-orzhov-aristocrats",
-            "tatyova-simic-landfall",
-            "thraximundar"
-          ]
-        },
-        "t2": {
-          "1": [
-            "meren-golgari-recursion",
-            "thraximundar",
-            "lord-windgrace-jund-lands",
-            "brago-azorius-blink-control"
-          ],
-          "10": [
-            "lord-windgrace-jund-lands",
-            "brago-azorius-blink-control",
-            "sythis-selesnya-enchantress",
-            "thraximundar"
-          ],
-          "2": [
-            "kaalia-mardu-creature-cheat",
-            "lord-windgrace-jund-lands",
-            "thraximundar",
-            "meren-golgari-recursion"
-          ],
-          "3": [
-            "meren-golgari-recursion",
-            "brago-azorius-blink-control",
-            "thraximundar",
-            "sythis-selesnya-enchantress"
-          ],
-          "4": [
-            "brago-azorius-blink-control",
-            "thraximundar",
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion"
-          ],
-          "5": [
-            "lord-windgrace-jund-lands",
-            "kaalia-mardu-creature-cheat",
-            "meren-golgari-recursion",
-            "thraximundar"
-          ],
-          "6": [
-            "thraximundar",
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion",
-            "kaalia-mardu-creature-cheat"
-          ],
-          "7": [
-            "thraximundar",
-            "brago-azorius-blink-control",
-            "kaalia-mardu-creature-cheat",
-            "lord-windgrace-jund-lands"
-          ],
-          "8": [
-            "meren-golgari-recursion",
-            "sythis-selesnya-enchantress",
-            "thraximundar",
-            "lord-windgrace-jund-lands"
-          ],
-          "9": [
-            "kaalia-mardu-creature-cheat",
-            "sythis-selesnya-enchantress",
-            "meren-golgari-recursion",
-            "thraximundar"
-          ]
-        },
-        "t3": {
-          "1": [
-            "marwyn-mono-green-elves",
-            "thraximundar",
-            "korvold-jund-sacrifice",
-            "atraxa-infect"
-          ],
-          "10": [
-            "korvold-jund-sacrifice",
-            "atraxa-infect",
-            "tergrid-mono-black-disruption",
-            "thraximundar"
-          ],
-          "2": [
-            "aurelia-boros-extra-combats",
-            "korvold-jund-sacrifice",
-            "thraximundar",
-            "marwyn-mono-green-elves"
-          ],
-          "3": [
-            "marwyn-mono-green-elves",
-            "atraxa-infect",
-            "thraximundar",
-            "tergrid-mono-black-disruption"
-          ],
-          "4": [
-            "atraxa-infect",
-            "thraximundar",
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves"
-          ],
-          "5": [
-            "korvold-jund-sacrifice",
-            "aurelia-boros-extra-combats",
-            "marwyn-mono-green-elves",
-            "thraximundar"
-          ],
-          "6": [
-            "thraximundar",
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves",
-            "aurelia-boros-extra-combats"
-          ],
-          "7": [
-            "thraximundar",
-            "atraxa-infect",
-            "aurelia-boros-extra-combats",
-            "korvold-jund-sacrifice"
-          ],
-          "8": [
-            "marwyn-mono-green-elves",
-            "tergrid-mono-black-disruption",
-            "thraximundar",
-            "korvold-jund-sacrifice"
-          ],
-          "9": [
-            "aurelia-boros-extra-combats",
-            "tergrid-mono-black-disruption",
-            "marwyn-mono-green-elves",
-            "thraximundar"
-          ]
-        },
-        "t4": {
-          "1": [
-            "prosper-rakdos-exile-treasure",
-            "thraximundar",
-            "krenko-mono-red-goblins",
-            "chulane-bant-value-combo"
-          ],
-          "10": [
-            "krenko-mono-red-goblins",
-            "chulane-bant-value-combo",
-            "yuriko-dimir-ninjas",
-            "thraximundar"
-          ],
-          "2": [
-            "edgar-markov-mardu-vampires",
-            "krenko-mono-red-goblins",
-            "thraximundar",
-            "prosper-rakdos-exile-treasure"
-          ],
-          "3": [
-            "prosper-rakdos-exile-treasure",
-            "chulane-bant-value-combo",
-            "thraximundar",
-            "yuriko-dimir-ninjas"
-          ],
-          "4": [
-            "chulane-bant-value-combo",
-            "thraximundar",
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure"
-          ],
-          "5": [
-            "krenko-mono-red-goblins",
-            "edgar-markov-mardu-vampires",
-            "prosper-rakdos-exile-treasure",
-            "thraximundar"
-          ],
-          "6": [
-            "thraximundar",
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure",
-            "edgar-markov-mardu-vampires"
-          ],
-          "7": [
-            "thraximundar",
-            "chulane-bant-value-combo",
-            "edgar-markov-mardu-vampires",
-            "krenko-mono-red-goblins"
-          ],
-          "8": [
-            "prosper-rakdos-exile-treasure",
-            "yuriko-dimir-ninjas",
-            "thraximundar",
-            "krenko-mono-red-goblins"
-          ],
-          "9": [
-            "edgar-markov-mardu-vampires",
-            "yuriko-dimir-ninjas",
-            "prosper-rakdos-exile-treasure",
-            "thraximundar"
-          ]
-        },
-        "t5": {
-          "1": [
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar",
-            "urza-mono-blue-artifacts",
-            "kinnan-simic-mana-combo"
-          ],
-          "10": [
-            "urza-mono-blue-artifacts",
-            "kinnan-simic-mana-combo",
-            "zur-esper-enchantment-control",
-            "thraximundar"
-          ],
-          "2": [
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts",
-            "thraximundar",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "3": [
-            "yawgmoth-mono-black-aristocrats",
-            "kinnan-simic-mana-combo",
-            "thraximundar",
-            "zur-esper-enchantment-control"
-          ],
-          "4": [
-            "kinnan-simic-mana-combo",
-            "thraximundar",
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "5": [
-            "urza-mono-blue-artifacts",
-            "miirym-temur-dragons",
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar"
-          ],
-          "6": [
-            "thraximundar",
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "miirym-temur-dragons"
-          ],
-          "7": [
-            "thraximundar",
-            "kinnan-simic-mana-combo",
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts"
-          ],
-          "8": [
-            "yawgmoth-mono-black-aristocrats",
-            "zur-esper-enchantment-control",
-            "thraximundar",
-            "urza-mono-blue-artifacts"
-          ],
-          "9": [
-            "miirym-temur-dragons",
-            "zur-esper-enchantment-control",
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar"
-          ]
-        },
-        "t6": {
-          "1": [
-            "rograkh-thrasios-creature-combo",
-            "thraximundar",
-            "kinnan-bonder-mana-combo",
-            "sisay-legends-toolbox"
-          ],
-          "10": [
-            "sisay-legends-toolbox",
-            "thraximundar",
-            "kinnan-bonder-mana-combo",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "2": [
-            "sisay-legends-toolbox",
-            "thraximundar",
-            "rograkh-silas-turbo-breach",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "3": [
-            "rograkh-thrasios-creature-combo",
-            "thraximundar",
-            "kinnan-bonder-mana-combo",
-            "dack-fayden-white-stax"
-          ],
-          "4": [
-            "thraximundar",
-            "rograkh-silas-turbo-breach",
-            "sisay-legends-toolbox",
-            "kinnan-bonder-mana-combo"
-          ],
-          "5": [
-            "rograkh-silas-turbo-breach",
-            "thraximundar",
-            "sisay-legends-toolbox",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "6": [
-            "rograkh-thrasios-creature-combo",
-            "rograkh-silas-turbo-breach",
-            "kraum-tymna-blue-breach-midrange",
-            "thraximundar"
-          ],
-          "7": [
-            "dack-fayden-white-stax",
-            "rograkh-silas-turbo-breach",
-            "thraximundar",
-            "kinnan-bonder-mana-combo"
-          ],
-          "8": [
-            "dack-fayden-white-stax",
-            "kinnan-bonder-mana-combo",
-            "thraximundar",
-            "rograkh-silas-turbo-breach"
-          ],
-          "9": [
-            "kraum-tymna-blue-breach-midrange",
-            "kinnan-bonder-mana-combo",
-            "thraximundar",
-            "rograkh-thrasios-creature-combo"
-          ]
-        }
-      },
       "sheoldred": {
         "t1": {
           "1": [
@@ -2601,6 +2227,380 @@
             "kraum-tymna-blue-breach-midrange",
             "kinnan-bonder-mana-combo",
             "sheoldred",
+            "rograkh-thrasios-creature-combo"
+          ]
+        }
+      },
+      "thraximundar": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "thraximundar",
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers"
+          ],
+          "10": [
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers",
+            "teysa-orzhov-aristocrats",
+            "thraximundar"
+          ],
+          "2": [
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron",
+            "thraximundar",
+            "tatyova-simic-landfall"
+          ],
+          "3": [
+            "tatyova-simic-landfall",
+            "isshin-mardu-attack-triggers",
+            "thraximundar",
+            "teysa-orzhov-aristocrats"
+          ],
+          "4": [
+            "isshin-mardu-attack-triggers",
+            "thraximundar",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall"
+          ],
+          "5": [
+            "light-paws-aura-voltron",
+            "lathril-golgari-elves",
+            "tatyova-simic-landfall",
+            "thraximundar"
+          ],
+          "6": [
+            "thraximundar",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "lathril-golgari-elves"
+          ],
+          "7": [
+            "thraximundar",
+            "isshin-mardu-attack-triggers",
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "thraximundar",
+            "light-paws-aura-voltron"
+          ],
+          "9": [
+            "lathril-golgari-elves",
+            "teysa-orzhov-aristocrats",
+            "tatyova-simic-landfall",
+            "thraximundar"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "thraximundar",
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control"
+          ],
+          "10": [
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control",
+            "sythis-selesnya-enchantress",
+            "thraximundar"
+          ],
+          "2": [
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands",
+            "thraximundar",
+            "meren-golgari-recursion"
+          ],
+          "3": [
+            "meren-golgari-recursion",
+            "brago-azorius-blink-control",
+            "thraximundar",
+            "sythis-selesnya-enchantress"
+          ],
+          "4": [
+            "brago-azorius-blink-control",
+            "thraximundar",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion"
+          ],
+          "5": [
+            "lord-windgrace-jund-lands",
+            "kaalia-mardu-creature-cheat",
+            "meren-golgari-recursion",
+            "thraximundar"
+          ],
+          "6": [
+            "thraximundar",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "7": [
+            "thraximundar",
+            "brago-azorius-blink-control",
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "thraximundar",
+            "lord-windgrace-jund-lands"
+          ],
+          "9": [
+            "kaalia-mardu-creature-cheat",
+            "sythis-selesnya-enchantress",
+            "meren-golgari-recursion",
+            "thraximundar"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "thraximundar",
+            "korvold-jund-sacrifice",
+            "atraxa-infect"
+          ],
+          "10": [
+            "korvold-jund-sacrifice",
+            "atraxa-infect",
+            "tergrid-mono-black-disruption",
+            "thraximundar"
+          ],
+          "2": [
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice",
+            "thraximundar",
+            "marwyn-mono-green-elves"
+          ],
+          "3": [
+            "marwyn-mono-green-elves",
+            "atraxa-infect",
+            "thraximundar",
+            "tergrid-mono-black-disruption"
+          ],
+          "4": [
+            "atraxa-infect",
+            "thraximundar",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves"
+          ],
+          "5": [
+            "korvold-jund-sacrifice",
+            "aurelia-boros-extra-combats",
+            "marwyn-mono-green-elves",
+            "thraximundar"
+          ],
+          "6": [
+            "thraximundar",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "aurelia-boros-extra-combats"
+          ],
+          "7": [
+            "thraximundar",
+            "atraxa-infect",
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "thraximundar",
+            "korvold-jund-sacrifice"
+          ],
+          "9": [
+            "aurelia-boros-extra-combats",
+            "tergrid-mono-black-disruption",
+            "marwyn-mono-green-elves",
+            "thraximundar"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "thraximundar",
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo"
+          ],
+          "10": [
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo",
+            "yuriko-dimir-ninjas",
+            "thraximundar"
+          ],
+          "2": [
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins",
+            "thraximundar",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "3": [
+            "prosper-rakdos-exile-treasure",
+            "chulane-bant-value-combo",
+            "thraximundar",
+            "yuriko-dimir-ninjas"
+          ],
+          "4": [
+            "chulane-bant-value-combo",
+            "thraximundar",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "5": [
+            "krenko-mono-red-goblins",
+            "edgar-markov-mardu-vampires",
+            "prosper-rakdos-exile-treasure",
+            "thraximundar"
+          ],
+          "6": [
+            "thraximundar",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "edgar-markov-mardu-vampires"
+          ],
+          "7": [
+            "thraximundar",
+            "chulane-bant-value-combo",
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "thraximundar",
+            "krenko-mono-red-goblins"
+          ],
+          "9": [
+            "edgar-markov-mardu-vampires",
+            "yuriko-dimir-ninjas",
+            "prosper-rakdos-exile-treasure",
+            "thraximundar"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar",
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo"
+          ],
+          "10": [
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo",
+            "zur-esper-enchantment-control",
+            "thraximundar"
+          ],
+          "2": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "thraximundar",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "3": [
+            "yawgmoth-mono-black-aristocrats",
+            "kinnan-simic-mana-combo",
+            "thraximundar",
+            "zur-esper-enchantment-control"
+          ],
+          "4": [
+            "kinnan-simic-mana-combo",
+            "thraximundar",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "5": [
+            "urza-mono-blue-artifacts",
+            "miirym-temur-dragons",
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar"
+          ],
+          "6": [
+            "thraximundar",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "miirym-temur-dragons"
+          ],
+          "7": [
+            "thraximundar",
+            "kinnan-simic-mana-combo",
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "thraximundar",
+            "urza-mono-blue-artifacts"
+          ],
+          "9": [
+            "miirym-temur-dragons",
+            "zur-esper-enchantment-control",
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar"
+          ]
+        },
+        "t6": {
+          "1": [
+            "rograkh-thrasios-creature-combo",
+            "thraximundar",
+            "kinnan-bonder-mana-combo",
+            "sisay-legends-toolbox"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "thraximundar",
+            "kinnan-bonder-mana-combo",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "thraximundar",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "3": [
+            "rograkh-thrasios-creature-combo",
+            "thraximundar",
+            "kinnan-bonder-mana-combo",
+            "dack-fayden-white-stax"
+          ],
+          "4": [
+            "thraximundar",
+            "rograkh-silas-turbo-breach",
+            "sisay-legends-toolbox",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "rograkh-silas-turbo-breach",
+            "thraximundar",
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-thrasios-creature-combo",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange",
+            "thraximundar"
+          ],
+          "7": [
+            "dack-fayden-white-stax",
+            "rograkh-silas-turbo-breach",
+            "thraximundar",
+            "kinnan-bonder-mana-combo"
+          ],
+          "8": [
+            "dack-fayden-white-stax",
+            "kinnan-bonder-mana-combo",
+            "thraximundar",
+            "rograkh-silas-turbo-breach"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "kinnan-bonder-mana-combo",
+            "thraximundar",
             "rograkh-thrasios-creature-combo"
           ]
         }
@@ -3834,7 +3834,7 @@
               "kinnan-simic-mana-combo",
               "miirym-temur-dragons",
               "karn_reforged",
-              "thraximundar"
+              "sheoldred"
             ]
           },
           "2": {
@@ -3848,7 +3848,7 @@
               "miirym-temur-dragons",
               "kinnan-simic-mana-combo",
               "karn_reforged",
-              "thraximundar"
+              "sheoldred"
             ]
           },
           "3": {
@@ -3861,52 +3861,6 @@
             "two_people": [
               "miirym-temur-dragons",
               "karn_reforged",
-              "thraximundar",
-              "kinnan-simic-mana-combo"
-            ]
-          }
-        }
-      },
-      "thraximundar": {
-        "t5": {
-          "1": {
-            "one_person": [
-              "kinnan-simic-mana-combo",
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "thraximundar"
-            ],
-            "two_people": [
-              "kinnan-simic-mana-combo",
-              "miirym-temur-dragons",
-              "thraximundar",
-              "sheoldred"
-            ]
-          },
-          "2": {
-            "one_person": [
-              "miirym-temur-dragons",
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "thraximundar"
-            ],
-            "two_people": [
-              "miirym-temur-dragons",
-              "kinnan-simic-mana-combo",
-              "thraximundar",
-              "sheoldred"
-            ]
-          },
-          "3": {
-            "one_person": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "thraximundar",
-              "kinnan-simic-mana-combo"
-            ],
-            "two_people": [
-              "miirym-temur-dragons",
-              "thraximundar",
               "sheoldred",
               "kinnan-simic-mana-combo"
             ]
@@ -3926,7 +3880,7 @@
               "kinnan-simic-mana-combo",
               "miirym-temur-dragons",
               "sheoldred",
-              "trostani"
+              "thraximundar"
             ]
           },
           "2": {
@@ -3940,7 +3894,7 @@
               "miirym-temur-dragons",
               "kinnan-simic-mana-combo",
               "sheoldred",
-              "trostani"
+              "thraximundar"
             ]
           },
           "3": {
@@ -3953,6 +3907,52 @@
             "two_people": [
               "miirym-temur-dragons",
               "sheoldred",
+              "thraximundar",
+              "kinnan-simic-mana-combo"
+            ]
+          }
+        }
+      },
+      "thraximundar": {
+        "t5": {
+          "1": {
+            "one_person": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "thraximundar"
+            ],
+            "two_people": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "thraximundar",
+              "trostani"
+            ]
+          },
+          "2": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "thraximundar"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "thraximundar",
+              "trostani"
+            ]
+          },
+          "3": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "thraximundar",
+              "kinnan-simic-mana-combo"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "thraximundar",
               "trostani",
               "kinnan-simic-mana-combo"
             ]
@@ -4501,140 +4501,6 @@
           }
         }
       },
-      "thraximundar": {
-        "t5": {
-          "1": {
-            "1": [
-              "thraximundar",
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo"
-            ],
-            "2": [
-              "yawgmoth-mono-black-aristocrats",
-              "thraximundar",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo"
-            ],
-            "3": [
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "thraximundar",
-              "kinnan-simic-mana-combo"
-            ],
-            "4": [
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo",
-              "thraximundar"
-            ]
-          },
-          "2": {
-            "1": [
-              "thraximundar",
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "miirym-temur-dragons",
-              "thraximundar",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "thraximundar",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats",
-              "thraximundar"
-            ]
-          },
-          "3": {
-            "1": [
-              "thraximundar",
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control"
-            ],
-            "2": [
-              "yawgmoth-mono-black-aristocrats",
-              "thraximundar",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control"
-            ],
-            "3": [
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "thraximundar",
-              "zur-esper-enchantment-control"
-            ],
-            "4": [
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control",
-              "thraximundar"
-            ]
-          },
-          "4": {
-            "1": [
-              "thraximundar",
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "kinnan-simic-mana-combo",
-              "thraximundar",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "thraximundar",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats",
-              "thraximundar"
-            ]
-          },
-          "5": {
-            "1": [
-              "thraximundar",
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "urza-mono-blue-artifacts",
-              "thraximundar",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "thraximundar",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats",
-              "thraximundar"
-            ]
-          }
-        }
-      },
       "sheoldred": {
         "t5": {
           "1": {
@@ -4765,6 +4631,140 @@
               "miirym-temur-dragons",
               "yawgmoth-mono-black-aristocrats",
               "sheoldred"
+            ]
+          }
+        }
+      },
+      "thraximundar": {
+        "t5": {
+          "1": {
+            "1": [
+              "thraximundar",
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "thraximundar",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "thraximundar",
+              "kinnan-simic-mana-combo"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo",
+              "thraximundar"
+            ]
+          },
+          "2": {
+            "1": [
+              "thraximundar",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "miirym-temur-dragons",
+              "thraximundar",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "thraximundar",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "thraximundar"
+            ]
+          },
+          "3": {
+            "1": [
+              "thraximundar",
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "thraximundar",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "thraximundar",
+              "zur-esper-enchantment-control"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control",
+              "thraximundar"
+            ]
+          },
+          "4": {
+            "1": [
+              "thraximundar",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "kinnan-simic-mana-combo",
+              "thraximundar",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "thraximundar",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "thraximundar"
+            ]
+          },
+          "5": {
+            "1": [
+              "thraximundar",
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "urza-mono-blue-artifacts",
+              "thraximundar",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "thraximundar",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats",
+              "thraximundar"
             ]
           }
         }
@@ -5927,11 +5927,11 @@
             "tatyova-simic-landfall",
             "light-paws-aura-voltron",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "teysa-orzhov-aristocrats",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "isshin-mardu-attack-triggers"
           ],
@@ -5939,35 +5939,35 @@
             "light-paws-aura-voltron",
             "tatyova-simic-landfall",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "teysa-orzhov-aristocrats",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "isshin-mardu-attack-triggers"
           ],
           "4": [
             "light-paws-aura-voltron",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "isshin-mardu-attack-triggers"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "tatyova-simic-landfall",
             "karn_reforged",
             "lathril-golgari-elves"
           ],
           "6": [
             "tatyova-simic-landfall",
-            "thraximundar",
+            "sheoldred",
             "light-paws-aura-voltron",
             "karn_reforged"
           ],
           "7": [
             "lathril-golgari-elves",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "isshin-mardu-attack-triggers"
           ],
@@ -5975,12 +5975,12 @@
             "tatyova-simic-landfall",
             "teysa-orzhov-aristocrats",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "teysa-orzhov-aristocrats",
             "lathril-golgari-elves",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
           ]
         },
@@ -5989,11 +5989,11 @@
             "meren-golgari-recursion",
             "lord-windgrace-jund-lands",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "sythis-selesnya-enchantress",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "brago-azorius-blink-control"
           ],
@@ -6001,35 +6001,35 @@
             "lord-windgrace-jund-lands",
             "meren-golgari-recursion",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "sythis-selesnya-enchantress",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "brago-azorius-blink-control"
           ],
           "4": [
             "lord-windgrace-jund-lands",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "brago-azorius-blink-control"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "meren-golgari-recursion",
             "karn_reforged",
             "kaalia-mardu-creature-cheat"
           ],
           "6": [
             "meren-golgari-recursion",
-            "thraximundar",
+            "sheoldred",
             "lord-windgrace-jund-lands",
             "karn_reforged"
           ],
           "7": [
             "kaalia-mardu-creature-cheat",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "brago-azorius-blink-control"
           ],
@@ -6037,12 +6037,12 @@
             "meren-golgari-recursion",
             "sythis-selesnya-enchantress",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "sythis-selesnya-enchantress",
             "kaalia-mardu-creature-cheat",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
           ]
         },
@@ -6051,11 +6051,11 @@
             "marwyn-mono-green-elves",
             "korvold-jund-sacrifice",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "tergrid-mono-black-disruption",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "atraxa-infect"
           ],
@@ -6063,35 +6063,35 @@
             "korvold-jund-sacrifice",
             "marwyn-mono-green-elves",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "tergrid-mono-black-disruption",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "atraxa-infect"
           ],
           "4": [
             "korvold-jund-sacrifice",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "atraxa-infect"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "marwyn-mono-green-elves",
             "karn_reforged",
             "aurelia-boros-extra-combats"
           ],
           "6": [
             "marwyn-mono-green-elves",
-            "thraximundar",
+            "sheoldred",
             "korvold-jund-sacrifice",
             "karn_reforged"
           ],
           "7": [
             "aurelia-boros-extra-combats",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "atraxa-infect"
           ],
@@ -6099,12 +6099,12 @@
             "marwyn-mono-green-elves",
             "tergrid-mono-black-disruption",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "tergrid-mono-black-disruption",
             "aurelia-boros-extra-combats",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
           ]
         },
@@ -6113,11 +6113,11 @@
             "prosper-rakdos-exile-treasure",
             "krenko-mono-red-goblins",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "yuriko-dimir-ninjas",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "chulane-bant-value-combo"
           ],
@@ -6125,35 +6125,35 @@
             "krenko-mono-red-goblins",
             "prosper-rakdos-exile-treasure",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "yuriko-dimir-ninjas",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "chulane-bant-value-combo"
           ],
           "4": [
             "krenko-mono-red-goblins",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "chulane-bant-value-combo"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "prosper-rakdos-exile-treasure",
             "karn_reforged",
             "edgar-markov-mardu-vampires"
           ],
           "6": [
             "prosper-rakdos-exile-treasure",
-            "thraximundar",
+            "sheoldred",
             "krenko-mono-red-goblins",
             "karn_reforged"
           ],
           "7": [
             "edgar-markov-mardu-vampires",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "chulane-bant-value-combo"
           ],
@@ -6161,12 +6161,12 @@
             "prosper-rakdos-exile-treasure",
             "yuriko-dimir-ninjas",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "yuriko-dimir-ninjas",
             "edgar-markov-mardu-vampires",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
           ]
         },
@@ -6175,11 +6175,11 @@
             "yawgmoth-mono-black-aristocrats",
             "urza-mono-blue-artifacts",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "zur-esper-enchantment-control",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "kinnan-simic-mana-combo"
           ],
@@ -6187,35 +6187,35 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "zur-esper-enchantment-control",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "kinnan-simic-mana-combo"
           ],
           "4": [
             "urza-mono-blue-artifacts",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "kinnan-simic-mana-combo"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
             "miirym-temur-dragons"
           ],
           "6": [
             "yawgmoth-mono-black-aristocrats",
-            "thraximundar",
+            "sheoldred",
             "urza-mono-blue-artifacts",
             "karn_reforged"
           ],
           "7": [
             "miirym-temur-dragons",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "kinnan-simic-mana-combo"
           ],
@@ -6223,12 +6223,12 @@
             "yawgmoth-mono-black-aristocrats",
             "zur-esper-enchantment-control",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "zur-esper-enchantment-control",
             "miirym-temur-dragons",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
           ]
         },
@@ -6237,11 +6237,11 @@
             "sisay-legends-toolbox",
             "rograkh-thrasios-creature-combo",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "10": [
             "sisay-legends-toolbox",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "kinnan-bonder-mana-combo"
           ],
@@ -6249,35 +6249,35 @@
             "sisay-legends-toolbox",
             "kraum-tymna-blue-breach-midrange",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "3": [
             "kinnan-bonder-mana-combo",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "rograkh-thrasios-creature-combo"
           ],
           "4": [
             "sisay-legends-toolbox",
             "karn_reforged",
-            "thraximundar",
+            "sheoldred",
             "kinnan-bonder-mana-combo"
           ],
           "5": [
-            "thraximundar",
+            "sheoldred",
             "sisay-legends-toolbox",
             "karn_reforged",
             "kraum-tymna-blue-breach-midrange"
           ],
           "6": [
             "rograkh-silas-turbo-breach",
-            "thraximundar",
+            "sheoldred",
             "rograkh-thrasios-creature-combo",
             "karn_reforged"
           ],
           "7": [
             "rograkh-silas-turbo-breach",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged",
             "dack-fayden-white-stax"
           ],
@@ -6285,387 +6285,13 @@
             "rograkh-silas-turbo-breach",
             "dack-fayden-white-stax",
             "karn_reforged",
-            "thraximundar"
+            "sheoldred"
           ],
           "9": [
             "kraum-tymna-blue-breach-midrange",
             "rograkh-thrasios-creature-combo",
-            "thraximundar",
+            "sheoldred",
             "karn_reforged"
-          ]
-        }
-      },
-      "thraximundar": {
-        "t1": {
-          "1": [
-            "tatyova-simic-landfall",
-            "light-paws-aura-voltron",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "teysa-orzhov-aristocrats",
-            "sheoldred",
-            "thraximundar",
-            "isshin-mardu-attack-triggers"
-          ],
-          "2": [
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "teysa-orzhov-aristocrats",
-            "thraximundar",
-            "sheoldred",
-            "isshin-mardu-attack-triggers"
-          ],
-          "4": [
-            "light-paws-aura-voltron",
-            "thraximundar",
-            "sheoldred",
-            "isshin-mardu-attack-triggers"
-          ],
-          "5": [
-            "sheoldred",
-            "tatyova-simic-landfall",
-            "thraximundar",
-            "lathril-golgari-elves"
-          ],
-          "6": [
-            "tatyova-simic-landfall",
-            "sheoldred",
-            "light-paws-aura-voltron",
-            "thraximundar"
-          ],
-          "7": [
-            "lathril-golgari-elves",
-            "sheoldred",
-            "thraximundar",
-            "isshin-mardu-attack-triggers"
-          ],
-          "8": [
-            "tatyova-simic-landfall",
-            "teysa-orzhov-aristocrats",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "teysa-orzhov-aristocrats",
-            "lathril-golgari-elves",
-            "sheoldred",
-            "thraximundar"
-          ]
-        },
-        "t2": {
-          "1": [
-            "meren-golgari-recursion",
-            "lord-windgrace-jund-lands",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "sythis-selesnya-enchantress",
-            "sheoldred",
-            "thraximundar",
-            "brago-azorius-blink-control"
-          ],
-          "2": [
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "sythis-selesnya-enchantress",
-            "thraximundar",
-            "sheoldred",
-            "brago-azorius-blink-control"
-          ],
-          "4": [
-            "lord-windgrace-jund-lands",
-            "thraximundar",
-            "sheoldred",
-            "brago-azorius-blink-control"
-          ],
-          "5": [
-            "sheoldred",
-            "meren-golgari-recursion",
-            "thraximundar",
-            "kaalia-mardu-creature-cheat"
-          ],
-          "6": [
-            "meren-golgari-recursion",
-            "sheoldred",
-            "lord-windgrace-jund-lands",
-            "thraximundar"
-          ],
-          "7": [
-            "kaalia-mardu-creature-cheat",
-            "sheoldred",
-            "thraximundar",
-            "brago-azorius-blink-control"
-          ],
-          "8": [
-            "meren-golgari-recursion",
-            "sythis-selesnya-enchantress",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "sythis-selesnya-enchantress",
-            "kaalia-mardu-creature-cheat",
-            "sheoldred",
-            "thraximundar"
-          ]
-        },
-        "t3": {
-          "1": [
-            "marwyn-mono-green-elves",
-            "korvold-jund-sacrifice",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "tergrid-mono-black-disruption",
-            "sheoldred",
-            "thraximundar",
-            "atraxa-infect"
-          ],
-          "2": [
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "tergrid-mono-black-disruption",
-            "thraximundar",
-            "sheoldred",
-            "atraxa-infect"
-          ],
-          "4": [
-            "korvold-jund-sacrifice",
-            "thraximundar",
-            "sheoldred",
-            "atraxa-infect"
-          ],
-          "5": [
-            "sheoldred",
-            "marwyn-mono-green-elves",
-            "thraximundar",
-            "aurelia-boros-extra-combats"
-          ],
-          "6": [
-            "marwyn-mono-green-elves",
-            "sheoldred",
-            "korvold-jund-sacrifice",
-            "thraximundar"
-          ],
-          "7": [
-            "aurelia-boros-extra-combats",
-            "sheoldred",
-            "thraximundar",
-            "atraxa-infect"
-          ],
-          "8": [
-            "marwyn-mono-green-elves",
-            "tergrid-mono-black-disruption",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "tergrid-mono-black-disruption",
-            "aurelia-boros-extra-combats",
-            "sheoldred",
-            "thraximundar"
-          ]
-        },
-        "t4": {
-          "1": [
-            "prosper-rakdos-exile-treasure",
-            "krenko-mono-red-goblins",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "yuriko-dimir-ninjas",
-            "sheoldred",
-            "thraximundar",
-            "chulane-bant-value-combo"
-          ],
-          "2": [
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "yuriko-dimir-ninjas",
-            "thraximundar",
-            "sheoldred",
-            "chulane-bant-value-combo"
-          ],
-          "4": [
-            "krenko-mono-red-goblins",
-            "thraximundar",
-            "sheoldred",
-            "chulane-bant-value-combo"
-          ],
-          "5": [
-            "sheoldred",
-            "prosper-rakdos-exile-treasure",
-            "thraximundar",
-            "edgar-markov-mardu-vampires"
-          ],
-          "6": [
-            "prosper-rakdos-exile-treasure",
-            "sheoldred",
-            "krenko-mono-red-goblins",
-            "thraximundar"
-          ],
-          "7": [
-            "edgar-markov-mardu-vampires",
-            "sheoldred",
-            "thraximundar",
-            "chulane-bant-value-combo"
-          ],
-          "8": [
-            "prosper-rakdos-exile-treasure",
-            "yuriko-dimir-ninjas",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "yuriko-dimir-ninjas",
-            "edgar-markov-mardu-vampires",
-            "sheoldred",
-            "thraximundar"
-          ]
-        },
-        "t5": {
-          "1": [
-            "yawgmoth-mono-black-aristocrats",
-            "urza-mono-blue-artifacts",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "zur-esper-enchantment-control",
-            "sheoldred",
-            "thraximundar",
-            "kinnan-simic-mana-combo"
-          ],
-          "2": [
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "zur-esper-enchantment-control",
-            "thraximundar",
-            "sheoldred",
-            "kinnan-simic-mana-combo"
-          ],
-          "4": [
-            "urza-mono-blue-artifacts",
-            "thraximundar",
-            "sheoldred",
-            "kinnan-simic-mana-combo"
-          ],
-          "5": [
-            "sheoldred",
-            "yawgmoth-mono-black-aristocrats",
-            "thraximundar",
-            "miirym-temur-dragons"
-          ],
-          "6": [
-            "yawgmoth-mono-black-aristocrats",
-            "sheoldred",
-            "urza-mono-blue-artifacts",
-            "thraximundar"
-          ],
-          "7": [
-            "miirym-temur-dragons",
-            "sheoldred",
-            "thraximundar",
-            "kinnan-simic-mana-combo"
-          ],
-          "8": [
-            "yawgmoth-mono-black-aristocrats",
-            "zur-esper-enchantment-control",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "zur-esper-enchantment-control",
-            "miirym-temur-dragons",
-            "sheoldred",
-            "thraximundar"
-          ]
-        },
-        "t6": {
-          "1": [
-            "sisay-legends-toolbox",
-            "rograkh-thrasios-creature-combo",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "10": [
-            "sisay-legends-toolbox",
-            "sheoldred",
-            "thraximundar",
-            "kinnan-bonder-mana-combo"
-          ],
-          "2": [
-            "sisay-legends-toolbox",
-            "kraum-tymna-blue-breach-midrange",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "3": [
-            "kinnan-bonder-mana-combo",
-            "thraximundar",
-            "sheoldred",
-            "rograkh-thrasios-creature-combo"
-          ],
-          "4": [
-            "sisay-legends-toolbox",
-            "thraximundar",
-            "sheoldred",
-            "kinnan-bonder-mana-combo"
-          ],
-          "5": [
-            "sheoldred",
-            "sisay-legends-toolbox",
-            "thraximundar",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "6": [
-            "rograkh-silas-turbo-breach",
-            "sheoldred",
-            "rograkh-thrasios-creature-combo",
-            "thraximundar"
-          ],
-          "7": [
-            "rograkh-silas-turbo-breach",
-            "sheoldred",
-            "thraximundar",
-            "dack-fayden-white-stax"
-          ],
-          "8": [
-            "rograkh-silas-turbo-breach",
-            "dack-fayden-white-stax",
-            "thraximundar",
-            "sheoldred"
-          ],
-          "9": [
-            "kraum-tymna-blue-breach-midrange",
-            "rograkh-thrasios-creature-combo",
-            "sheoldred",
-            "thraximundar"
           ]
         }
       },
@@ -6675,11 +6301,11 @@
             "tatyova-simic-landfall",
             "light-paws-aura-voltron",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "teysa-orzhov-aristocrats",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "isshin-mardu-attack-triggers"
           ],
@@ -6687,35 +6313,35 @@
             "light-paws-aura-voltron",
             "tatyova-simic-landfall",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "teysa-orzhov-aristocrats",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "isshin-mardu-attack-triggers"
           ],
           "4": [
             "light-paws-aura-voltron",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "isshin-mardu-attack-triggers"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "tatyova-simic-landfall",
             "sheoldred",
             "lathril-golgari-elves"
           ],
           "6": [
             "tatyova-simic-landfall",
-            "trostani",
+            "thraximundar",
             "light-paws-aura-voltron",
             "sheoldred"
           ],
           "7": [
             "lathril-golgari-elves",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "isshin-mardu-attack-triggers"
           ],
@@ -6723,12 +6349,12 @@
             "tatyova-simic-landfall",
             "teysa-orzhov-aristocrats",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "9": [
             "teysa-orzhov-aristocrats",
             "lathril-golgari-elves",
-            "trostani",
+            "thraximundar",
             "sheoldred"
           ]
         },
@@ -6737,11 +6363,11 @@
             "meren-golgari-recursion",
             "lord-windgrace-jund-lands",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "sythis-selesnya-enchantress",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "brago-azorius-blink-control"
           ],
@@ -6749,35 +6375,35 @@
             "lord-windgrace-jund-lands",
             "meren-golgari-recursion",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "sythis-selesnya-enchantress",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "brago-azorius-blink-control"
           ],
           "4": [
             "lord-windgrace-jund-lands",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "brago-azorius-blink-control"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "meren-golgari-recursion",
             "sheoldred",
             "kaalia-mardu-creature-cheat"
           ],
           "6": [
             "meren-golgari-recursion",
-            "trostani",
+            "thraximundar",
             "lord-windgrace-jund-lands",
             "sheoldred"
           ],
           "7": [
             "kaalia-mardu-creature-cheat",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "brago-azorius-blink-control"
           ],
@@ -6785,12 +6411,12 @@
             "meren-golgari-recursion",
             "sythis-selesnya-enchantress",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "9": [
             "sythis-selesnya-enchantress",
             "kaalia-mardu-creature-cheat",
-            "trostani",
+            "thraximundar",
             "sheoldred"
           ]
         },
@@ -6799,11 +6425,11 @@
             "marwyn-mono-green-elves",
             "korvold-jund-sacrifice",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "tergrid-mono-black-disruption",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "atraxa-infect"
           ],
@@ -6811,35 +6437,35 @@
             "korvold-jund-sacrifice",
             "marwyn-mono-green-elves",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "tergrid-mono-black-disruption",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "atraxa-infect"
           ],
           "4": [
             "korvold-jund-sacrifice",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "atraxa-infect"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "marwyn-mono-green-elves",
             "sheoldred",
             "aurelia-boros-extra-combats"
           ],
           "6": [
             "marwyn-mono-green-elves",
-            "trostani",
+            "thraximundar",
             "korvold-jund-sacrifice",
             "sheoldred"
           ],
           "7": [
             "aurelia-boros-extra-combats",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "atraxa-infect"
           ],
@@ -6847,12 +6473,12 @@
             "marwyn-mono-green-elves",
             "tergrid-mono-black-disruption",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "9": [
             "tergrid-mono-black-disruption",
             "aurelia-boros-extra-combats",
-            "trostani",
+            "thraximundar",
             "sheoldred"
           ]
         },
@@ -6861,11 +6487,11 @@
             "prosper-rakdos-exile-treasure",
             "krenko-mono-red-goblins",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "yuriko-dimir-ninjas",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "chulane-bant-value-combo"
           ],
@@ -6873,35 +6499,35 @@
             "krenko-mono-red-goblins",
             "prosper-rakdos-exile-treasure",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "yuriko-dimir-ninjas",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "chulane-bant-value-combo"
           ],
           "4": [
             "krenko-mono-red-goblins",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "chulane-bant-value-combo"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "prosper-rakdos-exile-treasure",
             "sheoldred",
             "edgar-markov-mardu-vampires"
           ],
           "6": [
             "prosper-rakdos-exile-treasure",
-            "trostani",
+            "thraximundar",
             "krenko-mono-red-goblins",
             "sheoldred"
           ],
           "7": [
             "edgar-markov-mardu-vampires",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "chulane-bant-value-combo"
           ],
@@ -6909,12 +6535,12 @@
             "prosper-rakdos-exile-treasure",
             "yuriko-dimir-ninjas",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "9": [
             "yuriko-dimir-ninjas",
             "edgar-markov-mardu-vampires",
-            "trostani",
+            "thraximundar",
             "sheoldred"
           ]
         },
@@ -6923,11 +6549,11 @@
             "yawgmoth-mono-black-aristocrats",
             "urza-mono-blue-artifacts",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "zur-esper-enchantment-control",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "kinnan-simic-mana-combo"
           ],
@@ -6935,35 +6561,35 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "zur-esper-enchantment-control",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "kinnan-simic-mana-combo"
           ],
           "4": [
             "urza-mono-blue-artifacts",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "kinnan-simic-mana-combo"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "yawgmoth-mono-black-aristocrats",
             "sheoldred",
             "miirym-temur-dragons"
           ],
           "6": [
             "yawgmoth-mono-black-aristocrats",
-            "trostani",
+            "thraximundar",
             "urza-mono-blue-artifacts",
             "sheoldred"
           ],
           "7": [
             "miirym-temur-dragons",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "kinnan-simic-mana-combo"
           ],
@@ -6971,12 +6597,12 @@
             "yawgmoth-mono-black-aristocrats",
             "zur-esper-enchantment-control",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "9": [
             "zur-esper-enchantment-control",
             "miirym-temur-dragons",
-            "trostani",
+            "thraximundar",
             "sheoldred"
           ]
         },
@@ -6985,11 +6611,11 @@
             "sisay-legends-toolbox",
             "rograkh-thrasios-creature-combo",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "10": [
             "sisay-legends-toolbox",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "kinnan-bonder-mana-combo"
           ],
@@ -6997,35 +6623,35 @@
             "sisay-legends-toolbox",
             "kraum-tymna-blue-breach-midrange",
             "sheoldred",
-            "trostani"
+            "thraximundar"
           ],
           "3": [
             "kinnan-bonder-mana-combo",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "rograkh-thrasios-creature-combo"
           ],
           "4": [
             "sisay-legends-toolbox",
             "sheoldred",
-            "trostani",
+            "thraximundar",
             "kinnan-bonder-mana-combo"
           ],
           "5": [
-            "trostani",
+            "thraximundar",
             "sisay-legends-toolbox",
             "sheoldred",
             "kraum-tymna-blue-breach-midrange"
           ],
           "6": [
             "rograkh-silas-turbo-breach",
-            "trostani",
+            "thraximundar",
             "rograkh-thrasios-creature-combo",
             "sheoldred"
           ],
           "7": [
             "rograkh-silas-turbo-breach",
-            "trostani",
+            "thraximundar",
             "sheoldred",
             "dack-fayden-white-stax"
           ],
@@ -7033,13 +6659,387 @@
             "rograkh-silas-turbo-breach",
             "dack-fayden-white-stax",
             "sheoldred",
+            "thraximundar"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "rograkh-thrasios-creature-combo",
+            "thraximundar",
+            "sheoldred"
+          ]
+        }
+      },
+      "thraximundar": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "light-paws-aura-voltron",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "teysa-orzhov-aristocrats",
+            "trostani",
+            "thraximundar",
+            "isshin-mardu-attack-triggers"
+          ],
+          "2": [
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "teysa-orzhov-aristocrats",
+            "thraximundar",
+            "trostani",
+            "isshin-mardu-attack-triggers"
+          ],
+          "4": [
+            "light-paws-aura-voltron",
+            "thraximundar",
+            "trostani",
+            "isshin-mardu-attack-triggers"
+          ],
+          "5": [
+            "trostani",
+            "tatyova-simic-landfall",
+            "thraximundar",
+            "lathril-golgari-elves"
+          ],
+          "6": [
+            "tatyova-simic-landfall",
+            "trostani",
+            "light-paws-aura-voltron",
+            "thraximundar"
+          ],
+          "7": [
+            "lathril-golgari-elves",
+            "trostani",
+            "thraximundar",
+            "isshin-mardu-attack-triggers"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "thraximundar",
+            "trostani"
+          ],
+          "9": [
+            "teysa-orzhov-aristocrats",
+            "lathril-golgari-elves",
+            "trostani",
+            "thraximundar"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "lord-windgrace-jund-lands",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "sythis-selesnya-enchantress",
+            "trostani",
+            "thraximundar",
+            "brago-azorius-blink-control"
+          ],
+          "2": [
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "sythis-selesnya-enchantress",
+            "thraximundar",
+            "trostani",
+            "brago-azorius-blink-control"
+          ],
+          "4": [
+            "lord-windgrace-jund-lands",
+            "thraximundar",
+            "trostani",
+            "brago-azorius-blink-control"
+          ],
+          "5": [
+            "trostani",
+            "meren-golgari-recursion",
+            "thraximundar",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "6": [
+            "meren-golgari-recursion",
+            "trostani",
+            "lord-windgrace-jund-lands",
+            "thraximundar"
+          ],
+          "7": [
+            "kaalia-mardu-creature-cheat",
+            "trostani",
+            "thraximundar",
+            "brago-azorius-blink-control"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "thraximundar",
+            "trostani"
+          ],
+          "9": [
+            "sythis-selesnya-enchantress",
+            "kaalia-mardu-creature-cheat",
+            "trostani",
+            "thraximundar"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "korvold-jund-sacrifice",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "tergrid-mono-black-disruption",
+            "trostani",
+            "thraximundar",
+            "atraxa-infect"
+          ],
+          "2": [
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "tergrid-mono-black-disruption",
+            "thraximundar",
+            "trostani",
+            "atraxa-infect"
+          ],
+          "4": [
+            "korvold-jund-sacrifice",
+            "thraximundar",
+            "trostani",
+            "atraxa-infect"
+          ],
+          "5": [
+            "trostani",
+            "marwyn-mono-green-elves",
+            "thraximundar",
+            "aurelia-boros-extra-combats"
+          ],
+          "6": [
+            "marwyn-mono-green-elves",
+            "trostani",
+            "korvold-jund-sacrifice",
+            "thraximundar"
+          ],
+          "7": [
+            "aurelia-boros-extra-combats",
+            "trostani",
+            "thraximundar",
+            "atraxa-infect"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "thraximundar",
+            "trostani"
+          ],
+          "9": [
+            "tergrid-mono-black-disruption",
+            "aurelia-boros-extra-combats",
+            "trostani",
+            "thraximundar"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "krenko-mono-red-goblins",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "yuriko-dimir-ninjas",
+            "trostani",
+            "thraximundar",
+            "chulane-bant-value-combo"
+          ],
+          "2": [
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "yuriko-dimir-ninjas",
+            "thraximundar",
+            "trostani",
+            "chulane-bant-value-combo"
+          ],
+          "4": [
+            "krenko-mono-red-goblins",
+            "thraximundar",
+            "trostani",
+            "chulane-bant-value-combo"
+          ],
+          "5": [
+            "trostani",
+            "prosper-rakdos-exile-treasure",
+            "thraximundar",
+            "edgar-markov-mardu-vampires"
+          ],
+          "6": [
+            "prosper-rakdos-exile-treasure",
+            "trostani",
+            "krenko-mono-red-goblins",
+            "thraximundar"
+          ],
+          "7": [
+            "edgar-markov-mardu-vampires",
+            "trostani",
+            "thraximundar",
+            "chulane-bant-value-combo"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "thraximundar",
+            "trostani"
+          ],
+          "9": [
+            "yuriko-dimir-ninjas",
+            "edgar-markov-mardu-vampires",
+            "trostani",
+            "thraximundar"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "urza-mono-blue-artifacts",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "zur-esper-enchantment-control",
+            "trostani",
+            "thraximundar",
+            "kinnan-simic-mana-combo"
+          ],
+          "2": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "zur-esper-enchantment-control",
+            "thraximundar",
+            "trostani",
+            "kinnan-simic-mana-combo"
+          ],
+          "4": [
+            "urza-mono-blue-artifacts",
+            "thraximundar",
+            "trostani",
+            "kinnan-simic-mana-combo"
+          ],
+          "5": [
+            "trostani",
+            "yawgmoth-mono-black-aristocrats",
+            "thraximundar",
+            "miirym-temur-dragons"
+          ],
+          "6": [
+            "yawgmoth-mono-black-aristocrats",
+            "trostani",
+            "urza-mono-blue-artifacts",
+            "thraximundar"
+          ],
+          "7": [
+            "miirym-temur-dragons",
+            "trostani",
+            "thraximundar",
+            "kinnan-simic-mana-combo"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "thraximundar",
+            "trostani"
+          ],
+          "9": [
+            "zur-esper-enchantment-control",
+            "miirym-temur-dragons",
+            "trostani",
+            "thraximundar"
+          ]
+        },
+        "t6": {
+          "1": [
+            "sisay-legends-toolbox",
+            "rograkh-thrasios-creature-combo",
+            "thraximundar",
+            "trostani"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "trostani",
+            "thraximundar",
+            "kinnan-bonder-mana-combo"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange",
+            "thraximundar",
+            "trostani"
+          ],
+          "3": [
+            "kinnan-bonder-mana-combo",
+            "thraximundar",
+            "trostani",
+            "rograkh-thrasios-creature-combo"
+          ],
+          "4": [
+            "sisay-legends-toolbox",
+            "thraximundar",
+            "trostani",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "trostani",
+            "sisay-legends-toolbox",
+            "thraximundar",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-silas-turbo-breach",
+            "trostani",
+            "rograkh-thrasios-creature-combo",
+            "thraximundar"
+          ],
+          "7": [
+            "rograkh-silas-turbo-breach",
+            "trostani",
+            "thraximundar",
+            "dack-fayden-white-stax"
+          ],
+          "8": [
+            "rograkh-silas-turbo-breach",
+            "dack-fayden-white-stax",
+            "thraximundar",
             "trostani"
           ],
           "9": [
             "kraum-tymna-blue-breach-midrange",
             "rograkh-thrasios-creature-combo",
             "trostani",
-            "sheoldred"
+            "thraximundar"
           ]
         }
       },
@@ -8315,54 +8315,6 @@
     {
       "answers": 27,
       "answers_by_seat": {
-        "thraximundar": 27
-      },
-      "deck": "thraximundar",
-      "events": 73,
-      "game_hash": "043bea9a0c45ea01",
-      "hash": "1dcc7362a23230fe",
-      "max_rounds": 3,
-      "over": {
-        "how": "timeout",
-        "winner": "atraxa-infect"
-      },
-      "partner": null,
-      "seats": [
-        "marwyn-mono-green-elves",
-        "thraximundar",
-        "korvold-jund-sacrifice",
-        "atraxa-infect"
-      ],
-      "seed": 1,
-      "tier": "t3"
-    },
-    {
-      "answers": 26,
-      "answers_by_seat": {
-        "thraximundar": 26
-      },
-      "deck": "thraximundar",
-      "events": 75,
-      "game_hash": "2f4fdbb616cd72c9",
-      "hash": "7e90e88d801d3c36",
-      "max_rounds": 3,
-      "over": {
-        "how": "timeout",
-        "winner": "edgar-markov-mardu-vampires"
-      },
-      "partner": null,
-      "seats": [
-        "edgar-markov-mardu-vampires",
-        "krenko-mono-red-goblins",
-        "thraximundar",
-        "prosper-rakdos-exile-treasure"
-      ],
-      "seed": 2,
-      "tier": "t4"
-    },
-    {
-      "answers": 27,
-      "answers_by_seat": {
         "sheoldred": 27
       },
       "deck": "sheoldred",
@@ -8403,6 +8355,54 @@
         "edgar-markov-mardu-vampires",
         "krenko-mono-red-goblins",
         "sheoldred",
+        "prosper-rakdos-exile-treasure"
+      ],
+      "seed": 2,
+      "tier": "t4"
+    },
+    {
+      "answers": 30,
+      "answers_by_seat": {
+        "thraximundar": 30
+      },
+      "deck": "thraximundar",
+      "events": 81,
+      "game_hash": "41a7d85a1f45e0f2",
+      "hash": "0235679e19415fba",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "atraxa-infect"
+      },
+      "partner": null,
+      "seats": [
+        "marwyn-mono-green-elves",
+        "thraximundar",
+        "korvold-jund-sacrifice",
+        "atraxa-infect"
+      ],
+      "seed": 1,
+      "tier": "t3"
+    },
+    {
+      "answers": 27,
+      "answers_by_seat": {
+        "thraximundar": 27
+      },
+      "deck": "thraximundar",
+      "events": 76,
+      "game_hash": "6847004f97e6d2ef",
+      "hash": "7c72175b25ba5792",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "edgar-markov-mardu-vampires"
+      },
+      "partner": null,
+      "seats": [
+        "edgar-markov-mardu-vampires",
+        "krenko-mono-red-goblins",
+        "thraximundar",
         "prosper-rakdos-exile-treasure"
       ],
       "seed": 2,
@@ -8505,14 +8505,14 @@
       "tier": "t6"
     },
     {
-      "answers": 36,
+      "answers": 37,
       "answers_by_seat": {
-        "urdragon": 36
+        "urdragon": 37
       },
       "deck": "urdragon",
-      "events": 94,
-      "game_hash": "76301f5b5a6fd1d5",
-      "hash": "40ef1905f054c23f",
+      "events": 96,
+      "game_hash": "89efd620caf62e5d",
+      "hash": "3e3e5b24ff420188",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8529,14 +8529,14 @@
       "tier": "t5"
     },
     {
-      "answers": 37,
+      "answers": 34,
       "answers_by_seat": {
-        "urdragon": 37
+        "urdragon": 34
       },
       "deck": "urdragon",
-      "events": 98,
-      "game_hash": "661c0d33d0e7ee43",
-      "hash": "306a0d186c3c146f",
+      "events": 91,
+      "game_hash": "ec46ad5d8d70c92f",
+      "hash": "3e8174055fd5522d",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
