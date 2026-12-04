@@ -8175,8 +8175,8 @@
       },
       "deck": "gix",
       "events": 87,
-      "game_hash": "e0fc1f2facc029ad",
-      "hash": "3aa444c8245df034",
+      "game_hash": "6cad9d10e0c1f464",
+      "hash": "622f48197ad873df",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8199,8 +8199,8 @@
       },
       "deck": "gix",
       "events": 96,
-      "game_hash": "966e154c2cfd6fa2",
-      "hash": "50df68439716ca44",
+      "game_hash": "19819417aaf13064",
+      "hash": "44343a73e1124b15",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8271,8 +8271,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "d9d37125fdee0540",
-      "hash": "30502cc0dff56627",
+      "game_hash": "e9ec930f383af22a",
+      "hash": "4867cf714912e585",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8295,8 +8295,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "787216dcb3c8b58d",
-      "hash": "100db2bd81d7ddc1",
+      "game_hash": "f7787fc5db46103b",
+      "hash": "4a664e9a661a11e3",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8553,15 +8553,15 @@
       "tier": "t5"
     },
     {
-      "answers": 58,
+      "answers": 57,
       "answers_by_seat": {
-        "gix": 30,
+        "gix": 29,
         "karn_gilded": 28
       },
       "deck": "gix",
-      "events": 119,
-      "game_hash": "6e19a1ed0575bd37",
-      "hash": "8a844437ea248ce7",
+      "events": 117,
+      "game_hash": "a06fbcd37e40f293",
+      "hash": "ec6e428c87f84c3f",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8578,14 +8578,14 @@
       "tier": "t4"
     },
     {
-      "answers": 50,
+      "answers": 49,
       "answers_by_seat": {
-        "gix": 50
+        "gix": 49
       },
       "deck": "gix",
-      "events": 135,
-      "game_hash": "5047bc9086770970",
-      "hash": "7f2e37d108443172",
+      "events": 133,
+      "game_hash": "ba8d6071e84722eb",
+      "hash": "1488c098865d0e00",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8608,8 +8608,8 @@
       },
       "deck": "gix",
       "events": 239,
-      "game_hash": "2984478c10b63edf",
-      "hash": "dfd197db48f977fa",
+      "game_hash": "322d6253219074b1",
+      "hash": "b5a217be40c2f717",
       "max_rounds": 30,
       "over": {
         "how": "combo",
