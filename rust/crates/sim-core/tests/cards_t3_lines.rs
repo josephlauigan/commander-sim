@@ -13,7 +13,7 @@ const KORVOLD: &str = "korvold-jund-sacrifice";
 const MARWYN: &str = "marwyn-mono-green-elves";
 const TERGRID: &str = "tergrid-mono-black-disruption";
 const ATRAXA: &str = "atraxa-infect";
-const MARCHESA: &str = "marchesa";
+const MARCHESA: &str = "thraximundar";
 
 fn tbl(first: &str) -> Game {
     let others: Vec<&str> = [AURELIA, KORVOLD, MARWYN, ATRAXA].into_iter().filter(|k| *k != first).take(3).collect();

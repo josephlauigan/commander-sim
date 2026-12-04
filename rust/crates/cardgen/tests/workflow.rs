@@ -300,8 +300,8 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("gix", "commander"),
             ("karn_gilded", "commander"),
             ("karn_reforged", "commander"),
-            ("marchesa", "commander"),
             ("sheoldred", "commander"),
+            ("thraximundar", "commander"),
             ("trostani", "commander"),
             ("tymna_thrasios", "commander"),
             ("urdragon", "commander")

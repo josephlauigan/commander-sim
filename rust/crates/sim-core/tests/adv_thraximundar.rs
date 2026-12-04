@@ -11,7 +11,7 @@ const THRAX: &str = "Thraximundar";
 const MIK: &str = "Mikaeus, the Unhallowed";
 
 fn board() -> (Game, PermId) {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     Arc::make_mut(&mut g.settings).profile = sim_core::settings::Profile::Loose;
     let t = perm(&mut g, P0, THRAX);
     (g, t)
@@ -129,7 +129,7 @@ fn sacrificed_animated_land_still_counts_as_a_creature() {
 #[test]
 #[ignore = "finding: wipe loses granted undying"]
 fn commander_undying_survives_a_simultaneous_wipe_with_mikaeus() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK); // first in entry order, so this attacks the wipe's LKI handling
     let t = commander(&mut g, P0, THRAX);
     removal::apply_wipe(&mut g, P1, "destroy", None, &Ctx::default()).unwrap();
@@ -141,7 +141,7 @@ fn commander_undying_survives_a_simultaneous_wipe_with_mikaeus() {
 #[test]
 #[ignore = "finding: undying removes command zone choice"]
 fn human_can_choose_command_zone_instead_of_undying() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     let t = commander(&mut g, P0, THRAX);
     // Say yes only to a command-zone move; pass priority. Undying itself is mandatory if left in the graveyard.
@@ -165,7 +165,7 @@ fn human_can_choose_command_zone_instead_of_undying() {
 #[test]
 #[ignore = "finding: undying overwrites doubled counter"]
 fn undying_return_preserves_counter_replacement_effects() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     perm(&mut g, P0, "Doubling Season");
     let t = commander(&mut g, P0, THRAX);
@@ -177,7 +177,7 @@ fn undying_return_preserves_counter_replacement_effects() {
 #[test]
 #[ignore = "finding: undying bypasses counter prohibition"]
 fn undying_return_respects_solemnity() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     perm(&mut g, P1, "Solemnity");
     let t = commander(&mut g, P0, THRAX);
@@ -189,7 +189,7 @@ fn undying_return_respects_solemnity() {
 #[test]
 #[ignore = "finding: borrowed commander cannot undie"]
 fn stolen_commander_gets_undying_from_its_current_controllers_mikaeus() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     let t = commander(&mut g, P1, THRAX);
     perm(&mut g, P0, MIK);
     assert!(control::gain_control(&mut g, P0, t, control::Duration::Permanent));
@@ -331,7 +331,7 @@ fn blanked_or_phased_mikaeus_does_not_make_ai_decline() {
 
 #[test]
 fn commander_tax_cast_count_damage_and_zone_flags_survive_undying() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     let t = commander(&mut g, P0, THRAX);
     let cmd = card(&g, THRAX);
@@ -373,7 +373,7 @@ fn partner_undying_does_not_modify_the_other_commanders_zone_or_tax() {
 #[test]
 fn human_commanders_do_not_gain_undying_from_mikaeus() {
     for name in ["Marchesa, the Black Rose", "Meren of Clan Nel Toth", "Yawgmoth, Thran Physician"] {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         perm(&mut g, P0, MIK);
         let t = commander(&mut g, P0, name);
         zones::die(&mut g, t, "destroy").unwrap();
@@ -384,7 +384,7 @@ fn human_commanders_do_not_gain_undying_from_mikaeus() {
 #[test]
 fn exile_bounce_and_an_existing_counter_do_not_use_mikaeus_return() {
     for method in ["exile", "bounce", "counter"] {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         perm(&mut g, P0, MIK);
         let t = commander(&mut g, P0, THRAX);
         match method {
@@ -418,7 +418,7 @@ fn oracle_cache_preserves_the_cards_fields() {
 fn cast_timing(seed: u64) -> (Option<(u32, usize, u32)>, String) {
     use sim_core::settings::{AiMode, Profile, Settings};
     let db = db();
-    let mut me = seat_spec("marchesa");
+    let mut me = seat_spec("thraximundar");
     me.commander = db.id(THRAX).unwrap();
     let seats = [me, seat_spec("yshtola"), seat_spec("sauron")];
     let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);
@@ -493,7 +493,7 @@ fn queued_sacrifice_finishes_with_an_empty_stack() {
 #[test]
 fn actual_split_combat_edicts_thraximundars_defender() {
     use std::sync::atomic::{AtomicUsize, Ordering};
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     token(&mut g, P0, 1);
     token(&mut g, P0, 1);
     let t = perm(&mut g, P0, THRAX);
@@ -541,7 +541,7 @@ fn a_phased_out_source_cannot_receive_a_queued_counter() {
 #[test]
 #[ignore = "finding: AI declines lethal commander counter"]
 fn ai_accepts_a_counter_that_makes_commander_damage_lethal() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     let t = commander(&mut g, P0, THRAX);
     token(&mut g, P1, 1);
@@ -623,7 +623,7 @@ fn attacking_a_planeswalker_edicts_its_controller() {
 #[test]
 #[ignore = "finding: AI undying return limited to once"]
 fn commander_can_undie_again_after_its_counter_is_removed() {
-    let mut g = table(&["marchesa", "yshtola", "sauron"]);
+    let mut g = table(&["thraximundar", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
     let t = commander(&mut g, P0, THRAX);
     zones::die(&mut g, t, "destroy").unwrap();

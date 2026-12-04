@@ -19,7 +19,7 @@ const UNSUMMON: &str = "Unsummon";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
 fn tbl() -> Game {
-    table(&["marchesa", "yshtola", "sauron"])
+    table(&["thraximundar", "yshtola", "sauron"])
 }
 
 fn has_card(g: &Game, name: &str) -> bool {
@@ -145,7 +145,7 @@ fn audit_rows(only: Option<&std::collections::HashSet<String>>) -> (Vec<String>,
 /// Servant searches in that deck's own games)
 #[test]
 fn marchesas_cards_have_the_printed_mana_value_and_black_symbols() {
-    let names: std::collections::HashSet<String> = deck("marchesa").cards.iter().map(|s| s.to_string()).collect();
+    let names: std::collections::HashSet<String> = deck("thraximundar").cards.iter().map(|s| s.to_string()).collect();
     let (d, m) = audit_rows(Some(&names));
     assert!(d.is_empty() && m.is_empty(), "devotion {d:?}, mana value {m:?}");
 }
@@ -258,7 +258,7 @@ fn only_cards_above_the_devotion_in_the_library_finds_nothing_and_loses_no_card(
 
 #[test]
 fn the_shuffle_is_deterministic_for_equal_games_and_for_a_clone_taken_before() {
-    let build = || table_with(&["marchesa", "yshtola", "sauron"], 7, 40);
+    let build = || table_with(&["thraximundar", "yshtola", "sauron"], 7, 40);
     let (mut a, mut b) = (build(), build());
     assert!(a.player(P0).library.len() > 20);
     perm(&mut a, P0, GS);
@@ -275,7 +275,7 @@ fn the_shuffle_is_deterministic_for_equal_games_and_for_a_clone_taken_before() {
 
 #[test]
 fn the_search_shuffles_even_when_it_finds_nothing() {
-    let mut g = table_with(&["marchesa", "yshtola", "sauron"], 11, 40);
+    let mut g = table_with(&["thraximundar", "yshtola", "sauron"], 11, 40);
     let keep: Vec<_> = g.player(P0).library.iter().copied().filter(|&c| g.db.get(c).cmc > 3).collect();
     g.player_mut(P0).library = keep;
     let before = g.player(P0).library.clone();
@@ -771,14 +771,14 @@ fn the_pawn_gravecrawler_altar_blood_artist_board_runs_a_turn_without_looping() 
 #[test]
 fn whole_games_with_the_marchesa_deck_finish() {
     for seed in [3u64, 5, 8, 13] {
-        let g = play(&["marchesa", "yshtola", "sauron"], seed, false);
+        let g = play(&["thraximundar", "yshtola", "sauron"], seed, false);
         assert!(g.players.iter().any(|p| p.alive), "seed {seed}");
     }
 }
 
 // ====================================================================== Darksteel Forge plan row
 fn kd() -> Game {
-    table(&["karn_reforged", "marchesa", "seph"])
+    table(&["karn_reforged", "thraximundar", "seph"])
 }
 
 fn karn_out(g: &mut Game) -> PermId {
@@ -815,7 +815,7 @@ fn the_forge_bonus_is_ten_on_top_of_a_positive_base() {
 
 #[test]
 fn another_deck_gets_no_forge_bonus_even_with_a_commander_out() {
-    let mut g = table(&["marchesa", "karn_reforged", "seph"]);
+    let mut g = table(&["thraximundar", "karn_reforged", "seph"]);
     let cmd = g.player(P0).cmd;
     let m = zones::enter(&mut g, P0, cmd, zones::Enter { sick: false, ..Default::default() }).unwrap();
     g.perm_mut(m).is_cmd = true;
@@ -929,7 +929,7 @@ fn attack_response_does_not_waste_unsummon_on_a_harmless_token_or_a_protected_at
 
 #[test]
 fn the_forge_bonus_applies_in_any_seat() {
-    let mut g = table(&["marchesa", "yshtola", "karn_reforged"]);
+    let mut g = table(&["thraximundar", "yshtola", "karn_reforged"]);
     let cmd = g.player(P2).cmd;
     let m = zones::enter(&mut g, P2, cmd, zones::Enter { sick: false, ..Default::default() }).unwrap();
     g.perm_mut(m).is_cmd = true;

@@ -119,7 +119,7 @@ fn texts_for_a_commander_request_are_as_before() {
         (
             json!({"deck": "nope", "tier": tier}),
             "",
-            "deck: one of sheoldred, marchesa, tymna_thrasios, urdragon, karn_gilded, karn_reforged, trostani, gix"
+            "deck: one of sheoldred, thraximundar, tymna_thrasios, urdragon, karn_gilded, karn_reforged, trostani, gix"
                 .into(),
         ),
         (json!({"deck": deck, "tier": "t9"}), "", "tier: one of t0, t1, t2, t3, t4, t5, t6".into()),

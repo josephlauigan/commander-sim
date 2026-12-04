@@ -28,7 +28,7 @@ A person casting Snuff Out in practice mode could not pay its alternative cost: 
 
 ## 2026-11-26: Marchesa split, Sheoldred refocused (JD's choice, not simulated)
 *Note (2026-11-27): Painful Lesson, named below as part of this package, left the list for Diamond Mare; see the entry above. The lines below are the record of 11-26 and are not changed.*
-**Goal.** JD split the old list in two. The sacrifice and recursion half (Mikaeus + Triskelion, the aristocrats outlets and payoffs, the graveyard start) went to a new Marchesa deck (`audit/marchesa/FINDINGS.md`), and Sheoldred keeps the draw punisher, own draw and drain finisher engine, with 26 cards in for the 26 out. One package change, not 26 single swaps: the pairs below are matched by job so they read as slot trades, but most are not slot-for-slot (mana value or role differs), and the test unit is the whole list.
+**Goal.** JD split the old list in two. The sacrifice and recursion half (Mikaeus + Triskelion, the aristocrats outlets and payoffs, the graveyard start) went to a new Marchesa deck (`audit/thraximundar/FINDINGS.md`), and Sheoldred keeps the draw punisher, own draw and drain finisher engine, with 26 cards in for the 26 out. One package change, not 26 single swaps: the pairs below are matched by job so they read as slot trades, but most are not slot-for-slot (mana value or role differs), and the test unit is the whole list.
 
 **Package view (cards in each package, before => after; 99 cards plus the commander, the 30 Swamps counted in mana).**
 | Package | Before | After | What changes |

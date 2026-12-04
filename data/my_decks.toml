@@ -9,7 +9,7 @@ commander = "Sheoldred, the Apocalypse"
 ident = "B"
 tiers = ["t3", "t4"]
 
-[marchesa]
+[thraximundar]
 file = "JD/thraximundar_sacrifice.md"
 name = "Thraximundar"
 commander = "Thraximundar"

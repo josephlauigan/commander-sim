@@ -19,7 +19,7 @@ mod thraximundar_tests {
 
     /// P0 plays the marchesa deck (UBR) with Thraximundar on the battlefield; P1 and P2 have empty boards
     fn tbl() -> (Game, PermId) {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         let t = perm(&mut g, P0, THRAX);
         (g, t)
     }
@@ -290,7 +290,7 @@ mod thraximundar_tests {
 
     #[test]
     fn cast_from_the_command_zone_costs_seven_then_two_more_each_time() {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         let cmd = g.player(P0).cmd;
         assert_eq!(g.db.get(cmd).name.as_ref(), THRAX);
@@ -330,7 +330,7 @@ mod thraximundar_tests {
     }
 
     fn board_with_mikaeus_and_cast_commander() -> Game {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         perm(&mut g, P0, MIKAEUS);
         for n in ["Island", "Swamp", "Mountain"] {
@@ -370,7 +370,7 @@ mod thraximundar_tests {
 
     #[test]
     fn without_mikaeus_a_dying_commander_goes_to_the_command_zone() {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         for n in ["Island", "Swamp", "Mountain"] {
             lands(&mut g, P0, n, 1, false);
@@ -389,7 +389,7 @@ mod thraximundar_tests {
     fn first_cast(seed: u64, rounds: u32) -> Option<(u32, usize, i32)> {
         use sim_core::settings::{AiMode, Profile, Settings};
         let db = db();
-        let mut me = seat_spec("marchesa");
+        let mut me = seat_spec("thraximundar");
         me.commander = db.id(THRAX).unwrap();
         let seats = [me, seat_spec("yshtola"), seat_spec("sauron")];
         let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);

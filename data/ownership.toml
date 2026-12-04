@@ -55,7 +55,7 @@
 # 2026-12-02 (JD): Marchesa deck: Cabal Ritual (`proxy`) out for Braids's Frightful Return, which JD owns (`have`).
 # 2026-12-02 (JD): Karn, Legacy Reforged: Triplicate Titan, Cityscape Leveler, Sword of Forge and Frontier and Mishra's Bauble (all `proxy` here; they leave the list) and one Wastes (basic lands are never listed) out for Ulamog, the Defiler, Kozilek, Butcher of Truth, Emrakul, the Aeons Torn, Urza's Incubator and Eye of Ugin. JD owns all five incoming cards (`have`) and has a second copy of Urza's Incubator, so the Ur-Dragon keeps its own (`copies = 2` in both decks).
 # 2026-11-26 (JD): Ur-Dragon: Ganax, Astral Hunter (a proxy) out for Cosmic Cube (a proxy: not owned).
-# 2026-12-03 (JD): JD pasted every deck's list with a tag on each card (`Have`, `Getting` and no tag => `have`; `proxy` and `to_print` => `proxy`) for the Ur-Dragon, Sheoldred, Trostani, Tymna/Thrasios, Karn Legacy Reforged, Thraximundar (`marchesa`) and Karn Gilded Guardian decks. Each of those `[deck.KEY]` sections is rewritten from his paste (`confirmed = "2026-12-03"`, `missing` empty: a `Getting` card is `have`), and `copies` is the number of decks that have the card. The Gix deck's section (below) follows the same rule, and `copies` counts it. Basic lands are never listed.
+# 2026-12-03 (JD): JD pasted every deck's list with a tag on each card (`Have`, `Getting` and no tag => `have`; `proxy` and `to_print` => `proxy`) for the Ur-Dragon, Sheoldred, Trostani, Tymna/Thrasios, Karn Legacy Reforged, Thraximundar (`thraximundar`) and Karn Gilded Guardian decks. Each of those `[deck.KEY]` sections is rewritten from his paste (`confirmed = "2026-12-03"`, `missing` empty: a `Getting` card is `have`), and `copies` is the number of decks that have the card. The Gix deck's section (below) follows the same rule, and `copies` counts it. Basic lands are never listed.
 # 2026-12-03 (JD): the `[spare]` list is removed ("don't keep a spares file"): ownership is recorded per deck only, and a card that leaves a deck is only removed from that deck's records. Earlier lines above that mention the spare list are history.
 # 2026-12-03 (JD): Karn, Legacy Reforged: Portal to Phyrexia (`proxy`; it leaves the list) out for Karn, Living Legacy (his copy: `have`; Dominaria United printing, dmu 372).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
@@ -145,7 +145,7 @@ proxy = [
 ]
 missing = []
 
-[deck.marchesa]
+[deck.thraximundar]
 confirmed = "2026-12-03"
 have = [
   "Accursed Marauder",

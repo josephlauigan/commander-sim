@@ -1,4 +1,4 @@
-//! Liliana the Repentant (impls/self_mill.rs; the `marchesa` deck): her mill trigger and its paths, the exhaust, the AI's
+//! Liliana the Repentant (impls/self_mill.rs; the `thraximundar` deck): her mill trigger and its paths, the exhaust, the AI's
 //! sacrifice rule and cast rule, the Tombstone Stairwell guard and Marchesa's return order. Each expectation follows the
 //! Oracle text (data/scryfall_cache.json) or the design (/tmp/handoff/lili-design.md as amended by
 //! /tmp/handoff/opus-lili-design-review.md). Every AI number is PROVISIONAL; the tests pin the rules, not the numbers,
@@ -17,7 +17,7 @@ const STAIR: &str = "Tombstone Stairwell";
 const MIK: &str = "Mikaeus, the Unhallowed";
 
 fn board() -> Game {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

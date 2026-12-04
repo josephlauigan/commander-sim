@@ -37,7 +37,7 @@ fn prompts(h: &ScriptHuman) -> Vec<String> {
 // ------------------------------------------------------------------ P1
 #[test]
 fn p1_the_person_picks_the_fodder() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     perm(&mut g, P0, MONUMENT);
     let t = token(&mut g, P0, 2);
     let gs = perm(&mut g, P0, "Guttersnipe");
@@ -54,7 +54,7 @@ fn p1_the_person_picks_the_fodder() {
 
 #[test]
 fn p1b_one_creature_is_still_asked_about() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     perm(&mut g, P0, MONUMENT);
     let t = token(&mut g, P0, 2);
     let h = person(|_| 0);
@@ -67,7 +67,7 @@ fn p1b_one_creature_is_still_asked_about() {
 // ------------------------------------------------------------------ P2
 #[test]
 fn p2_no_creature_the_monument_goes_with_no_question() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     let m = perm(&mut g, P0, MONUMENT);
     let h = person(|_| 0);
     g.humans.add(P0, h.clone());
@@ -80,7 +80,7 @@ fn p2_no_creature_the_monument_goes_with_no_question() {
 // ------------------------------------------------------------------ P3
 #[test]
 fn p3_the_person_orders_the_stairwell_and_the_monument_and_then_chooses() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     for n in ["Llanowar Elves", "Burglar Rat"] {
         let c = take(&mut g, P0, n);
         g.player_mut(P0).gy.push(c);
@@ -123,7 +123,7 @@ fn p3_the_person_orders_the_stairwell_and_the_monument_and_then_chooses() {
 // ------------------------------------------------------------------ P4
 #[test]
 fn p4_the_static_asks_nothing() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["thraximundar", "sheoldred"]);
     // seated first, so that anything the Monument asks as it enters or in the main phase is seen
     let h = seat(&mut g, P0, vec![pass()]);
     perm(&mut g, P0, MONUMENT);

@@ -13,7 +13,7 @@ const UNSUMMON: &str = "Unsummon";
 
 /// P0 plays the marchesa deck (UBR); P1 is Y'shtola's, P2 Sauron's
 fn tbl() -> Game {
-    table(&["marchesa", "yshtola", "sauron"])
+    table(&["thraximundar", "yshtola", "sauron"])
 }
 
 /// P0 casts Unsummon on m (the payment is done; it goes through the spell machinery)

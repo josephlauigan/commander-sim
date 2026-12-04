@@ -25,7 +25,7 @@ mod thraximundar_marchesa_tests {
 
     /// P0 plays the marchesa deck's seat, with a log kept
     fn tbl() -> Game {
-        let mut g = table(&["marchesa", "yshtola", "sauron"]);
+        let mut g = table(&["thraximundar", "yshtola", "sauron"]);
         g.log = Some(vec![]);
         g
     }

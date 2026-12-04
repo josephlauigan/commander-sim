@@ -21,7 +21,7 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["gix", "karn_gilded", "karn_reforged", "marchesa", "sheoldred", "trostani", "tymna_thrasios", "urdragon"]
+        ["gix", "karn_gilded", "karn_reforged", "sheoldred", "thraximundar", "trostani", "tymna_thrasios", "urdragon"]
     );
     assert_eq!(d["sheoldred"]["name"], "Sheoldred, the Apocalypse"); // the deck file's commander line
     assert_eq!(d["sheoldred"]["commander"], "Sheoldred, the Apocalypse"); // the card the engine (and image) uses

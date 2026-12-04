@@ -142,7 +142,7 @@ Deck document: `decklists/JD/thraximundar_sacrifice.md`.
 
 ### Header row
 
-- Deck key `marchesa`; plan `data/plans/marchesa.toml`; model coverage from `scripts/cardgen audit --mine`
+- Deck key `thraximundar`; plan `data/plans/thraximundar.toml`; model coverage from `scripts/cardgen audit --mine`
 
 ### Section "What the simulator cannot do yet"
 
@@ -151,7 +151,7 @@ Deck document: `decklists/JD/thraximundar_sacrifice.md`.
 - **The attack AI does not aim at the life leader for dethrone.** The counters work mechanically, but no attack logic
   picks the player with the most life to set up Marchesa's returns. In the simulator the counters come from Mikaeus's
   undying and Carrion Feeder rather than from combat.
-- **There is no commander-specific AI beyond Thraximundar's two triggers.** The deck plays the generic policy plus `data/plans/marchesa.toml` (priorities for the
+- **There is no commander-specific AI beyond Thraximundar's two triggers.** The deck plays the generic policy plus `data/plans/thraximundar.toml` (priorities for the
   outlets, payoffs, Marchesa and the commander). When to sacrifice a countered creature before the end step and when to cast Blasphemous Act
   are not modelled as plans.
 - **Thraximundar's counter and the AI.** The AI declines his counter while its own Mikaeus is out and he has no counter, even with Marchesa out and even when the counter would be lethal commander damage. It has no threat rating for him when it picks what to remove, and its sacrifice choices (which creature to give up, whether to sacrifice before a wipe) do not count the counter he gains.
