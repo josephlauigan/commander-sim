@@ -27,7 +27,6 @@
 use super::t3::ability;
 use crate::cards::{CardDb, Colors};
 use crate::engine::life::lose_life;
-use crate::engine::mana::moon_card;
 use crate::engine::stack::ability_run_w;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -137,26 +136,9 @@ pub fn fell_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    // "As this land enters, you may pay 3 life": only with the life to pay (not while the player's life can't change),
-    // and not with Spelunking out (the land enters untapped whatever is paid) or under Blood Moon (a Mountain has no such
-    // ability of its own: nothing is paid or asked); and not under an opposing Thalia, Heretic Cathar or Archon of
-    // Emeria, which taps it whatever is paid (`forced`: nothing is paid or asked, and Spelunking, checked first, still wins)
-    let free = super::t12_windgrace::lands_enter_untapped(g, p) || moon_card(g, c);
-    let forced = !free && crate::engine::turn::opp_taps_nonbasic(g, p);
-    let can_pay = !g.player(p).life_locked;
-    let paid = !free
-        && !forced
-        && can_pay
-        && if human {
-            g.player(p).life >= 3
-                && crate::human::choices::yes_no(g, p, "Fell Mire: pay 3 life so it enters untapped?")?
-        } else {
-            crate::engine::turn::pays_for_land(g, p, c, 3)
-        };
-    if paid {
-        lose_life(g, p, 3, Some(p), "other", None)?;
-    }
-    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(!paid && !free))?;
+    // "As this land enters, you may pay 3 life": what is asked or paid, and when, is `turn::modal_land_pay3_tapped`
+    let tapped = crate::engine::turn::modal_land_pay3_tapped(g, p, c, "Fell Mire")?;
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(tapped))?;
     if let Some(&l) = g.player(p).lands.last().filter(|&&l| g.perm(l).card() == c) {
         super::t6_lands::traitors_check(g, p, l)?;
     }

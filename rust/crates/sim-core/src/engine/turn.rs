@@ -34,6 +34,30 @@ pub(crate) fn opp_taps_nonbasic(g: &Game, p: PlayerId) -> bool {
     cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
 }
 
+/// "As this land enters, you may pay 3 life. If you don't, it enters tapped." for modal card c played as its land face
+/// `face` by p: true if it enters tapped. Nothing is asked or paid with Spelunking out or under Blood Moon (it enters
+/// untapped), under an opposing Thalia, Heretic Cathar or Archon of Emeria (it enters tapped whatever is paid), or while
+/// p's life can't change; otherwise a person is asked (with 3 or more life) and the AI decides (`pays_for_land`). The
+/// life is paid here; the caller runs `life::check_state` after the land play.
+pub(crate) fn modal_land_pay3_tapped(g: &mut Game, p: PlayerId, c: CardId, face: &str) -> Res<bool> {
+    let free = crate::impls::t12_windgrace::lands_enter_untapped(g, p) || crate::engine::mana::moon_card(g, c);
+    let forced = !free && opp_taps_nonbasic(g, p);
+    let can_pay = !g.player(p).life_locked;
+    let paid = !free
+        && !forced
+        && can_pay
+        && if crate::human::is_human(g, p) {
+            g.player(p).life >= 3
+                && crate::human::choices::yes_no(g, p, &format!("{face}: pay 3 life so it enters untapped?"))?
+        } else {
+            pays_for_land(g, p, c, 3)
+        };
+    if paid {
+        lose_life(g, p, 3, Some(p), "other", None)?;
+    }
+    Ok(!paid && !free)
+}
+
 /// does land cd enter tapped for p? Python's `land_enters_tapped`
 pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     let d = g.db.get(cd);
