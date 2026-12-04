@@ -349,34 +349,19 @@ fn station_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// enters, you may pay 3 life. If you don't, it enters tapped." and {T}: Add {W}. The card data types the card as its
 /// front face, so the engine's land play never takes it: it is offered as a land through `hand_options`, as
 /// Shatterskull Smashing is (`t6_lands::mdfc_land_opt`), and taps for {W} through `land_cols`. As it enters as a land
-/// its `land_etb` hook marks it `DataKey::LandFace`: it is then only a land (not a white Human Warlock creature) and
-/// the creature face's compiled enters trigger does not fire. The AI plays it as a land only when short of lands (that
+/// `cardcode::land_etb` marks it `DataKey::LandFace` (the one rule for every modal card played as its land face): it is
+/// then only a land (not a white Human Warlock creature) and the creature face's compiled enters trigger does not fire. The AI plays it as a land only when short of lands (that
 /// rule's heuristics) and pays the 3 life by the shared land-payment rule; a person may play it as their land drop any
 /// time they could play a land, and answers the pay-3-life question (not asked without 3 life, or while their life
 /// can't change). With Spelunking out the land enters untapped whatever is paid, so no life is paid and it is not
 /// tapped (the controller's other legal order, tapped, is not offered: nothing rewards it); under Blood Moon it is a
 /// Mountain without the ability, so nothing is paid or asked; it is still the land face (colourless, not a creature:
-/// the face is not an ability, `moon_land_face`). Under an opposing Thalia, Heretic Cathar or Archon of Emeria it enters
+/// the face is not an ability). Under an opposing Thalia, Heretic Cathar or Archon of Emeria it enters
 /// tapped whatever is paid, so nothing is paid or asked (`turn::opp_taps_nonbasic`, the test `land_enters_tapped` uses;
 /// Spelunking, checked first, still makes it untapped). The land face is playable from the hand only (a play permission from
 /// exile or the graveyard does not offer it: an engine limit shared with every modal land).
 fn meadow_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters("W")
-}
-
-/// as the land enters (before landfall and the land-enters event): it is the land face
-fn meadow_land_etb(g: &mut Game, _p: PlayerId, l: PermId) -> Res {
-    g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    Ok(())
-}
-
-/// the face a modal card entered as is a characteristic, not an ability: Blood Moon makes Witch-Blessed Meadow a
-/// Mountain but does not turn it back into Witch Enchanter. cardcode::land_etb runs no land's enters hook under Blood
-/// Moon and calls this instead (a no-op for every other land)
-pub(crate) fn moon_land_face(g: &mut Game, l: PermId) {
-    if &*g.db.get(g.perm(l).card()).name == WITCH {
-        g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    }
 }
 
 fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -487,7 +472,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Minas Tirith")?.land_options = Some(minas_options);
     let w = r.card(db, WITCH)?;
     w.land_cols = Some(meadow_cols);
-    w.land_etb = Some(meadow_land_etb);
     w.hand_options = Some(meadow_options);
     let c = r.card(db, SERIEMA)?;
     c.etb = Some(seriema_etb);

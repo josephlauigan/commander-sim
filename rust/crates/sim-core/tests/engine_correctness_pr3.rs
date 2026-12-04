@@ -7,12 +7,14 @@
 
 mod play_common;
 use play_common::*;
+use sim_core::cards::{Colors, Types};
+use sim_core::engine::chars;
 use sim_core::engine::control::{Duration, gain_control};
 use sim_core::engine::zones;
 use sim_core::flow::Res;
 use sim_core::hooks::Src;
 use sim_core::ids::CardId;
-use sim_core::state::Step;
+use sim_core::state::{DataKey, Step};
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -307,4 +309,106 @@ fn ai_scry_to_the_bottom_is_not_heard_in_the_graveyard() {
     assert_eq!(g.player(P0).library.len(), lib);
     assert_eq!(&g.player(P0).library[..2], &[sw, sw], "the two Swamps are on the bottom");
     assert!(logged().is_empty(), "{:?}", logged());
+}
+
+// ================================================================== MDFC: one LandFace rule in `cardcode::land_etb`
+/// the land faces by card name: every card the registry gives `land_cols` whose printed data is not a land
+const LAND_FACES: [&str; 12] = [
+    "Aclazotz, Deepest Betrayal // Temple of the Dead",
+    "Agadeem's Awakening // Agadeem, the Undercrypt",
+    "Fell the Profane // Fell Mire",
+    "Hydroelectric Specimen // Hydroelectric Laboratory",
+    "Malakir Rebirth // Malakir Mire",
+    "Razorgrass Ambush // Razorgrass Field",
+    "Sea Gate Restoration // Sea Gate, Reborn",
+    "Shatterskull Smashing",
+    "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+    "Strength of the Harvest // Haven of the Harvest",
+    "Sundering Eruption // Volcanic Fissure",
+    "Witch Enchanter // Witch-Blessed Meadow",
+];
+
+/// the two land faces that enter through their own card code, not the land play (Journey to Eternity's Atzal, Growing
+/// Rites of Itlimoc's Itlimoc)
+const SELF_ENTERING: [&str; 2] =
+    ["Journey to Eternity // Atzal, Cave of Eternity", "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun"];
+
+fn land_face_cards(g: &Game) -> Vec<String> {
+    let mut v: Vec<String> =
+        g.db.iter()
+            .filter(|d| !d.land && g.registry.get(d.id).is_some_and(|i| i.land_cols.is_some()))
+            .map(|d| d.name.to_string())
+            .collect();
+    v.sort();
+    v
+}
+
+/// c enters as P0's land (the engine's `add_land` then `land_etb`): the permanent
+fn enter_as_land(g: &mut Game, c: CardId) -> PermId {
+    let l = g.add_land_entering(P0, c, false);
+    sim_core::cardcode::land_etb(g, P0, l).unwrap();
+    l
+}
+
+fn assert_is_only_a_land(g: &Game, l: PermId, name: &str) {
+    assert!(g.perm(l).data.truthy(DataKey::LandFace), "{name}: LandFace");
+    assert!(!g.is_creature(l), "{name} is not a creature");
+    assert_eq!(chars::card_types(g, l), Types::LAND, "{name}: its types are LAND");
+    assert_eq!(chars::colors(g, l), Colors::NONE, "{name}: a land has no colour");
+    assert!(chars::subtypes(g, l).is_empty(), "{name}: no creature types");
+    assert!(!sim_core::dsl::land_sources(g, P0).any(|x| x == l), "{name}: the front face's abilities are off");
+}
+
+#[test]
+fn land_face_census_every_nonland_card_with_land_cols_enters_as_its_land_face() {
+    let mut g = gix_table();
+    let mut want: Vec<String> = LAND_FACES.iter().chain(&SELF_ENTERING).map(|s| s.to_string()).collect();
+    want.sort();
+    assert_eq!(land_face_cards(&g), want, "a new land face: add it here, and to the PR3 drift list");
+    for name in LAND_FACES {
+        let c = card(&g, name);
+        let l = enter_as_land(&mut g, c);
+        assert_is_only_a_land(&g, l, name);
+    }
+}
+
+#[test]
+fn land_face_census_under_blood_moon() {
+    let mut g = gix_table();
+    perm(&mut g, P1, "Blood Moon");
+    for name in LAND_FACES {
+        let c = card(&g, name);
+        let l = enter_as_land(&mut g, c);
+        assert_is_only_a_land(&g, l, name);
+    }
+}
+
+#[test]
+fn a_land_card_never_gets_the_land_face() {
+    let mut g = gix_table();
+    for name in ["Swamp", "Bloodsoaked Insight // Sanguine Morass", "Dryad Arbor"] {
+        let Some(c) = g.db.id(name) else { continue };
+        let l = enter_as_land(&mut g, c);
+        assert!(!g.perm(l).data.truthy(DataKey::LandFace), "{name} is a land card: no land face");
+        if name == "Dryad Arbor" {
+            assert!(g.is_creature(l), "Dryad Arbor stays a creature");
+        }
+    }
+}
+
+#[test]
+fn hydroelectric_laboratory_played_by_yuriko_is_not_a_creature() {
+    let mut g = table_with(&["yuriko-dimir-ninjas", "sheoldred"], 7, 40);
+    for p in [P0, P1] {
+        g.player_mut(p).hand.clear();
+    }
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    let c = hand(&mut g, P0, &["Hydroelectric Specimen // Hydroelectric Laboratory"])[0];
+    let hook = g.registry.get(c).and_then(|i| i.hand_options).expect("the land face is offered");
+    let o = hook(&mut g, c, P0, Some(false)).unwrap();
+    assert_eq!(o.len(), 1, "the AI plays it as a land when short of lands");
+    assert!(sim_core::ai::act::perform(&mut g, P0, o[0].act.as_ref().unwrap()).unwrap());
+    let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).expect("it is on the battlefield as a land");
+    assert_is_only_a_land(&g, l, "Hydroelectric Laboratory");
 }
