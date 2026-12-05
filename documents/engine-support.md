@@ -230,6 +230,14 @@ Deck document: `decklists/JD/urdragon_dragons.md`.
 
 - Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`
 
+### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
+
+- **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
+  triggers and hooks). The enters trigger of a token that enters attacking is not doubled, which matches the card.
+- **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of
+  the hand with the draw of four when it is cast from the graveyard.
+- **Gamble is Full:** it tutors any card to hand, then discards a card at random.
+
 ### Clause removed from the commander section
 
 The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.

@@ -64,6 +64,7 @@
 # 2026-12-04 (JD): Thraximundar deck: Emet-Selch of the Third Seat replaces Thraximundar as the commander, with 21 pairs (his choice, not simulated; the deck key stays `thraximundar`). Out: Thraximundar, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Nibelheim Aflame, Goblin Bombardment, Rakdos Signet, Gamble, Marchesa, the Black Rose, Hexing Squelcher, Nicol Bolas, Dragon-God, Luxury Suite, Sulfur Falls, Crumbling Necropolis, Shivan Reef (all `have` or `proxy` records leave this deck; none goes to a spare list; Badlands, Blood Crypt, Steam Vents, Volcanic Island and both Mountains leave too, and basics are never recorded). In: Toxic Deluge, Altar of Dementia, Dimir Signet, Read the Bones, Urborg, Tomb of Yawgmoth and Marsh Flats (he owns them: `have`); Emet-Selch of the Third Seat, Bloodchief's Thirst, Extinguish the Light, Lethal Throwdown, Necromantic Selection, Rewrite Regrets, Susurian Voidborn, Sephiroth, Planet's Heir, Treno, Dark City and Bojuka Bog are `proxy`, PROVISIONAL: JD did not say whether he owns them (JD to confirm). The Ur-Dragon deck's `Chaos Warp` record drops `copies = 2` (the other copy left the Thraximundar deck and is in no deck).
 # 2026-12-05 (JD): Thraximundar (Emet-Selch) deck: six pairs. Out: Necromantic Selection and Liliana, the Last Hope (`proxy`), An Offer You Can't Refuse (`have`: goes to the Karn, Gilded Guardian deck), Priest of Gix (`have`: goes to the Gix deck), Unsummon and Accursed Marauder (`have`; no new home, no spare list). Zombify was in this change too (JD owns it, `have`) and left the same day for Victimize (JD, 2026-12-05). In: Alpharael, Dreaming Acolyte (JD owns it: `have`), Victimize (his own copy: `have`; the 2026-11-30 note below records it as a spare, and there is no spares file now), Snapcaster Mage (his real copy: moves from the Tymna/Thrasios deck, `have`), and Exsanguinate, Dralnu, Lich Lord and Forbidden Alchemy (`proxy`, PROVISIONAL: JD did not say whether he owns them; his real Exsanguinate stays in the Sheoldred deck). An Offer You Can't Refuse, Priest of Gix and Liliana, the Last Hope go to the Karn, Gilded Guardian and Gix decks in a separate list change (branch `lists-2026-12-05`), which records them there.
 # 2026-12-05 (JD): Tymna/Thrasios deck: Snapcaster Mage (`have`; moves to the Thraximundar deck) out for Yawgmoth's Will (`proxy`, PROVISIONAL: his real copy is `have` in the Sheoldred deck and he has not said which deck keeps it).
+# 2026-12-05 (JD): Ur-Dragon: Lightning Bolt (`have`; no spares file, so it leaves), Worldly Tutor (`proxy`; his real copy stays in the Tymna/Thrasios deck) and Old Gnawbone (`proxy`) out for Nibelheim Aflame, Gamble and Isshin, Two Heavens as One (`have`); his choice, not simulated. Nibelheim Aflame and Gamble were `have` in the Thraximundar deck until the 2026-12-04 change took them out of it, so each moves with no double count.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -359,6 +360,9 @@ have = [
   "Chaos Warp",
   { card = "Command Tower", copies = 5 },
   { card = "Exotic Orchard", copies = 2 },
+  "Gamble",
+  "Isshin, Two Heavens as One",
+  "Nibelheim Aflame",
   { card = "Path of Ancestry", copies = 4 },
   { card = "Path to Exile", copies = 2 },
   { card = "Sol Ring", copies = 4 },
@@ -384,7 +388,6 @@ have = [
   "Kura, the Boundless Sky",
   "Kyodai, Soul of Kamigawa",
   "Lathliss, Dragon Queen",
-  "Lightning Bolt",
   "Llanowar Elves",
   "Minas Tirith",
   "Mox Jasper",
@@ -429,7 +432,6 @@ proxy = [
   "Marsh Flats",
   "Miirym, Sentinel Wyrm",
   "Morophon, the Boundless",
-  "Old Gnawbone",
   "Overgrown Tomb",
   "Plateau",
   "Polluted Delta",
@@ -453,7 +455,6 @@ proxy = [
   "Volcanic Island",
   "Windswept Heath",
   "Wooded Foothills",
-  "Worldly Tutor",
 ]
 missing = []
 
