@@ -19,8 +19,9 @@ use crate::hooks::Action;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 
-const PERMS: [&str; 20] = [
+const PERMS: [&str; 21] = [
     "Expedition Map",
+    "Planar Bridge",
     "Urza's Tome",
     "Thrasios, Triton Hero",
     "Grim Monolith",
@@ -286,6 +287,16 @@ pub fn perm_abilities_for(g: &Game, p: PlayerId, m: PermId, src: PermId) -> Vec<
             vec![ability(format!("{{{n}}}: return Batterskull to its owner's hand{note}"), skull)]
         }
         "Endless Atlas" => vec![ability("{2}, {T}: draw a card (three or more lands with the same name)", atlas)],
+        "Planar Bridge" if x.neutered => vec![], // it has lost its abilities
+        "Planar Bridge" => {
+            let (n, note) = shown(g, p, src, crate::impls::kr_bridge::COST);
+            vec![ability(
+                format!(
+                    "{{{n}}}, {{T}}: search your library for a permanent card, put it onto the battlefield, then shuffle{note}"
+                ),
+                planar_bridge,
+            )]
+        }
         "Expedition Map" => {
             let (n, note) = shown(g, p, src, 2);
             vec![ability(
@@ -623,6 +634,31 @@ fn forgemaster(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         for c in got {
             crate::glog!(g, "    Kuldotha Forgemaster fetches {}", g.db.get(c).name);
             zones::enter(g, p, c, zones::Enter::default())?;
+        }
+        Ok(())
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
+}
+
+/// Planar Bridge: {8}, {T}: search your library for a permanent card (any card but an instant or a sorcery), put it onto the
+/// battlefield (it is not cast: no cast trigger), then shuffle. The {8} comes from the pool, Karn's mana included.
+fn planar_bridge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let cost = cost_of(g, p, m, crate::impls::kr_bridge::COST);
+    if g.perm(m).neutered {
+        return Ok(Some("Planar Bridge has lost its abilities.".into()));
+    }
+    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Planar Bridge")) {
+        return Ok(Some(why));
+    }
+    mana::pay_from_pool(g, p, cost, "");
+    g.perm_mut(m).tapped = true;
+    crate::glog!(g, "  {} activates Planar Bridge", g.player(p).name);
+    stack::ability_run(g, p, Some(m), None, "search for a permanent card", Some(7.0), None, |g| {
+        let perm = |g: &Game, c: CardId| crate::impls::kr_bridge::is_permanent_card(g, c);
+        let got = choices::search(g, p, &perm, 1, "Planar Bridge: search for a permanent card", true)?;
+        for c in got {
+            crate::impls::kr_bridge::put_onto_battlefield(g, p, c)?;
         }
         Ok(())
     })?;
