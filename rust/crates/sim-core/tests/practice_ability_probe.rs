@@ -201,7 +201,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "thraximundar: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
     "thraximundar: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.

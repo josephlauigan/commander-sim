@@ -8361,14 +8361,14 @@
       "tier": "t4"
     },
     {
-      "answers": 30,
+      "answers": 31,
       "answers_by_seat": {
-        "thraximundar": 30
+        "thraximundar": 31
       },
       "deck": "thraximundar",
-      "events": 81,
-      "game_hash": "41a7d85a1f45e0f2",
-      "hash": "0235679e19415fba",
+      "events": 83,
+      "game_hash": "d5891552b3a7ac4e",
+      "hash": "07bf882fac0d9a13",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8385,14 +8385,14 @@
       "tier": "t3"
     },
     {
-      "answers": 27,
+      "answers": 25,
       "answers_by_seat": {
-        "thraximundar": 27
+        "thraximundar": 25
       },
       "deck": "thraximundar",
-      "events": 76,
-      "game_hash": "6847004f97e6d2ef",
-      "hash": "7c72175b25ba5792",
+      "events": 71,
+      "game_hash": "2f4d61717226cb4e",
+      "hash": "63f0c3a172ed0d16",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

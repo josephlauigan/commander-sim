@@ -360,6 +360,7 @@ fn the_exhaust_returns_a_planeswalker_with_its_loyalty_and_she_mills_for_it() {
 #[test]
 fn the_exhaust_returns_the_commander_as_a_commander() {
     let mut g = board();
+    set_commander(&mut g, P0, "Thraximundar");
     let l = perm(&mut g, P0, LILI);
     six_lands(&mut g);
     let thrax = card(&g, "Thraximundar");

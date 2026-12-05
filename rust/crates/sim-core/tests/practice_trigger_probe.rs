@@ -1095,7 +1095,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "karn_reforged: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
-    ("thraximundar: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    (
+        "thraximundar: Emet-Selch of the Third Seat",
+        "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
+    ),
     (
         "thraximundar: Liliana, the Last Hope",
         "not modelled yet: a stub record with her loyalty abilities unparsed, so the driven moments never offer them (her engine work adds them)",
