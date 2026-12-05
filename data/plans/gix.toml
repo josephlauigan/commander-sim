@@ -1,7 +1,7 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
 # policy (ai/plans.rs `config`). JD's Gix, Yawgmoth Praetor deck (key `gix`, tiers t4-t5:
 # decklists/JD/gix_discard.md, mono-black discard engine with an evasive-threat backup). The plan:
-# mana first (Sol Ring, Mana Vault, Mox Diamond, Arcane Signet, Jet Medallion), Gix on curve, the cheap outlets and the cheap
+# mana first (Sol Ring, Mana Vault, Mox Diamond, Arcane Signet), Gix on curve, the cheap outlets and the cheap
 # payoffs before the late ones (Archfiend of Ifnir, Bone Miser, Tergrid, Cryptcaller Chariot), and a keep rule of lands plus an outlet or a payoff.
 # The tutors (Demonic Tutor, Vampiric Tutor, Imperial Seal) go for Archfiend of Ifnir once two or more outlets are in hand or on
 # the battlefield, otherwise for Bone Miser or Tergrid.
@@ -21,7 +21,7 @@ prio = 90
 
 # Mana first (not measured).
 [[prio]]
-cards = ["Sol Ring", "Mana Vault", "Mox Diamond", "Arcane Signet", "Jet Medallion"]
+cards = ["Sol Ring", "Mana Vault", "Mox Diamond", "Arcane Signet"]
 value = 88
 
 # The cheap outlets and payoffs, before the late ones (not measured).

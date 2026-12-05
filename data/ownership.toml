@@ -66,6 +66,7 @@
 # 2026-12-05 (JD): Tymna/Thrasios deck: Snapcaster Mage (`have`; moves to the Thraximundar deck) out for Yawgmoth's Will (`proxy`, PROVISIONAL: his real copy is `have` in the Sheoldred deck and he has not said which deck keeps it).
 # 2026-12-05 (JD): Ur-Dragon: Lightning Bolt (`have`; no spares file, so it leaves), Worldly Tutor (`proxy`; his real copy stays in the Tymna/Thrasios deck) and Old Gnawbone (`proxy`) out for Nibelheim Aflame, Gamble and Isshin, Two Heavens as One (`have`); his choice, not simulated. Nibelheim Aflame and Gamble were `have` in the Thraximundar deck until the 2026-12-04 change took them out of it, so each moves with no double count.
 # 2026-12-05 (JD): Karn, Gilded Guardian: Giver of Runes (`proxy`; his real copy stays in the Ur-Dragon deck), Solitude (`proxy`) and Tainted Pact (`proxy`; his real copy stays in the Tymna/Thrasios deck) out for Hexing Squelcher and Nicol Bolas, Dragon-God (`have`; both left the Thraximundar deck on 2026-12-04) and An Offer You Can't Refuse (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change); his choice, not simulated.
+# 2026-12-05 (JD): Gix: Go for the Throat, Jet Medallion and Sword of Light and Shadow (all `proxy`, all leave) out for Varragoth, Bloodsky Sire (`have`), Priest of Gix (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change) and Liliana, the Last Hope (`proxy`, PROVISIONAL: it was a proxy in the Thraximundar deck, which dropped it in the Emet-Selch change; JD did not say whether he owns it); his choice, not simulated.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -785,6 +786,7 @@ have = [
   { card = "Night's Whisper", copies = 2 },
   "Noxious Gearhulk",
   "Polluted Mire",
+  "Priest of Gix",
   "Ravenous Chupacabra",
   "Reassembling Skeleton",
   "Sign in Blood",
@@ -793,6 +795,7 @@ have = [
   "Terror",
   "Urborg Syphon-Mage",
   "Vampire Nighthawk",
+  "Varragoth, Bloodsky Sire",
   "Zombie Infestation",
 ]
 proxy = [
@@ -809,11 +812,10 @@ proxy = [
   "Doom Whisperer",
   "Drana, Liberator of Malakir",
   "Fell the Profane // Fell Mire",
-  "Go for the Throat",
   "Imperial Seal",
   "Infernal Grasp",
-  "Jet Medallion",
   "Lightning Greaves",
+  "Liliana, the Last Hope",
   "Mana Vault",
   "Mirkwood Bats",
   "Mox Diamond",
@@ -822,7 +824,6 @@ proxy = [
   "Smuggler's Copter",
   "Sol Ring",
   "Sword of Feast and Famine",
-  "Sword of Light and Shadow",
   "Takenuma, Abandoned Mire",
   "The One Ring",
   "Urborg, Tomb of Yawgmoth",
