@@ -31,13 +31,13 @@ library retains one card. An empty library alone does not cause a loss: an oppon
 a win. Jace also mills two and draws with +1. Keep an outlet protected before committing to draws that would empty
 your own library. The outlets can be removed in response to an attempt, so reserve protection.
 
-**Self-deck backup.** This is the backup win, not the main plan. With an outlet on the battlefield, Demonic Consultation
-({B}, naming a card that is not in your library) or Tainted Pact ({1}{B}, declining each card: the list is singleton
-with no basic lands, so no name repeats) exiles your whole library, and your next draw wins: Brainstorm, Stroke of
-Genius, Visions of Beyond, Jace's +1 or the draw step. Both are instants. Hold protection first (Teferi, Time Raveler,
-Force of Will, Counterspell). After the exile your mill engines get no more draws, so cast it only with an outlet in
-play and a draw ready. If the outlet is removed in response, take a card with Tainted Pact and stop, or name a card that
-is in your library with Consultation.
+**Self-deck backup.** This is the backup win, not the main plan. Demonic Consultation is the only card that exiles your
+library, so the two-card wins are Consultation with Laboratory Maniac and Consultation with Jace. With an outlet on the
+battlefield, Consultation ({B}, naming a card that is not in your library: the list has no basic land, so name one) exiles
+your whole library, and your next draw wins: Brainstorm, Stroke of Genius, Visions of Beyond, Jace's +1 or the draw step.
+Consultation is an instant. Hold protection first (Teferi, Time Raveler, Force of Will, Counterspell, An Offer You Can't
+Refuse, or Hexing Squelcher on the battlefield). After the exile your mill engines get no more draws, so cast it only with
+an outlet in play and a draw ready. If the outlet is removed in response, name a card that is in your library instead.
 
 **Graveyard and storm package.** Underworld Breach gives nonland graveyard cards escape by exiling three other cards.
 Brain Freeze mills three per storm copy; Lotus Petal supplies a cheap spell and mana. Count graveyard fuel and mana
@@ -70,7 +70,7 @@ enters, draw a card for each color among other artifacts you control.*
 - **Each doubler adds one more trigger.** Elesh Norn, Mother of Machines doubles every enters trigger you control. Gandalf the
   White doubles those caused by a legendary permanent or an artifact entering, which includes Karn himself. Five draws
   become ten with one of them and fifteen with both. With Elesh Norn out, Baleful Strix draws two, Breya makes four
-  Thopters, Solitude exiles two creatures and Ranger-Captain of Eos searches twice. Gandalf also lets you cast legendary
+  Thopters, Skyclave Apparition exiles two permanents and Ranger-Captain of Eos searches twice. Gandalf also lets you cast legendary
   spells and artifact spells as though they had flash, so Karn can come down at the end of an opponent's turn.
 - **Blinking him draws again.** Ephemerate (and its rebound at the next upkeep), Restoration Angel, Flickerwisp (he returns at the
   next end step), Teleportation Circle and Conjurer's Closet (at your end step) and The Mind Stone once harnessed
@@ -82,7 +82,8 @@ enters, draw a card for each color among other artifacts you control.*
   - Bounced by an opponent (Cyclonic Rift, a bounce spell): let him go to your hand. A cast from hand has no commander tax.
   - Destroyed or exiled by an opponent: command zone. The next cast costs {2} more.
 - **What protects him:** Gold-Forged Thopteryx gives each legendary permanent you control ward {2} (Karn, Bruvac, Elesh
-  Norn, Gandalf, Jace, Teferi, Breya, Lotho and the Infinity Stones among them). Giver of Runes, Ephemerate, Restoration Angel and
+  Norn, Gandalf, Jace, Teferi, Nicol Bolas, Breya, Lotho and the Infinity Stones among them). Hexing Squelcher gives him ward
+  (pay 2 life) as well, so a targeted spell or ability aimed at Karn has to pay both. Ephemerate, Restoration Angel and
   Teferi's Protection save him from a removal spell (see "Protecting the engine").
 - **He is also a body.** A 5/5 with vigilance and trample attacks and still blocks. Iron Man puts a +1/+1 counter on a target
   creature for every card you draw, and Karn's own draws feed it.
@@ -105,24 +106,48 @@ The list has 66 noncommander spells and 33 lands. The packages, with the cards t
   card you draw mills each opponent for two per engine (Teferi's and Sphinx's Tutelage target one opponent each), and
   Bruvac doubles every opposing mill.
 - **Draw spells that feed them.** Brainstorm, Visions of Beyond, Stroke of Genius, Baleful Strix, Rhystic Study, Consecrated
-  Sphinx (whenever an opponent draws, you may draw two), Iron Man and Jace, Wielder of Mysteries (+1 mills two and draws one).
-  Visions of Beyond draws three when any graveyard holds twenty cards, and the mill fills the opponents' graveyards.
+  Sphinx (whenever an opponent draws, you may draw two), Iron Man, Jace, Wielder of Mysteries (+1 mills two and draws one)
+  and Nicol Bolas, Dragon-God (+1 draws one). Visions of Beyond draws three when any graveyard holds twenty cards, and the
+  mill fills the opponents' graveyards.
+- **Nicol Bolas, Dragon-God (1)** ({U}{B}{B}{B}{R}, loyalty 4). +1: you draw a card and each opponent exiles a card from their
+  hand or a permanent they control. -3: destroy target creature or planeswalker. -8: each opponent who does not control a
+  legendary creature or planeswalker loses the game. He also has every loyalty ability of the other planeswalkers on the
+  battlefield, though he can use only one loyalty ability each turn.
+  - **A repeatable draw for the mill engines.** Each +1 is a draw, and each draw mills each opponent once per engine
+    (Psychic Corrosion, the Tutelages, Bruvac doubling), turn after turn. The exile hits a card in hand or a permanent of
+    each opponent's choice.
+  - **Spot removal.** The -3 destroys a creature or planeswalker (Narset, Sheoldred, a mana creature, an opposing
+    commander), and leaves him at 1 loyalty from 4.
+  - **With Jace, Wielder of Mysteries out** he has Jace's +1: target player mills two cards (an opponent, doubled by Bruvac)
+    and you draw a card, in place of his own +1. **With Teferi, Time Raveler out** he has Teferi's +1 (you may cast sorcery
+    spells as though they had flash until your next turn) and -3 (return up to one target artifact, creature or enchantment
+    to its owner's hand, then draw a card).
+  - **What he does not do.** He is not an artifact, so he adds no colour to Karn's draw, and he has no enters trigger for
+    Elesh Norn, Gandalf or a blink to repeat. Gold-Forged Thopteryx gives him ward {2} (he is legendary), and Gandalf the
+    White lets you cast him with flash, at the end of an opponent's turn.
+  - **The colour cost is {B}{B}{B} with {U} and {R}.** Count three black sources, a blue and a red before you plan a turn
+    around him; with Leyline of the Guildpact out every land makes every colour.
 - **Burst mill (3).** Maddening Cacophony (each opponent mills eight, or half their library rounded up when kicked),
   Overture from Jidoor, Aristocratic Capital ({4}{U}{U}, one opponent mills half their library rounded down) and Brain
   Freeze (three per storm copy). Jace's +1 also mills two.
 - **Forcing the draw (2).** An empty library loses only when its owner must draw. Gleaming Splendor ({2}{W}: two target players
   each draw a card, so two opponents at once) and Stroke of Genius (the target draws X cards) make an opponent draw.
   Gleaming Splendor also makes a Treasure when an opponent draws their second card in a turn.
-- **Self-deck outlets and backup (4).** Laboratory Maniac and Jace win when you would draw from an empty library; Demonic
-  Consultation and Tainted Pact empty your library.
+- **Self-deck outlets and backup (3).** Laboratory Maniac and Jace win when you would draw from an empty library; Demonic
+  Consultation empties your library.
 - **Graveyard and storm (3).** Underworld Breach, Brain Freeze and Lotus Petal.
 - **Tutors (6) and searchers.** Demonic Tutor, Vampiric Tutor, Imperial Seal, Enlightened Tutor, Mystical Tutor and
-  Ringsight; Ranger-Captain of Eos finds a creature with mana value 1 or less (Esper Sentinel, Giver of Runes or
+  Ringsight; Ranger-Captain of Eos finds a creature with mana value 1 or less (Esper Sentinel or
   Yoshimaru); Birthing Pod turns a creature into one of mana value one higher.
-- **Protection and counters (9).** Force of Will, Counterspell, Teferi, Time Raveler, Teferi's Protection, Akroma's Will,
-  Giver of Runes, Ranger-Captain of Eos, Gold-Forged Thopteryx (ward) and Mistrise Village (the land).
-- **Removal (10).** Swords to Plowshares, Path to Exile, Solitude, Skyclave Apparition, Anguished Unmaking, Wrath of God,
-  Orcish Bowmasters, The Reaper, Dread Tiller and Breya.
+- **Protection and counters (10).** Force of Will, Counterspell, An Offer You Can't Refuse, Teferi, Time Raveler,
+  Teferi's Protection, Akroma's Will, Hexing Squelcher, Ranger-Captain of Eos, Gold-Forged Thopteryx (ward) and Mistrise
+  Village (the land). Force of Will, Counterspell and An Offer You Can't Refuse are the three true counterspells; the Offer
+  counters only a noncreature spell, costs {U}, and gives that spell's controller two Treasures. Hexing
+  Squelcher ({1}{R}, 2/2) cannot be countered itself, and while it is on the battlefield every spell you cast cannot be
+  countered and each of your other creatures (Karn, Bruvac, Elesh Norn, Gandalf, Laboratory Maniac) has ward (pay 2 life).
+  It is a creature, so a sweeper or a removal spell that pays the life answers it.
+- **Removal (10).** Swords to Plowshares, Path to Exile, Skyclave Apparition, Anguished Unmaking, Wrath of God,
+  Orcish Bowmasters, The Reaper, Dread Tiller, Breya and Nicol Bolas, Dragon-God (-3).
 - **Disruption and value on opponents' turns (3).** Rhystic Study, Esper Sentinel and Lotho, Corrupt Shirriff.
 - **Artifact mana (8).** Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, Lotus Petal, The Mind Stone, The
   Soul Stone and Cursed Mirror. Thought Vessel and Reliquary Tower remove your maximum hand size, which matters when a
@@ -143,7 +168,7 @@ is a storm turn that empties them in one burst.
   fifteen draws) 60 and 60.
 - **The order of the turn.**
   1. Engines first: Psychic Corrosion, Sphinx's Tutelage or Teferi's Tutelage, then Bruvac. A draw before them mills nothing.
-  2. A protection piece next: Teferi, Time Raveler, or Force of Will or Counterspell mana up.
+  2. A protection piece next: Teferi, Time Raveler, or Force of Will, Counterspell or An Offer You Can't Refuse mana up.
   3. Then the draw: Karn with the colours counted, a blink on Karn, Brainstorm, Visions of Beyond (three cards when a
      graveyard holds twenty) or Stroke of Genius.
 - **Count each opponent's library.** It is 99 cards minus the seven in the opening hand, minus the cards they have drawn,
@@ -172,15 +197,15 @@ is a storm turn that empties them in one burst.
 Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield (a draw from an empty library wins), and protection ready:
 
 1. Demonic Consultation ({B}) naming a card that is not in your library (the list has no basic land, so name any basic
-   land), or Tainted Pact ({1}{B}), declining every card (the list is singleton with no basic lands, so no name repeats).
-   Your library is exiled.
+   land). Your library is exiled.
 2. Draw one card: Brainstorm ({U}), Visions of Beyond ({U}), Stroke of Genius on yourself (X of 1, four mana), Jace's +1, or
    your draw step. All of these are instants except Jace, so with the Maniac already out the exile and the draw can both be
    cast at the end of an opponent's turn.
-3. If the outlet is removed in response to Consultation, name a card that is in your library instead. With Tainted Pact, take
-   a card and stop.
-- **Protect the outlet first.** Hold Teferi, Time Raveler, Force of Will, Counterspell or Giver of Runes (protection from the
-  removal spell's colour) before casting the exile. After it resolves the Maniac or Jace must survive until the draw.
+3. If the outlet is removed in response to Consultation, name a card that is in your library instead.
+- **Protect the outlet first.** Hold Teferi, Time Raveler, Force of Will, Counterspell or An Offer You Can't Refuse, or have
+  Hexing Squelcher on the battlefield (the exile cannot be countered, and the outlet has ward: pay 2 life), before casting
+  the exile. An Offer on the removal spell aimed at the outlet (an opposing Swords to Plowshares or Path to
+  Exile) keeps the outlet in play. After it resolves the Maniac or Jace must survive until the draw.
 - **It is a finish.** Cast the exile only with the draw ready, because the library is gone either way.
 - **It works at any library size,** so it is the line when Line 2 is not available.
 
@@ -206,7 +231,7 @@ Karn is a 5/5 with vigilance and trample. Iron Man, The Fire Crystal (haste) and
 
 **Turns 1-3.** Play untapped lands and artifact mana first: Sol Ring, Arcane Signet, Thought Vessel, The Mind Stone ({1}{W}),
 The Soul Stone ({1}{B}). Esper Sentinel, Baleful Strix and Gold-Forged Thopteryx are cheap artifacts that colour Karn's draw;
-Giver of Runes and Yoshimaru are one-drops. Turn 3 is the first engine: Psychic Corrosion, a Tutelage, Rhystic Study or
+Yoshimaru is a one-drop and Hexing Squelcher ({1}{R}) a turn-2 protection piece. Turn 3 is the first engine: Psychic Corrosion, a Tutelage, Rhystic Study or
 Teferi, Time Raveler. A Leyline of the Guildpact in the opening hand starts on the battlefield, so every land makes every
 colour. Hold Counterspell mana on a turn when no engine is castable.
 
@@ -221,13 +246,13 @@ doublers are in place, Line 3 when an outlet is on the battlefield and protected
 same turn you empty a library.
 
 **Hold up or go.** Go when Teferi, Time Raveler is out or the table is tapped low. Hold when open blue mana on the table
-could counter the finishing spell and you have no Teferi, Force of Will or Counterspell to answer it.
+could counter the finishing spell and you have no Teferi, Force of Will, Counterspell or An Offer You Can't Refuse to answer it.
 
 **Sequencing rules.**
 - Engines before draws. Bruvac before any mill spell.
 - Teferi, Time Raveler or a counter before the finishing spell.
 - Count the colours before Karn and the library before a mill.
-- The outlet (Laboratory Maniac or Jace) and a protection piece before Demonic Consultation or Tainted Pact.
+- The outlet (Laboratory Maniac or Jace) and a protection piece before Demonic Consultation.
 - No tutoring into Opposition Agent (see "What to tutor for").
 
 ### Mulligans
@@ -244,9 +269,9 @@ one card on the bottom for each mulligan after the free one. Karn is in the comm
 - **Six or five cards:** 2-4 lands with a blue source and two plays that cost three or less.
 - **Four cards:** keep.
 - **Ship:** 0 or 1 land, 6 or more lands, no source of {U} or {W}, a hand of only payoffs (Maddening Cacophony, Brain Freeze,
-  Laboratory Maniac, Demonic Consultation, Tainted Pact, Underworld Breach), or only five- and six-drops (Consecrated
-  Sphinx, Elesh Norn, Gandalf, Solitude).
-- **Bottom first:** Demonic Consultation and Tainted Pact (no use without the outlet), Underworld Breach, Brain Freeze,
+  Laboratory Maniac, Demonic Consultation, Underworld Breach), or only five- and six-drops (Consecrated
+  Sphinx, Elesh Norn, Gandalf, Nicol Bolas).
+- **Bottom first:** Demonic Consultation (no use without the outlet), Underworld Breach, Brain Freeze,
   Wrath of God, then the six-drops.
 - **Force of Will is free only with another blue card in hand.** Keep a blue card with it.
 
@@ -283,12 +308,12 @@ trigger, Brainstorm or your next draw step.
 - **A sweeper or Cyclonic Rift is coming:** Teferi's Protection (Mystical Tutor).
 - **An opposing graveyard near twenty cards:** Visions of Beyond (Mystical Tutor), three cards in one spell.
 - **The backup line:** Laboratory Maniac (a creature tutor), then protection, then Demonic Consultation.
-- **Ranger-Captain of Eos** finds Giver of Runes when a win piece needs protection, Esper Sentinel as a white artifact for
-  Karn's draw, or Yoshimaru. **Ringsight** finds any coloured card while Karn is on the battlefield (or any legendary
+- **Ranger-Captain of Eos** finds Esper Sentinel as a white artifact for
+  Karn's draw, or Yoshimaru (who Birthing Pod turns into Hexing Squelcher when a win piece needs protection). **Ringsight** finds any coloured card while Karn is on the battlefield (or any legendary
   creature, with Leyline of the Guildpact out); without them it finds a card sharing a colour with a legendary creature you
   control, and it cannot find a land or a colourless artifact. **Birthing Pod** ({1}{G/P}, sorcery speed) sacrifices a
-  creature and puts one of mana value one higher onto the battlefield (Yoshimaru to Gold-Forged Thopteryx or Bowmasters;
-  a two-drop to Bruvac, Flickerwisp or Laboratory Maniac; Restoration Angel to Elesh Norn, Gandalf the White or Solitude),
+  creature and puts one of mana value one higher onto the battlefield (Yoshimaru to Gold-Forged Thopteryx, Bowmasters or Hexing Squelcher;
+  a two-drop to Bruvac, Flickerwisp or Laboratory Maniac; Restoration Angel to Elesh Norn or Gandalf the White),
   with no cast to counter.
 - **Opposition Agent on the table:** no searching and no fetchlands while it is out (Arid Mesa, Flooded Strand, Marsh Flats,
   Polluted Delta, Wooded Foothills): it exiles each card you find and its controller may play them. Kill it first (Swords to
@@ -300,10 +325,12 @@ trigger, Brainstorm or your next draw step.
 
 - **Creature removal on Karn, Elesh Norn, Gandalf, Bruvac or Laboratory Maniac.**
   - Ephemerate or Restoration Angel in response saves Karn and draws again.
-  - Giver of Runes gives protection from the removal spell's colour.
+  - Hexing Squelcher gives Karn, Bruvac, Elesh Norn, Gandalf and Laboratory Maniac ward (pay 2 life), on top of Gold-Forged
+    Thopteryx's ward {2} for the legendary ones.
   - Gold-Forged Thopteryx's ward {2} taxes a targeted spell or ability.
   - Teferi's Protection phases out every permanent you control.
-  - Force of Will and Counterspell stop the spell.
+  - Force of Will and Counterspell stop the spell. An Offer You Can't Refuse stops it too when it is a noncreature spell
+    (a removal spell, a bounce spell, a sweeper), at the cost of two Treasures for its controller.
 - **Creature sweepers (Damnation, Supreme Verdict, Toxic Deluge, Blasphemous Act, Damn, The Meathook Massacre).** Teferi's
   Protection phases your permanents out. Akroma's Will with Karn on the battlefield gives your creatures indestructible and
   protection from each colour, which stops destroy effects and damage but not -X/-X (Toxic Deluge, The Meathook Massacre).
@@ -311,8 +338,8 @@ trigger, Brainstorm or your next draw step.
 - **Your own Wrath of God.** It destroys Karn, Elesh Norn, Gandalf, Bruvac and your outlets. Cast it only when you are behind
   on the board. Two ways to keep your own board: Flickerwisp exiling Karn first (he returns at the end step), or Teferi's
   Protection first (tap the mana for both spells before casting it, since phased-out lands cannot be tapped).
-- **Cyclonic Rift (overloaded, {6}{U}, returns every nonland permanent you control).** Counter it, or answer with
-  Teferi's Protection. Let Karn go to your hand, not the command zone.
+- **Cyclonic Rift (overloaded, {6}{U}, returns every nonland permanent you control).** Counter it (Force of Will,
+  Counterspell, An Offer You Can't Refuse), or answer with Teferi's Protection. Let Karn go to your hand, not the command zone.
 - **Artifact and enchantment removal:** Vandalblast overloaded ({4}{R}; Krenko, Prosper) and Abrade (Edgar Markov, Krenko),
   Reclamation Sage and Aura Shards (Chulane), Boseiju (Chulane, Kinnan, Miirym), Aura of Silence (Zur: your artifact and
   enchantment spells cost {2} more, and it can be sacrificed to destroy one). The Mind Stone and The Soul Stone are
@@ -336,10 +363,19 @@ trigger, Brainstorm or your next draw step.
 - **Force of Will** ({3}{U}{U} instant; or pay 1 life and exile a blue card from your hand). Counter target spell: the
   finishing spell or an answer to Karn. Do not pay the life with Exquisite Blood on the table.
 - **Counterspell** ({U}{U} instant). Any spell.
+- **An Offer You Can't Refuse** ({U} instant). Counter target noncreature spell; its controller creates two Treasure tokens.
+  - **What it answers:** a counterspell aimed at your finishing spell, Cyclonic Rift, Commandeer, a sweeper (Toxic Deluge,
+    Damnation; not Supreme Verdict, which cannot be countered), a lock piece (Rule of Law, Blood Moon, Winter Orb, Back to
+    Basics) or a combo piece (Basalt Monolith, Isochron Scepter, a tutor).
+  - **When to hold it:** for the spell that matters, not for early ramp: the two Treasures are extra mana for that player.
+  - **When it is wrong:** it cannot stop a creature spell (Craterhoof Behemoth, Hullbreaker Horror) or an ability, and it
+    feeds a player whose engine wants Treasures: Kinnan adds a second mana whenever its controller taps a Treasure, and Urza
+    taps each Treasure for {U} and counts it as an artifact for his Construct.
+  - **With Hexing Squelcher out** your own spells cannot be countered, and neither can the Offer. Use the Offer then on the
+    spells Squelcher does not stop: Cyclonic Rift, Commandeer, a sweeper or a lock piece.
+  - **With Teferi, Time Raveler out** opponents cannot respond on your turn, so the Offer is for their turn.
 - **Swords to Plowshares** ({W}) and **Path to Exile** ({W}), both instants. Exile a creature: Sheoldred, Opposition Agent,
   Krenko, Grand Abolisher, a combo creature in response. Their controller gains life (Swords) or fetches a land (Path).
-- **Solitude** ({3}{W}{W}, flash; or exile a white card from your hand to cast it for free, and it is sacrificed as it
-  enters). Exile a creature; its controller gains life equal to its power. Elesh Norn doubles it.
 - **Anguished Unmaking** ({1}{W}{B} instant). Exile target nonland permanent and lose 3 life: Exquisite Blood, Narset,
   Smothering Tithe, Blood Moon, an artifact. Aimed at Exquisite Blood, it is exiled before the 3 life is lost.
 - **Akroma's Will** ({3}{W} instant). With Karn on the battlefield choose both: flying, vigilance and double strike, and
@@ -356,8 +392,9 @@ trigger, Brainstorm or your next draw step.
 - **Ranger-Captain of Eos** (sacrifice). Your opponents cannot cast noncreature spells this turn: the answer to a counterspell
   deck on the turn you cast the finishing spell. It does not stop a creature spell or an ability.
 - **Mistrise Village** ({U}, {T}). The next spell you cast this turn cannot be countered.
-- **Giver of Runes** ({T}). Another creature you control gains protection from a colour or from colourless: use it in
-  response to a removal spell.
+- **Hexing Squelcher** ({1}{R}). It has no activated ability: while it is out your spells cannot be countered, and the Squelcher and each other
+  creature you control have ward (pay 2 life). It does not stop Commandeer (it takes a spell, it does not counter it),
+  Cyclonic Rift or a flash creature, so Teferi, Time Raveler is still the answer to those.
 - **Teferi, Time Raveler.** Opponents can cast spells only when they could cast a sorcery, so at no time can they respond to
   a spell you cast: no counterspell, no Cyclonic Rift, no Commandeer, no flash creature. Its −3 returns an artifact,
   creature or enchantment (Blood Moon or Aluren go back to hand) and draws a card; it cannot take a planeswalker such as Narset.
@@ -369,10 +406,11 @@ is the cards and plans against each commander.
 
 **Against counter decks** (Yuriko, Kinnan, Urza, Zur, Chulane, Miirym). Teferi, Time Raveler first, then the finishing spell:
 they cannot cast Counterspell, Mana Drain, Force of Negation, Fierce Guardianship or Cyclonic Rift on your turn. Force of Will,
-Counterspell, Mistrise Village and Ranger-Captain of Eos cover the rest.
+Counterspell, An Offer You Can't Refuse (a counter for a noncreature spell), Mistrise Village and Ranger-Captain of Eos
+cover the rest.
 
 **Against combat decks** (Edgar Markov, Krenko, Miirym, Chulane). Baleful Strix, Restoration Angel and Elesh Norn block.
-Swords to Plowshares, Path to Exile and Solitude take the commander, Wrath of God clears the board, and Akroma's Will
+Swords to Plowshares and Path to Exile take the commander, Wrath of God clears the board, and Akroma's Will
 gives your blockers protection from each colour. Elesh Norn, Mother of Machines stops their enters triggers.
 
 - **Chulane, Teller of Tales** (t4, green-white-blue creature value). *Whenever you cast a creature spell, draw a card, then you
@@ -409,7 +447,7 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
   - **Their threat:** Opposition Agent (flash: it takes what you search for), Dauthi Voidwalker (a 3/2 shadow creature: your
     cards go to exile instead of your graveyard), Bolas's Citadel with Aetherflux Reservoir, Underworld Breach, Toxic
     Deluge, Blasphemous Act, Vandalblast.
-  - **Your plan:** kill Opposition Agent and Dauthi Voidwalker on sight (Swords, Path, Solitude, Skyclave Apparition; Baleful
+  - **Your plan:** kill Opposition Agent and Dauthi Voidwalker on sight (Swords, Path, Skyclave Apparition; Baleful
     Strix cannot block the shadow creature). Do not tutor under the Agent. Skyclave Apparition answers Aetherflux Reservoir
     and Anguished Unmaking answers Bolas's Citadel. With Voidwalker out your own graveyard stays empty, so Underworld Breach
     has no fuel, while Visions of Beyond still counts their graveyard. Keep the mill engines (enchantments) as the plan
@@ -426,8 +464,10 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
     more, and {3} untaps it, which is infinite colourless mana; then Hullbreaker Horror or Walking Ballista. Counters: Mana
     Drain, Force of Will, Force of Negation, Counterspell, Pact of Negation, Flusterstorm, Swan Song, Fierce Guardianship;
     Spellskite redirects a targeted spell to itself. **Consecrated Sphinx is in their list: each card you draw gives them two.**
+    Basalt Monolith and Mana Drain are noncreature spells An Offer You Can't Refuse can counter, but Kinnan doubles the mana from each
+    Treasure it gives them.
   - **Your plan:** kill Kinnan and the mana creatures (Orcish Bowmasters, Dread Tiller, The Reaper) and remove Consecrated
-    Sphinx before a big draw (Swords, Path, Solitude). Teferi, Time Raveler stops every counter on your turn, Force of Negation
+    Sphinx before a big draw (Swords, Path). Teferi, Time Raveler stops every counter on your turn, Force of Negation
     (free on your turn) included.
 - **Urza, Lord High Artificer** (t5, mono-blue artifacts).
   - **Their threat:** Isochron Scepter (imprinting Dramatic Reversal) with mana artifacts, Mystic Forge, The One Ring (protection
@@ -436,25 +476,27 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
     of Negation, Counterspell, Pact of Negation, Swan Song, Fierce Guardianship.
   - **Your plan:** remove Narset before Karn's trigger (Skyclave Apparition, Anguished Unmaking, or attack it with Karn).
     Skyclave Apparition also answers Isochron Scepter, Winter Orb, Static Orb, Back to Basics and Urza. Under Back to Basics
-    rely on artifact mana. Teferi, Time Raveler on your turn for the counters.
+    rely on artifact mana. Teferi, Time Raveler on your turn for the counters. The two Treasures An Offer You Can't Refuse
+    gives are artifacts Urza taps for {U}, so keep the Offer for a counter aimed at your finishing spell, Winter Orb or
+    Back to Basics, not for a cheap artifact.
 - **Miirym, Sentinel Wyrm** (t5, blue-red-green Dragons).
   - **Their threat:** Dragons (Goldspan Dragon, Terror of the Peaks, Old Gnawbone, Atarka, World Render) copied by Miirym, ramp,
     Panharmonicon. Cyclonic Rift, Blasphemous Act, counters (Mana Drain, Counterspell, Fierce Guardianship); Heroic Intervention protects their board.
-  - **Your plan:** Elesh Norn, Mother of Machines stops Miirym's copy and Terror of the Peaks's damage. Swords, Path and Solitude
+  - **Your plan:** Elesh Norn, Mother of Machines stops Miirym's copy and Terror of the Peaks's damage. Swords and Path
     on the first Dragon; Wrath of God and Akroma's Will protect the board; Baleful Strix and Restoration Angel block fliers.
 - **Yawgmoth, Thran Physician** (t5, mono-black aristocrats).
   - **Their threat:** sacrifice outlets (Yawgmoth, Ashnod's Altar, Phyrexian Altar) with Blood Artist, Gray Merchant of
     Asphodel and Grave Pact; Reanimate and Animate Dead take a creature card from any graveyard. **Sheoldred, the Apocalypse:
     each card you draw costs you 2 life. Orcish Bowmasters: 1 damage for each extra card you draw.** Toxic Deluge, Damnation,
     The Meathook Massacre; Dauthi Voidwalker, Bojuka Bog.
-  - **Your plan:** kill Sheoldred and Bowmasters before Karn's trigger (Swords, Path, Solitude). Mill puts creatures into their
+  - **Your plan:** kill Sheoldred and Bowmasters before Karn's trigger (Swords, Path). Mill puts creatures into their
     graveyard for Reanimate and Animate Dead: mill in one turn (Line 2) and finish, rather than over several turns.
 - **Zur the Enchanter** (t5, white-blue-black enchantment control).
   - **Their threat:** Zur (flying; when it attacks, it searches for an enchantment with mana value 3 or less and puts it onto the
     battlefield), then Rule of Law and Eidolon of Rhetoric (one spell a turn each), Propaganda, Ghostly Prison, Rest in Peace,
     Narset, Aura of Silence, Smothering Tithe, Opposition Agent, Drannith Magistrate, Grand Abolisher. Counters: Mana Drain,
     Force of Will, Counterspell, Swan Song, Dovin's Veto. Sweepers: Toxic Deluge, Supreme Verdict. Thassa's Oracle is in the list.
-  - **Your plan:** kill Zur before it attacks (Swords, Path, Solitude) and answer the lock enchantments with Skyclave Apparition
+  - **Your plan:** kill Zur before it attacks (Swords, Path) and answer the lock enchantments with Skyclave Apparition
     and Anguished Unmaking. Rule of Law and Eidolon stop Brain Freeze and a second spell in a turn, not your draws: the
     mill engines and Karn still work. Rest in Peace exiles milled cards, but the libraries still empty.
 
@@ -462,9 +504,9 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
 
 1. Casting Karn with fewer than three colours among your other artifacts. Count first.
 2. Drawing before the mill engines or Bruvac are on the battlefield.
-3. Casting the finishing spell into open counters without Teferi, Time Raveler, Force of Will or Counterspell.
+3. Casting the finishing spell into open counters without Teferi, Time Raveler, Force of Will, Counterspell or An Offer You Can't Refuse.
 4. Emptying a library and not forcing the draw on the same turn, especially against Chulane and Zur (Thassa's Oracle).
-5. Casting Demonic Consultation or Tainted Pact with no Laboratory Maniac or Jace in play, or with no draw ready.
+5. Casting Demonic Consultation with no Laboratory Maniac or Jace in play, or with no draw ready.
 6. Drawing with Consecrated Sphinx and the engines until your own library is a few cards: stop at the number you can afford.
 7. Putting Karn into the command zone when you blink him yourself.
 8. Tutoring or fetching with Opposition Agent on the table.
@@ -486,23 +528,23 @@ Overture first exiles it with permission to play the land later. Keep early colo
 ## Bracket and Rule 0
 
 Disclose the 11 Game Changers, Bruvac with kicked Maddening Cacophony, the graveyard/storm package, the empty-library
-win replacements and the self-deck backup with Demonic Consultation and Tainted Pact. These are the current packages.
+win replacements and the self-deck backup with Demonic Consultation. These are the current packages.
 
 ## Decklist by type (100)
 
 **Commander (1).** Karn, Gilded Guardian
 
-**Creatures (22).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Giver of Runes, Gold-Forged Thopteryx, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, Solitude, The Reaper, King No More, Yoshimaru, Ever Faithful
+**Creatures (21).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Gold-Forged Thopteryx, Hexing Squelcher, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, The Reaper, King No More, Yoshimaru, Ever Faithful
 
 **Enchantments (8).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Sphinx's Tutelage, Teferi's Tutelage, Teleportation Circle, Underworld Breach
 
 **Artifacts (12).** Arcane Signet, Birthing Pod, Coalition Relic, Conjurer's Closet, Cursed Mirror, Infinite Guideline Station, Lotus Petal, Sol Ring, The Fire Crystal, The Mind Stone, The Soul Stone, Thought Vessel
 
-**Instants (17).** Akroma's Will, Anguished Unmaking, Brain Freeze, Brainstorm, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Stroke of Genius, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Visions of Beyond
+**Instants (17).** Akroma's Will, An Offer You Can't Refuse, Anguished Unmaking, Brain Freeze, Brainstorm, Counterspell, Demonic Consultation, Enlightened Tutor, Ephemerate, Force of Will, Mystical Tutor, Path to Exile, Stroke of Genius, Swords to Plowshares, Teferi's Protection, Vampiric Tutor, Visions of Beyond
 
 **Sorceries (5).** Demonic Tutor, Imperial Seal, Maddening Cacophony, Ringsight, Wrath of God
 
-**Planeswalkers (2).** Jace, Wielder of Mysteries, Teferi, Time Raveler
+**Planeswalkers (3).** Jace, Wielder of Mysteries, Nicol Bolas, Dragon-God, Teferi, Time Raveler
 
 **Lands (33).** Arid Mesa, Badlands, Battlefield Forge, Bayou, Blood Crypt, Breeding Pool, Caves of Koilos, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hallowed Fountain, Jidoor, Aristocratic Capital // Overture, Mana Confluence, Marsh Flats, Mistrise Village, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Reliquary Tower, Sacred Foundry, Savannah, Scrubland, Steam Vents, Taiga, Temple Garden, Tropical Island, Tundra, Underground Sea, Volcanic Island, Watery Grave, Wooded Foothills
 
@@ -510,6 +552,7 @@ win replacements and the self-deck backup with Demonic Consultation and Tainted 
 
 ```
 1 Akroma's Will
+1 An Offer You Can't Refuse
 1 Anguished Unmaking
 1 Arcane Signet
 1 Arid Mesa
@@ -543,11 +586,11 @@ win replacements and the self-deck backup with Demonic Consultation and Tainted 
 1 Flooded Strand
 1 Force of Will
 1 Gandalf the White
-1 Giver of Runes
 1 Gleaming Splendor
 1 Godless Shrine
 1 Gold-Forged Thopteryx
 1 Hallowed Fountain
+1 Hexing Squelcher
 1 Imperial Seal
 1 Infinite Guideline Station
 1 Iron Man, Armored Avenger
@@ -563,6 +606,7 @@ win replacements and the self-deck backup with Demonic Consultation and Tainted 
 1 Marsh Flats
 1 Mistrise Village
 1 Mystical Tutor
+1 Nicol Bolas, Dragon-God
 1 Orcish Bowmasters
 1 Overgrown Tomb
 1 Path of Ancestry
@@ -581,13 +625,11 @@ win replacements and the self-deck backup with Demonic Consultation and Tainted 
 1 Scrubland
 1 Skyclave Apparition
 1 Sol Ring
-1 Solitude
 1 Sphinx's Tutelage
 1 Steam Vents
 1 Stroke of Genius
 1 Swords to Plowshares
 1 Taiga
-1 Tainted Pact
 1 Teferi's Protection
 1 Teferi's Tutelage
 1 Teferi, Time Raveler
