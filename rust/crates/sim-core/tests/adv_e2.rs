@@ -150,11 +150,27 @@ fn marchesas_cards_have_the_printed_mana_value_and_black_symbols() {
     assert!(d.is_empty() && m.is_empty(), "devotion {d:?}, mana value {m:?}");
 }
 
+#[test]
+fn live_kicker_cards_have_the_printed_mana_value_and_black_symbols() {
+    let decks: Value = serde_json::from_slice(&std::fs::read(data_dir().join("decks.json")).unwrap()).unwrap();
+    let cache = scryfall();
+    let names = ["mine", "pool"]
+        .into_iter()
+        .flat_map(|key| decks[key].as_array().unwrap())
+        .flat_map(|deck| deck["cards"].as_array().unwrap())
+        .filter_map(Value::as_str)
+        .filter(|name| cache[name.to_lowercase()]["oracle_text"].as_str().is_some_and(|t| t.to_lowercase().contains("kicker")))
+        .map(str::to_string)
+        .collect();
+    let (d, m) = audit_rows(Some(&names));
+    assert!(d.is_empty() && m.is_empty(), "devotion {d:?}, mana value {m:?}");
+}
+
 /// Grim Servant searches for "mana value less than or equal to your devotion": a library card's mana value is its printed
 /// one (CR 202.3; a split card in the library has the combined value, CR 708.4). The engine's `cmc` is wrong for a few
 /// cards (kicker and alternative-cost cards read as the sum, Phyrexian-only and split cards as less)
 #[test]
-#[ignore = "BUG (pre-existing card data, not this diff): CardDef::cmc differs from the printed mana value for 10 cards (Spite // Malice 4 not 8, Wear // Tear 2 not 3, Gitaxian Probe 0 not 1, Bloodchief's Thirst 4 not 1 ...); none is in the Marchesa deck, so the Servant is wrong only in a library holding one"]
+#[ignore = "BUG (pre-existing card data, not this diff): CardDef::cmc differs from the printed mana value for 9 cards (Spite // Malice 4 not 8, Wear // Tear 2 not 3, Gitaxian Probe 0 not 1 ...); none is in the Marchesa deck, so the Servant is wrong only in a library holding one"]
 fn every_card_has_its_printed_mana_value_and_black_symbols() {
     let (d, m) = audit_rows(None);
     assert!(d.is_empty() && m.is_empty(), "devotion {d:?}, mana value {m:?}");

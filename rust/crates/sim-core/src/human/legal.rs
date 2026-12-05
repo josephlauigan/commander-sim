@@ -169,9 +169,6 @@ pub fn cost_changers(g: &Game, p: PlayerId, c: CardId) -> String {
 /// person chooses mana or life as they cast it: `phyrexian_ways`). The engine stores a few cards at the cost the AI
 /// always pays; the person pays the printed cost.
 pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    if nm(g, c) == "Bloodchief's Thirst" {
-        return (0, "B".into()); // {B}; kicker {2}{B} for a target over mana value 2
-    }
     let (gn, mut pips) = engine::mana::cost_of(g, p, c);
     let d = g.db.get(c);
     let mut seen = vec![];
