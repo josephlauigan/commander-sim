@@ -62,6 +62,7 @@
 # 2026-12-03 (JD): Thraximundar: Triskelion (his copy, `have`; it leaves no spare record) out for Scuttlemutt (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"), to remove the two-card Mikaeus + Triskelion infinite combo.
 # 2026-12-03 (JD): Ur-Dragon: Scourge of Valkas (`proxy`) out for Emrakul, the Aeons Torn (his copy, `have`; it leaves the Karn, Legacy Reforged deck, which now plays Emrakul, the Exigent Doom). Emrakul is banned in Commander: `allow_banned` in `data/my_decks.toml`.
 # 2026-12-04 (JD): Thraximundar deck: Emet-Selch of the Third Seat replaces Thraximundar as the commander, with 21 pairs (his choice, not simulated; the deck key stays `thraximundar`). Out: Thraximundar, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Nibelheim Aflame, Goblin Bombardment, Rakdos Signet, Gamble, Marchesa, the Black Rose, Hexing Squelcher, Nicol Bolas, Dragon-God, Luxury Suite, Sulfur Falls, Crumbling Necropolis, Shivan Reef (all `have` or `proxy` records leave this deck; none goes to a spare list; Badlands, Blood Crypt, Steam Vents, Volcanic Island and both Mountains leave too, and basics are never recorded). In: Toxic Deluge, Altar of Dementia, Dimir Signet, Read the Bones, Urborg, Tomb of Yawgmoth and Marsh Flats (he owns them: `have`); Emet-Selch of the Third Seat, Bloodchief's Thirst, Extinguish the Light, Lethal Throwdown, Necromantic Selection, Rewrite Regrets, Susurian Voidborn, Sephiroth, Planet's Heir, Treno, Dark City and Bojuka Bog are `proxy`, PROVISIONAL: JD did not say whether he owns them (JD to confirm). The Ur-Dragon deck's `Chaos Warp` record drops `copies = 2` (the other copy left the Thraximundar deck and is in no deck).
+# 2026-12-05 (JD): Tymna/Thrasios deck: Snapcaster Mage (`have`; moves to the Thraximundar deck) out for Yawgmoth's Will (`proxy`, PROVISIONAL: his real copy is `have` in the Sheoldred deck and he has not said which deck keeps it).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -279,7 +280,6 @@ have = [
   "Reality Shift",
   "Rings of Brighthearth",
   "Silence",
-  "Snapcaster Mage",
   { card = "Sol Ring", copies = 4 },
   "Staff of Domination",
   { card = "Swords to Plowshares", copies = 2 },
@@ -344,6 +344,7 @@ proxy = [
   "Verdant Catacombs",
   "Watery Grave",
   "Windswept Heath",
+  "Yawgmoth's Will",
 ]
 missing = []
 
