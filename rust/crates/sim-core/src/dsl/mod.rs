@@ -1730,7 +1730,9 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
             && g.perm(x).owner == q
             && !srcs.contains(&x)
         {
-            srcs.push(x); // "when ~ dies"
+            // "when ~ dies" and "whenever ~ or another creature dies": a dying permanent's own abilities look back in
+            // time (CR 603.10a); "another" is `trigger_matches`' `other` check
+            srcs.push(x);
         }
         for src in srcs {
             let x = g.perm(src);
@@ -1739,11 +1741,8 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
                 continue;
             }
             for (idx, a) in abilities(g, cd).iter().enumerate() {
-                let Ability::Triggered { event: ev, source, .. } = a else { continue };
+                let Ability::Triggered { event: ev, .. } = a else { continue };
                 if ev != event {
-                    continue;
-                }
-                if Some(src) == kw.dying && !g.perm(src).on_bf && source.as_deref() != Some("self") {
                     continue;
                 }
                 let reps = trigger_copies(g, q, event, kw);

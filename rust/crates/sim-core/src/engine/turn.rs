@@ -34,6 +34,30 @@ pub(crate) fn opp_taps_nonbasic(g: &Game, p: PlayerId) -> bool {
     cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
 }
 
+/// "As this land enters, you may pay 3 life. If you don't, it enters tapped." for modal card c played as its land face
+/// `face` by p: true if it enters tapped. Nothing is asked or paid with Spelunking out or under Blood Moon (it enters
+/// untapped), under an opposing Thalia, Heretic Cathar or Archon of Emeria (it enters tapped whatever is paid), or while
+/// p's life can't change; otherwise a person is asked (with 3 or more life) and the AI decides (`pays_for_land`). The
+/// life is paid here; the caller runs `life::check_state` after the land play.
+pub(crate) fn modal_land_pay3_tapped(g: &mut Game, p: PlayerId, c: CardId, face: &str) -> Res<bool> {
+    let free = crate::impls::t12_windgrace::lands_enter_untapped(g, p) || crate::engine::mana::moon_card(g, c);
+    let forced = !free && opp_taps_nonbasic(g, p);
+    let can_pay = !g.player(p).life_locked;
+    let paid = !free
+        && !forced
+        && can_pay
+        && if crate::human::is_human(g, p) {
+            g.player(p).life >= 3
+                && crate::human::choices::yes_no(g, p, &format!("{face}: pay 3 life so it enters untapped?"))?
+        } else {
+            pays_for_land(g, p, c, 3)
+        };
+    if paid {
+        lose_life(g, p, 3, Some(p), "other", None)?;
+    }
+    Ok(!paid && !free)
+}
+
 /// does land cd enter tapped for p? Python's `land_enters_tapped`
 pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     let d = g.db.get(cd);
@@ -351,10 +375,19 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
 
 /// put land card c (already taken from its zone) onto the battlefield as p's land drop. Python's `play_land_card`.
 pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
+    play_land_card_tapped(g, p, c, how, None)
+}
+
+/// `play_land_card`, with the tapped state decided by the caller (`Some`: a modal land's own "pay 3 life or tapped" or
+/// "enters tapped", already settled; `None`: the land's own rules, as `play_land_card`). The land is tapped as it
+/// enters, so what runs as it enters (its enters ability, City of Traitors, landfall, the land-play event) sees it
+/// tapped.
+pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, tapped: Option<bool>) -> Res {
     trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
     let rule = g.db.get(c).enters_rule;
-    let l = match rule {
-        Some(EnterRule::Pay(n))
+    let l = match (tapped, rule) {
+        (Some(t), _) => g.add_land(p, c, t),
+        (None, Some(EnterRule::Pay(n)))
             if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             let paid = if crate::human::is_human(g, p) {
@@ -369,7 +402,7 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
             }
             g.add_land(p, c, !paid)
         }
-        _ => {
+        (None, _) => {
             let tapped = land_enters_tapped(g, p, c);
             g.add_land(p, c, tapped)
         }
