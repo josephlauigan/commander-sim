@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""Regenerate scripts/test-impact.json: which repository data each test binary reads.
+
+For every test executable cargo reports (`cargo test --release --no-run --message-format=json`: each integration test
+target, each crate's --lib unit tests, each --bin unit test) this runs the executable once under strace, with the
+working directory and CARGO_MANIFEST_DIR cargo gives it, and records the data paths inside the repository it opens,
+stats or lists. Compile-time inputs (include_str! / include_bytes! files) come from the rustc dependency files.
+scripts/test-select uses the manifest to run only the tests a list-only change can affect. See
+documents/test-selection.md.
+
+  scripts/test-impact-gen [--jobs N] [--timeout SECS] [--out FILE] [--build-json FILE]
+
+Python standard library only. Heavy: it builds the whole test suite and runs it under strace (about 40 to 90 GB of
+build output, tens of minutes), so it re-runs itself under the 24 GB memory cap (systemd-run) and refuses to start
+below 160 GB of free disk. A test that fails, times out or needs something missing here (network, an environment
+variable) does not stop the run: the reads seen so far are kept and the binary goes in the "incomplete" list, which
+the selector always runs.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+RUST = os.path.join(ROOT, "rust")
+MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
+MIN_FREE_GB = 160
+CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
+STRACE_CALLS = "openat,open,openat2,stat,newfstatat,statx,access,readlink,getdents64"
+KEEP_PREFIXES = ("data/", "decklists/", "audit/", "tests/fixtures/", "scripts/", "documents/")
+SKIP_PREFIXES = ("rust/target/", ".git/")
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def keep(rel):
+    """a repo-relative path worth recording as a data input of a test"""
+    if rel.startswith(SKIP_PREFIXES) or rel in ("", ".") or rel.endswith(".tmp"):
+        return False  # scratch files (a test's own temporary output, named by process id) are not inputs
+    if rel.startswith(KEEP_PREFIXES):
+        return True
+    m = re.match(r"rust/crates/[^/]+/tests(/.*)?$", rel)
+    return bool(m)
+
+
+def rel_to_root(path, cwd=None):
+    if not os.path.isabs(path):
+        path = os.path.join(cwd or ROOT, path)
+    path = os.path.normpath(path)
+    if path == ROOT:
+        return ""
+    if not path.startswith(ROOT + os.sep):
+        return None
+    return path[len(ROOT) + 1:]
+
+
+# ---------------------------------------------------------------- strace parsing
+_STR = r'"((?:[^"\\]|\\.)*)"'
+RE_AT = re.compile(r"^(?:\d+\s+)?(openat2?|newfstatat|statx|readlinkat|faccessat2?)\((AT_FDCWD|\d+)(?:<[^>]*>)?,\s*" + _STR + r"(.*)$")
+RE_PLAIN = re.compile(r"^(?:\d+\s+)?(open|stat|lstat|access|readlink)\(" + _STR + r"(.*)$")
+
+
+def unescape(s):
+    if "\\" not in s:
+        return s
+    try:
+        return s.encode("latin-1", "backslashreplace").decode("unicode_escape")
+    except Exception:
+        return s
+
+
+def parse_strace(path, cwd):
+    """-> (files, dirs): repo-relative paths opened or stat'd, and directories opened to be listed"""
+    files, dirs = set(), set()
+    with open(path, errors="replace") as fh:
+        for line in fh:
+            if "resumed>" in line.split("(")[0] or " resumed>" in line[:40]:
+                continue
+            m = RE_AT.match(line)
+            if m:
+                call, dirfd, p, rest = m.group(1), m.group(2), unescape(m.group(3)), m.group(4)
+                if dirfd != "AT_FDCWD" and not p.startswith("/"):
+                    continue  # relative to a directory fd we do not track
+            else:
+                m = RE_PLAIN.match(line)
+                if not m:
+                    continue
+                call, p, rest = m.group(1), unescape(m.group(2)), m.group(3)
+            rel = rel_to_root(p, cwd)
+            if rel is None or not keep(rel):
+                continue
+            if call.startswith("open") and "O_DIRECTORY" in rest:
+                if not re.search(r"=\s*-\d", rest):
+                    dirs.add(rel)
+            else:
+                files.add(rel)
+    return files, dirs
+
+
+# ---------------------------------------------------------------- compile-time inputs (.d files)
+def parse_depfile(path):
+    """the dependency list of a rustc/cargo .d file (Makefile syntax, spaces escaped with a backslash)"""
+    try:
+        text = open(path, errors="replace").read()
+    except OSError:
+        return []
+    text = text.replace("\\\n", " ")
+    out = []
+    for line in text.splitlines():
+        if ": " not in line:
+            continue
+        deps = line.split(": ", 1)[1]
+        deps = deps.replace("\\ ", "\x00")
+        out.extend(d.replace("\x00", " ") for d in deps.split() if d)
+    return out
+
+
+def data_inputs(deps):
+    """repo-relative data files (not Rust source, not build output) among dependency-file entries"""
+    out = set()
+    for d in deps:
+        rel = rel_to_root(d, RUST)
+        if rel is None or rel.startswith(SKIP_PREFIXES) or rel.endswith(".rs") or rel == "":
+            continue
+        if os.path.isdir(os.path.join(ROOT, rel)):
+            continue
+        out.add(rel)
+    return out
+
+
+def build_rerun_dirs(pkg_name):
+    """paths a build script asked cargo to watch (rerun-if-changed), as repo-relative; directories end in /"""
+    out = set()
+    base = os.path.join(RUST, "target", "release", "build")
+    if not os.path.isdir(base):
+        return out
+    for d in os.listdir(base):
+        if not d.startswith(pkg_name + "-"):
+            continue
+        outp = os.path.join(base, d, "output")
+        if not os.path.isfile(outp):
+            continue
+        manifest_dir = None
+        for line in open(outp, errors="replace"):
+            m = re.match(r"cargo:rerun-if-changed=(.*)$", line.strip())
+            if not m:
+                continue
+            p = m.group(1)
+            rel = rel_to_root(p, os.path.join(RUST, "crates", pkg_name)) if not os.path.isabs(p) else rel_to_root(p)
+            if rel is None or rel.startswith(SKIP_PREFIXES) or rel.endswith(".rs") or rel == "":
+                continue
+            full = os.path.join(ROOT, rel)
+            out.add(rel + "/" if os.path.isdir(full) else rel)
+    return out
+
+
+# ---------------------------------------------------------------- test sources (plan-stem mentions)
+def source_text(crate_dir, name, kind):
+    """the text of a test target's own sources: its file plus the helper modules it declares"""
+    tdir = os.path.join(crate_dir, "tests")
+    texts = []
+    main = os.path.join(tdir, name + ".rs")
+    if not os.path.isfile(main):
+        main = os.path.join(tdir, name, "main.rs")
+    if kind != "test" or not os.path.isfile(main):
+        return ""
+    src = open(main, errors="replace").read()
+    texts.append(src)
+    for m in re.finditer(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:pub\s+)?mod\s+\w+;|^\s*(?:pub\s+)?mod\s+(\w+);', src, re.M):
+        if m.group(1):
+            p = os.path.normpath(os.path.join(os.path.dirname(main), m.group(1)))
+            cands = [os.path.dirname(p)]
+        else:
+            cands = [os.path.join(tdir, m.group(2) + ".rs"), os.path.join(tdir, m.group(2))]
+        for c in cands:
+            if os.path.isfile(c):
+                texts.append(open(c, errors="replace").read())
+            elif os.path.isdir(c):
+                for dp, _, fns in os.walk(c):
+                    for fn in sorted(fns):
+                        if fn.endswith(".rs"):
+                            texts.append(open(os.path.join(dp, fn), errors="replace").read())
+    return "\n".join(texts)
+
+
+# a deck-aware reading of a test's sources, for the catalog files every test loads (decks.json, cards.json): a test
+# that only looks up a few cards and seats a few named decks does not depend on the other decks.
+T_ENUM = re.compile(r"\bdecks\s*\(\s*\)|\btier\s*\(|load_decks|RawDeck|\bData::|\brun::|\bmy_decks|\bsimulate")
+T_USE = re.compile(r"\b(?:table\w*|seat|play\w*|deck)\s*\(")
+T_CARDS = re.compile(r"\bdb\w*(?:\(\))?\s*\.iter\(\s*\)|\bin\s+&?\s*(?:testkit::)?db\b|\bData::")
+
+
+def analyse(pkg_name, kind, reads, text, vocab):
+    """-> (keys named in the sources, scans_decks, scans_cards). A scan flag means "may depend on every deck / card":
+    set for every binary outside sim-core's integration tests (their library calls load whole catalogs inside), and for a
+    sim-core test that calls a deck enumerator, or loads decks without seating one by name."""
+    uses = sorted(k for k in vocab if re.search(r"(?<![A-Za-z0-9_-])" + re.escape(k) + r"(?![A-Za-z0-9_-])", text))
+    reads_decks = "data/decks.json" in reads
+    reads_cards = "data/cards.json" in reads or "data/scryfall_cache.json" in reads
+    whole = pkg_name != "sim-core" or kind != "test"
+    scans_decks = reads_decks and (whole or bool(T_ENUM.search(text)) or not T_USE.search(text))
+    scans_cards = reads_cards and (whole or bool(T_CARDS.search(text)))
+    return uses, scans_decks, scans_cards
+
+
+# ---------------------------------------------------------------- running one binary
+ACTIVE = set()  # process groups of the test runs in flight, killed if the generator is stopped
+
+
+def stop_all(signum, _frame, tmpdir=None):
+    for pg in list(ACTIVE):
+        try:
+            os.killpg(pg, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    if tmpdir:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    sys.exit(128 + signum)
+
+
+def run_one(exe, cwd, env, timeout, tmpdir):
+    out = os.path.join(tmpdir, os.path.basename(exe) + ".strace")
+    cmd = ["strace", "-f", "-qq", "-s", "4096", "-e", "trace=" + STRACE_CALLS, "-e", "signal=none", "-o", out, exe]
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    ACTIVE.add(p.pid)
+    status = "ok"
+    try:
+        rc = p.wait(timeout=timeout)
+        if rc != 0:
+            status = f"exit {rc}"
+    except subprocess.TimeoutExpired:
+        status = "timeout"
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        p.wait()
+    ACTIVE.discard(p.pid)
+    files, dirs = parse_strace(out, cwd)
+    try:
+        os.unlink(out)
+    except OSError:
+        pass
+    return files, dirs, status
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--jobs", type=int, default=4, help="test binaries run at once (default 4)")
+    ap.add_argument("--timeout", type=int, default=1800, help="seconds per binary before it is cut off and listed incomplete")
+    ap.add_argument("--out", default=MANIFEST)
+    ap.add_argument("--build-json", help="reuse a saved `cargo test --release --no-run --message-format=json` output")
+    ap.add_argument("--no-cap", action="store_true", help="do not re-run under systemd-run's memory cap")
+    args = ap.parse_args()
+
+    if not args.no_cap and not os.environ.get("TEST_IMPACT_GEN_CAPPED") and shutil.which("systemd-run"):
+        os.environ["TEST_IMPACT_GEN_CAPPED"] = "1"
+        os.execvp(CAP[0], CAP + [sys.executable] + sys.argv)
+    st = os.statvfs(ROOT)
+    free_gb = st.f_bavail * st.f_frsize // 2**30
+    if free_gb < MIN_FREE_GB:
+        sys.exit(f"test-impact-gen: {free_gb} GB free, at least {MIN_FREE_GB} GB needed; free space first")
+
+    env0 = dict(os.environ)
+    env0["CARGO_PROFILE_RELEASE_DEBUG"] = "0"  # as CI does: no line tables, much smaller binaries
+    if args.build_json:
+        build_lines = open(args.build_json).read().splitlines()
+    else:
+        log("building the test binaries (cargo test --release --no-run) ...")
+        r = subprocess.run(["cargo", "test", "--release", "--no-run", "--message-format=json"], cwd=RUST, env=env0,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr[-4000:])
+            sys.exit("test-impact-gen: the build failed")
+        build_lines = r.stdout.splitlines()
+    meta = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"], cwd=RUST, env=env0,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if meta.returncode != 0:
+        sys.exit("test-impact-gen: cargo metadata failed: " + meta.stderr[-500:])
+    packages = {p["name"]: p for p in json.loads(meta.stdout)["packages"]}
+    ws_names = set(packages)
+    deps = {n: sorted(d["name"] for d in p["dependencies"] if d["name"] in ws_names) for n, p in packages.items()}
+
+    execs = []       # (key, exe path, package, target name, kind)
+    bins = {}        # package -> {bin name: path}, for CARGO_BIN_EXE_*
+    compile_data = {}  # package -> set of data files its lib/bin compile inputs include
+    own_data = {}    # exe -> set
+    for line in build_lines:
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        if m.get("reason") != "compiler-artifact":
+            continue
+        # the package name is its crate directory's name (checked against cargo metadata below)
+        pkg_name = os.path.basename(os.path.dirname(m["manifest_path"]))
+        if pkg_name not in ws_names:
+            continue
+        kinds = m["target"]["kind"]
+        exe = m.get("executable")
+        prof_test = m["profile"]["test"]
+        fns = m.get("filenames") or []
+        depfiles = [os.path.splitext(f)[0] + ".d" for f in fns if not f.endswith(".d")]
+        if exe and not prof_test and "bin" in kinds:
+            bins.setdefault(pkg_name, {})[m["target"]["name"]] = exe
+        if exe:
+            depfiles.append(os.path.splitext(exe)[0] + ".d")
+        data = set()
+        for d in depfiles:
+            data |= data_inputs(parse_depfile(d))
+        if "custom-build" not in kinds and not prof_test:
+            compile_data.setdefault(pkg_name, set()).update(data)
+        if exe and prof_test:
+            if "test" in kinds:
+                key, kind = f"{pkg_name}/{m['target']['name']}", "test"
+            elif any(k in kinds for k in ("lib", "rlib", "cdylib", "dylib", "proc-macro")):
+                key, kind = f"{pkg_name}/--lib", "lib"
+            elif "bin" in kinds:
+                key, kind = f"{pkg_name}/--bin {m['target']['name']}", "bin"
+            else:
+                continue  # examples, benches
+            execs.append((key, exe, pkg_name, m["target"]["name"], kind))
+            own_data[exe] = data
+    execs.sort()
+    keys = [e[0] for e in execs]
+    if len(set(keys)) != len(keys):
+        sys.exit("test-impact-gen: duplicate test binary keys")
+    log(f"{len(execs)} test executables")
+
+    # compile-time (embedded) inputs per crate: lib/bin compile inputs plus build-script watched paths
+    embedded = {}
+    for pkg_name in sorted(ws_names):
+        s = set(compile_data.get(pkg_name, set())) | build_rerun_dirs(pkg_name)
+        # the embedded plan files of the lib: also the directory their build script lists
+        s = {x for x in s if keep(x) or x.startswith("rust/")}
+        s = {x for x in s if not x.startswith(("rust/crates/%s/src" % pkg_name, "rust/target"))}
+        if s:
+            embedded[pkg_name] = sorted(s)
+
+    # the deck and plan keys a test source can name
+    vocab = set()
+    try:
+        dj = json.load(open(os.path.join(ROOT, "data", "decks.json")))
+        vocab |= {d["key"] for sec in ("mine", "pool") for d in dj.get(sec, [])}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    for sub, ext in (("plans", ".toml"), ("printings", ".txt")):
+        d = os.path.join(ROOT, "data", sub)
+        if os.path.isdir(d):
+            vocab |= {f[:-len(ext)] for f in os.listdir(d) if f.endswith(ext)}
+    vocab = sorted(v for v in vocab if len(v) >= 3)
+
+    tmpdir = tempfile.mkdtemp(prefix="test-impact-")
+    tgt_tmp = os.path.join(RUST, "target", "tmp")
+    os.makedirs(tgt_tmp, exist_ok=True)
+
+    def work(e):
+        key, exe, pkg_name, tname, kind = e
+        crate_dir = os.path.dirname(packages[pkg_name]["manifest_path"])
+        env = dict(os.environ)
+        env["CARGO_MANIFEST_DIR"] = crate_dir
+        env["CARGO_PKG_NAME"] = pkg_name
+        env["CARGO_CRATE_NAME"] = tname.replace("-", "_")
+        env["CARGO_TARGET_TMPDIR"] = tgt_tmp
+        env.pop("TEST_IMPACT_GEN_CAPPED", None)
+        for bname, bpath in bins.get(pkg_name, {}).items():
+            env["CARGO_BIN_EXE_" + bname] = bpath
+        files, dirs, status = run_one(exe, crate_dir, env, args.timeout, tmpdir)
+        if status != "ok" and status != "timeout":
+            # one retry, alone in spirit: a test that fails only while others run beside it is not incomplete
+            f2, d2, status = run_one(exe, crate_dir, env, args.timeout, tmpdir)
+            files, dirs = files | f2, dirs | d2
+        return e, files, dirs, status
+
+    results = {}
+    incomplete = []
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda n, f: stop_all(n, f, tmpdir))
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+        for n, (e, files, dirs, status) in enumerate(ex.map(work, execs), 1):
+            key, exe, pkg_name, tname, kind = e
+            reads = set(files) | {d.rstrip("/") + "/" for d in dirs} | own_data.get(exe, set())
+            # a file recorded is not also kept when it is only the directory itself being listed
+            crate_dir = os.path.dirname(packages[pkg_name]["manifest_path"])
+            text = source_text(crate_dir, tname, kind)
+            uses, scans_decks, scans_cards = analyse(pkg_name, kind, reads, text, vocab)
+            results[key] = {"reads": sorted(reads), "uses": uses, "scans_decks": scans_decks, "scans_cards": scans_cards}
+            if status != "ok":
+                incomplete.append(key)
+                log(f"  [{n}/{len(execs)}] {key}: {status} (incomplete)")
+            elif n % 50 == 0:
+                log(f"  [{n}/{len(execs)}] done")
+    shutil.rmtree(tmpdir, ignore_errors=True)
+
+    manifest = {
+        "version": 1,
+        "deck_keys": vocab,
+        "deps": {k: v for k, v in sorted(deps.items())},
+        "embedded": embedded,
+        "binaries": {k: results[k] for k in sorted(results)},
+        "incomplete": sorted(incomplete),
+    }
+    with open(args.out, "w") as fh:
+        json.dump(manifest, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    empty = sum(1 for v in results.values() if not v["reads"])
+    print(f"binaries: {len(results)}; empty read-sets: {empty}; incomplete: {len(incomplete)}; embedded crates: {len(embedded)}")
+    print(f"wrote {os.path.relpath(args.out, ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

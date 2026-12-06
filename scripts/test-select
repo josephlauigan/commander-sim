@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""Pick the tests a change can affect: a list-only change runs a few test binaries, everything else runs them all.
+
+  scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE] [--no-cap]
+
+The change is the diff from --base (default origin/main) to --head, or to the working tree plus untracked files when
+--head is not given. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
+ownership, printings, plans, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
+helper, and cards.json / scryfall_cache.json when the same diff changes a deck list and only adds entries). Anything
+else (engine source, Cargo files, CI, scripts, unknown paths, deletions outside the allow-list) is `full` mode, and
+`full` always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
+scripts/test-impact.json (made by scripts/test-impact-gen), those named by a changed test file, new tests missing from
+the manifest and the manifest's "incomplete" binaries. decks.json, cards.json and scryfall_cache.json are read by nearly
+every test, so for them only the readers that name a changed deck key or may scan every deck (every card, for the card
+files) count; --strict turns that off. Any error, or a missing or unreadable manifest, means `full`.
+See documents/test-selection.md. Python standard library only.
+"""
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+from collections import Counter
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
+CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
+
+# the catalog files nearly every test loads (a path-level read says little about them): selection looks at what changed
+# inside them, see select()
+CATALOG_FILES = ("data/decks.json", "data/cards.json", "data/scryfall_cache.json")
+
+# test files other tests include: a change to one is an engine-side change
+HELPER_STEMS = {"common", "cali_fixture", "session_common", "deck_fixture", "play_common", "parity_common", "sess"}
+CODE_EXT = (".sh", ".awk", ".py", ".rs", ".js", ".pl", ".rb", ".bash", ".zsh")
+BIG_JSON = ("data/cards.json", "data/scryfall_cache.json")
+DECK_LIST_FILES = ("data/decks.json",)
+DECK_LIST_PREFIXES = ("data/printings/",)
+EXACT_ALLOWED = ("data/decks.json", "data/my_decks.toml", "data/ownership.toml", "decklists/CHANGELOG.md", "CHANGELOG.md")
+PREFIX_ALLOWED = ("data/printings/", "data/plans/", "decklists/", "audit/", "tests/fixtures/", "documents/")
+RE_TEST_RS = re.compile(r"^rust/crates/([^/]+)/tests/([^/]+)\.rs$")
+RE_TEST_ALLOWED = re.compile(r"^rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
+
+
+# ---------------------------------------------------------------- the repository, as git or a test double
+class GitRepo:
+    """the change and the file contents: base..head by git, or base..working tree when head is None"""
+
+    def __init__(self, root, base, head=None):
+        self.root, self.base, self.head = root, base, head
+        self._cache = {}
+
+    def _git(self, *a, check=True):
+        r = subprocess.run(["git", "-C", self.root, *a], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if check and r.returncode != 0:
+            raise RuntimeError("git %s: %s" % (" ".join(a), r.stderr.decode(errors="replace").strip()))
+        return r.stdout
+
+    def changes(self):
+        """[(status letter, path, old path or None)]"""
+        args = ["diff", "--name-status", "-M", "-z", self.base] + ([self.head] if self.head else [])
+        parts = self._git(*args).decode(errors="surrogateescape").split("\0")
+        out, i = [], 0
+        while i < len(parts) and parts[i]:
+            st = parts[i]
+            if st[0] in "RC":
+                out.append((st[0], parts[i + 2], parts[i + 1]))
+                i += 3
+            else:
+                out.append((st[0], parts[i + 1], None))
+                i += 2
+        if not self.head:
+            for p in self._git("ls-files", "--others", "--exclude-standard", "-z").decode(errors="surrogateescape").split("\0"):
+                if p:
+                    out.append(("A", p, None))
+        return sorted(out, key=lambda c: c[1])
+
+    def read_head(self, path):
+        if path in self._cache:
+            return self._cache[path]
+        try:
+            if self.head:
+                data = self._git("show", "%s:%s" % (self.head, path))
+            else:
+                with open(os.path.join(self.root, path), "rb") as fh:
+                    data = fh.read()
+            txt = data.decode(errors="replace")
+        except (RuntimeError, OSError):
+            txt = None
+        self._cache[path] = txt
+        return txt
+
+    def read_base(self, path):
+        try:
+            return self._git("show", "%s:%s" % (self.base, path)).decode(errors="replace")
+        except RuntimeError:
+            return None
+
+    def head_files(self):
+        if self.head:
+            return self._git("ls-tree", "-r", "--name-only", "-z", self.head, "--", "rust/crates").decode().split("\0")
+        out = []
+        for dp, dn, fns in os.walk(os.path.join(self.root, "rust", "crates")):
+            for fn in fns:
+                out.append(os.path.relpath(os.path.join(dp, fn), self.root))
+        return out
+
+
+# ---------------------------------------------------------------- classification
+def additions_only(old, new):
+    """new = old plus added entries: nothing removed or changed (a dict keeps every key's value; a list keeps every
+    entry, compared as a multiset)"""
+    def canon(x):
+        return json.dumps(x, sort_keys=True, separators=(",", ":"))
+    if isinstance(old, list) and isinstance(new, list):
+        return not (Counter(map(canon, old)) - Counter(map(canon, new)))
+    if isinstance(old, dict) and isinstance(new, dict):
+        for k, v in old.items():
+            if k not in new:
+                return False
+            if isinstance(v, list) and isinstance(new[k], list):
+                if not additions_only(v, new[k]):
+                    return False
+            elif v != new[k]:
+                return False
+        return True
+    return False
+
+
+def changed_deck_keys(repo):
+    """the deck keys whose record in data/decks.json differs between base and head (added, removed or edited), or None
+    when anything else in the file changed (formats, version) or it cannot be compared: every reader then counts"""
+    try:
+        a, b = repo.read_base("data/decks.json"), repo.read_head("data/decks.json")
+        old, new = json.loads(a), json.loads(b)
+        keys = set()
+        for sec in ("mine", "pool"):
+            o = {d["key"]: d for d in old.get(sec, [])}
+            n = {d["key"]: d for d in new.get(sec, [])}
+            keys |= {k for k in set(o) | set(n) if o.get(k) != n.get(k)}
+        rest_old = {k: v for k, v in old.items() if k not in ("mine", "pool")}
+        rest_new = {k: v for k, v in new.items() if k not in ("mine", "pool")}
+        return keys if rest_old == rest_new else None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def is_shared_helper(repo, crate, stem, files):
+    """a test file another test in the crate includes (`mod stem;` or #[path = ".../stem.rs"])"""
+    if stem in HELPER_STEMS:
+        return True
+    me = "rust/crates/%s/tests/%s.rs" % (crate, stem)
+    pat = re.compile(r"\bmod\s+%s\s*;|#\[\s*path\s*=\s*\"[^\"]*\b%s(?:\.rs|/mod\.rs)\"" % (re.escape(stem), re.escape(stem)))
+    for f in files:
+        m = RE_TEST_RS.match(f)
+        if not m or m.group(1) != crate or f == me:
+            continue
+        txt = repo.read_head(f)
+        if txt and stem in txt and pat.search(txt):
+            return True
+    return False
+
+
+def path_allowed(p, repo, files):
+    """-> None when the path is a list-only path, else the reason it forces full mode"""
+    if p in EXACT_ALLOWED or any(p.startswith(x) for x in PREFIX_ALLOWED):
+        if p.startswith("audit/") and p.endswith(CODE_EXT):
+            return "audit script, not a document"
+        if p.startswith("documents/") and not p.endswith(".md"):
+            return "not a markdown document"
+        if p.startswith("decklists/") and p.endswith(CODE_EXT):
+            return "script under decklists"
+        return None
+    if p in BIG_JSON:
+        return None  # judged with the whole change, below
+    if RE_TEST_ALLOWED.match(p):
+        return None
+    m = RE_TEST_RS.match(p)
+    if m:
+        if is_shared_helper(repo, m.group(1), m.group(2), files):
+            return "shared test helper (other tests include it)"
+        return None
+    if p.startswith("rust/crates/") and "/src/" in p:
+        return "engine source"
+    if re.match(r"^rust/crates/[^/]+/tests/", p):
+        return "test helper module or data outside tests/fixtures"
+    if p.startswith(("rust/", ".github/", "scripts/")) or p in ("CLAUDE.md", "AGENTS.md", "Makefile") or "Cargo" in p:
+        return "build, CI, tooling or rule input"
+    if p.startswith("data/"):
+        return "data file that is not a deck list or list input"
+    return "not on the list-only allow-list"
+
+
+def classify(changes, repo):
+    """-> (mode, reason): 'list' only when every changed path is a list-only path"""
+    if not changes:
+        return "full", "empty diff"
+    files = None
+    for st, p, old in changes:
+        if st == "T":
+            return "full", "%s: file type changed" % p
+        involved = [p] + ([old] if old else [])
+        if st in "DRC" and any(RE_TEST_RS.match(x) or x in BIG_JSON for x in involved):
+            return "full", "%s: test file or card database deleted, renamed or copied" % p
+        for x in involved:
+            if RE_TEST_RS.match(x) and files is None:
+                files = repo.head_files()
+            why = path_allowed(x, repo, files or [])
+            if why:
+                return "full", "%s: %s" % (x, why)
+    deck_change = any(p in DECK_LIST_FILES or p.startswith(DECK_LIST_PREFIXES) for _, p, o in changes)
+    for st, p, old in changes:
+        if p in BIG_JSON:
+            if st != "M":
+                return "full", "%s: added, deleted or renamed" % p
+            if not deck_change:
+                return "full", "%s: changed without a deck list change in the same diff" % p
+            try:
+                a, b = repo.read_base(p), repo.read_head(p)
+                ok = a is not None and b is not None and additions_only(json.loads(a), json.loads(b))
+            except ValueError:
+                ok = False
+            if not ok:
+                return "full", "%s: an entry was changed or removed, or the file is not valid json" % p
+    return "list", "every changed path is a list-only path (%d paths)" % len(changes)
+
+
+# ---------------------------------------------------------------- selection
+def reverse_deps(deps):
+    """crate -> itself plus every workspace crate that depends on it, directly or through others"""
+    out = {}
+    for c in deps:
+        seen, todo = {c}, [c]
+        while todo:
+            cur = todo.pop()
+            for k, v in deps.items():
+                if cur in v and k not in seen:
+                    seen.add(k)
+                    todo.append(k)
+        out[c] = seen
+    return out
+
+
+def hits(read, path):
+    """a manifest read entry (a file, or a directory ending in /) covers a changed path"""
+    if read == path:
+        return True
+    if read.endswith("/") and path.startswith(read):
+        return True
+    return read.rstrip("/") != "" and read.startswith(path.rstrip("/") + "/")
+
+
+def kind_of(key):
+    name = key.split("/", 1)[1]
+    return "lib" if name == "--lib" else "bin" if name.startswith("--bin ") else "test"
+
+
+def discover_tests(files):
+    """pkg/name for every integration test file the tree has"""
+    out = set()
+    for f in files:
+        m = RE_TEST_RS.match(f)
+        if m:
+            out.add("%s/%s" % (m.group(1), m.group(2)))
+            continue
+        m = re.match(r"^rust/crates/([^/]+)/tests/([^/]+)/main\.rs$", f)
+        if m:
+            out.add("%s/%s" % (m.group(1), m.group(2)))
+    return out
+
+
+def select(manifest, changes, repo, strict=False):
+    """-> ({binary key: reason}, universe of binary keys, ownership-check flag).
+
+    A changed path selects the binaries that read it (exact file, read directory, or a read file inside a changed
+    directory). The three catalog files (decks.json, cards.json, scryfall_cache.json) are read by nearly every test, so
+    unless `strict` they select only the readers that can depend on what changed: for decks.json the readers that name
+    a changed deck key or may scan every deck; for the card files (additions only, checked by classify) the readers
+    that may scan every card. Embedded plan files select by the same deck rule."""
+    bins = manifest["binaries"]
+    files = repo.head_files()
+    present = discover_tests(files)
+    universe = {k for k in bins if kind_of(k) != "test" or k in present} | present
+    chosen = {}
+
+    def add(k, why):
+        if k in universe:
+            chosen.setdefault(k, why)
+
+    paths = []
+    for st, p, old in changes:
+        paths.append(p)
+        if old:
+            paths.append(old)
+    revdeps = reverse_deps(manifest.get("deps", {}))
+    vocab = set(manifest.get("deck_keys", []))
+    deck_keys = changed_deck_keys(repo) if "data/decks.json" in paths and not strict else None
+    if deck_keys is not None and not deck_keys <= vocab:
+        deck_keys = None  # a deck the manifest has not seen: every deck reader counts
+
+    def deck_reader(b, keys):
+        return keys is None or b.get("scans_decks", True) or bool(set(b.get("uses", [])) & keys)
+
+    for p in paths:
+        m = RE_TEST_RS.match(p)
+        if m:
+            add("%s/%s" % (m.group(1), m.group(2)), "its test file changed")
+        catalog = p in CATALOG_FILES and not strict
+        for k, b in bins.items():
+            if not any(hits(r, p) for r in b["reads"]):
+                continue
+            if not catalog:
+                add(k, "reads " + p)
+            elif p == "data/decks.json":
+                if deck_reader(b, deck_keys):
+                    add(k, "reads %s and names a changed deck or may scan every deck" % p)
+            elif b.get("scans_cards", True):
+                add(k, "reads %s and may scan every card" % p)
+        for crate, emb in manifest.get("embedded", {}).items():
+            if not any(hits(e, p) for e in emb):
+                continue
+            affected = revdeps.get(crate, {crate})
+            stem = re.sub(r"\.toml$", "", os.path.basename(p)) if p.startswith("data/plans/") else None
+            for k, b in bins.items():
+                if k.split("/", 1)[0] not in affected:
+                    continue
+                if stem is None or kind_of(k) != "test":
+                    add(k, "embeds " + p)
+                elif b.get("scans_decks", True) or stem in b.get("uses", []):
+                    add(k, "embeds %s and names the deck or may scan every deck" % p)
+    for k in sorted(universe):
+        if k not in bins:
+            add(k, "not in the manifest (new test)")
+    for k in manifest.get("incomplete", []):
+        add(k, "incomplete in the manifest")
+    ownership = any(p in ("data/ownership.toml", "data/decks.json") for p in paths)
+    return chosen, universe, ownership
+
+
+def group_by_crate(keys):
+    out = {}
+    for k in sorted(keys):
+        crate, name = k.split("/", 1)
+        g = out.setdefault(crate, {"lib": False, "bins": [], "tests": []})
+        kind = kind_of(k)
+        if kind == "lib":
+            g["lib"] = True
+        elif kind == "bin":
+            g["bins"].append(name[len("--bin "):])
+        else:
+            g["tests"].append(name)
+    return out
+
+
+def cargo_args(crate, g):
+    a = ["-p", crate]
+    if g["lib"]:
+        a.append("--lib")
+    for b in g["bins"]:
+        a += ["--bin", b]
+    for t in g["tests"]:
+        a += ["--test", t]
+    return a
+
+
+def build_plan(mode, reason, changes, repo, manifest, cap=True, strict=False):
+    """the whole decision as a dict (the --json output)"""
+    plan = {"mode": mode, "reason": reason, "changed": [c[1] for c in changes]}
+    capcmd = CAP if (cap and shutil.which("systemd-run")) else []
+    if mode == "full":
+        plan.update(selected={}, counts={"selected": None, "total": None}, args=[], ownership_check=False,
+                    commands=[capcmd + ["cargo", "test", "--release"]])
+        return plan
+    chosen, universe, ownership = select(manifest, changes, repo, strict)
+    groups = group_by_crate(chosen)
+    plan["selected"] = {c: g for c, g in sorted(groups.items())}
+    plan["why"] = dict(sorted(chosen.items()))
+    plan["counts"] = {"selected": len(chosen), "total": len(universe)}
+    plan["args"] = [" ".join(cargo_args(c, g)) for c, g in sorted(groups.items())]
+    plan["ownership_check"] = ownership
+    cmds = [capcmd + ["cargo", "test", "--release", "--no-fail-fast"] + cargo_args(c, g) for c, g in sorted(groups.items())]
+    if ownership:
+        cmds.append(capcmd + ["cargo", "build", "--release", "-p", "cardgen"])
+        cmds.append(["scripts/cardgen", "ownership", "--check"])
+    plan["commands"] = cmds
+    return plan
+
+
+def load_manifest(path):
+    try:
+        with open(path) as fh:
+            m = json.load(fh)
+        if not isinstance(m.get("binaries"), dict):
+            raise ValueError("no binaries")
+        return m
+    except (OSError, ValueError, AttributeError) as e:
+        return {"_error": "manifest %s unusable (%s)" % (os.path.basename(path), e)}
+
+
+def decide(repo, manifest_path, cap=True, strict=False):
+    """never raises: any failure is full mode"""
+    try:
+        changes = repo.changes()
+        mode, reason = classify(changes, repo)
+        manifest = None
+        if mode == "list":
+            manifest = load_manifest(manifest_path)
+            if "_error" in manifest:
+                mode, reason = "full", manifest["_error"]
+        return build_plan(mode, reason, changes, repo, manifest, cap, strict)
+    except Exception as e:  # noqa: BLE001 - the safe answer to any failure is the whole suite
+        return build_plan("full", "selector error: %s" % e, [], repo, None, cap)
+
+
+def render(plan):
+    out = ["mode: " + plan["mode"], "reason: " + plan["reason"], "changed paths: %d" % len(plan["changed"])]
+    if plan["mode"] == "list":
+        c = plan["counts"]
+        out.append("selected: %d of %d test binaries" % (c["selected"], c["total"]))
+        for crate, g in plan["selected"].items():
+            names = (["--lib"] if g["lib"] else []) + ["--bin " + b for b in g["bins"]] + g["tests"]
+            out.append("  %s (%d): %s" % (crate, len(names), ", ".join(names)))
+        if plan["ownership_check"]:
+            out.append("also: scripts/cardgen ownership --check")
+    else:
+        out.append("selected: all test binaries")
+    out.append("commands:")
+    for cmd in plan["commands"]:
+        out.append("  " + " ".join(shlex.quote(a) for a in cmd))
+    return "\n".join(out)
+
+
+def run_commands(plan):
+    rc = 0
+    for cmd in plan["commands"]:
+        cwd = ROOT if cmd[0] == "scripts/cardgen" else os.path.join(ROOT, "rust")
+        print("+ " + " ".join(shlex.quote(a) for a in cmd), flush=True)
+        r = subprocess.run(cmd, cwd=cwd)
+        if r.returncode != 0:
+            rc = r.returncode or 1
+    return rc
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--base", default="origin/main", help="the ref the change starts from (default origin/main)")
+    ap.add_argument("--head", help="the ref the change ends at (default: the working tree plus untracked files)")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--print", action="store_true", help="show the decision (default)")
+    g.add_argument("--run", action="store_true", help="run the selected tests; exit non-zero if any failed")
+    g.add_argument("--dry-run", action="store_true", help="show the commands --run would execute")
+    ap.add_argument("--json", action="store_true", help="the decision as json on stdout")
+    ap.add_argument("--manifest", default=MANIFEST)
+    ap.add_argument("--strict", action="store_true",
+                    help="path-level selection only: every reader of a changed file runs, decks.json and cards.json included")
+    ap.add_argument("--no-cap", action="store_true", help="no systemd-run memory cap on the commands")
+    args = ap.parse_args(argv)
+    repo = GitRepo(ROOT, args.base, args.head)
+    plan = decide(repo, args.manifest, cap=not args.no_cap and (args.run or args.dry_run), strict=args.strict)
+    if args.json:
+        print(json.dumps(plan, indent=1, sort_keys=True))
+    else:
+        print(render(plan))
+    if args.run:
+        return run_commands(plan)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
