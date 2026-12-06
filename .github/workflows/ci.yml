@@ -4,9 +4,12 @@
 # (a runaway fails the job instead).
 #
 # The `select` job decides how much of the suite to run (scripts/test-select, documents/test-selection.md): a change
-# that only touches deck lists and their data runs the test binaries that read them; anything else, and every push to
-# main, runs the whole suite as before. The `test` job keeps its name (branch protection matches it) and runs even when
-# `select` fails or says nothing: no answer means the whole suite.
+# that only touches deck lists and their data runs the test binaries that read them (list mode: the PR check); anything
+# else, a stale manifest, and every push to main run the whole suite as before (full mode: the backstop on main). The
+# change is measured against the branch point: a pull request's merge commit against its first parent, any other branch
+# against its merge base with origin/main. A failed or skipped `select` means the whole suite. The `test` job keeps its
+# name. The `main` ruleset has no required status checks (only deletion and non-fast-forward), so a red `test` does
+# not block a merge: the check reports, it does not gate.
 name: CI
 
 on:
@@ -28,25 +31,33 @@ jobs:
       - name: Select the tests
         id: sel
         env:
+          EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
         run: |
+          # Everything is computed into shell variables first and GITHUB_OUTPUT is written last, once, so a failure
+          # part-way can never leave a half-written answer; the human-readable display cannot fail the step.
           mode=full
-          base="${PR_BASE:-$PUSH_BEFORE}"
-          if [ "$REF" != refs/heads/main ] && [ -n "$base" ] && [ "${base#0000000}" = "$base" ]; then
-            if python3 scripts/test-select --base "$base" --head HEAD --json > /tmp/select.json; then
-              mode=$(python3 -c 'import json; print(json.load(open("/tmp/select.json"))["mode"])') || mode=full
+          ownership=false
+          args=
+          base=
+          if [ "$REF" != refs/heads/main ]; then
+            if [ "$EVENT" = pull_request ]; then
+              if git rev-parse -q --verify 'HEAD^2' > /dev/null; then base=$(git rev-parse HEAD^1) || base=; fi
+            else
+              base=$(git merge-base origin/main HEAD) || base=
             fi
           fi
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          if [ "$mode" = list ]; then
-            python3 -c 'import json; d = json.load(open("/tmp/select.json")); print("ownership=" + str(d["ownership_check"]).lower())' >> "$GITHUB_OUTPUT"
-            { echo 'args<<ARGS_EOF'; python3 -c 'import json; print("\n".join(json.load(open("/tmp/select.json"))["args"]))'; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
-            python3 scripts/test-select --base "$base" --head HEAD
-          else
-            echo "full suite (base: ${base:-none}, ref: $REF)"
+          sel=${RUNNER_TEMP:-/tmp}/select.json
+          if [ -n "$base" ] \
+             && python3 scripts/test-select --base "$base" --head HEAD --json > "$sel" \
+             && m=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["mode"])' "$sel") \
+             && o=$(python3 -c 'import json, sys; print(str(json.load(open(sys.argv[1]))["ownership_check"]).lower())' "$sel") \
+             && a=$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["args"]))' "$sel"); then
+            if [ "$m" = list ]; then mode=list; ownership=$o; args=$a; fi
           fi
+          echo "event: $EVENT, ref: $REF, base: ${base:-none}, mode: $mode"
+          if [ "$mode" = list ]; then python3 scripts/test-select --base "$base" --head HEAD || true; fi
+          { echo "mode=$mode"; echo "ownership=$ownership"; echo "args<<ARGS_EOF"; printf '%s\n' "$args"; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
 
   test:
     needs: select
@@ -57,7 +68,8 @@ jobs:
     # fill the runner's disk, and the linker died with a bus error (PR #221, 11/03). Overflow checks stay on.
     env:
       CARGO_PROFILE_RELEASE_DEBUG: "0"
-      MODE: ${{ needs.select.outputs.mode }}
+      # a failed or skipped select is no answer: the whole suite
+      MODE: ${{ needs.select.result == 'success' && needs.select.outputs.mode || 'full' }}
       ARGS: ${{ needs.select.outputs.args }}
       OWNERSHIP: ${{ needs.select.outputs.ownership }}
     defaults:
@@ -67,7 +79,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test selection tooling
         working-directory: .
-        run: python3 -m unittest scripts/tests/test_select.py
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
       # rust/rust-toolchain.toml pins the compiler; rustup installs it on the first cargo command
       - uses: Swatinem/rust-cache@v2
         with:

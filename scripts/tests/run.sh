@@ -571,6 +571,7 @@ has "record goldfish: kills" '"kills": 490' "$tmp/rec/gf-base/goldfish.json"
 
 # test-select: the list-only test selection (python unittest; no cargo, no network, no repository history)
 expect "test-select: unit tests" 0 bash -c 'cd "$1/.." && python3 -m unittest scripts/tests/test_select.py' _ "$scripts"
+expect "test-impact-gen: unit tests" 0 bash -c 'cd "$1/.." && python3 -m unittest scripts/tests/test_impact_gen.py' _ "$scripts"
 
 echo
 echo "$npass passed, $nfail failed"

@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 """Pick the tests a change can affect: a list-only change runs a few test binaries, everything else runs them all.
 
-  scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE] [--no-cap]
+  scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE]
+                      [--no-cap] [--no-stale-check]
 
-The change is the diff from --base (default origin/main) to --head, or to the working tree plus untracked files when
---head is not given. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
+The change is the diff from --base (default: the merge base of origin/main and HEAD, so the diff is this branch's own
+work) to --head, or to the working tree plus untracked files when --head is not given. --run does not take --head: it
+tests the working tree, so the tree it tests must be the tree it classified. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
 ownership, printings, plans, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
 helper, and cards.json / scryfall_cache.json when the same diff changes a deck list and only adds entries). Anything
 else (engine source, Cargo files, CI, scripts, unknown paths, deletions outside the allow-list) is `full` mode, and
 `full` always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
 scripts/test-impact.json (made by scripts/test-impact-gen), those named by a changed test file, new tests missing from
-the manifest and the manifest's "incomplete" binaries. decks.json, cards.json and scryfall_cache.json are read by nearly
+the manifest, the manifest's "incomplete" binaries, binaries that read nothing, and the measured "canaries" when a
+catalog file changes. A manifest older than the engine it was measured on (its tree hash differs from the base's) means
+`full`. decks.json, cards.json and scryfall_cache.json are read by nearly
 every test, so for them only the readers that name a changed deck key or may scan every deck (every card, for the card
 files) count; --strict turns that off. Any error, or a missing or unreadable manifest, means `full`.
 See documents/test-selection.md. Python standard library only.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -24,6 +29,11 @@ import shutil
 import subprocess
 import sys
 from collections import Counter
+
+try:
+    import tomllib
+except ImportError:  # python before 3.11: plan files are not syntax-checked
+    tomllib = None
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
 MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
@@ -44,6 +54,13 @@ PREFIX_ALLOWED = ("data/printings/", "data/plans/", "decklists/", "audit/", "tes
 RE_TEST_RS = re.compile(r"^rust/crates/([^/]+)/tests/([^/]+)\.rs$")
 RE_TEST_ALLOWED = re.compile(r"^rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
 
+MANIFEST_VERSION = 2
+# The manifest's tree hash covers every tracked path a change to which would force `full` (see tree_hash). These files
+# are left out: the manifest itself, the two card databases (list changes add to them) and the selection tooling.
+HASH_EXCLUDED = ("scripts/test-impact.json", "scripts/test-select", "scripts/test-impact-gen",
+                 "scripts/tests/test_select.py", "scripts/tests/test_impact_gen.py") + BIG_JSON
+STALE = "manifest stale: run scripts/test-impact-gen"
+
 
 # ---------------------------------------------------------------- the repository, as git or a test double
 class GitRepo:
@@ -53,8 +70,8 @@ class GitRepo:
         self.root, self.base, self.head = root, base, head
         self._cache = {}
 
-    def _git(self, *a, check=True):
-        r = subprocess.run(["git", "-C", self.root, *a], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    def _git(self, *a, check=True, stdin=None):
+        r = subprocess.run(["git", "-C", self.root, *a], input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if check and r.returncode != 0:
             raise RuntimeError("git %s: %s" % (" ".join(a), r.stderr.decode(errors="replace").strip()))
         return r.stdout
@@ -108,8 +125,116 @@ class GitRepo:
                 out.append(os.path.relpath(os.path.join(dp, fn), self.root))
         return out
 
+    def _tree(self, rev):
+        """{path: blob id} for every file of a commit's tree"""
+        out = {}
+        for rec in self._git("ls-tree", "-r", "-z", rev).split(b"\0"):
+            if not rec:
+                continue
+            meta, path = rec.split(b"\t", 1)
+            mode, kind, sha = meta.decode().split()
+            if kind == "blob":
+                out[path.decode(errors="surrogateescape")] = sha
+        return out
+
+    def _blobs(self, wanted):
+        """{path: text} for {path: blob id}, through one `git cat-file --batch`"""
+        paths = sorted(wanted)
+        raw = self._git("cat-file", "--batch", stdin=("\n".join(wanted[p] for p in paths) + "\n").encode()) if paths else b""
+        out, pos = {}, 0
+        for p in paths:
+            nl = raw.index(b"\n", pos)
+            size = int(raw[pos:nl].split()[2])
+            out[p] = raw[nl + 1:nl + 1 + size].decode(errors="replace")
+            pos = nl + 1 + size + 1
+        return out
+
+    def rust_sources_head(self):
+        """{path: text} of every .rs file under rust/ at the head (the working tree when there is no head)"""
+        if "rs-head" in self._cache:
+            return self._cache["rs-head"]
+        if self.head:
+            wanted = {p: s for p, s in self._tree(self.head).items() if p.startswith("rust/") and p.endswith(".rs")}
+            out = self._blobs(wanted)
+        else:
+            out = {}
+            for dp, dn, fns in os.walk(os.path.join(self.root, "rust")):
+                dn[:] = [d for d in dn if d != "target" and not d.startswith(".")]
+                for fn in fns:
+                    if fn.endswith(".rs"):
+                        full = os.path.join(dp, fn)
+                        try:
+                            with open(full, errors="replace") as fh:
+                                out[os.path.relpath(full, self.root)] = fh.read()
+                        except OSError:
+                            pass
+        self._cache["rs-head"] = out
+        return out
+
+    def tree_hash(self):
+        """the staleness hash of the tree at the base (see tree_hash())"""
+        entries = self._tree(self.base)
+        sources = self._blobs({p: s for p, s in entries.items() if p.startswith("rust/") and p.endswith(".rs")})
+        return tree_hash(entries, sources)
+
 
 # ---------------------------------------------------------------- classification
+RE_RS_TOKEN = re.compile(r"([A-Za-z0-9_]*)\.rs")
+RE_MOD_TOKEN = re.compile(r"mod ([A-Za-z0-9_]*)")
+
+
+class Mentions:
+    """Does another .rs file anywhere under rust/ mention a test file? A plain substring rule, `X.rs` or `mod X`: for a
+    file stem made of letters, digits and underscores that is a suffix match on the name before a `.rs` and a prefix
+    match on the name after `mod `, so it is counted once per file, not searched once per test file. A false positive
+    only forces `full`."""
+
+    def __init__(self, sources):
+        self.sources = sources
+        self.rs, self.mod, self.per = Counter(), Counter(), {}
+        for path, text in sources.items():
+            r, m = Counter(RE_RS_TOKEN.findall(text)), Counter(RE_MOD_TOKEN.findall(text))
+            self.per[path] = (r, m)
+            self.rs.update(r)
+            self.mod.update(m)
+
+    def mentioned(self, path, stem):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", stem):  # an unusual file name: the plain substring search
+            return any((stem + ".rs") in t or ("mod " + stem) in t for p, t in self.sources.items() if p != path)
+        own_rs, own_mod = self.per.get(path, (Counter(), Counter()))
+        n_rs = sum(c for k, c in self.rs.items() if k.endswith(stem)) - sum(c for k, c in own_rs.items() if k.endswith(stem))
+        n_mod = sum(c for k, c in self.mod.items() if k.startswith(stem)) - sum(c for k, c in own_mod.items() if k.startswith(stem))
+        return n_rs > 0 or n_mod > 0
+
+
+def helper_checker(get_sources):
+    """-> is_helper(test file path): a named helper, or a test file another .rs file under rust/ mentions"""
+    state = {}
+
+    def is_helper(path):
+        stem = RE_TEST_RS.match(path).group(2)
+        if stem in HELPER_STEMS:
+            return True
+        if "m" not in state:
+            state["m"] = Mentions(get_sources())
+        return state["m"].mentioned(path, stem)
+    return is_helper
+
+
+def tree_hash(entries, sources):
+    """The staleness hash: sha256 over the blob id of every tracked path a change to which is NOT list-only (engine
+    source, Cargo files, CI, scripts, unlisted data, shared test helpers ...), without HASH_EXCLUDED. `entries` is
+    {path: blob id}; `sources` {path: text} of the .rs files under rust/ (to tell shared test helpers from standalone
+    tests). A manifest is fresh while this hash at the base equals the one it recorded."""
+    is_helper = helper_checker(lambda: sources)
+    h = hashlib.sha256()
+    for path in sorted(entries):
+        if path in HASH_EXCLUDED or path_allowed(path, is_helper) is None:
+            continue
+        h.update(path.encode(errors="surrogateescape") + b"\0" + entries[path].encode() + b"\n")
+    return h.hexdigest()
+
+
 def additions_only(old, new):
     """new = old plus added entries: nothing removed or changed (a dict keeps every key's value; a list keeps every
     entry, compared as a multiset)"""
@@ -130,12 +255,24 @@ def additions_only(old, new):
     return False
 
 
+def deck_keys_of(doc):
+    """every deck key in a data/decks.json document, both sections, repeats kept"""
+    return [d["key"] for sec in ("mine", "pool") for d in doc.get(sec, [])]
+
+
+def duplicates(items):
+    return sorted(k for k, n in Counter(items).items() if n > 1)
+
+
 def changed_deck_keys(repo):
     """the deck keys whose record in data/decks.json differs between base and head (added, removed or edited), or None
-    when anything else in the file changed (formats, version) or it cannot be compared: every reader then counts"""
+    when anything else in the file changed (formats, version), a key occurs twice on either side (the records would
+    collapse into one), or it cannot be compared: every reader then counts"""
     try:
         a, b = repo.read_base("data/decks.json"), repo.read_head("data/decks.json")
         old, new = json.loads(a), json.loads(b)
+        if duplicates(deck_keys_of(old)) or duplicates(deck_keys_of(new)):
+            return None
         keys = set()
         for sec in ("mine", "pool"):
             o = {d["key"]: d for d in old.get(sec, [])}
@@ -148,24 +285,9 @@ def changed_deck_keys(repo):
         return None
 
 
-def is_shared_helper(repo, crate, stem, files):
-    """a test file another test in the crate includes (`mod stem;` or #[path = ".../stem.rs"])"""
-    if stem in HELPER_STEMS:
-        return True
-    me = "rust/crates/%s/tests/%s.rs" % (crate, stem)
-    pat = re.compile(r"\bmod\s+%s\s*;|#\[\s*path\s*=\s*\"[^\"]*\b%s(?:\.rs|/mod\.rs)\"" % (re.escape(stem), re.escape(stem)))
-    for f in files:
-        m = RE_TEST_RS.match(f)
-        if not m or m.group(1) != crate or f == me:
-            continue
-        txt = repo.read_head(f)
-        if txt and stem in txt and pat.search(txt):
-            return True
-    return False
-
-
-def path_allowed(p, repo, files):
-    """-> None when the path is a list-only path, else the reason it forces full mode"""
+def path_allowed(p, is_helper):
+    """-> None when the path is a list-only path, else the reason it forces full mode. `is_helper(path)` says whether a
+    test file is a shared helper (named, or mentioned by another .rs file)."""
     if p in EXACT_ALLOWED or any(p.startswith(x) for x in PREFIX_ALLOWED):
         if p.startswith("audit/") and p.endswith(CODE_EXT):
             return "audit script, not a document"
@@ -180,8 +302,8 @@ def path_allowed(p, repo, files):
         return None
     m = RE_TEST_RS.match(p)
     if m:
-        if is_shared_helper(repo, m.group(1), m.group(2), files):
-            return "shared test helper (other tests include it)"
+        if is_helper(p):
+            return "shared test helper (another .rs file mentions it)"
         return None
     if p.startswith("rust/crates/") and "/src/" in p:
         return "engine source"
@@ -194,11 +316,44 @@ def path_allowed(p, repo, files):
     return "not on the list-only allow-list"
 
 
+def catalog_problem(changes, repo):
+    """-> a reason for `full` when a changed catalog or plan file is one the engine would refuse or misread, else None:
+    a duplicate deck key or card name (the engine loads the whole catalog and fails on either, see CardDb::from_raw),
+    a file that cannot be read or parsed, or a plan file that is not valid TOML"""
+    for st, p, old in changes:
+        if st == "D":
+            continue
+        if p == "data/decks.json" or p == "data/cards.json" or (p.startswith("data/plans/") and p.endswith(".toml")):
+            txt = repo.read_head(p)
+            if txt is None:
+                return "%s: cannot be read at the head" % p
+            if p.endswith(".toml"):
+                if tomllib is not None:
+                    try:
+                        tomllib.loads(txt)
+                    except tomllib.TOMLDecodeError as e:
+                        return "%s: not valid TOML (%s)" % (p, e)
+                continue
+            try:
+                doc = json.loads(txt)
+                if p == "data/decks.json":
+                    dup = duplicates(deck_keys_of(doc))
+                    what = "deck key"
+                else:
+                    dup = duplicates(c["name"] for c in doc["cards"])
+                    what = "card name"
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                return "%s: not the expected json (%s)" % (p, e)
+            if dup:
+                return "%s: %s defined twice: %s" % (p, what, ", ".join(map(str, dup[:5])))
+    return None
+
+
 def classify(changes, repo):
     """-> (mode, reason): 'list' only when every changed path is a list-only path"""
     if not changes:
         return "full", "empty diff"
-    files = None
+    is_helper = helper_checker(repo.rust_sources_head)
     for st, p, old in changes:
         if st == "T":
             return "full", "%s: file type changed" % p
@@ -206,11 +361,12 @@ def classify(changes, repo):
         if st in "DRC" and any(RE_TEST_RS.match(x) or x in BIG_JSON for x in involved):
             return "full", "%s: test file or card database deleted, renamed or copied" % p
         for x in involved:
-            if RE_TEST_RS.match(x) and files is None:
-                files = repo.head_files()
-            why = path_allowed(x, repo, files or [])
+            why = path_allowed(x, is_helper)
             if why:
                 return "full", "%s: %s" % (x, why)
+    why = catalog_problem(changes, repo)
+    if why:
+        return "full", why
     deck_change = any(p in DECK_LIST_FILES or p.startswith(DECK_LIST_PREFIXES) for _, p, o in changes)
     for st, p, old in changes:
         if p in BIG_JSON:
@@ -226,6 +382,18 @@ def classify(changes, repo):
             if not ok:
                 return "full", "%s: an entry was changed or removed, or the file is not valid json" % p
     return "list", "every changed path is a list-only path (%d paths)" % len(changes)
+
+
+def stale_reason(manifest, repo):
+    """-> why the manifest cannot be trusted for this base, or None. The manifest recorded the tree hash of the commit it
+    was measured on; engine or test-code changes since then may have changed what tests read."""
+    if manifest.get("version") != MANIFEST_VERSION or not manifest.get("tree_hash"):
+        return "%s (manifest version %s, expected %s)" % (STALE, manifest.get("version"), MANIFEST_VERSION)
+    try:
+        now = repo.tree_hash()
+    except Exception as e:  # noqa: BLE001
+        return "manifest freshness could not be checked (%s)" % e
+    return None if now == manifest["tree_hash"] else STALE
 
 
 # ---------------------------------------------------------------- selection
@@ -279,7 +447,10 @@ def select(manifest, changes, repo, strict=False):
     directory). The three catalog files (decks.json, cards.json, scryfall_cache.json) are read by nearly every test, so
     unless `strict` they select only the readers that can depend on what changed: for decks.json the readers that name
     a changed deck key or may scan every deck; for the card files (additions only, checked by classify) the readers
-    that may scan every card. Embedded plan files select by the same deck rule."""
+    that may scan every card. Embedded plan files select by the same deck rule, plus every plans_* test. On top of the
+    path rules, always selected: a binary whose read set is empty (the manifest has not seen what it reads), and, when
+    a catalog or plan file changed, the measured canaries (the binaries that fail first when a whole catalog is
+    wrong). `strict` drops the refinements: every reader, and every binary of a crate that embeds a changed plan."""
     bins = manifest["binaries"]
     files = repo.head_files()
     present = discover_tests(files)
@@ -304,11 +475,14 @@ def select(manifest, changes, repo, strict=False):
     def deck_reader(b, keys):
         return keys is None or b.get("scans_decks", True) or bool(set(b.get("uses", [])) & keys)
 
+    canary_why = None
     for p in paths:
         m = RE_TEST_RS.match(p)
         if m:
             add("%s/%s" % (m.group(1), m.group(2)), "its test file changed")
         catalog = p in CATALOG_FILES and not strict
+        if p in CATALOG_FILES:
+            canary_why = canary_why or "a catalog file changed (%s)" % p
         for k, b in bins.items():
             if not any(hits(r, p) for r in b["reads"]):
                 continue
@@ -323,17 +497,28 @@ def select(manifest, changes, repo, strict=False):
             if not any(hits(e, p) for e in emb):
                 continue
             affected = revdeps.get(crate, {crate})
-            stem = re.sub(r"\.toml$", "", os.path.basename(p)) if p.startswith("data/plans/") else None
+            is_plan = p.startswith("data/plans/")
+            stem = re.sub(r"\.toml$", "", os.path.basename(p)) if is_plan else None
+            if is_plan:
+                canary_why = canary_why or "a plan file changed (%s)" % p
             for k, b in bins.items():
                 if k.split("/", 1)[0] not in affected:
                     continue
-                if stem is None or kind_of(k) != "test":
+                name = k.split("/", 1)[1]
+                if stem is None or strict or kind_of(k) != "test":
                     add(k, "embeds " + p)
+                elif name.startswith("plans_"):
+                    add(k, "embeds %s and tests plans" % p)
                 elif b.get("scans_decks", True) or stem in b.get("uses", []):
                     add(k, "embeds %s and names the deck or may scan every deck" % p)
+    if canary_why:
+        for k in manifest.get("canaries", []):
+            add(k, "canary: " + canary_why)
     for k in sorted(universe):
         if k not in bins:
             add(k, "not in the manifest (new test)")
+        elif not bins[k].get("reads"):
+            add(k, "reads nothing in the manifest (always selected)")
     for k in manifest.get("incomplete", []):
         add(k, "incomplete in the manifest")
     ownership = any(p in ("data/ownership.toml", "data/decks.json") for p in paths)
@@ -400,7 +585,7 @@ def load_manifest(path):
         return {"_error": "manifest %s unusable (%s)" % (os.path.basename(path), e)}
 
 
-def decide(repo, manifest_path, cap=True, strict=False):
+def decide(repo, manifest_path, cap=True, strict=False, check_stale=True):
     """never raises: any failure is full mode"""
     try:
         changes = repo.changes()
@@ -410,6 +595,10 @@ def decide(repo, manifest_path, cap=True, strict=False):
             manifest = load_manifest(manifest_path)
             if "_error" in manifest:
                 mode, reason = "full", manifest["_error"]
+            elif check_stale:
+                why = stale_reason(manifest, repo)
+                if why:
+                    mode, reason = "full", why
         return build_plan(mode, reason, changes, repo, manifest, cap, strict)
     except Exception as e:  # noqa: BLE001 - the safe answer to any failure is the whole suite
         return build_plan("full", "selector error: %s" % e, [], repo, None, cap)
@@ -444,22 +633,43 @@ def run_commands(plan):
     return rc
 
 
+def default_base(root=None):
+    """the merge base of origin/main and HEAD: the change is this branch's own work, not main's progress since the
+    branch point (a two-dot diff against origin/main would show those commits reversed)"""
+    try:
+        r = subprocess.run(["git", "-C", root or ROOT, "merge-base", "origin/main", "HEAD"], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE)
+        out = r.stdout.decode().strip()
+        if r.returncode == 0 and out:
+            return out
+    except OSError:
+        pass
+    return "origin/main"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--base", default="origin/main", help="the ref the change starts from (default origin/main)")
+    ap.add_argument("--base", help="the ref the change starts from (default: the merge base of origin/main and HEAD)")
     ap.add_argument("--head", help="the ref the change ends at (default: the working tree plus untracked files)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--print", action="store_true", help="show the decision (default)")
-    g.add_argument("--run", action="store_true", help="run the selected tests; exit non-zero if any failed")
+    g.add_argument("--run", action="store_true", help="run the selected tests (the working tree; not with --head); "
+                   "exit non-zero if any failed")
     g.add_argument("--dry-run", action="store_true", help="show the commands --run would execute")
     ap.add_argument("--json", action="store_true", help="the decision as json on stdout")
     ap.add_argument("--manifest", default=MANIFEST)
     ap.add_argument("--strict", action="store_true",
                     help="path-level selection only: every reader of a changed file runs, decks.json and cards.json included")
     ap.add_argument("--no-cap", action="store_true", help="no systemd-run memory cap on the commands")
+    ap.add_argument("--no-stale-check", action="store_true",
+                    help="do not compare the manifest's tree hash with the base (to replay old commits; never in CI)")
     args = ap.parse_args(argv)
-    repo = GitRepo(ROOT, args.base, args.head)
-    plan = decide(repo, args.manifest, cap=not args.no_cap and (args.run or args.dry_run), strict=args.strict)
+    if args.run and args.head:
+        ap.error("--run tests the working tree, so it cannot be combined with --head: check out the commit (or use "
+                 "--print / --dry-run to see what --head would select)")
+    repo = GitRepo(ROOT, args.base or default_base(), args.head)
+    plan = decide(repo, args.manifest, cap=not args.no_cap and (args.run or args.dry_run), strict=args.strict,
+                  check_stale=not args.no_stale_check)
     if args.json:
         print(json.dumps(plan, indent=1, sort_keys=True))
     else:
