@@ -5,6 +5,7 @@
 1 Buster Sword (fin) 351
 1 Coalition Relic (m3c) 286
 1 Command Beacon (sld) 470
+1 Crucible of Worlds (2x2) 393
 1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
@@ -48,7 +49,6 @@
 1 Planar Bridge (2x2) 313
 1 Platinum Angel (brr) 41
 1 Quicksilver Amulet (ulg) 130
-1 Retrofitter Foundry (drc) 136
 1 Rogue's Passage (ddm) 77
 1 Scroll Rack (tmp) 308
 1 Sculpting Steel (sld) 864

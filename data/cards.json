@@ -101531,7 +101531,7 @@
    "ward": 0,
    "identity": "G",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 6,

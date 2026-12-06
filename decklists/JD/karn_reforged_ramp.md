@@ -55,12 +55,12 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
    grows to 8/8; a person can also aim it at an opponent's permanent while Karn, the Great Creator is out, which stops that
    permanent's activated abilities for the turn. *Chrome Mox, Mox Amber, Arcane
    Signet and Commander's Sphere are not in the list: they cannot make mana with a colourless commander.*
-2. **Cheap artifacts (5).** Ornithopter, Hangarback Walker, Foundry
-   Inspector, Retrofitter Foundry and Wayfarer's Bauble raise Karn's count for little, and Hangarback
-   Walker and Retrofitter Foundry are mana sinks for the Karn mana.
-3. **Card flow and tutors (7).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
+2. **Cheap artifacts (4).** Ornithopter, Hangarback Walker, Foundry
+   Inspector and Wayfarer's Bauble raise Karn's count for little, and Hangarback
+   Walker is a mana sink for the Karn mana.
+3. **Card flow and tutors (8).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
    plays the top artifact, Scroll Rack sinks Karn's mana, Sensei's Divining Top finds the next piece,
-   Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule),.
+   Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule). Crucible of Worlds replays the lands that sacrifice themselves, so Inventors' Fair and Urza's Saga search again (see Mana).
 4. **Equipment and threats (10).** Six Swords and equipment (Fire and Ice, Feast and Famine,
    Buster Sword, Sword of the Animist, Batterskull, Umezawa's Jitte), Whispersilk
    Cloak (unblockable and shroud), Wurmcoil Engine, Steel Hellkite and Blightsteel
@@ -173,7 +173,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
       Mycosynth Lattice or Karn, the Great Creator for the lock, Wurmcoil Engine, Void Winnower. It finds permanents only, not instants or sorceries.
     - **Kuldotha Forgemaster** ({5}, 3/5 artifact creature): {T}, sacrifice three artifacts: search your library for an artifact card, put it onto the
       battlefield, then shuffle. It must have been under your control since the start of the turn (Lightning Greaves or Swiftfoot Boots gives it haste). Pay with
-      the cheapest artifacts (Powerstone tokens, Ornithopter, Servos and Thopters), never Karn. It reaches any artifact: Blightsteel Colossus, Darksteel
+      the cheapest artifacts (Powerstone tokens, Ornithopter, Hangarback Walker's Thopters, Construct and Assembly-Worker tokens), never Karn. It reaches any artifact: Blightsteel Colossus, Darksteel
       Forge, Mycosynth Lattice, Platinum Angel, a Sword, Batterskull or Planar Bridge. The titans are not artifacts, so it can't fetch them.
     - **Void Winnower** ({9}, 11/9 Eldrazi creature, colourless and not an artifact: lands and rocks pay): your opponents can't cast spells with even mana values (zero
       is even) and can't block with creatures with even mana values; a token that is not a copy of a card has mana value 0, so it can't block. Counterspell and
@@ -226,9 +226,10 @@ Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only f
 
 What each search in the list reaches. Karn's mana pays every activation cost below, and the searches are abilities, so a counterspell cannot stop them.
 
-- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, put onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble, Retrofitter Foundry or Voltaic Key.
+- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, put onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble, Everflowing Chalice (it enters with no counters) or Voltaic Key.
 - **Tezzeret, Cruel Captain, -3:** an artifact with mana value 1 or less, to hand: the same cards, and Hangarback Walker and Walking Ballista (mana value 0 in the library).
 - **Inventors' Fair** ({4}, {T}, sacrifice it; only with three or more artifacts you control): any artifact card, to hand. It is the cheap search for the Swords, Jitte, Batterskull, Swiftfoot Boots, Lightning Greaves, Whispersilk Cloak, Mithril Coat, Darksteel Forge and Mycosynth Lattice; Kuldotha Forgemaster and Planar Bridge reach them too, onto the battlefield.
+- **Crucible of Worlds** ({3}; you may play lands from your graveyard): it replays the lands that sacrifice themselves, so Inventors' Fair becomes an artifact search every turn, Urza's Saga starts again after chapter III (another Construct maker and another chapter III tutor), and Wasteland, Command Beacon, Dark Depths and Thespian's Stage come back too (Marit Lage can be rebuilt after she is exiled or bounced). A replayed land uses the turn's land drop. Inventors' Fair, Kuldotha Forgemaster and Planar Bridge can find Crucible itself. Graveyard hate (Rest in Peace, Dauthi Voidwalker, Bojuka Bog) shuts it off.
 - **Eye of Ugin** ({7}, {T}): a colourless creature card, to hand: Duplicant, Platinum Angel, Wurmcoil Engine, Blightsteel Colossus, Steel Hellkite, Molecule Man, Mycosynth Golem, Void Winnower, Zhulodok or a titan (Ulamog, the Infinite Gyre when the table needs a permanent answered).
 - **Expedition Map** ({2}, {T}, sacrifice it): any land, to hand: Rogue's Passage, Mishra's Workshop, Ancient Tomb, Eye of Ugin, Karn's Bastion, Wasteland or an Urza land.
 - **Karn, the Great Creator, -2:** a face-up artifact card you own in exile.
@@ -276,7 +277,7 @@ Karn's mana exists only on your turn, so everything below is paid with lands and
 - **Wasteland** ({T}, sacrifice it, instant speed): destroy a nonbasic land, the one that makes a colour they have few sources of or does a job for them.
 - **Unstable Obelisk** ({7}, {T}, sacrifice it, instant speed): destroy any permanent. Seven mana on their turn is a lot; it is mostly an answer on your own turn, paid by Karn's mana.
 - **Mutavault** ({1}: it becomes a 2/2 creature until end of turn): a blocker on their turn.
-- **Hangarback Walker** ({1}, {T}: a +1/+1 counter) and **Retrofitter Foundry** ({2}, {T}: a Servo): use them at an opponent's end step; they untap in your untap step.
+- **Hangarback Walker** ({1}, {T}: a +1/+1 counter): use it at an opponent's end step; it untaps in your untap step.
 - **Command Beacon** ({T}, sacrifice it, instant speed): puts Karn into your hand from the command zone.
 - **Dark Depths** ({3}: an ice counter) and **Thespian's Stage** ({2}, {T}): make Marit Lage at their end step, so it can attack on your turn. Lands and rocks pay: Karn's mana does not exist on their turn.
 - **Walking Ballista** ({4}: a counter; remove a counter: 1 damage): instant speed, lands and rocks pay.
@@ -307,7 +308,7 @@ Your tiers are t4 (Chulane, Teller of Tales; Edgar Markov; Krenko, Mob Boss; Pro
   - Cards that matter: Karn, the Great Creator, both Swords, Pithing Needle, Platinum Angel, Duplicant, Darksteel Forge.
 - **Yuriko, the Tiger's Shadow (t4, Dimir ninjas).**
   - Their threat: cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja in. Each Ninja hit reveals the top card into their hand, and each opponent loses life equal to its mana value. Cover of Darkness gives the Ninjas fear (only artifact and black creatures can block them). Force of Will, Fierce Guardianship, Flare of Denial, Counterspell, Misdirection, Cyclonic Rift, Snuff Out, Dismember.
-  - Your plan: block the small attackers. Nearly every creature here is an artifact creature, so fear does not stop you: Ornithopter, the Thopters from Hangarback Walker and Retrofitter Foundry, Steel Hellkite and Platinum Angel also block the fliers. Hold Kozilek's Command (X of 3 exiles Yuriko, Mistblade Shinobi or Satoru; X of 4 for Ninja of the Deep Hours) for a ninjutsu attack, after the attacker is unblocked and before damage. Yuriko is blue and black, so Karn with both Swords can't be blocked or targeted by their blue and black cards. Batterskull and Platinum Angel cover the life loss. Fierce Guardianship counters only noncreature spells; Force of Will, Flare of Denial and Counterspell counter anything, so lead with an ability (Eye of Ugin, Inventors' Fair) when you can.
+  - Your plan: block the small attackers. Nearly every creature here is an artifact creature, so fear does not stop you: Ornithopter, the Thopters from Hangarback Walker, Steel Hellkite and Platinum Angel also block the fliers. Hold Kozilek's Command (X of 3 exiles Yuriko, Mistblade Shinobi or Satoru; X of 4 for Ninja of the Deep Hours) for a ninjutsu attack, after the attacker is unblocked and before damage. Yuriko is blue and black, so Karn with both Swords can't be blocked or targeted by their blue and black cards. Batterskull and Platinum Angel cover the life loss. Fierce Guardianship counters only noncreature spells; Force of Will, Flare of Denial and Counterspell counter anything, so lead with an ability (Eye of Ugin, Inventors' Fair) when you can.
   - Cards that matter: Ornithopter, Hangarback Walker, Steel Hellkite, Kozilek's Command, both Swords, Duplicant, Batterskull.
 - **Kinnan, Bonder Prodigy (t5, Simic mana combo).**
   - Their threat: a kill on turn three to five. Kinnan adds one more mana of the type each nonland permanent taps for. Basalt Monolith with Kinnan, Freed from the Real or Pemmin's Aura on a mana creature, and Hullbreaker Horror with Kinnan and two rocks go infinite into Walking Ballista or Thrasios. Force of Will, Force of Negation, Fierce Guardianship, Pact of Negation, Mana Drain, Counterspell, Swan Song, An Offer You Can't Refuse, Cyclonic Rift. Spellskite redirects your targeted removal. Void Winnower stops your spells with an even mana value and blocks by creatures with an even mana value.
@@ -375,19 +376,19 @@ reuse a creature for a turn, and disrupt an opposing ability; the Needle supplie
 28 lands: Ancient Tomb, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant,
 Urza's Tower, Hall of Echoes, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Dark Depths, Thespian's Stage,
 Eye of Ugin, Urza's Factory and nine Wastes. The three Urza lands make {C}{C}{C} together and Urza's Saga fetches an artifact with mana cost {0} or {1} (Sol Ring,
-Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
-Sensei's Divining Top, Expedition Map, Retrofitter Foundry). With
+Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Everflowing Chalice, Skullclamp,
+Sensei's Divining Top, Expedition Map). With
 the fourteen mana artifacts, that is 40 mana sources before Karn (Eye of Ugin and Dark Depths make no mana). Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
 mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge
 counter to Everflowing Chalice, +1/+1 counters to Hangarback Walker, and a lore counter to Urza's Saga. War Room draws for {3} and no life, because Karn has no
-colours. Dark Depths and Thespian's Stage together make Marit Lage (see the mana sinks above); Thespian's Stage taps for {C} until then.
+colours. Dark Depths and Thespian's Stage together make Marit Lage (see the mana sinks above); Thespian's Stage taps for {C} until then. Crucible of Worlds replays the six lands that sacrifice themselves (Inventors' Fair, Urza's Saga, Wasteland, Command Beacon, Dark Depths, Thespian's Stage) from the graveyard, one land drop a turn.
 Nine Wastes are the only basic lands, so Sword of the Animist and Wayfarer's Bauble each find one of nine; neither can find Eye of Ugin, a nonbasic land that
 Expedition Map can fetch. Eye of Ugin taps for nothing: it is a reducer and a tutor, not a mana source. Urza's Factory ({T}: {C}) is not one of the three Urza lands that make {C}{C}{C} together; its second ability ({7}, {T}: create a 2/2 colourless Assembly-Worker artifact creature token) is a late mana sink, paid from Karn's mana or any spare mana, that makes an artifact each turn.
 
 ## Bracket and Rule 0
 
 **Bracket 4,** with six Game Changers: **Ancient Tomb**, **Grim Monolith**, **Mana Vault**, **Mishra's Workshop**,
-**Mox Diamond** and **The One Ring**. It has no extra turns. It does have land destruction (Wasteland, one land).
+**Mox Diamond** and **The One Ring**. It has no extra turns. It does have land destruction (Wasteland, which Crucible of Worlds can replay from the graveyard, so it can destroy one land each turn).
 
 Disclose before the game:
 
@@ -397,7 +398,7 @@ Disclose before the game:
 - **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while our artifacts are indestructible.
 - **Two-card combo:** Dark Depths with Thespian's Stage makes Marit Lage, a 20/20 flying indestructible token (no haste, no trample); it is not an infinite and not a lock, and Dark Depths alone makes it for {30}.
 - **Repeatable damage:** Walking Ballista turns spare mana into pings, {4} for each point of damage; Karn, Living Legacy's -7 emblem pings for 1 for each untapped artifact; it is not an infinite and not a lock, but it can kill a table with a large artifact board.
-- **Land destruction:** Wasteland.
+- **Land destruction:** Wasteland, repeatable with Crucible of Worlds (each replay uses your land drop). Say whether you will loop it.
 - **Annihilator:** Ulamog, the Defiler (annihilator X), Ulamog, the Infinite Gyre (4) and Kozilek (4) make the defending player sacrifice that many permanents of their choice each time they attack, lands included; Ulamog, the Defiler also exiles half of an opponent's library when it is cast.
 - **Removal on a cast:** Ulamog, the Infinite Gyre destroys target permanent when it is cast.
 - **Tutors:** Urza's Saga (an artifact with mana cost {0} or {1}), Expedition Map (a land), Karn, the Great Creator's -2 (an artifact from exile), Kuldotha Forgemaster (any artifact onto the battlefield, for three sacrificed artifacts) and Planar Bridge ({8}: any permanent onto the battlefield).
@@ -417,7 +418,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (6).** Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (44).** Batterskull, Buster Sword, Coalition Relic, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Planar Bridge, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
+**Artifacts (44).** Batterskull, Buster Sword, Coalition Relic, Crucible of Worlds, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Planar Bridge, Quicksilver Amulet, Scroll Rack, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
 
 **Sorceries (1).** All Is Dust
 
@@ -433,6 +434,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Buster Sword
 1 Coalition Relic
 1 Command Beacon
+1 Crucible of Worlds
 1 Dark Depths
 1 Darksteel Citadel
 1 Darksteel Forge
@@ -476,7 +478,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Planar Bridge
 1 Platinum Angel
 1 Quicksilver Amulet
-1 Retrofitter Foundry
 1 Rogue's Passage
 1 Scroll Rack
 1 Sculpting Steel

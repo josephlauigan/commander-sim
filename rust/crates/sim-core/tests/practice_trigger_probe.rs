@@ -1012,7 +1012,6 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
     "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
-    "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
 
 /// listed by the probe but not a gap, each with why

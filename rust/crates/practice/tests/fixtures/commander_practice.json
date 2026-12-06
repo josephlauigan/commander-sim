@@ -8323,8 +8323,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "a0eb016f1629413e",
-      "hash": "00ce4ac3c29d9998",
+      "game_hash": "5b7751cce36bf422",
+      "hash": "e056243850064872",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8347,8 +8347,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "1fcd76a639cd172c",
-      "hash": "11811dca90daaf25",
+      "game_hash": "240edaba992fc145",
+      "hash": "ae08e9a9929cf335",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8461,14 +8461,14 @@
       "tier": "t4"
     },
     {
-      "answers": 32,
+      "answers": 33,
       "answers_by_seat": {
-        "tymna_thrasios": 32
+        "tymna_thrasios": 33
       },
       "deck": "tymna_thrasios",
-      "events": 84,
-      "game_hash": "d9f1f44392f623ea",
-      "hash": "22a6b7a4344d6ee1",
+      "events": 86,
+      "game_hash": "eca30d7de561d03c",
+      "hash": "128d34f5f9764905",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8490,13 +8490,13 @@
         "tymna_thrasios": 32
       },
       "deck": "tymna_thrasios",
-      "events": 89,
-      "game_hash": "ae308d005e1a75ab",
-      "hash": "0537a5973bf99a54",
+      "events": 90,
+      "game_hash": "f96a9a255d65dbe4",
+      "hash": "f4ea1d65b9515d2b",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
-        "winner": "sisay-legends-toolbox"
+        "winner": "kraum-tymna-blue-breach-midrange"
       },
       "partner": null,
       "seats": [
