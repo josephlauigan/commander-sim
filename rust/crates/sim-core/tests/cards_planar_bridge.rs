@@ -348,3 +348,17 @@ fn the_one_ring_and_walking_ballista_are_never_fetched_nor_is_a_legendary_twin()
     library(&mut g, &[KARN, WURM]);
     assert_eq!(best(&g, false, 0).as_deref(), Some(WURM));
 }
+
+// ======================================================== a phased-out artifact land is not counted
+#[test]
+fn a_phased_out_artifact_land_adds_nothing_to_karns_upkeep_mana() {
+    let mut g = tbl();
+    karn_board(&mut g);
+    g.active = Some(P0);
+    let citadel = lands(&mut g, P0, "Darksteel Citadel", 1, false)[0];
+    let n = karn::artifacts(&g, P0);
+    g.perm_mut(citadel).phased = true;
+    assert_eq!(karn::artifacts(&g, P0), n - 1, "a phased-out land is not an artifact the player controls");
+    upkeep(&mut g, P0);
+    assert_eq!(g.player(P0).mana.art(), n - 1, "Karn's {{C}} for each artifact that is phased in");
+}
