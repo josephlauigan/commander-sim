@@ -138,8 +138,8 @@
     "partner": null,
     "replay": {
       "events": 65,
-      "game_hash": "6cadaeaaaa0db1ff",
-      "hash": "016ff2130c9d8e57",
+      "game_hash": "45f1f4d0da744eaa",
+      "hash": "c7b323ca615d5964",
       "live_answers": 5,
       "live_by_seat": {
         "gix": 5
@@ -180,7 +180,7 @@
           "do": "pass"
         },
         {
-          "card": 6,
+          "card": 1,
           "do": "land"
         },
         {
@@ -216,7 +216,7 @@
           "do": "pass"
         },
         {
-          "card": 7,
+          "card": 5,
           "do": "land"
         },
         {
@@ -279,13 +279,13 @@
     "deck": "gix",
     "partner": "karn_gilded",
     "replay": {
-      "events": 98,
-      "game_hash": "976168c7b64b1c73",
-      "hash": "bc6598546f6d5c4d",
-      "live_answers": 36,
+      "events": 99,
+      "game_hash": "6565120a4120152b",
+      "hash": "27a4645317fcc11f",
+      "live_answers": 37,
       "live_by_seat": {
-        "gix": 19,
-        "karn_gilded": 17
+        "gix": 21,
+        "karn_gilded": 16
       },
       "over": {
         "how": "timeout",
@@ -305,7 +305,6 @@
         "karn_gilded",
         "karn_gilded",
         "karn_gilded",
-        "karn_gilded",
         "gix",
         "gix",
         "gix",
@@ -322,7 +321,8 @@
         "karn_gilded",
         "karn_gilded",
         "karn_gilded",
-        "gix",
+        "karn_gilded",
+        "karn_gilded",
         "gix",
         "gix"
       ],
@@ -342,27 +342,26 @@
           "do": "pass"
         },
         {
+          "card": 5,
+          "do": "land"
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
           "card": 0,
           "do": "land"
         },
-        0,
-        {
-          "do": "tap",
-          "source": 0
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 0,
-          "do": "land"
-        },
         {
           "do": "tap",
           "source": 0
@@ -384,23 +383,6 @@
         },
         {
           "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "do": "pass"
-        },
-        {
-          "card": 1,
-          "do": "land"
-        },
-        {
-          "do": "tap",
-          "source": 0
         },
         {
           "do": "pass"
@@ -415,9 +397,27 @@
           "card": 6,
           "do": "land"
         },
+        0,
         {
           "do": "tap",
           "source": 0
+        },
+        {
+          "do": "tap",
+          "source": 0
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "do": "pass"
+        },
+        {
+          "card": 1,
+          "do": "land"
         }
       ],
       "autopass": {
@@ -8175,8 +8175,8 @@
       },
       "deck": "gix",
       "events": 87,
-      "game_hash": "6cad9d10e0c1f464",
-      "hash": "622f48197ad873df",
+      "game_hash": "198c1f994f8d3981",
+      "hash": "c294520fad9bbd78",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8199,8 +8199,8 @@
       },
       "deck": "gix",
       "events": 96,
-      "game_hash": "19819417aaf13064",
-      "hash": "44343a73e1124b15",
+      "game_hash": "247373702a6a373b",
+      "hash": "b9a44b6bd0a9d7a7",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8217,14 +8217,14 @@
       "tier": "t5"
     },
     {
-      "answers": 27,
+      "answers": 30,
       "answers_by_seat": {
-        "karn_gilded": 27
+        "karn_gilded": 30
       },
       "deck": "karn_gilded",
-      "events": 72,
-      "game_hash": "14438bafe0716acb",
-      "hash": "39bbfd4348c719cb",
+      "events": 79,
+      "game_hash": "7a2fed4b3533e3f9",
+      "hash": "7b562de61d744386",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8241,14 +8241,14 @@
       "tier": "t4"
     },
     {
-      "answers": 37,
+      "answers": 38,
       "answers_by_seat": {
-        "karn_gilded": 37
+        "karn_gilded": 38
       },
       "deck": "karn_gilded",
-      "events": 99,
-      "game_hash": "cd1fb4e30aa95298",
-      "hash": "4bb13f8a0ebfd7a4",
+      "events": 100,
+      "game_hash": "64cb20ae62fa5274",
+      "hash": "649ac5c02830aa92",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8367,8 +8367,8 @@
       },
       "deck": "emet_selch",
       "events": 83,
-      "game_hash": "d5891552b3a7ac4e",
-      "hash": "07bf882fac0d9a13",
+      "game_hash": "2d801a1b60ea79ca",
+      "hash": "3e69adfbf8704085",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8391,8 +8391,8 @@
       },
       "deck": "emet_selch",
       "events": 71,
-      "game_hash": "2f4d61717226cb4e",
-      "hash": "63f0c3a172ed0d16",
+      "game_hash": "925a4520d501cc57",
+      "hash": "41025730655ef353",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8463,8 +8463,8 @@
       },
       "deck": "tymna_thrasios",
       "events": 84,
-      "game_hash": "08e66c41a9f39884",
-      "hash": "25f0d2ee8c1baa88",
+      "game_hash": "bfe79f4f6ecbf0ef",
+      "hash": "862e08d7404c2440",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8481,18 +8481,18 @@
       "tier": "t5"
     },
     {
-      "answers": 29,
+      "answers": 33,
       "answers_by_seat": {
-        "tymna_thrasios": 29
+        "tymna_thrasios": 33
       },
       "deck": "tymna_thrasios",
-      "events": 82,
-      "game_hash": "a9d7583897e4675f",
-      "hash": "1b880251a91f7a66",
+      "events": 93,
+      "game_hash": "1ea904ad18164451",
+      "hash": "69229f34b01bbe33",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
-        "winner": "sisay-legends-toolbox"
+        "winner": "kraum-tymna-blue-breach-midrange"
       },
       "partner": null,
       "seats": [
@@ -8505,14 +8505,14 @@
       "tier": "t6"
     },
     {
-      "answers": 37,
+      "answers": 36,
       "answers_by_seat": {
-        "urdragon": 37
+        "urdragon": 36
       },
       "deck": "urdragon",
-      "events": 96,
-      "game_hash": "89efd620caf62e5d",
-      "hash": "3e3e5b24ff420188",
+      "events": 94,
+      "game_hash": "7c9bd105f8b9aa8d",
+      "hash": "173ed538fc58b5b9",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8535,8 +8535,8 @@
       },
       "deck": "urdragon",
       "events": 91,
-      "game_hash": "ec46ad5d8d70c92f",
-      "hash": "3e8174055fd5522d",
+      "game_hash": "415e1643beb0300d",
+      "hash": "8fdc55e7fb4811a8",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8553,15 +8553,15 @@
       "tier": "t5"
     },
     {
-      "answers": 57,
+      "answers": 60,
       "answers_by_seat": {
         "gix": 29,
-        "karn_gilded": 28
+        "karn_gilded": 31
       },
       "deck": "gix",
-      "events": 117,
-      "game_hash": "a06fbcd37e40f293",
-      "hash": "ec6e428c87f84c3f",
+      "events": 125,
+      "game_hash": "1548abb646c59a07",
+      "hash": "b90c2dc4b0695a14",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8584,8 +8584,8 @@
       },
       "deck": "gix",
       "events": 133,
-      "game_hash": "ba8d6071e84722eb",
-      "hash": "1488c098865d0e00",
+      "game_hash": "05ac6b9dc93aaa9b",
+      "hash": "9d70757142c70e20",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8608,8 +8608,8 @@
       },
       "deck": "gix",
       "events": 239,
-      "game_hash": "322d6253219074b1",
-      "hash": "b5a217be40c2f717",
+      "game_hash": "50142c0293184f9e",
+      "hash": "ce4df0cdd09dd3ce",
       "max_rounds": 30,
       "over": {
         "how": "combo",

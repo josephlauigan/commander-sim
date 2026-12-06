@@ -1096,13 +1096,22 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "emet_selch: Liliana, the Last Hope",
-        "not modelled yet: a stub record with her loyalty abilities unparsed, so the driven moments never offer them (her engine work adds them)",
-    ),
-    (
         "emet_selch: Scuttlemutt",
         "not modelled yet: no record on main, so its tap ability does not exist until its engine work",
     ),
+    (
+        "emet_selch: Dralnu, Lich Lord",
+        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
+        "gix: Liliana, the Last Hope",
+        "not modelled yet: a record with her +1 and the -7 emblem unparsed, so the driven moments never offer her loyalty abilities (her engine work adds them)",
+    ),
+    (
+        "gix: Varragoth, Bloodsky Sire",
+        "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
+    ),
+    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
