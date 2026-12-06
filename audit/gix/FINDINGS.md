@@ -315,6 +315,8 @@ guard fixture and the changelog were updated together; the plan file `data/plans
     Salvage), the `ai/pool.rs` and `ai/mod.rs` direct pushes, and `mill` fires before it moves its cards;
   - `mardu_discard_value` counts the raw hand (L-C);
   - modal cards whose land face is never played (Sink into Stupor, Emeria's Call);
+  - Rundvelt Hordemaster's dies trigger draws a card; Oracle exiles the top card and lets you cast it until the end of your next
+    turn if it is a Goblin creature card (compiled data; its record is Approximate since this PR; krenko-mono-red-goblins, t4);
   - Captain America, Living Legend's untap is inline, not a trigger.
 - **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
 - **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
