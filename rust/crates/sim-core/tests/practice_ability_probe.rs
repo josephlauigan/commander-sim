@@ -119,6 +119,10 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
                 g.player_mut(P0).pool.add(c, n);
             }
         }
+        if name == "Wishclaw Talisman" {
+            // Its {1} activation is paid from a person's floating pool, not the fixture's untapped lands.
+            g.player_mut(P0).pool.add('C', 1);
+        }
         // the person sits down after the card entered: its enter prompts (Stoneforge Mystic, Inferno Titan) are not the probe's
         g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
         g.active = Some(active);

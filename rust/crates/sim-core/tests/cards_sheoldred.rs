@@ -1208,17 +1208,17 @@ fn read_the_bones_scries_draws_two_and_loses_two() {
 }
 
 #[test]
-fn exsanguinate_drains_x_and_the_sheoldred_ai_casts_it_to_finish() {
+fn exsanguinate_drains_x_but_the_sheoldred_plan_no_longer_plays_it() {
     let mut g = game();
     lands(&mut g, P0, "Swamp", 5, false);
     let c = hand(&mut g, P0, &["Exsanguinate"])[0];
     g.player_mut(P1).life = 20;
     assert!(card_opts(&mut g, c, P0, Some(false)).is_empty(), "X = 3 does not kill and it is early");
     g.player_mut(P1).life = 3;
-    let o = card_opts(&mut g, c, P0, Some(false));
-    assert_eq!(o.len(), 1, "X = 3 kills");
+    assert!(card_opts(&mut g, c, P0, Some(false)).is_empty(), "Exsanguinate left the deck's plays");
+    assert!(sim_core::impls::yshtola::x_drain_option(&g, P0, c).is_some(), "X = 3 kills");
     g.player_mut(P0).life = 10;
-    assert!(run_plan(&mut g, P0, &o[0]));
+    assert!(sim_core::impls::yshtola::x_drain_go(&mut g, P0, c.0 as i64).unwrap());
     assert!(!g.player(P1).alive);
     assert!(g.player(P0).life >= 13, "gained the life lost: {}", g.player(P0).life);
 }

@@ -97,7 +97,6 @@ Retreat to Coralhelm | [idempotent] The landfall hook chooses untap on the same 
 Retreat to Kazandu | [nonlinear] The AI can put the extra counter/pump on the copier creature instead of the original target; sentinel state is deliberately normalized out of the census.
 Return Upon the Tide | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.
 Riveteers Overlook | [deferred] Its entry sacrifice/search is unmodelled on play_land_card: only lr/lrt tags exist; no LandEtb payload runs without Elesh.
-Rooftop Assassin | [fixture] No opposing fixture creature has damage marked this turn; the entry hook has no legal damaged-creature target.
 Sarkhan, Soul Aflame | [fixture] No standard observer entrant is a Dragon; the Dragon-enter guard is not exercised.
 Satoru, the Infiltrator | [deferred] The current hook rejects every cast entry via last_cast_etb; Oracle also permits zero-mana casts, which this census uses. That branch is unmodelled.
 Satyr Wayfinder | [nonlinear] The first top-four slice contains no land and the next contains one; wayfinder mills four then three, although both instances reveal four.
@@ -113,6 +112,7 @@ Skemfar Shadowsage | [nonlinear] The compiled model uses creatures_you_control f
 Skyclave Apparition | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Solitude | [nonlinear] The extra reanimation/exile chooses a creature with a different mana value/power, so the linked life change differs from the first instance.
 Soul of Windgrace | [exhausted] soul_pick takes a land from another graveyard on the extra instance; the first graveyard's single Island is already used.
+Starscape Cleric | [fixture] The cast pays no offspring cost, so its conditional entry trigger creates no token.
 Static Prison | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Tataru Taru | [once-per-turn] Both enters draws repeat, but tataru_draw creates only one Treasure per turn from the opponent's draws.
 Temple of Epiphany | [deferred] Entry scry is absent from the current land model (only colors and tapped tags); no baseline scry to suppress.
