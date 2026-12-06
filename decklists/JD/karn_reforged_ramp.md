@@ -237,7 +237,7 @@ Your tiers are t4 (Chulane, Teller of Tales; Edgar Markov; Krenko, Mob Boss; Pro
   - Cards that matter: All Is Dust, Ugin, the Spirit Dragon, Umezawa's Jitte, Batterskull, Wurmcoil Engine, Mithril Coat or Darksteel Forge against Damn, Platinum Angel against the drain.
 - **Krenko, Mob Boss (t4, mono-red Goblins).**
   - Their threat: Krenko makes a Goblin for each Goblin when he taps. Patriar's Seal, Thousand-Year Elixir and Staff of Domination untap him; Goblin Bombardment, Impact Tremors and Purphoros turn the tokens into damage. Treasure Nabber takes control of each artifact you tap for mana until the end of its controller's next turn. Blood Moon makes every nonbasic land a Mountain. Hexing Squelcher gives their creatures "Ward—Pay 2 life". Vandalblast, Abrade, Lightning Bolt, Chaos Warp, Blasphemous Act.
-  - Your plan: remove Krenko before he untaps: Duplicant, Kozilek's Command with X of 4, The Mightstone and Weakstone's -5/-5, or Pithing Needle naming him (his only ability is a tap ability). The deck is all red, so Sword of Fire and Ice makes Karn nearly untouchable: red creatures can't block him and red spells and creatures can't target or damage him, Blasphemous Act's damage included. Clear the tokens with All Is Dust, Ugin's -X (X of 0 exiles the coloured tokens) or Jitte. Duplicant takes only nontoken creatures. Karn, the Great Creator turns off their artifact untappers and Ashnod's Altar. Kill Treasure Nabber, or tap lands and Karn's mana instead of rocks while it is out. Under Blood Moon only the ten Wastes and the rocks still make {C} (the Mountains' {R} still pays generic costs; you lose the extra mana of Ancient Tomb, Mishra's Workshop and the Urza lands): destroy the Moon (a coloured enchantment) with Nevinyrral's Disk with Darksteel Forge, All Is Dust, Ugin, the Ineffable's -3 or Spine of Ish Sah.
+  - Your plan: remove Krenko before he untaps: Duplicant, Kozilek's Command with X of 4, The Mightstone and Weakstone's -5/-5, or Pithing Needle naming him (his only ability is a tap ability). The deck is all red, so Sword of Fire and Ice makes Karn nearly untouchable: red creatures can't block him and red spells and creatures can't target or damage him, Blasphemous Act's damage included. Clear the tokens with All Is Dust, Ugin's -X (X of 0 exiles the coloured tokens) or Jitte. Duplicant takes only nontoken creatures. Karn, the Great Creator turns off their artifact untappers and Ashnod's Altar. Kill Treasure Nabber, or tap lands and Karn's mana instead of rocks while it is out. Under Blood Moon only the nine Wastes and the rocks still make {C} (the Mountains' {R} still pays generic costs; you lose the extra mana of Ancient Tomb, Mishra's Workshop and the Urza lands): destroy the Moon (a coloured enchantment) with Nevinyrral's Disk with Darksteel Forge, All Is Dust, Ugin, the Ineffable's -3 or Spine of Ish Sah.
   - Cards that matter: Sword of Fire and Ice, Pithing Needle, Duplicant, Kozilek's Command, All Is Dust, Umezawa's Jitte, Darksteel Forge.
 - **Prosper, Tome-Bound (t4, Rakdos exile and Treasure).**
   - Their threat: every card played from exile makes a Treasure. Marionette Master drains for its power each time one of their artifacts goes to the graveyard. Bolas's Citadel with Sensei's Divining Top and Aetherflux Reservoir wins at once (the Reservoir deals 50 damage). Revel in Riches wins at ten Treasures. Opposition Agent steals your searches. Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball.
@@ -294,7 +294,7 @@ Your tiers are t4 (Chulane, Teller of Tales; Edgar Markov; Krenko, Mob Boss; Pro
 - Nevinyrral's Disk is a liability without Darksteel Forge: do not activate it unless the opponents lose clearly more than you do (indestructible permanents are counted).
 - Kozilek's Command's {C}{C} must be colourless mana.
 - Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked.
-- Sword of the Animist can fetch only Wastes here (the deck's only basic land type; ten in the library).
+- Sword of the Animist can fetch only Wastes here (the deck's only basic land type; nine in the library).
 - Karn, Living Legacy: her -1 can be paid from Karn's upkeep mana (it lasts the turn) and from Powerstones.
 
 ### Affinity, copy land and named-ability denial
@@ -308,15 +308,15 @@ reuse a creature for a turn, and disrupt an opposing ability; the Needle supplie
 
 28 lands: Ancient Tomb, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant,
 Urza's Tower, Hall of Echoes, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Bonders' Enclave, Buried Ruin,
-Eye of Ugin and ten Wastes. The three Urza lands make {C}{C}{C} together and Urza's Saga fetches an artifact with mana cost {0} or {1} (Sol Ring,
+Eye of Ugin, Urza's Factory and nine Wastes. The three Urza lands make {C}{C}{C} together and Urza's Saga fetches an artifact with mana cost {0} or {1} (Sol Ring,
 Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
 Shadowspear, Sensei's Divining Top, Expedition Map, Retrofitter Foundry). With
 the sixteen mana artifacts, that is 43 mana sources before Karn (Eye of Ugin makes no mana). Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
 mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge
 counter to Everflowing Chalice, +1/+1 counters to Hangarback Walker, and a lore counter to Urza's Saga. War Room draws for {3} and no life, because Karn has no
 colours. Bonders' Enclave draws for {3} and {T} when you control a creature with power 4 or more (Karn is at least 5/5).
-Ten Wastes are the only basic lands, so Sword of the Animist and Wayfarer's Bauble each find one of ten; neither can find Eye of Ugin, a nonbasic land that
-Expedition Map can fetch. Eye of Ugin taps for nothing: it is a reducer and a tutor, not a mana source.
+Nine Wastes are the only basic lands, so Sword of the Animist and Wayfarer's Bauble each find one of nine; neither can find Eye of Ugin, a nonbasic land that
+Expedition Map can fetch. Eye of Ugin taps for nothing: it is a reducer and a tutor, not a mana source. Urza's Factory ({T}: {C}) is not one of the three Urza lands that make {C}{C}{C} together; its second ability ({7}, {T}: create a 2/2 colourless Assembly-Worker artifact creature token) is a late mana sink, paid from Karn's mana or any spare mana, that makes an artifact each turn.
 
 ## Bracket and Rule 0
 
@@ -343,7 +343,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Creatures (15).** Blightsteel Colossus, Duplicant, Emrakul the Exigent Doom, Foundry Inspector, Hangarback Walker, Kozilek Butcher of Truth, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Steel Overseer, Ulamog the Defiler, Wurmcoil Engine
 
-**Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 10 Wastes
+**Lands (28).** Ancient Tomb, Bonders' Enclave, Buried Ruin, Command Beacon, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 9 Wastes
 
 **Planeswalkers (6).** Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
@@ -434,6 +434,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Umezawa's Jitte
 1 Unstable Obelisk
 1 Unwinding Clock
+1 Urza's Factory
 1 Urza's Incubator
 1 Urza's Mine
 1 Urza's Power Plant
@@ -446,5 +447,5 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Whispersilk Cloak
 1 Worn Powerstone
 1 Wurmcoil Engine
-10 Wastes
+9 Wastes
 ```
