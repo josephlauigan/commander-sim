@@ -108,7 +108,9 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Mentor, Treebeard, The Doctor and Elder Gargaroth, had no zone effect to lose)
     // Eye of Ugin (Karn, Legacy Reforged, not modelled yet) adds one compiled creature search
     // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
-    assert_eq!(count, 105);
+    // Planar Bridge (Karn, Legacy Reforged) adds one compiled permanent search (its {8}, {T} ability) until its card code and
+    // `dsl = []` override land (PR 440), which takes the count back to 105
+    assert_eq!(count, 106);
     assert_eq!(
         changed,
         ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
