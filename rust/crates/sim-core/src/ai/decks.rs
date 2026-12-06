@@ -155,7 +155,7 @@ pub fn monolith_untap_options(g: &mut Game, p: PlayerId) -> Vec<Opt> {
             continue;
         }
         let n = g.perm(m).name;
-        if blocked(g, p, n) || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false) {
+        if blocked(g, p, n) || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false) {
             continue;
         }
         out.push(Opt {
@@ -172,11 +172,11 @@ pub(crate) fn untap_monolith(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(m).tapped
         || !g.perm(m).on_bf
         || g.perm(m).owner != p
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)
+        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)?;
+    pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)?;
     g.perm_mut(m).tapped = false;
     crate::glog!(g, "  {} untaps Grim Monolith", g.player(p).name);
     Ok(true)
@@ -475,6 +475,9 @@ pub fn rean_targets(g: &Game, p: PlayerId, kind: &str) -> Vec<(f64, CardId, Play
     let mut res = vec![];
     let need = crate::cardcode::loop_need(g, p);
     for &c in &g.player(p).gy {
+        if crate::impls::t6_scion::copy_clash(g, p, c) {
+            continue; // the urdragon seat's Scion is a copy of this legendary card this turn (legend rule)
+        }
         let d = g.db.get(c);
         let leg = d.tag(Tag::Leg);
         if d.creature && need.contains(&c) && !(kind == "persist" && leg) {
@@ -568,12 +571,21 @@ impl WipeRule {
             return s.hits(g, m);
         }
         match self.kind {
-            "farewell" | "austere2" => mode_hit(g, &self.modes, m),
+            "farewell" | "austere2" => {
+                mode_hit(g, &self.modes, m)
+                    && !(self.kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
+            }
             "vandal" => q != self.caster && cd.is_some_and(|d| d.types.has(Types::ARTIFACT)),
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
                 if !g.is_creature(m) || Some(m) == self.biggest {
+                    return false;
+                }
+                // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
+                if matches!(k, "destroy" | "dmg13" | "austere" | "nib")
+                    && crate::impls::marchesa::monument_shields(g, m)
+                {
                     return false;
                 }
                 match k {
@@ -629,7 +641,10 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let (mut ol, mut ml) = (0.0, 0.0);
         for &q in &alive {
             for &m in &g.player(q).perms {
-                if !g.perm(m).phased && mode_hit(g, &modes, m) {
+                if !g.perm(m).phased
+                    && mode_hit(g, &modes, m)
+                    && !(kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
+                {
                     if q == p {
                         ml += pval(g, m);
                     } else {
@@ -677,6 +692,12 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         for &m in &g.player(q).perms {
             let pm = g.perm(m);
             if !g.is_creature(m) || pm.phased || Some(m) == biggest {
+                continue;
+            }
+            // a destroy or damage wipe does nothing to a creature under its controller's Eldrazi Monument
+            if matches!(kind, "destroy" | "dmg13" | "austere" | "austere2" | "nib")
+                && crate::impls::marchesa::monument_shields(g, m)
+            {
                 continue;
             }
             let cmc = pm.cd.map(|c| g.db.get(c).cmc);
@@ -744,8 +765,15 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
         let ch: Vec<Sym> = opts.iter().filter(|x| x.1 > 0.0).map(|x| x.0).collect();
         return if ch.is_empty() { vec!["cre"] } else { ch };
     }
-    opts.push(("le3", val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3))));
-    opts.push(("ge4", val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4))));
+    // (a creature that Eldrazi Monument shields is not hit by Austere Command's destroy: wipe_eval agrees)
+    opts.push((
+        "le3",
+        val(&|m| g.is_creature(m) && cmc(m).is_none_or(|v| v <= 3) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
+    opts.push((
+        "ge4",
+        val(&|m| g.is_creature(m) && cmc(m).is_some_and(|v| v >= 4) && !crate::impls::marchesa::monument_shields(g, m)),
+    ));
     opts.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
     opts.into_iter().take(2).map(|x| x.0).collect()
 }
@@ -895,12 +923,14 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.necro_pay: Necropotence, pay 1 life per card (exiled face down, to hand at this end step); keep life at the
 /// floor (`necro_floor`: what the table could hit you for) and don't overshoot the hand size
 pub fn necro_pay(g: &mut Game, p: PlayerId, floor: Option<i32>) -> Res {
-    if blocked(g, p, "Necropotence") {
-        return Ok(());
+    if blocked(g, p, "Necropotence") || g.player(p).life_locked {
+        return Ok(()); // a life total that can't change (Teferi's Protection) can't pay life
     }
     let floor = floor.unwrap_or_else(|| super::necro_floor(g, p));
     let pl = g.player(p);
-    let n = 0.max((pl.life - floor).min(8 - pl.hand.len() as i32).min(pl.library.len() as i32));
+    // with Triskaidekaphile out the target is exactly thirteen cards in hand, not eight (`triskaidekaphile::necro_target`)
+    let n = crate::impls::triskaidekaphile::necro_target(g, p, floor)
+        .unwrap_or_else(|| 0.max((pl.life - floor).min(8 - pl.hand.len() as i32).min(pl.library.len() as i32)));
     if n == 0 {
         return Ok(());
     }

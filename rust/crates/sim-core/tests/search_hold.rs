@@ -92,8 +92,12 @@ fn without_the_bonus_the_lookahead_taps_out() {
 /// the scion seat with a ready Thassa's Oracle line and a counterspell to hold mana for, against three inert goldfish
 /// seats: every playout of both the combo and the held line wins
 fn oracle_ready_in_a_goldfish() -> Game {
-    let mut g =
-        table(&["arzakon", "kraum-tymna-blue-breach-midrange", "dack-fayden-white-stax", "kinnan-bonder-mana-combo"]);
+    let mut g = table(&[
+        "tymna_thrasios",
+        "kraum-tymna-blue-breach-midrange",
+        "dack-fayden-white-stax",
+        "kinnan-bonder-mana-combo",
+    ]);
     set_ai(&mut g, AiMode::Lookahead);
     for i in 1..4 {
         let q = PlayerId(i);

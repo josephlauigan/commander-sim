@@ -10,7 +10,7 @@ use crate::hooks::Registry;
 
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
-pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, the `arzakon` deck's commander
+pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)
 pub mod bites;
 pub mod blue_cards;
 pub mod breach_line; // --- aragorn-ai (2026-11-06): the Underworld Breach line, restored for every deck
@@ -24,39 +24,58 @@ pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
 pub mod combos;
 pub mod common;
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali)
+pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
+pub mod draconic_visitor;
 pub mod fixes;
 pub mod galadriel;
 pub mod garland;
 pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
 pub mod generic_paths; // --- generic-paths (2026-11-01): plays only a deleted hand AI offered
+pub mod gix_backup; // --- gix (2026-12-02): Doom Whisperer's AI rule, Fell the Profane's land face
+pub mod gix_outlets; // --- gix (2026-12-02): the discard outlets (Cryptbreaker's draw, Smuggler's Copter, Bog Witch, Bitter Triumph)
 pub mod green_cards;
+pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
+pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
+pub mod hall_echoes;
 pub mod karn;
 pub mod karn_cards;
 pub mod karn_engines;
 pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's enter trigger
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
+pub mod karn_gilded_selfdeck; // --- karn_gilded (2026-11-29): the self-deck backup win
 pub mod kefka;
+pub mod kr_bridge; // --- karn_reforged (2026-12-05): Planar Bridge
+pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
+pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
 pub mod krrik;
 pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
 pub mod lands;
 pub mod legends;
+pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
+pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
 pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
+pub mod mycosynth_golem;
+pub mod near_death; // --- tymna_thrasios: Near-Death Experience, Necropotence on the stack (scaffold)
 pub mod newcards_b;
+pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
+pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
 pub mod rules;
 pub mod rules2;
+pub mod self_mill; // --- marchesa (2026-12-02): Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
 pub mod sephfs;
 pub mod sephfs_cards;
 pub mod sheoldred;
 pub mod smaug;
+pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
 pub mod sorin; // --- Sorin, Vengeful Bloodlord: lifelink on your turn, +2 and -X (Yoshimaru/Tymna deck)
 pub mod sweepers;
 pub mod t0_anikthea;
@@ -117,10 +136,17 @@ pub mod t6_redirects;
 pub mod t6_scion; // --- scion
 pub mod t6_stax;
 pub mod t6_thanos; // --- thanos
+pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the thraximundar deck
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
+pub mod triskaidekaphile; // --- tymna_thrasios: Triskaidekaphile (scaffold)
+pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
+pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
+pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
+pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
 pub mod tymna_cards;
+pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
@@ -137,6 +163,8 @@ pub mod zur; // --- urdragon-combos: the Ur-Dragon deck's three infinite combos 
 pub fn registry(db: &CardDb) -> Result<Registry, String> {
     let mut r = Registry::new(db);
     common::register(&mut r, db)?;
+    hall_echoes::register(&mut r, db)?;
+    mycosynth_golem::register(&mut r, db)?;
     t1::register(&mut r, db)?;
     t2::register(&mut r, db)?;
     t3::register(&mut r, db)?;
@@ -240,7 +268,28 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     kyodai::register(&mut r, db)?; // --- thanos: Kyodai's enter trigger
     arzakon::register(&mut r, db)?; // --- arzakon: Arzakon
     dockside::register(&mut r, db)?; // --- arzakon: Dockside Extortionist
+    snapcaster::register(&mut r, db)?; // --- arzakon: Snapcaster Mage
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
+    karn_gilded_selfdeck::register(&mut r, db)?; // --- karn_gilded: Demonic Consultation, Tainted Pact
+    kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
+    kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
+    kr_bridge::register(&mut r, db)?; // --- karn_reforged: Planar Bridge
+    grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
+    thraximundar::register(&mut r, db)?; // --- marchesa: Thraximundar
+    self_mill::register(&mut r, db)?; // --- marchesa: Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
+    trostani_counters::register(&mut r, db)?; // --- trostani: batch A
+    trostani_life::register(&mut r, db)?; // --- trostani: batch B
+    trostani_misc::register(&mut r, db)?; // --- trostani: batch C
+    trostani_panther::register(&mut r, db)?; // --- trostani: Black Panther
+    guiding_hydra::register(&mut r, db)?; // --- trostani: Guiding Hydra
+    discard_engine::register(&mut r, db)?; // --- gix: the discard payoffs, cycling, Necropotence
+    gix_outlets::register(&mut r, db)?; // --- gix: Cryptbreaker, Smuggler's Copter, Bog Witch
+    madness::register(&mut r, db)?; // --- gix: Dark Withering, Asylum Visitor
+    opp_discard::register(&mut r, db)?; // --- gix: Hypnotic Specter, Aclazotz
+    gix_backup::register(&mut r, db)?; // --- gix: Doom Whisperer, Fell the Profane
+    library_out::register(&mut r, db)?; // --- tymna_thrasios: Fblthp, Doctor Doom (scaffold)
+    near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
+    triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     Ok(r)
 }

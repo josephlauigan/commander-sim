@@ -41,6 +41,7 @@ pub enum Event {
     Defend,
     Dies,
     Discard,
+    DiscardBatch,
     Draw,
     EachCombat,
     EndStep,
@@ -110,7 +111,7 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 85] = [
+pub const EVENTS: [(Event, &str); 86] = [
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -129,6 +130,7 @@ pub const EVENTS: [(Event, &str); 85] = [
     (Event::Defend, "defend"),
     (Event::Dies, "dies"),
     (Event::Discard, "discard"),
+    (Event::DiscardBatch, "discard_batch"),
     (Event::Draw, "draw"),
     (Event::EachCombat, "each_combat"),
     (Event::EndStep, "end_step"),
@@ -199,7 +201,7 @@ pub const EVENTS: [(Event, &str); 85] = [
 ];
 
 /// Python's `engine.TRIGGER_EVENTS`
-pub const TRIGGER_EVENTS: [Event; 27] = [
+pub const TRIGGER_EVENTS: [Event; 28] = [
     Event::Attack,
     Event::Blocks,
     Event::CardsToGy,
@@ -210,6 +212,7 @@ pub const TRIGGER_EVENTS: [Event; 27] = [
     Event::CreatureToGy,
     Event::Dies,
     Event::Discard,
+    Event::DiscardBatch,
     Event::Draw,
     Event::EachCombat,
     Event::EndStep,
@@ -483,6 +486,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 106] = [
     ("land_play", SlotClass::Rule),
     ("token_created", SlotClass::Rule),
     ("discard", SlotClass::Rule),
+    ("discard_batch", SlotClass::Rule),
     ("land_gy", SlotClass::Rule),
     ("hand_defend", SlotClass::Rule),
     ("land_defend", SlotClass::Rule),
@@ -613,6 +617,8 @@ pub struct CardImpl {
     pub token_created: Option<TokenCreatedFn>,
     /// discard(g, src, q, c): q discarded c
     pub discard: Option<CastFn>,
+    /// discard_batch(g, src, q, cards): q discarded these cards, all at once (one discard event: "one or more cards")
+    pub discard_batch: Option<CardsToGyFn>,
     /// land_gy(g, src, p, c): land card c of p's went to the graveyard from the battlefield
     pub land_gy: Option<CastFn>,
     pub hand_defend: Option<HandDefendFn>,
@@ -716,6 +722,16 @@ pub struct CardImpl {
     /// `Event`; never set together with `enter_trigger`. For a leave event: a queued hook that the leave did not
     /// cause (a duration the engine queues, "until this leaves the battlefield").
     pub enter_setup: u128,
+    /// the events whose queued hook is a trigger that resolves after the other triggers put on the stack with it, within
+    /// its controller's group (Trostani's and Verdant Sun's Avatar's life gain reads toughness once every counter trigger
+    /// of the same entering has resolved, CR 603.3b: their controller orders them). A bit per `Event`; see
+    /// `engine::stack::is_late` and `late_order`.
+    pub late: u128,
+    /// the events whose queued hook is a trigger that resolves before the other triggers put on the stack with it, within
+    /// its controller's group (Near-Death Experience's and Triskaidekaphile's upkeep wins: their controller puts them on
+    /// top of Mana Crypt's damage and The One Ring's burden, CR 603.3b). A bit per `Event`; see `engine::stack::is_first`
+    /// and `late_order`. A batch with no such trigger is ordered exactly as before.
+    pub first: u128,
 }
 
 impl CardImpl {
@@ -780,6 +796,7 @@ impl CardImpl {
             land_play,
             token_created,
             discard,
+            discard_batch,
             land_gy,
             hand_defend,
             land_defend,
@@ -833,6 +850,8 @@ impl CardImpl {
             enter_trigger: _,
             enter_queues: _,
             enter_setup: _,
+            late: _,
+            first: _,
         } = self;
         [
             ("etb", etb.is_some()),
@@ -892,6 +911,7 @@ impl CardImpl {
             ("land_play", land_play.is_some()),
             ("token_created", token_created.is_some()),
             ("discard", discard.is_some()),
+            ("discard_batch", discard_batch.is_some()),
             ("land_gy", land_gy.is_some()),
             ("hand_defend", hand_defend.is_some()),
             ("land_defend", land_defend.is_some()),
@@ -984,6 +1004,26 @@ impl CardImpl {
         self.enter_queues >> (e as u32) & 1 == 1
     }
 
+    /// Mark the queued hook for e as one that resolves late (see `late`).
+    pub fn late(mut self, e: Event) -> CardImpl {
+        self.late |= 1u128 << (e as u32);
+        self
+    }
+
+    pub fn is_late(&self, e: Event) -> bool {
+        self.late >> (e as u32) & 1 == 1
+    }
+
+    /// Mark the queued hook for e as one that resolves first among its controller's triggers of the batch (see `first`).
+    pub fn first(mut self, e: Event) -> CardImpl {
+        self.first |= 1u128 << (e as u32);
+        self
+    }
+
+    pub fn is_first(&self, e: Event) -> bool {
+        self.first >> (e as u32) & 1 == 1
+    }
+
     /// Mark the hook for e as not an enters-caused trigger, or mixed (see `enter_setup`).
     pub fn enter_setup(mut self, e: Event) -> CardImpl {
         self.enter_setup |= 1u128 << (e as u32);
@@ -1057,6 +1097,7 @@ impl CardImpl {
             Event::LandPlay => self.land_play.is_some(),
             Event::TokenCreated => self.token_created.is_some(),
             Event::Discard => self.discard.is_some(),
+            Event::DiscardBatch => self.discard_batch.is_some(),
             Event::LandGy => self.land_gy.is_some(),
             Event::HandDefend => self.hand_defend.is_some(),
             Event::LandDefend => self.land_defend.is_some(),
@@ -1169,7 +1210,7 @@ pub enum Call {
         p: PlayerId,
         what: Sacrificed,
     },
-    /// cards_to_gy: these cards of p's are going to the graveyard
+    /// cards_to_gy: these cards of p's are going to the graveyard (discard_batch: p discarded these cards at once)
     Cards {
         p: PlayerId,
         cards: Vec<CardId>,
@@ -1179,10 +1220,11 @@ pub enum Call {
         p: PlayerId,
         toks: Vec<PermId>,
     },
-    /// discard: p discarded c
+    /// discard: p discarded c, in discard event `ev` (`Game::discard_events`; 0: a discard outside `discard_cards`)
     Discard {
         p: PlayerId,
         c: CardId,
+        ev: u32,
     },
     /// token_created: p made n Treasure / Food / Clue tokens of these kinds
     ArtifactTokens {
@@ -1258,6 +1300,12 @@ pub enum TrigAct {
     EtbOnce { p: PlayerId, m: PermId },
     /// a compiled triggered ability: ability `idx` of `card` on permanent `src`, with what triggered it
     Dsl { p: PlayerId, src: PermId, card: CardId, idx: u16, ctx: Box<crate::dsl::DslCtx> },
+    /// Wildwood Scourge `y`: +1/+1 counters were put on another non-Hydra creature `m` of its controller's
+    /// (`repl::scourge_grows`; resolved by `trostani_counters::scourge_resolve`)
+    Scourge { y: PermId, m: PermId },
+    /// card `c`, which `p` discarded into exile (madness): "when you do, cast it for its madness cost or put it into
+    /// your graveyard". A trigger with no source permanent (`impls::madness::resolve`), marked late (`stack::is_late`).
+    Madness { p: PlayerId, c: CardId },
 }
 
 // ------------------------------------------------------------------ AI options

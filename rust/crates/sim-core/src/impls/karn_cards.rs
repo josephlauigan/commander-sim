@@ -807,7 +807,7 @@ fn obelisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(vec![]) };
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 7, 0), "", false) {
+    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false) {
         return Ok(vec![]);
     }
     Ok(vec![ability(0.5 + 0.35 * pval(g, t).min(9.0), "Unstable Obelisk", src, obelisk_go, 0)])
@@ -819,7 +819,7 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(false) };
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 7, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false)? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -942,11 +942,15 @@ pub fn hellkite_pump_lethal(
     };
     let dmg: i32 = atk.iter().filter(|&&m| unblocked(g, m)).map(|&m| epow(g, m).max(0)).sum();
     let need = g.player(d).life - dmg;
-    if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / 2 {
+    let pump_cost = |g: &Game| crate::impls::t45_urza_yawgmoth::act_cost(g, p, h, 2, 0); // {2}, less with a Power Artifact on it
+    if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / pump_cost(g)
+    {
         return Ok(()); // already lethal, or the pumps can't reach it
     }
     for _ in 0..need {
-        if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)? {
+        // the table answers between pumps (an Aura destroyed in response): each pump costs what it costs now
+        let pump = pump_cost(g);
+        if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)? {
             break;
         }
         if !ability_window(g, p, Some(h), "+1/+0", Some(5.0), None)? || !live(g, h) {
@@ -1133,6 +1137,7 @@ pub(crate) fn ugin_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     match toks.first() {
         Some(&tok) => {
             g.player_mut(p).exile.push(c);
+            crate::impls::bulk_white::note_card_exiled(g, p); // Ennis's end-step counter counts it
             // the Spirit holds the card: "when that token leaves the battlefield" (`ugin_token_left`, from zones::leave),
             // whether it dies, is exiled or bounced, and whether or not Ugin is still there
             g.perm_mut(tok).data.set(DataKey::Held, Val::List(vec![Val::Player(p), Val::Card(c)]));
@@ -1159,7 +1164,7 @@ pub fn ugin_token_left(g: &mut Game, m: PermId) {
 }
 
 fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty()).filter(|&t| pval(g, t) >= 3.0)
+    best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty() && !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
 }
 
 fn ugin_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
@@ -1183,6 +1188,181 @@ const UGIN_ABS: [WalkerAb; 2] = [
     WalkerAb { delta: 1, label: "exile the top card, a 2/2 Spirit", val: ugin_plus_val, eff: ugin_plus },
     WalkerAb { delta: -3, label: "destroy a coloured permanent", val: ugin_minus_val, eff: ugin_minus },
 ];
+
+// ================================================================== Quicksilver Amulet
+const AMULET: &str = "Quicksilver Amulet";
+/// the generic mana of its activation; it is the line between a creature to put in and one to cast
+const AMULET_COST: u32 = 4;
+
+/// the generic mana of Amulet `m`'s activation as p pays it: the {4}, less {2} for each Power Artifact on it (`act_cost`)
+fn amulet_cost(g: &Game, p: PlayerId, m: PermId) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, AMULET_COST, 0)
+}
+
+/// "{4}, {T}: You may put a creature card from your hand onto the battlefield." The effect of the activation: the card
+/// leaves p's hand (the hand only: never the command zone, the graveyard or the library) and enters, untapped and
+/// summoning sick (`Enter::default`), under p's control. It is not a cast: `was_cast` stays false, so no cast trigger,
+/// counterspell, commander tax or "cast from hand" effect sees it, while the enters triggers and the legend rule run as
+/// the permanent enters. None when c is not a creature card in p's hand.
+pub fn amulet_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
+    if !g.db.get(c).creature {
+        return Ok(None);
+    }
+    // the real hand: a card staged in `hand` while it is in exile (impulse draws, Ragavan's, Opposition Agent's) is not in it
+    if !in_hand(g, p, c) {
+        return Ok(None);
+    }
+    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
+    g.player_mut(p).hand.remove(i);
+    crate::glog!(g, "    {} puts {} onto the battlefield (Quicksilver Amulet)", g.player(p).name, g.db.get(c).name);
+    let m = enter(g, p, c, Enter::default())?;
+    check_state(g)?; // the legend rule: a second Karn leaves one of them
+    Ok(Some(m))
+}
+
+/// is c in p's real hand (`values::hand_proper`: not an exiled card staged in `Player::hand`)
+fn in_hand(g: &Game, p: PlayerId, c: CardId) -> bool {
+    crate::engine::values::hand_proper(g, p).contains(&c)
+}
+
+/// would c's twin make p lose the legend rule: c is legendary and p already controls a permanent of that name
+fn amulet_twin(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Leg)
+        && g.player(p).perms.iter().any(|&m| {
+            live(g, m)
+                && g.perm(m).cd.is_some_and(|x| g.db.get(x).name == d.name)
+                && crate::cardcode::is_legendary(g, m)
+        })
+}
+
+/// what it costs p to cast c now, in mana
+fn cast_total(g: &Game, p: PlayerId, c: CardId) -> u32 {
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    gn + pips.chars().count() as u32
+}
+
+/// the creature cards in p's hand the AI would put in: no twin of a legendary one already in play, and a cost above the
+/// activation's own `cost` (a creature that costs no more is cast, and the Amulet waits for a bigger one)
+fn amulet_wanted(g: &Game, p: PlayerId, cost: u32) -> Vec<CardId> {
+    crate::engine::values::hand_proper(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).creature && !amulet_twin(g, p, c) && cast_total(g, p, c) > cost)
+        .collect()
+}
+
+/// can p's AI cast c now, at this timing: affordable, allowed (locks) and not one it expects to be countered (Void Mirror
+/// with all-colourless mana ...), and, at the end-of-turn window, a flash card (a sorcery-speed creature cannot be cast there)
+fn amulet_castable_now(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
+    let d = g.db.get(c);
+    if at_eot && !(d.instant || d.tag(Tag::Flash) || crate::engine::cast::grants_flash(g, p, c)) {
+        return false;
+    }
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+        && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
+}
+
+/// the creature the AI puts in now, the best of the wanted ones that p cannot cast now (`amulet_castable_now`: not
+/// affordable, not allowed, countered as it is cast, or not at sorcery speed at the end-of-turn window): a value like
+/// Sneak Attack's (`mine::sneak_worth`: Blightsteel Colossus first while an opponent lives, then the card's worth, its
+/// enters value and half its power)
+fn amulet_pick(g: &Game, p: PlayerId, at_eot: bool, cost: u32) -> Option<CardId> {
+    let stuck: Vec<CardId> =
+        amulet_wanted(g, p, cost).into_iter().filter(|&c| !amulet_castable_now(g, p, c, at_eot)).collect();
+    max_by(&stuck, |c| super::mine::sneak_worth(g, p, c))
+}
+
+/// is p's Amulet `m` ready: on the battlefield, p's, untapped, its abilities on and not locked (Pithing Needle ...)
+fn amulet_ready(g: &Game, p: PlayerId, m: PermId) -> bool {
+    live(g, m)
+        && owner(g, m) == p
+        && !g.perm(m).tapped
+        && !g.perm(m).neutered
+        && !crate::engine::combat::tap_sick(g, m) // an animated Amulet that came this turn cannot pay {T}
+        && !crate::cardcode::ability_locked(g, m, p)
+}
+
+/// does another card in p's hand want the mana: a nonland card that p can pay for now and its deck's AI would play
+/// (`card_utility`), or, at the end-of-turn window, an instant or flash card only (the rest cannot be cast there). The
+/// Amulet does not tap p out of a play it has already chosen to make or to hold
+fn amulet_competes(g: &Game, p: PlayerId, at_eot: bool) -> bool {
+    let s = crate::ai::brain::Situation::new(g, p);
+    g.player(p).hand.iter().any(|&c| {
+        let d = g.db.get(c);
+        if d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
+            return false;
+        }
+        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+        crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, d.tag(Tag::Convoke))
+            && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
+            && crate::ai::brain::card_utility(g, p, &s, c).is_some()
+    })
+}
+
+/// the AI's use of the Amulet: in its own second main phase, after the plays, and in the end-of-turn window (the end step
+/// of the turn before p's, at instant speed), with the {4} otherwise unspent and the best stuck creature in hand
+fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let at_eot = post.is_none();
+    let cost = amulet_cost(g, p, src);
+    if !(at_eot || (post == Some(true) && g.active == Some(p)))
+        || !amulet_ready(g, p, src)
+        || !can_pay(g, p, cost, "", false)
+    {
+        return Ok(vec![]);
+    }
+    let Some(c) = amulet_pick(g, p, at_eot, cost) else { return Ok(vec![]) };
+    if amulet_competes(g, p, at_eot) {
+        return Ok(vec![]);
+    }
+    let utility = if &*g.db.get(c).name == "Blightsteel Colossus" && g.opps(p).next().is_some() {
+        8.0
+    } else {
+        (2.0 + super::mine::sneak_worth(g, p, c) / 10.0).min(6.0)
+    };
+    Ok(vec![ability(utility, &format!("Quicksilver Amulet: {}", g.db.get(c).name), src, amulet_go, c.0 as i64)])
+}
+
+/// the AI's activation: everything is checked again, {4} is paid, the Amulet taps, and the creature is put in as the
+/// ability resolves (the chosen one when it is still in hand, else the best wanted one; none when nothing is left)
+fn amulet_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+    let cost = amulet_cost(g, p, src);
+    if !amulet_ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
+    g.perm_mut(src).tapped = true; // the cost
+    ability_run(
+        g,
+        p,
+        Some(src),
+        None,
+        "put a creature card from your hand onto the battlefield",
+        Some(5.0),
+        None,
+        |g| amulet_resolve_for(g, p, arg, cost),
+    )?;
+    Ok(true)
+}
+
+/// the AI's ability as it resolves: the chosen card (`arg`) when it is still in the real hand and no legend rule loss,
+/// else the best wanted creature card there, else nothing
+pub fn amulet_resolve(g: &mut Game, p: PlayerId, arg: i64) -> Res {
+    amulet_resolve_for(g, p, arg, AMULET_COST)
+}
+
+/// `amulet_resolve` for an activation that cost `cost`
+fn amulet_resolve_for(g: &mut Game, p: PlayerId, arg: i64, cost: u32) -> Res {
+    let c = CardId(arg as u16);
+    let pick = if in_hand(g, p, c) && g.db.get(c).creature && !amulet_twin(g, p, c) {
+        Some(c)
+    } else {
+        max_by(&amulet_wanted(g, p, cost), |c| super::mine::sneak_worth(g, p, c))
+    };
+    if let Some(c) = pick {
+        amulet_put(g, p, c)?;
+    }
+    Ok(())
+}
 
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -1214,6 +1394,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(leveler_attack);
     c.end_step = Some(leveler_end);
     r.card(db, "Cityscape Leveler")?.gy_options = Some(leveler_unearth_opts);
+    r.card(db, AMULET)?.options = Some(amulet_options);
     walker(r, db, UGIN, &UGIN_ABS)?;
     let c = r.card(db, UGIN)?;
     c.cost = Some(ugin_cost);

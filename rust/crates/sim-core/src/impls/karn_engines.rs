@@ -695,7 +695,7 @@ fn map_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false) {
+    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
         return Ok(vec![]);
     }
     let w = best_land_in_library(g, p);
@@ -708,8 +708,8 @@ fn map_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || g.perm(src).tapped
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?
+        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)?
     {
         return Ok(false);
     }
@@ -947,7 +947,8 @@ fn skull_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let carried = g.perm(src).attached.is_some_and(|t| live(g, t) && owner(g, t) == p);
-    if carried || total_mana(g, p, false) < 8 {
+    // eight mana: the {3} and the {5} to recast it; a Power Artifact on it takes {2} off the {3}
+    if carried || total_mana(g, p, false) < 8 - crate::impls::power_artifact::saved(g, p, src, 3, 0) {
         return Ok(vec![]);
     }
     Ok(vec![ability(2.4, "Batterskull: return it to hand".into(), src, skull_go, 0)])
@@ -955,8 +956,8 @@ fn skull_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 pub(crate) fn skull_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?
+        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)?
     {
         return Ok(false);
     }

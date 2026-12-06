@@ -417,9 +417,12 @@ fn gamble(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let pl = g.player_mut(p);
         remove_card(&mut pl.hand, x);
         pl.gy.push(x);
+        g.discard_events += 1;
+        let ev = g.discard_events; // its own discard event, so Necropotence's "that card" finds it (it does not go through `discard_cards`)
+        g.player_mut(p).discard_pending.push((x, ev));
         crate::glog!(g, "    Gamble discards {}", g.db.get(x).name);
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p, c: x })?;
+            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev })?;
         }
     }
     Ok("gy")
@@ -532,8 +535,9 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         return Ok(vec![]);
     }
     if g.perm(src).tapped {
-        if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
-            || total_mana(g, p, false) < 5
+        // the untap and the spare mana it wants (5 for the {3}: two more than the cost) move down with a Power Artifact
+        if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
+            || total_mana(g, p, false) < 5 - crate::impls::power_artifact::saved(g, p, src, 3, 0)
         {
             return Ok(vec![]);
         }
@@ -554,14 +558,14 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     {
         return Ok(vec![opt_ability(2.0, "Retrofitter Foundry: Thopter".into(), src, foundry_make, pack(1, sv.0 + 1))]);
     }
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false) {
+    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
         return Ok(vec![opt_ability(1.5, "Retrofitter Foundry: Servo".into(), src, foundry_make, pack(2, 0))]);
     }
     Ok(vec![])
 }
 
 fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0); // Forensic Gadgeteer
+    let cost = crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0); // Forensic Gadgeteer, Power Artifact
     if !g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
@@ -576,7 +580,7 @@ fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
 fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (kind, fod) = unpack(arg);
     let fod = fod.checked_sub(1).map(PermId);
-    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, kind, 0); // Forensic Gadgeteer ({2} Servo costs {1}; never under {1})
+    let cost = crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, kind, 0); // Gadgeteer, Power Artifact ({2} Servo costs {1}; never under {1})
     if g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }

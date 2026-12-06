@@ -51,11 +51,13 @@ pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
 }
 
 /// the artifacts p controls: artifact permanents (cards and artifact tokens), Treasure / Food / Clue / Blood tokens,
-/// artifact lands (Treasure Vault, Darksteel Citadel); an animated Mishra's Factory is one of the permanents, and a
+/// artifact lands (Treasure Vault, Darksteel Citadel) that are not phased out; an animated Mishra's Factory is one of the permanents, and a
 /// land token that is also a creature (listed in `lands` and in `perms`) is counted once
 pub fn artifacts(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
-    let lands = pl.lands.iter().filter(|&&l| !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card())).count() as u32;
+    let lands =
+        pl.lands.iter().filter(|&&l| live(g, l) && !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card())).count()
+            as u32;
     crate::impls::sheoldred::artifact_count(g, p) as u32 + lands
 }
 
@@ -135,17 +137,23 @@ fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if human {
-        let labels = vec!["Draw two cards".to_string(), "Target creature gets -5/-5 until end of turn".to_string()];
-        let k = crate::human::choices::choose_one(g, p, "mode", "The Mightstone and Weakstone: choose one", &labels)?;
-        if k == 1 {
-            let all: Vec<PermId> = g
-                .players
-                .iter()
-                .flat_map(|q| q.perms.clone())
-                .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
-                .collect();
-            if let Some(t) = crate::human::cards::pick_perm(g, p, "target", "-5/-5 on which creature?", &all, None)? {
-                return shrink5(g, p, t);
+        // a targeted mode can only be chosen with a legal target (CR 601.2c): with no creature on the table the person
+        // has only "draw two cards" (asking them to pick a target among none would panic in `pick_perm`)
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .flat_map(|q| q.perms.clone())
+            .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
+            .collect();
+        if !all.is_empty() {
+            let labels = vec!["Draw two cards".to_string(), "Target creature gets -5/-5 until end of turn".to_string()];
+            let k =
+                crate::human::choices::choose_one(g, p, "mode", "The Mightstone and Weakstone: choose one", &labels)?;
+            if k == 1 {
+                if let Some(t) = crate::human::cards::pick_perm(g, p, "target", "-5/-5 on which creature?", &all, None)?
+                {
+                    return shrink5(g, p, t);
+                }
             }
         }
         return draw(g, p, 2, false);

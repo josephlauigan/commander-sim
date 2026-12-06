@@ -14,8 +14,10 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, pval, threat, untargetable};
-use crate::engine::zones::{Enter, Tokens, draw, enter, land_ramp, make_tokens, max_by, mill, searchable};
+use crate::engine::values::{epow, etgh, hand_proper, pval, threat, untargetable};
+use crate::engine::zones::{
+    Enter, Tokens, channel_discard, draw, enter, land_ramp, make_tokens, max_by, mill, searchable,
+};
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, LandOptionsFn, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -395,14 +397,15 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
 fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
     let Some(c) = g.db.id(BOSEIJU) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, 1, "G", false) {
+    if !hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, 1, "G", false)?;
-    g.player_mut(p).gy.push(c);
+    channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
-    apply_removal(g, Some(p), t, "destroy", None)?;
+    if g.perm(t).on_bf {
+        apply_removal(g, Some(p), t, "destroy", None)?;
+    }
     Ok(true)
 }
 
@@ -427,12 +430,11 @@ fn sokenzan(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = arg as u32;
     let Some(c) = g.db.id(SOKENZAN) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, cost, "R", false) {
+    if !hand_proper(g, p).contains(&c) || !can_pay(g, p, cost, "R", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, cost, "R", false)?;
-    g.player_mut(p).gy.push(c);
+    channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan", g.player(p).name);
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
         make_tokens(g, p, Tokens { sick: false, types: vec!["spirit"], ..Tokens::new(2, 1) }).map(|_| ())
@@ -556,18 +558,20 @@ fn locthwain(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Ve
     Ok(vec![opt(1.5, "Castle Locthwain".into(), locthwain_go, l.0 as i64)])
 }
 
-fn locthwain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn locthwain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let l = PermId(arg as u32);
     if !has_land(g, p, l) || g.perm(l).tapped || !pay_without(g, p, l, 1, "BB")? {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} uses Castle Locthwain", g.player(p).name);
-    if ability_window_card(g, p, g.perm(l).card(), "draw a card", None, None)? {
+    // on the stack as an ability, so a person's Rings of Brighthearth copy it (each copy draws and loses life too)
+    let cd = g.perm(l).card();
+    crate::engine::stack::ability_run(g, p, None, Some(cd), "draw a card", None, None, |g| {
         draw(g, p, 1, false)?;
         let n = g.player(p).hand.len() as i32;
-        lose_life(g, p, n, Some(p), "other", None)?;
-    }
+        lose_life(g, p, n, Some(p), "other", None)
+    })?;
     Ok(true)
 }
 

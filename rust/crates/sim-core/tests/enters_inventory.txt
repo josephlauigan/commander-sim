@@ -4,6 +4,7 @@
 Abduction | Etb | M | opponent_elesh_blanks_abduction_untap_but_not_control | control and attaching are setup; the untap is the trigger
 Accursed Marauder | Etb | T
 Acidic Slime | Etb | T
+Aclazotz, Deepest Betrayal // Temple of the Dead | LandEtb | S |  | the face a card enters as (the Temple of the Dead) is not an ability
 Additive Evolution | Etb | T
 Admonition Angel | Landfall | T
 Aesi, Tyrant of Gyre Strait | Landfall | T
@@ -46,6 +47,8 @@ Benevolent Blessing | Etb | S
 Binding the Old Gods | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 Bishop of Wings | Etb | T
 Bishop of Wings | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
+Black Panther, Wakandan King | Etb | T
+Black Panther, Wakandan King | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Blackblade Reforged | Etb | S
 Blightstep Pathway // Searstep Pathway | LandEtb | S |  | a face choice as it enters
 Bloodghast | Etb | S
@@ -104,6 +107,7 @@ Curiosity | Etb | S
 Curse of Opulence | Etb | S
 Dack Fayden, Helping Hand | Etb | T
 Dakkon Blackblade | Etb | S |  | a state registration (size rule)
+Dark Matter Manipulator | Etb | S |  | a state registration (size rule)
 Daxos, Blessed by the Sun | Etb | S
 Daybreak Coronet | Etb | S
 Deluge Virtuoso | Etb | T
@@ -115,6 +119,7 @@ Diplomatic Immunity | Etb | S
 Docent of Perfection // Final Iteration | Etb | S
 Dockside Extortionist | Etb | T | | a triggered ability on the stack (a window to respond; X is counted as it resolves)
 Doomwake Giant | Etb | T
+Dragon Tempest | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Dragon Tempest | Etb | T
 Dragon's Hoard | Etb | T
 Dragonlord Silumgar | Etb | T
@@ -138,6 +143,7 @@ Elvish Warmaster | Etb | T
 Embercleave | Etb | T
 Emeria Shepherd | Landfall | T
 Emiel the Blessed | Etb | T
+Emiel the Blessed | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Empyrial Armor | Etb | S
 Emry, Lurker of the Loch | Etb | T
 Endurance | Etb | T
@@ -154,6 +160,7 @@ Faeburrow Elder | Etb | S |  | a state registration (size rule)
 Feather of Flight | Etb | M | opponent_elesh_blanks_feather_of_flight_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
 Felidar Guardian | Etb | T
 Felidar Umbra | Etb | S
+Fell the Profane // Fell Mire | LandEtb | S |  | the face a modal card enters as is not an ability
 Fiend Hunter | Etb | T
 Fiery Emancipation | Etb | S
 Fighter Class | Etb | T
@@ -187,6 +194,7 @@ Godo, Bandit Warlord | Etb | T
 Gonti, Lord of Luxury | Etb | T
 Grasp of Fate | Etb | T
 Gravblade Heavy | Etb | S |  | a state registration (size rule)
+Grim Servant | Etb | T | | a triggered ability on the stack (devotion counted as it resolves)
 Grinding Station | Etb | T
 Grishnákh, Brash Instigator | Etb | T
 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun | Etb | T
@@ -246,6 +254,8 @@ Latulla's Orders | Etb | S
 Lena, Selfless Champion | Etb | T
 Light of Promise | Etb | S
 Light-Paws, Emperor's Voice | Etb | T
+Liliana the Repentant | Etb | T
+Liliana the Repentant | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Linvala, the Preserver | Etb | T
 Loki's Scepter | Etb | T
 Loran of the Third Path | Etb | T
@@ -321,6 +331,7 @@ Plumecreed Mentor | Etb | T
 Plumecreed Mentor | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
 Polluted Bonds | Landfall | T
 Portal to Phyrexia | Etb | T
+Power Artifact | Etb | S
 Prayer of Binding | Etb | T
 Preston, the Vanisher | Etb | T
 Primeval Titan | Etb | T
@@ -332,6 +343,8 @@ Radiant Solar | Etb | T
 Ral and the Implicit Maze | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 Rancor | Etb | S
 Reality Acid | Etb | S
+Reaper King | Etb | T | | a triggered ability on the stack: destroy target permanent when another Scarecrow you control enters (the target is chosen as it goes on the stack)
+Reaper King | TokensEnter | T | | enter_queues: queues its real Etb triggers once per created Scarecrow token
 Reckless Fireweaver | Etb | T
 Reckless Fireweaver | TokenCreated | T
 Recruiter of the Guard | Etb | T
@@ -356,6 +369,7 @@ Sakashima's Protege | Etb | S
 Samurai's Katana | Etb | T
 Satoru, the Infiltrator | Etb | T
 Scarlet Spider, Kaine | Etb | T
+Scourge of Valkas | TokensEnter | T | cards_dragon_token_hooks::dragon_token_damage_measurement
 Scourge of Valkas | Etb | T
 Scute Swarm | Landfall | T
 Secluded Courtyard | Etb | S
@@ -377,6 +391,7 @@ Silverblade Paladin | Etb | T
 Skycoach Conductor // All Aboard | Etb | S |  | enters prepared
 Smaug, Wicked Worm | Etb | T
 Snake Umbra | Etb | S
+Snapcaster Mage | Etb | T
 Solitude | Etb | T
 Soul Enervation | Etb | T
 Soul of Windgrace | Etb | T
@@ -420,6 +435,7 @@ Tezzeret, Cruel Captain | Etb | T
 Thassa's Oracle | Etb | T |  | a trigger that runs at once (marked enter_trigger)
 The Binding of the Titans | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 The Cruelty of Gix | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
+The Doctor, EMH | Etb | T
 The Eldest Reborn | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 The Meathook Massacre | Etb | T
 The Mending of Dominaria | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
@@ -446,9 +462,12 @@ Tocasia's Welcome | TokensEnter | T | | enter_queues: queues its real Etb trigge
 Tome of Legends | Etb | T |  | its commander trigger; the page it enters with is `as_enters`
 Touch the Spirit Realm | Etb | T
 Trail of Crumbs | Etb | T
+Treebeard, Gracious Host | Etb | T
 Tribute Mage | Etb | T
 Triskelion | Etb | S
 Trophy Mage | Etb | T
+Trostani, Selesnya's Voice | Etb | T
+Trostani, Selesnya's Voice | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Twilight Diviner | Etb | T
 Twinblade Blessing | Etb | S
 Tymna the Weaver | Etb | S |  | bookkeeping of the turn it came down
@@ -463,6 +482,8 @@ Vampire Socialite | Etb | M | opponent_elesh_blanks_socialites_own_enters_trigge
 Vampire Socialite | TokensEnter | S
 Vault Plunderer | Etb | T
 Venomous Brutalizer | Etb | T
+Verdant Sun's Avatar | Etb | T
+Verdant Sun's Avatar | TokensEnter | T |  | enter_queues: runs once; queues each creature token's real triggers
 Vibrance | Etb | T
 Void Winnower | Etb | S
 Volatile Stormdrake | Etb | T

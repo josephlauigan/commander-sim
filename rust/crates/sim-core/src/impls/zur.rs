@@ -469,30 +469,48 @@ fn prayer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "exile a permanent; gain 2 life", Some(5.0))? {
         return Ok(());
     }
-    if human_of(g, o).is_some() {
-        let w = Colors::from_letters("W");
-        let cands: Vec<PermId> = g
-            .opps(o)
-            .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && !protected_from(g, x, w))
-            .collect();
-        let t = if cands.is_empty() {
-            None
+    // "until this enchantment leaves the battlefield": if it left before the trigger resolved the duration is over and nothing is exiled
+    if g.perm(src).on_bf && g.perm(src).owner == o {
+        use crate::impls::common::{is_land_object, oring_exile, oring_exile_min};
+        if human_of(g, o).is_some() {
+            let pips = crate::engine::values::colors_of(g, src); // Leyline of the Guildpact recolours the enchantment
+            let cands: Vec<PermId> = g
+                .opps(o)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&x| {
+                    !g.perm(x).phased
+                        && !untargetable(g, x)
+                        && !protected_from(g, x, pips)
+                        && !crate::impls::tymna_cards::hexproof_from(g, x, pips)
+                        && !is_land_object(g, x)
+                })
+                .collect();
+            let t = if cands.is_empty() {
+                None
+            } else {
+                cards::pick_perm(
+                    g,
+                    o,
+                    "target",
+                    "Prayer of Binding: exile which nonland permanent an opponent controls?",
+                    &cands,
+                    Some("no target"),
+                )?
+            };
+            if let Some(t) = t {
+                // a person's choice is exiled whatever the AI would think it is worth
+                oring_exile_min(g, src, o, |_, x| x == t, false, false, f64::NEG_INFINITY)?;
+            }
         } else {
-            cards::pick_perm(
+            oring_exile(
                 g,
+                src,
                 o,
-                "target",
-                "Prayer of Binding: exile which nonland permanent an opponent controls?",
-                &cands,
-                Some("no target"),
-            )?
-        };
-        if let Some(t) = t {
-            crate::impls::common::oring_exile(g, src, o, |_, x| x == t, false, false)?;
+                |g, x| !is_land_object(g, x) && (!g.perm(x).token || g.is_creature(x)),
+                false,
+                false,
+            )?;
         }
-    } else {
-        crate::impls::common::oring_exile(g, src, o, |g, x| !g.perm(x).token || g.is_creature(x), false, false)?;
     }
     gain(g, o, 2)
 }
@@ -501,39 +519,64 @@ fn prayer_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
     crate::impls::common::oring_return(g, src)
 }
 
-/// zur.populate: a copy of p's best creature token
-pub fn populate(g: &mut Game, p: PlayerId) -> Res {
-    let toks: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased)
-        .collect();
-    let mut best: Option<(PermId, (i32, bool))> = None;
-    for &m in &toks {
-        let k = (epow(g, m), g.perm(m).fly);
-        if best.is_none_or(|b| k > b.1) {
-            best = Some((m, k));
-        }
-    }
-    let Some((t, _)) = best else { return Ok(()) };
-    let x = g.perm(t).clone();
-    let spec = Tokens {
-        tgh: Some(x.tgh),
-        fly: x.fly,
-        color: Some(x.colors),
-        types: x.ttypes.clone(),
-        ..Tokens::new(1, x.pow)
+/// What a token copy of `m` would be worth to p: its copiable values only (CR 707.2): base power and toughness, flying,
+/// lifelink, never its counters, pumps or damage. With a card that gains life from a creature's toughness out (Trostani,
+/// Verdant Sun's Avatar) toughness counts twice.
+fn copy_value(g: &Game, m: PermId, life_payoff: bool) -> f64 {
+    let x = g.perm(m);
+    let (pw, th) = match x.cd {
+        Some(c) => (g.db.get(c).pow, g.db.get(c).tgh),
+        None => (x.pow, x.tgh),
     };
-    for n in make_tokens(g, p, spec)? {
-        let y = g.perm_mut(n);
-        y.lifelink = x.lifelink;
-        y.dt = x.dt;
-        if !x.data.is_empty() {
-            y.data = x.data.clone();
+    let flying = x.fly;
+    f64::from(pw)
+        + f64::from(th) * if life_payoff { 2.0 } else { 1.0 }
+        + if flying { 1.5 } else { 0.0 }
+        + if x.lifelink { 1.0 } else { 0.0 }
+}
+
+/// the creature tokens p could copy with populate
+fn populate_tokens(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.is_creature(m) && !g.perm(m).phased).collect()
+}
+
+/// the creature token p's populate copies: the one whose copy is worth the most (never by its current size); None with no
+/// creature token
+pub fn populate_source(g: &Game, p: PlayerId) -> Option<PermId> {
+    let payoff = g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && !x.neutered && matches!(&*x.name, "Trostani, Selesnya's Voice" | "Verdant Sun's Avatar")
+    });
+    let toks = populate_tokens(g, p);
+    let mut best: Option<(PermId, f64)> = None;
+    for &m in &toks {
+        let v = copy_value(g, m, payoff);
+        if best.is_none_or(|b| v > b.1) {
+            best = Some((m, v));
         }
     }
+    best.map(|b| b.0)
+}
+
+/// zur.populate: p creates a token that's a copy of a creature token they control (CR 701.36): nothing with none. The copy
+/// is made by `zones::token_copy_of` (CR 707.2: copiable values only, no counters; token doublers apply; a new
+/// creature entering, so its enters triggers fire).
+/// A person chooses the token to copy when there is more than one (the AI takes `populate_source`).
+pub fn populate(g: &mut Game, p: PlayerId) -> Res {
+    let Some(best) = populate_source(g, p) else { return Ok(()) };
+    let toks = if crate::human::is_human(g, p) { populate_tokens(g, p) } else { vec![] };
+    let t = if toks.len() > 1 {
+        let prompt = "Populate: copy which creature token?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &toks, None)?.unwrap_or(best)
+    } else {
+        best
+    };
+    populate_of(g, p, t)
+}
+
+/// p populates with token `t` as the copy
+pub fn populate_of(g: &mut Game, p: PlayerId, t: PermId) -> Res {
+    crate::engine::zones::token_copy_of(g, p, t, &[])?;
     Ok(())
 }
 

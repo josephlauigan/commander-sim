@@ -29,15 +29,17 @@ fn cname(g: &Game, c: CardId) -> String {
 }
 
 // ------------------------------------------------------------------ Thassa's Oracle
-/// Does the person get priority on this trigger of theirs? Only the Oracle's enter trigger, and only when they hold
-/// Demonic Consultation or Tainted Pact and could cast it: a trigger of your own is otherwise passed over unless
-/// auto-pass is on 'all'.
+/// Give the person priority on a library-out trigger when they can empty their library in response.
 pub fn oracle_window(g: &Game, q: PlayerId, top: &StackItem) -> bool {
     top.kind == StackKind::Trigger
         && top.controller == q
-        && top.name.starts_with(ORACLE)
-        && g.player(q).hand.iter().any(|&c| matches!(&*g.db.get(c).name, CONSULT | PACT))
-        && super::human::can_respond(g, q)
+        && ((top.name.starts_with(ORACLE)
+            && g.player(q).hand.iter().any(|&c| matches!(&*g.db.get(c).name, CONSULT | PACT))
+            && super::human::can_respond(g, q))
+            || (top.name.starts_with("Fblthp")
+                && ((g.player(q).hand.iter().any(|&c| matches!(&*g.db.get(c).name, CONSULT | PACT))
+                    && super::human::can_respond(g, q))
+                    || crate::impls::near_death::necro_usable(g, q).is_some())))
 }
 
 /// Thassa's Oracle enters under the person's control: its trigger goes on the stack and they (and the table) get
@@ -338,6 +340,7 @@ pub fn led(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let colour = ['W', 'U', 'B', 'R', 'G'][k];
     let hand = g.player(p).hand.clone();
+    let n = crate::engine::values::hand_count(g, p); // the cards really discarded
     zones::discard_cards(g, p, &hand)?;
     zones::die(g, m, "sac")?;
     g.player_mut(p).pool.add(colour, 3);
@@ -345,7 +348,7 @@ pub fn led(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         g,
         "  {} cracks Lion's Eye Diamond for {{{colour}}}{{{colour}}}{{{colour}}} ({} cards discarded)",
         pname(g, p),
-        hand.len()
+        n
     );
     g.player_mut(p).stat("led_used", 1);
     Ok(None)

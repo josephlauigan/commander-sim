@@ -602,6 +602,7 @@ const NO_CHOICE: &[&str] = &[
     "Bloodline Keeper // Lord of Lineage",
     "Bristly Bill, Spine Sower",
     "Deadpool, Trading Card",
+    "Doctor Doom, Unrivaled",
     "Elvish Clancaller",
     "Elvish Warmaster",
     "Gilded Goose",
@@ -619,6 +620,7 @@ const NO_CHOICE: &[&str] = &[
     "Speaker of the Heavens",
     "Thunderclap Drake",
     "Tolsimir Wolfblood",
+    "Triskaidekaphile",
     "Twilight Drover",
     "Twitching Doll",
     "Marvin, Murderous Mimic",
@@ -626,7 +628,10 @@ const NO_CHOICE: &[&str] = &[
 
 /// the creatures whose `options` hook asks the person its own questions (the hook runs for a person with the same
 /// choices as for the AI's pick: Breya's mode, target and the two artifacts, impls/karn_gilded_cards.rs)
-const ASKS_IN_HOOK: &[&str] = &["Breya, Etherium Shaper"];
+/// (Trostani's populate asks which creature token to copy: `zur::populate`; Black Panther's Mine Vibranium asks the land and the
+/// creature, impls/trostani_panther.rs; Liliana the Repentant's exhaust asks which card to return, impls/self_mill.rs.)
+const ASKS_IN_HOOK: &[&str] =
+    &["Breya, Etherium Shaper", "Trostani, Selesnya's Voice", "Black Panther, Wakandan King", "Liliana the Repentant"];
 
 #[test]
 fn every_creature_with_an_options_hook_is_a_person_path_a_no_choice_hook_or_not_an_ability() {

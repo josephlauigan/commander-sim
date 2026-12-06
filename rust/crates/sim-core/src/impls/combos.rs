@@ -128,6 +128,7 @@ pub fn all() -> &'static [&'static Combo] {
             .chain(super::mikaeus_trisk::COMBOS.iter()) // --- Mikaeus + Triskelion
             .chain(super::t45_urdragon_combos::COMBOS.iter()) // --- Ur-Dragon combos (Astral Dragon, Garth)
             .chain(super::doomsday::COMBOS.iter()) // --- doomsday: the pile line
+            .chain(super::library_out::COMBOS.iter())
             .collect()
     });
     &ALL
@@ -680,8 +681,15 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     if gn > 0 || !pips.is_empty() {
         pay(g, p, gn, pips, false)?;
     }
+    // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
+    // Monolith still p's and not locked (the Rings route is not)
+    let aura_route = cmb.name == crate::impls::power_artifact::COMBO
+        && keys.first().is_some_and(|&k| crate::impls::power_artifact::is_aura(g, k));
     let keys: Vec<PermId> = keys.into_iter().filter(|&k| g.perm(k).on_bf).collect();
-    if interrupted(g, p, &keys)? {
+    let still_valid = |g: &Game| {
+        !aura_route || (keys.len() == 2 && crate::impls::power_artifact::loop_valid(g, p, keys[0], keys[1]).is_some())
+    };
+    if interrupted(g, p, &keys)? || !still_valid(g) {
         crate::glog!(g, "    ...{} is stopped", cmb.name);
         g.player_mut(p).stat("combo_stopped", 1);
         let by = crate::t6stats::last_counter_name(g);
@@ -771,7 +779,7 @@ pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
 
 /// combos.interrupted: each opponent may answer one key piece with instant-speed removal (or a stifle effect)
 /// before the loop runs
-fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<bool> {
+pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<bool> {
     if keys.is_empty() {
         return Ok(false);
     }
@@ -1256,29 +1264,48 @@ fn nonland_mana(g: &Game, p: PlayerId) -> i32 {
 /// Tutor, and not an instant or sorcery, like Mystical Tutor and Spellseeker)
 const SINK_TUTORS: [&str; 3] = ["Recruiter of the Guard", "Demonic Tutor", "Diabolic Intent"];
 
-/// infinite colourless mana; wins with Urza / Walking Ballista
+/// infinite colourless mana; wins with Urza / Walking Ballista. Two routes, tried over every usable (partner, Monolith)
+/// pair so that an unusable first one does not hide a good second:
+/// - Power Artifact on the Monolith (`power_artifact::loop_valid`: the Aura is attached to that Monolith, which is p's,
+///   able to tap and not locked): Basalt's {3} untap costs {1}, Grim's {4} costs {2}, so each tap and untap nets mana. An
+///   untapped Monolith starts from its own mana; a tapped one needs the reduced untap from elsewhere.
+/// - Rings of Brighthearth on Basalt Monolith, as before (the Rings route is unchanged).
 fn power_artifact(g: &Game, p: PlayerId) -> Ready {
-    let pa = any_bf(g, p, &["Power Artifact", "Rings of Brighthearth"]);
-    let mono = any_bf(g, p, &["Basalt Monolith", "Grim Monolith"]);
-    let (Some(pa), Some(mono)) = (pa, mono) else { return NOT_READY() };
-    let cd_name = |m: PermId| g.perm(m).cd.map_or("", |c| name_of(g, c));
-    if cd_name(pa) == "Rings of Brighthearth" && cd_name(mono) != "Basalt Monolith" {
+    let named =
+        |n: &str| -> Vec<PermId> { g.player(p).perms.iter().copied().filter(|&m| on_bf_with_id(g, m, n)).collect() };
+    let monos: Vec<PermId> = named("Basalt Monolith").into_iter().chain(named("Grim Monolith")).collect();
+    if monos.is_empty() {
         return NOT_READY();
+    }
+    for pa in named("Power Artifact") {
+        for &mono in &monos {
+            let Some(need) = crate::impls::power_artifact::loop_valid(g, p, pa, mono) else { continue };
+            if need > 0 && crate::engine::mana::total_mana(g, p, false) < need {
+                continue;
+            }
+            if mana_sink(g, p) {
+                return (true, vec![pa, mono], vec![]);
+            }
+            return NOT_READY(); // (the sink does not depend on the pair)
+        }
     }
     // the first loop (Rust only; Python started it with no mana): Basalt taps for {C}{C}{C}, {3} untaps it and Rings' copy
     // costs {2}, so the copy and the original untap it twice and it taps twice more: {6} for {5}, one more mana each loop. It
     // takes {5} in all (Basalt's own three, untapped, plus {2} from elsewhere; or {5} from elsewhere when it is tapped).
-    // Power Artifact makes the untap {1}, so a tapped Monolith only needs {1}.
-    if cd_name(mono) == "Basalt Monolith" {
-        let need = if cd_name(pa) == "Rings of Brighthearth" { 5 } else { 1 };
-        if (g.perm(mono).tapped || need == 5) && crate::engine::mana::total_mana(g, p, false) < need {
-            return NOT_READY();
-        }
+    if let (Some(rings), Some(basalt)) =
+        (named("Rings of Brighthearth").first().copied(), named("Basalt Monolith").first().copied())
+        && crate::engine::mana::total_mana(g, p, false) >= 5
+        && mana_sink(g, p)
+    {
+        return (true, vec![rings, basalt], vec![]);
     }
-    if !mana_sink(g, p) {
-        return NOT_READY();
-    }
-    (true, vec![pa, mono], vec![])
+    NOT_READY()
+}
+
+/// m is a permanent named `name` that is not phased out
+fn on_bf_with_id(g: &Game, m: PermId, name: &str) -> bool {
+    let x = g.perm(m);
+    !x.phased && x.cd.is_some_and(|c| name_of(g, c) == name)
 }
 
 /// Kinnan's extra mana makes Basalt Monolith net one colourless per untap: infinite colourless mana (a tapped
@@ -1356,7 +1383,12 @@ fn bond(g: &Game, p: PlayerId) -> Ready {
 /// exile the library, then Oracle wins; both are spells (counterable)
 fn oracle(g: &Game, p: PlayerId) -> Ready {
     let o = in_hand(g, p, "Thassa's Oracle");
-    let t = any_hand(g, p, &["Demonic Consultation", "Tainted Pact"]);
+    let t = any_hand(g, p, &["Demonic Consultation", "Tainted Pact"]).or_else(|| {
+        // flashback until end of turn (Snapcaster Mage): the exile spell cast from the graveyard (`t6_combos_extra::cast_exiler`)
+        crate::impls::snapcaster::marked(g, p)
+            .into_iter()
+            .find(|&c| matches!(name_of(g, c), "Demonic Consultation" | "Tainted Pact"))
+    });
     let (Some(o), Some(t)) = (o, t) else { return NOT_READY() };
     if name_of(g, t) == "Tainted Pact" {
         let lib = &g.player(p).library;
@@ -1502,16 +1534,19 @@ fn yawg(g: &Game, p: PlayerId) -> Ready {
     if pl.yawg_loop == Some(pl.turns) && yawg_payoff(g, p).is_none() {
         return NOT_READY(); // looped already; a payoff drawn since wins
     }
+    let mik = on_bf(g, p, "Mikaeus, the Unhallowed");
     let und = pl
         .perms
         .iter()
-        .filter(|&&m| g.is_creature(m) && m != y && g.perm(m).cd.is_some_and(|c| g.db.get(c).has_kw("undying")))
+        .filter(|&&m| {
+            g.is_creature(m)
+                && m != y
+                && !g.perm(m).token
+                && (g.perm(m).cd.is_some_and(|c| g.db.get(c).has_kw("undying"))
+                    || (mik.is_some() && Some(m) != mik && !has_type(g, m, "human")))
+        })
         .count();
-    let mik = on_bf(g, p, "Mikaeus, the Unhallowed");
-    let fodder =
-        pl.perms.iter().filter(|&&m| g.is_creature(m) && m != y && Some(m) != mik && !has_type(g, m, "human")).count();
-    let looping = und >= 2 || (mik.is_some() && fodder >= 1);
-    if !looping {
+    if und < 2 {
         return NOT_READY();
     }
     if yawg_payoff(g, p).is_none() && !g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m))) {
@@ -1565,7 +1600,8 @@ fn heliod(g: &Game, p: PlayerId) -> Ready {
     let Some(h) = on_bf(g, p, "Heliod, Sun-Crowned") else { return NOT_READY() };
     let b = g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.cd.is_some_and(|c| name_of(g, c) == "Walking Ballista") && x.plus > 0 && !x.phased
+        // two counters: paying "remove a counter" for the first ping leaves one, and the Ballista dies with none left
+        x.cd.is_some_and(|c| name_of(g, c) == "Walking Ballista") && x.plus >= 2 && !x.phased
     });
     if let Some(b) = b {
         return (true, vec![h, b], vec![]);

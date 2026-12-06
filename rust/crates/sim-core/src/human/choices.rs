@@ -217,7 +217,7 @@ pub fn mulligan(g: &mut Game, p: PlayerId, rng: &mut crate::rng::Rng) -> Res {
 // ------------------------------------------------------------------ discards and sacrifices
 /// p discards n cards of their choice.
 pub fn discard(g: &mut Game, p: PlayerId, n: usize, why: &str) -> Res {
-    let hand = g.player(p).hand.clone();
+    let hand = engine::values::hand_proper(g, p); // (not the exiled cards held in the hand: impulse, Prosper)
     let cards = pick_cards(g, p, &hand, n, why, "choose")?;
     if !cards.is_empty() {
         zones::discard_cards(g, p, &cards)?;
@@ -316,8 +316,8 @@ pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>
 }
 
 // ------------------------------------------------------------------ the top of the library
-/// Scry n (`to_gy` false: the rest on the bottom) or surveil n (`to_gy` true): each card on top or away, in the
-/// order kept.
+/// Scry n (`to_gy` false: the rest on the bottom) or surveil n (`to_gy` true): each card on top or away, then the order
+/// of the cards kept on top (not asked for one card).
 pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     let n = n.min(g.player(p).library.len());
     if n == 0 {
@@ -338,11 +338,22 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     } else {
         pl.library.splice(0..0, away);
     }
-    for &c in keep.iter().rev() {
-        pl.library.push(c); // kept cards stay in the order they were
+    // the kept cards go back "in any order": the person picks which goes on top while two or more are left, the cards are
+    // listed in their current order (top first), so answering 0 each time keeps that order
+    let mut left = keep;
+    let mut order: Vec<CardId> = vec![];
+    while left.len() >= 2 {
+        let labels: Vec<String> = left.iter().map(|&c| card_label(g, c)).collect();
+        let k = choose_one(g, p, "choose", "Order the cards kept on top: which goes on top now?", &labels)?;
+        order.push(left.remove(k));
+    }
+    order.extend(left);
+    let pl = g.player_mut(p);
+    for &c in order.iter().rev() {
+        pl.library.push(c); // the first pick ends on top
     }
     let name = pl.name;
-    crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, keep.len());
+    crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, order.len());
     Ok(())
 }
 
@@ -604,6 +615,7 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         super::combos::mark(g, m, n); // a person's damage stays marked on the creature
         crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
         dealt = engine::life::creature_damage(g, p, src, m, n);
+        crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
@@ -790,7 +802,7 @@ pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bo
     }
     let k = choose_one(g, p, "choose", &format!("{what}: sacrifice an artifact or creature"), &labels)?;
     if k == cands.len() {
-        g.player_mut(p).treasures -= 1;
+        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
         let name = g.player(p).name;
         crate::glog!(g, "  {} sacrifices a Treasure", name);
     } else {
@@ -842,6 +854,47 @@ pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
         Target::Perm(m) => ctx.target = Some(m),
     }
     Ok(ctx)
+}
+
+/// An Aura spell whose host is a target (Power Artifact), chosen as it is cast: any artifact it can target (an
+/// opponent's too, Walking Ballista too; not one with hexproof, shroud or protection from it). None: nothing to
+/// enchant, or `cancel` and the person backed out.
+pub fn aura_cast_target(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    spec: &crate::impls::common::AuraSpec,
+    cancel: bool,
+) -> Res<Option<PermId>> {
+    let hosts = crate::impls::common::cast_hosts(g, p, c, spec);
+    if hosts.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+    let pr = format!("{}: enchant which artifact?", g.db.get(c).name);
+    Ok(choose(g, p, "target", &pr, &labels, cancel.then_some("cancel"), None)?.map(|k| hosts[k]))
+}
+
+/// A copy of an Aura spell whose host is a target (Power Artifact): the copy has the spell's target if it is still
+/// legal (`kept`, offered first) and its controller may choose a new one. None: no legal target.
+pub fn aura_copy_target(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    spec: &crate::impls::common::AuraSpec,
+    kept: Option<PermId>,
+) -> Res<Option<PermId>> {
+    let hosts = crate::impls::common::cast_hosts(g, p, c, spec);
+    if hosts.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+    let cancel = kept.map(|k| format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(k))));
+    let pr = format!("The copy of {}: enchant which artifact?", g.db.get(c).name);
+    Ok(match choose(g, p, "target", &pr, &labels, cancel.as_deref(), None)? {
+        Some(k) => Some(hosts[k]),
+        None => kept,
+    })
 }
 
 // ------------------------------------------------------------------ Atraxa, Grand Unifier (Sephiroth, the Savior)

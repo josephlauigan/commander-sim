@@ -7,6 +7,8 @@
 //! n larger than the seat's own answers, an answer racing a rewind, two rewinds racing; (2) tampered saves; (3) the
 //! format's refusals of a deck; (6) no game thread left; (7) hint and review per seat.
 
+mod cali_fixture;
+
 use practice::session::{MY_DECKS, Options, Session};
 use serde_json::{Value, json};
 use sim_core::run::Engine;
@@ -27,7 +29,7 @@ fn engine() -> Arc<Engine> {
     static E: OnceLock<Arc<Engine>> = OnceLock::new();
     E.get_or_init(|| {
         let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        Arc::new(Engine::load(&data).expect("load the card data"))
+        Arc::new(Engine::load(cali_fixture::data()).expect("load the card data"))
     })
     .clone()
 }

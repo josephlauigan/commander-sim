@@ -31,7 +31,13 @@
 //! `enters_trigger_times` (Gandalf, a Norn of p's own double it, an opposing one blanks it). The guard leaves
 //! `LIBRARY_FLOOR` cards in the library, except in p's own main phase with Thassa's Oracle castable in hand and the draws
 //! no larger than the library, and the library within the Oracle's reach: the draw then does not lose first (`oracle_prio`
-//! casts the Oracle once the library is that low).
+//! casts the Oracle once the library is that low). An outlet on the battlefield (Laboratory Maniac or Jace, Wielder of Mysteries:
+//! `repl::labman`, live, not phased out, abilities on) lifts the guard: a draw from an empty library wins instead of losing,
+//! so a blink or a copy whose draws outnumber the library is worth `WIN`, and one that leaves a few cards is worth its cards.
+//! Karn's own cast has the same guard (`karn_prio`): no outlet, no Oracle line and a library no larger than his draw (counted
+//! by entering him on an unopposed copy of the game, so the trigger count is the real dispatch's, Roaming Throne's extra
+//! included; run only when the library is within the bound his own trigger gets from the board plus an allowance for each
+//! other entry listener of the player's, and failing closed), and the AI does not cast him.
 //!
 //! Limits: a Cursed Mirror or Metamorph never copies a commander, so there is no copy to blink; the AI does not cast him
 //! at instant speed under Gandalf; the Oracle exception is only for p's own main phase (at an end step the next draw comes
@@ -112,6 +118,8 @@ fn karn_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 pub const LIBRARY_FLOOR: usize = 3;
 /// the value of a blink that would deck p: far below any gain
 pub const DECKING: f64 = -20.0;
+/// the value of a draw that wins: an outlet on the battlefield and more cards to draw than the library holds
+pub const WIN: f64 = 20.0;
 /// the value of blinking a Karn p controls but does not own: he returns to his owner, who draws
 pub const STOLEN: f64 = -5.0;
 /// what a card that stays in hand is worth (`mine::etb_value`'s Draw rate)
@@ -161,7 +169,12 @@ pub fn reenter_with_room(g: &Game, p: PlayerId, m: PermId, room: impl FnOnce() -
 /// (None: all of them)
 fn draw_worth(g: &Game, p: PlayerId, n: usize, room: Option<usize>) -> f64 {
     let library = g.player(p).library.len();
-    if library <= n + LIBRARY_FLOOR && !oracle_covers(g, p, n, library) {
+    if crate::engine::repl::labman(g, p) {
+        // an outlet: the draw from an empty library wins, so the floor does not apply (the Oracle exception is not needed)
+        if n > library {
+            return WIN;
+        }
+    } else if library <= n + LIBRARY_FLOOR && !oracle_covers(g, p, n, library) {
         return DECKING;
     }
     if crate::impls::doomsday::active(g, p) {
@@ -212,9 +225,91 @@ fn oracle_covers(g: &Game, p: PlayerId, n: usize, library: usize) -> bool {
         && library - n <= crate::impls::combos::oracle_devotion(g, p) + 2
 }
 
-/// the AI's cast priority (see the module doc)
-fn karn_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    PRIO_BASE + PRIO_STEP * colour_set(g, p, None).count() as i32
+/// engine steps the forecast of his enter may take (the line planner's budget for a play)
+const FORECAST_WORK: u64 = 4_000;
+
+/// What Karn entering under p's control would do to p's library: (cards drawn, whether a draw came from an empty library).
+/// Played on a copy of the game, so the trigger count is the real dispatch's (Panharmonicon-likes by what he is, an opposing
+/// Elesh Norn or Hushbringer, a source extra such as Roaming Throne) and nothing real is changed. The copy is unopposed (as
+/// the line planner's copy: `plan_for`, no look-ahead, its own budget of steps), so no answer from the table thins the draw
+/// out of the forecast. The opponents' hands are not read (they hold Islands in the copy). None if the copy could not be
+/// played, out of steps included.
+fn forecast_entry(g: &Game, p: PlayerId, karn: CardId) -> Option<(usize, bool)> {
+    let mut g2 = g.clone(); // (a copy never has people in it: `control::Humans`)
+    g2.log = None;
+    g2.audit = None;
+    g2.in_search = true;
+    g2.plan_for = Some(p);
+    g2.work_cap = g2.work + FORECAST_WORK;
+    let island = g2.db.id("Island")?;
+    for q in g2.opps(p).collect::<Vec<_>>() {
+        let n = g2.player(q).hand.len();
+        g2.player_mut(q).hand = vec![island; n];
+    }
+    let before = g2.player(p).library.len();
+    let enter = crate::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() };
+    crate::engine::zones::enter(&mut g2, p, karn, enter).ok()?;
+    let pl = g2.player(p);
+    let won = g2.over && g2.winner == Some(p);
+    Some((before.saturating_sub(pl.library.len()), !won && (pl.decked || !pl.alive)))
+}
+
+/// The most cards his enter draw can take now, read from the board: a card for each colour among his other artifacts (at most
+/// five), once for the trigger and each additional time the event copiers give it (`enters_trigger_times`, which counts them
+/// for an artifact token) and the source extras that could apply to him (`stack::source_extra_ceiling`).
+fn draw_bound(g: &Game, p: PlayerId, colours: usize) -> usize {
+    colours * instances(g, p)
+}
+
+/// how many times a trigger of his entering can happen at most, by the board (see `draw_bound`)
+fn instances(g: &Game, p: PlayerId) -> usize {
+    crate::engine::hooks::enters_trigger_times(g, p, None, None) as usize
+        + crate::engine::stack::source_extra_ceiling(g, p)
+}
+
+/// p's other live permanents that can act when a creature enters under p's control: a card with an enters hook (Guardian
+/// Project draws a card for a creature with a new name) or a compiled triggered ability. Their draws are not Karn's own, so
+/// `draw_bound` does not cover them.
+fn entry_listeners(g: &Game, p: PlayerId) -> usize {
+    use crate::dsl::model::Ability;
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && !x.neutered
+                && x.cd.is_some_and(|c| {
+                    g.registry.get(c).is_some_and(|i| i.handles(crate::hooks::Event::Etb))
+                        || g.db.get(c).abilities.iter().any(|a| matches!(a, Ability::Triggered { .. }))
+                })
+        })
+        .count()
+}
+
+/// how many cards at most each such listener is allowed to take, per instance, in the bound of the forecast: as many as a
+/// trigger of his own (a card for each of five colours). The listeners' real draws are not bounded by anything the board
+/// shows; the forecast measures them whenever the library is within this allowance, which is a board-derived guess, not a proof.
+const LISTENER_DRAWS: usize = 5;
+
+/// the AI's cast priority (see the module doc): 0 when his own enter draw (and what the player's other entry listeners draw
+/// as he enters) would leave no card in the library (a loss at the next draw, or at once), unless an outlet is on the
+/// battlefield or the Oracle line covers it. The forecast runs only when the library is no larger than the most the board lets
+/// his trigger and the listeners draw; a forecast that cannot be played then counts as a draw that decks him (the guard fails
+/// closed)
+fn karn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let colours = colour_set(g, p, None).count() as i32;
+    let library = g.player(p).library.len();
+    let bound = draw_bound(g, p, colours as usize) + entry_listeners(g, p) * LISTENER_DRAWS * instances(g, p);
+    if bound > 0 && library <= bound && !crate::engine::repl::labman(g, p) {
+        match forecast_entry(g, p, c) {
+            Some((n, overdrew)) if overdrew || (n > 0 && library <= n && !oracle_covers(g, p, n, library)) => return 0,
+            Some(_) => {}
+            None => return 0,
+        }
+    }
+    PRIO_BASE + PRIO_STEP * colours
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

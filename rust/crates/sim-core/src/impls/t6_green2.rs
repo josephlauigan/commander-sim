@@ -527,13 +527,21 @@ pub fn woodland_become(g: &mut Game, p: PlayerId, l: PermId, t: CardId) -> bool 
     if !woodland_can_copy(g, p, t) {
         return false;
     }
+    land_becomes_copy(g, p, l, t, DataKey::WoodlandCopy)
+}
+
+/// A land becomes a copy without entering. Both Woodland and Hall keep the same physical object and tapped state.
+pub fn land_becomes_copy(g: &mut Game, p: PlayerId, l: PermId, t: CardId, key: DataKey) -> bool {
+    if !g.player(p).lands.contains(&l) || !g.perm(l).on_bf {
+        return false;
+    }
     let own = g.perm(l).cd;
     let new_this_turn = g.player(p).land_turn == g.player(p).turns as i32 && g.player(p).lands.last() == Some(&l);
-    crate::glog!(g, "  {} Shifting Woodland becomes a copy of {}", pname(g, p), cname(g, t));
+    crate::glog!(g, "  {} {} becomes a copy of {}", pname(g, p), g.perm(l).name, cname(g, t));
     crate::impls::alela::set_face(g, l, t);
     let x = g.perm_mut(l);
     x.phys = own;
-    x.data.set(DataKey::WoodlandCopy, Val::Bool(true));
+    x.data.set(key, Val::Bool(true));
     if !g.db.get(t).land {
         g.player_mut(p).lands.retain(|&x| x != l);
         g.player_mut(p).perms.push(l);
@@ -543,19 +551,27 @@ pub fn woodland_become(g: &mut Game, p: PlayerId, l: PermId, t: CardId) -> bool 
     true
 }
 
-/// engine/turn.rs, at the start of every turn: a Shifting Woodland copy ends ("until end of turn"): the permanent is
+/// engine/turn.rs, before any turn-boundary SBA: a Woodland or Hall copy ends ("until end of turn"): the permanent is
 /// the Woodland again, a land (back in its controller's `lands`)
 pub fn woodland_revert(g: &mut Game) {
     for i in 0..g.perms.len() {
         let m = PermId(i as u32);
-        if !g.perm(m).data.truthy(DataKey::WoodlandCopy) {
+        if !g.perm(m).data.truthy(DataKey::WoodlandCopy) && !g.perm(m).data.truthy(DataKey::HallCopy) {
             continue;
         }
         g.perm_mut(m).data.remove(DataKey::WoodlandCopy);
+        g.perm_mut(m).data.remove(DataKey::HallCopy);
         if !g.perm(m).on_bf {
             continue;
         }
         let Some(own) = g.perm(m).phys else { continue };
+        // An Equipment can remain attached to the creature copy, but not to the land it becomes (704.5n).
+        for i in 0..g.perms.len() {
+            let e = PermId(i as u32);
+            if g.perm(e).attached == Some(m) && g.perm(e).cd.is_some_and(|c| g.db.get(c).has_subtype("equipment")) {
+                g.perm_mut(e).attached = None;
+            }
+        }
         crate::impls::alela::set_face(g, m, own);
         let o = g.perm(m).owner;
         let x = g.perm_mut(m);

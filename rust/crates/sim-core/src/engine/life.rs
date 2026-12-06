@@ -269,6 +269,7 @@ pub fn check_state(g: &mut Game) -> Res {
             crate::engine::zones::lands_entered(g, q)?; // a land put onto the battlefield without landfall's path
         }
     }
+    crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
     sba_toughness(g)?;
     sba_legend(g)?;
     sba_moon_saga(g)?;
@@ -353,12 +354,18 @@ fn sba_toughness(g: &mut Game) -> Res {
 /// Legendary-ness reads `mine::is_legendary` (copy exceptions: a Helm of the Host token is not legendary). The AI
 /// keeps the better one: untapped, equipped, with counters, the real card over a token copy, then the older one
 /// (not `pval`: a token copy of a card has no card to value). A token copy marked to be sacrificed at the next end step
-/// (The Fire Crystal's, `DataKey::CopySac`) never beats the card: the AI keeps the one that stays.
+/// (The Fire Crystal's, `DataKey::CopySac`) never beats the card: the AI keeps the one that stays; nor does a Cursed Mirror
+/// that is a copy (`exc.revert_to`: it is the Mirror again next turn, and the card it copies would be lost with it).
 /// Cheap: a player with fewer than two permanents is skipped, and names are compared only among legendary ones.
 fn sba_legend(g: &mut Game) -> Res {
     for i in 0..g.players.len() {
-        // a land that is a copy (a person's Mirage Mirror) can duplicate a legendary land: lands count only then
-        let copies = g.players[i].lands.iter().any(|&l| g.perm(l).phys.is_some());
+        if g.players[i].flag_turn.get("hall_no_legend") == Some(&g.turn_stamp()) {
+            continue;
+        }
+        // a land that is a copy (a person's Mirage Mirror), or one its controller does not own (a stolen land), can
+        // duplicate a legendary land: lands count only then
+        let own = g.players[i].id;
+        let copies = g.players[i].lands.iter().any(|&l| g.perm(l).phys.is_some() || g.perm(l).orig != own);
         let n_lands = if copies { g.players[i].lands.len() } else { 0 };
         if !g.players[i].alive || g.players[i].perms.len() + n_lands < 2 {
             continue;
@@ -396,6 +403,7 @@ fn sba_legend(g: &mut Game) -> Res {
                     + 0.5 * x.plus.max(0) as f64
                     + if x.token { 0.0 } else { 0.25 }
                     - if x.data.truthy(crate::state::DataKey::CopySac) { 10.0 } else { 0.0 }
+                    - if x.exc.revert_to.is_some() || x.phys.is_some() { 10.0 } else { 0.0 } // a Cursed Mirror that is a copy: the card is the real one
                     - x.born as f64 * 1e-6
             };
             let pid = g.players[i].id;

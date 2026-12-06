@@ -4,6 +4,7 @@
 
 Abduction | Dies | T
 Abduction | Leaves | S | | control returns as the Aura leaves: a static effect ending (the creature's death is the queued Dies row)
+Aclazotz, Deepest Betrayal // Temple of the Dead | SelfDies | T
 Admonition Angel | Leaves | T | | 'When this creature leaves the battlefield, return all cards exiled with it': a trigger
 Al Bhed Salvagers | Dies | T
 Al Bhed Salvagers | Sacrifice | T | | a Treasure, Food or Clue token (an artifact) put into a graveyard from the battlefield by a sacrifice
@@ -32,6 +33,7 @@ Cast Out | Leaves | S | | 'until this leaves the battlefield': a duration ending
 Chains of Custody | Leaves | S | | 'until this leaves the battlefield': a duration ending, not a triggered ability
 Champions of the Perfect | Leaves | T
 Chromatic Star | SelfDies | T
+Conclave Mentor | SelfDies | T
 Crime Novelist | Sacrifice | N | | 'Whenever you sacrifice an artifact': a sacrifice is not a leaving
 Cruel Celebrant | Dies | T
 Cryogen Relic | Leaves | T
@@ -74,6 +76,8 @@ Lazav, Wearer of Faces | Sacrifice | N | | 'whenever you sacrifice': a sacrifice
 Liesa, Forgotten Archangel | Dies | T
 Liesa, Forgotten Archangel | SelfDies | S | | bookkeeping: notes the wipe so creatures dying after her still return (her trigger is the Dies row)
 Lightning, Security Sergeant | Leaves | N | | 'for as long as you control Lightning': a duration ending that the engine queues, not a triggered ability
+Liliana the Repentant | SelfDies | S |  | a stat counter (how she left): runs at once, not a triggered ability
+Liliana the Repentant | SelfExiled | S |  | a stat counter (how she left): runs at once, not a triggered ability
 Liliana, Dreadhorde General | Dies | T
 Luminous Broodmoth | Dies | T
 Magnetic Snuffler | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
@@ -106,6 +110,7 @@ Oblivion Ring | Leaves | T | | 'When this enchantment leaves the battlefield, re
 Omnath, Locus of Rage | Dies | T
 Pashalik Mons | Dies | T
 Pawn of Ulamog | Dies | T
+Pawn of Ulamog | SelfDies | T
 Prayer of Binding | Leaves | S | | 'until this leaves the battlefield': a duration ending, not a triggered ability
 Prowess of the Fair | Dies | T
 Reality Acid | Leaves | T
@@ -136,10 +141,12 @@ Syr Vondam, Sunstar Exemplar | SelfExiled | T
 Teysa, Orzhov Scion | Dies | T
 The Gitrog Monster | LandGy | T
 The Reaper, King No More | Dies | T | | 'Whenever a creature an opponent controls with a -1/-1 counter on it dies, you may put that card onto the battlefield under your control': a trigger
+Thraximundar | Sacrifice | N | | 'whenever a player sacrifices a creature': a sacrifice is not a leaving
 Tireless Tracker | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
 Tishana's Tidebinder | Leaves | S | | 'for as long as this creature remains on the battlefield': a duration ending
 Titania, Protector of Argoth | LandGy | T
 Tithe Taker | SelfDies | T
+Tombstone Stairwell | Leaves | T | | 'when this enchantment leaves the battlefield, destroy all tokens created with it': a trigger (a plain enchantment: no Teysa, Drivnod or Gandalf copy)
 Touch the Spirit Realm | Leaves | S | | 'until this leaves the battlefield': a duration ending, not a triggered ability
 Trail of Crumbs | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
 Triplicate Titan | SelfDies | T

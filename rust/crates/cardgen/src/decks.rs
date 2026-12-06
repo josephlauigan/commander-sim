@@ -260,6 +260,19 @@ pub fn card_problems(
     gc_claimed: Option<usize>,
     recs: &dyn Fn(&str) -> Option<J>,
 ) -> (Vec<String>, DeckInfo) {
+    card_problems_with_waiver(fmt, cards, commanders, tier, gc_claimed, None, recs)
+}
+
+/// The same checks with an owned deck's optional Rule 0 ban waiver. NotLegal problems remain errors.
+pub fn card_problems_with_waiver(
+    fmt: &FormatDef,
+    cards: &[String],
+    commanders: &[&str],
+    tier: Option<&str>,
+    gc_claimed: Option<usize>,
+    deck: Option<&MyDeck>,
+    recs: &dyn Fn(&str) -> Option<J>,
+) -> (Vec<String>, DeckInfo) {
     let mut probs = vec![];
     let mut names: Vec<&String> = cards.iter().collect();
     names.sort();
@@ -349,8 +362,22 @@ pub fn card_problems(
         }
         None => "?".to_string(),
     };
-    let verdicts: Vec<(&str, Vec<Illegal>)> =
-        rec_of.iter().map(|(n, r)| (n.as_str(), legality_problems(fmt, n, r.as_ref()))).collect();
+    let verdicts: Vec<(&str, Vec<Illegal>)> = rec_of
+        .iter()
+        .map(|(n, r)| {
+            let mut problems = legality_problems(fmt, n, r.as_ref());
+            if deck.is_some_and(|d| {
+                d.ignore_bans
+                    || d.allow_banned.iter().any(|allowed| {
+                        front_face(allowed) == front_face(n)
+                            || r.as_ref().is_some_and(|r| front_face(allowed) == front_face(r.s_or("name")))
+                    })
+            }) {
+                problems.retain(|p| *p != Illegal::Banned);
+            }
+            (n.as_str(), problems)
+        })
+        .collect();
     let banned: Vec<&str> = verdicts.iter().filter(|(_, v)| v.contains(&Illegal::Banned)).map(|(n, _)| *n).collect();
     if !banned.is_empty() {
         probs.push(format!("banned in {}: {}", fmt.name, banned.join(", ")));
@@ -390,6 +417,20 @@ pub fn format_of<'a>(formats: &'a [FormatDef], key: &str) -> Result<&'a FormatDe
     formats.iter().find(|f| f.key == key).ok_or(format!("no format {key:?} in data/formats.toml"))
 }
 
+/// The `allow_banned` names of an owned deck that match no card of its list (a typo, or a card that has left): the
+/// waiver is per card, so a name that matches nothing waives nothing and only hides a mistake. It is matched the way
+/// the waiver is: by front face, against the list's names and their Scryfall record names.
+pub fn unused_ban_waivers(deck: &MyDeck, cards: &[String], recs: &dyn Fn(&str) -> Option<J>) -> Vec<String> {
+    let in_deck: Vec<String> = cards
+        .iter()
+        .flat_map(|n| {
+            let record = recs(n).map(|r| front_face(r.s_or("name")));
+            [Some(front_face(n)), record].into_iter().flatten()
+        })
+        .collect();
+    deck.allow_banned.iter().filter(|a| !in_deck.contains(&front_face(a))).cloned().collect()
+}
+
 /// `cardgen validate`: every pool deck's problems (Python's `pools --validate`), under Commander, then each of your
 /// decks (size, singleton, commanders, colours, bans) under its own format
 pub fn validate_all(p: &Project, cache: &Cache) -> Result<Vec<(PoolDeck, Vec<String>, DeckInfo)>, String> {
@@ -421,8 +462,14 @@ pub fn validate_all(p: &Project, cache: &Cache) -> Result<Vec<(PoolDeck, Vec<Str
         let cmds: Vec<&str> = std::iter::once(d.commander.as_str()).chain(m.commander2.as_deref()).collect();
         let mut probs = structural_problems(&d.cards, &cmds, 100);
         let (p2, info) =
-            card_problems(format_of(&formats, &m.format)?, &d.cards, &cmds, None, None, &|n| cache.get(n).cloned());
+            card_problems_with_waiver(format_of(&formats, &m.format)?, &d.cards, &cmds, None, None, Some(&m), &|n| {
+                cache.get(n).cloned()
+            });
         probs.extend(p2);
+        let unused = unused_ban_waivers(&m, &d.cards, &|n| cache.get(n).cloned());
+        if !unused.is_empty() {
+            probs.push(format!("allow_banned names a card that is not in the deck: {}", unused.join(", ")));
+        }
         out.push((d, probs, info));
     }
     Ok(out)
@@ -450,7 +497,7 @@ mod legality_tests {
         legality_problems(fmt, name, Some(&rec(name, scry)))
     }
 
-    /// the 18 names: the Cali Commander ban list (decklists/cali_commander/arzakon-artifact-combo.md)
+    /// the 18 names: the retained Cali Commander ban list (data/formats.toml)
     const CALI_BANNED: [&str; 18] = [
         "Ancestral Recall",
         "Balance",
@@ -593,5 +640,70 @@ mod legality_tests {
         let recs = |n: &str| Some(rec(n, if n == "Black Lotus" { "banned" } else { "legal" }));
         let (p, _) = card_problems(&cmd, &cards, &[], None, None, &recs);
         assert_eq!(p, ["banned in Commander: Black Lotus"]);
+    }
+}
+
+#[cfg(test)]
+mod waiver_tests {
+    use super::*;
+    use crate::jo;
+
+    fn probe(name: &str, legality: &str) -> J {
+        jo! {"name" => name, "color_identity" => J::Arr(vec![]), "legalities" => jo!{"commander" => legality}}
+    }
+
+    fn owned(allow: &[&str]) -> MyDeck {
+        let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        deck.ignore_bans = false;
+        deck.allow_banned = allow.iter().map(|s| s.to_string()).collect();
+        deck
+    }
+
+    #[test]
+    fn allowing_one_banned_card_does_not_admit_a_second_banned_card_in_the_same_deck() {
+        let deck = owned(&["Dockside Extortionist"]);
+        let cards: Vec<String> = ["Dockside Extortionist", "Mana Crypt"].iter().map(|s| s.to_string()).collect();
+        let (probs, _) =
+            card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &|n| {
+                Some(probe(n, "banned"))
+            });
+        assert_eq!(probs, ["banned in Commander: Mana Crypt"]);
+    }
+
+    #[test]
+    fn an_allow_banned_name_that_is_not_in_the_deck_waives_nothing_and_validate_reports_it() {
+        let deck = owned(&["Dockside Extortionist"]);
+        let cards: Vec<String> = ["Mana Crypt", "Sol Ring"].iter().map(|s| s.to_string()).collect();
+        let recs = |n: &str| Some(probe(n, if n == "Mana Crypt" { "banned" } else { "legal" }));
+        // card_problems itself ignores the stray name (the banned card in the list still fails) ...
+        let (probs, _) =
+            card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &recs);
+        assert_eq!(probs, ["banned in Commander: Mana Crypt"]);
+        // ... and `cardgen validate` reports the name (unused_ban_waivers, called by validate_all)
+        assert_eq!(unused_ban_waivers(&deck, &cards, &recs), ["Dockside Extortionist"]);
+        // a name that is in the list, by its front face or by its record name, is used
+        let used = owned(&["Mana Crypt", "Sol Ring // Other Face"]);
+        assert!(unused_ban_waivers(&used, &cards, &recs).is_empty());
+    }
+
+    #[test]
+    fn waivers_never_admit_cards_outside_the_formats_card_pool() {
+        let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        let cards = vec!["Probe".to_string()];
+        for whole in [false, true] {
+            deck.ignore_bans = whole;
+            deck.allow_banned = vec!["Probe".into()];
+            for legality in ["banned", "not_legal", "restricted"] {
+                let rec = jo! {"name" => "Probe", "color_identity" => J::Arr(vec![]),
+                "legalities" => jo!{"commander" => legality}};
+                let (probs, _) =
+                    card_problems_with_waiver(&FormatDef::commander(), &cards, &[], None, None, Some(&deck), &|_| {
+                        Some(rec.clone())
+                    });
+                assert_eq!(probs.is_empty(), legality == "banned", "{whole} {legality}: {probs:?}");
+            }
+        }
     }
 }

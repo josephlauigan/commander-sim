@@ -177,12 +177,12 @@ fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
 }
 
 /// t2.blink_value: how much re-entering is worth for p's permanent m
-pub fn blink_value(g: &Game, _p: PlayerId, m: PermId) -> i32 {
-    if let Some(v) = crate::impls::karn_gilded::reenter_now(g, _p, m) {
+pub fn blink_value(g: &Game, p: PlayerId, m: PermId) -> i32 {
+    if let Some(v) = crate::impls::karn_gilded::reenter_now(g, p, m) {
         return v.round() as i32; // Karn, Gilded Guardian: his draw, with the decking and hand-size guards
     }
     if crate::impls::garland::is_my_garland(g, m) {
-        return crate::impls::garland::recrown_value(g, _p).round() as i32;
+        return crate::impls::garland::recrown_value(g, p).round() as i32;
     }
     let x = g.perm(m);
     let Some(cd) = x.cd else { return 0 };
@@ -198,7 +198,8 @@ pub fn blink_value(g: &Game, _p: PlayerId, m: PermId) -> i32 {
     {
         v = 0;
     }
-    v
+    // Reaper King: a Scarecrow entering again makes it destroy a permanent
+    v + crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, m).round() as i32
 }
 
 /// t2.flicker_worth: what flickering p's creature m is worth to p's AI: Sephiroth's values its own (mine.flicker_worth:
@@ -584,6 +585,37 @@ fn terror_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
     for &t in toks {
         if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
             terror(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
+        }
+    }
+    Ok(())
+}
+
+// Dragon tokens enter through TokensEnter, rather than Etb (Lathliss and Utvara included).
+fn valkas_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
+    for &t in toks {
+        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
+            valkas(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
+        }
+    }
+    Ok(())
+}
+
+fn tempest_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
+    for &t in toks {
+        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
+            tempest(g, src, p, t)?;
+            crate::engine::life::check_state(g)?;
+            if g.over {
+                break;
+            } // separate token triggers resolve with state-based actions between them
         }
     }
     Ok(())
@@ -866,8 +898,30 @@ fn aurelia_ex(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// upkeep: draw a card, lose 1 life (above 10 life)
+/// upkeep: target player draws a card and loses 1 life. The AI picks itself (above 10 life); a person picks the player
 fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    if p == owner(g, src) && crate::human::is_human(g, p) {
+        let who: Vec<PlayerId> = g
+            .players
+            .iter()
+            .map(|x| x.id)
+            .filter(|&q| q == p || crate::human::legal::player_targetable(g, q))
+            .collect();
+        let labels: Vec<String> =
+            who.iter().map(|&q| crate::human::legal::describe_target(g, p, crate::human::Target::Player(q))).collect();
+        let k = choices::choose_one(
+            g,
+            p,
+            "target",
+            "Bloodgift Demon: target player draws a card and loses 1 life?",
+            &labels,
+        )?;
+        if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", None)? {
+            draw(g, who[k], 1, false)?;
+            lose_life(g, who[k], 1, Some(p), "other", None)?;
+        }
+        return Ok(());
+    }
     if p == owner(g, src) && g.player(p).life > 10 && trigger_window(g, p, Some(src), "draw a card, lose 1 life", None)?
     {
         draw(g, p, 1, false)?;
@@ -1075,10 +1129,10 @@ fn own_one(g: &Game, src: Src, p: PlayerId) -> i32 {
     (p == owner(g, src)) as i32
 }
 
-/// you discarded a land: draw
-fn gitrog_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
+/// you discarded one or more land cards (one discard event): draw
+fn gitrog_discards(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
     if q == owner(g, src)
-        && g.db.get(c).land
+        && cards.iter().any(|&c| g.db.get(c).land)
         && g.player(q).library.len() > 8
         && trigger_window(g, q, Some(src), "draw a card", None)?
     {
@@ -1321,10 +1375,20 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
     let mut best: Option<(f64, PermId, CardId)> = None;
     for m in fod {
         let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
-        let up: Vec<CardId> =
-            lib.iter().copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc == cmc + 1).collect();
-        if let Some(c) = max_by(&up, |c| card_worth(g, p, c, false)) {
-            let gain_ = card_worth(g, p, c, false) / 10.0 - pval(g, m) + 1.0;
+        let up: Vec<CardId> = lib
+            .iter()
+            .copied()
+            .filter(|&c| {
+                g.db.get(c).creature
+                    && g.db.get(c).cmc == cmc + 1
+                    && crate::impls::karn_gilded_cards::pod_target_ok_after(g, p, c, Some(m)) // Thassa's Oracle only when it wins
+            })
+            .collect();
+        // a Scarecrow fetched makes Reaper King destroy a permanent (`reaper_king_bonus`, 0 without one out)
+        let worth =
+            |c: CardId| card_worth(g, p, c, false) / 10.0 + crate::impls::karn_gilded_cards::reaper_king_bonus(g, p, c);
+        if let Some(c) = max_by(&up, worth) {
+            let gain_ = worth(c) - pval(g, m) + 1.0;
             if best.is_none_or(|b| gain_ > b.0) {
                 best = Some((gain_, m, c));
             }
@@ -1716,8 +1780,14 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(terror);
     c.tokens_enter = Some(terror_tokens);
     *c = c.enter_trigger(Event::TokensEnter); // its enters trigger for tokens (a hook that runs now)
-    r.card(db, "Scourge of Valkas")?.etb = Some(valkas);
-    r.card(db, "Dragon Tempest")?.etb = Some(tempest);
+    let c = r.card(db, "Scourge of Valkas")?;
+    c.etb = Some(valkas);
+    c.tokens_enter = Some(valkas_tokens);
+    *c = c.enter_trigger(Event::TokensEnter);
+    let c = r.card(db, "Dragon Tempest")?;
+    c.etb = Some(tempest);
+    c.tokens_enter = Some(tempest_tokens);
+    *c = c.enter_trigger(Event::TokensEnter);
     r.card(db, "Drakuseth, Maw of Flames")?.attack = Some(drakuseth);
     r.card(db, "Balefire Dragon")?.combat_damage = Some(balefire);
     r.card(db, "Master of Cruelties")?.blocks = Some(moc);
@@ -1756,7 +1826,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.upkeep = Some(gitrog_up);
     c.land_gy = Some(gitrog_draw);
     c.extra_lands = Some(own_one);
-    c.discard = Some(gitrog_discard);
+    c.discard_batch = Some(gitrog_discards);
     let c = r.card(db, "Courser of Kruphix")?;
     c.lands_from_top = Some(own_one);
     c.landfall = Some(courser_life);

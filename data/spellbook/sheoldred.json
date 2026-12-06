@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-24",
+  "fetched": "2026-12-06",
   "deck": "sheoldred",
   "commanders": [
     "Sheoldred, the Apocalypse"
   ],
-  "request_sha256": "1d536f8578a41909a458f9864e2e6afdbbbca9137c7f2228266dc7203ddae14f",
+  "request_sha256": "2986393234bcd0b34d506d2a8416a98f378dd190275035daed20609d729659ca",
   "identity": "B",
   "included": [
     {
@@ -35,154 +35,8 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 152603
+      "popularity": 154325
     },
-    {
-      "id": "3966-5755",
-      "cards": [
-        {
-          "name": "Exquisite Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 77192
-    },
-    {
-      "id": "1561-2498",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw for target opponent",
-        "Near-infinite lifeloss for target opponent",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has a library size that is at least half their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 52528
-    },
-    {
-      "id": "1561-2720",
-      "cards": [
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Underworld Dreams",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has cards in their library greater than their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 36891
-    },
-    {
-      "id": "328-628-4279",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Yawgmoth, Thran Physician",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou control at least one additional nontoken non-Human creature with toughness two or greater.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 15842
-    },
-    {
-      "id": "628-1495",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Triskelion",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Triskelion has at least two +1/+1 counters on it.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 8664
-    }
-  ],
-  "included_by_changing_commanders": [],
-  "almost_included": [
     {
       "id": "314-3966",
       "cards": [
@@ -209,10 +63,35 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 128160,
-      "missing": [
-        "Vito, Thorn of the Dusk Rose"
-      ]
+      "popularity": 129640
+    },
+    {
+      "id": "314-6191",
+      "cards": [
+        {
+          "name": "Vito, Thorn of the Dusk Rose",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 98840
     },
     {
       "id": "690-6191",
@@ -240,10 +119,35 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 81778,
-      "missing": [
-        "Bloodthirsty Conqueror"
-      ]
+      "popularity": 82750
+    },
+    {
+      "id": "3966-5755",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 78181
     },
     {
       "id": "5755-6191",
@@ -271,10 +175,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 65381,
-      "missing": [
-        "Bloodthirsty Conqueror"
-      ]
+      "popularity": 66155
     },
     {
       "id": "110-3966",
@@ -302,69 +203,63 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 62254,
-      "missing": [
-        "Marauding Blight-Priest"
-      ]
+      "popularity": 62935
     },
     {
-      "id": "3966-4740",
+      "id": "1561-2498",
       "cards": [
         {
-          "name": "Aetherflux Reservoir",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exquisite Blood",
+          "name": "Peer into the Abyss",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
+        "Near-infinite card draw for target opponent",
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have at least 51 life.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "An opponent has a library size that is at least half their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "O",
       "legal": true,
-      "popularity": 57649,
-      "missing": [
-        "Aetherflux Reservoir"
-      ]
+      "popularity": 53524
     },
     {
-      "id": "628-2034--5",
+      "id": "110-6191",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Marauding Blight-Priest",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
       ],
-      "requires": [
-        "Persist Creature"
-      ],
-      "prerequisites": "",
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 48032,
-      "missing": []
+      "popularity": 51327
     },
     {
       "id": "1561-3862",
@@ -393,37 +288,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47094,
-      "missing": [
-        "Orcish Bowmasters"
-      ]
-    },
-    {
-      "id": "628-2292--5",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Persist Creature"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 33811,
-      "missing": []
+      "popularity": 47820
     },
     {
       "id": "1561-2384",
@@ -450,10 +315,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 31707,
-      "missing": [
-        "Psychosis Crawler"
-      ]
+      "popularity": 32368
     },
     {
       "id": "3966-5867",
@@ -481,28 +343,73 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28786,
-      "missing": [
-        "Starscape Cleric"
-      ]
+      "popularity": 29067
     },
     {
-      "id": "2173-2498-5078",
+      "id": "5867-6191",
       "cards": [
         {
-          "name": "Sensei's Divining Top",
+          "name": "Starscape Cleric",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bolas's Citadel",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 24035
+    },
+    {
+      "id": "1561-5342",
+      "cards": [
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
         },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 16682
+    },
+    {
+      "id": "679-2498",
+      "cards": [
         {
           "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lich's Mastery",
           "zones": [
             "B"
           ]
@@ -514,13 +421,158 @@
         "Near-infinite lifegain triggers"
       ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "You have a way to draw a card.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26664,
+      "popularity": 5746
+    },
+    {
+      "id": "3966-7286",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "South Wind Avatar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5633
+    },
+    {
+      "id": "6191-7286",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "South Wind Avatar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4857
+    }
+  ],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "3966-4740",
+      "cards": [
+        {
+          "name": "Aetherflux Reservoir",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least 51 life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 58338,
       "missing": [
-        "Sensei's Divining Top"
+        "Aetherflux Reservoir"
+      ]
+    },
+    {
+      "id": "4740-6191",
+      "cards": [
+        {
+          "name": "Aetherflux Reservoir",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least 51 life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 39400,
+      "missing": [
+        "Aetherflux Reservoir"
+      ]
+    },
+    {
+      "id": "1561-2720",
+      "cards": [
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Underworld Dreams",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has cards in their library greater than their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 37625,
+      "missing": [
+        "Underworld Dreams"
       ]
     },
     {
@@ -555,7 +607,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 23002,
+      "popularity": 23344,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -584,18 +636,47 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 17109,
+      "popularity": 17397,
       "missing": [
         "Ob Nixilis, the Hate-Twisted"
       ]
     },
     {
-      "id": "1561-5342",
+      "id": "314-4141",
       "cards": [
         {
-          "name": "Peer into the Abyss",
+          "name": "Vito, Thorn of the Dusk Rose",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Tribute",
           "zones": [
             "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 17291,
+      "missing": [
+        "Blood Tribute"
+      ]
+    },
+    {
+      "id": "5342-5944",
+      "cards": [
+        {
+          "name": "Unstoppable Slasher",
+          "zones": [
+            "B"
           ]
         },
         {
@@ -609,77 +690,13 @@
         "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 16398,
-      "missing": [
-        "Bloodletter of Aclazotz"
-      ]
-    },
-    {
-      "id": "2760-2842-4279",
-      "cards": [
-        {
-          "name": "Yawgmoth, Thran Physician",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nest of Scarabs",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou control at least one additional creature.\nThere is at least one other creature on the battlefield.",
+      "prerequisites": "Unstoppable Slasher cannot be blocked by an opponent.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 14656,
+      "popularity": 15284,
       "missing": [
-        "Nest of Scarabs"
-      ]
-    },
-    {
-      "id": "628-3693",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12257,
-      "missing": [
-        "Walking Ballista"
+        "Unstoppable Slasher"
       ]
     },
     {
@@ -708,46 +725,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11669,
+      "popularity": 11751,
       "missing": [
         "Defiant Bloodlord"
-      ]
-    },
-    {
-      "id": "1385-2760-4279",
-      "cards": [
-        {
-          "name": "Yawgmoth, Thran Physician",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nest of Scarabs",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.\nAn opponent controls a creature.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 11510,
-      "missing": [
-        "Nest of Scarabs"
       ]
     },
     {
@@ -774,82 +754,157 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 11483,
+      "popularity": 11734,
       "missing": [
         "Alhammarret's Archive"
       ]
     },
     {
-      "id": "243-628-2034",
+      "id": "2615-5342",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Tree of Perdition",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Plague Belcher",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Near-infinite lifeloss for target opponent"
       ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "An opponent has a higher life total than Tree of Perdition's toughness.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9707,
+      "popularity": 10927,
       "missing": [
-        "Plague Belcher"
+        "Tree of Perdition"
       ]
     },
     {
-      "id": "628-884-4279",
+      "id": "4141-5342",
       "cards": [
         {
-          "name": "Yawgmoth, Thran Physician",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Blood Tribute",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10707,
+      "missing": [
+        "Blood Tribute"
+      ]
+    },
+    {
+      "id": "4475-5944",
+      "cards": [
+        {
+          "name": "Unstoppable Slasher",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ayara, First of Locthwain",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifeloss"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou control at least one additional nontoken non-Human creature with toughness two or greater.",
+      "prerequisites": "Unstoppable Slasher cannot be blocked by an opponent.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 8756,
+      "popularity": 9514,
       "missing": [
-        "Ayara, First of Locthwain"
+        "Unstoppable Slasher"
+      ]
+    },
+    {
+      "id": "2939-6191",
+      "cards": [
+        {
+          "name": "Defiant Bloodlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8807,
+      "missing": [
+        "Defiant Bloodlord"
+      ]
+    },
+    {
+      "id": "5342-6004",
+      "cards": [
+        {
+          "name": "Grievous Wound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Grievous Wound attached to an opponent. You have a way to deal damage to the opponent that has Grievous Wound attached to them.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8535,
+      "missing": [
+        "Grievous Wound"
       ]
     },
     {
@@ -878,9 +933,96 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8352,
+      "popularity": 8402,
       "missing": [
         "Epicure of Blood"
+      ]
+    },
+    {
+      "id": "4475-6004",
+      "cards": [
+        {
+          "name": "Grievous Wound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Grievous Wound attached to an opponent. You have a way to deal damage to the opponent that has Grievous Wound attached to them.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8127,
+      "missing": [
+        "Grievous Wound"
+      ]
+    },
+    {
+      "id": "314-1612",
+      "cards": [
+        {
+          "name": "Vito, Thorn of the Dusk Rose",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 7853,
+      "missing": [
+        "Shard of the Nightbringer"
+      ]
+    },
+    {
+      "id": "2615-4475",
+      "cards": [
+        {
+          "name": "Tree of Perdition",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a higher life total than Tree of Perdition's toughness.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 7622,
+      "missing": [
+        "Tree of Perdition"
       ]
     },
     {
@@ -907,40 +1049,9 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7460,
+      "popularity": 7490,
       "missing": [
         "Shard of the Nightbringer"
-      ]
-    },
-    {
-      "id": "2842-6215",
-      "cards": [
-        {
-          "name": "Tombstone Stairwell",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifeloss",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 6857,
-      "missing": [
-        "Tombstone Stairwell"
       ]
     },
     {
@@ -968,9 +1079,99 @@
       "mana": "{2}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 6629,
+      "popularity": 6769,
       "missing": [
         "Jaws of Defeat"
+      ]
+    },
+    {
+      "id": "5342-5460",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rush of Dread",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 6624,
+      "missing": [
+        "Rush of Dread"
+      ]
+    },
+    {
+      "id": "1612-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 6424,
+      "missing": [
+        "Shard of the Nightbringer"
+      ]
+    },
+    {
+      "id": "4912-6191",
+      "cards": [
+        {
+          "name": "Epicure of Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5971,
+      "missing": [
+        "Epicure of Blood"
       ]
     },
     {
@@ -997,253 +1198,81 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 5843,
+      "popularity": 5876,
       "missing": [
         "Shard of the Nightbringer"
       ]
     },
     {
-      "id": "679-2498",
+      "id": "5136-5342",
       "cards": [
         {
-          "name": "Sheoldred, the Apocalypse",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Lich's Mastery",
+          "name": "Quietus Spike",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to draw a card.",
+      "prerequisites": "Quietus Spike attached to a creature you control that can attack this turn and that cannot be blocked by an opponent.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5679,
+      "popularity": 5131,
       "missing": [
-        "Lich's Mastery"
+        "Quietus Spike"
       ]
     },
     {
-      "id": "3966-7286",
+      "id": "4475-5136",
       "cards": [
         {
-          "name": "Exquisite Blood",
+          "name": "Quietus Spike",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "South Wind Avatar",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
+      "prerequisites": "Quietus Spike attached to a creature that does not have summoning sickness.\nAn opponent is unable to block and kill the creature with Quietus Spike attached.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5450,
+      "popularity": 5070,
       "missing": [
-        "South Wind Avatar"
+        "Quietus Spike"
       ]
     },
     {
-      "id": "628-2123-4279",
+      "id": "4475-4794",
       "cards": [
         {
-          "name": "Kokusho, the Evening Star",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Yawgmoth, Thran Physician",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou control at least one additional nontoken non-Human creature with toughness two or greater.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5249,
-      "missing": [
-        "Kokusho, the Evening Star"
-      ]
-    },
-    {
-      "id": "328-2292-3260-4078",
-      "cards": [
-        {
-          "name": "Chainer, Dementia Master",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "K'rrik, Son of Yawgmoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Return all creature cards from all graveyards to the battlefield under your control",
-        "Each opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 10 or greater.\nYou have at least two opponents, or your devotion to black is at least ten.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5143,
-      "missing": [
-        "Chainer, Dementia Master"
-      ]
-    },
-    {
-      "id": "1561-1742-3245",
-      "cards": [
-        {
-          "name": "Skirge Familiar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
+          "name": "Fraying Omnipotence",
           "zones": [
             "H"
           ]
         },
         {
-          "name": "Exsanguinate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss",
-        "Near-infinite looting"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least 2 life.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4964,
-      "missing": [
-        "Skirge Familiar"
-      ]
-    },
-    {
-      "id": "2760-4279-6578",
-      "cards": [
-        {
-          "name": "Yawgmoth, Thran Physician",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nest of Scarabs",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain triggers",
-        "Near-infinite card draw",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.\nYou control at least one additional creature.\nThere is at least one other creature on the battlefield.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2992,
-      "missing": [
-        "Nest of Scarabs"
-      ]
-    },
-    {
-      "id": "328-2034-3260-4078",
-      "cards": [
-        {
-          "name": "Chainer, Dementia Master",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "K'rrik, Son of Yawgmoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
@@ -1251,56 +1280,252 @@
       ],
       "results": [
         "Each opponent loses the game",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Return all creature cards from all graveyards to the battlefield under your control",
-        "Infinite colorless mana"
+        "Near-infinite lifeloss"
       ],
       "requires": [],
-      "prerequisites": "Your life total is 10 or greater.\nYou have at least two opponents, or your devotion to black is at least ten.",
-      "mana": "",
-      "bracket": "E",
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
       "legal": true,
-      "popularity": 2493,
+      "popularity": 3565,
       "missing": [
-        "Chainer, Dementia Master"
+        "Fraying Omnipotence"
       ]
     },
     {
-      "id": "2034-3968-5003",
+      "id": "5342-7319",
       "cards": [
         {
-          "name": "Nim Deathmantle",
+          "name": "Shredder, Shadow Master",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grave Titan",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents cannot block creatures you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3552,
+      "missing": [
+        "Shredder, Shadow Master"
+      ]
+    },
+    {
+      "id": "4794-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fraying Omnipotence",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{3}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3462,
+      "missing": [
+        "Fraying Omnipotence"
+      ]
+    },
+    {
+      "id": "156-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scourge of the Skyclaves",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{5}{B}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3291,
+      "missing": [
+        "Scourge of the Skyclaves"
+      ]
+    },
+    {
+      "id": "4843-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Virtus the Veiled",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Virtus the Veiled does not have summoning sickness and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3132,
+      "missing": [
+        "Virtus the Veiled"
+      ]
+    },
+    {
+      "id": "4475-4843",
+      "cards": [
+        {
+          "name": "Virtus the Veiled",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent is unable to block Virtus this turn.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3085,
+      "missing": [
+        "Virtus the Veiled"
+      ]
+    },
+    {
+      "id": "4475-7319",
+      "cards": [
+        {
+          "name": "Shredder, Shadow Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents cannot block creatures you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3033,
+      "missing": [
+        "Shredder, Shadow Master"
+      ]
+    },
+    {
+      "id": "5342-7450",
+      "cards": [
+        {
+          "name": "Pox Plague",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for all players"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
+      "mana": "{B}{B}{B}{B}{B}",
+      "bracket": "R",
       "legal": true,
-      "popularity": 2199,
+      "popularity": 2845,
       "missing": [
-        "Nim Deathmantle"
+        "Pox Plague"
+      ]
+    },
+    {
+      "id": "1612-4475",
+      "cards": [
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2659,
+      "missing": [
+        "Shard of the Nightbringer"
       ]
     },
     {
@@ -1327,42 +1552,68 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1957,
+      "popularity": 1972,
       "missing": [
         "Black Vise"
       ]
     },
     {
-      "id": "243-628-2292",
+      "id": "5342-6765",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Alpharael, Stonechosen",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Plague Belcher",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Target opponent loses the game"
+      ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "R",
       "legal": true,
-      "popularity": 1938,
+      "popularity": 1955,
       "missing": [
-        "Plague Belcher"
+        "Alpharael, Stonechosen"
+      ]
+    },
+    {
+      "id": "3862-6804",
+      "cards": [
+        {
+          "name": "Requiem Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw for target opponent",
+        "Near-infinite +1/+1 counters on a creature token"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent controls an indestructible creature, or you have a way to give an opponent's creature indestructible.\nYou have a way to deal damage to the indestructible creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1951,
+      "missing": [
+        "Requiem Monolith"
       ]
     },
     {
@@ -1392,36 +1643,126 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1822,
+      "popularity": 1869,
       "missing": [
         "Feast of Sanity"
       ]
     },
     {
-      "id": "2034-2143",
+      "id": "156-4475",
       "cards": [
         {
-          "name": "Spawnsire of Ulamog",
+          "name": "Scourge of the Skyclaves",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite lifeloss"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
+      "mana": "{5}{B}{B}",
+      "bracket": "P",
       "legal": true,
-      "popularity": 1303,
+      "popularity": 1681,
       "missing": [
-        "Spawnsire of Ulamog"
+        "Scourge of the Skyclaves"
+      ]
+    },
+    {
+      "id": "4475-6765",
+      "cards": [
+        {
+          "name": "Alpharael, Stonechosen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1650,
+      "missing": [
+        "Alpharael, Stonechosen"
+      ]
+    },
+    {
+      "id": "2129-4475",
+      "cards": [
+        {
+          "name": "Scytheclaw",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Scytheclaw attached to a creature that does not have summoning sickness.\nAn opponent is unable to block and kill the creature with Scytheclaw attached.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1503,
+      "missing": [
+        "Scytheclaw"
+      ]
+    },
+    {
+      "id": "2129-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scytheclaw",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Scytheclaw attached to a creature you control that can attack this turn and that cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1368,
+      "missing": [
+        "Scytheclaw"
       ]
     },
     {
@@ -1450,323 +1791,128 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1265,
+      "popularity": 1278,
       "missing": [
         "Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant"
       ]
     },
     {
-      "id": "328-2173-2292-5220",
+      "id": "4475-7450",
       "cards": [
         {
-          "name": "Mortuary",
+          "name": "Pox Plague",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for all players"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}{B}{B}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 968,
+      "missing": [
+        "Pox Plague"
+      ]
+    },
+    {
+      "id": "3354-4475",
+      "cards": [
+        {
+          "name": "Raving Dead",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Gray Merchant of Asphodel",
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Raving Dead does not have summoning sickness.\nOpponents have even life totals.\nOpponents are unable to block and kill Raving Dead.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 968,
+      "missing": [
+        "Raving Dead"
+      ]
+    },
+    {
+      "id": "5342-5605",
+      "cards": [
+        {
+          "name": "Torgaar, Famine Incarnate",
           "zones": [
             "H",
-            "L"
+            "C"
           ]
         },
         {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite lifeloss"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "Your life total is at least 6 if Gray Merchant is on the top of your library, or you have {3}{B}{B} available otherwise.",
-      "mana": "",
-      "bracket": "P",
+      "prerequisites": "An opponent has a life total of 40 or higher.",
+      "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
+      "bracket": "O",
       "legal": true,
-      "popularity": 1256,
+      "popularity": 774,
       "missing": [
-        "Mortuary"
+        "Torgaar, Famine Incarnate"
       ]
     },
     {
-      "id": "2173-2292-2842-5220",
+      "id": "4475-5605",
       "cards": [
         {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 872,
-      "missing": [
-        "Mortuary"
-      ]
-    },
-    {
-      "id": "628-2034-4907",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Tatterkite",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 726,
-      "missing": [
-        "Tatterkite"
-      ]
-    },
-    {
-      "id": "1385-2173-2292-5220",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 609,
-      "missing": [
-        "Mortuary"
-      ]
-    },
-    {
-      "id": "628-2034-4929",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cryptic Trilobite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 605,
-      "missing": [
-        "Cryptic Trilobite"
-      ]
-    },
-    {
-      "id": "628-2034-3723",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carnifex Demon",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 555,
-      "missing": [
-        "Carnifex Demon"
-      ]
-    },
-    {
-      "id": "328-2034-2173-5220",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
+          "name": "Torgaar, Famine Incarnate",
           "zones": [
             "H",
-            "L"
+            "C"
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "Your life total is at least 6 if Gray Merchant is on the top of your library, or you have {3}{B}{B} available otherwise.",
-      "mana": "",
-      "bracket": "P",
+      "prerequisites": "An opponent has a life total of 40 or higher.",
+      "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
+      "bracket": "O",
       "legal": true,
-      "popularity": 494,
+      "popularity": 711,
       "missing": [
-        "Mortuary"
-      ]
-    },
-    {
-      "id": "228-628-4929",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cryptic Trilobite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Skullclamp",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite colorless mana that can only be spent to activate abilities"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1} if Cryptic Trilobite does not have a +1/+1 counter on it",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 455,
-      "missing": [
-        "Cryptic Trilobite"
+        "Torgaar, Famine Incarnate"
       ]
     },
     {
@@ -1793,112 +1939,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 430,
+      "popularity": 431,
       "missing": [
         "Lich"
-      ]
-    },
-    {
-      "id": "628-2034-7217",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Moonshadow",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 425,
-      "missing": [
-        "Moonshadow"
-      ]
-    },
-    {
-      "id": "628-2292-4929",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cryptic Trilobite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana that can only be spent to activate abilities"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 424,
-      "missing": [
-        "Cryptic Trilobite"
-      ]
-    },
-    {
-      "id": "628-2292-3723",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carnifex Demon",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 367,
-      "missing": [
-        "Carnifex Demon"
       ]
     },
     {
@@ -1925,122 +1968,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 352,
+      "popularity": 359,
       "missing": [
         "Nefarious Lich"
-      ]
-    },
-    {
-      "id": "628-2034-2193",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chainbreaker",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 329,
-      "missing": [
-        "Chainbreaker"
-      ]
-    },
-    {
-      "id": "628-2034-2060",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Crystalline Crawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 320,
-      "missing": [
-        "Crystalline Crawler"
-      ]
-    },
-    {
-      "id": "2173-2292-5220-6578",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 320,
-      "missing": [
-        "Mortuary"
       ]
     },
     {
@@ -2065,69 +1995,41 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 318,
+      "popularity": 324,
       "missing": [
         "Umbilicus"
       ]
     },
     {
-      "id": "628-1242",
+      "id": "602-679",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Feast of Sanity",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Cinderhaze Wretch",
+          "name": "Lich's Mastery",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 310,
-      "missing": [
-        "Cinderhaze Wretch"
-      ]
-    },
-    {
-      "id": "628-2193-2292",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chainbreaker",
-          "zones": [
-            "B"
-          ]
-        }
+      "results": [
+        "Infinite looting",
+        "Near-infinite damage",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
       ],
-      "results": [],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "You have more cards in hand than your maximum hand size.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 310,
+      "popularity": 316,
       "missing": [
-        "Chainbreaker"
+        "Feast of Sanity"
       ]
     },
     {
@@ -2152,865 +2054,38 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 302,
+      "popularity": 306,
       "missing": [
         "Blood Clock"
       ]
     },
     {
-      "id": "628-2060-2292",
+      "id": "5342-5377",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Crystalline Crawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
+          "name": "Ebonblade Reaper",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colored mana"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "Ebonblade Reaper does not have summoning sickness and cannot be blocked by an opponent.\nYour life total is at least 2.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 269,
+      "popularity": 285,
       "missing": [
-        "Crystalline Crawler"
-      ]
-    },
-    {
-      "id": "628-2292-7217",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Moonshadow",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 267,
-      "missing": [
-        "Moonshadow"
-      ]
-    },
-    {
-      "id": "628-2034-5296",
-      "cards": [
-        {
-          "name": "Workhorse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 267,
-      "missing": [
-        "Workhorse"
-      ]
-    },
-    {
-      "id": "628-2034-3108",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Poppet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 249,
-      "missing": [
-        "Grim Poppet"
-      ]
-    },
-    {
-      "id": "2034-4640",
-      "cards": [
-        {
-          "name": "Oathkeeper, Takeno's Daisho",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You conrtol a nontoken Samurai and/or a nontoken creature with changeling.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 248,
-      "missing": [
-        "Oathkeeper, Takeno's Daisho"
-      ]
-    },
-    {
-      "id": "1495-3005",
-      "cards": [
-        {
-          "name": "Mephidross Vampire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Triskelion",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Triskelion has at least one +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 212,
-      "missing": [
-        "Mephidross Vampire"
-      ]
-    },
-    {
-      "id": "328-628-2034-4417",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Hex Parasite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Gray Merchant does not have a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 160,
-      "missing": [
-        "Hex Parasite"
-      ]
-    },
-    {
-      "id": "628-2292-3108",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Poppet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 157,
-      "missing": [
-        "Grim Poppet"
-      ]
-    },
-    {
-      "id": "122-328-2292-2732",
-      "cards": [
-        {
-          "name": "Prowling Geistcatcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Delver",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 157,
-      "missing": [
-        "Prowling Geistcatcher"
-      ]
-    },
-    {
-      "id": "628-1242-2034",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cinderhaze Wretch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 147,
-      "missing": [
-        "Cinderhaze Wretch"
-      ]
-    },
-    {
-      "id": "628-1242-2292",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cinderhaze Wretch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 143,
-      "missing": [
-        "Cinderhaze Wretch"
-      ]
-    },
-    {
-      "id": "1331-1495",
-      "cards": [
-        {
-          "name": "Triskelion",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Scythe of the Wretched",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Scythe of the Wretched attached to Triskelion.\nTriskelion has at least three +1/+1 counters on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 127,
-      "missing": [
-        "Scythe of the Wretched"
-      ]
-    },
-    {
-      "id": "628-2034-5405",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Soulstinger",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 121,
-      "missing": [
-        "Soulstinger"
-      ]
-    },
-    {
-      "id": "628-2292-5405",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Soulstinger",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 117,
-      "missing": [
-        "Soulstinger"
-      ]
-    },
-    {
-      "id": "228-628-5296",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Workhorse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Skullclamp",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1} if Workhorse does not have a +1/+1 counter on it",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 110,
-      "missing": [
-        "Workhorse"
-      ]
-    },
-    {
-      "id": "122-328-2034-2732",
-      "cards": [
-        {
-          "name": "Prowling Geistcatcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Delver",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gray Merchant of Asphodel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 82,
-      "missing": [
-        "Prowling Geistcatcher"
-      ]
-    },
-    {
-      "id": "1050-7078",
-      "cards": [
-        {
-          "name": "Guardian Beast",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nevinyrral's Disk",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1} each turn",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 80,
-      "missing": [
-        "Guardian Beast"
-      ]
-    },
-    {
-      "id": "564-628-2034",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Monoskelion",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Monoskelion does not have a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 75,
-      "missing": [
-        "Monoskelion"
-      ]
-    },
-    {
-      "id": "2292-6132-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Metamorphosis Fanatic",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 73,
-      "missing": [
-        "Metamorphosis Fanatic"
-      ]
-    },
-    {
-      "id": "628-2292-5490",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pith Driller",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Pith Driller does not have a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 71,
-      "missing": [
-        "Pith Driller"
-      ]
-    },
-    {
-      "id": "628-2034-5490",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pith Driller",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "Pith Driller does not have a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 71,
-      "missing": [
-        "Pith Driller"
-      ]
-    },
-    {
-      "id": "628-2292-7188",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heirloom Auntie",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 55,
-      "missing": [
-        "Heirloom Auntie"
-      ]
-    },
-    {
-      "id": "628-2034-7188",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heirloom Auntie",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 55,
-      "missing": [
-        "Heirloom Auntie"
-      ]
-    },
-    {
-      "id": "628-2034-3374",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Antler Skulkin",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken, non-Human white creature.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 41,
-      "missing": [
-        "Antler Skulkin"
-      ]
-    },
-    {
-      "id": "2034-6132-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Metamorphosis Fanatic",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 40,
-      "missing": [
-        "Metamorphosis Fanatic"
+        "Ebonblade Reaper"
       ]
     },
     {
@@ -3035,213 +2110,9 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 36,
+      "popularity": 39,
       "missing": [
         "Obelisk of Undoing"
-      ]
-    },
-    {
-      "id": "628-2034-7212",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Creakwood Safewright",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 25,
-      "missing": [
-        "Creakwood Safewright"
-      ]
-    },
-    {
-      "id": "628-2292-7212",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Creakwood Safewright",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 23,
-      "missing": [
-        "Creakwood Safewright"
-      ]
-    },
-    {
-      "id": "628-2292-7865",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dream Seizer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 22,
-      "missing": [
-        "Dream Seizer"
-      ]
-    },
-    {
-      "id": "628-2034-7215",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gnarlbark Elm",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 18,
-      "missing": [
-        "Gnarlbark Elm"
-      ]
-    },
-    {
-      "id": "628-2292-7215",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gnarlbark Elm",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17,
-      "missing": [
-        "Gnarlbark Elm"
-      ]
-    },
-    {
-      "id": "628-2034-7865",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dream Seizer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 14,
-      "missing": [
-        "Dream Seizer"
       ]
     },
     {

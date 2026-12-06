@@ -1,0 +1,62 @@
+# Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
+# policy (ai/plans.rs `config`). JD's Gix, Yawgmoth Praetor deck (key `gix`, tiers t4-t5:
+# decklists/JD/gix_discard.md, mono-black discard engine with an evasive-threat backup). The plan:
+# mana first (Sol Ring, Mana Vault, Mox Diamond), Gix on curve, the cheap outlets and the cheap
+# payoffs before the late ones (Archfiend of Ifnir, Bone Miser, Tergrid, Cryptcaller Chariot), and a keep rule of lands plus an outlet or a payoff.
+# The tutors (Demonic Tutor, Vampiric Tutor, Imperial Seal) go for Archfiend of Ifnir once two or more outlets are in hand or on
+# the battlefield, otherwise for Bone Miser or Tergrid.
+# 2026-12-03 (JD's list change, not measured): the rows follow the current list. Urborg Syphon-Mage (a repeatable outlet that costs three mana, like Bog Witch) is in the cheap group and the outlets, and
+# Dark Deal is not in the keep-rule outlets below: the AI never casts it in this deck, so a hand holding it has no outlet. Tergrid, God of Fright // Tergrid's Lantern (back in the list, in place of Sangromancer) has its old rows again: an engine for the tutors, a late payoff and a tutor wish. Gonti, Lord of Luxury and Reassembling Skeleton have no row.
+# PROVISIONAL: every priority, wish and the keep rule below is NOT MEASURED (no sim has run on this list; the baseline goes in
+# audit/gix/FINDINGS.md). There is no [[line]]: the deck has no combo line. Card behaviour (the discard payoffs, the outlets,
+# Gix's draw trigger and his {4}{B}{B}{B} ability) is CARD CODE, not a plan row.
+deck = "gix"
+default = "plan"
+# card engines the tutors want once no line wants a card: the discard payoffs with the most cards behind them
+engines = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
+
+# the commander on curve, as the neighbours do (not measured)
+[commander]
+prio = 90
+
+# Mana first (not measured).
+[[prio]]
+cards = ["Sol Ring", "Mana Vault", "Mox Diamond"]
+value = 88
+
+# The cheap outlets and payoffs, before the late ones (not measured).
+[[prio]]
+cards = ["Bog Witch", "Urborg Syphon-Mage", "Zombie Infestation", "Mask of Memory", "Smuggler's Copter", "Liliana of the Veil",
+    "Containment Construct", "Faith of the Devoted"]
+value = 70
+
+# The late payoffs (not measured).
+[[prio]]
+cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern", "Cryptcaller Chariot", "Feast of Sanity",
+    "Moonstone, Harsh Mistress"]
+value = 55
+
+# What the tutors fetch (not measured): Archfiend of Ifnir once two or more outlets are on hand or in play, else Bone Miser or Tergrid.
+[[wish]]
+cards = ["Archfiend of Ifnir"]
+when = ["hand:outlets+bf:outlets>=2"]
+score = 90
+
+[[wish]]
+cards = ["Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]
+score = 80
+
+# The keep rule (not measured): two to five lands and an outlet or a payoff.
+[sets]
+# Dark Deal is left out of the outlets: the AI never casts it in this deck (audit/gix/FINDINGS.md), so it is no outlet for the keep rule.
+outlets = ["Bog Witch", "Zombie Infestation", "Mask of Memory", "Zephyr Boots", "Smuggler's Copter", "Liliana of the Veil",
+    "Urborg Syphon-Mage", "Delirium Skeins", "Bone Shards"]
+payoffs = ["Archfiend of Ifnir", "Bone Miser", "Containment Construct", "Cryptcaller Chariot", "Faith of the Devoted",
+    "Feast of Sanity", "Moonstone, Harsh Mistress"]
+
+[mulligan]
+otherwise = false
+
+[[mulligan.rule]]
+when = ["hand-lands>=2 & hand-lands<=5 & hand:outlets+hand:payoffs>=1"]
+keep = true

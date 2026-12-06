@@ -156,10 +156,11 @@ impl Situation {
         let mut inc = 0.0;
         for &q in &opps {
             let share = 1.0 / g.opps(q).count().max(1) as f64;
+            let mon_q = crate::impls::marchesa::monument_live(g, q);
             for &m in &g.player(q).perms {
                 let x = g.perm(m);
                 if g.is_creature(m) && !x.noatk && !x.phased {
-                    let reach = if x.fly { 1.0 } else { 0.6 } * share;
+                    let reach = if x.fly || (mon_q && crate::dsl::has_kw(g, m, "flying")) { 1.0 } else { 0.6 } * share;
                     let ph = crate::engine::combat::poison_hit(g, m);
                     // --- c3: infect damage is poison: each counter is worth the share of life that ten kill
                     let life_pow = if crate::engine::combat::kw(g, m, "infect") { 0 } else { epow(g, m) };
@@ -366,12 +367,17 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     // --- b1a: a card the plan holds (a `[[hold]]` row whose `when` holds) is cast in response, never proactively. Only
     // a card with a DSL is affected: it gets the DSL-value fallback below, the source of the proactive casts; a card
     // without one has no such value (every row of the plan files today: Teferi's Protection, Eerie Interlude)
-    if d.has_dsl() && super::plan_data::held_back(g, p, c) {
+    if (d.has_dsl() || crate::impls::draconic_visitor::piece(&d.name)) && super::plan_data::held_back(g, p, c) {
         return None;
     }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
-    if !main && pl.library.len() < 8 && draws_cards(g, c) {
+    // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)
+    if !main
+        && pl.library.len() < 8
+        && draws_cards(g, c)
+        && !(pl.key == "karn_gilded" && crate::engine::repl::labman(g, p))
+    {
         return None; // don't draw yourself out
     }
     if !main && d.tag(Tag::Ctr) && !d.creature {
@@ -624,7 +630,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         {
             return Ok(false);
         }
-        parse_cost(d.tags.str(Tag::Fb).unwrap_or(""))
+        match d.tags.str(Tag::Fb) {
+            Some(fb) => parse_cost(fb),
+            // flashback given until end of turn (Snapcaster Mage): the card's mana cost
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
@@ -636,6 +646,16 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     let hook_x =
         g.registry.get(c).and_then(|i| i.cast_x).filter(|_| d.xcount > 0 && !d.tag(Tag::Tokx) && !d.tag(Tag::Xtutor));
     let mut ctx = ctx0;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+    {
+        // an Aura whose host is a target (Power Artifact) is aimed before anything is paid: one of its own artifacts, or it
+        // is not cast
+        ctx.target = crate::impls::common::ai_cast_host(g, p, c, spec);
+        if ctx.target.is_none() {
+            return Ok(false);
+        }
+    }
     if ctx.x == 0 && zone != "gy" && d.xcount > 0 && !crate::human::is_human(g, p) {
         // {X}{X} permanents priced by `cost_of` at the X the AI chooses (`CardImpl::auto_x`, the cost is taken at the same
         // state): the X is recorded with the cast, so they enter with X counters and not with half of everything paid,
@@ -702,6 +722,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     }
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;
+    }
+    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
+        crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
     }
     if zone == "gy"
         && let Some(l) = fblife
@@ -1068,7 +1091,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
     let free = free_removal(g, p, c);
     extra += kick;
-    let (rg, rp, rlife) = rem_cost(g, p, c);
+    let (mut rg, mut rp, rlife) = rem_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
     if !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
@@ -1088,6 +1111,12 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
+    if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
+        (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
+        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+            return Ok(false);
+        }
+    }
     let mut fod = None;
     if d.tag(Tag::Needsac) || (d.tag(Tag::Sacor4) && !fods.is_empty()) {
         if fods.is_empty() {
@@ -1257,6 +1286,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             act: Some(Action::Cast { card: c, zone: Some("gy") }),
         });
     }
+    // flashback until end of turn (Snapcaster Mage), at the card's mana cost
+    o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
         if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {
@@ -1443,6 +1474,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         }
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
+        }
+        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
+            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
         }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
@@ -1855,11 +1889,18 @@ pub fn filter_attackers(g: &mut Game, p: PlayerId, atk: Vec<PermId>) -> Vec<Perm
     }
     let keep_p = sig((s.danger * st.caution - 0.35 * st.aggression - 0.15) / 0.12);
     let naj = g.player(p).key == "najeela";
+    let mon = crate::impls::marchesa::monument_live(g, p); // Eldrazi Monument: its creatures fly (fliers always attack)
     let mut out = vec![];
     for &m in &atk {
         let x = g.perm(m);
-        if x.fly || x.vig || x.army || (x.token && naj) {
-            out.push(m);
+        if x.fly
+            || x.vig
+            || x.army
+            || (x.token && naj)
+            || crate::impls::marchesa::doomed(g, m)
+            || (mon && crate::dsl::has_kw(g, m, "flying"))
+        {
+            out.push(m); // (a Tombspawn dies at its end step anyway: no RNG draw is made for it)
             continue;
         }
         let f = 0.5 + 0.5 * (etgh(g, m) as f64 / 4.0).min(1.0);
@@ -1990,7 +2031,9 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
         for c in g.player(p).hand.clone() {
             // flash creatures: in before the next turn's draws
             let d = g.db.get(c);
-            if !((d.creature && d.tag(Tag::Flash)) || (d.perm && !d.land && crate::engine::cast::grants_flash(g, p, c)))
+            if !((d.creature && d.tag(Tag::Flash))
+                || (d.perm && !d.land && crate::engine::cast::grants_flash(g, p, c))
+                || crate::impls::kr_weaponry::flash_eot(g, c)) // Galvanic Key
                 || special(g, c)
                 || !can_pay_now(g, p, c)
                 || (g.cast_checks() && !castable(g, p, c, "hand"))

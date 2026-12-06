@@ -356,7 +356,9 @@ fn station_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// can't change). With Spelunking out the land enters untapped whatever is paid, so no life is paid and it is not
 /// tapped (the controller's other legal order, tapped, is not offered: nothing rewards it); under Blood Moon it is a
 /// Mountain without the ability, so nothing is paid or asked; it is still the land face (colourless, not a creature:
-/// the face is not an ability, `moon_land_face`). The land face is playable from the hand only (a play permission from
+/// the face is not an ability, `moon_land_face`). Under an opposing Thalia, Heretic Cathar or Archon of Emeria it enters
+/// tapped whatever is paid, so nothing is paid or asked (`turn::opp_taps_nonbasic`, the test `land_enters_tapped` uses;
+/// Spelunking, checked first, still makes it untapped). The land face is playable from the hand only (a play permission from
 /// exile or the graveyard does not offer it: an engine limit shared with every modal land).
 fn meadow_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters("W")
@@ -409,10 +411,14 @@ fn meadow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).hand.remove(i);
     // "As this land enters, you may pay 3 life": only with the life to pay (not while the player's life can't change),
     // and not with Spelunking out (the land enters untapped whatever is paid, and the controller may order the two
-    // replacements that way) or under Blood Moon (a Mountain has no such ability of its own: nothing is paid or asked)
+    // replacements that way) or under Blood Moon (a Mountain has no such ability of its own: nothing is paid or asked);
+    // and not under an opposing Thalia, Heretic Cathar or Archon of Emeria, which taps it whatever is paid (`forced`:
+    // nothing is paid or asked, and Spelunking, checked first, still wins)
     let free = super::t12_windgrace::lands_enter_untapped(g, p) || crate::engine::mana::moon_card(g, c);
+    let forced = !free && crate::engine::turn::opp_taps_nonbasic(g, p);
     let can_pay = !g.player(p).life_locked;
     let paid = !free
+        && !forced
         && can_pay
         && if human {
             g.player(p).life >= 3

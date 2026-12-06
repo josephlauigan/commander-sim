@@ -331,4 +331,3 @@ fn a_countered_silence_leaves_a_consistent_state() {
     }
     assert!(hits > 0, "no seed reached the branch the assertions above guard (Silence cast, line not won)");
 }
-

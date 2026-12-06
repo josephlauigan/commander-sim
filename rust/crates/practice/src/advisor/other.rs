@@ -8,7 +8,7 @@ use sim_core::control::Request;
 use sim_core::human::Target;
 use sim_core::human::choices::card_label;
 use sim_core::human::legal;
-use sim_core::ids::{CardId, PlayerId};
+use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::Game;
 
 fn out(text: impl Into<String>, detail: Vec<String>, choice: Value) -> Value {
@@ -81,6 +81,35 @@ fn sacrifice(g: &Game, p: PlayerId, choices: &[String]) -> Option<Value> {
     Some(out(format!("Sacrifice {lab}."), vec!["The AI sacrifices the creature it can best spare.".into()], json!(idx)))
 }
 
+/// "Power Artifact: enchant which artifact?": the artifact the AI would put it on, one of your own: a Basalt Monolith, a
+/// Grim Monolith, else the one with the dearest activated ability (the Aura takes {2} off each, never under one mana)
+fn enchant_artifact(g: &Game, p: PlayerId, choices: &[String]) -> Option<Value> {
+    let found: Vec<(usize, PermId)> = choices
+        .iter()
+        .enumerate()
+        .filter_map(|(i, lab)| {
+            g.players
+                .iter()
+                .flat_map(|q| q.perms.iter().copied())
+                .find(|&m| legal::describe_target(g, p, Target::Perm(m)) == *lab)
+                .map(|m| (i, m))
+        })
+        .collect();
+    let own: Vec<PermId> = found.iter().map(|x| x.1).filter(|&m| g.perm(m).owner == p).collect();
+    let best = sim_core::impls::power_artifact::best_host(g, &own)?;
+    let idx = found.iter().find(|x| x.1 == best)?.0;
+    let name = g.perm(best).name;
+    Some(out(
+        format!("Put it on your {name}."),
+        vec![
+            "Power Artifact takes {2} off each activated ability of the enchanted artifact (never under one mana): {3} becomes {1}, {4} becomes {2}, {1} stays {1}. The game charges the reduced cost when you activate, and shows it in the ability's label. It is worth most on an artifact you activate again and again.".into(),
+            "A Basalt Monolith first: its untap costs {1}, so each tap and untap nets {C}{C}; the \"start the loop\" shortcut starts that loop for {1} when it is tapped, or for nothing when it is untapped. A Grim Monolith next ({4} becomes {2}, a net {C} each time round; the shortcut starts a tapped one for {2}). You can also tap and untap by hand at the reduced cost. Not reduced yet: an {X} ability, and some hand-coded artifacts of other decks.".into(),
+            "It targets, so it fizzles if the artifact is gone when it resolves, and it goes to the graveyard if the artifact leaves.".into(),
+        ],
+        json!(idx),
+    ))
+}
+
 pub fn hint(g: &mut Game, p: PlayerId, req: &Request) -> Value {
     let prompt = req.prompt.clone();
     let low = prompt.to_lowercase();
@@ -105,6 +134,12 @@ pub fn hint(g: &mut Game, p: PlayerId, req: &Request) -> Value {
     }
     if low.contains("sacrifice")
         && let Some(h) = sacrifice(g, p, choices)
+    {
+        return h;
+    }
+    if kind == "target"
+        && low.contains("enchant which artifact")
+        && let Some(h) = enchant_artifact(g, p, choices)
     {
         return h;
     }

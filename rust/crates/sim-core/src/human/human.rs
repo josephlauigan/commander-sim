@@ -151,7 +151,10 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
         let saga = top.controller == q
             && top.name.contains("chapter III")
             && top.ctx.source.is_some_and(|l| g.player(q).lands.contains(&l));
-        let own = super::thanos::oracle_window(g, q, &top) || super::urdragon::camera_window(g, q, &top) || saga;
+        let own = super::thanos::oracle_window(g, q, &top)
+            || super::urdragon::camera_window(g, q, &top)
+            || saga
+            || crate::impls::kr_weaponry::person_window(g, q, &top); // Thran Weaponry with a Key to answer it
         if top.controller == q && mode != "all" && !own {
             return Ok(());
         }
@@ -166,7 +169,11 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
         };
         return respond(g, q, &format!("{who} {}", top.name), top.card, Some(top.controller));
     }
-    if top.controller == q && mode != "all" && !copy_window(g, q, top.card) {
+    if top.controller == q
+        && mode != "all"
+        && !copy_window(g, q, top.card)
+        && !crate::impls::near_death::person_spell_window(g, q, &top)
+    {
         return Ok(());
     }
     let who =
@@ -207,7 +214,7 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
     let mode = autopass(g, q);
     if mode != "all" {
         let stop = match step {
-            "end" => a != q,
+            "end" => a != q || crate::impls::near_death::person_end_stop(g, q),
             "attackers" => Some(q) == defender,
             "blockers" => (q == a || Some(q) == defender) && can_act(g, q)?,
             _ => false,
@@ -280,8 +287,14 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
-        (legal::instant_speed(g, q, c) && d.cmc <= have && !d.land)
+        (legal::instant_speed(g, q, c)
+            && (d.cmc <= have
+                || (d.tag(Tag::Snuff)
+                    && legal::spell_alt_label(g, q, c).is_some()
+                    && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
+            && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
+            || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
         return true;
     }
@@ -573,6 +586,17 @@ fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if g.db.get(c).tag(Tag::Freecmd) && engine::values::commander_out(g, p) {
         return engine::altcost::pay_tax(g, p, c);
     }
+    if g.db.get(c).tag(Tag::Snuff) {
+        // Snuff Out: 4 life with a Swamp (a person may pay it at 4 life or more); the cost increases still apply.
+        // Nothing is paid unless the life can be (a locked life total loses none: the cast would be free)
+        if !legal::snuff_alt_open(g, p, c) || !engine::altcost::pay_tax(g, p, c)? {
+            return Ok(false);
+        }
+        engine::life::lose_life(g, p, 4, Some(p), "life", None)?;
+        let name = card_name(g, c);
+        crate::glog!(g, "  {} pays 4 life for {name}", name_of(g, p));
+        return Ok(true);
+    }
     let name = card_name(g, c);
     if matches!(name.as_str(), "Snapback" | "Misdirection") {
         let blues: Vec<CardId> =
@@ -726,6 +750,7 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         let pl = g.player_mut(p);
         let i = pl.hand.iter().position(|&x| x == c).unwrap();
         pl.hand.remove(i);
+        crate::engine::zones::played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
         turn::play_land_card(g, p, c, "plays")?;
         engine::life::check_state(g)?;
         return Ok(None);
@@ -1108,6 +1133,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         cards::CastTarget::Cancelled => return Ok(None),
         cards::CastTarget::Picked(t) => ctx.target = Some(t), // a tagless spell with a creature target
     }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
+        // an Aura whose host is a target (Power Artifact): chosen before the spell is paid for; backing out leaves the
+        // card and the mana as they were
+        if crate::impls::common::cast_hosts(g, p, c, spec).is_empty() {
+            return Ok(Some(format!("{cname} has no artifact to enchant right now.")));
+        }
+        ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
+    }
     if let Some(tgts) = legal::spell_targets(g, p, c) {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
@@ -1176,7 +1209,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut discard_cost = false;
     if cname == "Bitter Triumph" {
         // additional cost: discard a card, or pay 3 life
-        let others = g.player(p).hand.iter().any(|&x| x != c);
+        let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
         let mut labels = vec!["pay 3 life".to_string()];
         if others {
             labels.push("discard a card".into());
@@ -1203,12 +1236,16 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
     // with your commander out): the person's choice when the mana cost can be paid too
+    let mut snuff_alt = false; // Snuff Out's 4 life paid: no mana symbol is left to pay
     if zone == "hand"
         && !cit
         && !free
         && let Some(label) = legal::spell_alt_label(g, p, c)
     {
-        let use_alt = if mana::card_cost_problem(g, p, c, gn, &pips).is_none() {
+        // (Snuff Out under K'rrik: the {B} can be paid with 2 life, so the mana way is open without black mana)
+        let mana_way = mana::card_cost_problem(g, p, c, gn, &pips).is_none()
+            || (d.tags.has(Tag::Snuff) && !legal::phyrexian_ways(g, p, c, gn, &pips).is_empty());
+        let use_alt = if mana_way {
             let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), label];
             pick!(choices::choose(g, p, "choose", &format!("{cname}: how do you pay?"), &labels, Some("cancel"), None)?)
                 == 1
@@ -1223,10 +1260,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
             }
             (gn, pips) = tgt_extra.clone(); // a target's extra cost is still paid
+            snuff_alt = d.tags.has(Tag::Snuff);
         }
     }
     let mut life = 0;
-    let phy = legal::phyrexian(g, p, c);
+    // (Snuff Out for 4 life: K'rrik's {B} is not paid, so there is no Phyrexian choice, and no question after the
+    // life is lost)
+    let phy = if snuff_alt { String::new() } else { legal::phyrexian(g, p, c) };
     if !phy.is_empty() && !cit && !free {
         // {B/P}: its colour, or 2 life (your choice)
         let ways = legal::phyrexian_ways(g, p, c, gn, &pips);
@@ -1293,7 +1333,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
     // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
     let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
-    if tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free) {
+    // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
+    let miracle0 = crate::impls::partials::miracle_free(g, p, c);
+    if miracle0 && d.tags.has(Tag::Xtutor) {
+        g.last_x = 0;
+    }
+    if !miracle0 && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free)) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
@@ -1369,7 +1414,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         choices::sac_artifact_or_creature(g, p, &cname)?;
     }
     if discard_cost {
-        let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&y| y != c).collect();
+        let others: Vec<CardId> = engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c).collect();
         let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
         zones::discard_cards(g, p, &[x])?;
         ctx.paid_otherwise = true;
@@ -1444,6 +1489,9 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
 
 // ------------------------------------------------------------------ simultaneous triggers
 fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
+    if let crate::hooks::TrigAct::Madness { c, .. } = &t.act {
+        return format!("{}: {}", g.db.get(*c).name, t.name.unwrap_or("None")); // a madness trigger has no source permanent
+    }
     let n = match t.src {
         Some(m) => g.perm(m).cd.map(|c| g.db.get(c).name.to_string()).unwrap_or_else(|| g.perm(m).name.to_string()),
         None => String::new(),
@@ -1453,7 +1501,8 @@ fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
 
 /// the person orders their own simultaneous triggers (which resolves first); the AI keeps the code's order
 /// (Python's `_order_triggers`)
-pub fn order_triggers(g: &mut Game, real: Vec<crate::hooks::Trigger>) -> Res<Vec<crate::hooks::Trigger>> {
+pub fn order_triggers(g: &mut Game, mut real: Vec<crate::hooks::Trigger>) -> Res<Vec<crate::hooks::Trigger>> {
+    crate::impls::kr_weaponry::karn_first(g, &mut real, true); // the AI: Karn's mana before Thran Weaponry's echo
     if real.len() < 2 || !g.humans.any() {
         return Ok(real);
     }

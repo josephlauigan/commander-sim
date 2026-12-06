@@ -83,7 +83,7 @@ pub fn ult_pressure(g: &Game, m: PermId) -> f64 {
 /// and the value of a combo piece)
 pub fn threat_value(g: &Game, m: PermId) -> f64 {
     let Some(c) = g.perm(m).cd else { return 0.0 };
-    crate::ai::pool::card_threat_value(g, c) + piece_threat(g, m)
+    crate::ai::pool::card_threat_value(g, c) + piece_threat(g, m) + crate::impls::marchesa::monument_threat(g, m)
 }
 
 /// how much of m's value is left under the Auras locking it (zur.lock_factor; zur.py's lock Auras only)
@@ -810,8 +810,10 @@ pub fn saga_proliferated(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if crate::engine::mana::moon_land(g, l) {
         // Blood Moon: a plain Mountain has no enters ability; but the face a modal card entered as is not an ability
-        // (Witch-Blessed Meadow stays its colourless land face)
+        // (Witch-Blessed Meadow, Fell Mire and Aclazotz's Temple of the Dead stay their land faces)
         crate::impls::yoshimaru_cards::moon_land_face(g, l);
+        crate::impls::gix_backup::moon_land_face(g, l);
+        crate::impls::opp_discard::moon_land_face(g, l);
         return Ok(());
     }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };
@@ -931,7 +933,9 @@ pub fn skip_draw(g: &Game, p: PlayerId) -> bool {
 pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::lands::revert_animated(g)?;
     crate::human::walkers::karn_revert(g, p); // a person's Karn, the Great Creator: the artifacts stop being creatures
-    crate::impls::rules2::uncrew(g, p);
+    for q in 0..g.players.len() {
+        crate::impls::rules2::uncrew(g, PlayerId(q as u8)); // "until end of turn": every player's vehicles, not only p's
+    }
     crate::impls::t0_captain::turn_start(g, p);
     for q in 0..g.players.len() {
         let q = PlayerId(q as u8);

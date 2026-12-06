@@ -112,6 +112,11 @@ pub fn clone(g: &mut Game) -> Game {
     let mut g2 = g.clone();
     g.log = log;
     g.audit = audit; // --- ai-audit
+    // A playout owns a new call stack: no Visitor driver is running in the copy.
+    for p in &mut g2.players {
+        p.visitor_busy = false;
+        p.visitor_pending = 0;
+    }
     g2.cur_cast = None;
     g2.resolving = 0;
     g2.trig_probe = false;
@@ -190,6 +195,7 @@ fn play_on_with(g2: &mut Game, p2: PlayerId, active: Option<PlayerId>, turn_end:
     if !g2.stack.is_empty() || !g2.trig_queue.is_empty() {
         crate::engine::stack::settle_stack(g2)?; // copied mid-stack: finish it first
     }
+    g2.exile_intent = None; // (a copy taken inside the line's cast with nothing pending keeps no permission either)
     if g2.player(act).alive && !g2.over {
         let step = g2.step;
         crate::engine::turn::continue_turn(g2, act, step)?;
@@ -207,6 +213,7 @@ pub(crate) fn play_on_resume(g2: &mut Game, p2: PlayerId) -> Res {
     if !g2.stack.is_empty() || !g2.trig_queue.is_empty() {
         crate::engine::stack::settle_stack(g2)?;
     }
+    g2.exile_intent = None;
     let next = match g2.step {
         Step::Start | Step::Main1 => Some(Step::Main1),
         Step::Combat | Step::Main2 => Some(Step::Main2),

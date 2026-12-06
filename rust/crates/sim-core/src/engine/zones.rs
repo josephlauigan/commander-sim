@@ -29,8 +29,23 @@ fn is_keyspell(g: &Game, c: CardId) -> bool {
 }
 
 // ------------------------------------------------------------------ drawing
-/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`.
+/// p draws n cards (step: the first is the draw step's own draw). Python's `draw`. A first card of the turn that a
+/// static grant gave a miracle cost (Molecule Man) opens its cast window once the whole draw has finished.
 pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
+    let mut reveal = None;
+    if let Err(e) = draw_cards(g, p, n, step, &mut reveal) {
+        if reveal.is_some() {
+            g.player_mut(p).miracle = None; // a stop mid-draw: the grant must not outlive the draw (`cost_of` reads {0})
+        }
+        return Err(e);
+    }
+    if let Some(c) = reveal {
+        crate::impls::partials::miracle_window(g, p, c)?;
+    }
+    Ok(())
+}
+
+fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option<CardId>) -> Res {
     for k in 0..n {
         if !g.player(p).alive {
             return Ok(());
@@ -95,11 +110,17 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
         let c = pl.library.pop().unwrap();
         pl.hand.push(c);
         pl.drawn_cards.push(c);
-        if pl.draw_n == 1 {
-            pl.miracle = Some((st, c));
+        let first = pl.draw_n == 1;
+        if first {
+            pl.miracle = Some((st, c, None));
         }
         let new = pl.seen.insert(c); // --- ai-flow: new to the player (the flow stats)
         pl.stat("cards_drawn", 1);
+        if first && let Some(cost) = crate::impls::partials::miracle_cost(g, p, c) {
+            // Molecule Man: the grant is checked as the card is drawn; its cast window opens when the draw is done
+            g.player_mut(p).miracle = Some((st, c, Some(cost)));
+            *reveal = Some(c);
+        }
         crate::gf_audit::draw(g, p, c); // --- ai-audit
         crate::t6stats::flow_draw(g, p, step && k == 0, new); // --- ai-flow
         if has(g, p, Tag::Ironman) && crate::human::is_human(g, p) {
@@ -191,6 +212,7 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
 /// card c goes to owner o's graveyard; Blightsteel Colossus is revealed and shuffled into o's library instead ("if it
 /// would be put into a graveyard from anywhere": milled, discarded or countered; from the battlefield `to_zone_card`)
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
+    crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
     if crate::impls::karn_cards::shuffles_back(g, c) {
         crate::glog!(
             g,
@@ -219,6 +241,7 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
             continue;
         }
         g.player_mut(p).gy.push(c);
+        crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
         if is_keyspell(g, c) {
             let pl = g.player_mut(p);
@@ -248,6 +271,8 @@ pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
             }
             g.player_mut(p).perms.push(a);
             cardcode::kindred_enter(g, p, a)?; // Kindred Discovery: an Orc Army entered
+            permanent_tokens_created(g, p, 1)?; // Mirkwood Bats: the Army is a token created
+            crate::impls::self_mill::army_entered(g, p, a)?; // Liliana the Repentant: the Army is a creature entering
             a
         }
     };
@@ -275,6 +300,8 @@ pub struct Tokens {
     pub fly: bool,
     pub warrior: bool,
     pub attacking: bool,
+    /// enter tapped (set before any hook sees the token)
+    pub tapped: bool,
     pub lifelink: bool,
     pub sick: bool,
     pub dt: bool,
@@ -293,6 +320,7 @@ impl Tokens {
             fly: false,
             warrior: false,
             attacking: false,
+            tapped: false,
             lifelink: false,
             sick: true,
             dt: false,
@@ -305,6 +333,11 @@ impl Tokens {
 
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
 pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermId>> {
+    if (spec.data.truthy(DataKey::Artifact) || spec.types.contains(&"artifact"))
+        && crate::impls::draconic_visitor::active(g, p)
+    {
+        return crate::impls::draconic_visitor::replace(g, p, spec.n);
+    }
     let mut out = vec![];
     let mut n = repl::tokens(g, p, spec.n); // the tokens step: doublers
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
@@ -345,7 +378,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         g.enter_no += 1;
         g.perm_mut(m).born = g.enter_no;
         let x = g.perm_mut(m);
-        if spec.attacking {
+        if spec.attacking || spec.tapped {
             x.tapped = true;
         }
         g.player_mut(p).perms.push(m);
@@ -362,6 +395,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
     // an opponent's Elesh Norn, or Hushbringer for creature tokens: what their entering would trigger does not
     let blank = hooks::enter_silenced(g, p, out.first().copied());
     note_tokens(g, p, k as u32);
+    permanent_tokens_created(g, p, n)?; // Mirkwood Bats: n tokens created, even one that died as a state-based action
     crate::impls::t45_krenko::note_entered(g, p, &out); // --- Tiers 4/5 (krenko): Hobgoblin Bandit Lord
     if k > 0 && !g.no_fang {
         cardcode::chatterfang_squirrels(g, p, k)?;
@@ -370,12 +404,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         if has(g, p, Tag::Crusade) {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
             let n = k * find(g, p, Tag::Crusade).len() as i32 * copies;
-            for m in g.player(p).perms.clone() {
-                if g.is_creature(m) {
-                    let x = g.perm_mut(m);
-                    x.plus = (x.plus + n).min(999);
-                }
-            }
+            repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
@@ -416,9 +445,17 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
     if k > 0 && !g.hooks.is_empty() {
         // a person's "damage to any target" trigger of each token (Terror of the Peaks): asked once for the batch
         let batch = out.len() > 1 && crate::human::choices::batch_begin(g, p);
+        // every hook's triggers for these tokens are put on the stack together, so one that resolves late (Trostani)
+        // goes after the others (Emiel's counter) whichever hook was queued first
+        g.resolving += 1;
         let r = fire_trigger(g, Event::TokensEnter, Call::Tokens { p, toks: out.clone() }); // Plumecreed Mentor
+        g.resolving -= 1;
         crate::human::choices::batch_end(g, batch);
         r?;
+    }
+    // what Cathars' Crusade and Wildwood Scourge queued without flushing goes on the stack at the end of the creation
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(out)
 }
@@ -522,12 +559,7 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
         if has(g, p, Tag::Crusade) {
             let n = find(g, p, Tag::Crusade).len() as i32 * (1 + hooks::enter_copies(g, p, Some(m)) as i32);
-            for x in g.player(p).perms.clone() {
-                if g.is_creature(x) {
-                    let y = g.perm_mut(x);
-                    y.plus = (y.plus + n).min(999);
-                }
-            }
+            repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
         if has(g, p, Tag::Warleader) {
             let copies = 1 + hooks::enter_copies(g, p, Some(m)) as i32;
@@ -676,6 +708,13 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
         return; // a token with a card face (the Jace token) just ceases to exist
     }
     let owner = x.orig;
+    // Decline the command-zone move when Marchesa is waiting to return this card from the graveyard.
+    let keep_cmd = keep_cmd
+        || (zone == Zone::Gy
+            && !crate::engine::repl::no_graveyard(g, owner)
+            && g.marchesa_due
+                .iter()
+                .any(|&(p, cd, o)| p == o && o == owner && Some(cd) == x.phys.or(x.cd) && g.player(p).alive));
     if let Some(cd) = x.phys {
         if !keep_cmd && g.player(owner).is_commander(cd) {
             g.player_mut(owner).set_cmd_zone(cd, true); // --- scion: Scion as a copy is still the commander
@@ -764,6 +803,18 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
 
 /// q casts Teferi's Protection from hand at instant speed, if it can; true if it resolved
 pub fn cast_teferis_protection(g: &mut Game, q: PlayerId, imp: f64) -> Res<bool> {
+    cast_teferis_protection_then(g, q, imp, &mut |_| Ok(()))
+}
+
+/// `cast_teferis_protection`, with `pre` run after the spell is cast (paid, exiled, its cast triggers on the stack) and before
+/// anyone can respond: q holds priority and does something first (Near-Death Experience's line pays Necropotence's life
+/// here, so the table answers the spell with q at 1 life). With a `pre` that does nothing this is the old function.
+pub fn cast_teferis_protection_then(
+    g: &mut Game,
+    q: PlayerId,
+    imp: f64,
+    pre: &mut dyn FnMut(&mut Game) -> Res,
+) -> Res<bool> {
     let Some(c) = g.db.id(TEFERIS_PROTECTION).filter(|c| g.player(q).hand.contains(c)) else { return Ok(false) };
     let d = g.db.get(c);
     let (gn, pips) = (d.generic, d.pips.to_string());
@@ -782,6 +833,7 @@ pub fn cast_teferis_protection(g: &mut Game, q: PlayerId, imp: f64) -> Res<bool>
     pl.cast_names.insert(c);
     crate::engine::cast::on_cast(g, q, c)?;
     g.player_mut(q).exile.push(c);
+    pre(g)?;
     if !crate::engine::stack::counter_window(g, q, c, imp, vec![])? {
         return Ok(false);
     }
@@ -1079,10 +1131,12 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0
         && x.orig == p
-        && !is_cmd_card
         && trigger_window(g, p, Some(m), "undying", None)?
     {
+        // a commander is still on its way to the graveyard here (`to_zone_card` puts it in the command zone below), so
+        // the owner lets undying return it instead (Thraximundar under Mikaeus): it comes back a commander
         let n = enter(g, p, cd, Enter { undying: true, ..Enter::default() })?;
+        g.perm_mut(n).is_cmd = x.is_cmd;
         if !person {
             g.perm_mut(n).plus = 1; // (for a person the enter step's counters stay: Triskelion comes back with 3 + 1)
         }
@@ -1105,12 +1159,17 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
             return Ok(());
         }
     }
+    let mut ghostform_moved = false;
     if let Some(Val::Player(q)) = x.data.get(DataKey::Ghostform).cloned()
+        && g.player(q).alive
         && returns_left(g, cd)
         && !repl::no_graveyard(g, p)
-        && crate::impls::sephfs_cards::ghostform_return(g, m, q)?
     {
-        return Ok(()); // Kaya's Ghostform: it returns to the battlefield under its Aura's controller
+        to_zone_card_inner(g, m, Zone::Gy, true); // leave a commander here for Ghostform's return
+        ghostform_moved = true;
+        if crate::impls::sephfs_cards::ghostform_return(g, m, q)? {
+            return Ok(());
+        }
     }
     if x.data.truthy(DataKey::Ferocity)
         && returns_left(g, cd)
@@ -1124,7 +1183,9 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if !x.eot_kw.is_empty() && crate::impls::sheoldred::returns_when_dies(g, &x, cause)? {
         return Ok(()); // Perigee Beckoner: it returns to the battlefield
     }
-    to_zone_card(g, m, Zone::Gy);
+    if !ghostform_moved {
+        to_zone_card(g, m, Zone::Gy);
+    }
     if !g.hooks.is_empty() && creature {
         fire_trigger(g, Event::CreatureToGy, Call::Leaves { m })?; // Nim Deathmantle
     }
@@ -1154,9 +1215,11 @@ fn exile_perm_inner(g: &mut Game, m: PermId, keep_cmd: bool) -> Res {
     r?;
     if let Some(Val::Player(q)) = g.perm(m).data.get(DataKey::Ghostform).cloned() {
         let mark = g.enter_no; // what entered after this was not on the battlefield when m left
+        to_zone_card_inner(g, m, Zone::Exile, keep_cmd || g.player(q).alive);
         if crate::impls::sephfs_cards::ghostform_return(g, m, q)? {
             return exiled_from_bf_upto(g, m, Some(mark)); // it came back, but it was exiled first
         }
+        return exiled_from_bf(g, m, None);
     }
     to_zone_card_inner(g, m, Zone::Exile, keep_cmd);
     exiled_from_bf(g, m, None)
@@ -1273,17 +1336,11 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     let mut cd = cd;
     if g.db.get(cd).tag(Tag::Moxd) && !how.was_cast {
         // Mox Diamond put onto the battlefield (Urza's Saga): the same replacement as when cast
-        let lands: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).land).collect();
-        if lands.is_empty() {
+        if !mox_discard(g, p)? {
             g.player_mut(p).gy.push(cd);
-            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land to discard)");
+            crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
             return Ok(g.new_perm(p, Some(cd), "Token", 0, 0)); // never on the battlefield
         }
-        let x = min_by(&lands, |c| mox_discard_key(g, p, c)).unwrap();
-        let pl = g.player_mut(p);
-        let i = pl.hand.iter().position(|&c| c == x).unwrap();
-        pl.hand.remove(i);
-        pl.gy.push(x);
     }
     // "enters as a copy of ...": a replacement effect, applied as the permanent is created (no 0/0 stand-in, no
     // enters triggers of the clone itself: the copied card's are the ones that fire)
@@ -1396,7 +1453,11 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     if repl::enters_tapped(g, p, Some(m)) {
         g.perm_mut(m).tapped = true;
     }
+    let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
     cardcode::as_enters(g, p, m)?; // naming a creature type
+    if entered > 0 && g.perm(m).on_bf {
+        repl::scourge_grows(g, m); // counters it enters with are counters put on it (CR 122.6): Wildwood Scourge
+    }
     let st = g.turn_stamp();
     g.entered.retain(|e| e.0 == st);
     g.entered.push((st, m));
@@ -1416,7 +1477,7 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         {
             f(g, m, p, m)?;
         }
-        return Ok(m);
+        return held_triggers_go(g, m);
     }
     if creature {
         creature_entered(g, p, m)?;
@@ -1434,7 +1495,36 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         g.last_cast_etb = false;
         r?;
     }
+    held_triggers_go(g, m)
+}
+
+/// the end of an entry at top level: what it queued without flushing (Wildwood Scourge's trigger for counters it entered with,
+/// or put by Cathars' Crusade) goes on the stack now (CR 603.3); inside a spell or ability the flush at its end does it
+fn held_triggers_go(g: &mut Game, m: PermId) -> Res<PermId> {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
     Ok(m)
+}
+
+/// Mox Diamond's replacement effect ("if this artifact would enter, you may discard a land card instead"): p discards a
+/// land card from the hand as one discard event (the AI's land is the lowest `mox_discard_key`; a person picks one, or
+/// none). True if a land was discarded, so the Mox enters; false (nothing discarded): no land card in the hand, or the
+/// person declined, and the Mox goes to the graveyard.
+pub fn mox_discard(g: &mut Game, p: PlayerId) -> Res<bool> {
+    let lands: Vec<CardId> =
+        crate::engine::values::hand_proper(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    if lands.is_empty() {
+        return Ok(false);
+    }
+    let pick = if crate::human::is_human(g, p) {
+        crate::human::gix::mox_land(g, p, &lands)?
+    } else {
+        min_by(&lands, |c| mox_discard_key(g, p, c))
+    };
+    let Some(x) = pick else { return Ok(false) };
+    discard_cards(g, p, &[x])?;
+    Ok(true)
 }
 
 /// which land Mox Diamond discards (the lowest key): the one making the fewest colours, a tapped land first.
@@ -1624,6 +1714,7 @@ fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<Cop
     g.resolving -= 1;
     let m = r?;
     note_tokens(g, p, 1);
+    permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -1972,11 +2063,37 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         Some("wayfinder") => {
             let n = g.player(p).library.len().min(4);
             let mut top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
+            if !top.is_empty() {
+                // "reveal the top four cards of your library": the whole table sees them
+                let names: Vec<&str> = top.iter().map(|&c| g.db.get(c).name.as_ref()).collect();
+                crate::glog!(
+                    g,
+                    "    {} reveals the top {} cards of their library: {}",
+                    g.player(p).name,
+                    top.len(),
+                    names.join(", ")
+                );
+            }
             // the titania deck leaves its fetch lands in the graveyard, where Titania returns them
             let keep_fetch = crate::impls::titania::is_deck(g.player(p).key);
-            if let Some(i) = top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F))) {
+            if crate::human::is_human(g, p) {
+                // "you may put a land card from among them into your hand": the person picks one, or none
+                let lands: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).land).collect();
+                let prompt = "Satyr Wayfinder: put which land card into your hand?";
+                if let Some(l) = crate::human::gaps_t2::pick_card(g, p, &lands, prompt, Some("none"))?
+                    && let Some(i) = top.iter().position(|&c| c == l)
+                {
+                    top.remove(i);
+                    g.player_mut(p).hand.push(l);
+                    g.player_mut(p).seen.insert(l);
+                    crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
+                }
+            } else if let Some(i) =
+                top.iter().position(|&c| g.db.get(c).land && !(keep_fetch && g.db.get(c).tag(Tag::F)))
+            {
                 let l = top.remove(i);
                 g.player_mut(p).hand.push(l);
+                crate::glog!(g, "    {} puts {} into their hand", g.player(p).name, g.db.get(l).name);
             }
             for c in top {
                 g.player_mut(p).gy.push(c);
@@ -2000,7 +2117,7 @@ pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let Some(q) = q.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok(()) };
     edict(g, q, false)?;
-    let n = g.player(q).hand.len() as u64;
+    let n = hand_count(g, q) as u64;
     if n > 0 {
         let i = g.rng.below(n) as usize;
         discard_index(g, q, i)?;
@@ -2017,8 +2134,15 @@ pub fn sac_worth(g: &Game, m: PermId) -> f64 {
     if g.player(x.owner).borrowed.contains(&m) {
         return -0.5 * v; // stolen until end of turn: free to lose
     }
+    if x.token && crate::impls::marchesa::doomed(g, m) {
+        return crate::impls::marchesa::STAIR_DOOMED * v; // a Tombspawn dies at the end step anyway: edicts and outlets take it first
+    }
     if g.marchesa_on && g.is_creature(m) && !x.token && x.plus > 0 {
         return cardcode::marchesa_sac_worth(g, m, v);
+    }
+    // under its controller's Eldrazi Monument a creature is a permanent indestructible flier: kept unless a death pays
+    if g.monument_deck && g.is_creature(m) && crate::impls::marchesa::monument_live(g, x.owner) {
+        return v + crate::impls::marchesa::MON_KEEP;
     }
     v
 }
@@ -2175,21 +2299,13 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
             ];
             let k = crate::human::choices::choose_one(g, p, "choose", "Felidar Retreat: choose a mode", &labels)?;
             if k == 0 {
-                make_tokens(g, p, Tokens::new(1, 2))?;
+                crate::impls::trostani_misc::retreat_cat(g, p)?;
             } else {
-                for m in g.player(p).perms.clone() {
-                    if g.is_creature(m) {
-                        repl::put_plus(g, m, 1);
-                        let x = g.perm_mut(m);
-                        if !x.eot_kw.contains(&"vigilance") {
-                            x.eot_kw.push("vigilance");
-                        }
-                    }
-                }
+                crate::impls::trostani_misc::retreat_counter_mode(g, p)?;
             }
             continue;
         }
-        make_tokens(g, p, Tokens::new(1, 2))?; // Felidar Retreat: 2/2 Cat per land
+        crate::impls::trostani_misc::retreat_ai(g, p)?; // Felidar Retreat: the AI chooses a mode (Cat, or counters)
     }
     let lands = g.player(p).lands.clone();
     let fields = lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).tag(Tag::Fotd)).count();
@@ -2282,6 +2398,9 @@ pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32,
     if n <= 0 {
         return Ok(());
     }
+    if crate::impls::draconic_visitor::active(g, p) {
+        return crate::impls::draconic_visitor::replace(g, p, n as u32).map(|_| ());
+    }
     // u32 then i32 a third of its range: Manufactor's three kinds still sum inside it (the doublers are capped)
     let n = (n as u32).saturating_mul(repl::token_mult(g, p)).min(i32::MAX as u32 / 3) as i32;
     let manufactor = repl::manufactor(g, p);
@@ -2355,11 +2474,65 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ------------------------------------------------------------------ discards, Tergrid, Opposition Agent
-/// q discards these cards from hand: to the graveyard (exiled instead under Necropotence), then Tergrid
+/// q discards these cards from hand: ONE discard event (CR 603.2: "one or more cards" triggers once for the whole
+/// instruction). The trigger queue is held while the cards move; then each card fires `Event::Discard`, the cards that
+/// reached the graveyard fire `Event::CardsToGy`, the batch fires `Event::DiscardBatch` once, Tergrid takes what is in
+/// a graveyard, and the queue is flushed. Only cards really in the hand (`values::hand_proper`) are discarded: a card
+/// exiled with "you may play it" is held in `hand` here but is in exile. A commander goes to the command zone (still
+/// discarded). Necropotence is a late `Event::Discard` hook, not code here. A card with madness (`madness::MADNESS`) is
+/// exiled instead of going to a graveyard (it fires `Event::Discard` but not `Event::CardsToGy`, and no `discard_pending`
+/// entry: Tergrid and Necropotence never see it); its madness trigger is queued after the cards' own Discard triggers.
 pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
-    let necro = has(g, q, Tag::Necro);
+    if cards.is_empty() {
+        return Ok(());
+    }
+    crate::engine::repl::resolving_with(g, |g| discard_held(g, q, cards))
+}
+
+/// Channel (and every "discard this card" cost): p discards card c from the hand as a cost, one discard event, so
+/// Necropotence, Tergrid, madness and the discard payoffs see it. False, nothing done, when c is not really in the hand
+/// (an exiled card held there with permission to play it cannot be channelled). The caller pays the mana first.
+pub fn channel_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(false);
+    }
+    discard_cards(g, p, &[c])?;
+    Ok(true)
+}
+
+/// q has a `discard_pending` entry for card c from discard event `ev` (`Game::discard_ev` inside a Discard trigger)
+pub fn has_discard_pending(g: &Game, q: PlayerId, c: CardId, ev: u32) -> bool {
+    g.player(q).discard_pending.contains(&(c, ev))
+}
+
+/// use up the `discard_pending` entry of card c from discard event `ev` of q's (a card that discard put in q's graveyard,
+/// not yet taken out by one of the triggers that act on "that card"): false when there is none, so the trigger finds
+/// nothing to act on. An entry of another event is never used.
+pub fn take_discard_pending(g: &mut Game, q: PlayerId, c: CardId, ev: u32) -> bool {
+    let pl = g.player_mut(q);
+    match pl.discard_pending.iter().position(|&x| x == (c, ev)) {
+        Some(i) => {
+            pl.discard_pending.remove(i);
+            true
+        }
+        None => false,
+    }
+}
+
+/// the body of `discard_cards`, run with the trigger queue held
+fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
+    g.discard_events += 1;
+    let ev = g.discard_events; // this call is one discard event: its entries and its triggers carry this number
+    let mut proper = crate::engine::values::hand_proper(g, q);
     let mut done = vec![];
+    let mut to_gy = vec![];
+    let mut madness = vec![];
     for &c in cards {
+        // each real copy is used up as it is discarded: a list that names a card twice cannot take the exiled copy
+        let Some(k) = proper.iter().position(|&x| x == c) else {
+            continue; // not in the hand (exiled and playable)
+        };
+        proper.remove(k);
         let pl = g.player_mut(q);
         let Some(i) = pl.hand.iter().position(|&x| x == c) else { continue }; // paid away meanwhile
         pl.hand.remove(i);
@@ -2368,50 +2541,156 @@ pub fn discard_cards(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
             pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
             continue;
         }
-        if necro {
-            pl.exile.push(c)
-        } else {
-            put_in_gy(g, q, c); // (Blightsteel Colossus is shuffled into the library)
+        if crate::impls::madness::madness_cost(g, c).is_some() {
+            crate::impls::madness::exile_discarded(g, q, c); // madness: exiled instead; its trigger is queued below
+            madness.push(c);
+            continue;
         }
-        if !necro {
+        let back = crate::impls::karn_cards::shuffles_back(g, c); // Blightsteel Colossus: not put in a graveyard
+        put_in_gy(g, q, c);
+        if !back {
             crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
+            to_gy.push(c);
+            if g.player(q).gy.contains(&c) {
+                g.player_mut(q).discard_pending.push((c, ev)); // the card the "that card" triggers look for
+            }
         }
+    }
+    if done.is_empty() {
+        return Ok(());
+    }
+    for &c in &done {
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
-            g.player_mut(q).discarded_turn = Some(g.turn_stamp());
+            fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;
         }
+        // (set in every game: the state of a table with no hooked card must not differ from one with, only by this)
+        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
     }
-    if !g.hooks.is_empty() && !necro {
-        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: done.clone() })?;
+    if !g.hooks.is_empty() && !to_gy.is_empty() {
+        fire_trigger(g, Event::CardsToGy, Call::Cards { p: q, cards: to_gy })?;
     }
-    crate::impls::kefka::discarded(g, q, &done)?; // mayhem / madness
-    if !necro {
-        for c in done {
+    crate::impls::kefka::discarded(g, q, &done)?; // mayhem
+    crate::impls::madness::queue(g, q, &madness)?; // after the cards' own Discard triggers (one late trigger per card)
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::DiscardBatch, Call::Cards { p: q, cards: done.clone() })?;
+    }
+    for c in done {
+        // Tergrid takes the card an entry stands for, and uses it up: the triggers of the discard then find nothing
+        if has_discard_pending(g, q, c, ev) {
+            let here = |g: &Game| g.player(q).gy.iter().filter(|&&x| x == c).count();
+            let before = here(g);
             tergrid_steal(g, q, c, q)?;
+            if here(g) < before {
+                take_discard_pending(g, q, c, ev);
+            }
         }
     }
     Ok(())
 }
 
-/// q discards the card at position i in hand (random discards)
+/// the marks that let p play card id c from the hand as an exiled card: `impulse` ("this turn") and `impulse_long` ("until
+/// the end of a turn"). Plot and foretell marks (`u32::MAX - 1 - turn`) are not among them: their own options use them up.
+fn play_marks(g: &Game, p: PlayerId, c: CardId) -> usize {
+    let pl = g.player(p);
+    pl.impulse.iter().filter(|&&x| x == c).count()
+        + pl.impulse_long.iter().filter(|x| x.0 == c && x.1 < u32::MAX / 2).count()
+}
+
+/// remove one play mark of c: the first `impulse` entry, else the `impulse_long` entry that runs out soonest. By
+/// position, one entry per exiled object (never `retain`). True if one was removed.
+fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player_mut(p);
+    if let Some(i) = pl.impulse.iter().position(|&x| x == c) {
+        pl.impulse.remove(i);
+        return true;
+    }
+    let soonest =
+        pl.impulse_long.iter().enumerate().filter(|(_, x)| x.0 == c && x.1 < u32::MAX / 2).min_by_key(|(_, x)| x.1);
+    if let Some((i, _)) = soonest {
+        pl.impulse_long.remove(i);
+        return true;
+    }
+    false
+}
+
+/// card c leaves p's hand to be cast or played: when it is held there as an exiled card with a permission to play it
+/// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
+/// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn
+/// (`t45_prosper::cast_from_exile`). A card taken from another player (`stolen`, `agent_ids`) is left to the cast code,
+/// which has its own rule for it. True if a mark was used up.
+pub fn played_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) || !take_play_mark(g, p, c) {
+        return false;
+    }
+    crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    true
+}
+
+/// a backstop for card code that plays a land from the hand on its own: marks of c that no copy of c in the hand can
+/// carry any more are stale, and are removed
+pub fn trim_play_marks(g: &mut Game, p: PlayerId, c: CardId) {
+    let pl = g.player(p);
+    if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) {
+        return;
+    }
+    let held = pl.hand.iter().filter(|&&x| x == c).count();
+    let mut any = false;
+    while play_marks(g, p, c) > held && take_play_mark(g, p, c) {
+        any = true;
+    }
+    if any {
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+    }
+}
+
+/// q discards the card at position i of `values::hand_proper` (the cards really in the hand)
 pub fn discard_index(g: &mut Game, q: PlayerId, i: usize) -> Res {
-    let c = g.player_mut(q).hand.remove(i);
-    if g.player(q).is_commander(c) {
-        g.player_mut(q).set_cmd_zone(c, true);
-        return Ok(());
+    let c = crate::engine::values::hand_proper(g, q)[i];
+    discard_cards(g, q, &[c])
+}
+
+/// q discards n cards at random from the cards really in the hand, as one discard event. Each pick is `below(len)` on
+/// what is left (the old one-card-at-a-time loop's RNG calls), so a seed reproduces while no card is exiled-and-playable.
+pub fn discard_random(g: &mut Game, q: PlayerId, n: usize) -> Res {
+    let mut hand = crate::engine::values::hand_proper(g, q);
+    let mut picks = vec![];
+    for _ in 0..n {
+        if hand.is_empty() {
+            break;
+        }
+        let i = g.rng.below(hand.len() as u64) as usize;
+        picks.push(hand.remove(i));
     }
-    if !g.hooks.is_empty() {
-        fire_trigger(g, Event::Discard, Call::Discard { p: q, c })?;
-        g.player_mut(q).discarded_turn = Some(g.turn_stamp());
+    discard_cards(g, q, &picks)
+}
+
+/// Choose n cards of p's hand to discard, one after another with the chooser `pick` (given the cards really in the hand
+/// as they would be after the earlier picks), without discarding yet: the caller makes one `discard_cards` call. While
+/// the chooser runs the earlier picks are out of the hand, so a chooser that reads the hand (card worth, lands held) sees
+/// what a one-card-at-a-time discard showed it; the hand is restored before this returns.
+pub fn choose_discards(
+    g: &mut Game,
+    p: PlayerId,
+    n: usize,
+    mut pick: impl FnMut(&Game, &[CardId]) -> Option<CardId>,
+) -> Vec<CardId> {
+    let saved = g.player(p).hand.clone();
+    let mut picks = vec![];
+    for _ in 0..n {
+        let hand = crate::engine::values::hand_proper(g, p);
+        if hand.is_empty() {
+            break;
+        }
+        let Some(x) = pick(g, &hand) else { break };
+        let h = &mut g.player_mut(p).hand;
+        if let Some(i) = h.iter().position(|&y| y == x) {
+            h.remove(i);
+        }
+        picks.push(x);
     }
-    if has(g, q, Tag::Necro) {
-        g.player_mut(q).exile.push(c);
-        return Ok(());
-    }
-    put_in_gy(g, q, c); // (Blightsteel Colossus is shuffled into the library)
-    crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
-    crate::impls::kefka::discarded(g, q, &[c])?; // mayhem / madness
-    tergrid_steal(g, q, c, q)
+    g.player_mut(p).hand = saved;
+    picks
 }
 
 /// Tergrid, God of Fright: whenever an opponent sacrifices a nontoken permanent or discards a permanent card, you may
@@ -2424,6 +2703,10 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
     for i in 0..g.players.len() {
         let t = PlayerId(i as u8);
         if !g.player(t).alive || t == loser || !has(g, t, Tag::Tergrid) {
+            continue;
+        }
+        // "you may": a person is asked (the AI always takes it)
+        if crate::human::is_human(g, t) && !crate::human::gix::tergrid_takes(g, t, c, loser)? {
             continue;
         }
         let gy = &mut g.player_mut(gy_owner).gy;
@@ -2464,6 +2747,29 @@ pub fn agent_take(g: &mut Game, a: PlayerId, p: PlayerId, c: CardId) {
         g.db.get(c).name,
         g.player(p).name
     );
+}
+
+/// Event::TokenCreated listeners that hear every token created, a permanent token included (Mirkwood Bats). The event's
+/// other listeners mean "an artifact token (Treasure, Food, Clue, Blood counter) entered" and must not hear a creature token.
+pub const EVERY_TOKEN: &[&str] = &["Mirkwood Bats"];
+
+fn hears_every_token(g: &Game, src: PermId) -> bool {
+    g.perm(src).cd.is_some_and(|c| EVERY_TOKEN.contains(&&*g.db.get(c).name))
+}
+
+/// p created k permanent tokens (not the Treasure/Food/Clue/Blood counters, whose makers fire Event::TokenCreated for
+/// every listener): the listeners that hear every token are told (`Call::ArtifactTokens` with no kinds)
+pub fn permanent_tokens_created(g: &mut Game, p: PlayerId, k: u32) -> Res {
+    if k == 0 || !g.hooks.iter().any(|&m| hears_every_token(g, m)) {
+        return Ok(()); // cheap gate: fire_trigger_where also takes g.leaving
+    }
+    hooks::fire_trigger_where(
+        g,
+        Event::TokenCreated,
+        Call::ArtifactTokens { p, kinds: vec![], n: k.min(i32::MAX as u32) as i32 },
+        &|g, m| hears_every_token(g, m),
+        false,
+    )
 }
 
 /// p created k tokens: counted for "the number of tokens you created this turn" (Thalisse, Reverent Medium)

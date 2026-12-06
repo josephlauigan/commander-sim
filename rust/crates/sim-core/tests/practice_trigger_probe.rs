@@ -18,7 +18,7 @@ mod play_common;
 use play_common::*;
 use sim_core::control::Human;
 use sim_core::engine::{combat, life, turn, zones};
-use sim_core::state::Step;
+use sim_core::state::{DataKey, Step, Val};
 use sim_core::sym::intern;
 use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -141,6 +141,8 @@ enum Sc {
     LoseLife,
     OppLife,
     Discard,
+    /// an opponent discards a land card ("whenever an opponent ... discards a permanent card": Tergrid)
+    OppDiscard,
     Draw,
     OppDraw,
     Token,
@@ -189,7 +191,7 @@ fn scenarios(lines: &[TLine]) -> (BTreeSet<Sc>, Vec<String>) {
         ]
         .iter()
         .any(|w| has(w));
-        if lc == "chapter" || has("upkeep") || has("draw step") || has("precombat main") {
+        if lc == "chapter" || has("upkeep") || has("draw step") || has("precombat main") || has("first main") {
             out.insert(Sc::Start);
             if opp {
                 out.insert(Sc::OppTurn);
@@ -238,6 +240,9 @@ fn scenarios(lines: &[TLine]) -> (BTreeSet<Sc>, Vec<String>) {
         }
         if has("discard") {
             out.insert(Sc::Discard);
+            if has("opponent") {
+                out.insert(Sc::OppDiscard);
+            }
         }
         if has("sacrifice") {
             out.insert(Sc::SacOwn);
@@ -327,6 +332,9 @@ impl Human for Probe {
             }
             "attack" => Answer::Picks((0..req.choices.len()).collect()),
             "block" => Answer::Picks(vec![]),
+            // Genesis Hydra's cast trigger reveals the top X cards: X = 3 (the three Equipment `equipment_on_top` puts there),
+            // so the person has something to choose from
+            _ if req.prompt.starts_with("Genesis Hydra: choose X") => Answer::Pick(3),
             _ if req.prompt.ends_with(": which ability?") => {
                 let mut n = self.n_abil.lock().unwrap();
                 *n = (*n).max(req.choices.len());
@@ -420,6 +428,11 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
                 let c = sim_core::testkit::take(g, P0, "Blood Artist");
                 g.player_mut(P0).gy.push(c);
             }
+            // a second Treefolk to put the counters on: the person picks the target when there is a choice
+            ("Treebeard, Gracious Host", Sc::GainLife) => {
+                let t = token(g, P0, 2);
+                g.perm_mut(t).ttypes.push("treefolk");
+            }
             // an ability of the person's that Rings of Brighthearth copies (karn.rs: monolith)
             ("Rings of Brighthearth", Sc::UseAbility) => {
                 let mon = perm(g, P0, "Grim Monolith");
@@ -436,6 +449,19 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
         g.in_combat.push(w);
     };
     match name {
+        // Pay 50 life with enough left to survive the activation.
+        "Aetherflux Reservoir" => g.player_mut(P0).life = 60,
+        // Combat happened earlier this turn; the activation probe itself starts in main phase 1.
+        "Hope of Ghirapur" => {
+            let m = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).name == name).unwrap();
+            let st = g.turn_stamp();
+            g.perm_mut(m).data.set(DataKey::Hit, Val::List(vec![Val::Stamp(st), Val::Player(P1)]));
+        }
+        // charge counters to remove (the person picks the mode; the equip below attaches it to e0 before the activation)
+        "Umezawa's Jitte" => {
+            let m = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).name == name).unwrap();
+            g.perm_mut(m).data.set(DataKey::Charge, Val::Int(2));
+        }
         // an attacking creature
         "Angelic Page" | "Ballista Squad" => g.in_combat.push(e0),
         // an attacking Assembly-Worker (the Factory's {T} pump only needs an Assembly-Worker)
@@ -469,7 +495,7 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
 }
 
 fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc: Sc, want: &str) -> Outcome {
-    let mut g: Game = table(&[key, "seph", "arzakon"]);
+    let mut g: Game = table(&[key, "seph", "tymna_thrasios"]);
     g.log = Some(vec![]);
     g.active = Some(P0);
     g.step = Step::Main1;
@@ -535,6 +561,12 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
     }
     let m = if land {
         lands(&mut g, P0, put, 1, false)[0]
+    } else if key == "trostani" && put == "Genesis Hydra" && sc == Sc::Main1 {
+        // "when you cast this spell": the Hydra is cast from the person's hand (after the land drop), not put onto the
+        // battlefield; the Elves stand in for it as the card that must stay on the battlefield
+        let c = take(&mut g, P0, put);
+        g.player_mut(P0).hand.insert(1, c);
+        e0
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
         g.last_x = 6;
@@ -544,6 +576,16 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
             P0,
             c,
             sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() },
+        )
+        .unwrap()
+    } else if put == "Guiding Hydra" {
+        // cast with X = 3: it enters with three counters (a card put onto the battlefield enters with none and dies as a 1/0)
+        let c = take(&mut g, P0, put);
+        sim_core::engine::zones::enter(
+            &mut g,
+            P0,
+            c,
+            sim_core::engine::zones::Enter { x: 3, sick: false, was_cast: true, ..Default::default() },
         )
         .unwrap()
     } else if put == "Jocasta, Automaton Avenger" {
@@ -651,7 +693,18 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
                 let victim = if g.perm(e1).on_bf { e1 } else { b1 };
                 zones::die(&mut g, victim, destroy)?
             }
-            Sc::SacOwn => zones::die(&mut g, b0, intern("sac"))?,
+            Sc::SacOwn => {
+                zones::die(&mut g, b0, intern("sac"))?;
+                if name == "Tireless Tracker" {
+                    // "whenever you sacrifice a Clue": the person cracks one (human/tokens.rs fires this)
+                    let what = sim_core::hooks::Sacrificed::Token("Clue");
+                    sim_core::engine::hooks::fire_trigger(
+                        &mut g,
+                        sim_core::hooks::Event::Sacrifice,
+                        sim_core::hooks::Call::Sacrifice { p: P0, what },
+                    )?;
+                }
+            }
             Sc::GainLife => life::gain(&mut g, P0, 3)?,
             Sc::LoseLife => life::lose_life(&mut g, P0, 2, Some(P1), intern("other"), None)?,
             Sc::OppLife => {
@@ -661,6 +714,10 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
             Sc::Discard => {
                 let n = g.player(P0).hand.len();
                 zones::discard_index(&mut g, P0, n - 1)?
+            }
+            Sc::OppDiscard => {
+                let c = hand(&mut g, P1, &["Swamp"])[0];
+                zones::discard_cards(&mut g, P1, &[c])?
             }
             Sc::Draw => zones::draw(&mut g, P0, 1, false)?,
             Sc::OppDraw => zones::draw(&mut g, P1, 1, false)?,
@@ -758,6 +815,17 @@ fn a_condition_naming_the_card_itself_drives_only_its_own_death() {
     assert_eq!(sc, BTreeSet::from([Sc::DieSelf]));
     let (sc, _) = scenarios(&trigger_lines("When this creature leaves the battlefield, you may draw a card."));
     assert_eq!(sc, BTreeSet::from([Sc::DieSelf]));
+}
+
+#[test]
+fn the_new_decks_conditional_activations_are_exercised() {
+    let cache = json("scryfall_cache.json");
+    for name in ["Aetherflux Reservoir", "Hope of Ghirapur"] {
+        let text = oracle(&cache, name).unwrap();
+        let want = &activated_lines(&text)[0];
+        let o = run("karn_reforged", name, name, false, false, false, Sc::Activate(0), want);
+        assert!(o.error.is_none() && o.fired && !o.asked.is_empty(), "{name}: {:?}, {:?}", o.error, o.asked);
+    }
 }
 
 #[test]
@@ -939,13 +1007,58 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// a new gap fails the test. (The key ends with the moments the trigger was silent in.)
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
-const TO_FIX: &[&str] = &[];
+const TO_FIX: &[&str] = &[
+    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
+    "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
+    "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
+    "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "karn_gilded: Necropotence (Discard (state only))",
-        "no choice: the discarded card is exiled; the line only matched \"discard a\"",
+        "tymna_thrasios: Necropotence (Discard)",
+        "no choice: Necropotence's mandatory discard trigger (a late `Event::Discard` hook, impls/discard_engine.rs) exiles the discarded card and asks a person nothing; before the Gix discard engine the discard code exiled it directly and the line only matched \"discard a\" (\"state only\")",
+    ),
+    (
+        "gix: Necropotence (Discard)",
+        "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "gix: Archfiend of Ifnir (Discard)",
+        "no choice: a mandatory trigger that puts a -1/-1 counter on each creature the opponents control (no target, no \"may\"); a person only gets the trigger-order prompt against their other discard triggers (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "gix: Bone Miser (Discard)",
+        "no choice: three mandatory triggers by the type of the discarded card (a Zombie, {B}{B} into the pool, a card drawn); \"discard a\" only matched the trigger condition (tests/cards_gix_discard.rs)",
+    ),
+    (
+        "trostani: Tireless Tracker (SacOwn)",
+        "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
+    ),
+    (
+        "emet_selch: Mirkwood Bats (Token)",
+        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
+    ),
+    (
+        "karn_reforged: Karn, Scion of Urza (Activate(0))",
+        "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
+    ),
+    (
+        "tymna_thrasios: Karn, Scion of Urza (Activate(0))",
+        "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
+    ),
+    (
+        "karn_reforged: Tezzeret, Cruel Captain (Activate(2))",
+        "the -7 only creates the emblem; its target is chosen at the beginning of combat, not during this activation (t6_godo::tez_emblem asks the person)",
+    ),
+    (
+        "karn_reforged: Umezawa's Jitte (Activate(0))",
+        "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
+    ),
+    (
+        "karn_gilded: Birthing Pod (Activate(0))",
+        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
     ),
     (
         "karn_gilded: The Reaper, King No More (DieOpp (state only))",
@@ -956,7 +1069,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
     (
-        "arzakon: Tezzeret, Cruel Captain (Activate(2))",
+        "tymna_thrasios: Tezzeret, Cruel Captain (Activate(2))",
         "the -7 only gives the emblem, with no choice at that moment; the person is asked which artifact gets the three +1/+1 counters at every beginning of combat (`t6_godo::tez_emblem`, `human::cards::pick_perm`)",
     ),
 ];
@@ -969,8 +1082,48 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
-        "karn_gilded: Herd Heirloom",
-        "an activated ability that needs a creature of yours with power 4 or greater: the probe's driven moments never have one, so it does not fire",
+        "karn_reforged: Eye of Ugin",
+        "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
+    ),
+    ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
+    (
+        "karn_reforged: Thespian's Stage",
+        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs)",
+    ),
+    (
+        "karn_reforged: Karn, Living Legacy",
+        "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
+    ),
+    (
+        "karn_reforged: Ulamog, the Defiler",
+        "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
+    ),
+    (
+        "karn_reforged: Ulamog, the Infinite Gyre",
+        "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
+    ),
+    (
+        "emet_selch: Emet-Selch of the Third Seat",
+        "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
+    ),
+    (
+        "emet_selch: Dralnu, Lich Lord",
+        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
+        "gix: Liliana, the Last Hope",
+        "a record with only her -2 compiled (+1 and -7 unparsed); a person is offered no compiled loyalty ability, so the driven moments never offer hers",
+    ),
+    (
+        "gix: Varragoth, Bloodsky Sire",
+        "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
+    ),
+    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
+    ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    (
+        "karn_gilded: Reaper King",
+        "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",
     ),
     (
         "karn_gilded: The Mind Stone",
@@ -1071,12 +1224,15 @@ fn pick_ability(choices: &[String], want: &str) -> usize {
     let cost = cost.replace('−', "-");
     let cost = cost.trim();
     let words: Vec<&str> = effect.split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() > 3).collect();
+    // the effect line may only say "choose one" (Umezawa's Jitte): then the cost's words ("remove a charge counter") pick
+    let cost_words: Vec<&str> = cost.split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() > 3).collect();
     let n = choices.len().saturating_sub(1).max(1).min(choices.len());
-    (0..n)
-        .max_by_key(|&i| {
-            let l = choices[i].to_lowercase().replace('−', "-");
-            let loyalty = cost.starts_with(['+', '-', '0']) && l.ends_with(cost);
-            (loyalty as usize * 100 + words.iter().filter(|w| l.contains(**w)).count(), std::cmp::Reverse(i))
-        })
-        .unwrap_or(0)
+    let score = |i: usize, words: &[&str]| {
+        let l = choices[i].to_lowercase().replace('−', "-");
+        let loyalty = cost.starts_with(['+', '-', '0']) && l.ends_with(cost);
+        loyalty as usize * 100 + words.iter().filter(|w| l.contains(**w)).count()
+    };
+    let by = |words: &[&str]| (0..n).max_by_key(|&i| (score(i, words), std::cmp::Reverse(i))).unwrap_or(0);
+    let best = by(&words);
+    if score(best, &words) == 0 && !cost.starts_with(['+', '-', '0']) { by(&cost_words) } else { best }
 }

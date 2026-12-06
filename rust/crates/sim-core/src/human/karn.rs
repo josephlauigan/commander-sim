@@ -19,8 +19,9 @@ use crate::hooks::Action;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 
-const PERMS: [&str; 20] = [
+const PERMS: [&str; 21] = [
     "Expedition Map",
+    "Planar Bridge",
     "Urza's Tome",
     "Thrasios, Triton Hero",
     "Grim Monolith",
@@ -72,6 +73,17 @@ fn live(g: &Game, m: PermId) -> bool {
 
 fn need(g: &Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
     mana::cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+}
+
+/// the generic cost of artifact m's activation (printed `base`) as p pays it: Forensic Gadgeteer's and Power Artifact's
+/// reductions together, never under {1} (`act_cost`)
+fn cost_of(g: &Game, p: PlayerId, m: PermId, base: u32) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, base, 0)
+}
+
+/// a label's generic cost: what the person is charged (`cost_of`), and the note when a Power Artifact is what lowers it
+fn shown(g: &Game, p: PlayerId, m: PermId, base: u32) -> (u32, &'static str) {
+    (cost_of(g, p, m, base), crate::impls::power_artifact::label_note(g, p, m, base, 0))
 }
 
 fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
@@ -148,6 +160,12 @@ fn assembly_worker(g: &Game, m: PermId) -> bool {
 // ------------------------------------------------------------------ permanents
 /// the abilities of p's permanent m that this module lists (the animated Mishra's Factory / Foundry is a token)
 pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
+    perm_abilities_for(g, p, m, m)
+}
+
+/// `perm_abilities` of `m` with the costs of `src` (Marvin, Murderous Mimic pays for the ability he borrows from `m`: his
+/// own Aura and Gadgeteer count, not the donor's)
+pub fn perm_abilities_for(g: &Game, p: PlayerId, m: PermId, src: PermId) -> Vec<PermAbility> {
     let x = g.perm(m);
     if !x.on_bf || x.phased {
         return vec![];
@@ -168,7 +186,10 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         return vec![];
     }
     match &*x.name {
-        "Grim Monolith" => vec![ability("{4}: untap Grim Monolith", monolith)],
+        "Grim Monolith" => {
+            let (n, note) = shown(g, p, src, 4);
+            vec![ability(format!("{{{n}}}: untap Grim Monolith{note}"), monolith)]
+        }
         "Liquimetal Torque" => {
             vec![ability("{T}: target nonland permanent becomes an artifact until end of turn", torque)]
         }
@@ -209,7 +230,14 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
             ability("{1}, {T}, sacrifice: draw a card", lantern_draw),
         ],
         "Steel Hellkite" => vec![
-            ability("{2}: Steel Hellkite gets +1/+0 until end of turn", hellkite_pump),
+            ability(
+                format!(
+                    "{{{}}}: Steel Hellkite gets +1/+0 until end of turn{}",
+                    shown(g, p, src, 2).0,
+                    shown(g, p, src, 2).1
+                ),
+                hellkite_pump,
+            ),
             ability(
                 "{X}: destroy each nonland permanent with mana value X whose controller was dealt combat damage by it this turn (once each turn)",
                 hellkite_x,
@@ -228,7 +256,10 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         "Steel Overseer" => {
             vec![ability("{T}: put a +1/+1 counter on each artifact creature you control", overseer)]
         }
-        "Unstable Obelisk" => vec![ability("{7}, {T}, sacrifice: destroy target permanent", obelisk)],
+        "Unstable Obelisk" => {
+            let (n, note) = shown(g, p, src, 7);
+            vec![ability(format!("{{{n}}}, {{T}}, sacrifice: destroy target permanent{note}"), obelisk)]
+        }
         "Kuldotha Forgemaster" => vec![ability(
             "{T}, sacrifice three artifacts: search your library for an artifact card, put it onto the battlefield",
             forgemaster,
@@ -241,14 +272,35 @@ pub fn perm_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
             ability("{4}, again and again: activate it N times", |g, p, m| thrasios_many(g, p, m)),
         ],
         "Walking Ballista" => vec![
-            ability("{4}: put a +1/+1 counter on Walking Ballista", ballista_grow),
+            ability(
+                format!(
+                    "{{{}}}: put a +1/+1 counter on Walking Ballista{}",
+                    shown(g, p, src, 4).0,
+                    shown(g, p, src, 4).1
+                ),
+                ballista_grow,
+            ),
             ability("remove a +1/+1 counter: 1 damage to any target", ballista_ping),
         ],
-        "Batterskull" => vec![ability("{3}: return Batterskull to its owner's hand", skull)],
+        "Batterskull" => {
+            let (n, note) = shown(g, p, src, 3);
+            vec![ability(format!("{{{n}}}: return Batterskull to its owner's hand{note}"), skull)]
+        }
         "Endless Atlas" => vec![ability("{2}, {T}: draw a card (three or more lands with the same name)", atlas)],
-        "Expedition Map" => {
+        "Planar Bridge" if x.neutered => vec![], // it has lost its abilities
+        "Planar Bridge" => {
+            let (n, note) = shown(g, p, src, crate::impls::kr_bridge::COST);
             vec![ability(
-                "{2}, {T}, sacrifice: search your library for a land card, put it into your hand",
+                format!(
+                    "{{{n}}}, {{T}}: search your library for a permanent card, put it onto the battlefield, then shuffle{note}"
+                ),
+                planar_bridge,
+            )]
+        }
+        "Expedition Map" => {
+            let (n, note) = shown(g, p, src, 2);
+            vec![ability(
+                format!("{{{n}}}, {{T}}, sacrifice: search your library for a land card, put it into your hand{note}"),
                 expedition_map,
             )]
         }
@@ -264,10 +316,11 @@ fn monolith(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !g.perm(m).tapped {
         return Ok(Some("Grim Monolith is already untapped.".into()));
     }
-    if let Some(why) = need(g, p, 4, "", "Grim Monolith") {
+    let cost = cost_of(g, p, m, 4);
+    if let Some(why) = need(g, p, cost, "", "Grim Monolith") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 4, "");
+    mana::pay_from_pool(g, p, cost, "");
     crate::glog!(g, "  {} activates Grim Monolith: untap it", g.player(p).name);
     // an ability on the stack: the Rings of Brighthearth copy untaps it too
     stack::ability_run(g, p, Some(m), None, "untap Grim Monolith", None, None, |g| {
@@ -459,10 +512,11 @@ fn lantern_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn hellkite_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = need(g, p, 2, "", "Steel Hellkite") {
+    let cost = cost_of(g, p, m, 2);
+    if let Some(why) = need(g, p, cost, "", "Steel Hellkite") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 2, "");
+    mana::pay_from_pool(g, p, cost, "");
     crate::glog!(g, "  {} pumps Steel Hellkite (+1/+0)", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "+1/+0", None, None, |g| {
         if live(g, m) {
@@ -517,7 +571,8 @@ fn overseer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, 7, "", "Unstable Obelisk")) {
+    let cost = cost_of(g, p, m, 7);
+    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Unstable Obelisk")) {
         return Ok(Some(why));
     }
     let tg = targets(g, p);
@@ -525,7 +580,7 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 7, "");
+    mana::pay_from_pool(g, p, cost, "");
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     crate::glog!(g, "  {} activates Unstable Obelisk", g.player(p).name);
@@ -586,11 +641,37 @@ fn forgemaster(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
-fn ballista_grow(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = need(g, p, 4, "", "Walking Ballista") {
+/// Planar Bridge: {8}, {T}: search your library for a permanent card (any card but an instant or a sorcery), put it onto the
+/// battlefield (it is not cast: no cast trigger), then shuffle. The {8} comes from the pool, Karn's mana included.
+fn planar_bridge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let cost = cost_of(g, p, m, crate::impls::kr_bridge::COST);
+    if g.perm(m).neutered {
+        return Ok(Some("Planar Bridge has lost its abilities.".into()));
+    }
+    if let Some(why) = tap_ok(g, m, true).or_else(|| need(g, p, cost, "", "Planar Bridge")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 4, "");
+    mana::pay_from_pool(g, p, cost, "");
+    g.perm_mut(m).tapped = true;
+    crate::glog!(g, "  {} activates Planar Bridge", g.player(p).name);
+    stack::ability_run(g, p, Some(m), None, "search for a permanent card", Some(7.0), None, |g| {
+        let perm = |g: &Game, c: CardId| crate::impls::kr_bridge::is_permanent_card(g, c);
+        let got = choices::search(g, p, &perm, 1, "Planar Bridge: search for a permanent card", true)?;
+        for c in got {
+            crate::impls::kr_bridge::put_onto_battlefield(g, p, c)?;
+        }
+        Ok(())
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
+}
+
+fn ballista_grow(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let cost = cost_of(g, p, m, 4);
+    if let Some(why) = need(g, p, cost, "", "Walking Ballista") {
+        return Ok(Some(why));
+    }
+    mana::pay_from_pool(g, p, cost, "");
     crate::glog!(g, "  {} activates Walking Ballista (+1/+1 counter)", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "+1/+1 counter", None, None, |g| {
         if live(g, m) {
@@ -687,7 +768,8 @@ fn ping_once(g: &mut Game, p: PlayerId, m: PermId, t: Target) -> Res {
 }
 
 fn skull(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = need(g, p, 3, "", "Batterskull") {
+    // the payment is `skull_go`'s (the one the AI uses, with the same reductions): only the check is here
+    if let Some(why) = need(g, p, cost_of(g, p, m, 3), "", "Batterskull") {
         return Ok(Some(why));
     }
     via_ability(g, p, m, crate::impls::karn_engines::skull_go, 0, "Batterskull")
@@ -1059,10 +1141,11 @@ fn thrasios_many(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 // ------------------------------------------------------------------ Expedition Map, Urza's Cave, Urza's Saga, Urza's Tome
 /// Expedition Map: {2}, {T}, sacrifice: search your library for a land card, reveal it, put it into your hand
 fn expedition_map(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, 2, "", "Expedition Map")) {
+    let cost = cost_of(g, p, m, 2);
+    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Expedition Map")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 2, "");
+    mana::pay_from_pool(g, p, cost, "");
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     let cd = g.perm(m).cd.unwrap();

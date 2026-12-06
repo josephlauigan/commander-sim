@@ -161,7 +161,7 @@ pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     if hum && !find(g, p, Tag::Sauron).is_empty() {
-        let q = format!("Sauron: discard your hand ({} cards) and draw four?", g.player(p).hand.len());
+        let q = format!("Sauron: discard your hand ({} cards) and draw four?", crate::engine::values::hand_count(g, p));
         if choices::yes_no(g, p, &q)? {
             let hand = g.player(p).hand.clone();
             discard_cards(g, p, &hand)?;
@@ -3095,7 +3095,7 @@ fn ralz_minus1(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     pw_use(g, src, -1)?;
     if ability_window_card(g, p, cd, "-1", None, None)? {
         for q in g.opps(p).collect::<Vec<_>>() {
-            let n = g.player(q).hand.len();
+            let n = crate::engine::values::hand_count(g, q);
             if n > 0 {
                 let i = g.rng.below(n as u64) as usize;
                 discard_index(g, q, i)?;
@@ -4105,9 +4105,12 @@ pub fn loop_card(name: &str) -> bool {
 /// sacrifice outlet
 fn trisk_needs_outlet(g: &Game, p: PlayerId, names: &[&str]) -> bool {
     let t = g.player(p).perms.iter().copied().find(|&m| card_name(g, m) == Some("Triskelion") && !g.perm(m).phased);
+    // under Eldrazi Monument a counterless Triskelion is indestructible: it never dies to its own pings, so the loop needs
+    // a free outlet to kill it (a sacrifice ignores indestructible)
+    let mon = super::marchesa::monument_live(g, p);
     match t {
-        Some(t) => etgh(g, t) - g.perm(t).plus >= 4,
-        None => names.contains(&"Elesh Norn, Grand Cenobite"),
+        Some(t) => etgh(g, t) - g.perm(t).plus >= 4 || (mon && crate::engine::values::indestructible(g, t)),
+        None => names.contains(&"Elesh Norn, Grand Cenobite") || mon,
     }
 }
 
@@ -4677,7 +4680,7 @@ fn sneak_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
         .collect()
 }
 
-fn sneak_worth(g: &Game, p: PlayerId, c: CardId) -> f64 {
+pub(crate) fn sneak_worth(g: &Game, p: PlayerId, c: CardId) -> f64 {
     if &*g.db.get(c).name == "Blightsteel Colossus" && g.opps(p).next().is_some() {
         return 100.0;
     }

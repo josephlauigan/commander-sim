@@ -117,8 +117,11 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 cands.retain(|&m| colors_of(g, m).has('G'));
             }
             let treasure = art && g.player(p).treasures > 0;
+            // "sacrifice a creature or discard a card" (Bone Shards): discarding is the other way to pay
+            let discard_too =
+                t.contains("discard a card") && crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c);
             if cands.is_empty() && !treasure {
-                // nothing to sacrifice: the cost can't be paid
+                // nothing to sacrifice: the cost can't be paid (unless it can be discarded for: the code below)
             } else if dry {
                 choice = Some(Choice::Sac(if cands.is_empty() { Fodder::Treasure } else { Fodder::Perm(cands[0]) }));
             } else {
@@ -129,21 +132,34 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 if treasure {
                     labels.push("a Treasure token".into());
                 }
-                let prompt = format!("{}: sacrifice which permanent?", g.db.get(c).name);
+                if discard_too {
+                    labels.push("discard a card".into());
+                }
+                let or = if discard_too { " (or discard a card)" } else { "" };
+                let prompt = format!("{}: sacrifice which permanent{or}?", g.db.get(c).name);
                 // cancelling stops the cast: the person's cast pays this before its mana (`human::cast_inner`)
                 let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?
                 else {
                     return Ok(false);
                 };
-                choice = Some(Choice::Sac(if k == cands.len() { Fodder::Treasure } else { Fodder::Perm(cands[k]) }));
+                choice = Some(if discard_too && k == labels.len() - 1 {
+                    Choice::Discard
+                } else {
+                    Choice::Sac(if k == cands.len() && treasure { Fodder::Treasure } else { Fodder::Perm(cands[k]) })
+                });
             }
         } else if let Some(what) = sac_phrase(&t)
             && let Some(f) = sac_fodder(g, p, &what, None)
             && (f == Fodder::Treasure || matches!(f, Fodder::Perm(m) if pval(g, m) < 4.0) || !t.contains("discard"))
+            // a discard payoff is out (Bone Shards: "sacrifice a creature or discard a card"): the discard pays
+            && !(t.contains("discard a card") && crate::impls::gix_outlets::prefer_discard_but(g, p, Some(c)))
         {
             choice = Some(Choice::Sac(f));
         }
-        if choice.is_none() && t.contains("discard a card") && g.player(p).hand.iter().any(|&x| x != c) {
+        if choice.is_none()
+            && t.contains("discard a card")
+            && crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c)
+        {
             choice = Some(Choice::Discard);
         }
         // --- Tiers 4/5 (edgar): "tap an untapped Vampire you control" (New Blood): a summoning-sick one first, then
@@ -199,26 +215,37 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             Choice::Behold(b) => crate::impls::t12_lathril::behold_pay(g, p, c, b)?,
             Choice::Discard if crate::human::is_human(g, p) => {
                 // practice mode: the person chooses the card they discard as the additional cost
-                let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
+                let others: Vec<CardId> =
+                    crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
                 let prompt = format!("{}: discard a card as an additional cost", g.db.get(c).name);
                 let x = crate::human::choices::pick_cards(g, p, &others, 1, &prompt, "choose")?[0];
                 discard_cards(g, p, &[x])?;
             }
             Choice::Discard => {
-                let others: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
-                let others = crate::ai::rules::spare_tutored(g, p, &others).unwrap_or(others); // --- phase4-rules
-                let lands: Vec<CardId> = others.iter().copied().filter(|&x| g.db.get(x).land).collect();
-                let spells: Vec<CardId> = others.iter().copied().filter(|&x| !g.db.get(x).land).collect();
-                let x = if lands.len() > 2 || spells.is_empty() {
-                    lands[0]
-                } else {
-                    min_by(&spells, |y| card_worth(g, p, y, false)).unwrap()
-                };
+                let x = cost_discard_pick(g, p, c);
                 discard_cards(g, p, &[x])?;
             }
         }
     }
     Ok(true)
+}
+
+/// the card the AI discards as an additional cost of the spell `c` (c itself is never the card; the hand has another
+/// card): with a discard payoff out the card whose discard pays most (`discard_engine::pick_discards`), else a spare
+/// land, else the least valuable spell
+pub fn cost_discard_pick(g: &Game, p: PlayerId, c: CardId) -> CardId {
+    let others: Vec<CardId> = crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
+    if crate::impls::discard_engine::engine_on(g, p) {
+        return crate::impls::discard_engine::pick_discards(g, p, &others, 1)[0];
+    }
+    let others = crate::ai::rules::spare_tutored(g, p, &others).unwrap_or(others); // --- phase4-rules
+    let lands: Vec<CardId> = others.iter().copied().filter(|&x| g.db.get(x).land).collect();
+    let spells: Vec<CardId> = others.iter().copied().filter(|&x| !g.db.get(x).land).collect();
+    if lands.len() > 2 || spells.is_empty() {
+        lands[0]
+    } else {
+        min_by(&spells, |y| card_worth(g, p, y, false)).unwrap()
+    }
 }
 
 /// the permanent kind an additional cost sacrifices ("sacrifice a creature" -> "creature")
@@ -339,6 +366,9 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     }
     if spell_locked(g, p, c) || (g.locks_used && split_second_up(g)) {
         return false;
+    }
+    if d.perm && !crate::impls::common::cast_host_available(g, p, c) {
+        return false; // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
     }
     if !d.creature && !d.land {
         if let Some((st, q)) = g.silence
@@ -686,55 +716,57 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
     Ok(())
 }
 
-/// p discards its n least useful cards (outside decks keep combo pieces and wished cards)
+/// p discards its n least useful cards (outside decks keep combo pieces and wished cards), as ONE discard event: all n
+/// are chosen first (each choice sees the hand without the earlier ones, as a one-card-at-a-time discard did), then one
+/// `discard_cards` call moves them
 pub fn discard_worst(g: &mut Game, p: PlayerId, n: u32) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::choices::discard(g, p, n as usize, "Discard a card");
     }
-    let keep = ai::discard_keep(g, p);
-    for _ in 0..n {
-        if g.player(p).hand.is_empty() {
-            return Ok(());
-        }
-        let hand = g.player(p).hand.clone();
-        let hand = ai::rules::spare_tutored(g, p, &hand).unwrap_or(hand); // --- phase4-rules: not a card just tutored
-        // Tergrid, God of Fright takes a discarded permanent card: an instant or sorcery goes first, else the cheapest
-        if g.opps(p).any(|q| crate::engine::values::has(g, q, crate::tag::Tag::Tergrid)) {
-            let spells: Vec<CardId> =
-                hand.iter().copied().filter(|&x| !g.db.get(x).perm && !g.db.get(x).land).collect();
-            let pick = |v: &[CardId]| {
-                min_by(v, |x: CardId| g.db.get(x).cmc as f64 + if keep.contains(&x) { 100.0 } else { 0.0 })
-            };
-            if let Some(x) = pick(&spells).or_else(|| pick(&hand)) {
-                discard_cards(g, p, &[x])?;
-                continue;
-            }
-        }
-        let lands: Vec<CardId> = hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
-        let nonl: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).land).collect();
-        let cmc = |x: CardId| g.db.get(x).cmc as f64;
-        if !keep.is_empty() {
-            let spare: Vec<CardId> = nonl.iter().copied().filter(|x| !keep.contains(x)).collect();
-            if spare.len() + lands.len() > 0 {
-                let x = if lands.len() > 2 || spare.is_empty() {
-                    lands.first().copied().unwrap_or_else(|| min_by(&nonl, cmc).unwrap())
-                } else {
-                    max_by(&spare, cmc).unwrap()
-                };
-                discard_cards(g, p, &[x])?;
-                continue;
-            }
-        }
-        let x = if lands.len() > 2 || nonl.is_empty() {
-            lands[0]
-        } else if ai::values::on(g, p) {
-            min_by(&nonl, |x| ai::values::worth(g, p, x, true)).unwrap() // --- phase4-values: the least worth
-        } else {
-            max_by(&nonl, cmc).unwrap()
-        };
-        discard_cards(g, p, &[x])?;
+    if crate::impls::discard_engine::engine_on(g, p) {
+        // a discard payoff is out: what discarding a card gets is weighed (the old choice stays exact for every other deck)
+        let hand = crate::engine::values::hand_proper(g, p);
+        let picks = crate::impls::discard_engine::pick_discards(g, p, &hand, n as usize);
+        return discard_cards(g, p, &picks);
     }
-    Ok(())
+    let keep = ai::discard_keep(g, p);
+    let picks =
+        crate::engine::zones::choose_discards(g, p, n as usize, |g, hand| Some(worst_discard(g, p, hand, &keep)));
+    discard_cards(g, p, &picks)
+}
+
+/// the card an AI player discards first from `hand` (cards really in the hand, not empty)
+fn worst_discard(g: &Game, p: PlayerId, hand: &[CardId], keep: &[CardId]) -> CardId {
+    let hand = ai::rules::spare_tutored(g, p, hand).unwrap_or_else(|| hand.to_vec()); // --- phase4-rules: not a card just tutored
+    // Tergrid, God of Fright takes a discarded permanent card: an instant or sorcery goes first, else the cheapest
+    if g.opps(p).any(|q| crate::engine::values::has(g, q, crate::tag::Tag::Tergrid)) {
+        let spells: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).perm && !g.db.get(x).land).collect();
+        let pick =
+            |v: &[CardId]| min_by(v, |x: CardId| g.db.get(x).cmc as f64 + if keep.contains(&x) { 100.0 } else { 0.0 });
+        if let Some(x) = pick(&spells).or_else(|| pick(&hand)) {
+            return x;
+        }
+    }
+    let lands: Vec<CardId> = hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
+    let nonl: Vec<CardId> = hand.iter().copied().filter(|&x| !g.db.get(x).land).collect();
+    let cmc = |x: CardId| g.db.get(x).cmc as f64;
+    if !keep.is_empty() {
+        let spare: Vec<CardId> = nonl.iter().copied().filter(|x| !keep.contains(x)).collect();
+        if spare.len() + lands.len() > 0 {
+            return if lands.len() > 2 || spare.is_empty() {
+                lands.first().copied().unwrap_or_else(|| min_by(&nonl, cmc).unwrap())
+            } else {
+                max_by(&spare, cmc).unwrap()
+            };
+        }
+    }
+    if lands.len() > 2 || nonl.is_empty() {
+        lands[0]
+    } else if ai::values::on(g, p) {
+        min_by(&nonl, |x| ai::values::worth(g, p, x, true)).unwrap() // --- phase4-values: the least worth
+    } else {
+        max_by(&nonl, cmc).unwrap()
+    }
 }
 
 /// burn: kill a worthwhile creature if possible, otherwise go face on the weakest opponent
@@ -760,9 +792,13 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
 pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
     let d = g.db.get(c);
     let t = &d.tags;
-    if let Some(tg) = ctx.target {
+    if let Some(tg) = ctx.target
+        && crate::impls::common::cast_target_spec(g, c).is_none()
+    {
         return (0.0, vec![(g.perm(tg).owner, pval(g, tg))]);
     }
+    // (an Aura that is cast with its host as a target, Power Artifact, keeps the importance it has with no target: the
+    // importance of a spell that aims at a permanent is that permanent's, which it is not)
     if let Some(w) = t.str(Tag::Wipe) {
         let aff = g
             .opps(p)
@@ -882,6 +918,29 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && zone != "copy"
+        && ctx.target.is_none()
+    {
+        // an Aura whose host is a target (Power Artifact) reaching here with no target chosen (a free cast, or one by card
+        // code that did not ask): choose it now, before anything leaves its zone; with none the card is not cast. (A target
+        // that was chosen and is gone by now, an artifact that paid for the spell, is not chosen again: the spell goes on
+        // the stack with it and fizzles as it resolves.)
+        ctx.target = if crate::human::is_human(g, p) {
+            crate::human::choices::aura_cast_target(g, p, c, spec, false)?
+        } else {
+            crate::impls::common::ai_cast_host(g, p, c, spec)
+        };
+        if ctx.target.is_none() {
+            // what the payment spent is not the next spell's
+            let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
+            let _ = std::mem::take(&mut g.treasure_paid);
+            return Ok(false);
+        }
+    }
+    if zone != "gy" && zone != "copy" {
+        crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
+    }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
     ctx.mana_spent = std::mem::take(&mut g.mana_spent);
     ctx.mana_colored = std::mem::take(&mut g.mana_colored);
@@ -929,6 +988,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         {
             ctx.owner = Some(owner); // Gonti, Hostage Taker: still theirs
         }
+    }
+    if zone == "hand" {
+        // an exiled card held in the hand (impulse, Prosper ...) is the copy cast: its mark is used up, and it counts as
+        // cast from exile (before `on_cast`: Prosper's Treasure)
+        played_from_hand(g, p, c);
     }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
@@ -990,7 +1054,10 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         }
         let human_near = g.humans.any()
             && (g.players.iter().any(|q| q.id != p && crate::human::is_human(g, q.id))
-                || crate::human::human::copy_window(g, p, Some(c)));
+                || crate::human::human::copy_window(g, p, Some(c))
+                // a person's own Teferi's Protection with Necropotence to pay down (the Near-Death Experience line): they get
+                // priority on it though its importance is 0 and no other seat is a person (`near_death::person_spell_window`)
+                || (crate::human::is_human(g, p) && crate::impls::near_death::person_spell_window(g, p, &item)));
         let judged = crate::impls::cloud::judgment_watch(g, &ctx); // --- cloud-gaps: Judgment of Alexander in hand
         // (a spell that can't be countered keeps the window open: Mindbreak Trap still exiles it)
         let open = crate::engine::stack::trap_exilable(g, &item);
@@ -1179,23 +1246,27 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         return Ok(());
     }
     if perm && zone == "copy" {
-        crate::engine::zones::enter_token_copy_x(g, p, c, ctx.x)?; // a copy of a permanent spell becomes a token, with its X
+        return enter_permanent_copy(g, p, c, Some(ctx)); // a copy of a permanent spell becomes a token, with its X
+    }
+    if perm
+        && let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && !crate::impls::common::cast_target_legal(g, p, c, spec, ctx.target)
+    {
+        // CR 608.2b: an Aura spell whose target is gone or no longer legal (destroyed, bounced, phased out, hexproof,
+        // no longer an artifact, protected) does not resolve: it is put into its owner's graveyard and never enters, so
+        // nothing enters, leaves or counts as having left
+        crate::glog!(g, "    {} fizzles (its target is gone or no longer legal)", g.db.get(c).name);
+        to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
     if perm {
         if t.has(Tag::Moxd) {
             // Mox Diamond: discard a land card instead, or it goes to the graveyard
-            let lands: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| g.db.get(x).land).collect();
-            if lands.is_empty() {
+            if !mox_discard(g, p)? {
                 g.player_mut(p).gy.push(c);
-                crate::glog!(g, "    Mox Diamond goes to the graveyard (no land to discard)");
+                crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
                 return Ok(());
             }
-            let x = min_by(&lands, |l| crate::engine::zones::mox_discard_key(g, p, l)).unwrap();
-            let pl = g.player_mut(p);
-            let i = pl.hand.iter().position(|&y| y == x).unwrap();
-            pl.hand.remove(i);
-            pl.gy.push(x);
         }
         g.entering_spent = ctx.mana_spent; // Chalice of the Void: X is half the mana paid
         let prev = std::mem::replace(&mut g.cast_target, ctx.target); // an Aura's target, chosen as cast
@@ -1531,8 +1602,15 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx {
     let t = &g.db.get(c).tags;
     let mut ctx = ctx.cloned().unwrap_or_default();
+    let old = ctx.target;
     ctx.target = None;
     ctx.face = None;
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
+        // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
+        ctx.target = old
+            .filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)))
+            .or_else(|| crate::impls::common::ai_cast_host(g, p, c, spec));
+    }
     if let Some(r) = t.str(Tag::Rem) {
         let kind = ctx.rem_kind.unwrap_or(r);
         let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
@@ -1552,13 +1630,39 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     ctx
 }
 
+/// A copy of a permanent spell c becomes a token under p's control (CR 707.10), with the spell's X. A copy of an Aura
+/// spell whose host is a target (Power Artifact) keeps the spell's target if it is still legal for p, else p may choose
+/// another (a person is asked, the AI picks one of its own); with no legal target the copy ceases to exist and nothing
+/// enters. The token is put onto the battlefield attached to that target (`attach_to`: nothing is targeted twice).
+fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res {
+    let x = ctx.map_or(0, |x| x.x);
+    let Some(spec) = crate::impls::common::cast_target_spec(g, c) else {
+        crate::engine::zones::enter_token_copy_x(g, p, c, x)?;
+        return Ok(());
+    };
+    let kept = ctx.and_then(|x| x.target).filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)));
+    let target = if crate::human::is_human(g, p) {
+        crate::human::choices::aura_copy_target(g, p, c, spec, kept)?
+    } else {
+        kept.or_else(|| crate::impls::common::ai_cast_host(g, p, c, spec))
+    };
+    let Some(t) = target else {
+        crate::glog!(g, "    the copy of {} has no legal target and ceases to exist", g.db.get(c).name);
+        return Ok(());
+    };
+    g.attach_to = Some(t);
+    let r = crate::engine::zones::enter_token_copy_x(g, p, c, x);
+    g.attach_to = None;
+    r?;
+    Ok(())
+}
+
 /// A copy of spell c with new targets. cast=false: a copy put on the stack (Thousand-Year Storm, Jin-Gitaxias, Ral):
 /// only "cast or copy" triggers see it. cast=true: "you may cast the copy" (Mizzix's Mastery): a real cast. No card
 /// moves either way.
 pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
     if g.db.get(c).perm && !cast {
-        crate::engine::zones::enter_token_copy_x(g, p, c, ctx.map_or(0, |x| x.x))?;
-        return Ok(());
+        return enter_permanent_copy(g, p, c, ctx);
     }
     let ctx = if crate::human::is_human(g, p) {
         crate::human::choices::copy_targets(g, p, c, &ctx.cloned().unwrap_or_default())?

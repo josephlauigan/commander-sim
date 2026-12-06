@@ -345,6 +345,10 @@ impl CardDef {
         if d != r.derived {
             return Err(at(format!("derived fields differ from Python's: {d:?} vs {:?}", r.derived)));
         }
+        // The legacy hand-tagged record includes the kicker in the mana cost. Keep the printed cost here;
+        // casting code pays the optional {2}{B} separately when the target needs it.
+        let (generic, pips, cmc) =
+            if r.name == "Bloodchief's Thirst" { (0, "B", 1) } else { (r.generic, r.pips.as_str(), d.cmc) };
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),
@@ -362,9 +366,9 @@ impl CardDef {
             mana_restr: crate::engine::mana::restr_of(&r.name, &tags),
             mana_rider: crate::engine::mana::rider_of(&r.name),
             types,
-            generic: r.generic,
-            pips: r.pips.as_str().into(),
-            cmc: d.cmc,
+            generic,
+            pips: pips.into(),
+            cmc,
             land: d.land,
             creature: d.creature,
             instant: d.instant,
@@ -468,6 +472,16 @@ pub fn engine_made() -> Vec<RawCard> {
     hf.tags.insert("leg".to_string(), TagValue::Flag(true));
     hf.derived = hf.compute_derived();
     out.push(hf);
+    // Tergrid's back face (impls/opp_discard.rs `LANTERN`): a legendary artifact, {3}{B}
+    let mut tl = r.clone();
+    tl.name = "Tergrid's Lantern".into();
+    tl.types = "A".into();
+    tl.generic = 3;
+    tl.pips = "B".into();
+    tl.tags = indexmap::IndexMap::new();
+    tl.tags.insert("leg".to_string(), TagValue::Flag(true));
+    tl.derived = tl.compute_derived();
+    out.push(tl);
     // the back faces mine.py's prepared cards cast copies of, when the card data has no card of that name
     // (engine.back_face: `CD(name, 'I' if instant else 'S', '0', '')`)
     for (name, types) in [("Ancestral Recall", "I"), ("Wild Idea", "S")] {

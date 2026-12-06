@@ -47,10 +47,18 @@ fn lan_ip() -> Option<String> {
 
 /// The server for this test, or `None` (with a note on stderr) when there is none to talk to yet.
 pub fn server() -> Option<Server> {
+    server_in(false)
+}
+
+pub fn server_with_cali_deck() -> Option<Server> {
+    server_in(true)
+}
+
+fn server_in(cali_fixture: bool) -> Option<Server> {
     let guard = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
     let (addr, rust, rust_dirs) = match std::env::var("PRACTICE_URL") {
         Ok(u) if !u.trim().is_empty() => (host_port(&u), false, None),
-        _ => match start_rust() {
+        _ => match start_rust(cali_fixture) {
             Some((a, sv, im)) => (a, true, Some((sv, im))),
             None => {
                 eprintln!("SKIPPED: set PRACTICE_URL");
@@ -83,11 +91,11 @@ pub fn server() -> Option<Server> {
 /// Start the Rust server in this process (once per test binary) on port 0 with `lan: true`, temp saves and images
 /// folders, the real card data (symlinked into a temp data folder) and the fake Scryfall (`PRACTICE_SCRYFALL`), and
 /// return its `host:port`, saves and images folders.
-fn start_rust() -> Option<(String, PathBuf, PathBuf)> {
+fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
     use practice::server::{self, Config};
-    static RUST: std::sync::OnceLock<(String, PathBuf, PathBuf)> = std::sync::OnceLock::new();
-    Some(
-        RUST.get_or_init(|| {
+    static RUST: std::sync::OnceLock<(bool, (String, PathBuf, PathBuf))> = std::sync::OnceLock::new();
+    Some({
+        let (started_with_cali, dirs) = RUST.get_or_init(|| {
             let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
             let real = root.join("data");
             let tmp = std::env::temp_dir().join(format!("practice-test-{}", std::process::id()));
@@ -101,6 +109,16 @@ fn start_rust() -> Option<(String, PathBuf, PathBuf)> {
                 if n != "images" && n != "saves" {
                     std::os::unix::fs::symlink(e.path(), data.join(&n)).unwrap();
                 }
+            }
+            if cali_fixture {
+                // Replace the symlink with a test-owned copy; never mutate repository data.
+                let path = data.join("decks.json");
+                let mut doc: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+                let deck =
+                    doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_thrasios").unwrap();
+                deck["format"] = "cali".into();
+                std::fs::remove_file(&path).unwrap();
+                std::fs::write(&path, serde_json::to_vec(&doc).unwrap()).unwrap();
             }
             // SAFETY: set once, before the server (the only reader) starts, inside get_or_init
             unsafe { std::env::set_var("PRACTICE_SCRYFALL", fake::start()) };
@@ -117,10 +135,14 @@ fn start_rust() -> Option<(String, PathBuf, PathBuf)> {
                 .expect("start the Rust server");
             let addr = format!("127.0.0.1:{}", h.port);
             std::mem::forget(h);
-            (addr, data.join("saves"), data.join("images"))
-        })
-        .clone(),
-    )
+            (cali_fixture, (addr, data.join("saves"), data.join("images")))
+        });
+        assert_eq!(
+            *started_with_cali, cali_fixture,
+            "shared Rust test server configuration mismatch: started with cali_fixture={started_with_cali}, requested cali_fixture={cali_fixture}"
+        );
+        dirs.clone()
+    })
 }
 
 impl Server {

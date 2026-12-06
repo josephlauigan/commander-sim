@@ -59,8 +59,14 @@ pub enum DataKey {
     Dovin,
     /// a land made a creature by Druid Class's level 3
     DruidClass,
-    /// Mogg War Marshal's echo was dealt with ('done')
+    /// echo was dealt with: Mogg War Marshal and Urza's Blueprints, `Val::Str("done")`; Thran Weaponry, `Val::Player` of the
+    /// controller it was last handled for (`impls/kr_weaponry.rs`)
     Echo,
+    /// Thran Weaponry: the activations that resolved while it stayed tapped and are still in force, a `Val::List` with one
+    /// `Val::List` of `Val::Perm` for each (the creatures it covers: +2/+2 each while it stays tapped, `impls/kr_weaponry.rs`)
+    Pump,
+    /// Thran Weaponry: the Key (`Val::Perm`) the AI's loop held back to untap it at the end of combat and end the pump
+    PumpEnd,
     /// t0-zurgo: goaded (a `Val::List` of the goader and the goader's turn count)
     Goaded,
     /// t0-zurgo: a myriad token copy, exiled at end of combat
@@ -214,6 +220,8 @@ pub enum DataKey {
     Vanish,
     /// --- card-models-2: Shifting Woodland is a copy of a permanent card until end of turn (its own card is in `phys`)
     WoodlandCopy,
+    /// Hall of Echoes is temporarily a creature copy, with its physical land in `phys`.
+    HallCopy,
     /// --- card-models-3: the cipher cards encoded on this creature (a list of `Val::Card`; `card_models3::cipher_hit`)
     Cipher,
     /// --- card-models-3: a battle's defense counters (`card_models3::battle_enter`)
@@ -282,6 +290,18 @@ pub enum DataKey {
     /// a permanent made indestructible by a Kyodai (a `Val::List` of `Val::Perm`: each Kyodai that granted it); read in
     /// `chars::has_keyword`, live only while that Kyodai's own `DataKey::Kyodai` list still names the permanent
     KyodaiOn,
+    /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
+    /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
+    Tombspawn,
+    /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
+    /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
+    ClampedDoomed,
+    /// a permanent whose exhaust ability was used (`Val::Bool`): once per object, so a new object (a return, a blink, a
+    /// copy) can use it again (`impls/self_mill.rs`: Liliana the Repentant); appended last so no discriminant moves
+    Exhausted,
+    /// a Liliana the Repentant that the AI's rule is sacrificing (`Val::Bool`, set for the duration of the sacrifice so her death
+    /// or exile hook counts the exit once; `impls/self_mill.rs`)
+    RuleSac,
 }
 
 /// A value in per-card state.
@@ -553,6 +573,15 @@ pub struct Player {
     /// the second commander of a Partner pair (None for every single-commander seat); `cmd` is the first
     pub cmd2: Option<CardId>,
     pub deck_names: Arc<[CardId]>,
+    /// the deck list holds Fblthp, Impossibly Lost, Doctor Doom, Unrivaled, Near-Death Experience or Triskaidekaphile
+    /// (set by `Game::new`, which has the card data); every code path of those four cards is gated on it. Off: nothing changes.
+    pub novel_outlets: bool,
+    /// Fblthp's trigger is waiting on the stack for this player (impls/library_out.rs); 0 means none
+    pub lib_win_pending: u8,
+    /// the player's own turn count (`turns`) when the Fblthp line was armed this turn (impls/library_out.rs); None = not armed
+    pub fblthp_armed: Option<u32>,
+    /// the novel Doomsday pile planned for the Doomsday on the stack (`impls::doomsday`, as a `NovelKind` index); None = none
+    pub dd_novel: Option<u8>,
     /// top card last, as in Python
     pub library: Vec<CardId>,
     pub hand: Vec<CardId>,
@@ -574,6 +603,9 @@ pub struct Player {
     pub cmd2_in_zone: bool,
     pub tax2: u32,
     pub cmd2_dmg: [i32; MAX_SEATS],
+    /// Draconic Visitor's iterative replacement: nested Treasure creation queues the next batch.
+    pub visitor_busy: bool,
+    pub visitor_pending: u32,
     pub treasures: u32,
     /// how many of `treasures` are tapped (Tataru Taru, "artifacts enter tapped"): they untap in the owner's untap step,
     /// make no mana until then (the ability needs {T}) but can still be sacrificed to a cost
@@ -674,8 +706,8 @@ pub struct Player {
     /// the cards drawn this turn (valid while `draw_st` is this turn), in the order drawn: Sylvan Library's "drawn this
     /// turn" for a person (`human::triggers_t1::sylvan_library`)
     pub drawn_cards: Vec<CardId>,
-    /// this turn's first draw (miracle)
-    pub miracle: Option<(TurnStamp, CardId)>,
+    /// this turn's first draw (miracle), with the miracle cost Molecule Man granted it at the draw (`Some(0)`; None: no grant)
+    pub miracle: Option<(TurnStamp, CardId, Option<u32>)>,
     /// Urabrask, Heretic Praetor: the next draw this turn is exiled instead
     pub urabrask: Option<TurnStamp>,
     /// the turn this player last scried or surveilled (Desperate Futurescribe)
@@ -702,6 +734,14 @@ pub struct Player {
     pub lost_names: IndexMap<Sym, u32>,
     /// the last turn this player discarded
     pub discarded_turn: Option<TurnStamp>,
+    /// the cards a discard put in this player's graveyard that its "that card" triggers (Necropotence, Moonstone,
+    /// Containment Construct, Tergrid) have not taken out yet: one entry per card, used up by the trigger that takes it
+    /// (`zones::take_discard_pending`). Each entry names its discard event (`Game::discard_events`), so a trigger uses
+    /// only the entries of its own event. Cleared at cleanup.
+    pub discard_pending: Vec<(CardId, u32)>,
+    /// the cards this player discarded into exile with madness whose trigger has not resolved yet (`impls::madness`): the
+    /// card is in `exile` until the trigger casts it or puts it into the graveyard
+    pub madness_wait: Vec<CardId>,
     /// the cards of this player's with mayhem discarded this turn (kefka.rs)
     pub discard_log: Option<(TurnStamp, Vec<CardId>)>,
     /// extra land drops this turn (Explore)
@@ -877,6 +917,10 @@ impl Player {
             cmd,
             cmd2: None,
             deck_names: cards,
+            novel_outlets: false,
+            lib_win_pending: 0,
+            fblthp_armed: None,
+            dd_novel: None,
             library,
             hand: vec![],
             gy: vec![],
@@ -893,6 +937,8 @@ impl Player {
             cmd2_in_zone: false,
             tax2: 0,
             cmd2_dmg: [0; MAX_SEATS],
+            visitor_busy: false,
+            visitor_pending: 0,
             treasures: 0,
             tapped_treasures: 0,
             clues: 0,
@@ -964,6 +1010,8 @@ impl Player {
             borrowed: vec![],
             lost_names: IndexMap::new(),
             discarded_turn: None,
+            discard_pending: vec![],
+            madness_wait: vec![],
             discard_log: None,
             extra_land_now: 0,
             cast_locks: vec![],
@@ -1346,6 +1394,8 @@ pub struct Game {
     pub dsl_depth: u32,
     /// creatures with a power/toughness rule of their own (card code; Python's `g.selfpt`)
     pub selfpt: bool,
+    /// a Thran Weaponry activation resolved this game (the gate that turns on the read of its pump, `impls/kr_weaponry.rs`)
+    pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
@@ -1426,6 +1476,10 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
+    /// the number of discard events so far (`zones::discard_held` numbers each one; an entry of `discard_pending` carries it)
+    pub discard_events: u32,
+    /// the discard event of the `Event::Discard` trigger being probed or resolved (0: none), set by the hook dispatch
+    pub discard_ev: u32,
     /// ids of trigger items that have a copy which resolved (Peter Parker's Camera): the hook runs its effect again
     /// for each, before the original (`stack::take_copies`)
     pub trig_copies: Vec<u32>,
@@ -1493,6 +1547,12 @@ pub struct Game {
     pub karn_anim: Vec<(PlayerId, PermId, i32, i32)>,
     /// a combo's last pieces are being cast (combos.attempt): Thassa's Oracle waits for the exile spell
     pub combo_spell: bool,
+    /// the self-deck line (`impls::karn_gilded_selfdeck`) is casting this exile spell for this player: its resolution, and a
+    /// copy's, does the card's effect (set around the cast and restored after, like `combo_spell`)
+    pub exile_intent: Option<(PlayerId, CardId)>,
+    /// Gifts Ungiven cast by the Doomsday line (`impls::doomsday`, the novel piles) for this player: its pile tutor offers
+    /// up to four cards (`engine::tutors::pile_tutor`); None = a plain cast
+    pub gifts_intent: Option<(PlayerId, CardId)>,
     /// practice mode: a batch of tokens or a loop is making a person's "deals damage to any target" triggers (Terror of
     /// the Peaks ...): the person is asked once whether to aim them all at one target (`human::choices::DamageBatch`)
     pub damage_batch: Option<crate::human::choices::DamageBatch>,
@@ -1513,6 +1573,8 @@ pub struct Game {
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,
     /// some seat's deck holds Leyline of the Guildpact (set in `Game::new`); false: `chars::leyline` skips its scan
     pub leyline_deck: bool,
+    /// some seat's deck holds Eldrazi Monument (set in `Game::new`); false: every Monument-aware AI read is skipped
+    pub monument_deck: bool,
     /// Return the Favor is being cast (it doesn't copy itself): Python's `g.in_rtf`
     pub in_rtf: bool,
     /// how deep Chatterfang's Squirrels for artifact tokens are nested (t3: a token loop stops at 10)
@@ -1551,13 +1613,20 @@ impl Game {
         mut players: Vec<Player>,
         rng: Rng,
     ) -> Game {
+        let novel: Vec<CardId> =
+            ["Fblthp, Impossibly Lost", "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile"]
+                .iter()
+                .filter_map(|n| db.id(n))
+                .collect();
         for p in &mut players {
             p.start_life = settings.rules.life;
             p.life = settings.rules.life;
+            p.novel_outlets = p.deck_names.iter().any(|c| novel.contains(c));
         }
         let work_cap = settings.game_work;
         let leyline_deck =
             db.id("Leyline of the Guildpact").is_some_and(|c| players.iter().any(|p| p.library.contains(&c)));
+        let monument_deck = db.id("Eldrazi Monument").is_some_and(|c| players.iter().any(|p| p.library.contains(&c)));
         Game {
             db,
             settings,
@@ -1619,6 +1688,7 @@ impl Game {
             dsl_on: false,
             dsl_depth: 0,
             selfpt: false,
+            pump_live: false,
             blocking: vec![],
             fog: None,
             end_combat: false,
@@ -1658,6 +1728,8 @@ impl Game {
             trig_probe: false,
             trig_current: None,
             trig_ctl: None,
+            discard_events: 0,
+            discard_ev: 0,
             trig_copies: vec![],
             last_counter: None,
             bounced_spell: false,
@@ -1688,6 +1760,8 @@ impl Game {
             animated: vec![],
             karn_anim: vec![],
             combo_spell: false,
+            exile_intent: None,
+            gifts_intent: None,
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner
@@ -1697,6 +1771,7 @@ impl Game {
             coat_cache: std::cell::RefCell::new(None),
             hybrid_paid: Default::default(),
             leyline_deck,
+            monument_deck,
             in_rtf: false,
             chatter_depth: 0,
             blink_depth: 0,

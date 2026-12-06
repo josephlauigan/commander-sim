@@ -28,6 +28,12 @@ fn cards_named(g: &Game, p: PlayerId, names: &[&str]) -> bool {
     })
 }
 
+/// does an opponent's Thalia, Heretic Cathar or Archon of Emeria make p's nonbasic lands enter tapped (a shock land's or
+/// a modal land's life payment buys nothing then)
+pub(crate) fn opp_taps_nonbasic(g: &Game, p: PlayerId) -> bool {
+    cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
+}
+
 /// does land cd enter tapped for p? Python's `land_enters_tapped`
 pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     let d = g.db.get(cd);
@@ -42,8 +48,7 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     if crate::impls::t12_windgrace::lands_enter_untapped(g, p) {
         return false; // --- Tiers 1/2 (windgrace): Spelunking
     }
-    if !matches!(&*d.name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest" | "Wastes")
-        && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])
+    if !matches!(&*d.name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest" | "Wastes") && opp_taps_nonbasic(g, p)
     {
         return true;
     }
@@ -172,6 +177,7 @@ pub fn play_land(g: &mut Game, p: PlayerId) -> Res {
     let pl = g.player_mut(p);
     if let Some(i) = pl.hand.iter().position(|&x| x == c) {
         pl.hand.remove(i);
+        played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
     } else {
         let from_yawg = pl.yawg && pl.yawg_gy.contains(&c);
         if muld && !from_yawg {
@@ -345,11 +351,11 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
 
 /// put land card c (already taken from its zone) onto the battlefield as p's land drop. Python's `play_land_card`.
 pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
+    trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
     let rule = g.db.get(c).enters_rule;
     let l = match rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])) =>
+            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
@@ -484,6 +490,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     g.resolving -= 1;
     r?;
     crate::engine::zones::note_tokens(g, p, 1);
+    crate::engine::zones::permanent_tokens_created(g, p, 1)?; // Mirkwood Bats
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -535,8 +542,7 @@ pub fn true_fetch(name: &str) -> Option<&'static str> {
 pub fn shock_cost(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     match g.db.get(c).enters_rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c)
-                && !(!g.hooks.is_empty() && cards_named(g, p, &["Thalia, Heretic Cathar", "Archon of Emeria"])) =>
+            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             Some(n)
         }
@@ -772,6 +778,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
     }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Upkeep, Call::Player { p })?;
+        crate::impls::kr_weaponry::echo_lapse(g, p); // a Thran Weaponry with no abilities or phased out had no echo trigger now
     }
     cardcode::gy_upkeep(g)?;
     crate::impls::t6_copies::vanishing_upkeep(g, p)?; // --- card-models-2: vanishing (Flesh Duplicate)
@@ -883,7 +890,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
 
 fn random_discards(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
-        let n = g.player(q).hand.len() as u64;
+        let n = crate::engine::values::hand_count(g, q) as u64;
         if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, q, i)?;
@@ -970,6 +977,26 @@ pub fn sacrifice_copies(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
 }
 
 /// p's end step. Python's `ais.end_step`.
+/// "you may play it this turn" ends with this turn, whoever was given it (an opponent's impulse on p's turn too): the
+/// unplayed cards go back to exile (Jeska's Will: unplayed exiled cards stay in exile). Run at the end step and again after
+/// the cleanup discards, since a cleanup trigger (a Bone Miser draw under Uba Mask, Containment Construct) can make a new
+/// mark. Idempotent.
+fn end_turn_plays(g: &mut Game) {
+    for q in (0..g.players.len()).map(|i| PlayerId(i as u8)) {
+        g.player_mut(q).free_play.clear(); // a person's Urza / Triple Triad permission ends too (the cards stay in exile)
+        for c in std::mem::take(&mut g.player_mut(q).impulse) {
+            let pl = g.player_mut(q);
+            if let Some(i) = pl.hand.iter().position(|&x| x == c) {
+                pl.hand.remove(i);
+                // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
+                let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
+                pl.agent_ids.retain(|&x| x != c);
+                g.player_mut(owner).exile.push(c);
+            }
+        }
+    }
+}
+
 pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     // Capture delayed triggers at the beginning: an activation during this step waits for the next end step.
     let sneak_sacs: Vec<_> = g
@@ -1071,21 +1098,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     }
     g.player_mut(p).impulse_long = keep;
     crate::impls::t6_blue::betrayal_return(g); // --- card-models-2: Mnemonic Betrayal's cards go back
-    // "you may play it this turn" ends with this turn, whoever was given it (an opponent's impulse on p's turn too):
-    // the unplayed cards go back to exile (Jeska's Will: unplayed exiled cards stay in exile)
-    for q in (0..g.players.len()).map(|i| PlayerId(i as u8)) {
-        g.player_mut(q).free_play.clear(); // a person's Urza / Triple Triad permission ends too (the cards stay in exile)
-        for c in std::mem::take(&mut g.player_mut(q).impulse) {
-            let pl = g.player_mut(q);
-            if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-                pl.hand.remove(i);
-                // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
-                let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
-                pl.agent_ids.retain(|&x| x != c);
-                g.player_mut(owner).exile.push(c);
-            }
-        }
-    }
+    end_turn_plays(g);
     crate::impls::t0_zurgo::end_cleanup(g, p); // t0-zurgo: Neriv's cards go back to exile, Grenzo's are gone
     if has(g, p, Tag::Necro) && g.humans.get(p).is_none() {
         cardcode::necro_pay(g, p)?; // the person pays with the ability
@@ -1112,17 +1125,25 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         crate::engine::values::hand_proper(g, p) // (also leaves out the exiled cards held in the hand: impulse, Prosper)
     };
     let human = crate::human::is_human(g, p);
-    if human && !nomax(g) {
-        crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
-    }
-    while !human && held(g).len() > 7 && !nomax(g) {
+    // CR 514.3a: one discard (one event) down to seven; a payoff that draws (Bone Miser) can leave the hand over seven again
+    while held(g).len() > 7 && !nomax(g) {
         g.tick()?; // each discard can set off triggers (Tergrid): count it
-        let h = held(g);
+        if human {
+            crate::human::choices::discard_to_hand_size(g, p, 7)?; // a person discards to hand size themselves
+            continue;
+        }
+        let over = held(g).len() - 7;
         // --- ai-fix: G: keep the line's pieces, the lands and protection it needs and what it can cast soonest (it
         // threw away the dearest card, Thassa's Oracle included)
-        let c = ai::cleanup_discard(g, p, &h);
-        crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
-        discard_cards(g, p, &[c])?;
+        let cs = crate::engine::zones::choose_discards(g, p, over, |g, h| Some(ai::cleanup_discard(g, p, h)));
+        for &c in &cs {
+            crate::gf_audit::discard(g, p, c); // --- ai-audit: the cleanup discard (not logged otherwise)
+        }
+        discard_cards(g, p, &cs)?;
+    }
+    end_turn_plays(g); // a card a cleanup trigger made playable this turn is not playable any more
+    for pl in g.players.iter_mut() {
+        pl.discard_pending.clear(); // no "that card" trigger of a discard is waiting any more
     }
     g.player_mut(p).last_turn_end = g.enter_no; // Premature Burial: what entered since this turn ended
     Ok(())
@@ -1247,6 +1268,11 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
 
 /// the start of p's turn: untap, upkeep, draw, the land drop (Python's `_step_start`)
 pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
+    // End land copies before the stamp changes or any other reversion can run SBAs (a Hall copying Karn).
+    crate::impls::t6_green2::woodland_revert(g);
+    for q in &mut g.players {
+        q.flag_turn.shift_remove("hall_no_legend");
+    }
     g.active = Some(p);
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
@@ -1266,9 +1292,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::alela::mirror_revert(g)?; // Mirage Mirror: copies end with the previous turn
     crate::impls::t6_scion::copy_revert(g); // --- scion: Scion of the Ur-Dragon's copy ends with the turn (cleanup)
     crate::impls::t0_stella::mirror_revert(g); // --- urdragon: Cursed Mirror is an artifact again
-    crate::impls::t6_green2::woodland_revert(g); // --- card-models-2: Shifting Woodland is a land again
     for q in &mut g.players {
         q.gy_start = q.gy.clone(); // what was there before this turn
+        q.fb_grant = None; // flashback granted until end of turn ends with it (CR 514.2), also before a consecutive extra turn
         q.mana.clear(); // the pools empty between turns (mana kept "until end of turn" too)
         q.pool.art = 0;
         q.pool.spell = 0;
@@ -1324,7 +1350,9 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             y.age += 1;
             continue;
         }
-        let nountap = card_tag(g, m, Tag::Nountap) || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"));
+        let nountap = card_tag(g, m, Tag::Nountap)
+            || (!g.auras.is_empty() && cardcode::locked(g, m, "frozen"))
+            || crate::impls::kr_weaponry::stays_tapped(g, p, m)?; // Thran Weaponry: "you may choose not to untap"
         let y = g.perm_mut(m);
         if !nountap {
             y.tapped = false; // Grim Monolith, Mana Vault; Encrust

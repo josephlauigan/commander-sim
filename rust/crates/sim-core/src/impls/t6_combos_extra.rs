@@ -78,6 +78,24 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     cast_card(g, p, c, "hand", Ctx::default())
 }
 
+/// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
+/// paid at its mana cost, cast from the graveyard (exiled after)
+fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
+    let Some(c) = crate::impls::snapcaster::marked(g, p).into_iter().find(|&c| names.contains(&&*g.db.get(c).name))
+    else {
+        return Ok(false);
+    };
+    if !castable(g, p, c, "gy") {
+        return Ok(false);
+    }
+    let (gn, pips) = cost(g, p, c);
+    if !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
+    }
+    pay_spell(g, p, c, gn, &pips, false)?;
+    cast_card(g, p, c, "gy", Ctx::default())
+}
+
 /// a step that casts this card unless it is already on the battlefield
 fn cast_unless_out(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if bf(g, p, name).is_some() {
@@ -139,7 +157,9 @@ fn cast_oracle(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// Demonic Consultation (naming a card not in the library) or Tainted Pact (taking nothing): the library is exiled
 fn cast_exiler(g: &mut Game, p: PlayerId) -> Res<bool> {
     let name = if in_hand(g, p, CONSULT).is_some() { CONSULT } else { PACT };
-    if !cast_hand(g, p, name)? {
+    let cast =
+        if in_hand(g, p, name).is_none() { cast_marked(g, p, &[CONSULT, PACT])? } else { cast_hand(g, p, name)? };
+    if !cast {
         return Ok(false);
     }
     let lib = std::mem::take(&mut g.player_mut(p).library);

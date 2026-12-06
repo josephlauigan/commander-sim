@@ -474,6 +474,7 @@ fn play_land_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
     pl.hand.remove(i);
+    crate::engine::zones::played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
     crate::engine::turn::play_land_card(g, p, c, "plays")?;
     Ok(true)
 }
@@ -606,6 +607,7 @@ pub fn next_turn(g: &mut Game, p: PlayerId) -> Res<Option<CardId>> {
         }
         x.sick = false;
     }
+    crate::impls::kr_weaponry::end_expired(g); // a Thran Weaponry pump that ended in this forecast stays ended
     let mut drew = None;
     if !crate::engine::values::has(g, p, Tag::Necro) && !crate::cardcode::skip_draw(g, p) {
         let top = known_top(g, p);
@@ -908,6 +910,7 @@ fn window_of(mut w: Game, p: PlayerId) -> Game {
         }
         w.player_mut(q).tapped_treasures = 0;
     }
+    crate::impls::kr_weaponry::end_expired(&mut w); // a Thran Weaponry pump that ended in this forecast stays ended
     w
 }
 
@@ -954,6 +957,7 @@ pub fn play_land_for(g: &mut Game, p: PlayerId, c: CardId, t: Option<CardId>) ->
     let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(()) };
     pl.hand.remove(i);
     pl.plan_tutor = t;
+    crate::engine::zones::played_from_hand(g, p, c); // an exiled copy held in the hand is the one played
     let r = crate::engine::turn::play_land_card(g, p, c, "plays");
     g.player_mut(p).plan_tutor = None;
     r

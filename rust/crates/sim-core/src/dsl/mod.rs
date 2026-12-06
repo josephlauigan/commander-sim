@@ -537,6 +537,19 @@ pub fn select(
     }
 }
 
+/// the players whose permanents a "destroy all" effect selected, each once, in the order they first appear (the order
+/// the effect's selection can change: a Monument goes last, so its controller may appear twice apart)
+pub fn wipe_owners(g: &Game, ms: &[PermId]) -> Vec<PlayerId> {
+    let mut hit: Vec<PlayerId> = vec![];
+    for &m in ms {
+        let o = g.perm(m).owner;
+        if !hit.contains(&o) {
+            hit.push(o);
+        }
+    }
+    hit
+}
+
 fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
     let x = g.perm(m);
     ctx.snapshot = Some((epow(g, m), x.tgh + x.plus, x.cd.map_or(0, |c| g.db.get(c).cmc)));
@@ -832,13 +845,17 @@ fn run(
                 ms = vec![t]; // Peerless Ropemaster re-crowns: our tapped Garland is the target
             }
             if sel.sel.as_deref() == Some("all") {
+                // an Eldrazi Monument in the wipe goes last (they are destroyed together, and its controller's
+                // creatures are indestructible while it stands): only when some library held one (`monument_deck`)
+                if g.monument_deck && e.kind == "destroy" {
+                    ms.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
+                }
                 let wipe_kind: Sym = match e.kind.as_str() {
                     "exile" => "exile",
                     "bounce" => "evac",
                     _ => "destroy",
                 };
-                let mut hit: Vec<PlayerId> = ms.iter().map(|&m| g.perm(m).owner).collect();
-                hit.dedup();
+                let hit = wipe_owners(g, &ms);
                 let mut prot = vec![];
                 for q in hit {
                     prot.push((q, crate::ai::wipe_response(g, q, wipe_kind, p)?));
@@ -930,7 +947,24 @@ fn run(
         }
         "lose_life" => {
             let k = n(g, ctx);
-            for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
+            // practice mode: "target player loses N life" (Falkenrath Noble's trigger) is the person's pick, themselves
+            // included; a player named as a spell or ability was cast or activated (`ctx.face`) is already chosen
+            let who = if e.who.as_deref() == Some("target_player") && crate::human::is_human(g, p) {
+                let named = ctx.face.filter(|&q| g.player(q).alive);
+                match named {
+                    Some(q) => vec![q],
+                    None => {
+                        let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
+                            Some(c) => g.db.get(c).name.to_string(),
+                            None => "An ability".to_string(),
+                        };
+                        crate::human::gaps_t2::pick_player(g, p, &what)?.into_iter().collect()
+                    }
+                }
+            } else {
+                players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols)
+            };
+            for q in who {
                 let before = g.player(q).life;
                 lose_life(g, q, k, Some(if q != p { p } else { q }), "drain", None)?;
                 if q != p {
@@ -1116,17 +1150,12 @@ fn run(
         "discard" => {
             for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
                 let k = n(g, ctx);
-                // practice mode: a person discards what they choose (a random discard stays random)
-                if (q == p || crate::human::is_human(g, q)) && e.random != Some(true) {
+                // the discarding player chooses what goes (an AI opponent too: it discards its least useful card, as a
+                // player would); only a "discards at random" effect is random
+                if e.random != Some(true) {
                     crate::engine::cast::discard_worst(g, q, k.max(0) as u32)?;
                 } else {
-                    for _ in 0..k {
-                        let h = g.player(q).hand.len() as u64;
-                        if h > 0 {
-                            let i = g.rng.below(h) as usize;
-                            zones::discard_index(g, q, i)?;
-                        }
-                    }
+                    zones::discard_random(g, q, k.max(0) as usize)?;
                 }
             }
         }
@@ -1393,9 +1422,9 @@ fn run(
         }
         "wheel" => {
             let qs = players_from(g, p, Some(e.who.as_deref().unwrap_or("each_player")), ctx, cols);
-            let k = qs.iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0);
+            let k = qs.iter().map(|&q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0);
             for &q in &qs {
-                let hand = g.player(q).hand.clone();
+                let hand = crate::engine::values::hand_proper(g, q);
                 zones::discard_cards(g, q, &hand)?;
             }
             for &q in &qs {
@@ -2243,16 +2272,36 @@ fn discard_typed(g: &Game, p: PlayerId, t: &str) -> Vec<CardId> {
             _ => true,
         }
     };
-    g.player(p).hand.iter().copied().filter(|&c| ok(c)).collect()
+    crate::engine::values::hand_proper(g, p).into_iter().filter(|&c| ok(c)).collect()
+}
+
+/// the mana of an activated ability's cost as p pays it from `src` (the activating permanent, not a card whose ability it
+/// borrows): (generic, coloured symbols). An artifact's activated abilities cost less: {1} for each Forensic Gadgeteer p
+/// controls and {2} for each Power Artifact on `src`, together never under one mana (`act_cost`). An {X} cost is left
+/// alone (the X is chosen first, and paying less must not lower it). Power Artifact reduces only the plain generic part:
+/// a cost with a hybrid, Phyrexian or other symbol among its coloured ones gets Gadgeteer's reduction as before and no more.
+pub fn ability_mana(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> (u32, String) {
+    ability_mana_with(g, p, src, cost, true)
+}
+
+/// `ability_mana`, with or without Power Artifact's part (what Forensic Gadgeteer alone charges, for a label's note)
+fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aura: bool) -> (u32, String) {
+    let (mut gn, pips) = cost.mana.as_deref().map(crate::engine::cast::parse_cost).unwrap_or((0, String::new()));
+    // an artifact by its printed types (a permanent that is one only through an effect is the named limit)
+    if gn > 0 && cost.x.is_none() && g.perm(src).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
+        let colored = (!pips.is_empty()) as u32;
+        gn = if aura && pips.chars().all(|c| "WUBRGC".contains(c)) {
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, gn, colored)
+        } else {
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, colored)
+        };
+    }
+    (gn, pips)
 }
 
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
-    let (mut gn, pips) = cost.mana.as_deref().map(crate::engine::cast::parse_cost).unwrap_or((0, String::new()));
+    let (gn, pips) = ability_mana(g, p, src, cost);
     let x = g.perm(src);
-    // Forensic Gadgeteer: an artifact's activated abilities cost {1} less, never under {1} (an {X} cost is left alone)
-    if gn > 0 && cost.x.is_none() && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) {
-        gn = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, (!pips.is_empty()) as u32);
-    }
     // CR 302.6: a sick creature without haste (printed, granted, Greaves, Shang-Chi, Elixir) can't pay a {T} cost
     if cost.tap == Some(true) && (x.tapped || crate::engine::combat::tap_sick(g, src)) {
         return Ok(false);
@@ -2260,7 +2309,7 @@ fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, 
     if cost.life.is_some_and(|l| g.player(p).life <= l + 5) {
         return Ok(false);
     }
-    if cost.discard.is_some_and(|k| (g.player(p).hand.len() as u32) < k) {
+    if cost.discard.is_some_and(|k| (crate::engine::values::hand_count(g, p) as u32) < k) {
         return Ok(false);
     }
     // --- Tiers 1/2 (windgrace): "discard a land card": enough cards of that type in hand
@@ -2375,11 +2424,12 @@ fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, 
     if let Some(k) = cost.discard {
         match cost.discard_type.as_deref() {
             Some(t) => {
-                for _ in 0..k {
+                // all k chosen first (each choice sees the hand without the earlier ones), then one discard event
+                let cs = zones::choose_discards(g, p, k as usize, |g, _| {
                     let cs = discard_typed(g, p, t);
-                    let Some(c) = min_by(&cs, |c| crate::engine::tutors::card_worth(g, p, c, false)) else { break };
-                    zones::discard_cards(g, p, &[c])?;
-                }
+                    min_by(&cs, |c| crate::engine::tutors::card_worth(g, p, c, false))
+                });
+                zones::discard_cards(g, p, &cs)?;
             }
             None => crate::engine::cast::discard_worst(g, p, k)?,
         }
@@ -2572,16 +2622,45 @@ pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)>
         if *sorcery == Some(true) && g.active != Some(p) {
             continue;
         }
-        out.push((format!("{}: {}", cost_text(cost), effects_text(effects)), i as u16));
+        out.push((
+            format!(
+                "{}: {}{}",
+                cost_text(g, p, src, cost),
+                effects_text(effects),
+                if aura_reduces(g, p, src, cost) { " (reduced by Power Artifact)" } else { "" }
+            ),
+            i as u16,
+        ));
     }
     out
 }
 
-/// "{2}, {T}, sacrifice it" from a compiled cost
-fn cost_text(cost: &model::Cost) -> String {
+/// does a Power Artifact on `src` make this ability's mana cost less (than Forensic Gadgeteer alone does)
+fn aura_reduces(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> bool {
+    crate::impls::power_artifact::count_on(g, src) > 0
+        && ability_mana_with(g, p, src, cost, true) != ability_mana_with(g, p, src, cost, false)
+}
+
+/// the mana p pays for src's compiled ability `idx` now, as text ("{1}"): the cost after every reduction (Forensic
+/// Gadgeteer, Power Artifact), for a prompt that names it. None: no such activated ability, or it has no mana in its cost.
+pub fn ability_mana_text(g: &Game, p: PlayerId, src: PermId, idx: u16) -> Option<String> {
+    let cd = g.perm(src).cd?;
+    let ab = abilities(g, cd);
+    let Ability::Activated { cost, .. } = ab.get(idx as usize)? else { return None };
+    cost.mana.as_ref()?;
+    let (gn, pips) = ability_mana(g, p, src, cost);
+    Some(crate::human::mana::cost_text(gn, &pips))
+}
+
+/// "{2}, {T}, sacrifice it" from a compiled cost: the printed mana, or while a Power Artifact is on `src` the mana after it
+fn cost_text(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost) -> String {
     let mut parts = vec![];
     if let Some(m) = cost.mana.as_deref() {
-        let (gn, pips) = crate::engine::cast::parse_cost(m);
+        let (gn, pips) = if crate::impls::power_artifact::count_on(g, src) > 0 {
+            ability_mana(g, p, src, cost)
+        } else {
+            crate::engine::cast::parse_cost(m)
+        };
         let xs = "{X}".repeat(cost.x.unwrap_or(0) as usize);
         let mut s = if gn > 0 || (pips.is_empty() && xs.is_empty()) { format!("{{{gn}}}") } else { String::new() };
         s.insert_str(0, &xs);
@@ -2670,7 +2749,17 @@ fn activate_ability(g: &mut Game, p: PlayerId, src: PermId, cd: CardId, idx: u16
         }
     }
     execute(g, p, effects, Some(src), &mut dctx, None, 0)?;
+    flush_held_triggers(g)?;
     Ok(true)
+}
+
+/// the end of an ability resolved at top level: what its counters triggered (Wildwood Scourge) goes on the stack now, not
+/// at some later window (CR 603.3)
+fn flush_held_triggers(g: &mut Game) -> Res {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 /// p uses planeswalker src's loyalty ability idx
@@ -2709,6 +2798,7 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     if aimed.is_none() || r.target.is_some_and(|t| g.perm(t).on_bf) {
         execute(g, p, effects, Some(src), &mut dctx, None, 0)?;
     }
+    flush_held_triggers(g)?;
     if g.perm(src).loyalty.unwrap_or(0) <= 0 && g.perm(src).on_bf {
         // --- urdragon: a transformed walker (Nicol Bolas, the Arisen) goes to the graveyard as its front face
         let back = g.perm(src).phys.unwrap_or(cd);

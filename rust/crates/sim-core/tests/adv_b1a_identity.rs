@@ -33,7 +33,8 @@ fn hold_text(key: &str, card: &str) -> String {
 /// The only change to `card_utility` is `if has_dsl() && held_back(..) { return None }`. So every difference from
 /// origin/main is a (seat, card) pair for which that is true. With no hook set: for EVERY deck in decks.json (mine,
 /// pool, retired test decks) as seat 0 and as seat 1 (against "seph"), and EVERY card of the card database, check it is
-/// never true, and that `held_back` is true exactly for the cards a real hold row names.
+/// never true on the empty board, and that `held_back` matches the real rows whose conditions hold.
+/// Visitor/Ganax now have deliberate conditional creature holds, exercised with live pieces in their own tests.
 #[test]
 fn no_deck_seat_and_no_db_card_is_held_back_beyond_the_pinned_rows() {
     let db = db();
@@ -46,7 +47,15 @@ fn no_deck_seat_and_no_db_card_is_held_back_beyond_the_pinned_rows() {
             seats += 1;
             let key = g.player(p).key;
             let rows: BTreeSet<String> = plan_data::active(&g, p)
-                .map(|l| l.plan.hold.iter().map(|h| h.card.clone()).collect())
+                .map(|l| {
+                    l.plan
+                        .hold
+                        .iter()
+                        .zip(&l.hold_when)
+                        .filter(|(_, when)| when.holds(&g, p))
+                        .map(|(h, _)| h.card.clone())
+                        .collect()
+                })
                 .unwrap_or_default();
             for i in 0..n {
                 let c = CardId(i as u16);

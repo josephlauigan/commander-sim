@@ -275,7 +275,7 @@ static TWINBLADE: AuraSpec = AuraSpec { kws: &["double strike"], ..AURA };
 
 // ================================================================== Pariah
 /// the live Pariah p controls on a creature, and that creature
-fn pariah_of(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
+pub fn pariah_of(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     named(g, p, PARIAH).into_iter().find_map(|a| {
         let h = g.perm(a).attached?;
         (live(g, h) && g.is_creature(h)).then_some((a, h))

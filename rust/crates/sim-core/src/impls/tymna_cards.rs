@@ -76,6 +76,9 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if p != owner(g, src) || g.perm(src).phased {
         return Ok(vec![]);
     }
+    if super::triskaidekaphile::thrasios_barred(g, p) {
+        return Ok(vec![]); // Triskaidekaphile: the draw would break thirteen, or the last cards of the library
+    }
     let cost = crate::impls::t6_green1::creature_ability_cost(g, p, 4); // Training Grounds, Biomancer's Familiar
     let (u, when) = match post {
         None => (3.0, "eot"),
@@ -112,7 +115,8 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 
 fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let cost = crate::impls::t6_green1::creature_ability_cost(g, p, 4);
-    if !g.perm(src).on_bf
+    if super::triskaidekaphile::thrasios_barred(g, p)
+        || !g.perm(src).on_bf
         || !can_pay(g, p, cost, "", false)
         || g.player(p).library.len() < 3
         || super::doomsday::active(g, p)
@@ -619,6 +623,7 @@ fn card_if<'a>(r: &'a mut Registry, db: &CardDb, name: &str) -> Result<Option<&'
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     crate::impls::tymna_partners::register(r, db)?;
+    crate::impls::power_artifact::register(r, db)?;
     if let Some(c) = card_if(r, db, THRASIOS)? {
         c.options = Some(thrasios_options);
     }

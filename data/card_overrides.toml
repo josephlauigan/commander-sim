@@ -12,7 +12,7 @@
 #   loyalty                  a planeswalker's starting loyalty (a string, as printed)
 #   add_tags                 tags added once the cards are loaded ("noatk", "pain", "dork=A")
 #   pool_add_tags            the same, but not to cards in your decks
-#   pool_remove_tags         tags removed, but not from cards in your decks
+#   pool_remove_tags         tags removed, but not from the hand-tagged cards in your decks (carddb.txt)
 #                            (the three tag edits apply to the cards the decks play, not to cache-only cards)
 #   status, note             the audit's verdict (Full / Approximate / Partial / Unmodeled) and what is modeled
 #   paths_ok                 why the card runs through two paths on purpose (compiled abilities for one part, card
@@ -48,6 +48,9 @@ tags = "pow=2 dt"
 dsl = []
 status = "Full"
 note = "deathtouch; destroys the best opposing artifact or enchantment, else a nonbasic land"
+
+["Aclazotz, Deepest Betrayal // Temple of the Dead"]
+dsl = []
 
 ["Adarkar Wastes"]
 add_tags = ["pain"]
@@ -461,7 +464,12 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "sacrifice a creature for one with MV one higher, when it upgrades"
+note = "sacrifice a creature for one with MV one higher, when it upgrades. The AI values a fetched Scarecrow with Reaper King out (reaper_king_bonus) and never fetches Thassa's Oracle unless its trigger wins. Named limits (JD accepted 2026-11-24): the engine pays the activation with {G}, never with 2 life instead of the {G/P} (the card allows both); a person using it in practice is offered one computed sacrifice-and-fetch pair (a sacrifice and a creature one mana value higher, only when the AI's worth gain is at least 0.5), not a free choice of fodder or target. The AI's use of it is unmeasured. Named limit (2026-11-27): the Pod does not fetch Thassa's Oracle to win through a response-cast Demonic Consultation or Tainted Pact (the AI casts neither in response to a Pod fetch); it fetches the Oracle only when the Oracle's own trigger wins."
+
+["Black Panther, Wakandan King"]
+dsl = []
+status = "Full"
+note = "first strike; whenever it or another creature you control enters (a creature token too, one trigger each), a +1/+1 counter on a land you control (through every counter effect: Doubling Season and Innkeeper's Talent level 3 double it, Branching Evolution and Hardened Scales do not; the AI picks the land with the most counters and never a land that fetches while another land can take it, a person picks); {3}: all +1/+1 counters on a land you control move onto a creature (removed from the land and put on the creature through every counter effect: Doubling Season, Branching Evolution and the rest apply to what lands, Solemnity stops the move), you gain the number removed and draw a card (the AI at an opponent's end step with the mana spare, onto its best creature; a person any time; Wildwood Scourge grows for the creature); impls/trostani_panther.rs"
 
 ["Black Market Connections"]
 types = "E"
@@ -482,6 +490,31 @@ note = "enters prepared: a Seething Song copy ({2}{R}: five red) is cast when th
 
 ["Blight Mound"]
 # --- Tiers 4/5 (urza-yawgmoth): its Pests are hand-written (impls/t45_urza_yawgmoth.rs), not an enter token
+pool_remove_tags = ["tok", "tokp"]
+
+["Cryptbreaker"]
+# --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
+dsl = []
+
+["Doom Whisperer"]
+# --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
+dsl = []
+
+["Fell the Profane // Fell Mire"]
+# --- gix (D): the spell side stays compiled; the land face is card code (the Witch-Blessed Meadow pattern)
+paths_ok = "compiled: the spell side (destroy target creature or planeswalker); card code: the land face only (land_cols makes {B}, land_etb marks it LandFace as it enters (under Blood Moon cardcode::land_etb marks it instead), hand_options plays it as a land), which no compiled ability covers (impls/gix_backup.rs)"
+
+["Zombie Infestation"]
+# --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
+dsl = []
+
+["Bog Witch"]
+# --- gix (B): {B}, {T}, discard a card: add {B}{B}{B} is hand-written (impls/gix_outlets.rs), a mana ability that discards: it is not a free `dork`
+tags = "human pow=1 noatk"
+dsl = []
+
+["Bone Miser"]
+# --- gix (A2): its discard triggers are hand-written (impls/discard_engine.rs); the autotag `tok tokp` would make a Zombie when it enters
 pool_remove_tags = ["tok", "tokp"]
 
 ["Blood Artist"]
@@ -661,6 +694,10 @@ note = "attacks: sacrifice spare fodder for two tokens, damage or cards"
 status = "Full"
 note = "upkeep: the Ring tempts you (the four Ring abilities in order); choosing a Ring-bearer pays 2 life for a card; cast as a value enchantment (prio 50 in impls/sephfs.rs); the upkeep tempt is the engine's ring_tempt"
 
+["Call of the Conclave"]
+status = "Full"
+note = "a 3/3 green Centaur creature token (one creature entering: Trostani gains 3, Doubling Season makes two tokens, Cathars' Crusade and Black Panther trigger, populate copies it)"
+
 ["Canopy Tactician"]
 paths_ok = "compiled: the +1/+1 for your other Elves; dork tag: its {T} mana unit; card code: dyn_mana_perm, that unit's amount (three; mana.rs reads it in place of 1, no extra unit)"
 tags = "pow=3 warrior dork=G"
@@ -687,7 +724,7 @@ note = "mana equal to an opponent's Islands in your main phase"
 tags = "pow=2 tgh=1"
 dsl = []
 status = "Full"
-note = "a 1/1 Scion when it dies (sacrifice: {C})"
+note = "when it dies, a 1/1 colourless Eldrazi Scion (sacrifice: {C}) for its controller (impls/common.rs `thrall`, the `self_dies` slot); none when it enters or leaves without dying; each Thrall makes its own; a returned (undying) Thrall makes another when it dies again. tests/cards_carrier_thrall.rs"
 
 ["Carrion Feeder"]
 status = "Full"
@@ -743,7 +780,7 @@ note = "destroys the best opposing artifact, creature, enchantment, planeswalker
 
 ["Cathars' Crusade"]
 status = "Full"
-note = "a +1/+1 counter on each creature you control whenever a creature enters under your control"
+note = "a +1/+1 counter on each creature you control whenever a creature enters under your control: one placement per creature and trigger through the counter effects (Doubling Season, Hardened Scales, Branching Evolution, Conclave Mentor apply); repl::crusade_counters"
 
 ["Caves of Koilos"]
 add_tags = ["pain"]
@@ -1059,6 +1096,10 @@ dsl = []
 status = "Full"
 note = ""
 
+["Dark Withering"]
+tags = "rem=destroy tgt=c nonblack"
+dsl = []
+
 ["Darksteel Mutation"]
 types = "E"
 tags = "rem=mutate tgt=c etb"
@@ -1159,7 +1200,7 @@ note = "{C}, or any colour for a legendary spell"
 
 ["Demonic Consultation"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "two lines. (1) Combo piece of Thassa's Oracle + Demonic Consultation / Tainted Pact: assembly, casting and responses are simulated; the loop itself resolves as its result. (2) The karn_gilded deck's self-deck backup win (impls/karn_gilded_selfdeck.rs; a hand_options line, and the plan row keeps its cast value 0 so it is never a plain tutor): with Laboratory Maniac or Jace, Wielder of Mysteries live on the battlefield (repl::labman: not phased out, abilities on), an opponent whose library is not already empty and a winning draw payable with the mana left (Jace's +1 unless an ability lock names him, Brainstorm or Visions of Beyond in the real hand), the AI casts it in its own main phase after a dry run on an unopposed copy of the game (opponents' priority responses are suppressed and their hands and libraries are Islands, so no card they draw during the copy is a hidden one) that must win. The spell's own resolution (a resolve hook, so a copy and a stack rebuilt inside the cast resolve it too, while the line is casting it: Game::exile_intent; a look-ahead copy made in the counter window drops the intent once its inherited stack settles) reads the outlet again: live, it names a card that is not in the library (all of it is exiled) and the draw follows; gone (removed in response), it names the best card of its library by worth, chosen from the cards and not their order and before the six are exiled (the card may be among the six and the library with it), and stops. With a live outlet it is a win spell to the table (spell importance 9, read from the board), so AI opponents get their counter window. A person casts it in practice mode and names the card (human::thanos). (3) tymna_thrasios: the exile spell of the Doctor Doom lines and the outlet of Fblthp's trigger (impls/library_out.rs, impls/karn_gilded_selfdeck.rs outlet_live: Doctor Doom ready, or a Fblthp trigger pending, counts like Laboratory Maniac; Pact is cast first for an unlocked Doom, Consultation under a lock or for Fblthp; tests/cards_tymna_outlets.rs, tests/doomsday_novel.rs). Limits: the Oracle combo ignores a copy of its own exile spell (as on main); the AI casts it only in its own main phase with the draw in the same phase (never at the end of an opponent's turn or the upkeep); Stroke of Genius (its compiled draw targets an opponent for the AI), Karn re-entering and the draw step are not used as the winning draw; the AI casts no protection for the line, so an answer to the draw spell that removes the outlet loses the game, as at the table; a flashback grant (Flashback the card, none in the list) can recast it without an outlet"
 
 ["Demonlord Belzenlok"]
 tags = "leg pow=6 fly trample bomb=6"
@@ -1636,6 +1677,9 @@ dsl = []
 status = "Full"
 note = "each opponent loses X life and you gain the total; the AI casts it for a kill or a big X (sephfs: option in impls/sephfs.rs, X = all spare mana, when lethal or X >= 4 and the board is safe; plan from impls/yshtola.rs x_drain_go)"
 
+["Eye of Ugin"]
+paths_ok = "compiled: the {7}, {T} tutor, which never runs (a land is no permanent in the sim: dsl::ability_options reads permanents only); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
 ["Eyeblight Cullers"]
 tags = "pow=3 warrior"
 dsl = []
@@ -1670,7 +1714,7 @@ note = "flash, flying; draws when an opponent draws their second card each turn 
 
 ["Falkenrath Noble"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "flying; whenever this creature or another creature dies, target player loses 1 life and you gain 1 life (compiled; a person names the player). Until the dies look-back fix (engine ticket PR3) it does not drain on its own death"
 
 ["Fallen Shinobi"]
 dsl = []
@@ -1829,6 +1873,12 @@ tags = "leg"
 dsl = []
 status = "Full"
 note = "+2 two 1/1 Elf Druids that tap for {G}; -2 destroy an artifact or enchantment; -6 draw per green creature"
+
+["Cosmic Cube"]
+ward = 2
+dsl = []
+status = "Full"
+note = "ward {2}; whenever you attack, look at the top six, cast one free (mana value up to the greatest power among your attackers), the rest to the bottom in a random order (card code in t45_urdragon.rs)"
 
 ["Frost Titan"]
 tags = "pow=6 bomb=6"
@@ -2154,6 +2204,11 @@ dsl = []
 status = "Full"
 note = ""
 
+["Grim Servant"]
+dsl = []
+status = "Full"
+note = "menace (compiled); the enter trigger is card code (impls/grim_servant.rs; the compiled search had no mana value limit): a stack trigger (Elesh Norn blanks or doubles it, Hushbringer blanks it, every entry triggers it) that counts your devotion to black as it resolves (each {B}, hybrid and Phyrexian symbols included, in the costs of your permanents that are on the battlefield and not phased out or face-down, Grim Servant itself included), searches for a card with mana value at most that (a land is 0), reveals it to your hand, shuffles (also when nothing was found) and loses you 3 life. The AI takes the plan's wished card, then the card it wants most that it does not hold; a person picks. Limits: the AI's pick is the generic tutor ranking (the plan's wished cards, then card worth): with an empty graveyard it takes Sol Ring or a Signet before Reanimate, Entomb or Animate Dead (their worth is 0 until there is a target); the AI never casts it at 3 life or less (its own \"lose 3 life\" would kill it); a Servant that dies together with Mikaeus in a wipe has lost undying when it dies (the same one-at-a-time wipe limit as Pawn of Ulamog's, a ticket; ignored test in tests/adv_e2.rs); a Grim Servant already gone from the battlefield when the trigger resolves no longer counts its {B}; devotion is read from the card's printed cost (a face-down permanent counts none; an Aura or effect that adds mana symbols is not modelled); nine cards have an engine mana value different from the printed one (CardDef::cmc: Spite // Malice, Expansion // Explosion, Wear // Tear, Gitaxian Probe, Feed the Cycle, Fblthp, Wargate, Wildgrowth Archaic, Bloodsoaked Insight), so a library holding one is searched by the wrong value; none is in the Marchesa deck (a ticket). tests/cards_grim_servant.rs, adv_e2.rs"
+
 ["Grim Hireling"]
 tags = "pow=3 tgh=2"
 dsl = []
@@ -2207,6 +2262,10 @@ dsl = [
 ]
 status = "Full"
 note = "can't be blocked"
+
+["Guiding Hydra"]
+status = "Full"
+note = "enters with X +1/+1 counters (a placement: Doubling Season, Branching Evolution, Conclave Mentor and the other counter effects apply); at the beginning of combat on your turn it may remove a counter from itself and put a +1/+1 counter on each other creature you control (each a placement through every counter effect; the AI does it when it puts at least two counters in all (one creature is enough under a doubler) and the Hydra keeps its life, deciding again as the trigger resolves; a person chooses); impls/guiding_hydra.rs"
 
 ["Hallowed Haunting"]
 types = "E"
@@ -2409,7 +2468,7 @@ types = "S"
 tags = ""
 dsl = []
 status = "Full"
-note = "two random discards from the fullest hand"
+note = "two random discards from the player a person names as they cast it (asked), else the AI's: the opponent with the most cards"
 
 ["Ichormoon Gauntlet"]
 types = "A"
@@ -2486,7 +2545,7 @@ status = "Full"
 note = "attack-caused triggers of your permanents fire twice (hand tags, compiled triggers and hooks); ETB of tokens entering attacking is not doubled, matching the card"
 
 ["Izzet Signet"]
-pool_add_tags = ["rock=1:UR"]
+add_tags = ["rock=1:UR"]  # in JD's decks too: the autotag reads {1},{T}: Add {U}{R} as two mana
 status = "Full"
 note = "{1},{T}: two mana of its colours (net one coloured mana)"
 
@@ -3217,6 +3276,13 @@ dsl = []
 status = "Full"
 note = "a Goblin on entry and on death; echo is left unpaid (sacrificed for the second Goblin)"
 
+["Molecule Man"]
+types = "C"
+tags = "leg pow=5 tgh=5"
+dsl = []
+status = "Full"
+note = "nonland cards in its controller's hand have miracle {0}: the first card drawn in a turn (any turn, real draws only, and only if Molecule Man is on the battlefield at the draw) opens one cast window when the draw effect has finished, at instant timing, with the cost {0} recorded at the reveal (it still applies if Molecule Man has left). The AI casts when the card's normal cast value is above 0 or it is a permanent artifact, and declines X spells, Mox Diamond with no land to discard and spells with no target; the cast is a real cast (X = 0, taxes, counters, cast triggers). Scroll Rack and Sensei's Divining Top stack the biggest card on top while it is out. Named limits (impls/partials.rs): L1 the extra-turn stamp collision (engine-wide, own ticket); L2 the window opens at the end of the draw call, so the rest of the resolving effect (Top returning, Brainstorm's put-back, later lines of The One Ring / Skullclamp) comes after the free cast; L3 no response window between the reveal and the cast; L4 the AI does not time Top, The One Ring, Mazemind Tome or Staff draws onto opponents' turns; L5 the reveal is always taken (no hidden information); L6 Reforge the Soul and Temporal Mastery keep their own main-phase miracle when Molecule Man is absent and use the single {0} window when it is out; L7 staging ignores the window's decline rules, so it can stack a card the window then declines (All Is Dust with no good wipe, a held removal artifact); N1 between the reveal and the end of the same draw call cost_of reads {0} for the revealed card (only AI estimates inside the draw's triggers see it); N2 while it is out Brainstorm, scry and Top use mana value as best card for the whole turn and lands go lowest (can cost a land drop late); N3 'normal value above 0' includes the reserve penalty, so the AI can decline a card it would cast only at that penalty (artifacts still fall back to casting); N4 Duplicant is cast free exactly when the normal AI would cast it (without a target); human practice only: Crackle with Power's and Stargaze / Comet Storm's own X asks still ask under a miracle {0} cast; ticket: Aetherflux Reservoir does not trigger on creature or artifact casts (existing engine defect)"
+
 ["Moon-Circuit Hacker"]
 dsl = []
 status = "Full"
@@ -3619,7 +3685,7 @@ note = "names a creature type as it enters: those creatures get +1/+1; {T}: one 
 pool_remove_tags = ["tok", "tokp"] # the tok tag made a 0/0 as it entered, which died at once for the death payoffs; the card makes its Spawn when a creature of yours dies (impls/common.rs `dies`) (Phase 2)
 dsl = []
 status = "Full"
-note = "a 0/1 Spawn when a nontoken creature of yours dies (sacrifice: {C})"
+note = "dies trigger (impls/common.rs `pawn`, the `dies` slot for another nontoken creature of yours and `self_dies` for itself): you may create a 0/1 colourless Eldrazi Spawn (a person is asked, the AI says yes; sacrifice: {C}); none when it enters (the tok tag is removed also in your decks), for a token, an opponent's creature or a creature that is bounced or exiled; two Pawns make two; Hushbringer stops it; its own death makes a Spawn also when the Pawn is a token copy (only \"another\" creature must be nontoken). Limits: creatures that die together in a wipe are not all seen by a Pawn that dies first (CR 603.10a look-back: `zones::die` kills a wipe's creatures one at a time; engine-wide, also Blood Artist, Zulaport Cutthroat, Syr Konrad and Mikaeus's undying grant; ignored tests in tests/adv_e2.rs; a ticket). tests/cards_pawn_of_ulamog.rs, adv_e2.rs"
 
 ["Pearl Medallion"]
 status = "Full"
@@ -3731,12 +3797,12 @@ status = "Full"
 note = "combat damage: untap all, an additional combat (once per player hit)"
 
 ["Power Artifact"]
-status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+status = "Partial"
+note = "an Aura whose target is chosen as it is cast: a person is asked which artifact to enchant (any player's, an artifact creature too; not an opponent's with hexproof, nor one with shroud or protection from blue), the AI aims it at one of its own (Basalt Monolith, else Grim Monolith, else the artifact with the dearest activated ability) and does not cast it with none; it fizzles without entering when the target is gone or illegal as it resolves, a copy of the spell chooses a legal target, and it falls with its host. The Monolith loop is a gated shortcut (the table gets its window): it needs the Aura on that Monolith, which is the player's own, able to tap and not locked (Collector Ouphe, Pithing Needle; Null Rod and Stony Silence are not in the engine), and costs {1} to start on a tapped Basalt Monolith, {2} on a tapped Grim Monolith, nothing on an untapped one; the person has the same shortcut. The {2} reduction is charged in the payment of the enchanted artifact's activated abilities (`t45_urza_yawgmoth::act_cost`: Forensic Gadgeteer's {1} each and {2} for each Power Artifact on that permanent, one floor of one mana; a copy is its own permanent; an Aura that is phased out, stripped of its abilities or gone reduces nothing at once; an opponent's Aura on a player's artifact reduces it for its controller): every compiled ability (Basalt Monolith's untap, the five Staff of Domination abilities and the person's draw-N-cards action, World Map, Hangarback Walker, Wayfarer's Bauble, Marvin's borrowed abilities by Marvin's own Aura), a person's labels show what is charged on an enchanted artifact and on the hand-coded paths, with the note only when the Aura is what lowers it (the compiled labels and the Key and Weaponry labels under a Forensic Gadgeteer alone show the printed cost while the charge is reduced; a Marvin that borrows a hand-coded ability is charged and labelled by his own Aura), and the hand-coded artifacts of the Karn deck and Walking Ballista's counter for a person (Tymna/Thrasios and Marchesa play it; the Karn deck does not) (Grim Monolith, Expedition Map, Batterskull's return, Unstable Obelisk, Steel Hellkite's pump, Retrofitter Foundry (the AI's option, a person's too) and Quicksilver Amulet, the Equipment's equip, the protection Equipment of the AI, Thran Weaponry and the Keys; Voltaic Key stays {1}); the AI's offers and thresholds move with the cost. Missing: an {X} cost is overcharged (not reduced) and so is a cost with a hybrid or Phyrexian symbol; a compiled ability of a permanent that is an artifact only through an effect (the check is the printed types); the AI never pays Walking Ballista's {4} (it only pings); the AI's activated_utility values a compiled activation by its printed cost, so it can undervalue one the Aura made cheaper; the AI's plan counts a Galvanic Key still in hand at its unreduced cost; Clue, Food, Blood and Treasure tokens (kept as counters on the player: no Aura can go on them); the other hand-coded artifacts keep what they had, Forensic Gadgeteer's discount in the AI's paths and the printed cost in a person's (The Mind Stone, Birthing Pod, Oblivion Stone, Mazemind Tome, Endless Atlas, Urza's Tome, Candelabra of Tawnos, Manifold Key and the rest); ward is not paid when it is aimed at an opponent's warded artifact; Greater Auramancy would give the enchanted artifact shroud (the engine counts any enchanted permanent, not only creatures); a host that stops being an artifact is not detached (it stops reducing); the Staff of Domination and Faeburrow Elder line and Thrasios or the Staff as mana sinks for the loop are not modelled"
 
 ["Prayer of Binding"]
 types = "E"
-tags = "flash"
+tags = "rem=exile tgt=nl flash"
 dsl = []
 status = "Full"
 note = "flash; exiles the best opposing nonland permanent until it leaves the battlefield; you gain 2"
@@ -4513,7 +4579,7 @@ tags = "rem=destroy tgt=c snuff"
 dsl = []
 add_tags = ["nonblack"]
 status = "Full"
-note = "free for 4 life with a Swamp; destroys a nonblack creature"
+note = "free for 4 life with a Swamp (the AI pays it above 12 life with a printed Swamp; a person is offered it at 4 life or more with a land that is a Swamp now and a life total that can change); destroys a nonblack creature"
 
 ["Sokenzan, Crucible of Defiance"]
 status = "Full"
@@ -4698,7 +4764,7 @@ types = "E"
 tags = ""
 dsl = []
 status = "Full"
-note = "other enchantments have shroud; sacrificed late to put an enchantment on top"
+note = "other enchantments have shroud; sacrificed late to put an enchantment on top Practice mode: a person may use it at any time {1} is payable and picks the enchantment."
 
 ["Stern Scolding"]
 types = "I"
@@ -4774,6 +4840,12 @@ note = "mana costs 1 life; {1}, T, sacrifice: draw (used when flooded)"
 paths_ok = "the hand-written resolve does the card; the compiled spell, the exile only (no Incubator), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 status = "Full"
 note = "exiles all creatures; an Incubator with that many counters ({2}: an X/X artifact creature)"
+
+["Snapcaster Mage"]
+tags = "human wizard pow=2 tgh=1 flash"
+dsl = []
+status = "Full"
+note = "flash 2/1 Human Wizard; enters: target instant or sorcery card in your graveyard gains flashback until end of turn, its flashback cost its mana cost (impls/snapcaster.rs). The mark is Player::fb_grant (the one Flashback, the card, sets): a person casts the card from the graveyard through the graveyard-cast path at its mana cost (no alternative cost, extra costs still paid), the AI through brain::extra_options; either way the card is exiled whenever it leaves the stack (resolved, countered or fizzled) and the mark ends with the turn and when the card leaves the graveyard (a card cast from another zone, put into a graveyard or milled loses it). The trigger is an enters-caused ability: an opponent's Elesh Norn, Mother of Machines and Hushbringer blank it. The target is chosen as the trigger goes on the stack, before the table's window, and nothing happens if the card has left the graveyard by then; with no target the trigger is not put on the stack. Your own Elesh Norn, Panharmonicon and the like run it once more per instance, each choosing a target (a person may name the same card twice). A person chooses the card; the AI marks the card it can cast this turn that scores best (Demonic Consultation or Tainted Pact first with Thassa's Oracle in hand, then card_utility), PROVISIONAL. Limits: (a) a card that already has its own printed flashback uses the printed flashback cost, not the granted mana cost (the AI never casts it at the cheaper cost; a person's cast checks the printed flashback's life payment), no such card is in the Arzakon list; (e) nobody (person or AI) can cast a marked counterspell as a counter (counters are cast from the hand only; a person is refused with a message), and Arzakon has six counterspells, so the sim gets no value from the counter targets; (f) the mark is not cleared by direct graveyard pushes in card code (about 165 gy.push sites), so a marked card that leaves and re-enters the graveyard the same turn through card code keeps flashback; (g) the AI marks but never recasts a card whose card_utility is None (counterspells, removal and held kinds), the Breach and Doomsday step lists do not read the mark, the AI never marks the same card twice and an X spell it casts from the graveyard has X = 0; (h) the spec's casting plan was not built: the AI does not cast Snapcaster at the opponent's end step and go_risk was not changed, so the AI's target choice and cast timing are PROVISIONAL"
 
 ["Sunpearl Kirin"]
 tags = "pow=2 tgh=1 fly flash"
@@ -4888,8 +4960,8 @@ note = ""
 
 ["Syr Konrad, the Grim"]
 dsl = []
-status = "Full"
-note = "another creature dying, or a creature card milled or discarded, deals 1 to each opponent; {1}{B}: each player mills a card (impls/model_gaps_a4.rs: on the stack; the AI mills with spare mana when the creature cards in the libraries are worth the damage and its own library has 8 or more cards; a person and Marvin use it too)"
+status = "Approximate"
+note = "another creature dying, or a creature card milled or discarded, deals 1 to each opponent; {1}{B}: each player mills a card (impls/model_gaps_a4.rs: on the stack; the AI mills with spare mana when the creature cards in the libraries are worth the damage and its own library has 8 or more cards; a person and Marvin use it too). Not modelled: the third clause, \"or a creature card leaves your graveyard\" (impls/common.rs:1427 says so: cards leaving graveyards are ignored), so a Liliana the Repentant exhaust, Marchesa's returns and Sauron's exiles do not ping (the record said Full until 2026-12-02)"
 
 ["Szadek, Lord of Secrets"]
 tags = "leg pow=5 tgh=5 fly"
@@ -4902,7 +4974,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "cast only in the Thassa's Oracle combo (needs a library with no duplicate names); combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "two lines. (1) Combo piece of Thassa's Oracle + Demonic Consultation / Tainted Pact (needs a library with no duplicate names): assembly, casting and responses are simulated; the loop itself resolves as its result. (2) The karn_gilded deck's self-deck backup win (impls/karn_gilded_selfdeck.rs; a hand_options line, and the plan row keeps its cast value 0 so it is never a plain tutor or draw): the same conditions, resolution and table answers as Demonic Consultation, plus a library with no two cards of one name (the deck has 100 unique names and no basic lands) and {1}{B} left with the draw's mana. With the outlet live as it resolves the AI declines every card, so the whole library is exiled; with the outlet gone (removed in response) it takes the first card and stops. Consultation is cast first when both can be. A person casts it in practice mode and takes or declines each card, or declines the rest in one answer (human::thanos). Also an outlet exile spell of the Doctor Doom and Fblthp lines (see Demonic Consultation). Limits: as Demonic Consultation's"
 
 ["Tajic, Legion's Edge"]
 tags = "leg human pow=3 tgh=2 haste"
@@ -5010,7 +5082,7 @@ note = "opponents cast only at sorcery speed; -3 bounce and draw; +1: until your
 
 ["Doomsday"]
 status = "Full"
-note = "search library and graveyard for five cards (fewer if fewer exist), exile the rest of both, the five on top in the chosen order, lose half the life rounded up (nothing at 0 life or less): impls/doomsday.rs. A person picks the five and their order. The AI builds the pile by an exact search of the guide's Piles A, B, C and the devotion-3 variants (Silence first), casts it at the end step of the turn before with a flash enabler (Teferi +1, Valley Floodcaller, Borne Upon a Wind) or in its main phase, and plays the pile for real (catalogue combo 'Doomsday + Thassa's Oracle'); tests/doomsday.rs"
+note = "search library and graveyard for five cards (fewer if fewer exist), exile the rest of both, the five on top in the chosen order, lose half the life rounded up (nothing at 0 life or less): impls/doomsday.rs. A person picks the five and their order. The AI builds the pile by an exact search of the guide's Piles A, B, C and the devotion-3 variants (Silence first), casts it at the end step of the turn before with a flash enabler (Teferi +1, Valley Floodcaller, Borne Upon a Wind) or in its main phase, and plays the pile for real (catalogue combo 'Doomsday + Thassa's Oracle'); tests/doomsday.rs. A deck holding Fblthp, Doctor Doom, Near-Death Experience or Triskaidekaphile (tymna_thrasios; no Thassa's Oracle) takes the novel piles instead (impls/doomsday.rs, 'the novel piles'; Player::novel_outlets): Vault with Doctor Doom (Necropotence exiles the five, Doom's tap wins), Gifts Ungiven taking four of the five ('up to four', Game::gifts_intent, engine/tutors.rs) with Doom drawing the last, Vault with Fblthp (armed, then the combat trigger), Last Breath (Teferi's Protection in the pile, brought to hand at the end step for the Near-Death Experience line) and Thirteen (Triskaidekaphile); main phase only, Silence first against a stopper, not offered when a cheaper line is ready; tests/doomsday_novel.rs. Limits: no end-step Vault under Teferi, Time Raveler's +1; the piles' choices and the pick order are PROVISIONAL (untuned)"
 
 ["Tekuthal, Inquiry Dominus"]
 tags = "leg pow=3 tgh=5 fly"
@@ -5044,7 +5116,7 @@ note = "a Saproling each upkeep; Saprolings +2/+2 with the city's blessing"
 ["Tergrid, God of Fright // Tergrid's Lantern"]
 kws = ["menace"]
 status = "Full"
-note = "steals permanents opponents sacrifice or discard (hand-coded); the Lantern back face is not used"
+note = "steals permanents opponents sacrifice or discard (hand-coded, zones::tergrid_steal; a person controlling it is asked: \"you may\"); the Lantern back face ({3}{B} legendary artifact, {T}: target player loses 3 life unless they sacrifice a nonland permanent or discard a card; {3}{B}: untap it) is cast and used by a person (impls/opp_discard.rs, human/gix.rs); the AI never casts it (policy: it casts the creature)"
 
 ["Terror of the Peaks"]
 tags = "pow=5 tgh=4 fly bomb=6"
@@ -5346,6 +5418,11 @@ dsl = []
 status = "Full"
 note = "+2 3 damage, -X exiles coloured permanents (X chosen to hit the most opposing value), -10 gain 7, draw 7, seven permanents"
 
+["Umezawa's Jitte"]
+dsl = [{ type = "static", static = "equip_cost", mana = 2 }] # the equip ability only: the counters, the trigger and the three modes are card code (impls/kr_model.rs)
+status = "Full"
+note = "equip {2}; two charge counters (DataKey::Charge, so proliferate adds to them) for each combat damage step in which the equipped creature deals combat damage (to a player, a creature, a planeswalker or a battle; once for damage to several at once; not noncombat damage); remove one: +2/+2, target creature -1/-1 (a 1-toughness creature dies), or gain 2 life; the counters stay when it moves or its creature dies; the AI kills creatures with it, pumps or shrinks in a fight and gains life when low, a person picks each mode"
+
 ["Unbreakable Formation"]
 status = "Full"
 note = "your creatures gain indestructible; cast in your main phase, also a +1/+1 counter and vigilance"
@@ -5369,6 +5446,10 @@ tags = "aura"
 dsl = []
 status = "Full"
 note = "draw on entry; protection from creatures (unblockable; no damage from creatures)"
+
+["Unsummon"]
+status = "Full"
+note = "return target creature to its owner's hand (compiled `bounce`, tags rem=bounce tgt=c): a token ceases to exist (no death trigger: no Blood Artist, Zulaport Cutthroat, Syr Konrad, Bastion of Remembrance, Mayhem Devil, Grave Pact, Pawn of Ulamog, Skullclamp or Marchesa return; an undying creature does not die), a stolen creature goes to its owner's hand, Auras on it go to the graveyard and Equipment stays unattached, a commander goes to the command zone (its tax unchanged), shroud and hexproof make it fizzle, your own bounced creature loses its counters and a recast one is a new object (Mikaeus's undying again), bouncing your own permanent turns on revolt. The AI casts it only as removal on the opponent's creature it values most (a commander over a plain creature; a trivial creature is left; at instant speed against a dangerous attacker). Limits: the sim never plays it as protection (never bounces its own creature in response, never saves Marchesa, Mikaeus or Yawgmoth) and never re-buys an enter trigger; a bounced commander always goes to the command zone, also when its owner would leave it in hand (a ticket); the AI values a token low, so it does not prefer a token; a target that gains protection from blue in response is not rechecked at resolution (an ignored probe). tests/cards_unsummon.rs"
 
 ["Urabrask, Heretic Praetor"]
 tags = "leg pow=4 tgh=4 haste"
@@ -5546,7 +5627,7 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "{1},{T}: untap an artifact (the best mana rock: net mana), also used in the Monolith loops; a person chooses the target (any artifact, an opponent's too, the Key itself, tapped ones only) and Rings of Brighthearth copies it (human/abilities.rs voltaic_key)"
+note = "{1},{T}: untap an artifact (the best mana rock: net mana), also used in the Monolith loops and, in the Karn, Legacy Reforged deck, as one untap of Thran Weaponry in its lethal loop (impls/kr_weaponry.rs). In the Karn, Legacy Reforged and the Tymna/Thrasios decks. A person chooses the target through the handler it shares with Galvanic Key (human/abilities.rs untap_key): a tapped artifact or the Key itself, artifact lands included, an opponent's too, but not one the Key cannot legally target (own and opposing shroud, hexproof, protection); an opposing warded artifact needs its ward paid; the target is re-checked as the ability resolves, a state check follows the untap, costs follow Forensic Gadgeteer, Disruptor Flute and a lost-abilities Key stop it, and Rings of Brighthearth copies it"
 
 ["Vraska, Betrayal's Sting"]
 loyalty = "6"
@@ -5587,6 +5668,11 @@ tags = ""
 dsl = []
 status = "Full"
 note = ""
+
+["Wasteland"]
+dsl = [] # a land isn't a permanent in `perms`, so its compiled destroy (any land, no sacrifice cost) never ran; impls/kr_model.rs's land_options does it
+status = "Full"
+note = "{T}: {C}; {T}, sacrifice: destroy target nonbasic land (an ability on the stack; a basic land is not a legal target); the AI goes for an opponent's key nonbasic land with at least three other lands out, a person picks any nonbasic land"
 
 ["Waterlogged Grove"]
 dsl = [] # a land isn't a permanent in `perms`, so its compiled {1},{T}, sacrifice: draw never ran; impls/lands.rs's land_options does it (Phase 2)
@@ -5945,7 +6031,7 @@ note = "additional cost: discard a card (the AI's discard policy); draw two; 2 d
 tags = "rem=shrink3 tgt=c"
 dsl = []
 status = "Full"
-note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B}: cast when discarded if there is a creature it kills"
+note = "-3/-3 until end of turn on the target creature; cycling {2}; madness {3}{B} (the general madness path, impls/madness.rs): cast when discarded if there is a creature it kills (the AI), a person is asked and picks the target"
 
 ["Inner Fire"]
 tags = ""
@@ -6436,7 +6522,8 @@ note = "fear (only artifact and black creatures block it); suspend 5 for {B} in 
 
 ["Dark Matter Manipulator"]
 status = "Full"
-note = "enters: mill three cards; +2/+0 for every seven cards in your graveyard"
+paths_ok = "compiled: the enter trigger that mills three cards; card code (impls/self_mill.rs): the size rule, a state registration (etb as_enters self_pt) plus the cast priority"
+note = "enters: mill three cards (compiled); +2/+0 for every seven cards in its controller's graveyard (impls/self_mill.rs `dark_matter_pt`, a self_pt rule read as the graveyard changes; restored 2026-12-02: it had been removed with the Gix candidate in 9c289b5d while this record kept saying Full); the engine's `Perm.owner` is the controller, so a stolen one counts its current controller's graveyard, as the card says; a Human Warlock (no undying from Mikaeus). AI (the marchesa deck): cast priority 56 on turns 1-4 and 40 later, 0 with 30 or fewer cards in the library or under Rest in Peace (PROVISIONAL, impls/self_mill.rs); its enter mill is not library-aware once it is cast"
 
 ["Gollum, Silent Slinker"]
 status = "Full"
@@ -6519,7 +6606,7 @@ note = "equip {2} on the best ground attacker: +1/+0, flying, and it gains you 1
 
 ["Braids's Frightful Return"]
 status = "Full"
-note = "read ahead: the AI starts on the chapter worth most (I: sacrifice a cheap creature, each opponent discards; II: the best creature card in the graveyard to hand; III: the opponent with the biggest board sacrifices a spare nonland nontoken permanent, or loses 2 life and you draw); lore counters after the draw step and from proliferate; sacrificed after III (code: impls/sephfs_cards.rs: starts on II with a creature worth returning, I with spare fodder and cards in an opponent hand, else III; counters added at upkeep, not after the draw; the opponent sacrifices only a mana value 0-1 permanent; no proliferate)"
+note = "read ahead; sacrificed after III. A person chooses everything: the starting chapter (the chapter then resolves at once), the chapter I creature (any creature they control, the commander and tokens included, or none; each opponent then discards), the chapter II creature card from their graveyard (asked only when one is there) and the chapter III target opponent; an opponent who is a person chooses what to sacrifice at III (and is not offered the lose 2 life branch while an eligible permanent exists). The AI starts on the chapter worth most (I: sacrifice a creature worth under 1.8 that is not the commander, each opponent discards; II: the best creature card in the graveyard to hand; III: the opponent with the biggest board sacrifices a spare nonland nontoken permanent, or loses 2 life and you draw). Code: impls/sephfs_cards.rs: the AI starts on II with a creature worth returning, I with spare fodder and cards in an opponent hand, else III. Limits: lore counters are added at your upkeep, not after the draw step; the AI's proliferate never adds a lore counter, a person's does; the AI opponent at III sacrifices only a permanent of mana value 0 or 1, otherwise loses 2 life and you draw"
 
 ["Presumed Dead"]
 status = "Full"
@@ -6785,6 +6872,10 @@ note = "flying; a Pest token entering; at your end step, if you gained life this
 ["Witch of the Moors"]
 status = "Full"
 note = "deathtouch; at your end step, if you gained life this turn, each opponent sacrifices a creature of their choice (edict: the least valuable) and up to one target creature card from your graveyard returns to your hand (chosen as the trigger goes on the stack: the AI takes the best one, a person picks one or none; card code in sheoldred.rs)"
+
+["Diamond Mare"]
+status = "Full"
+note = "1/3 artifact creature; as it enters you choose a color (the AI: the color most of the nonland spells in its library, hand, graveyard and command zone have, black in the Sheoldred list; a person is offered white, blue, black, red and green), and whenever you cast a spell of that color you gain 1 life (a trigger that resolves before the spell; impls/sheoldred.rs). The choice is made as it enters, not by a triggered ability, so an opponent's Elesh Norn, Mother of Machines and Hushbringer do not stop it and Panharmonicon does not double it; a Clone of it, or the card after a blink, chooses its own color. It triggers for the Mare's controller (a stolen one for its thief), for a commander cast from the command zone, a spell cast from the graveyard or exile, and a free cast; it still gains the life if the Mare leaves with the trigger on the stack. A copy of a spell is not cast, so it does not trigger. Limits: L1 a prepared Leech Collector's Bloodletting copy cast (mine::cast_copy_with) fires no cast event, so it does not trigger the Mare (as K'rrik misses it too); L2 it reads the spell's printed colors (a card with no mana cost, such as Profane Tutor, counts as the color of its identity); L3 a devoid spell is read by the colors of its mana cost (no devoid card in the Sheoldred list); L4 a fused split card (Wear // Tear) is read as its first half's color only (the engine's split-spell approximation; none in the list)"
 
 ["Lethal Throwdown"]
 tags = ""
@@ -9152,7 +9243,7 @@ note = "{G},{T}: X mana of any colours (X = greatest power among your creatures)
 ["Emiel the Blessed"]
 paths_ok = "compiled: the {3} blink; card code: the paid +1/+1 counter when another creature enters (t6_legends1.rs)"
 status = "Full"
-note = "{3}: blink another creature you control (compiled); whenever another creature you control enters, pay {G/W} (W, else G) for a +1/+1 counter, two on a Unicorn (t6_legends1.rs)"
+note = "{3}: blink another creature you control (compiled). Whenever another creature you control enters (a token too: tokens_enter, one trigger per creature token), pay {G/W} (W, else G) for a +1/+1 counter, two on a Unicorn (t6_legends1.rs). The AI pays whenever it can. Practice mode: a person is asked whether to pay {G/W}."
 
 ["Agatha's Soul Cauldron"]
 dsl = []
@@ -10078,7 +10169,9 @@ paths_ok = "compiled: the fetch ability, not offered for a land with the f tag (
 paths_ok = "compiled: the fetch ability, not offered for a land with the f tag (dsl::ability_options); the engine's f tag cracks it once (turn.rs crack_fetch); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
 ["Castle Ardenvale"]
-paths_ok = "compiled: the activated ability, offered by dsl::ability_options (Phase 3: a land is a permanent in the one arena); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+paths_ok = "card code: the activation and its AI use are the land_options hook (impls/trostani_misc.rs), which takes the compiled activated ability out of the AI's offers (dsl::ability_options skips a land with a land_options hook); the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+status = "Full"
+note = "enters tapped unless you control a Plains; {T}: {W}; {2}{W}{W},{T}: a 1/1 Human; the AI makes one at an opponent's end step with the mana spare (card code, tested)"
 
 ["High Market"]
 paths_ok = "compiled: the activated ability, offered by dsl::ability_options (Phase 3: a land is a permanent in the one arena); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
@@ -10324,7 +10417,7 @@ note = "{X}{X}{X}: the AI casts it in its main phase for the largest X its mana 
 ["Innkeeper's Talent"]
 dsl = []
 status = "Full"
-note = "a Class (card_models3.rs, card-models-3). Level 1: at the beginning of combat on your turn, a +1/+1 counter on target creature you control (the AI: an infect or toxic creature first, then the most power). Level 2 ({G}, as a sorcery; the AI once a permanent of its has counters): permanents you control with counters on them have ward {1} (cardcode::aura_ward). Level 3 ({3}{G}, whenever it can pay): the counters you put on a permanent or player are doubled (repl::counters, with the actor's doublers: +1/+1, loyalty, charge, poison)"
+note = "a Class (card_models3.rs, card-models-3). Level 1: at the beginning of combat on your turn, a +1/+1 counter on target creature you control (the AI: an infect or toxic creature first, then the most power). Level 2 ({G}, as a sorcery; the AI once a permanent of its has counters): permanents you control with counters on them have ward {1} (cardcode::aura_ward). Level 3 ({3}{G}, whenever it can pay): the counters you put on a permanent or player are doubled (repl::counters, with the actor's doublers: +1/+1, loyalty, charge, poison) Practice mode: a person may level up without a permanent that has counters and picks the combat-trigger creature."
 
 ["Ganax, Astral Hunter"]
 status = "Full"
@@ -10470,6 +10563,14 @@ dsl = []
 status = "Full"
 note = "enters: a -1/-1 counter on target creature (any creature on the battlefield: ours, an opponent's, the Tiller itself; the trigger must target; a creature that can't have -1/-1 counters (Melira's side) is a legal target and gets none; a creature of ours with shroud or protection from a colour of the Tiller is not a legal target, hexproof is; a stack trigger: an opposing Elesh Norn blanks it, ours and the doublers repeat it). The AI: an opposing creature the counter kills (the one worth most; an undying creature or one under its owner's Mikaeus that would come back with a +1/+1 counter is not a kill and ranks below every shrink), else the opposing creature worth most, else any creature that can't have the counter, else the Tiller itself, else its least valuable creature that survives, a creature of its own that would die last of all; an opposing creature whose ward it can't pay is worth nothing to it (the ward counters the trigger), so it aims there before shrinking its own creatures; a person picks any legal target and pays a ward as the trigger resolves. Whenever a creature with a -1/-1 counter on it dies, its controller's Tiller may put a land card from their hand or graveyard onto the battlefield tapped (any side, a token, the Tiller itself, and a creature the Tiller's own counter killed; the counter is read from the creature as it died, and the engine nets +1/+1 and -1/-1 counters, so a creature whose counters cancel has none; not a land drop; the land's enters ability and landfall happen; each Tiller triggers on its own; a stack trigger). The AI does it whenever it has a land card in either zone (except only Mana Confluence or City of Brass at 10 life or less): first the land that adds a colour of the deck that none of its lands makes, then Cabal Coffers, Urborg, Reliquary Tower, Mistrise Village, Path of Ancestry, Command Tower, then the graveyard copy (the hand copy when its hand holds more than seven cards and it has no way around the limit); it never puts Mana Confluence or City of Brass at 10 life or less; a person picks the land from both zones or declines. Named limit (CR 603.10a, simultaneous deaths, is not modelled): the engine kills creatures one at a time, in list order (seat order, then the order permanents entered), in a wipe, in combat damage and in state-based deaths, and runs a dies trigger only for a Tiller still on the battlefield plus the dying Tiller for its own death; so a creature with a -1/-1 counter that dies in the same event after the Tiller does not trigger it, while one that dies before the Tiller does (a Farewell exiles, so it is no case). AI (PROVISIONAL, never tuned by a sim): the target ranking, the land ranking and the life floor. tests/cards_dread_tiller.rs"
 
+["Reaper King"]
+paths_ok = "the +1/+1 for other Scarecrows is compiled (the anthem); the destroy trigger is card code (impls/karn_gilded_cards.rs reaper_king_etb)"
+dsl = [
+  { type = "static", static = "anthem", filter = { type = "creature", controller = "you", other = true, subtype = "scarecrow" }, pow = 1, tgh = 1 },
+]
+status = "Full"
+note = "{2/W}{2/U}{2/B}{2/R}{2/G} (each {2/X} is paid with that colour or with {2}, chosen before any reduction or tax; engine::hybrid; five mana with all colours, one more for each colour missing, ten with none) 6/6 legendary artifact creature, Scarecrow, all five colours (chars::colors reads WUBRG, so Karn's draw counts it as five colours with no new code, the Station's Robot count sees it as multicoloured, Gold-Forged Thopteryx gives it ward {2}). Other Scarecrows you control get +1/+1 (the compiled anthem: Dread Tiller 3/5, The Reaper 4/4; not Reaper King itself, not an opponent's Scarecrow, it ends when Reaper King leaves). Whenever another Scarecrow you control enters, destroy target permanent (card code, impls/karn_gilded_cards.rs reaper_king_etb, a stack trigger: an opposing Elesh Norn or Hushbringer blanks it, your own Elesh Norn and Gandalf the White add instances because Dread Tiller and The Reaper are artifacts, each instance picks its own target as it is put on the stack; it covers a cast, a Birthing Pod fetch, every blink, a Fire Crystal or Cursed Mirror copy, a Scarecrow taken from an opponent; it does not fire on its own entry, Karn, an opponent's Scarecrow, or a phased-out or neutered Reaper King; it still resolves if Reaper King is killed in response; the target is chosen before the trigger's window). The destroy is removal::apply_removal (indestructible, the owner's protection response, ward paid, the removal taxes) with fixes::destroy_land for a land, and for one of your own permanents apply_removal_rest (your own hexproof does not stop it; shroud and protection do); any permanent is a legal target except one with shroud, an opponent's with hexproof, or protection from a colour of the source (Reaper King is every colour); an opposing commander goes to the command zone. The AI (PROVISIONAL, never tuned by a sim: every RK_ constant and the cast priority): an opposing nonland permanent by pval plus a live combo piece, a stax piece, an opposing commander (the top-threat opponent's most), an untapped mana creature in the first rounds, and a creature with a -1/-1 counter when your The Reaper or Dread Tiller is out (so the Reaper takes it and the Tiller puts a land); a creature that comes back (undying, Mikaeus) is worth less than nothing; indestructible, hexproof, shroud, protection and an unpayable ward are skipped; under 2 worth it destroys the key land (or the only source of a colour) of the opponent whose board is worth most; with no opposing target it destroys its own in this order: a marked Fire Crystal copy, an indestructible permanent, its worst token, a land other lands duplicate, its worst nonland, Reaper King itself, Karn last; a person is asked for any legal permanent and cannot decline. Before any of its own permanents it takes a legal opposing permanent that the destroy does nothing to (an indestructible one: indestructible does not make a target illegal), and it looks at every opponent's lands, the opponent closest to winning first. A created Scarecrow token (make_tokens) triggers it too (TokensEnter, queued once per token). AI valuations: reaper_king_bonus (0.8 of the best opposing target's worth, times the trigger's instances) is added to the Pod's choice and gain (t2.rs pod), the blink choosers (t2::blink_value), The Fire Crystal's copy_value and the clone and Cursed Mirror copy_value (t6_copies); a Cursed Mirror that is a copy never beats a real card in the legend rule (engine/life.rs sba_legend); the Pod no longer puts Thassa's Oracle onto the battlefield unless its own trigger wins (the library left after the search is within the devotion to blue it then has, the sacrificed creature's blue gone, plus its {U}{U}). The plan file has an engines entry and a cast-priority row (81 while Karn is not out, else 64). The Pod can never fetch it (mana value 10). Named limits (JD to accept): (1) changelings are not Scarecrows (chars::ALL_TYPES has no scarecrow, so a changeling entering does not fire the trigger; none is in the list; one line adds the type engine-wide); (2) simultaneous entry: permanents enter one at a time here, so Reaper King entering at the same moment as another Scarecrow does not see it (CR 603.6a says it does; the list has no mass reanimation); (3) trigger order: the engine orders the triggers of a Tiller or The Reaper entering together with Reaper King's, not the AI: with no one able to respond they run in the order their sources entered (Reaper King first, so the destroy comes before the counter and the take line is missed), with a responder possible they resolve newest first (the counter, then the destroy: the take line works); (4) the AI does not cast it at instant speed under Gandalf the White, as for Karn; (5) every target weight, the land values and the cast priority are PROVISIONAL, untuned by any sim; (6) the opponents' threat view of it is the generic pval (a 6/6 legend), unchanged; (7) the chosen destroy target is not in StackItem.ctx.target while opponents respond (the hook keeps it locally; a response that reads the stack context sees no target); (8) a queued trigger rechecks the entrant's current controller when it resolves, there is no intervening-if (a Scarecrow that changes controller after it entered, before the trigger resolves, no longer triggers it). Also: the spec's legal_targets call is replaced by the card's own legality test (rk_legal), because removal::legal_targets re-checks a printed ward against the casting cost of a spell, which Reaper King's {W}{U}{B}{R}{G} would fail. tests/cards_reaper_king.rs, tests/adv_reaper_king.rs"
+
 ["Herd Heirloom"]
 tags = "rock=1:A" # the compiled tags were a colourless rock and a draw engine
 dsl = []
@@ -10485,3 +10586,178 @@ note = "{T}: one mana of any colour and a nest counter on it (put as the mana ab
 ["The Fire Crystal"]
 status = "Full"
 note = "Red spells you cast cost {1} less (the compiled static:cost: generic mana only, so it never takes the generic part below zero; red or multicolour red spells, its controller's own; Karn is red, so it takes one off a {2} paid for a missing colour). Creatures you control have haste (the compiled static:keyword: its controller's creatures, one that entered before or after, a token, and the copy itself, an opponent's none; it ends when the Crystal leaves). Haste covers attacks and {T} abilities: combat::tap_sick is the one test of whether a summoning-sick creature may use a {T} ability or tap for mana, and it honours the Crystal, Lightning Greaves, Swiftfoot Boots, Tyvar Kell's emblem, Shang-Chi, Tyvar Kell and Thousand-Year Elixir, so Giver of Runes, Twitching Doll, mana creatures and the Crystal's own copies work the turn they enter; summoning sickness itself is unchanged (the creature is sick again when the haste ends). {4}{R}{R}, {T}: a token that's a copy of target creature you control, sacrificed at the beginning of the next end step (card code, impls/karn_gilded_cards.rs: a person's ability through fire_crystal_go and human/cards.rs, the target chosen first, then the cost paid from the pool, then the ability on the stack, where the table may respond and Rings of Brighthearth copies it; the AI's option is crystal_options; both end in crystal_activate and crystal_resolve). Any creature you control is a target unless it has shroud or protection from red, a token with no card record included (Breya's Thopters, Twitching Doll's Spiders, Station's Robots): zones::token_copy_of copies the copiable values and the exceptions the source was made with, a face-down creature copies as a 2/2 with no name, token doublers apply once, and Divine Visitation and Jinnie Fay replace the copy with their own token. The token is marked DataKey::CopySac with its controller. The state-based actions run before the copy's enters trigger goes on the stack: with a copy of Karn the legend rule comes first (a person chooses which Karn stays; the AI keeps the real card), and with the real Karn kept the copy's trigger draws for the colours among the other artifacts, the real Karn included (five). turn::end_step takes the marks as it begins, so a copy made during an end step waits for the following one; the sacrifice is its controller's, in a trigger window where the table may respond, and is skipped if the token has phased out or changed controllers. AI (PROVISIONAL: every FC_ constant, COPY_PLAYABLE and the hold's numbers are untuned by any sim; switches AI_CRYSTAL and AI_CRYSTAL_HOLD in ai/table_fixes.rs, and AI_CRYSTAL=0 also turns the hold off): the AI activates in the end-of-turn window before its own turn (ai::end_of_turn_window; the {4}{R}{R} is the mana it left unspent, the window makes none) for the creature with the best copy_value when that is at least 0.5, so the copy stays for its whole turn; in a main phase it copies only a Thassa's Oracle that wins. copy_value is a pure read in cards (1.5 each): Karn 7.5 at a hand of 4 or less, falling with a larger hand because of the cleanup discard, and DECKING when the library is 3 above the draw or less; Restoration Angel and Flickerwisp by the best blink they would make; Solitude and Skyclave Apparition by the best removal; The Reaper, Breya, Station, Orcish Bowmasters and Baleful Strix by their enters; any other legendary creature and a card-less token 0; a Wipe card never. The hold (crystal_hold, read in ai::brain::main_options): with a ready, unlocked Crystal and {4}{R}{R} payable now, a best copy worth 4.5 or more (three cards), a hand under seven and no opponent near a win, a cast that would leave less than {4}{R}{R} loses 0.7 of the hold's value and stop is worth 0.6 of the copy's utility (mana sources, cheap tutors, the commander and combo pieces are exempt); it is off for one turn after a hold whose window did not copy. Named limits (JD to accept; tickets in the decisions log, there is no T4): (1) an animated land is not a target, for a person or the AI (T5; none is in the list); (2) a token copy of a token inherits a one-shot indestructible grant its source had (harmless: the copy is sacrificed); (3) Divine Visitation and Jinnie Fay replace a copy with their own token, card-backed copies included, Jinnie Fay by the engine's power-under-2 approximation (pool decks only); (4) the AI always keeps the card over a marked copy in the legend rule, even when the card is Arrested or otherwise worse; (5) after a doomed turn (Final Fortune) another player's marked copy dies one end step late (the Sneak Attack pattern); (6) units_after_cast, the AI's same-turn cast-a-dork-then-pay-with-it planning, ignores haste and only under-counts; (7) the other copy makers (Kiki-Jiki, Helm of the Host, Scute Swarm, Spark Double) still run the triggers before the state-based actions and cannot copy a card-less token (T2); (8) the AI never activates in response to removal, never copies for a lethal hasty attack, never makes a Ranger-Captain copy to sacrifice on a combo turn and never sacrifices a copy for value in the sacrifice window (T3); (9) in a main phase the AI copies only for a Thassa's Oracle win, the other copies are made only in the end-of-turn window before its own turn, and it never copies a card-less token (valued 0); (10) the hold checks the reserve against casts only (an activated ability or an equip can spend it; cheap tutors are exempt; flash creatures in the window come before the copy by sampling), and its Grand Abolisher and Myrel projection assumes the seat before the AI's, which can be wrong after a skipped turn; (11) the valuation ignores second-order effects: Haliya's life and an opponent's draw punisher against Karn's five cards; (12) every FC_ constant, COPY_PLAYABLE and the hold's default are PROVISIONAL (T6): a sim run decides the hold; (13) the registered options hook changes how the Crystal itself is valued (its cast priority in the Karn seat, opponents' threat view and Pithing Needle choices), unmeasured; (14) the AI's attack-planning estimates (ai/brain.rs, ai/ismcts.rs, ai/pool.rs) read raw sick, so they do not count a hasty sick creature such as a copy as an attacker when planning, although the real attack declaration does (T1). Not measured: no sim has run with the card (the overnight arms AI_CRYSTAL=0, AI_CRYSTAL_HOLD=0 and the default are queued, and the before and after drift of the {T}-haste change). tests/cards_fire_crystal.rs, tests/ai_fire_crystal.rs, tests/token_copy.rs, tests/haste_tap.rs"
+
+["Draconic Visitor"]
+tags = "pow=5 tgh=5 fly bomb=6"
+dsl = []
+status = "Full"
+note = "artifact-token replacement with 5/5 red flying Dragons; iterative Ganax loop, token doublers once. Limits: mandatory loop without a damage outlet stops after its first batch (visitor_loop_no_outlet), rather than a draw; TOKEN_CAP bounds prevented-damage loops; direct Blood/Xorn writes and artifact token copies bypass replacement; creation-specific tapped/attacking state is not retained by the raw-token driver; Academy Manufactor replacement ordering is not chosen."
+
+["Mycosynth Golem"]
+tags = "pow=4 tgh=5 bomb=7"
+dsl = []
+status = "Full"
+note = "affinity for artifacts on this spell, and one additional affinity instance per live Golem for your artifact creature spells; complete artifact count includes artifact lands and all artifact token counters and DataKey::Artifact tokens. Named limit: Mycosynth Lattice's all-permanents-are-artifacts layer is not modelled. Karn's existing upkeep counter is unchanged."
+
+["Hall of Echoes"]
+tags = "c=C"
+dsl = []
+status = "Full"
+note = "{T}: {C}; {5}: this land becomes a copy of a creature you control until end of turn, without entering, retaining its physical land card; legend rule disabled for your permanents this turn; reverts before turn-boundary SBAs and unattaches Equipment. Named limits: no copies of tokens without a card; AI declines animated lands and zero-toughness copies, and makes no defensive activation on an opponent's turn."
+
+["Quicksilver Amulet"]
+status = "Full"
+note = "{4}, {T}: you may put a creature card from your hand onto the battlefield (card code, impls/karn_cards.rs: amulet_put, amulet_resolve, amulet_options, amulet_go; the person's option is gaps_a.rs amulet_person). Any time its controller has priority, not a mana ability; Karn's upkeep mana pays it (it only bars nonartifact spells). The card comes from the hand only (never the command zone, graveyard or library) and enters untapped and summoning sick under its owner's control; it is not cast, so no cast trigger (Cityscape Leveler's on-cast trigger does not fire, its attack trigger does), no counterspell, no tax; enters triggers, replacement effects and the legend rule apply. A person picks the creature as the ability resolves, or none. AI (PROVISIONAL: untuned by any sim): in its own second main phase and in the end-of-turn window (an opponent's end step, at instant speed), when the Amulet is untapped and {4} can be paid; it puts in the best creature card costing more than {4} that it cannot cast now (not affordable, forbidden by a lock, expected to be countered as it is cast, or, at the end-of-turn window, any sorcery-speed creature even when payable) (Blightsteel Colossus first while an opponent lives, then mine.rs sneak_worth: card worth, enters value, half the power), never the twin of a legendary creature it controls, and never while another castable card in hand (an instant or flash card at the window) is one its deck's AI wants to play; the cast priority of the Amulet itself is the generic one. Tests: tests/cards_quicksilver_amulet.rs, tests/practice_quicksilver_amulet.rs"
+
+["Thran Weaponry"]
+status = "Full"
+note = "Echo {4}; may stay tapped through its controller's untap step; {2}, {T}: each activation that resolves while it is tapped is its own continuous effect, +2/+2 for the creatures on the battlefield as it resolves (both sides; a creature that enters later gets nothing from it, CR 611.2c) for as long as it remains tapped, so activations stack (+2n/+2n on a creature that all n covered); one that resolves while it is untapped, gone or phased out does nothing. Each effect is a record of its creatures in DataKey::Pump on Weaponry, read by the creature_pt hook weaponry_pt; the records are discarded for good when Weaponry untaps, leaves or phases out (kr_weaponry::end_expired from life::check_state, after every ability effect and copy while a pump exists (kr_weaponry::boundary in stack::ability_run_w), in the planner's next-turn forecast and at the end of the untap step; untapped for the Keys, Unwinding Clock and a new activation), so a later re-tap or phase-in revives nothing, and Static Orb's untap-and-retap is not an untap (card code impls/kr_weaponry.rs; person's option human/abilities.rs weaponry). Echo: due at the upkeep of a controller it has not been handled for (DataKey::Echo names the controller it was last handled for; a change of hands clears it, kr_weaponry::control_changed, so a steal and return makes it due again; an upkeep at which Weaponry has no abilities or is phased out marks it handled, echo_lapse), a person is asked to pay {4} (Karn's mana pays), the AI pays only when it holds a Voltaic Key or Galvanic Key (battlefield or real hand) and Karn is out, and orders Karn's mana trigger before the echo; a permanent that changed hands in response is not sacrificed by the old controller. Untap step: a person is asked while Weaponry has its abilities, the AI always untaps; Unwinding Clock's untap in an opponent's untap step ends the pump. Costs use Forensic Gadgeteer's discount. AI (PROVISIONAL: untuned by any sim): only the lethal loop, and only if it kills the last opponent, or the AI controls an Unwinding Clock, or a Key on the battlefield is held back with its mana in reserve (one activation fewer) to untap Weaponry at the end of combat (kr_weaponry::end_of_combat; if that Key is countered or removed the pump stays until Weaponry untaps), so the pump does not stay on the surviving opponents' creatures. Named limits of the gate: (L1) under condition 1, if the last opponent survives after the loop (a response to the kill), the pump stays on their creatures through their turn and a Key left over is not used to end it; (L2) the held Key and the reserved mana are protected only during the loop's own payments, so a later AI payment between the loop and the end of combat (a may-pay trigger, a ward) can spend either and the pump then stays; (L3) condition 3 needs a Key on the battlefield and gives one activation fewer, so there are fewer kills in a four-player pod; (L4) the untap at the end of combat also ends the pump for the AI's own creatures that survived damage only because of it; (L5) with attackers split over several defenders the pump started against the first defender is already on when the next defender declares blocks. (kr_weaponry::weaponry_pump_lethal, after blockers are declared, when the unblocked damage then kills the defender by the engine's own checks: fog, prevention, Gisela, shields, a player who can't lose, Angel's Grace, Phyrexian Unlife and Serra's emblem on the life branch; 21 commander damage and life apart; one activation alone is enough when it is lethal), every activation put on the stack before any resolves, an untapper in response to each, Weaponry and the Keys (a Key cast in the loop too) reserved so the mana engine cannot spend them; a Galvanic Key in hand counts only if it could enter untapped, target Weaponry and activate; the loop stops spending if a response (to an activation, a Key's untap or the Key spell) makes the planned pump no longer lethal. Disruptor Flute's activation lock applies to Weaponry and both Keys. Cast value: card code (weaponry_prio: 40 with its commander on the battlefield and a Key on the battlefield or in the real hand, else 0). The person gets priority on their own activation when they hold a ready Key, a flash Galvanic Key in hand or an untapped Weaponry, and can run the loop by hand. Named limits: infect and toxic attackers and trample past blockers are not counted in the lethal sum; retargeting a Key's untap (Deflecting Swat) is not supported by the ability wrapper; an effect that untaps and re-taps Weaponry inside one resolution is seen only at the next state check; the weaponry_pt read scans all permanents once a pump has resolved. Tests: tests/cards_thran_weaponry.rs, tests/practice_thran_weaponry.rs"
+
+["Galvanic Key"]
+status = "Full"
+note = "Flash; {3}, {T}: untap target artifact (any artifact, an opponent's too, itself too). Card code impls/kr_weaponry.rs (the AI uses it only in the Thran Weaponry loop, casting it with flash when it holds it there, and casts it with flash in the end-of-turn window: flash_eot; cast value galvanic_prio: 45 with its commander on the battlefield); the person's option is human/abilities.rs galvanic_key, picking any tapped artifact (artifact lands too) it can legally target (own shroud and protection count) and the Key itself, paying an opposing artifact's ward, refused (nothing spent) when it is tapped, lost its abilities, summoning-sick as an animated artifact or the pool is short; the cost is Forensic Gadgeteer-discounted; the target is checked again as it resolves. Tests: tests/cards_thran_weaponry.rs, tests/practice_thran_weaponry.rs"
+
+["Planar Bridge"]
+dsl = [] # the compiled search (a generic activated ability) would run next to the card code (impls/kr_bridge.rs)
+status = "Full"
+note = "{8}, {T}: search your library for a permanent card (anything but an instant or a sorcery), put it onto the battlefield, then shuffle. It is not cast: no cast trigger, counterspell or commander tax (a land goes in through the land-entering path with landfall, any other permanent through zones::enter with was_cast false, so its enters effects, as-enters replacements and the legend rule run; a creature comes in summoning sick). Karn, Legacy Reforged's upkeep mana pays the {8} (artifact-only mana may pay any ability cost), for the AI and for a person's pool; Forensic Gadgeteer and Power Artifact reduce it. Card code impls/kr_bridge.rs; the person's option is human/karn.rs planar_bridge (the whole library, find nothing allowed). AI (PROVISIONAL: untuned by any sim): activates at any of its windows when the {8} is payable and the best card is worth 30 or more of 100 (kr_bridge::fetch_value): the missing half of Dark Depths + Thespian's Stage (100, or 60 with the other half in hand; never one half with the other out of reach), Blightsteel Colossus (95 with Lightning Greaves out, or Swiftfoot Boots out with {1} to spare; 85 at the end step before its turn; else 40), Platinum Angel (90 when the table threatens to win, else 25), Darksteel Forge (80 with a destroy sweeper on an opponent's board or in a graveyard and four artifacts, else 6), Mycosynth Lattice or Karn, the Great Creator for the lock (75 with the other half out), Emrakul, the Exigent Doom (56) and Kozilek, Butcher of Truth (54) (15 more with haste or at that end step), Wurmcoil Engine (40), Ulamog, the Defiler (58, only with a card of mana value 6 or more in exile); never The One Ring or Walking Ballista; any other nonland permanent by worth (35 at most); no other land. Named limits: the AI cannot answer a sweeper on the stack with the Bridge (Forge is fetched on what is visible); Opposition Agent's control of the search is not modelled; the fetched Eldrazi's own enters effects (Ulamog's counters and annihilator X, Kozilek's annihilator) are those cards' models, not the Bridge's. Tests: tests/cards_planar_bridge.rs, tests/practice_planar_bridge.rs"
+
+# --- trostani: hand-written in rust/crates/sim-core/src/impls/trostani_counters.rs, trostani_life.rs and trostani_misc.rs
+# (the compiled output of these five is wrong or incomplete for the deck; statuses are applied when each batch lands)
+["Trostani, Selesnya's Voice"]
+dsl = [] # the compiled life trigger would fire next to the card-code one, and populate does not compile
+status = "Full"
+note = "Whenever another creature you control enters, you gain life equal to its toughness (card code, impls/trostani_life.rs: an Etb hook, plus tokens_enter/enter_queues so each creature token is its own trigger; not for herself; the toughness is read as the trigger resolves, last known if it left). The trigger is marked late (CardImpl::late, engine/stack.rs late_order): it resolves after the other triggers of the same entering (Emiel's counter, Archangel of Thune's gain), in both resolve paths. {1}{G}{W},{T}: populate (the AI's option: at an opponent's end step, and in its own main phase only when a Cathars' Crusade or Archangel of Thune is out or the copy takes it to 40/50 life with Felidar/Test; zur::populate: zones::token_copy_of, copiable values only, no counters, doublers apply; picks by what the copy would be, toughness double while she or the Avatar is out). Practice mode: a person may populate at any time they can pay {1}{G}{W} with a creature token to copy, and chooses which token (zur::populate asks when there is more than one; Felidar Retreat's and Elspeth's tokens included)."
+
+["Branching Evolution"]
+dsl = [] # it compiles as Doubling Season's counters rule (every kind of counter on every permanent); it doubles +1/+1 counters on your creatures only
+status = "Full"
+note = "+1/+1 counters put on a creature you control are doubled (each copy is its own doubling, ordered with the other counter effects); loyalty, -1/-1 counters, noncreatures and opponents' creatures are not (repl.rs ReplFx::Branching)"
+
+["Conclave Mentor"]
+dsl = [] # the "plus one" replacement does not compile and the dies line compiles to the wrong target
+status = "Full"
+note = "+1/+1 counters on your creatures: one more (Hardened Scales' replacement, ordered best with the doublers); dies: you gain life equal to its last-known power (impls/trostani_counters.rs)"
+
+["Treebeard, Gracious Host"]
+dsl = [] # the lifegain trigger puts counters on a Halfling or Treefolk only
+status = "Full"
+note = "Trample and ward {2} from the keyword line. When it enters, two Food (token doublers apply). Whenever you gain life, that many +1/+1 counters (the life really gained, one trigger per gain event, counters through repl::put_counters so doublers apply) on a Halfling or Treefolk you control: the AI picks Treebeard, else the Halfling/Treefolk with the most toughness (an opponent's Treefolk is never chosen). impls/trostani_life.rs. Practice mode: a person picks the Halfling or Treefolk when there is more than one."
+
+["The Doctor, EMH"]
+dsl = [] # "target creature, then each creature you control with a counter" needs the card-code two-step
+status = "Full"
+note = "enters: a +1/+1 counter on target creature (AI: its own creature with no counter), then one on each creature you control with a counter on it; fizzles whole if the target is illegal; every placement through the counter effects (impls/trostani_counters.rs)"
+
+["Gavony Township"]
+paths_ok = "card code: the activation and its AI use are the land_options hook (impls/trostani_counters.rs), which takes the compiled activated ability out of the AI's offers; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+status = "Full"
+note = "{2}{G}{W},{T}: a +1/+1 counter on each creature you control, paid by other lands; the AI uses it at an opponent's end step with 2 or more creatures, or before its combat with 3 or more, valued by the counters that really go on (impls/trostani_counters.rs land_options)"
+
+# --- trostani: statuses of the batch A, B and C cards (impls/trostani_counters.rs, trostani_life.rs, trostani_misc.rs)
+
+["Kalonian Hydra"]
+status = "Full"
+note = "enters with four +1/+1 counters (a placement: the doublers apply); attack trigger: each creature you control with +1/+1 counters gets that many more, one placement per creature (Doubling Season makes N into 3N); impls/trostani_counters.rs"
+
+["Verdant Sun's Avatar"]
+status = "Full"
+note = "Whenever this creature or another creature you control enters, you gain life equal to that creature's toughness (card code, impls/trostani_life.rs; the same shape as Trostani with itself included; tokens one trigger each; resolves late, reads toughness on resolution, so with Archangel of Thune out the second gain reads +1)."
+
+["Test of Endurance"]
+status = "Full"
+note = "At the beginning of your upkeep, if you have 50 or more life, you win the game: checked as it triggers and again as it resolves (t45_heliod_zur.rs life_win_upkeep, shared with Felidar Sovereign's 40)."
+
+["Rhox Faithmender"]
+status = "Full"
+note = "Lifelink; life gain doubled (compiled, repl::lifegain_mod: applied after the +1 effects of Angel of Vitality and Cleric Class; two copies multiply, 3 -> 12). Tested in tests/cards_trostani_life.rs."
+
+["Elder Gargaroth"]
+tags = "pow=6 bomb=6 reach vig trample"
+dsl = []
+status = "Full"
+note = "reach, vigilance, trample; whenever it attacks or blocks, one of: a 3/3 Beast, 3 life, a card (the AI: life when that reaches Felidar's 40 or Test's 50, a Beast with Trostani, Verdant Sun's Avatar or Cathars' Crusade out or no other creature, else a card)"
+
+["Sunblast Angel"]
+status = "Full"
+note = "flying; enters: destroy all tapped creatures (every player's, ours too, indestructible ones survive); the AI casts it only when nothing of ours would be tapped (the payment included) or their tapped creatures are worth clearly more (cast rule in trostani_misc, tested)"
+
+["Aetherflux Reservoir"]
+status = "Full"
+note = "gain 1 life per spell cast this turn on each cast; pay 50 life: 50 damage to any target; the AI shoots only when the shot kills an opponent (life 50 or less, not hexproof, no damage prevention such as Glacial Chasm, not unable to lose such as Platinum Angel) and leaves it alive (life 51 or more), and holds the life when a controlled Felidar Sovereign (40) or Test of Endurance (50) would win at its next upkeep, unless the shot wins now (impls/trostani_misc.rs); practice mode as before"
+
+["Cloudshift"]
+status = "Full"
+note = "blink a creature you control; the AI uses it against targeted removal in the trostani deck (and Karn's), else as before"
+
+["Wall of Omens"]
+status = "Full"
+note = "defender (enforced for the AI's attackers); enters: draw a card"
+
+["Wildwood Scourge"]
+status = "Full"
+note = "enters with X +1/+1 counters (a placement: the doublers apply); whenever one or more +1/+1 counters are put on another non-Hydra creature you control (a placement, or entering with counters, undying included), a triggered ability goes on the stack and it puts a +1/+1 counter on it through the doublers if it is still the same permanent, once per placement event (TrigAct::Scourge, repl::scourge_grows, impls/trostani_counters.rs)"
+
+["Tombstone Stairwell"]
+types = "E"
+tags = ""
+dsl = []
+status = "Approximate"
+note = "Cumulative upkeep {1}{B}: at its controller's upkeep, after the token trigger, an age counter, then pay {1}{B} for each counter or sacrifice it (sacrificed through die: Korvold-style sacrifice triggers fire, and its leaves trigger destroys that upkeep's Tombspawn at once). At the beginning of each upkeep (every player's, its controller's too), if it is on the battlefield and phased in, each player in turn order from the active player creates a 2/2 black Zombie token with haste named Tombspawn for each creature card in their own graveyard (one effect: every player's count is fixed first and the triggers the tokens queue wait until all of the tokens exist; the token hooks that run as a player's tokens enter, Terror of the Peaks' damage and Mirkwood Bats' drain, still happen then, but a creature they kill no longer changes a later player's count; exile and Rest in Peace give none; the tokens are made through make_tokens, so doublers, Mirkwood Bats' creation drain, Chatterfang, Terror of the Peaks and the other token hooks see them). The token's origin is DataKey::Tombspawn (the Stairwell); a token copy of a Tombspawn is not marked and stays. At each end step (any player's) and when it leaves the battlefield, all its Tombspawn are destroyed as one batch (simultaneous deaths: Grave Pact's edicts find real creatures; they can't be regenerated; an indestructible one survives; Rest in Peace exiles them; a phased-out one waits). A destroy is not a sacrifice. Two stack items at the controller's upkeep, tokens first, then the payment (a person cannot reorder them). AI rules (all PROVISIONAL, never tuned by a sim; named consts in impls/marchesa.rs; JD accepted them 2026-12-01): cast (prio) 0 below STAIR_MIN_GY=3 creature cards in your graveyard, under Rest in Peace, with neither a death payoff nor a free outlet, or when one round of the engine is worth under STAIR_CAST_MIN=6.0 (cycle = alive seats x (own creature cards x (death value + Mirkwood Bats' creation drain + STAIR_FODDER=0.3 fodder) + opposing creature cards x (Blood Artists + Syr Konrad per opponent)) minus the threat of the opposing Zombies: their creature cards x 2 / opponents x STAIR_LIFE_WEIGHT=0.5, times STAIR_PROPAGANDA=0.3 with Propaganda out; Marionette Apprentice is added to the death value here only); priority STAIR_PRIO=60, STAIR_PRIO_CRAWLER=72 when Gravecrawler (in the graveyard or out), Phyrexian Altar and a death payoff are there and no other Zombie; the current Marchesa list has no Gravecrawler (it left on 2026-12-01), so that branch does nothing there. Pay: only up to STAIR_AGE_CAP=3 age counters and only when cycle >= STAIR_PAY_RATIO x 2 x age (STAIR_PAY_RATIO=1.5; 2 mana per age counter); short of mana, the AI sacrifices its fresh Tombspawn to Phyrexian Altar (a {B} first) or Ashnod's Altar ({C}{C}) until it can pay. A doomed Tombspawn's sac_worth is STAIR_DOOMED=0.1 of its value (edicts, Priest of Forgotten Gods and the aristocrat outlets take it first); doomed tokens (marked, Stairwell on the battlefield and phased in) always attack (brain filter_attackers, pool attack_filter); a survivor of a departed or phased-out Stairwell is an ordinary token; a Skullclamp is put on a doomed Tombspawn in the second main phase, once per Skullclamp per turn and never on an indestructible token (the clamp's -1/-1 is modelled as the token's death, so the two cards are drawn early, at the clamp rather than at the end step), and not while the clamp's controller has an edict and an opponent holds a doomed token and a real nontoken creature (the clamp's death is not simultaneous with the destroy; common::edict_penalty); at each end step, before the destroy, each AI seat sacrifices its own doomed tokens through its free outlets while the sacrifice adds more than the destroy alone (outlet gain, Mirkwood Bats' sacrifice drain) and more than the edict penalty (its Grave Pact would eat the opponents' doomed tokens instead of real creatures: common::sac_doomed). pval STAIR_PVAL=4.5 so opposing removal aims at it. A person is asked to pay {N}{B}... at the cumulative upkeep (human::mana::pay_cost_ask) and may sacrifice Tombspawn to their outlets in any priority window, in response to the end-step trigger included. Limits: L1 the World rule (two World enchantments both stay) is not modelled; L2 a Tombspawn left on the battlefield when its Stairwell's controller is eliminated stays (the elimination removes permanents without a leave event); L3 the token trigger always resolves before the cumulative upkeep payment (a person cannot choose the order); L4 the AI's in-response sacrifices happen as the end-step trigger resolves, with triggers resolved before the destroy, not as separate priority passes (no other player can respond between them); L6 not built: opposing Tombspawn seen on its controller's turn count in the AI's danger reading although they die at its end step; L8 not built: Divine Visitation turns the Tombspawn into unmarked 4/4 Angels that stay, and they keep the token spec's sick = false, so they can attack that turn (Zurgo list only); L9 tokens are named Token in log lines and trigger text written while they are made, and Tombspawn right after; L10 every AI number above is provisional; L11 Marionette Apprentice is in the Stairwell's own value (cast and pay rules) but not in the shared death-value table (common.rs DEATH_DRAIN), which every deck reads, so the aristocrat outlets elsewhere still do not count it; U1 if the active player is eliminated during its own turn the engine runs no end step, so Tombspawn made at that player's upkeep live into the next turn (an existing engine behaviour for every dead active player); U2 a person with too few lands and an Altar must make the Altar mana in the trigger window before the cumulative-upkeep payment resolves; there is no later prompt; U3 the token hooks that run as a player's tokens enter (Terror of the Peaks' damage, Mirkwood Bats' drain) happen as that player's tokens enter, not after every player's tokens exist, so what they do is seen by the later players' tokens and triggers but not by the counts, which are fixed first."
+
+["Eldrazi Monument"]
+types = "A"
+tags = ""
+dsl = [
+  { type = "static", static = "anthem", pow = 1, tgh = 1, filter = { type = "creature", controller = "you", other = false } },
+  { type = "static", static = "keyword", keyword = "flying", filter = { type = "creature", controller = "you" } },
+  { type = "static", static = "keyword", keyword = "indestructible", filter = { type = "creature", controller = "you" } },
+]
+paths_ok = "compiled: +1/+1, flying and indestructible for the creatures you control; card code: the upkeep sacrifice (sacrifice a creature, else this artifact) and the AI (impls/marchesa.rs)"
+status = "Approximate"
+note = "Creatures you control get +1/+1 and have flying and indestructible (compiled statics: layers 6 and 7c, tokens and creatures that enter later included; the Monument itself is not indestructible). At the beginning of your upkeep (not an intervening if: it resolves even if the Monument has left): sacrifice a creature (die with sac: death and sacrifice payoffs fire, indestructible does not stop it), or, with none you can sacrifice, this artifact. The trigger is marked late, so it resolves after the controller's other upkeep triggers (the Stairwell's tokens and cumulative upkeep, Ophiomancer's Snake). The AI sacrifices by tiers: a token or a borrowed creature, then one that comes back (Marchesa's return, Mikaeus's undying, printed undying), then the rest, a key piece last (the commander, Mikaeus, Yawgmoth), then the lowest sacrifice value; a person is asked. Cast rule: never with fewer than two creatures and one expendable, unless Ophiomancer or a live Stairwell with creature cards in the graveyard makes a body first (MON_PRIO 55; 62 with 4 or more creatures, MON_PRIO_WIDE; 80 when its own Tombspawn are doomed now, MON_PRIO_STAIR). Removal value MON_PVAL 5.0, plus MON_PVAL_STAIR 3.0 while its controller holds Tombspawn of a live Stairwell. With the Monument out: an indestructible Tombspawn is not doomed (not destroyed at the end step, not sacrificed to outlets there, not forced to attack); a creature under it is worth MON_KEEP 1.0 more to its controller's sacrifices (a creature with a +1/+1 counter that Marchesa returns takes the return branch of sac_worth first and gets no +1.0: intended, it comes back); the Stairwell is let go after one round once the AI's own Tombspawn are made (STAIR_MON_PAY_AGES 0), is worth STAIR_MON_KEEP 1.5 a kept token in its cycle value and is cast at STAIR_PRIO_MON 70 without a payoff or outlet. Gated on a live Monument (g.monument_deck, one bool otherwise): Toxic Deluge kills its creatures through toughness (sba), the wipe look-ahead (WipeRule::hits, wipe_eval) and Austere Command's mode choice (wipe_modes) do not count its indestructible creatures as hit by destroy, damage and Austere Command's creature modes, a wipe that destroys the Monument together with its controller's creatures destroys it last (wipe_victim, and the compiled destroy-all effect while some library holds a Monument; CR 701.8: they go together, indestructible is checked first), its fliers always attack (filter_attackers: a design choice inside a PROVISIONAL rule, it sends the whole indestructible board in and keeps no blockers back), the danger reach and the attack filter (an indestructible attacker is not safe against a blocker with infect or wither and the power to use it) read its flying and indestructible, an indestructible blocker is a safe block (ai_blocks: no random draw; not against infect or wither, whose -1/-1 counters kill it, and the same for a counters blocker against an indestructible attacker), and Mikaeus + Triskelion needs an outlet. All AI numbers are PROVISIONAL (named consts in impls/marchesa.rs). Limits: M1 the AI's sacrifice always resolves after its controller's other upkeep triggers (a person orders freely); tag-driven upkeep token makers (Tag::Tokup) run after it and cannot pay it, none are in the Marchesa list. M2 the indestructible-aware AI reads, the Deluge kill and the Triskelion outlet rule are gated on a live Monument; other indestructible sources (Heroic Intervention, Darksteel Forge) keep today's behaviour there (a ticket). M3 Toxic Deluge cast by an AI still kills every creature (the engine's X approximation); under the Monument it kills through toughness. M4 the AI's look-ahead reads Ruinous Ultimatum as a creature-only destroy (it does not count the Monument or the Stairwell it destroys); the spell itself destroys all of them and, after the Monument-gated ordering fix (the Monument goes last), creatures under the Monument survive (the look-ahead reading is pre-existing). M5 no in-response sacrifice when the Monument is removed: Tombspawn that are doomed again are sacrificed by the end-step pass instead. M6 damage does not accumulate on creatures (pre-existing). M7 the fodder tier for printed undying does not read returns_left: a creature already returned this turn may be ranked as coming back once more. M8 the removal bonus while the Stairwell is out is flat: it does not read what the opponents hold. M9 with the Monument out the AI always lets the Stairwell go after one round (STAIR_MON_PAY_AGES 0): it cannot see whether the table holds an artifact answer. M10 the AI gates read g.monument_deck, set at game start from the libraries: a Monument that appears from elsewhere would get the rules but not the AI reads. M11 good_blockers (attack planning) does not know about indestructible blockers or attackers (ai_blocks does). M12 Kindred Dominance's look-ahead counts indestructible creatures as hit (pre-existing; only the urdragon seat plays it). M13 the Stairwell's AI (cast value, pay rule) reads only its own controller's Monument, not another seat's (a stolen Monument, a mirror): P1's Tombspawn become indestructible under P1's Monument and the Stairwell's controller's AI does not see it. M14 the same for an opposing Stairwell with your Monument (no pool deck plays the Stairwell, so only a mirror or a stolen Stairwell shows it). M15 controls_named (used by monument_prio's Ophiomancer test) does not check neutered, so a neutered Ophiomancer still counts as an engine. M16 Nevinyrral's Disk and Oblivion Stone (karn_cards::run_inner) do not order the Monument last: they destroy one at a time and would kill the creatures that come after it; only JD's Karn deck plays the Disk and no pool deck plays either, so no Marchesa opponent reaches it"
+
+["Thraximundar"]
+tags = "leg pow=6 tgh=6 haste"
+dsl = []
+status = "Full"
+note = "haste, 6/6, a commander (command zone, tax); card code (impls/thraximundar.rs): whenever it attacks, the player it attacks (its own target in a split attack) sacrifices a creature of their choice, even if it has left or changed control by then (the AI gives up the creature it values least, a person is asked); whenever a player sacrifices a creature (an outlet, an edict, a cost, any player's, a creature token too), a separate trigger each, you may put a +1/+1 counter on it; Food, Treasure, Clue and Blood tokens, noncreature permanents and anything destroyed give none, and a land gives none, an animated land that is sacrificed included (L2); the AI declines the counter only while its own Mikaeus, the Unhallowed is out and it has no counter yet (a counter turns its undying off). Mikaeus's undying can return a commander (engine/zones.rs die_rest: the commander comes back as a commander with a +1/+1 counter, no extra tax). Limits (JD accepted all on 2026-12-02): L1 if control of him changes while a counter trigger is queued, the counter choice goes to the new controller (the hook reads the source's current controller; F3). L2 a sacrificed animated land gives no counter (a land sacrifice carries the card, not the permanent: Sacrificed::Card, which thrax_sacrifice does not count; F5). L3 Rest in Peace and Hushbringer drop the Sacrifice event for every card that listens for it, on the death path, not only for him (engine/zones.rs die: the Rest in Peace exile path and the repl::hushed early return skip die_triggers, where Event::Sacrifice is sent; shared and pre-existing, Mirkwood Bats misses its drain the same way; F6, F7). L4 Mikaeus-undying gaps for a commander (all in engine/zones.rs die_rest unless named): a destroy-all that kills Mikaeus first loses the undying granted to him (a sequential wipe, engine/removal.rs, shared and pre-existing; F8); the undying return overwrites counter replacement and prohibition effects, so Doubling Season gives one counter instead of two and Solemnity gives one instead of none (the AI return path sets plus = 1 after enter; F10); a commander borrowed by an opponent cannot use that player's Mikaeus (the x.orig == p test; F11); the AI cannot undie a commander a second time after its counter is removed (the persistent undying marker blocks the AI branch; F12); a human owner is not offered the command-zone choice when undying returns him (the engine never offered it for creature commanders; F9). L5 the small engine change in engine/zones.rs die_rest (the `!is_cmd_card` test is gone and the returned permanent keeps is_cmd) that lets a commander return through Mikaeus's undying; only a non-Human commander under Mikaeus is affected (the other Mikaeus decks have Human commanders, which Mikaeus excludes), and the ordinary keyword undying and persist branch still excludes commanders. L6 AI: it declines his counter while its own Mikaeus is out and he has no counter, even with Marchesa out, and even when the counter would be lethal commander damage (declines_counter in impls/thraximundar.rs; F13); the opponents' value table has no threat rating for him (the PVAL table, impls/common.rs; they rate him from tags alone: power 6, legendary, haste); and its sacrifice valuation does not count the counter he gains (sac_worth in engine/zones.rs, and sac_doomed and sac_before_wipe in impls/common.rs, with the wrapper in cardcode.rs: none of them prices the counter he gains, so the AI's sacrifice choices ignore it)"
+
+["Liliana the Repentant"]
+tags = "leg human pow=2 tgh=2"
+dsl = []
+status = "Full"
+note = "2/2 Human Warlock (a Human: Mikaeus gives it no undying). Whenever another creature or planeswalker you control enters, mill two cards (impls/self_mill.rs): mandatory, a stack trigger; cast, returned (undying, Marchesa, the exhaust, Sauron's token copy) and every creature token enter it, one trigger per creature token (a Treasure, Clue, Food or Blood token none); a new Orc Army made by amass fires it too (engine/zones.rs amass -> self_mill::army_entered; the trigger waits for the next stack window so the 0/0 Army has its counters); Elesh Norn blanks and Panharmonicon doubles it, Hushbringer blanks it for creatures but not planeswalkers. Exhaust {5}{B}, sorcery speed, once per object (DataKey::Exhausted: a Liliana that returns, blinks or is copied is a new object and can exhaust again): the target creature or planeswalker card in your graveyard is chosen as it is activated, and if it is gone when the ability resolves nothing happens, no counter either; then a +1/+1 counter on her if she is still the same object on the battlefield; a copy of the ability (Rings of Brighthearth for a person, Peter Parker's Camera for the AI) chooses again, the AI leaving the original's card to the original. A person sees the exhaust whenever she is unexhausted at sorcery time and is told why it cannot be done (no card, no mana) before paying; a person is never offered the sacrifice. AI (all numbers PROVISIONAL, named consts in impls/self_mill.rs): cast priority 58, 0 with 30 or fewer cards in the library, under Rest in Peace or with a Tombstone Stairwell live or castable; the exhaust takes the best card by score (completes a catalogued loop 11, Thraximundar in main 1 8, in main 2 6, Grave Titan 7, Mikaeus/Sauron/Marchesa 6, Yawgmoth/Nicol Bolas 5, Syr Konrad 4.5, Sorin 4, else the enters value plus half the power, 0.3 of that for a card already waiting on Marchesa's return) at a score of 4 or more, and skips a legendary card it already controls (a person may choose it); the play rule from the guide: it sacrifices her through a free outlet (Blood Artist, Syr Konrad and Thraximundar see it) at 25 or fewer cards in the library, with a Tombstone Stairwell live or castable, or under Rest in Peace, after the exhaust in its own main phase while the exhaust is usable and the library has 10 or more; Tombstone Stairwell is not cast while she is out and no free outlet is (impls/marchesa.rs stairwell_prio), and Marchesa returns her first at the end step. Limits (JD accepted all on 2026-12-02): L1 the catalogued loops (Mikaeus + Triskelion, Yawgmoth with undying creatures) resolve in the sim as one result, so her mill is never applied per iteration: the sim cannot deck the pilot inside a loop and never tests the guide's \"sacrifice her before a loop\" rule; L2 the AI removes her only through a free sacrifice outlet: with none she stays below 25 cards and every creature that enters keeps milling two (the AI then also holds the Stairwell); L3 apart from her own rule the AI's other self-mill and draws ignore the library size: Stitcher's Supplier's death mill, the enter mills of the fillers once cast, Skullclamp, Priest of Forgotten Gods, single Yawgmoth activations (only casting Liliana, Stitcher's Supplier, Dark Matter Manipulator and Unmarked Grave stops at 30 cards; Syr Konrad's own mill keeps its 8-card floor); L4 Syr Konrad's clause for a creature card leaving a graveyard is not modelled (his record), so her exhaust, Marchesa's returns and Sauron's exiles do not ping; L5 a new Orc Army is the one token path that fired no enters event before: a new Orc Army fires no Etb/TokensEnter event for any other card (Kindred Discovery and Mirkwood Bats have their own calls in engine/zones.rs); only her trigger is wired to it; L6 Tishana's Tidebinder: when its enters trigger counters the entering creature's own ability, the engine skips every other permanent's enters hook, so her mill is silenced as well (engine/zones.rs `quiet`, shared with Venser; no Tidebinder is in any deck of data/decks.json); L7 `zones::mill` ignores Rest in Peace (no `repl::no_graveyard` check), so her mills, Stitcher's Supplier's, Syr Konrad's and the turn-based mills put cards into the graveyard under it, while Dark Matter Manipulator's compiled enter mill exiles them; the AI sacrifices her under Rest in Peace, so only the triggers before that are affected (one pool deck, zur-esper-enchantment-control, has it; it is t5, outside the marchesa deck's t3-t4); L8 a creature token that dies at once to 0 toughness gives no trigger (engine convention of `hooks::queue_etb_per_token`, shared by every token-enters hook; no token this deck makes has toughness 0); L9 a person's Unmarked Grave, Entomb or Buried Alive ignores an opponent's Opposition Agent (human/choices.rs fill -> search never calls agent_for); the AI's paths honour it; Opposition Agent is in prosper-rakdos-exile-treasure (t4) and zur-esper-enchantment-control (t5), so only practice games are touched"
+
+["Unmarked Grave"]
+status = "Full"
+note = "hand-written (impls/self_mill.rs) for outside decks: cast in a main phase when a nonlegendary creature card is worth binning for this deck (Triskelion with Mikaeus out or in hand 10, Grave Titan 7, Grim Servant 5, Priest of Gix 4, else the enters value; at least 3) and a Liliana the Repentant (out and unexhausted, or in hand with the mana for both) or a Sauron is there, or it makes the third creature card a Tombstone Stairwell in hand needs; never at 30 or fewer cards in the library, with two cards the exhaust wants already in the graveyard, or under Rest in Peace; never a legendary card (the `leg` tag decides); on the AI's paths Opposition Agent takes what is searched for (a person's path does not: L9 of Liliana's note); the library is shuffled. The card found goes into the graveyard through Event::CardsToGy in every path (Syr Konrad pings once for a creature card), in the AI's and a person's. JD's main decks keep their own plan and a person picks by hand (ai::seph_fill_resolve, human::choices::fill). The pick list is AI policy (PROVISIONAL), not rules"
+
+["Stitcher's Supplier"]
+status = "Full"
+note = "1/1 Zombie (Mikaeus gives it undying: each return mills again); mills three cards as it enters (an enters trigger) and three as it dies (once for each time it dies: Teysa-style doublers count; none under Rest in Peace or Hushbringer), engine/zones.rs; the death mill runs before the card reaches the graveyard and is not a trigger on the stack (no response); never attacks. AI (the marchesa deck): cast priority 56 on turns 1-4 and 40 later, 0 with 30 or fewer cards in the library or under Rest in Peace (PROVISIONAL, impls/self_mill.rs); its mills are not library-aware once it is cast"
+
+["Doctor Doom, Unrivaled"]
+tags = "leg pow=4 tgh=4"
+dsl = []
+status = "Full"
+note = "{T}: draw a card and lose 1 life; you win the game if your library has no cards in it (impls/library_out.rs: doom_ready, doom_activate, the options and upkeep hooks; the lifelink keyword is from the card data). The ability goes on the stack through the table's ability window: an ability counter (Tishana's Tidebinder) stops it, removal in response does not; the draw, the life loss and the win check happen with no state check between, so the win holds with 0 life or no card drawn; summoning sickness applies and Lightning Greaves (or other haste) makes it ready; Pithing Needle, a Disruptor Flute and an opponent's Grand Abolisher on its turn stop it; a Rings of Brighthearth copy draws and loses once more. The AI taps it to win (library of 1 or 0), in its upkeep if the Vault's Necropotence was removed, and as a draw engine only in the window before its own turn (PROVISIONAL, untuned). Lines: the catalogue combos 'Doctor Doom + Demonic Consultation / Tainted Pact' and 'Doctor Doom + Necropotence' and the Doomsday Vault and Gifts piles (impls/doomsday.rs). Tests: tests/cards_tymna_outlets.rs, tests/practice_tymna_outlets.rs, tests/doomsday_novel.rs. Limits: the AI's opponents remove permanents only at combo steps (existing engine behaviour); every utility is PROVISIONAL"
+
+["Fblthp, Impossibly Lost"]
+tags = "leg pow=1 tgh=1"
+dsl = []
+status = "Full"
+note = "When one or more of your opponents are dealt combat damage during your turn, draw two cards; if your library has no cards in it, you win; Fblthp's owner shuffles him into the library (impls/library_out.rs: fblthp_damage, called from engine/combat.rs after each combat damage step with the sources that dealt damage in that step, noted before state-based deaths). One trigger per combat damage step in which an opponent was dealt combat damage, resolved before the next step (a Fblthp shuffled away or stripped of abilities by the first-strike step triggers nothing in the regular step; a source that dies in the same step still triggers; the trigger survives its source); damage that is prevented, or dealt to a planeswalker or battle, does not count; infect counts; the trigger is mandatory (a connecting Fblthp with no go draws two and is shuffled away) and Fblthp is shuffled in only if the same permanent is still on the battlefield. The AI's 'Fblthp line' (Main1): cast Fblthp with an exile spell or Necropotence payable after it, reserve that mana, send a connector (an attacker no opponent can block) and empty the library in response to the trigger; a person gets priority on the trigger (human/thanos.rs). Tests: tests/cards_tymna_outlets.rs, tests/practice_tymna_outlets.rs, tests/doomsday_novel.rs (the Vault with Fblthp). Limits: the arming and the attack routing are PROVISIONAL decision rules (untuned)"
+
+["Near-Death Experience"]
+types = "E"
+tags = ""
+dsl = []
+status = "Full"
+note = "At the beginning of your upkeep, if you have exactly 1 life, you win the game (impls/near_death.rs: nde_upkeep). The 'if' is read as the trigger goes on the stack and again as it resolves; the trigger exists apart from its source; it resolves before its controller's other upkeep triggers (the first flag, engine/stack.rs late_order: Mana Crypt, The One Ring). Necropotence is paid for real on the stack (near_death::necro_activate, refused under a life lock, all the remaining life may be paid). The AI's end-step line casts Teferi's Protection holding priority and pays all but 1 life into Necropotence (zones::cast_teferis_protection_then), after a dry run of the opponents' upkeep triggers on a copy, and Silence first against a stopper; a person gets the end-of-turn stop and priority on their own Teferi's Protection (engine/cast.rs). Teferi's Protection stays Approximate (JD's waiver): the line rests on five facts the tests pin (the lock covers the opponents' turns, it ends before the trigger is checked, turn_start changes no life in this deck, the cleanup discards to the graveyard, paying life under the lock is refused). Tests: tests/cards_near_death.rs, tests/practice_near_death.rs, tests/practice_tymna_cast.rs, tests/adv_tymna_b.rs, tests/doomsday_novel.rs (Last Breath). Limits: the Teferi's Protection spell is not yet on the stack while Necropotence's ability resolves in the end-step line (the opponents' counter window follows at once); the dry run and the Silence rule are PROVISIONAL; the engine resolves the active player's trigger batch before the opponents' (unreachable: no pool card drains a player in their own upkeep)"
+
+["Triskaidekaphile"]
+tags = "pow=1 tgh=3 nomax"
+dsl = []
+status = "Full"
+note = "You have no maximum hand size (the nomax tag; a phased-out copy gives none). At the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game (impls/triskaidekaphile.rs: trisk_upkeep; counted in values::hand_proper, so cards held from exile and Necropotence's waiting cards are not in the hand; read at the trigger and on resolution; first among its controller's upkeep triggers). {3}{U}: draw a card (a person's whenever payable; Disruptor Flute stops it). The AI tunes the hand to thirteen: Necropotence at its end step, its own draw ability before its turn, Dark Ritual or an instant that leaves the hand smaller when over, a hold at thirteen (every option that changes the count is dropped), never its last card, Greaves moved onto it with Necropotence out (never off a summoning-sick Doctor Doom that needs the haste). Tests: tests/cards_triskaidekaphile.rs, tests/adv_tymna_b.rs, tests/doomsday_novel.rs (the Thirteen pile). Limits: every tuning number and rule is PROVISIONAL (untuned)"

@@ -1,26 +1,31 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Sheoldred, the Apocalypse deck (mono-B draw punisher, key `sheoldred`, tiers
-# t3-t4). Written in Phase 4 PR 7 from its hand AI, played when AI_HAND is off: `sheoldred::sheoldred_prio` and
+# policy (ai/plans.rs `config`). JD's Sheoldred, the Apocalypse deck (mono-B, key `sheoldred`, tiers
+# t3-t4; a draw punisher when this file was written, a combo list since 2026-12-05). Written in Phase 4 PR 7 from its hand AI, played when AI_HAND is off: `sheoldred::sheoldred_prio` and
 # `pkg2_prio` (the prio rules, rescaled under 90), `sheoldred_protect` / `sheoldred_hold` (the holds).
 # No lines: the hand AI has no tutor wish list (its tutors take the highest-priority card, which the prio rules give).
 # 2026-11-01 (audit/sheoldred/plan-file-2026-11-01.md): the card plays the hand AI gated on the deck (`plays`: the X
 # drain, Dark Deal, Peer into the Abyss, the Atlas, Geier Reach Sanitarium and Mikokoro), Ad Nauseam in her second
 # main phase (`knobs.adnaus_main2`), and Darksteel Plate on Sheoldred ahead of the other plays (`[equip]`: was
 # `sheoldred_special`'s equip).
+# 2026-12-05 (JD's Sheoldred combo rebuild; list and documents only, the AI is not changed for the new list): the rows that named
+# cards that left the deck are dropped because the plan-file test rejects a row naming a card not in the deck: Exsanguinate
+# (`plays`), the Underworld Dreams / Fate Unraveler prio rows, Howling Mine's prio row (it needed a toll out) and Ambition's
+# Cost's life gate. Nothing in the plan names the new cards (Lich's Mastery, Necrologia, Wound Reflection and the rest).
 # Left out (the schema can't express it): Phyrexian Delver's reanimation target, the Memory Jar /
 # Rooftop Assassin / Seizan rules; the Beckoner's warp (`sheoldred_special`) and Seizan taking the Helm; Toxic Deluge's
 # cap (`deluge_cap`). 2026-11-02 (Ghave breakup): Battle-Rage Blessing and Soul Enervation left the deck, so the
 # Blessing's `[[hold]]` (the commander protection hold) is gone with it.
 deck = "sheoldred"
 default = "plan"
-# the card plays her hand AI made through card code (Exsanguinate's main-phase X cast, Peer into the Abyss, the draw
+# the card plays her hand AI made through card code (Peer into the Abyss, the draw
 # lands; Dark Deal and Otherworld Atlas left the deck 2026-11-07), which the generic policy offers for this deck too
 plays = [
-    "Exsanguinate",
+    "Torment of Hailfire",
     "Peer into the Abyss",
     "Geier Reach Sanitarium",
     "Mikokoro, Center of the Sea",
     "Damnable Pact", # {X}{B}{B}: X draws and X life, at the lowest-life opponent with a draw punisher out (sheoldred.rs pact_options)
+    "Temple Bell", # {T}: each player draws, at an opponent's end step with a draw punisher out (sheoldred.rs punish_window_utility)
 ]
 
 # Sheoldred as early as the mana allows
@@ -31,35 +36,11 @@ prio = 90
 [knobs]
 adnaus_main2 = true
 
-# Cast priorities (was sheoldred_prio): rocks first while she is not out (she comes a turn sooner); the draw tolls
-# (Underworld Dreams, Fate Unraveler) high; Howling Mine only with a toll out
+# Cast priorities (was sheoldred_prio): rocks first while she is not out (she comes a turn sooner)
 [[prio]]
 cards = ["Arcane Signet", "Jet Medallion"]
 when = ["not commander-out"]
 value = 88
-
-[[prio]]
-cards = ["Underworld Dreams"]
-value = 86
-
-[[prio]]
-cards = ["Fate Unraveler"]
-value = 84
-
-[[prio]]
-cards = ["Howling Mine"]
-when = ["commander-out", "out:Underworld Dreams", "out:Fate Unraveler"]
-value = 70
-else = 0
-
-[[prio]]
-cards = ["Perigee Beckoner"]
-value = 52
-
-[[prio]]
-cards = ["Ambition's Cost"]
-when = ["life<=6"]
-value = 0
 
 # --- 2026-11-01: Equipment (Darksteel Plate then; Swiftfoot Boots since 2026-11-07) onto Sheoldred ahead of every other play of the turn (was sheoldred_special: utility
 # 9 - 0.1 x the cost; here 2.5 - 0.3 x 2 + 7)

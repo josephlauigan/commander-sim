@@ -87,6 +87,25 @@ fn extra_live(g: &Game, src: PermId) -> usize {
         + crate::impls::t45_heliod_zur::prodigy_extra(g, src)
 }
 
+/// An upper bound on the additional instances `extra_live` gives any one source of `p`'s: each live permanent of p's that
+/// can supply one (Roaming Throne, Delney, Harmonic Prodigy, a Cloud that doubles; keep it in step with `extra_live`), counted
+/// once. For a forecast that has no source to ask yet (a card about to enter).
+pub fn source_extra_ceiling(g: &Game, p: PlayerId) -> usize {
+    g.player(p)
+        .perms
+        .iter()
+        .filter(|&&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && matches!(
+                    x.name,
+                    "Cloud, Midgar Mercenary" | "Delney, Streetwise Lookout" | "Roaming Throne" | "Harmonic Prodigy"
+                )
+        })
+        .count()
+}
+
 /// Everything a leave must remember, before battlefield membership or attachments change.
 /// A wipe records all sources at its first leave, including listeners that survive it (CR 603.10a).
 pub fn note_leaving(g: &mut Game, m: PermId) {
@@ -208,6 +227,55 @@ pub fn apnap(g: &Game, mut ts: Vec<Trigger>) -> Vec<Trigger> {
     ts
 }
 
+/// Does this trigger resolve after the others that go on the stack with it (a hook marked `CardImpl::late` for its
+/// event, or a madness trigger)? A madness trigger resolves ahead of its controller's other late triggers (`late_order`).
+pub fn is_late(g: &Game, t: &Trigger) -> bool {
+    if matches!(t.act, TrigAct::Madness { .. }) {
+        return true; // after the controller's other triggers of the discard: Bone Miser's {B}{B} can pay the madness cost
+    }
+    let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
+}
+
+/// Does this trigger resolve before the others that go on the stack with it (a hook marked `CardImpl::first` for its
+/// event: Near-Death Experience's and Triskaidekaphile's upkeep wins)?
+pub fn is_first(g: &Game, t: &Trigger) -> bool {
+    let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
+}
+
+/// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
+/// the order the batch resolves in, and among them a madness trigger before the others (its cast pays first: Faith of
+/// the Devoted pays from what is left; the controller orders them, CR 603.3b). `late_last`: the batch resolves first
+/// to last (nobody could respond); otherwise it goes on the stack in this order and the last one pushed resolves
+/// first, so the late ones are pushed first (other late, then madness, then the rest).
+/// A trigger marked first (`is_first`) resolves before the rest of its controller's group: first in the `late_last`
+/// order, pushed last on the stack.
+/// Only triggers marked late or first move, and the madness split changes only a batch that holds a madness trigger.
+fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
+    let any_first = ts.iter().any(|t| is_first(g, t));
+    if !any_first && !ts.iter().any(|t| is_late(g, t)) {
+        return ts;
+    }
+    let mut out = Vec::with_capacity(ts.len());
+    let mut i = 0;
+    while i < ts.len() {
+        let j = (i..ts.len()).find(|&k| ts[k].controller != ts[i].controller).unwrap_or(ts.len());
+        let (first, group): (Vec<&Trigger>, Vec<&Trigger>) =
+            if any_first { ts[i..j].iter().partition(|t| is_first(g, t)) } else { (vec![], ts[i..j].iter().collect()) };
+        let (late, rest): (Vec<&Trigger>, Vec<&Trigger>) = group.into_iter().partition(|t| is_late(g, t));
+        let (madness, other): (Vec<&Trigger>, Vec<&Trigger>) =
+            late.into_iter().partition(|t| matches!(t.act, TrigAct::Madness { .. }));
+        if late_last {
+            out.extend(first.into_iter().chain(rest).chain(madness).chain(other).cloned());
+        } else {
+            out.extend(other.into_iter().chain(madness).chain(rest).chain(first).cloned());
+        }
+        i = j;
+    }
+    out
+}
+
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
@@ -223,6 +291,8 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         }
         TrigAct::EtbOnce { p, m } => crate::engine::zones::etb_once(g, *p, *m),
         TrigAct::Dsl { p, src, card, idx, ctx } => crate::dsl::run_trigger(g, *p, *src, *card, *idx, ctx),
+        TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
+        TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
     };
     g.last_cast_etb = prev;
     r
@@ -250,12 +320,13 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
 }
 
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
-    let batch = apnap(g, batch);
+    let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
     let copier = |g: &Game, q: PlayerId| camera_ready(g, q) || crate::impls::t12_brago_meren::resonator_ready(g, q);
     if !abilities_answered(g, None) && !batch.iter().any(|t| copier(g, t.controller)) {
-        // nobody could respond: as before the stack, in order
-        for t in &batch {
+        // nobody could respond: as before the stack, in order (a late trigger last in its controller's group)
+        crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
+        for t in &late_order(g, batch, true) {
             if g.over {
                 break;
             }
@@ -264,7 +335,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         return Ok(());
     }
     let mut real = vec![];
-    for mut t in batch {
+    for mut t in late_order(g, batch, false) {
         // which hooks really trigger (guards only, no effects yet)
         if t.known {
             real.push(t);
@@ -291,7 +362,11 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     for t in real {
         let id = next_id(g);
         let card = t.src.and_then(|m| g.perm(m).cd);
-        let name = format!("{}: {}", src_name(g, t.src), t.name.unwrap_or("trigger"));
+        let from = match &t.act {
+            TrigAct::Madness { c, .. } => g.db.get(*c).name.to_string(), // no source permanent: the card is the source
+            _ => src_name(g, t.src),
+        };
+        let name = format!("{from}: {}", t.name.unwrap_or("trigger"));
         // --- card-models-2: a compiled trigger with a single target is aimed as it goes on the stack
         let (target, dsl_ab) = match &t.act {
             TrigAct::Dsl { p, src, card, idx, ctx } if ctx.target.is_none() => {
@@ -905,12 +980,14 @@ pub fn ability_run_w(
     };
     for _ in 0..r.copies {
         eff(g, true)?;
+        crate::impls::kr_weaponry::boundary(g)?; // a Weaponry pump that ended is cleaned up before anyone gets priority
     }
     if r.copies > 0 && r.resolves {
         crate::human::human::copies_priority(g, p, name)?;
     }
     if r.resolves {
         eff(g, false)?;
+        crate::impls::kr_weaponry::boundary(g)?;
     }
     Ok(r.resolves)
 }
@@ -975,6 +1052,36 @@ pub fn stack_window(g: &mut Game, p: PlayerId, item: StackItem) -> Res<bool> {
     remove_item(g, id);
     r?;
     Ok(!countered)
+}
+
+/// --- kr-weaponry: an ability of `src` goes on the stack and its controller keeps priority (no round of it yet, so the
+/// ability can be answered with more of its own before anyone else acts): Thran Weaponry's loop puts every activation
+/// on the stack, untapping it in response to each one. The ability resolves when the caller settles it (`settle_held`),
+/// top item first. Returns its id.
+pub fn hold_ability(g: &mut Game, p: PlayerId, src: PermId, name: &str, imp: f64) -> u32 {
+    let card = g.perm(src).cd;
+    let full = format!("{}: {name}", src_name(g, Some(src)));
+    let it =
+        new_item(g, p, card, Ctx { source: Some(src), ..Ctx::default() }, "ability", imp, StackKind::Ability, full);
+    let id = it.id;
+    g.stack_pushes = g.stack_pushes.max(id);
+    g.stack.push(it);
+    id
+}
+
+/// --- kr-weaponry: everyone gets priority with the held ability `id` (on top of the stack) and it leaves the stack. True if
+/// it was not countered (the caller carries out its effect), as `stack_window` says.
+pub fn settle_held(g: &mut Game, p: PlayerId, id: u32) -> Res<bool> {
+    let r = priority(g, id, p);
+    let countered = item_countered(g, id);
+    remove_item(g, id);
+    r?;
+    Ok(!countered)
+}
+
+/// --- kr-weaponry: a held ability that is still on the stack leaves it (a loop cut short by an error)
+pub fn drop_held(g: &mut Game, id: u32) {
+    remove_item(g, id);
 }
 
 fn item_countered(g: &Game, id: u32) -> bool {
@@ -1866,6 +1973,16 @@ pub fn settle_stack(g: &mut Game) -> Res {
     }
     if !g.trig_queue.is_empty() && !g.over {
         flush_triggers(g)?;
+    }
+    // a copy made inside the cast of the self-deck line's exile spell carries `exile_intent` for the stack it inherited, which
+    // is now settled: the Rust call that would restore it is not in the copy, so the copy's own turn goes on without it
+    g.exile_intent = None;
+    // the same for the Doomsday line's Gifts Ungiven intent (`impls::doomsday`): a later unrelated Gifts searches normally
+    g.gifts_intent = None;
+    // and Fblthp's pending-trigger count (`impls::library_out::outlet_live`): a copy made inside the trigger window settles a
+    // stack with no Fblthp trigger in it, and the Rust frame that lowers the count is not in the copy
+    for pl in &mut g.players {
+        pl.lib_win_pending = 0;
     }
     Ok(())
 }

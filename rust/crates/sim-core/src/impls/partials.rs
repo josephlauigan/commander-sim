@@ -16,7 +16,8 @@ use crate::engine::stack::{abilities_answered, ability_window, counter_window, s
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by, min_by,
+    Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
+    min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
@@ -946,7 +947,7 @@ fn hybrid(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// partials.miracle_options: Reforge the Soul for its miracle cost when it was this turn's first card drawn (the
 /// coordinator wires it into `cardcode::pool_card_options`)
 pub fn miracle_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    let Some((st, c)) = g.player(p).miracle else { return Ok(vec![]) };
+    let Some((st, c, _)) = g.player(p).miracle else { return Ok(vec![]) };
     if st != g.turn_stamp()
         || !g.player(p).hand.contains(&c)
         || &*g.db.get(c).name != "Reforge the Soul"
@@ -974,6 +975,154 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts Reforge the Soul for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
+}
+
+// ======================================================== Molecule Man: nonland cards in your hand have miracle {0}
+// Named limits (JD to accept or fix; Opus build spec /tmp/handoff/opus-molecule-man.md, Opus review /tmp/handoff/opus-review-mm.md):
+// - L1 the extra-turn stamp collision (`TurnStamp` is the same for a turn and the extra turn after it, so the extra
+//   turn's first draw is not seen as first and last turn's `miracle` stamp stays valid): engine-wide, its own ticket;
+//   `tests/adv_molecule_man.rs` carries an ignored probe for it. `draw_st` / `miracle` are NOT reset here.
+// - L2 the window opens at the end of the draw call, so the rest of the resolving effect (Top returning to the library,
+//   Brainstorm's put-back, later lines of The One Ring / Skullclamp) comes after the free cast, not before it. Seen by a
+//   person: `top_finishes_resolving_before_the_human_miracle_prompt` (ignored in tests/adv2_molecule_man.rs).
+// - L3 no response window between the reveal and the cast: harmless, the cost is locked in with the reveal.
+// - L4 the AI does not time Top, The One Ring, Mazemind Tome or Staff draws onto opponents' turns for extra miracles.
+// - L5 the reveal is always taken (no hidden information).
+// - L6 Reforge the Soul and Temporal Mastery keep their own main-phase miracle ({1}{R} / {1}{U}) when Molecule Man is
+//   absent; with it out they use the single {0} window (a declined window ends both).
+// - L7 staging ignores the window's decline rules, so it can stack a card the window then declines (All Is Dust with no
+//   good wipe, a held removal artifact) and that miracle is wasted.
+// - N1 between the reveal and the end of the same draw call `cost_of` reads {0} for the revealed card, so only AI
+//   estimates made inside the draw's own triggers see it.
+// - N2 while Molecule Man is out, Brainstorm, scry and Top use mana value as "best card" for the whole turn and lands go
+//   lowest (this can cost a land drop late in the game).
+// - N3 "normal value above 0" includes the reserve penalty (`main_options`), so the AI can decline a card it would cast
+//   only at that penalty (permanent artifacts still fall back to being cast).
+// - N4 Duplicant is cast free exactly when the normal AI would cast it; following `main_options`, that is without a target.
+// - Human practice only, cards in no deck: Crackle with Power's own X block (human.rs) and the `spec_x` asks (Stargaze,
+//   Comet Storm) still ask for X under a miracle {0} cast.
+// - Ticket (existing engine defect, not part of this change): the Aetherflux Reservoir does not trigger on creature or
+//   artifact casts (engine/cast.rs dispatches it for instants and sorceries only; an ordinary paid cast fails the same
+//   way): `artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana` is ignored in tests/adv2_molecule_man.rs.
+const MOLECULE_MAN: &str = "Molecule Man";
+
+/// the miracle cost a static grant gives card c as p draws it (`Some(0)`: Molecule Man, which p controls on the
+/// battlefield, not phased out, abilities on; a land card gets none). Checked at the draw: a card drawn while Molecule
+/// Man is not out has no miracle
+pub fn miracle_cost(g: &Game, p: PlayerId, c: CardId) -> Option<u32> {
+    if g.db.get(c).land {
+        return None;
+    }
+    g.player(p)
+        .perms
+        .iter()
+        .any(|&m| {
+            let x = g.perm(m);
+            x.on_bf && !x.phased && !x.neutered && x.name == MOLECULE_MAN
+        })
+        .then_some(0)
+}
+
+/// c, p's revealed first card of this turn, may be cast for {0} right now (`engine::mana::cost_of` reads this: the
+/// miracle cost is an alternative cost of {0}, taxes and additional costs still apply). Only while the window is open
+pub fn miracle_free(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    matches!(pl.miracle, Some((st, mc, Some(0))) if mc == c && st == g.turn_stamp()) && pl.hand.contains(&c)
+}
+
+/// is Molecule Man's grant live for p (its Scroll Rack and Top stage the next draw while it is out)
+pub fn molecule_man_out(g: &Game, p: PlayerId) -> bool {
+    g.player(p).perms.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && !x.neutered && x.name == MOLECULE_MAN
+    })
+}
+
+/// the reveal trigger of a granted miracle: one cast window, at instant timing, once the draw effect has finished.
+/// Declined or missed, the miracle is gone
+pub fn miracle_window(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let r = miracle_window_inner(g, p, c);
+    if g.player(p).miracle.is_some_and(|(_, mc, _)| mc == c) {
+        g.player_mut(p).miracle = None;
+    }
+    r
+}
+
+fn miracle_window_inner(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if g.over || g.trig_probe || !g.player(p).alive || !g.player(p).hand.contains(&c) || !miracle_free(g, p, c) {
+        return Ok(());
+    }
+    let name = g.db.get(c).name.to_string();
+    if crate::human::is_human(g, p) {
+        if !castable(g, p, c, "hand") {
+            return Ok(()); // cast locks, split second, Teferi, Time Raveler's sorcery-speed rule on an opponent's turn
+        }
+        if !crate::engine::stack::trigger_window_card(g, p, c, &format!("miracle {{0}}: {name}"))?
+            || !miracle_free(g, p, c)
+        {
+            return Ok(());
+        }
+        let prompt = format!("{name} was your first card this turn: cast it for its miracle cost {{0}}?");
+        if crate::human::choices::yes_no(g, p, &prompt)?
+            && let Some(why) = crate::human::human::cast(g, p, c, "hand")?
+        {
+            crate::glog!(g, "    {} can't cast {name} for its miracle cost: {why}", pname(g, p));
+        }
+        return Ok(());
+    }
+    if miracle_ai_pick(g, p, c)?.is_none() {
+        return Ok(());
+    }
+    // the reveal trigger goes on the stack: the table may respond (the cost is already locked in)
+    if !crate::engine::stack::trigger_window_card(g, p, c, &format!("miracle {{0}}: {name}"))?
+        || !g.player(p).hand.contains(&c)
+    {
+        return Ok(());
+    }
+    if let Some(a) = miracle_ai_pick(g, p, c)? {
+        crate::glog!(g, "  {} casts {name} for its miracle cost {{0}} (Molecule Man)", pname(g, p));
+        crate::ai::act::perform(g, p, &a)?;
+    }
+    Ok(())
+}
+
+/// what the AI casts the revealed card c with, or None to decline: the card's normal cast value must be above 0
+/// (`brain::main_options`, with the cost of the cast read as {0}), or it is a permanent artifact (free, and it raises
+/// Karn's upkeep mana and his size). Declined: a land, X spells (they die at X = 0), Mox Diamond with no land to
+/// discard, Duplicant and the wipes and removal spells the normal AI would not cast now, anything `castable` forbids
+fn miracle_ai_pick(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Action>> {
+    let db = g.db.clone();
+    let d = db.get(c);
+    if d.land || d.xcount > 0 || !castable(g, p, c, "hand") {
+        return Ok(None);
+    }
+    if &*d.name == "Mox Diamond" && !g.player(p).hand.iter().any(|&x| x != c && db.get(x).land) {
+        return Ok(None);
+    }
+    let cast = Action::Cast { card: c, zone: None };
+    if &*d.name == "Reforge the Soul" {
+        return Ok((g.player(p).hand.len() <= 4).then_some(cast)); // as its main-phase miracle: a nearly empty hand
+    }
+    let best = crate::ai::brain::main_options(g, p, false)?
+        .into_iter()
+        .filter(|o| {
+            matches!(&o.act, Some(Action::Cast { card, .. } | Action::Removal { card, .. } | Action::Wipe { card, .. }
+                | Action::Face { card, .. }) if *card == c)
+        })
+        .filter(|o| o.utility > 0.0)
+        .max_by(|a, b| a.utility.total_cmp(&b.utility));
+    if let Some(o) = best {
+        return Ok(o.act);
+    }
+    let permanent_artifact = d.perm && d.types.has(Types::ARTIFACT);
+    let held = d.tag(Tag::Wipe) || d.tag(Tag::Rem) || d.tag(Tag::Ctr) || &*d.name == "Duplicant";
+    Ok((permanent_artifact && !held).then_some(cast))
+}
+
+/// Molecule Man's own cast priority: below Karn (85) and the mana, and worth more the more draw steps are left
+fn molecule_man_prio(g: &Game, _p: PlayerId, _c: CardId) -> i32 {
+    let left = (12 - g.round as i32).clamp(0, 8);
+    48 + 2 * left
 }
 
 // ======================================================== Retreat to Coralhelm
@@ -1983,23 +2132,19 @@ fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 // ======================================================== Gix, Yawgmoth Praetor
-/// the cards the ability discards: cards of little use
-fn gix_junk(g: &Game, p: PlayerId) -> Vec<CardId> {
-    g.player(p).hand.iter().copied().filter(|&c| card_worth(g, p, c, false) < 35.0).collect()
-}
-
 fn gix_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     first_max(&g.opps(p).collect::<Vec<_>>(), |q| g.player(q).library.len())
 }
 
-/// Full: {4}{B}{B}{B}, discard X junk cards: plays the top X of an opponent's library free. The spells stay that
-/// opponent's (their graveyard afterwards); a land played this way counts as yours when it leaves (lands have one
-/// owner field, which is also their controller).
+/// Full: {4}{B}{B}{B}, discard X cards: plays the top X of an opponent's library free. The AI discards the cards of little
+/// use and the cards a discard payoff pays for (`gix_outlets::gix_discards`): ONE discard event, whose payoffs resolve
+/// before the ability. The spells stay that opponent's (their graveyard afterwards); a land played this way counts as
+/// yours when it leaves (lands have one owner field, which is also their controller).
 fn gix(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if g.perm(src).owner != p || post != Some(false) || !can_pay(g, p, 4, "BBB", false) {
         return Ok(vec![]);
     }
-    let junk = gix_junk(g, p);
+    let junk = super::gix_outlets::gix_discards(g, p);
     if junk.len() < 2 {
         return Ok(vec![]);
     }
@@ -2009,18 +2154,13 @@ fn gix(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
 }
 
 fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let junk = gix_junk(g, p);
+    let junk = super::gix_outlets::gix_discards(g, p);
     let Some(q) = gix_target(g, p) else { return Ok(false) };
     if !can_pay(g, p, 4, "BBB", false) {
         return Ok(false);
     }
     pay(g, p, 4, "BBB", false)?;
-    for &c in &junk {
-        let pl = g.player_mut(p);
-        if remove_card(&mut pl.hand, c) {
-            pl.gy.push(c);
-        }
-    }
+    discard_cards(g, p, &junk)?; // one discard event: the payoffs resolve here, before the ability
     let label = format!("exile the top {} of a library", junk.len());
     if !ability_window(g, p, Some(src), &label, Some(6.0), None)? {
         return Ok(true);
@@ -2031,10 +2171,14 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} activates Gix: exiles {} cards of {}", pname(g, p), top.len(), pname(g, q));
     for c in top {
-        let d = g.db.get(c);
-        if d.land && g.player(p).lands.len() < 20 {
-            g.add_land(p, c, false);
-        } else if !d.land && castable(g, p, c, "hand") {
+        let is_land = g.db.get(c).land;
+        // a land: played only in its controller's own turn with the land drop unused (the other lands stay exiled);
+        // a spell: cast with X = 0
+        let land_ok = g.active == Some(p)
+            && g.player(p).lands_played < 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
+        if is_land && land_ok {
+            crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
+        } else if !is_land && castable(g, p, c, "hand") {
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
             g.player_mut(q).exile.push(c);
@@ -3122,6 +3266,13 @@ pub fn ring_life_ok(g: &Game, p: PlayerId, b: i32) -> bool {
 
 /// {T}: a burden counter, draw that many
 fn ring_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    if g.player(p).novel_outlets
+        && !crate::human::is_human(g, p)
+        && g.player(p).library.is_empty()
+        && !crate::engine::repl::labman(g, p)
+    {
+        return Ok(vec![]);
+    }
     if g.perm(src).owner != p || g.perm(src).tapped {
         return Ok(vec![]);
     }
@@ -3479,6 +3630,9 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         let c = r.card(db, name)?;
         c.resolve = Some(wheel_spell);
         c.prio = Some(wheel_prio);
+    }
+    if db.id(MOLECULE_MAN).is_some() {
+        r.card(db, MOLECULE_MAN)?.prio = Some(molecule_man_prio);
     }
     r.card(db, "Sai, Master Thopterist")?.options = Some(sai);
     let c = r.card(db, "Sakashima's Protege")?;

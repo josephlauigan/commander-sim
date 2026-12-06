@@ -508,7 +508,7 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
             v = v.max(5.0);
         }
         // cardimpl.ENGINE_EVENTS
-        const ENGINE: [Event; 17] = [
+        const ENGINE: [Event; 18] = [
             Event::Options,
             Event::Cast,
             Event::Dies,
@@ -525,6 +525,7 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
             Event::LandMana,
             Event::GrantKw,
             Event::Discard,
+            Event::DiscardBatch,
             Event::LandGy,
         ];
         if ENGINE.iter().any(|&e| h.handles(e)) {
@@ -615,6 +616,11 @@ fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
     can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
+/// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
+fn protection_equip_cost(g: &Game, p: PlayerId, e: PermId, base: u32) -> u32 {
+    crate::impls::t45_urza_yawgmoth::act_cost(g, p, e, base, 0)
+}
+
 /// pool_ai.special_options: generic activated plays for outside decks: equip Boots / Greaves / Cloak, Skullclamp,
 /// special spells, and the card code's own (adventures, evoke, aristocrats, Food, miracles, incubate)
 pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -625,7 +631,13 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             // Sigarda's Aid: Auras at instant speed
             let any_cr = g.player(p).perms.iter().any(|&m| g.is_creature(m));
             for c in g.player(p).hand.clone() {
-                if g.db.get(c).has_subtype("aura") && can_pay_any(g, p, c) && any_cr {
+                // an Aura whose host is a target (Power Artifact) needs a legal one, a creature or not; any other needs a creature
+                let host = if crate::impls::common::cast_target_spec(g, c).is_some() {
+                    crate::impls::common::cast_host_available(g, p, c)
+                } else {
+                    any_cr
+                };
+                if g.db.get(c).has_subtype("aura") && can_pay_any(g, p, c) && host {
                     o.push(Opt {
                         utility: 2.0,
                         label: format!("{} (flash)", g.db.get(c).name),
@@ -643,10 +655,11 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
         if x.phased {
             continue;
         }
-        let Some(&(_, n)) = EQUIP_COST.iter().find(|y| *y.0 == *g.db.get(cd).name) else { continue };
+        let Some(&(_, base)) = EQUIP_COST.iter().find(|y| *y.0 == *g.db.get(cd).name) else { continue };
         if x.attached.is_some_and(|a| g.perm(a).on_bf && g.perm(a).owner == p && !g.perm(a).phased) {
             continue;
         }
+        let n = protection_equip_cost(g, p, e, base);
         if !can_pay(g, p, n, "", false) {
             continue;
         }
@@ -684,7 +697,30 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
                 g.is_creature(m) && !g.perm(m).phased && etgh(g, m) == 1 && (g.perm(m).token || pval(g, m) < 3.0)
             })
             .collect();
-        let Some(m) = min_by(&fod, |x| pval(g, x)) else { continue };
+        // a doomed Tombspawn (Tombstone Stairwell) in the second main phase: it dies at the end step anyway, so the
+        // clamp draws two for {1} (it is no X/1: the clamp's -1/-1 is modelled as its death, so the draw comes early).
+        // A Skullclamp is on one creature at a time and draws when that one dies: once per Skullclamp per turn
+        // (`DataKey::ClampedDoomed`), and never on an indestructible token (the destroy would not kill it)
+        // (not with an edict of ours and an opponent's doomed token on the table: the clamp's death is not simultaneous with
+        // the end-step destroy, so the edict would take that token instead of a real creature: `common::edict_penalty`)
+        let used =
+            g.perm(e).data.get(crate::state::DataKey::ClampedDoomed) == Some(&crate::state::Val::Stamp(g.turn_stamp()));
+        let doomed: Vec<PermId> = if post && !used && crate::impls::common::edict_penalty(g, p) <= 0.0 {
+            g.player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| {
+                    g.is_creature(m)
+                        && !g.perm(m).phased
+                        && crate::impls::marchesa::doomed(g, m)
+                        && !crate::engine::values::indestructible(g, m)
+                })
+                .collect()
+        } else {
+            vec![]
+        };
+        let Some(m) = min_by(&doomed, |x| pval(g, x)).or_else(|| min_by(&fod, |x| pval(g, x))) else { continue };
         o.push(Opt {
             utility: 4.0 - 0.3 * pval(g, m),
             label: "Skullclamp".into(),
@@ -705,6 +741,11 @@ fn unpack(x: i64) -> (PermId, PermId, u32) {
 
 fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (e, best, n) = unpack(arg);
+    // the cost again as it stands now (a Power Artifact may have come or gone since the option was made)
+    let n = EQUIP_COST
+        .iter()
+        .find(|y| g.perm(e).cd.is_some_and(|cd| *y.0 == *g.db.get(cd).name))
+        .map_or(n, |&(_, base)| protection_equip_cost(g, p, e, base));
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
     }
@@ -722,6 +763,10 @@ fn skullclamp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "", false)?;
     g.perm_mut(e).attached = Some(m);
+    if crate::impls::marchesa::doomed(g, m) {
+        let st = g.turn_stamp();
+        g.perm_mut(e).data.set(crate::state::DataKey::ClampedDoomed, crate::state::Val::Stamp(st));
+    }
     crate::glog!(g, "  {} Skullclamps {}", g.player(p).name, g.perm(m).name);
     die(g, m, "sba")?;
     draw(g, p, 2, false)?;
@@ -1131,7 +1176,7 @@ const PROTECTORS: [Protector; 32] = [
     ("Angelic Shield", Where::BfSac, None, How::Bounce, Scope::One, false),
     ("Eerie Interlude", Where::Hand, Some((2, "W")), How::Interlude, Scope::Creatures, false),
     // --- Karn, Gilded Guardian (kg-e4): Cloudshift blinks him out of the removal (and he draws again). A protector only
-    // for him (`protect_cands`): every other deck holds Cloudshift for value or a combo, as before
+    // for him and for the trostani deck (`protect_cands`): every other deck holds Cloudshift for value or a combo, as before
     ("Cloudshift", Where::Hand, Some((0, "W")), How::Blink, Scope::One, false),
 ];
 
@@ -1376,9 +1421,12 @@ fn protect_cands(
         }
         if how == How::Blink {
             // Karn, Gilded Guardian: a blink that would deck the owner (or return a stolen Karn) is no protection: losing
-            // him to the command zone is better. Cloudshift protects only him.
+            // him to the command zone is better. Cloudshift protects only him, and in the trostani deck (blink away
+            // from targeted removal: the spell fizzles, the enters trigger happens again).
             let bonus = crate::impls::karn_gilded::reenter_bonus(g, owner, m, false);
-            if bonus.is_some_and(|v| v < 0.0) || (name == "Cloudshift" && bonus.is_none()) {
+            let cloudshift_off =
+                name == "Cloudshift" && bonus.is_none() && !crate::impls::trostani_misc::cloudshift_protects(g, owner);
+            if bonus.is_some_and(|v| v < 0.0) || cloudshift_off {
                 continue;
             }
         }
@@ -1711,6 +1759,7 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     }
     let mut keep = vec![];
     let mut risky = vec![];
+    let mon = crate::impls::marchesa::monument_live(g, p); // Eldrazi Monument: an indestructible attacker never dies to a block
     for &a in &atk {
         let good = blockers
             .iter()
@@ -1720,7 +1769,17 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
                     && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
             })
             .count();
-        if good > 0 { risky.push(a) } else { keep.push(a) }
+        // (wither and infect put -1/-1 counters, which kill an indestructible attacker: a blocker that can block it with
+        // power enough for them is a risk)
+        let safe = mon
+            && crate::engine::values::indestructible(g, a)
+            && !blockers.iter().any(|&b| {
+                can_block(g, b, a)
+                    && (crate::engine::combat::kw(g, b, "infect") || crate::engine::combat::kw(g, b, "wither"))
+                    && epow(g, b) >= etgh(g, a)
+            });
+        // a Tombspawn dies at its end step anyway: never held back
+        if good > 0 && !crate::impls::marchesa::doomed(g, a) && !safe { risky.push(a) } else { keep.push(a) }
     }
     if risky.is_empty() {
         return atk;

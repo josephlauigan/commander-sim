@@ -169,9 +169,6 @@ pub fn cost_changers(g: &Game, p: PlayerId, c: CardId) -> String {
 /// person chooses mana or life as they cast it: `phyrexian_ways`). The engine stores a few cards at the cost the AI
 /// always pays; the person pays the printed cost.
 pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    if nm(g, c) == "Bloodchief's Thirst" {
-        return (0, "B".into()); // {B}; kicker {2}{B} for a target over mana value 2
-    }
     let (gn, mut pips) = engine::mana::cost_of(g, p, c);
     let d = g.db.get(c);
     let mut seen = vec![];
@@ -241,6 +238,11 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         if let Some(why) = sorcery_timing(g, p) {
             return Some(why.replace("do that", &format!("cast {name}")));
         }
+    }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && crate::impls::common::cast_hosts(g, p, c, spec).is_empty()
+    {
+        return Some(format!("{name} has no artifact to enchant right now."));
     }
     if !cast::castable(g, p, c, zone) {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
@@ -332,6 +334,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     let t = &d.tags;
     if !t.has(Tag::Rem) {
         return None;
+    }
+    if &*d.name == "Prayer of Binding" {
+        return None; // the enchantment is cast with no target: its enters trigger asks for the permanent (and it may take none)
     }
     let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
@@ -459,10 +464,26 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
 }
 
 // ------------------------------------------------------------------ counterspells
+/// does p control a land that is a Swamp now (a person's Snuff Out)? The land's current types: Urborg makes every land
+/// one, Blood Moon makes a nonbasic land a Mountain only (`chars::land_types`); a phased-out land is not there
+pub fn human_swamp_land(g: &Game, p: PlayerId) -> bool {
+    g.player(p).lands.iter().any(|&l| {
+        let x = g.perm(l);
+        x.on_bf && !x.phased && engine::chars::land_types(g, l).has('B')
+    })
+}
+
+/// Snuff Out's 4 life is open to a person: a Swamp, 4 life to pay, and a life total that can change (Flare of
+/// Fortitude, Teferi's Protection: nothing is lost, so the "payment" would be free). The tax is checked apart.
+pub fn snuff_alt_open(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    g.db.get(c).tag(Tag::Snuff) && pl.life >= 4 && !pl.life_locked && human_swamp_land(g, p)
+}
+
 /// The alternative cost a person may pay for c, a spell that isn't a counterspell, cast from hand now, as a label (a
 /// counterspell's: `engine::stack::counter_alt_label`). "If you control a commander, you may cast this spell without
 /// paying its mana cost" (Deadly Rollick), or the card's alternative-cost slot (Snapback's blue card, Baleful
-/// Mastery's {1}{B}). None: none.
+/// Mastery's {1}{B}), or Snuff Out's 4 life with a Swamp. None: none.
 pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let d = g.db.get(c);
     if d.tag(Tag::Ctr) || !g.player(p).hand.contains(&c) {
@@ -470,6 +491,9 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     }
     if d.tag(Tag::Freecmd) && engine::values::commander_out(g, p) && engine::altcost::tax_payable(g, p, c) {
         return Some("cast it without paying its mana cost (you control your commander)".into());
+    }
+    if snuff_alt_open(g, p, c) && engine::altcost::tax_payable(g, p, c) {
+        return Some("pay 4 life instead (you control a Swamp)".into());
     }
     if engine::altcost::available(g, p, c, None) {
         let label = match &*d.name {
@@ -600,6 +624,12 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         }
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };
+    if g.db.get(c).tag(Tag::Ctr) {
+        // named limit: a counterspell given flashback is never cast as a counter (counters are cast from the hand only)
+        return Some(format!(
+            "{name} counters a spell: casting it from the graveyard as a counter is not supported (counters are cast from the hand only)."
+        ));
+    }
     if !instant_speed(g, p, c)
         && let Some(why) = sorcery_timing(g, p)
     {

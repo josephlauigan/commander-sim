@@ -12,7 +12,7 @@
 use crate::args::Args;
 use crate::play::Sim;
 use cardgen::data::FormatDef;
-use cardgen::decks::{card_problems, structural_problems};
+use cardgen::decks::structural_problems;
 use cardgen::json::J;
 use std::path::Path;
 
@@ -101,9 +101,21 @@ pub fn new_problems(
     new: &str,
     recs: &dyn Fn(&str) -> Option<J>,
 ) -> Vec<String> {
+    new_problems_with_waiver(fmt, base, var, old, new, None, recs)
+}
+
+fn new_problems_with_waiver(
+    fmt: &FormatDef,
+    base: &[String],
+    var: &[String],
+    old: &str,
+    new: &str,
+    deck: Option<&cardgen::data::MyDeck>,
+    recs: &dyn Fn(&str) -> Option<J>,
+) -> Vec<String> {
     let all = |list: &[String], cmd: &str| {
         let mut p = structural_problems(list, &[cmd], 100);
-        p.extend(card_problems(fmt, list, &[cmd], None, None, recs).0);
+        p.extend(cardgen::decks::card_problems_with_waiver(fmt, list, &[cmd], None, None, deck, recs).0);
         p
     };
     let before = all(base, old);
@@ -114,6 +126,7 @@ pub fn new_problems(
 fn catalog_problems(
     root: &Path,
     format_key: &str,
+    deck_key: &str,
     base: &[String],
     var: &[String],
     old: &str,
@@ -123,7 +136,9 @@ fn catalog_problems(
     let formats = cardgen::data::load_formats(&project)?;
     let fmt = cardgen::decks::format_of(&formats, format_key)?;
     let cache = cardgen::scryfall::Cache::load(&project.data("scryfall_cache.json"))?;
-    Ok(new_problems(fmt, base, var, old, new, &|n| cache.get(n).cloned()))
+    let decks = cardgen::data::load_my_decks(&project)?;
+    let deck = decks.iter().find(|d| d.key == deck_key);
+    Ok(new_problems_with_waiver(fmt, base, var, old, new, deck, &|n| cache.get(n).cloned()))
 }
 
 /// Every check on a commander change, before any game: OLD is the deck's commander, the deck has one commander, NEW
@@ -143,7 +158,7 @@ pub fn check(sim: &Sim, deck: &str, old: &str, new: &str, swaps: &[(String, Stri
     let base = &sim.mine[deck];
     let var = variant_list(base, deck, old, new, swaps)?;
     let root = crate::decks::root()?;
-    let problems = catalog_problems(&root, &sim.format_for(deck).key, base, &var, old, new)?;
+    let problems = catalog_problems(&root, &sim.format_for(deck).key, deck, base, &var, old, new)?;
     if !problems.is_empty() {
         return Err(format!(
             "--swap-commander: the {deck} list with {new} as its commander is not legal: {}",
@@ -315,51 +330,64 @@ mod tests {
         Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap()
     }
 
-    /// the repository's data: the arzakon deck (Cali Commander, WUBRG, commander Arzakon)
+    #[test]
+    fn partner_commander_replacement_is_still_explicitly_refused() {
+        let s = sim();
+        let e = check(&s, "tymna_thrasios", "Tymna the Weaver", "Karn, Gilded Guardian", &[]).unwrap_err();
+        assert!(e.contains("two commanders") && e.contains("Thrasios, Triton Hero"), "{e}");
+    }
+
+    /// A current single-commander WUBRG deck; partner replacement is checked separately.
     #[test]
     fn check_refuses_a_wrong_old_commander_and_an_unknown_or_illegal_new_one() {
         let s = sim();
-        let k = "Arzakon";
-        let e = check(&s, "arzakon", "Sheoldred, the Apocalypse", "The Ur-Dragon", &[]).unwrap_err();
-        assert!(e.contains(k) && e.contains("is not arzakon's commander"), "{e}");
-        let e = check(&s, "arzakon", k, "No Such Card", &[]).unwrap_err();
+        let k = "Scion of the Ur-Dragon";
+        let e = check(&s, "urdragon", "Sheoldred, the Apocalypse", "Karn, Gilded Guardian", &[]).unwrap_err();
+        assert!(e.contains(k) && e.contains("is not urdragon's commander"), "{e}");
+        let e = check(&s, "urdragon", k, "No Such Card", &[]).unwrap_err();
         assert!(e.contains("not in the engine's card data"), "{e}");
         // not a legendary creature
-        let e = check(&s, "arzakon", k, "Swiftfoot Boots", &[]).unwrap_err();
+        let e = check(&s, "urdragon", k, "Swiftfoot Boots", &[]).unwrap_err();
         assert!(e.contains("is not a legendary creature"), "{e}");
         // Atraxa is WUBG: the red cards of the list are outside her identity
-        let e = check(&s, "arzakon", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
+        let e = check(&s, "urdragon", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
         assert!(e.contains("outside colour identity"), "{e}");
         // a commander already in the 99
-        let card = s.mine["arzakon"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
-        let e = check(&s, "arzakon", k, &card, &[]).unwrap_err();
+        let card = s.mine["urdragon"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
+        let e = check(&s, "urdragon", k, &card, &[]).unwrap_err();
         assert!(e.contains("already in the 99") || e.contains("not legal"), "{e}");
     }
 
     #[test]
     fn check_accepts_a_legal_five_colour_commander_and_combines_with_swaps() {
         let s = sim();
-        let k = "Arzakon";
-        let base = &s.mine["arzakon"];
-        let var = check(&s, "arzakon", k, "The Ur-Dragon", &[]).unwrap();
+        let k = "Scion of the Ur-Dragon";
+        let base = &s.mine["urdragon"];
+        let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &[]).unwrap();
         let ci = base.iter().position(|c| c == k).unwrap();
-        assert_eq!(var[ci], "The Ur-Dragon");
+        assert_eq!(var[ci], "Karn, Gilded Guardian");
         assert!(base.iter().zip(&var).enumerate().all(|(i, (b, v))| i == ci || b == v));
         // a swap whose card in is the old commander, applied to the 99 of the variant
         let out = base.iter().find(|c| c.as_str() != k && !s.engine.db.get(s.engine.db.id(c).unwrap()).land).unwrap();
         let swaps = pairs(&[(out, k)]);
-        let var = check(&s, "arzakon", k, "The Ur-Dragon", &swaps).unwrap();
+        let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("The Ur-Dragon", k));
-        // the old commander comes back as a card of the 99 in the same run: The Ur-Dragon commands, Arzakon takes the
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Karn, Gilded Guardian", k));
+        // The Ur-Dragon is a card of the 99 now, so a plain swap of it is legal next to the commander change
+        let swaps = pairs(&[("The Ur-Dragon", "Swiftfoot Boots")]);
+        let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &swaps).unwrap();
+        let j = base.iter().position(|c| c == "The Ur-Dragon").unwrap();
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Karn, Gilded Guardian", "Swiftfoot Boots"));
+        // the old commander comes back as a card of the 99 in the same run: Karn commands, Scion takes the
         // slot of a card of the list
-        let golem = "Meteor Golem";
-        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "The Ur-Dragon"));
-        let var = check(&s, "arzakon", k, "The Ur-Dragon", &pairs(&[(golem, k)])).unwrap();
+        let golem = "Llanowar Elves";
+        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Karn, Gilded Guardian"));
+        let var = check(&s, "urdragon", k, "Karn, Gilded Guardian", &pairs(&[(golem, k)])).unwrap();
         let j = base.iter().position(|c| c == golem).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("The Ur-Dragon", k));
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Karn, Gilded Guardian", k));
         // a swap that brings the new commander into the 99 too is the singleton clash: refused
-        let err = check(&s, "arzakon", k, "The Ur-Dragon", &pairs(&[(golem, "The Ur-Dragon")])).unwrap_err();
+        let err =
+            check(&s, "urdragon", k, "Karn, Gilded Guardian", &pairs(&[(golem, "Karn, Gilded Guardian")])).unwrap_err();
         assert!(err.contains("already in the 99"), "{err}");
     }
 
@@ -368,12 +396,12 @@ mod tests {
     #[test]
     fn the_variant_seat_has_the_same_library_as_the_base_seat() {
         let s = sim();
-        let k = "Arzakon";
-        let base = s.seat("arzakon", &s.mine["arzakon"]).unwrap();
-        let var_list = check(&s, "arzakon", k, "The Ur-Dragon", &[]).unwrap();
-        let var = s.seat_with_commander("arzakon", &var_list, Some("The Ur-Dragon")).unwrap();
+        let k = "Scion of the Ur-Dragon";
+        let base = s.seat("urdragon", &s.mine["urdragon"]).unwrap();
+        let var_list = check(&s, "urdragon", k, "Karn, Gilded Guardian", &[]).unwrap();
+        let var = s.seat_with_commander("urdragon", &var_list, Some("Karn, Gilded Guardian")).unwrap();
         assert_eq!(base.commander, s.engine.db.id(k).unwrap());
-        assert_eq!(var.commander, s.engine.db.id("The Ur-Dragon").unwrap());
+        assert_eq!(var.commander, s.engine.db.id("Karn, Gilded Guardian").unwrap());
         let library = |seat: &sim_core::engine::turn::Seat| {
             let mut lib: Vec<_> = seat.cards.to_vec();
             let i = lib.iter().position(|&c| c == seat.commander).unwrap();
@@ -383,17 +411,17 @@ mod tests {
         assert_eq!(library(&base), library(&var));
         assert_eq!(library(&base).len(), 99);
         // with a swap in the 99 the libraries differ at that one position only
-        let out = s.mine["arzakon"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
-        let var_list = check(&s, "arzakon", k, "The Ur-Dragon", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
-        let var = s.seat_with_commander("arzakon", &var_list, Some("The Ur-Dragon")).unwrap();
+        let out = s.mine["urdragon"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
+        let var_list = check(&s, "urdragon", k, "Karn, Gilded Guardian", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
+        let var = s.seat_with_commander("urdragon", &var_list, Some("Karn, Gilded Guardian")).unwrap();
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);
-        // the old commander back as a card of the 99 in the same run (Arzakon takes Meteor Golem's slot): one position
+        // the old commander back as a card of the 99 in the same run (Scion takes the slot of Llanowar Elves): one position
         // differs, the length is 99
-        let golem = "Meteor Golem";
-        let var_list = check(&s, "arzakon", k, "The Ur-Dragon", &pairs(&[(golem, k)])).unwrap();
-        let var = s.seat_with_commander("arzakon", &var_list, Some("The Ur-Dragon")).unwrap();
-        assert_eq!(var.commander, s.engine.db.id("The Ur-Dragon").unwrap());
+        let golem = "Llanowar Elves";
+        let var_list = check(&s, "urdragon", k, "Karn, Gilded Guardian", &pairs(&[(golem, k)])).unwrap();
+        let var = s.seat_with_commander("urdragon", &var_list, Some("Karn, Gilded Guardian")).unwrap();
+        assert_eq!(var.commander, s.engine.db.id("Karn, Gilded Guardian").unwrap());
         assert_eq!(library(&var).len(), 99);
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);

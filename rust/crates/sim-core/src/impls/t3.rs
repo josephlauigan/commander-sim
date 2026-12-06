@@ -21,8 +21,8 @@ use crate::engine::stack::{ability_window, ability_window_card, counter_window, 
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy_with, exile_perm,
-    make_artifact_tokens, make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
+    make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -1491,16 +1491,9 @@ fn opp_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
     }
 }
 
-/// t3._discard_random: q discards n cards at random
+/// t3._discard_random: q discards n cards at random (one discard event)
 fn discard_random(g: &mut Game, q: PlayerId, n: i32) -> Res {
-    for _ in 0..n.max(0) {
-        let k = g.player(q).hand.len();
-        if k > 0 {
-            let i = g.rng.below(k as u64) as usize;
-            discard_index(g, q, i)?;
-        }
-    }
-    Ok(())
+    crate::engine::zones::discard_random(g, q, n.max(0) as usize)
 }
 
 /// the opponent with the fullest hand (then the most threatening)
@@ -1513,9 +1506,14 @@ fn fifty(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     50
 }
 
-/// two random discards from the fullest hand
-fn hymn(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(q) = fullest_hand(g, p) {
+/// two random discards: from the player a person named as they cast it (`ctx.face`; a target that is dead or no longer
+/// targetable makes it fizzle), else from the fullest hand (the AI's choice)
+fn hymn(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let q = match ctx.face {
+        Some(q) => crate::impls::sheoldred::player_target_ok(g, p, c, q).then_some(q),
+        None => fullest_hand(g, p),
+    };
+    if let Some(q) = q {
         discard_random(g, q, 2)?;
     }
     Ok("gy")
@@ -1614,13 +1612,9 @@ pub fn discard_worst_for(g: &mut Game, q: PlayerId, n: u32) -> Res {
         // practice mode: the person chooses what to discard
         return crate::human::choices::discard(g, q, n as usize, "Discard a card");
     }
-    for _ in 0..n {
-        let hand = g.player(q).hand.clone();
-        if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
-            discard_cards(g, q, &[c])?;
-        }
-    }
-    Ok(())
+    let cs =
+        crate::engine::zones::choose_discards(g, q, n as usize, |g, hand| min_by(hand, |c| card_worth(g, q, c, false)));
+    discard_cards(g, q, &cs)
 }
 
 /// t3._each_opp_discard_etb: each opponent discards a card on entry (Burglar Rat, Elderfang Disciple)
@@ -1850,26 +1844,28 @@ fn regisaur(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// draw for combat damage (paying 1 life); the discard-to-play ability is not used
-fn gix(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
+/// "Whenever a creature deals combat damage to one of your opponents, its controller may pay 1 life. If they do, they draw
+/// a card": any creature (Gix's controller's or not) that hits an opponent of Gix's controller; the creature's controller
+/// decides and draws. The trigger is Gix's controller's (the window); the AI pays when its life is over 10 and its
+/// library over 10.
+fn gix(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(a).owner == o
-        && d != o
-        && (crate::human::is_human(g, p) || (g.player(p).life > 10 && g.player(p).library.len() > 10))
-        && g.player(p).life > 0
-        && crate::engine::stack::may_window_ask(
-            g,
-            p,
-            Some(src),
-            "pay 1 life: draw a card",
-            None,
-            "Gix, Yawgmoth Praetor: pay 1 life to draw a card?",
-        )?
-    {
-        lose_life(g, p, 1, Some(p), "other", None)?;
-        draw(g, p, 1, false)?;
+    let who = g.perm(a).owner; // the creature's controller
+    if d == o || !g.player(d).alive || !g.player(who).alive || g.player(who).life <= 0 {
+        return Ok(());
     }
-    Ok(())
+    let human = crate::human::is_human(g, who);
+    if !human && !(g.player(who).life > 10 && g.player(who).library.len() > 10) {
+        return Ok(());
+    }
+    if !crate::engine::stack::trigger_window(g, o, Some(src), "its controller may pay 1 life: draw a card", None)? {
+        return Ok(());
+    }
+    if human && !crate::human::choices::yes_no(g, who, "Gix, Yawgmoth Praetor: pay 1 life to draw a card?")? {
+        return Ok(());
+    }
+    lose_life(g, who, 1, Some(who), "other", None)?;
+    draw(g, who, 1, false)
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

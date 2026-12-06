@@ -1,0 +1,272 @@
+# Engine support for JD's decks
+
+What the simulator and its engine do and do not do for each of JD's decks. The deck documents in `decklists/JD/` are
+pilot documents: they say how to play and build the deck and carry no engine text. Anything about the simulator, the AI,
+model status, plan files or practice mode lives here, one section for each deck. The text under each deck is what the
+deck document said before 2026-12-03, moved word for word; nothing in it has been re-checked.
+
+## Where the engine facts live
+
+- **Model status of every card:** `scripts/cardgen audit --mine` (the authority; `m:` in the digest can lag unexported edits).
+  Words: Full (hand-verified), Full-auto (compiled, not hand-verified), Approximate, Partial, Unmodeled, no record.
+- **Results and per-change engine facts:** `audit/<deck>/FINDINGS.md`; deck history in `decklists/CHANGELOG.md`.
+- **AI priorities:** `data/plans/<deck>.toml`.
+- **How the engine works:** `documents/how-it-works.md`; practice mode: `documents/practice-mode.md`.
+- **Opponent tiers and the keys:** `data/my_decks.toml`.
+
+## State on 2026-12-03
+
+- **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** had no engine record before the list changes
+  (`cardgen find` on `origin/main` shows NO RECORD: they are not in its `data/cards.json`). With the list changes,
+  `cardgen export` builds a record for each from its compiled Oracle text and `cardgen audit` shows it as Partial (the
+  cast, ward, exile and colour-change clauses are not all modelled). A worker built engine records for all three in three commits on the branch
+  `lists-liliana-exigent-2026-12-03` (`efc8aeb6`, `98e6e291`, `83e9bce0`) and claimed Full for each. JD stopped the engine
+  work on 2026-12-03 before any of it was reviewed, so none of it is verified, merged or pushed. The worker also reported
+  two existing tests that fail identically on the base commit (`practice/tests/commander_practice_fixture.rs` and
+  `sim-core/tests/ai_eldrazi_monument.rs::a15_three_rounds_on_the_deck_table`) and one difference from the design (the
+  Liliana emblem makes 3 Zombies, then 6, by the Oracle text).
+- **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit`: the body and "can't be countered" are modelled; annihilator 6 is a keyword not modelled, and the status line lists the extra-turn cast trigger, protection from coloured spells and the graveyard shuffle among the clauses not built. Also,
+  `data/plans/urdragon.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
+  not start (stopped 2026-12-03).
+- **Triskelion** left the Thraximundar list on 2026-12-03; Scuttlemutt replaced it. The engine's combo catalogue still has a
+  Mikaeus + Triskelion entry (`rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
+- **Karn, Legacy Reforged:** Ulamog, the Defiler, Kozilek, Butcher of Truth, Eye of Ugin and Karn, Living
+  Legacy are not modelled (Urza's Incubator is modelled; its AI names Golem, not Eldrazi); see that deck's section below.
+
+
+## Gix
+
+Deck document: `decklists/JD/gix_discard.md`.
+
+### Header row
+
+- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `data/plans/gix.toml`; findings in `audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+
+### Section "What the simulator cannot do yet"
+
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
+  priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
+  outlet or a payoff) and the tutor wishes; none of them has been measured.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), three are below
+  Full: Drana, Liberator of Malakir (Approximate), Varragoth, Bloodsky Sire (Partial) and Liliana, the Last Hope (Partial).
+- **Varragoth, Bloodsky Sire is Partial (body only).** His record in `data/cards.json` models the 2/3 deathtouch body; Boast
+  (the tutor to the top of the library) is not built, so a simulated game never searches with him.
+- **Liliana, the Last Hope is Partial.** Her -2 (mill two, return a creature card to hand) is compiled; her +1 (-2/-1 until
+  your next turn) and her -7 emblem are not modelled.
+- **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
+  combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
+  she connects. The counters themselves, on every attacking creature of yours, are right.
+- **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
+  Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
+- **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
+  can cast and use the Lantern.
+- **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
+  list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
+  only in their own main phase with an empty stack; the card allows it whenever they have priority.
+- **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
+  you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
+- **Fell Mire and landfall.** Fell the Profane // Fell Mire that enters tapped is tapped a moment after it enters, so a card
+  that watches lands enter sees it untapped. No card in any deck that meets this list reads that.
+- **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
+  madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
+  opposing nonblack creature worth killing.
+- **Vehicles crew only on your own turn, to attack.** Smuggler's Copter never loots when it blocks, and Cryptcaller
+  Chariot never blocks.
+- **Bitter Triumph's 3 life is paid as it resolves,** so a Triumph that is countered costs no life.
+- **A discarded Gix always goes to the command zone.** The simulator never leaves him in the graveyard, where Moonstone
+  could have exiled him to cast.
+- **"That card" triggers find the card by name.** If the discarded card leaves the graveyard and comes back before
+  Necropotence's, Moonstone's or Containment Construct's trigger resolves, the trigger can find it again.
+- **Tergrid's steal always comes first.** It beats an opponent's Necropotence trigger even where turn order would let
+  Necropotence resolve first.
+- **Copies of one card are the same card.** With 27 Swamps, a Swamp that was exiled with permission to play and a real
+  Swamp in your hand cannot be told apart.
+- **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
+  card exiled there is lost.
+- **Asylum Visitor's "if that player has no cards in hand" is checked only when the trigger resolves,** and in a
+  simulation the active player's upkeep triggers resolve before the Visitor's. So the Visitor can miss its draw when an
+  opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
+- **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
+  decks it plays against deals that damage today.
+- **Falkenrath Noble does not drain when it dies itself.** Every other creature's death still drains: 1 life lost and
+  1 gained.
+
+## Karn, Gilded Guardian
+
+Deck document: `decklists/JD/karn_gilded_artifacts.md`.
+
+### Header row
+
+- Key `karn_gilded`, tiers t4-t5; plan `data/plans/karn_gilded.toml`; findings `audit/karn_gilded/FINDINGS.md`
+
+### Section "Limits"
+
+The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
+hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
+decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
+
+- **Nicol Bolas, Dragon-God is Approximate.** Only the +1 is modelled: for up to five turns after he enters, he draws a card
+  and each opponent discards a card (the card says each opponent exiles a card from their hand or a permanent they
+  control, so the simulator replaces the exile with a discard and never takes a permanent). His -3 (destroy target
+  creature or planeswalker), his -8 and the loyalty abilities he copies from other planeswalkers on the battlefield
+  (Jace, Wielder of Mysteries and Teferi, Time Raveler among them) are ignored.
+- **Hexing Squelcher is Approximate.** "This spell can't be countered" and "spells you control can't be countered" are
+  compiled, and ward (pay 2 life) on itself and on your other creatures is applied where a targeted effect lands: every
+  removal kind, steals, the compiled tap, counter, pump, grant and phase-out effects, and the card-code tap and -X/-X
+  effects found by a scan of the targeting code. An opponent's spell or ability that targets one of them costs its
+  controller 2 life (a person is asked; any life total of 2 or more can pay), or is countered (the AI at 4 life or less).
+  The other card-code effects that pick a target themselves (about 185 `untargetable` call sites) were not audited one by
+  one; JD accepted that gap on 2026-11-05.
+
+### Sentence removed from "Bracket and Rule 0"
+
+These are the current packages; simulations have not evaluated this final list.
+
+## Karn, Legacy Reforged
+
+Deck document: `decklists/JD/karn_reforged_ramp.md`.
+
+### Header row
+
+- Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits
+
+### Clause removed from the strategy intro
+
+**Every number below is a count from the list or a labelled estimate; sim results are in `audit/karn_reforged/FINDINGS.md`.**
+
+### Sentence about the AI in the Thran Weaponry package
+
+The AI loops only when it kills the last opponent, or with Clock out, or with one untap held back to end the pump after combat damage.
+
+### Section "Limits (what the simulator and the engine do not do)", as it stood
+
+- Sim results are in `audit/karn_reforged/FINDINGS.md`; nothing here is a measured number.
+- Karn's mana is modelled to cast only artifact spells and to pay ability costs.
+- The list has no infinite line that ends the game. The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card, and the simulator plays no loop.
+- Nevinyrral's Disk is a liability without Darksteel Forge: the AI activates it when the opponents lose clearly more than we do (indestructible is counted); whether it casts or holds the Disk before the Forge is out was not checked.
+- Kozilek's Command: the simulator pays its {C}{C} with any two mana (a real table needs colourless mana); few of this deck's sources make coloured mana, so the overstatement is small. The AI spends all spare mana on X and takes the best two modes; it may not hold the card for a response.
+- Karn's Bastion proliferates at the end of the turn when it helps; whether Karn's upkeep mana can pay for it at the end step in the engine was not checked.
+- Liquimetal Torque's second ability is used by the AI in one case only (Karn is ready to attack and a nonartifact permanent of ours has a mana value two or more above his size); a person can always use it.
+- Buster Sword's free cast needs combat damage to a player, so it does nothing when Karn is blocked. The AI casts the highest-mana-value permanent in hand that the damage covers (or an instant or sorcery worth casting free); a person picks or declines.
+- Sword of the Animist can fetch only Wastes here (the deck's only basic land type; ten in the library).
+- Ulamog, the Defiler, Kozilek, Butcher of Truth and Eye of Ugin are not modelled yet. The simulator plays them without their effects (no annihilator, no cast triggers, no graveyard shuffle, no protection, no ward, no cost reduction and no tutor) until the Karn engine work lands.
+- Urza's Incubator: the simulator's AI names the creature type that is most common in the deck, which is Golem here, not Eldrazi, until the Karn engine work lands.
+- Karn, Living Legacy is not modelled yet (Unmodeled: a stub record with her three abilities unparsed). The simulator plays her without her abilities (no Powerstone, no dig, no emblem). Her -1 is paid from Karn's upkeep mana, which lasts the turn, and from Powerstones. Practice mode does not offer a person any of her abilities yet, so at a real table she does all of this and in the simulator's practice mode she is a {4} planeswalker with no activations.
+
+## Emet-Selch
+
+Deck document: `decklists/JD/emet_selch_sacrifice.md`.
+
+### Header row
+
+- Deck key `emet_selch` (`thraximundar` until 2026-12-05); plan `data/plans/emet_selch.toml`; model coverage from `scripts/cardgen audit --mine`
+
+### Section "What the simulator cannot do yet"
+
+- **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
+- **Eldrazi Monument's AI numbers are provisional too,** and so are the Stairwell's with it: when to cast the Monument, which creature it sacrifices and when to let the Stairwell go have not been tuned by a paired run.
+- **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `data/plans/emet_selch.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
+- **Rest in Peace and Hushbringer** blank every card that triggers on a sacrifice (Mirkwood Bats, Susurian Voidborn's death drain for a sacrificed creature): the engine skips the sacrifice event on that death path.
+- **Mikaeus's undying on a commander.** The simulator returns Emet-Selch through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
+- **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
+  loop, as the rules do.
+- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
+- **Liliana's mill is not applied for each iteration of a catalogued loop.** The loop Yawgmoth with undying creatures resolves in the simulator as one result, so the simulator cannot deck the pilot inside a loop and never tests the "sacrifice her before a loop" rule.
+- **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two (the AI then also holds the Stairwell).
+- **Other self-mill and draws ignore the library size.** Apart from Liliana's own rule, the AI's Stitcher's Supplier death mill, the fillers' enter mills once cast, Skullclamp, Priest of Forgotten Gods and single Yawgmoth activations do not read it: only casting Liliana, the Supplier, the Manipulator and Unmarked Grave stops at 30 cards in the library (Syr Konrad's own mill keeps an 8-card floor).
+- **A new Orc Army fires no enters event for any other card.** Barad-dûr's amass wires only Liliana's trigger to it (Mirkwood Bats has its own call).
+- **Tishana's Tidebinder silences other permanents' enters triggers.** When its trigger counters the entering creature's own ability, the simulator also skips every other permanent's enters trigger, Liliana's mill among them (no deck plays Tidebinder).
+- **Mill ignores Rest in Peace.** The simulator's mill (Liliana's, Stitcher's Supplier's, Syr Konrad's, the turn-based mills) puts cards into the graveyard under it; Dark Matter Manipulator's enter mill exiles them. The AI sacrifices Liliana under Rest in Peace, so only the triggers before that are affected.
+- **A creature token that dies at once to 0 toughness gives no Liliana trigger** (no token this deck makes has toughness 0).
+- **A person's Unmarked Grave ignores an opponent's Opposition Agent** in practice games; the AI's search honours it.
+- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Mikaeus, Yawgmoth or Emet-Selch and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Emet-Selch in hand, rule 903.9b).
+- **Braids's Frightful Return gets its lore counters at your upkeep, not after your draw step.** The chapter you start on happens when it enters, and each later chapter comes one step earlier in the same turn than at the table. It matters only with a Tombstone Stairwell or an Eldrazi Monument out at that upkeep: a creature card that chapter II returns is already in your hand when the Stairwell counts your graveyard, so it can make no Tombspawn that upkeep (whether it does depends on the order of the two upkeep triggers; at the table it would), and a creature the Monument sacrifices cannot be chapter II's target (at the table it could).
+- **The AI's proliferate never adds a lore counter to Braids's Frightful Return; a person's does.** The simulated Yawgmoth never pays {B}{B} and a discard to bring chapter II early, so the simulator slightly undervalues Braids with Yawgmoth out.
+- **At chapter III the AI opponent gives up only a permanent of mana value 0 or 1.** Any other opponent loses 2 life and you draw a card; at the table an opponent usually sacrifices a spent permanent of any cost instead. The simulator therefore gives chapter III more cards and fewer creature sacrifices than the table would. In a practice game a person who is the target is made to sacrifice whenever any eligible permanent exists: the "lose 2 life and you draw" choice is not offered.
+
+### Clause removed from "Matchups"
+
+The list below is the cards and plans against each commander; it is not a simulated result.
+
+## Sheoldred
+
+Deck document: `decklists/JD/sheoldred_drain.md`.
+
+### Header row
+
+- Deck key `sheoldred`; plan `data/plans/sheoldred.toml`; model coverage from `scripts/cardgen audit --mine`
+
+### Clause removed from "Matchups"
+
+The list below is the cards and plans against each commander; it is not a simulated result.
+
+## Trostani
+
+Deck document: `decklists/JD/trostani_counters.md`.
+
+### Header row
+
+- deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+
+### Section "What the simulator cannot do yet"
+
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/trostani.toml` holds the
+  priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
+  Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
+  Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
+  and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
+  {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
+- **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
+  Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
+  (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
+- **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
+  her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
+  Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
+- **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step
+  or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing
+  what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
+
+## Tymna/Thrasios
+
+Deck document: `decklists/JD/tymna_thrasios_combo.md`.
+
+### Header row
+
+- Key `tymna_thrasios`; plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice
+
+### Lines added 2026-12-04 (modelled, not simulated)
+
+Fblthp, Impossibly Lost; Doctor Doom, Unrivaled; Near-Death Experience; Triskaidekaphile (all Full) and the novel Doomsday piles. Teferi's Protection stays Approximate (JD's standing waiver); none of the lines changes it. Every utility, threshold and decision rule below is PROVISIONAL, set by the engine design and not tuned by any simulation.
+
+- **Doctor Doom** (`impls/library_out.rs`): `{T}: draw a card and lose 1 life; win if the library is empty` as an ability on the stack (an ability counter stops it; removal in response does not); summoning sickness applies, Lightning Greaves makes it ready; catalogue lines "Doctor Doom + Demonic Consultation / Tainted Pact" and "Doctor Doom + Necropotence". Tests: `tests/cards_tymna_outlets.rs`, `tests/practice_tymna_outlets.rs`.
+- **Fblthp** (`impls/library_out.rs`, called from `engine/combat.rs` after each combat damage step): one trigger per combat damage step in which an opponent was dealt combat damage on the controller's turn, resolved before the next step (the source may have died in that step; a Fblthp shuffled away by the first-strike step does not trigger in the regular step); draws two, wins on an empty library, and shuffles Fblthp into the library. The AI's "Fblthp line" casts Fblthp in its first main phase with an exile spell (or Necropotence) payable, reserves that mana, and sends a connector (an attacker no opponent can block) in the attack. Tests: the two files above.
+- **Near-Death Experience** (`impls/near_death.rs`): the upkeep trigger with its intervening "if" (exactly 1 life, read on resolution), resolved before the controller's other upkeep triggers; Necropotence paid on the stack (`necro_activate`, refused under a life lock); the AI's end-step line pays all but 1 life into Necropotence with its own Teferi's Protection on the stack, after a dry run of the opponents' upkeep triggers. A person gets the end-of-turn stop and priority on their own Teferi's Protection (`engine/cast.rs` opens that round for a person). Tests: `tests/cards_near_death.rs`, `tests/practice_near_death.rs`, `tests/practice_tymna_cast.rs`, `tests/adv_tymna_b.rs`.
+- **Triskaidekaphile** (`impls/triskaidekaphile.rs`): no maximum hand size, the upkeep win at exactly thirteen cards in hand, `{3}{U}: draw a card`; the AI tunes the hand to thirteen (Necropotence at the end step, its draw ability and Dark Ritual or an instant before its turn) and holds at thirteen. Tests: `tests/cards_triskaidekaphile.rs`, `tests/adv_tymna_b.rs`.
+- **Doomsday, the novel piles** (`impls/doomsday.rs`, only for a deck holding one of the four cards): Vault with Doctor Doom, Gifts Ungiven ("up to four"), Vault with Fblthp, Last Breath (Teferi's Protection brought to the end step for the Near-Death Experience line) and Thirteen. Main phase only. Tests: `tests/doomsday_novel.rs`.
+
+Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI line choice); AI opponents remove permanents only at combo steps (existing engine behaviour); the engine resolves the active player's batch of simultaneous triggers before the opponents' (the reverse of the stack order), unreachable with today's pool because no card drains a player in their own upkeep; the Near-Death Experience dry run is an approximation of the opponents' upkeep triggers; `protect_before_go` is not set in the plan (it would also put Silence before the Basalt Monolith line); Teferi's Protection is not on the stack while Necropotence's ability resolves in the end-step line (the opponents' counter window follows at once, so the outcome is the same). Also: with Fblthp and first or double strike, end-of-combat cleanup runs only in the regular damage step, the blocker damage carried between the steps leaves out Trance Kuja's `flare_star`, and other combat-damage triggers of a step resolve before Fblthp's; the intervening "if" of Near-Death Experience and Triskaidekaphile is read when the queued trigger is processed (the engine convention, as for Felidar Sovereign), not at the instant the upkeep begins; outside this deck, any deck's AI Necropotence pays nothing while its life total is locked and a person's Necropotence in practice mode offers up to the whole life total, is refused under a life or ability lock and checks for a loss before exiling (all inert for every other deck's AI games).
+
+### Text removed from the guide
+
+- Strategy: "The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list."
+- Format and Rule 0: "Necropotence is Commander-legal in the local catalog" (the guide now says "Necropotence is Commander-legal.") and "The former Cali format remains available to pool decks in `data/formats.toml`; it is not this deck's format."
+
+## Ur-Dragon
+
+Deck document: `decklists/JD/urdragon_dragons.md`.
+
+### Header row
+
+- Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`
+
+### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
+
+- **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
+  triggers and hooks). The enters trigger of a token that enters attacking is not doubled, which matches the card.
+- **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of
+  the hand with the draw of four when it is cast from the graveyard.
+- **Gamble is Full:** it tutors any card to hand, then discards a card at random.
+
+### Clause removed from the commander section
+
+The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.

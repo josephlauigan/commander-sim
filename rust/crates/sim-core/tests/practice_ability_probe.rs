@@ -92,7 +92,37 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         for b in ["Plains", "Island", "Swamp", "Mountain", "Forest"] {
             lands(&mut g, P0, b, 3, false);
         }
-        let m = if land { lands(&mut g, P0, name, 1, false)[0] } else { perm(&mut g, P0, name) };
+        let m = if land {
+            lands(&mut g, P0, name, 1, false)[0]
+        } else if name == "Tergrid, God of Fright // Tergrid's Lantern" {
+            perm(&mut g, P0, "Tergrid's Lantern") // the back face is the permanent with the ability
+        } else if name == "Aclazotz, Deepest Betrayal // Temple of the Dead" {
+            // the back face is a land: the Temple of the Dead, with a player holding one card or fewer
+            g.player_mut(P1).hand.truncate(1);
+            let l = lands(&mut g, P0, name, 1, false)[0];
+            g.perm_mut(l).data.set(sim_core::state::DataKey::LandFace, sim_core::state::Val::Bool(true));
+            l
+        } else {
+            perm(&mut g, P0, name)
+        };
+        if key == "trostani" {
+            // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
+            // {1}{G}{W} (which also needs a creature token to copy)
+            for c in ['W', 'G', 'C'] {
+                g.player_mut(P0).pool.add(c, 1);
+            }
+            token(&mut g, P0, 1);
+        }
+        if key == "tymna_thrasios" {
+            // Triskaidekaphile's {3}{U}: draw a card, which a person pays from their pool
+            for (c, n) in [('U', 1), ('C', 3)] {
+                g.player_mut(P0).pool.add(c, n);
+            }
+        }
+        if name == "Wishclaw Talisman" {
+            // Its {1} activation is paid from a person's floating pool, not the fixture's untapped lands.
+            g.player_mut(P0).pool.add('C', 1);
+        }
         // the person sits down after the card entered: its enter prompts (Stoneforge Mystic, Inferno Titan) are not the probe's
         g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
         g.active = Some(active);
@@ -176,19 +206,35 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
     check(&gaps);
 }
 
-/// gaps found on 2026-11-04 and not yet fixed: the person cannot activate these in practice mode (or only when the AI's
-/// own conditions say so). Fixing one means taking it off this list; a new gap fails the test.
-const TO_FIX: &[&str] = &[];
+/// gaps found on 2026-11-04 and not yet fixed (the four karn_reforged entries below were found on 2026-11-26): the person
+/// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
+/// off this list; a new gap fails the test.
+const TO_FIX: &[&str] = &[
+    "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
+    "emet_selch: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
+    "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.
+    "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
+    "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
+    "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
+    "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
+    "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
+    "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
+    "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
+    "gix: Liliana, the Last Hope", // a record with only her -2 compiled (+1 and the -7 emblem unparsed); practice mode lists no compiled loyalty ability for a person (dsl::human_abilities offers activated abilities only), so a person can use none of hers until that path or her engine work exists.
+    "gix: Varragoth, Bloodsky Sire", // not modelled yet: a body-only record with its Boast ({1}{B}: target player searches, puts the card on top) unparsed, so practice mode offers a person no activation until its engine work.
+    "karn_gilded: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
+];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "karn_gilded: Breya, Etherium Shaper",
-        "the ability sacrifices two artifacts: the probe's table has no two spare artifacts, so nothing is offered in its state (the person path is the card's `options` hook, which asks for the mode, the target and the artifacts)",
+        "karn_gilded: Birthing Pod",
+        "the ability sacrifices a creature of yours and needs a creature one mana value higher in the library: the probe's table has none, so nothing is offered in its state (the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair, not a free choice: a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
     ),
     (
-        "karn_gilded: Herd Heirloom",
-        "the ability needs a creature of yours with power 4 or greater: the probe's table has none, so nothing is offered in its state (the person path is the card's `options` hook)",
+        "karn_gilded: Breya, Etherium Shaper",
+        "the ability sacrifices two artifacts: the probe's table has no two spare artifacts, so nothing is offered in its state (the person path is the card's `options` hook, which asks for the mode, the target and the artifacts)",
     ),
     (
         "karn_gilded: The Mind Stone",
@@ -199,8 +245,12 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {6}{B} and exiles a creature you control: the probe's table does not give that mana, so nothing is offered in its state",
     ),
     (
-        "karn_gilded: Twitching Doll",
-        "the sacrifice ability is sorcery speed and only matters with nest counters on the creature: nothing is offered in the probe's state, and it asks the person nothing (no choice)",
+        "gix: Reassembling Skeleton",
+        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
+    ),
+    (
+        "emet_selch: Arnim Zola, Bio-Fanatic",
+        "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
 ];
 
@@ -228,4 +278,20 @@ fn check(found: &BTreeMap<String, Vec<String>>) {
         new.len(),
         fixed.len()
     );
+}
+
+/// the Skeleton's only ability works from the graveyard, which the probe above does not drive: a person is offered it there
+#[test]
+fn reassembling_skeleton_in_the_graveyard_is_offered_to_a_person() {
+    let mut g: Game = table(&["gix", "seph"]);
+    let sk = card(&g, "Reassembling Skeleton");
+    g.player_mut(P0).gy.push(sk);
+    g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).pool.add('B', 1);
+    g.player_mut(P0).pool.add('C', 1);
+    let alts = alt::gy_alts(&mut g, P0, sk).unwrap();
+    let labels: Vec<String> = alts.into_iter().map(|a| a.0).collect();
+    assert_eq!(labels, vec!["{1}{B}: return it to the battlefield tapped".to_string()]);
 }

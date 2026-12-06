@@ -459,14 +459,39 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== ability locks
+/// the cards whose mana ability is hand-written (it reaches `ability_locked` instead of the mana code)
+const HAND_WRITTEN_MANA_ABILITIES: &[&str] = &["Bog Witch"];
+
+/// a Phyrexian Revoker on the battlefield names `name` (its text has no mana-ability exception, unlike Pithing Needle's)
+fn revoker_names(g: &Game, name: &str) -> bool {
+    g.players.iter().any(|q| {
+        q.perms.iter().any(|&m| {
+            let x = g.perm(m);
+            x.on_bf
+                && !x.phased
+                && !x.neutered
+                && x.cd.is_some_and(|c| &*g.db.get(c).name == "Phyrexian Revoker")
+                && crate::impls::t6_stax::needle_name(g, m).is_some_and(|c| &*g.db.get(c).name == name)
+        })
+    })
+}
+
 /// rules.ability_locked: can src's activated abilities not be used right now? (Arrest, Encrust; Collector Ouphe /
 /// Karn: artifacts; Cursed Totem: creatures; Grand Abolisher: nothing of yours during its controller's turn)
 pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
-    if crate::impls::t6_stax::needle_stops(g, &g.perm(src).name) {
-        return true; // Pithing Needle: not a mana ability (those go through the mana code)
+    let name = g.perm(src).name;
+    if crate::impls::t6_stax::needle_stops(g, name) {
+        // Pithing Needle: not a mana ability (those go through the mana code). A hand-written mana ability (Bog Witch's)
+        // does not, so the Needle spares it; Phyrexian Revoker has no such exception
+        if !HAND_WRITTEN_MANA_ABILITIES.contains(&name) || revoker_names(g, name) {
+            return true;
+        }
     }
-    if g.locks_used && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g)) {
-        return true; // Abeyance / split second (mana abilities are used through the mana code, not here)
+    if g.locks_used
+        && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
+        && !HAND_WRITTEN_MANA_ABILITIES.contains(&name)
+    {
+        return true; // Abeyance / split second: not mana abilities (those go through the mana code; Bog Witch's is hand-written)
     }
     if !g.auras.is_empty() && crate::cardcode::locked(g, src, "noact") {
         return true;
@@ -711,11 +736,8 @@ fn bats_make(g: &mut Game, src: Src, p: PlayerId, _kinds: &[Sym], n: i32) -> Res
 }
 
 /// Bloodchief's Thirst as it's cast (a SELF_CAST hook): is it kicked? Bloodchief's Thirst is {B} with kicker {2}{B};
-/// the engine stores it at the cost the AI always pays, {2}{B}{B}: the {B} and the kicker. The removal code aims it
-/// at a creature or planeswalker with mana value 3 or more only when that mana is there (engine/removal.rs
-/// legal_targets), and the AI pays it whatever the target, so the kick is taken exactly when the target needs it:
-/// recorded here for the resolve. (A person pays the printed {B}, and the kicker only for such a target:
-/// play/legal.target_extra_cost.)
+/// both the AI and a person pay the printed {B}, adding the optional {2}{B} only for a target with mana value 3 or
+/// more (ai/brain::cast_removal, human/legal::target_extra_cost). Record that choice here for the resolve.
 fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let target = g.cur_cast.as_ref().filter(|x| x.0 == c).and_then(|x| x.1.target);
     let needs = target.is_some_and(|t| g.perm(t).cd.is_some_and(|x| g.db.get(x).cmc > 2));
@@ -797,6 +819,13 @@ fn goldspan_bonus(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// draws when an opponent casts a noncreature spell unless they can spare {4}
 fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = g.perm(src).owner;
+    if g.player(o).novel_outlets
+        && !crate::human::is_human(g, o)
+        && g.player(o).library.is_empty()
+        && !crate::engine::repl::labman(g, o)
+    {
+        return Ok(());
+    }
     let d = g.db.get(c);
     if caster == o || d.creature || d.land {
         return Ok(());
@@ -963,7 +992,7 @@ fn stuff_name(g: &Game, s: Stuff) -> String {
 }
 
 /// "Swamp x4, Sol Ring": the names in a pile with repeats counted (an empty pile reads "(nothing)")
-fn stuff_list(g: &Game, v: &[Stuff]) -> String {
+pub(crate) fn stuff_list(g: &Game, v: &[Stuff]) -> String {
     let mut names: Vec<(String, usize)> = vec![];
     for &s in v {
         let n = stuff_name(g, s);
@@ -1041,10 +1070,22 @@ fn sac_stuff(g: &mut Game, q: PlayerId, s: Stuff) -> Res {
 /// Liliana of the Veil -6: "Separate all permanents target player controls into two piles. That player sacrifices all
 /// permanents in the pile of their choice." The opponent with the most on the table is the target. The caster splits
 /// everything (lands and tokens too) so the better pile is as poor as it can be (the heaviest first, each to the
-/// lighter pile); the chooser sacrifices the pile it would rather lose and keeps the other.
+/// lighter pile); the chooser sacrifices the pile it would rather lose and keeps the other. A person casting it names
+/// the target and may split the piles (`human::walkers`): they call `lotv_ult_at` with their own.
 fn lotv_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(q) = lotv_ult_target(g, p) else { return Ok(()) };
+    let piles = lotv_piles(g, q);
+    lotv_ult_at(g, p, q, piles)
+}
+
+/// the AI's target for Liliana's -6: the opponent with the most on the table
+pub(crate) fn lotv_ult_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let Some(q) = max_by(&opps, |q| g.player(q).perms.iter().map(|&m| pval(g, m)).psum()) else { return Ok(()) };
+    max_by(&opps, |q| g.player(q).perms.iter().map(|&m| pval(g, m)).psum())
+}
+
+/// the value-balanced split of everything q controls: the heaviest first, each to the lighter pile
+pub(crate) fn lotv_piles(g: &Game, q: PlayerId) -> (Vec<Stuff>, Vec<Stuff>) {
     let mut items: Vec<(Stuff, f64)> = stuff_of(g, q).into_iter().map(|s| (s, stuff_value(g, q, s))).collect();
     items.sort_by(|x, y| y.1.total_cmp(&x.1));
     let (mut a, mut b): (Vec<Stuff>, Vec<Stuff>) = (vec![], vec![]);
@@ -1058,6 +1099,15 @@ fn lotv_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             sb += v;
         }
     }
+    (a, b)
+}
+
+/// the resolution of Liliana's -6 for the piles `(a, b)` of q's permanents: q sacrifices the pile it chooses (a person
+/// is asked; an AI seat gives up the pile worth less to it)
+pub(crate) fn lotv_ult_at(g: &mut Game, _p: PlayerId, q: PlayerId, piles: (Vec<Stuff>, Vec<Stuff>)) -> Res {
+    let (a, b) = piles;
+    let sa: f64 = a.iter().fold(0.0, |t, &s| t + stuff_value(g, q, s));
+    let sb: f64 = b.iter().fold(0.0, |t, &s| t + stuff_value(g, q, s));
     let lose_a = if crate::human::is_human(g, q) {
         // practice mode: the caster separated the piles; the person picks the pile they sacrifice
         let labels = vec![format!("Pile 1: {}", stuff_list(g, &a)), format!("Pile 2: {}", stuff_list(g, &b))];
@@ -1380,11 +1430,13 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)? || !controls(g, q, t) {
         return Ok(());
     }
+    crate::impls::kr_weaponry::control_changed(g, t);
     g.player_mut(q).perms.retain(|&x| x != t);
     g.perm_mut(t).owner = p;
     g.player_mut(p).perms.push(t);
     g.perm_mut(t).sick = true;
     if let Some(&x) = mine.first() {
+        crate::impls::kr_weaponry::control_changed(g, x);
         g.player_mut(p).perms.retain(|&y| y != x);
         g.perm_mut(x).owner = q;
         g.player_mut(q).perms.push(x);

@@ -32,6 +32,7 @@ pub enum GoadFor {
 /// Call this when m changes controller while phased out and nothing has recorded that player yet: `old` is the
 /// controller it leaves. An earlier record (a Silumgar link, an earlier change of hands) is kept.
 pub fn note_phase_holder(g: &mut Game, m: PermId, old: PlayerId) {
+    crate::impls::kr_weaponry::control_changed(g, m); // Thran Weaponry: its echo is due again for the new controller
     if g.perm(m).phased && g.perm(m).data.get(DataKey::PhaseInWith).is_none() {
         g.perm_mut(m).data.set(DataKey::PhaseInWith, Val::Player(old));
     }

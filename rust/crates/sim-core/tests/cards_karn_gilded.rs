@@ -4,6 +4,8 @@
 //! what the engine did before. Card code: impls/karn_gilded.rs. The {2/X} cost is tested in hybrid_mono.rs too; the record
 //! and cost tests here prove the override block's `dsl = []` keeps the {2/X} symbols.
 
+mod deck_fixture;
+use deck_fixture::table;
 mod play_common;
 use play_common::*;
 use sim_core::ai::decks::deck_prio_f;
@@ -19,9 +21,9 @@ const COURIER: &str = "Transguild Courier";
 const GANDALF: &str = "Gandalf the White";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
-/// P0 plays the arzakon deck (a 99-card library to draw from), P1..P2 have empty boards
+/// P0 plays the tymna_thrasios deck (a 99-card library to draw from), P1..P2 have empty boards
 fn tbl() -> Game {
-    let mut g = table(&["arzakon", "yshtola", "karn"]);
+    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
     g.active = Some(P0);
     g
 }

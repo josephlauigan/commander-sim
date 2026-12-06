@@ -86,7 +86,9 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                     deltas += 1;
                     let expected = match name {
                         "Maelstrom of the Spirit Dragon" => d.has_subtype("dragon") || d.has_kw("changeling"),
-                        "Sarkhan Unbroken" => d.creature && (d.has_subtype("dragon") || d.has_kw("changeling")),
+                        "Sarkhan Unbroken" | "Sarkhan, Dragonsoul" => {
+                            d.creature && (d.has_subtype("dragon") || d.has_kw("changeling"))
+                        }
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
                         _ => panic!("unexpected changed filter: {name} {path}, candidate {}", d.name),
                     };
@@ -99,8 +101,19 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
             eprintln!("{name} | {path} | {} | old/new delta candidates: {deltas}", e["filter"]);
         }
     }
-    assert_eq!(count, 103);
-    assert_eq!(changed, ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken"]);
+    // The new walker adds one Dragon search and World Map adds two land searches (105 on main); the Trostani deck takes two
+    // away: Kodama's Reach's two compiled searches (a basic land tapped onto the battlefield, a basic land to hand) went when
+    // data/carddb.txt gave it Cultivate's land-ramp tags (lr=1 lrt lh=1), which the engine runs as it does Cultivate's; no
+    // other card lost an effect (the six dsl = [] overrides of the Trostani deck: Trostani, Branching Evolution, Conclave
+    // Mentor, Treebeard, The Doctor and Elder Gargaroth, had no zone effect to lose)
+    // Eye of Ugin (Karn, Legacy Reforged, not modelled yet) adds one compiled creature search
+    // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
+    // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
+    assert_eq!(count, 106);
+    assert_eq!(
+        changed,
+        ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
+    );
     eprintln!("Compared {count} effects against all {} card definitions", g.db.len());
 }
 

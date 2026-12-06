@@ -2,7 +2,7 @@
 //! prefix of an option's name also works (`--gam 960`), --swap repeats, and a bad value is an error naming the
 //! option (exit code 2).
 
-pub const DECK_KEYS: [&str; 4] = crate::decks::MINE;
+pub const DECK_KEYS: [&str; 8] = crate::decks::MINE;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Args {
@@ -79,7 +79,7 @@ const OPTS: [Opt; 40] = [
         &[],
         "KEY",
         "the format the run is played in (a key of data/decks.json formats: commander, cali). Default: the deck's own \
-         (data/my_decks.toml `format`: arzakon plays cali, 1v1 at 30 life). Only a format that admits the deck: \
+         (data/my_decks.toml `format`: owned decks play commander, four seats at 40 life). Only a format that admits the deck: \
          a Cali deck is refused at a Commander table. --calibrate, --realism, --fit, --mulligan-oracle and --vs-tier \
          are not available for a 2-seat format yet",
     ),
@@ -260,7 +260,7 @@ pub fn help() -> String {
           the opponent tiers of a --deck run get one summed line each. It is read from the card data once per run \
           and plays no game.\n";
     s += "\nExamples\n  commander-sim --deck karn_gilded --pool t4 --profile loose --games 960\n  commander-sim --deck karn_gilded \
-          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish arzakon,t6 --games 2000   (arzakon alone against one inert seat at 30 life, the six Tier 6 decks against three at 40)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
+          --pool t4 --swap \"Arcane Signet=>Prismatic Lens\"\n  commander-sim --all-decks --pool all --profile loose\n  commander-sim --goldfish tymna_thrasios,t6 --games 2000   (tymna_thrasios and each of the six Tier 6 decks play alone against three inert seats at 40 life)\n  commander-sim --deck karn_gilded --pool t1 --any-tier   (only when asked: t1 is outside the Karn deck's tiers)\n";
     s
 }
 
@@ -532,9 +532,10 @@ mod goldfish_flag_tests {
 
     #[test]
     fn goldfish_takes_deck_keys_and_is_in_the_help() {
-        let argv: Vec<String> = "--goldfish arzakon,t5 --games 50".split_whitespace().map(|x| x.to_string()).collect();
+        let argv: Vec<String> =
+            "--goldfish tymna_thrasios,t5 --games 50".split_whitespace().map(|x| x.to_string()).collect();
         let a = parse(&argv).unwrap();
-        assert_eq!((a.goldfish.as_deref(), a.games), (Some("arzakon,t5"), 50));
+        assert_eq!((a.goldfish.as_deref(), a.games), (Some("tymna_thrasios,t5"), 50));
         assert!(help().contains("--goldfish KEYS") && usage().contains("--goldfish"));
         assert_eq!(parse(&["--goldfish".to_string()]).unwrap_err().code, 2);
     }
@@ -543,15 +544,15 @@ mod goldfish_flag_tests {
     #[test]
     fn mulligan_oracle_flags_default_to_the_fast_ai() {
         let p = |s: &str| parse(&s.split_whitespace().map(|x| x.to_string()).collect::<Vec<_>>()).unwrap();
-        let a = p("--mulligan-oracle arzakon,t6");
+        let a = p("--mulligan-oracle tymna_thrasios,t6");
         assert_eq!(
             (a.mulligan_oracle.as_deref(), a.hands, a.playouts, a.ai.as_str()),
-            (Some("arzakon,t6"), 1000, 40, "adaptive")
+            (Some("tymna_thrasios,t6"), 1000, 40, "adaptive")
         );
         let a = p("--mulligan-oracle karn_gilded --hands 20 --playouts 8 --seed 7 --ai lookahead");
         assert_eq!((a.hands, a.playouts, a.seed, a.ai.as_str()), (20, 8, 7, "lookahead"));
         // every other mode keeps the lookahead default
-        assert_eq!(p("--goldfish arzakon").ai, "lookahead");
+        assert_eq!(p("--goldfish tymna_thrasios").ai, "lookahead");
         assert!(help().contains("--mulligan-oracle KEYS") && usage().contains("--mulligan-oracle"));
     }
 }
@@ -578,9 +579,10 @@ mod swap_commander_flag_tests {
 
     #[test]
     fn swap_commander_takes_one_pair_with_spaces_and_combines_with_swap() {
-        assert_eq!(p(&["--deck", "arzakon"]).unwrap().swap_commander, None);
-        let a = p(&["--deck", "arzakon", "--swap-commander", "Kyodai, Soul of Kamigawa=>Arzakon", "--swap", "A=>B"])
-            .unwrap();
+        assert_eq!(p(&["--deck", "tymna_thrasios"]).unwrap().swap_commander, None);
+        let a =
+            p(&["--deck", "tymna_thrasios", "--swap-commander", "Kyodai, Soul of Kamigawa=>Arzakon", "--swap", "A=>B"])
+                .unwrap();
         assert_eq!(a.swap_commander.as_deref(), Some("Kyodai, Soul of Kamigawa=>Arzakon"));
         assert_eq!(a.swap, ["A=>B"]);
         let a = p(&["--swap-commander=A=>B"]).unwrap();

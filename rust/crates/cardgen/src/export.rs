@@ -76,7 +76,7 @@ impl Inputs {
         extra.extend(["Black Lotus", "Braingeyser", "Regrowth", "Shivan Dragon"].map(String::from));
         // Arzakon: card code and tests before any deck lists it (2026-11-23)
         extra.insert("Arzakon".to_string());
-        // Dockside Extortionist: modelled and tested before the arzakon deck listed it (2026-11-23; banned in Commander,
+        // Dockside Extortionist: modelled and tested before the tymna_thrasios deck listed it (2026-11-23; banned in Commander,
         // legal in Cali); kept so the record exists whichever deck lists it
         extra.insert("Dockside Extortionist".to_string());
         // the Karn, Gilded Guardian deck (key karn_gilded): its nine cards with no record are modelled before the deck is
@@ -95,6 +95,13 @@ impl Inputs {
             ]
             .map(String::from),
         );
+        // Snapcaster Mage: modelled before a deck lists it (2026-11-27), so the card data exists whichever deck lists it
+        extra.insert("Snapcaster Mage".to_string());
+        // Diamond Mare: modelled before a deck lists it (2026-11-27), so the card data exists whichever deck lists it
+        extra.insert("Diamond Mare".to_string());
+        // Wasteland and Umezawa's Jitte: modelled before the karn_reforged deck lists them (2026-11-26), so the card data
+        // exists whichever deck lists them
+        extra.extend(["Wasteland", "Umezawa's Jitte"].map(String::from));
         // cards modeled before the Yoshimaru/Tymna deck is registered (it needs them in the card data first)
         extra.extend(
             [

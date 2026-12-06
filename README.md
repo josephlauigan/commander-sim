@@ -39,7 +39,7 @@ commander-sim --deck karn_gilded --pool t4 --swap "A=>B" --ai adaptive          
 commander-sim --deck karn_gilded --pool t5 --analyze                            # how it wins and loses there
 commander-sim --deck karn_gilded --pool t4 --trace 7                            # play-by-play of game 7
 commander-sim --all-decks --pool all                                            # every deck against its own tiers
-commander-sim --goldfish arzakon,t5 --games 2000                                 # each deck alone against three inert seats
+commander-sim --goldfish tymna_thrasios,t5 --games 2000                                 # each deck alone against three inert seats
 commander-sim --deck karn_gilded --cards                                        # every card: tags, abilities, Game Changers
 commander-sim --realism --pool t6 --games 2200                                  # the sim against real-game targets
 commander-sim --realism --pool t6 --ai adaptive --knobs my-knobs.toml           # the same with the AI's values from a file
@@ -61,7 +61,7 @@ cardgen validate                                                                
 
 `commander-sim --help` lists every option (`rust/crates/sim-cli/src/args.rs`). The ones that matter most:
 
-- `--deck`: `sheoldred`, `arzakon`, `urdragon` or `karn_gilded`.
+- `--deck`: `sheoldred`, `emet_selch`, `tymna_thrasios`, `urdragon`, `karn_gilded`, `karn_reforged`, `trostani` or `gix`.
 - `--pool`: `t0` to `t6`, or `all` (the deck's own tiers). Each deck plays only its own tiers (`data/my_decks.toml`);
   `--any-tier` lifts that, only when JD asks.
 - `--swap "Card Out=>Card In"`: repeat for several. Every swap run first does a preflight (`--no-preflight`,
@@ -99,9 +99,9 @@ the same opponents and draws.
 | JD's decks | Tiers |
 | --- | --- |
 | urdragon | t5 |
-| arzakon | t5-t6 |
-| sheoldred | t3-t4 |
-| karn_gilded | t4-t5 |
+| tymna_thrasios | t5-t6 |
+| sheoldred, emet_selch, trostani | t3-t4 |
+| karn_gilded, karn_reforged, gix | t4-t5 |
 
 ## The realism loop
 
@@ -118,7 +118,7 @@ status and plan, and links JD's plan document.
 
 The baseline is the list in each deck's `.md` file (the `## Import list` block): JD's in `decklists/JD/`
 (retired lists: `decklists/pool/retired/`). `data/my_decks.toml` maps each deck key to its file, display name, commander, colour identity and
-opponent tiers; to add a deck, add a table there. `SIM_DECKS` points at another folder of lists.
+opponent tiers; to add a deck, add a table there. A deck table may also carry two ban-waiver keys for a deck JD plays by a house rule: `allow_banned = ["Card Name", ...]` lets those named cards through the Commander banned-list check (it admits nothing else: a card that is not legal in the format, outside the colour identity or over the size still fails), and `ignore_bans = true` skips the banned-list check of the deck's format for the whole deck. Both are read by `cardgen validate`, `cardgen deck` and the swap tests. `cardgen validate` fails if an `allow_banned` name is not in the deck's list. `SIM_DECKS` points at another folder of lists.
 
 To change a list, edit the file or give `cardgen deck` the whole new list, as copied from a deck site or typed one
 card per line:
@@ -163,7 +163,7 @@ built: [`documents/practice-mode.md`](documents/practice-mode.md).
 | --- | --- |
 | `rust/` | The Rust workspace: `crates/sim-core` (engine, rules, AI, card code), `crates/sim-cli` (`commander-sim`), `crates/practice` (`commander-practice` and its page), `crates/cardgen` (`cardgen`). See [`rust/README.md`](rust/README.md) |
 | `data/` | `cards.json` and `decks.json` (written by `cardgen export`), their hand-edited sources (`carddb.txt`, `card_overrides.toml`, `audit.toml`, `my_decks.toml`), the Scryfall cache, `printings/`, and `realism/` (the scorecard targets and the pod-game log) |
-| `decklists/` | `JD/` and `cali_commander/` (the decks under test; each key's file is named in `data/my_decks.toml`), `pool/` (the opponent tiers; `pool/retired/` for retired lists), and the changelogs |
+| `decklists/` | `JD/` (the decks under test; each key's file is named in `data/my_decks.toml`), `pool/` (the opponent tiers; `pool/retired/` for retired lists), and the changelogs |
 | `documents/` | How the project works: [realism](documents/realism.md), [how it works](documents/how-it-works.md), [testing decks](documents/testing-decks.md), [cards](documents/cards.md), [practice mode](documents/practice-mode.md); `archive/` holds the port-era documents |
 | `audit/` | Evidence: results of runs, each deck's `FINDINGS.md`, the realism baselines (`audit/realism/`) |
 | `ios-shell/` | The iPad app: Swift around the Rust practice server |

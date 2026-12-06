@@ -61,7 +61,7 @@ for mode in "$@"; do
     gix-u2)
       # Gix, Yawgmoth Praetor (from Jodah) for Hullcarver, measured on the list with both upgrade packages: the doc
       # is rewritten with them for the run (cardgen deck) and restored from git afterwards
-      F=decklists/JD/sheoldred-mono-black.md; X=tests/fixtures/my_decks_parsed.json
+      F=decklists/JD/sheoldred_drain.md; X=tests/fixtures/my_decks_parsed.json
       git diff --quiet -- $F $X || { echo "uncommitted changes in $F or $X: commit them first"; exit 2; }
       trap 'git checkout -- $F $X' EXIT
       awk '/^## Import list/{f=1;next} f&&/^```$/{n++; if(n==2) exit; next} f&&n==1' $F | sed \

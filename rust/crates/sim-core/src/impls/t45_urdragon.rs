@@ -39,16 +39,20 @@
 //! - Scion of Draco: costs {2} less per basic land type among your lands; your creatures have vigilance (white),
 //!   hexproof (blue), lifelink (black), first strike (red) and trample (green).
 //! - Scion of the Ur-Dragon: {2} at an opponent's end of turn with Rivaz out and no Dragon in the graveyard: the best
-//!   Dragon creature card from the library into the graveyard (Rivaz casts it next turn). Left out: Scion becoming a
-//!   copy.
+//!   Dragon creature card from the library into the graveyard (Rivaz casts it next turn), and Scion becomes a copy of it
+//!   until end of turn. JD's `urdragon` seat (Scion is its commander) uses `t6_scion::urdragon_options` instead.
 //! - Twinflame Tyrant: damage from your sources to opponents and their permanents is doubled (combat::fiery).
 //! - Ureni of the Unwritten: enters or attacks: the top eight; the best Dragon creature card among them onto the
 //!   battlefield, the rest to the bottom in a random order.
 //! - Urza's Incubator: names a creature type as it enters; creature spells of that type cost {2} less.
+//! - Cosmic Cube: whenever you attack, look at the top six cards: cast one free with mana value up to the greatest power
+//!   among your attackers (read as the trigger resolves; a cost increase is still paid, `mana::cost_of_free`), the rest on
+//!   the bottom in a random order. The AI casts the eligible card with the highest mana value plus a tenth of its plan
+//!   priority; a person chooses (`human::urdragon::cube_choose`). Ward {2} is the card data's.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::cast::{additional_cost, cast_card, castable, spell_targets};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_free, pay, pay_spell, restr_ok, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
@@ -66,7 +70,7 @@ use crate::state::{CopyExc, Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
 
 pub const UR_DRAGON: &str = "The Ur-Dragon";
-const BRASS: &str = "Ancient Brass Dragon";
+pub const BRASS: &str = "Ancient Brass Dragon";
 const COPPER: &str = "Ancient Copper Dragon";
 const GOLD: &str = "Ancient Gold Dragon";
 const SILVER: &str = "Ancient Silver Dragon";
@@ -85,10 +89,11 @@ const RIVAZ: &str = "Rivaz of the Claw";
 const THRONE: &str = "Roaming Throne";
 const DRACO: &str = "Scion of Draco";
 const SCION: &str = "Scion of the Ur-Dragon";
-const TIAMAT: &str = "Tiamat";
+pub(crate) const TIAMAT: &str = "Tiamat";
 pub const TYRANT: &str = "Twinflame Tyrant";
 const URENI: &str = "Ureni of the Unwritten";
 const INCUBATOR: &str = "Urza's Incubator";
+const CUBE: &str = "Cosmic Cube";
 
 // ------------------------------------------------------------------ helpers
 fn owner(g: &Game, src: PermId) -> PlayerId {
@@ -118,7 +123,7 @@ pub fn dragon_card(g: &Game, c: CardId) -> bool {
     d.has_subtype("dragon") || d.has_kw("changeling")
 }
 
-fn dragon_creature_card(g: &Game, c: CardId) -> bool {
+pub(crate) fn dragon_creature_card(g: &Game, c: CardId) -> bool {
     g.db.get(c).creature && dragon_card(g, c)
 }
 
@@ -301,7 +306,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 
 /// what putting nonland permanent card c onto the battlefield saves or adds, against a land's 3 (1.5 from six lands):
 /// its mana value (the mana not spent), a bomb's rating, a creature's size, a mana rock's mana
-fn free_worth(g: &Game, c: CardId) -> f64 {
+pub(crate) fn free_worth(g: &Game, c: CardId) -> f64 {
     let d = g.db.get(c);
     let rock = d.tags.str(crate::tag::Tag::Rock).and_then(|r| r.split(':').next()?.parse::<f64>().ok()).unwrap_or(0.0);
     d.cmc as f64 + d.bomb as f64 + d.pow as f64 / 2.0 + rock
@@ -321,6 +326,7 @@ pub fn ur_pick(g: &Game, p: PlayerId, cs: &[CardId]) -> Option<CardId> {
             rest.retain(|&c| &*g.db.get(c).name != "Spark Double");
         }
     }
+    rest.retain(|&c| !crate::impls::draconic_visitor::held(g, p, c));
     let best = crate::engine::zones::max_by(&rest, |c| body_worth(g, p, c));
     let land = crate::impls::t12_windgrace::pick_lands(g, p, &lands, 1, false).into_iter().next();
     let land_worth = if g.player(p).lands.len() >= 6 { 1.5 } else { 3.0 };
@@ -373,7 +379,7 @@ fn silver_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _
 }
 
 /// creature cards in the graveyards (card, its owner) that may enter the battlefield
-fn gy_creatures(g: &Game) -> Vec<(CardId, PlayerId)> {
+pub fn gy_creatures(g: &Game) -> Vec<(CardId, PlayerId)> {
     if crate::impls::t45_winota::jailed(g) {
         return vec![]; // Soulless Jailer
     }
@@ -922,6 +928,9 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let cs: Vec<CardId> = g.player(p).gy.clone().into_iter().filter(|&c| dragon_creature_card(g, c)).collect();
     let mut ok = vec![];
     for c in cs {
+        if crate::impls::t6_scion::copy_clash(g, p, c) {
+            continue; // Scion is a copy of this legendary card this turn: the legend rule would take one
+        }
         let (gn, pips) = cost_of(g, p, c);
         g.pay_for = Some(c);
         let can = can_pay_spell(g, p, c, gn, &pips, false);
@@ -1012,8 +1021,16 @@ fn draco_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// cast it on your next turn
 fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if &*g.player(p).key == "scion" {
-        // --- scion: the retired Scion deck (a test seat) copies the Dragon; the urdragon key that did too left 2026-11-05
+        // --- scion: the retired Scion deck (a test seat) copies the Dragon
         return crate::impls::t6_scion::scion_options(g, src, p, post);
+    }
+    // --- urdragon: Scion of the Ur-Dragon is JD's commander (2026-11-30): copies on its own turn, a reanimation target
+    // at the end of the turn before its own; the Rivaz branch below is unchanged
+    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+        let o = crate::impls::t6_scion::urdragon_options(g, src, p, post)?;
+        if post.is_some() || !o.is_empty() {
+            return Ok(o);
+        }
     }
     if post.is_some() || p != owner(g, src) || !live(g, src) || g.active == Some(p) || named(g, p, RIVAZ).is_empty() {
         return Ok(vec![]);
@@ -1197,6 +1214,139 @@ fn silumgar_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+// ================================================================== Cosmic Cube
+/// the greatest power among the creatures p attacks with, read as the trigger resolves: the attackers it was fired for
+/// plus the attacking tokens card-code triggers made since (`Game::new_attackers`), those still on the battlefield, under
+/// p's control and creatures, at their power now (anthems, counters and pumps count). No attacker left (combat ended, all
+/// gone): 0, so only a spell of mana value 0 can be cast; a negative power stays negative
+fn cube_cap(g: &Game, p: PlayerId, atk: &[PermId]) -> i32 {
+    if g.end_combat {
+        return 0; // Mandate of Peace: combat ended, nothing attacks
+    }
+    atk.iter()
+        .chain(g.new_attackers.iter())
+        .copied()
+        .filter(|&m| live(g, m) && g.is_creature(m) && owner(g, m) == p)
+        .map(|m| epow(g, m))
+        .max()
+        .unwrap_or(0)
+}
+
+/// may the AI cast card c off the Cube at all: a nonland card up to the mana value `cap` that no lock stops, other than
+/// a counterspell, a wipe, removal with no worthwhile target or an X spell (`t0_stella::free_worth`), an Aura, a spell
+/// whose increase or additional cost it can't pay (`cube_ai_pick`), Spark Double while the Garth line holds it back,
+/// and Twinflame while that line is alive (a copy made mid-combat can't attack this combat anyway)
+fn cube_wants(g: &Game, p: PlayerId, c: CardId, cap: i32) -> bool {
+    let d = g.db.get(c);
+    if crate::impls::draconic_visitor::held(g, p, c) {
+        return false;
+    }
+    if d.land || d.cmc as i32 > cap || d.xcount > 0 || d.has_subtype("aura") || !castable(g, p, c, "lib") {
+        return false;
+    }
+    if (d.instant || d.sorcery) && crate::impls::t0_stella::free_worth(g, p, c).is_none() {
+        return false;
+    }
+    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+        if &*d.name == "Spark Double" && crate::impls::t45_urdragon_combos::spark_hold(g, p) {
+            return false;
+        }
+        if &*d.name == "Twinflame" && crate::impls::t45_urdragon_combos::garth_line_alive(g, p) {
+            return false;
+        }
+    }
+    true
+}
+
+/// the AI's card out of the top six (top first): the one `cube_wants` and it can pay for (the cost increase of
+/// `cost_of_free`, the additional cost) worth most: its mana value (the mana saved) plus a tenth of its plan priority
+fn cube_ai_pick(g: &mut Game, p: PlayerId, top: &[CardId], cap: i32) -> Res<Option<CardId>> {
+    let mut best: Option<(CardId, f64)> = None;
+    for &c in top {
+        if !cube_wants(g, p, c, cap) {
+            continue;
+        }
+        let (n, pips) = cost_of_free(g, p, c);
+        if (n > 0 || !pips.is_empty()) && !can_pay_spell(g, p, c, n, &pips, false) {
+            continue;
+        }
+        if g.db.get(c).has_dsl() && !additional_cost(g, p, c, true)? {
+            continue;
+        }
+        let k = g.db.get(c).cmc as f64 + card_worth(g, p, c, false).max(0.0) / 10.0;
+        if best.is_none_or(|b| k > b.1) {
+            best = Some((c, k));
+        }
+    }
+    Ok(best.map(|b| b.0))
+}
+
+/// Whenever you attack, look at the top six cards of your library. You may cast a spell from among them with mana value
+/// less than or equal to the greatest power among attacking creatures you control without paying its mana cost. Put the
+/// rest on the bottom of your library in a random order.
+///
+/// The guard uses the controller the trigger stored (`trigger_controller`), not whether the Cube is still out: the
+/// ability resolves if the Cube is bounced in response. Order: the six are chosen from while they are still in the
+/// library (`garth_line_alive` reads it); the rest go to the bottom BEFORE the spell is cast, since the spell resolves
+/// after the ability has finished (a tutor cast off the Cube searches the library without the five); a cost increase is
+/// paid first, while the card can still go to the bottom if it isn't (it can't vanish).
+fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p != o || atk.is_empty() {
+        return Ok(vec![]);
+    }
+    if !trigger_window(g, o, Some(src), "look at the top six: cast one free", Some(5.0))? {
+        return Ok(vec![]);
+    }
+    g.player_mut(o).stat("jr_cube_trigger", 1);
+    let cap = cube_cap(g, o, atk);
+    let n = g.player(o).library.len().min(6);
+    if n == 0 {
+        return Ok(vec![]);
+    }
+    let top: Vec<CardId> = g.player(o).library.iter().rev().take(n).copied().collect(); // top first
+    let person = crate::human::is_human(g, o);
+    // the pick, its choices and its payments; None: nothing is cast and all of the six go to the bottom
+    let mut chosen: Option<(CardId, Ctx, Option<crate::human::specs::Costs>)> = None;
+    if person {
+        if let Some((c, ctx, costs)) = crate::human::urdragon::cube_choose(g, o, &top, cap)? {
+            chosen = Some((c, ctx, Some(costs)));
+        }
+    } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
+        let (k, pips) = cost_of_free(g, o, c);
+        if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
+            let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+            chosen = Some((c, ctx, None));
+        }
+    }
+    if chosen.as_ref().is_some_and(|x| !castable(g, o, x.0, "lib")) {
+        chosen = None; // a lock came up while it was paid for: cast_card would drop the card, so it goes to the bottom
+    }
+    // the six leave the library; the rest go to the bottom in a random order, then the spell is cast
+    let mut rest = crate::impls::t0_captain::pop_top(g, o, n);
+    if let Some((c, _, _)) = &chosen
+        && let Some(i) = rest.iter().position(|x| x == c)
+    {
+        rest.remove(i);
+    }
+    crate::impls::t0_captain::bottom_random(g, o, rest);
+    let Some((c, ctx, costs)) = chosen else { return Ok(vec![]) };
+    match costs {
+        Some(costs) => crate::human::specs::pay_costs(g, o, c, &costs)?,
+        None if g.db.get(c).has_dsl() => {
+            additional_cost(g, o, c, false)?;
+        }
+        None => {}
+    }
+    let mv = g.db.get(c).cmc as i64;
+    g.last_x = 0; // X is 0 (107.3b)
+    crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
+    g.player_mut(o).stat("jr_cube_cast", 1);
+    g.player_mut(o).stat("jr_cube_mv", mv);
+    cast_card(g, o, c, "lib", ctx)?;
+    Ok(vec![])
+}
+
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     if db.id("Dragonlord Silumgar").is_some() {
@@ -1290,6 +1440,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         let c = r.card(db, INCUBATOR)?;
         c.as_enters = Some(incubator_as);
         c.cost = Some(incubator_cost);
+    }
+    if has(CUBE) {
+        let c = r.card(db, CUBE)?;
+        c.attack = Some(cube_attack);
+        c.pval = Some(5.0); // PROVISIONAL threat value: without it the artifact rates near 0 and removal ignores it
     }
     Ok(())
 }

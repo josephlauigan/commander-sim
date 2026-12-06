@@ -122,6 +122,13 @@ pub type HostOkFn = fn(&Game, PlayerId, PermId) -> bool;
 /// host_pick(g, p, the Aura): the deck's own choice of host (Y'shtola's Curiosity)
 pub type HostPickFn = fn(&mut Game, PlayerId, PermId) -> Res<Option<PermId>>;
 
+/// what an Aura enchants (its "Enchant ..." line): a creature, or (Power Artifact) an artifact
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Host {
+    Creature,
+    Artifact,
+}
+
 /// An Aura's static effects (Python's `AURA[name]` dict).
 #[derive(Debug, Clone, Copy)]
 pub struct AuraSpec {
@@ -149,6 +156,12 @@ pub struct AuraSpec {
     pub host_dies: Option<AuraEtbFn>,
     /// `host_dies` also runs when the enchanted creature is exiled (Kaya's Ghostform)
     pub host_exiled: bool,
+    /// what it enchants: `Creature` for every Aura but Power Artifact
+    pub host: Host,
+    /// its host is a target chosen as the spell is cast (CR 303.4a, 601.2c): checked again as the spell resolves, and the
+    /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
+    /// Power Artifact)
+    pub cast_target: bool,
 }
 
 /// common.aura's defaults
@@ -167,6 +180,8 @@ pub const AURA: AuraSpec = AuraSpec {
     host_pick: None,
     host_dies: None,
     host_exiled: false,
+    host: Host::Creature,
+    cast_target: false,
 };
 
 /// common.aura: register an Aura (its static effects, and the enter hook that attaches it)
@@ -184,28 +199,107 @@ pub fn aura_spec(g: &Game, c: CardId) -> Option<&'static AuraSpec> {
     g.registry.get(c)?.aura
 }
 
+/// the current type of m is the kind of permanent spec's Aura enchants (an artifact by its current types: an artifact
+/// creature such as Walking Ballista counts; a creature by `is_creature`)
+pub fn host_kind_ok(g: &Game, spec: &AuraSpec, m: PermId) -> bool {
+    match spec.host {
+        Host::Creature => g.is_creature(m),
+        Host::Artifact => crate::engine::values::is_artifact_perm(g, m),
+    }
+}
+
+/// "can be attached now": m may carry an Aura of spec with these colours: it is on the battlefield, not phased out, the
+/// right kind, not the Aura itself, and without protection from the Aura. Hexproof and shroud do not matter (nothing
+/// is targeted when an Aura is put onto the battlefield, CR 303.4f)
+pub fn can_attach_host(g: &Game, spec: &AuraSpec, colors: Colors, aura: Option<PermId>, m: PermId) -> bool {
+    let x = g.perm(m);
+    x.on_bf && !x.phased && Some(m) != aura && host_kind_ok(g, spec, m) && !protected_from(g, m, colors)
+}
+
+/// "can be targeted by this spell now": `can_attach_host`, and no hexproof, shroud or colour-specific hexproof that stops
+/// a spell of `caster`'s with these colours (hexproof stops an opponent's spell only; shroud and a Greaves stop its own
+/// controller's too)
+pub fn can_target_host(g: &Game, spec: &AuraSpec, caster: PlayerId, colors: Colors, m: PermId) -> bool {
+    can_attach_host(g, spec, colors, None, m)
+        && if g.perm(m).owner == caster {
+            !crate::engine::values::untargetable_by_its_controller(g, m, colors)
+        } else {
+            !untargetable(g, m) && !crate::impls::tymna_cards::hexproof_from(g, m, colors)
+        }
+}
+
+/// the permanents Aura card c, cast by p, could target now (p's first, then the others'; the spell's current colours
+/// are the card's)
+pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<PermId> {
+    let colors = g.db.get(c).colors;
+    let order = std::iter::once(p).chain(g.players.iter().map(|q| q.id).filter(|&q| q != p));
+    order
+        .filter(|&q| g.player(q).alive)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| can_target_host(g, spec, p, colors, m))
+        .collect()
+}
+
+/// the target chosen for flagged Aura spell c is still legal for `caster` (the spell's controller as it resolves)
+pub fn cast_target_legal(g: &Game, caster: PlayerId, c: CardId, spec: &AuraSpec, t: Option<PermId>) -> bool {
+    t.is_some_and(|t| can_target_host(g, spec, caster, g.db.get(c).colors, t))
+}
+
+/// the AI's choice for a flagged Aura spell it is about to cast: one of its own permanents (a pure function of the
+/// game state: the Aura permanent does not exist yet)
+pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
+    let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+    crate::impls::power_artifact::best_host(g, &cands)
+}
+
+/// the flagged-Aura spec of card c, if its host is a target chosen as it is cast
+pub fn cast_target_spec(g: &Game, c: CardId) -> Option<&'static AuraSpec> {
+    aura_spec(g, c).filter(|s| s.cast_target)
+}
+
+/// can p cast Aura card c as far as its host goes: a flagged Aura needs a legal target (a person: any artifact; the AI:
+/// one of its own that it would pick). Any other card: true
+pub fn cast_host_available(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let Some(spec) = cast_target_spec(g, c) else { return true };
+    if crate::human::is_human(g, p) {
+        !cast_hosts(g, p, c, spec).is_empty()
+    } else {
+        ai_cast_host(g, p, c, spec).is_some()
+    }
+}
+
 /// common.human_aura_host: practice mode: the person picks the creature an Aura enchants (theirs, or any for an Aura
 /// that can go either way)
 pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res<Option<PermId>> {
     let cast = g.last_cast_etb && !g.aura_put;
-    let mut cands: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && m != a).collect();
+    let colors = g.perm(a).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
+    let mut cands: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased && m != a)
+        .collect();
     if spec.target != "own" {
         cands.extend(
             g.opps(p)
                 .flat_map(|q| g.player(q).perms.iter().copied())
-                .filter(|&m| g.is_creature(m) && !g.perm(m).phased),
+                .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased),
         );
     }
     cands.retain(|&m| !(cast && g.perm(m).owner != p && untargetable(g, m)));
+    if spec.cast_target {
+        cands.retain(|&m| can_attach_host(g, spec, colors, Some(a), m)); // protection stops an Aura put onto it too
+    }
     if cands.is_empty() {
         return Ok(None);
     }
+    let noun = if spec.host == Host::Artifact { "artifact" } else { "creature" };
     cards::pick_perm(
         g,
         p,
         "target",
-        &format!("{}: enchant which creature?", g.db.get(g.perm(a).cd.unwrap()).name),
+        &format!("{}: enchant which {noun}?", g.db.get(g.perm(a).cd.unwrap()).name),
         &cands,
         None,
     )
@@ -217,6 +311,13 @@ fn spec_of(g: &Game, a: PermId) -> Option<&'static AuraSpec> {
 
 /// common.own_host: the creature an Aura should go on: the commander in a voltron deck, else the best creature
 pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId>) -> Option<PermId> {
+    if spec.host == Host::Artifact {
+        // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
+        let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
+        let cands: Vec<PermId> =
+            g.player(p).perms.iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
+        return crate::impls::power_artifact::best_host(g, &cands);
+    }
     let mut cands: Vec<PermId> = g
         .player(p)
         .perms
@@ -247,14 +348,31 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
 }
 
 /// common._aura_etb: the Aura src entered: it enchants the creature it was put onto (g.attach_to), else the best
-/// host; with none it goes to the graveyard
+/// host; with none it goes to the graveyard. An Aura whose host is a target chosen as it was cast (`cast_target`) goes
+/// on that target; one put onto the battlefield with a host named for it must have a legal one and never picks another
 fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let Some(spec) = spec_of(g, src) else { return Ok(()) };
     let mut host = g.attach_to;
-    if host.is_none_or(|h| !g.perm(h).on_bf) {
+    if spec.cast_target {
+        let colors = g.perm(src).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
+        let legal = |g: &Game, h: PermId| can_attach_host(g, spec, colors, Some(src), h);
+        let human = human_of(g, owner(g, src)).is_some();
+        host = if g.last_cast_etb && !g.aura_put {
+            // the spell resolved (it was checked just before it entered): it goes where it was aimed
+            g.cast_target.filter(|&h| legal(g, h))
+        } else if let Some(h) = host {
+            // put onto the battlefield with a host named for it: that one or none
+            Some(h).filter(|&h| legal(g, h))
+        } else if human {
+            // put onto the battlefield with no host named: the person picks one (nothing is targeted)
+            human_aura_host(g, owner(g, src), spec, src)?
+        } else {
+            own_host(g, owner(g, src), spec, Some(src))
+        };
+    } else if host.is_none_or(|h| !g.perm(h).on_bf) {
         host = None;
         let human = human_of(g, owner(g, src)).is_some();
         if human {
@@ -582,6 +700,20 @@ pub fn oring_exile(
     per_opponent: bool,
     creature_only: bool,
 ) -> Res {
+    oring_exile_min(g, src, p, pred, per_opponent, creature_only, 1.0)
+}
+
+/// `oring_exile` with the AI's worth threshold given: the best candidate is exiled only when its `pval` is at least `min_value`
+/// (a person's explicit choice passes `f64::NEG_INFINITY`: any legal target they pick is exiled)
+pub fn oring_exile_min(
+    g: &mut Game,
+    src: PermId,
+    p: PlayerId,
+    pred: impl Fn(&Game, PermId) -> bool,
+    per_opponent: bool,
+    creature_only: bool,
+    min_value: f64,
+) -> Res {
     let src_cd = g.perm(src).cd;
     let pips = colors_of(g, src); // Leyline of the Guildpact recolours the Ring
     let groups: Vec<Vec<PlayerId>> =
@@ -601,7 +733,7 @@ pub fn oring_exile(
             })
             .collect();
         if let Some(best) = max_by(&cands, |m| pval(g, m))
-            && pval(g, best) >= 1.0
+            && pval(g, best) >= min_value
         {
             targets.push(best);
         }
@@ -649,6 +781,20 @@ pub fn linked(g: &Game, e: &Val) -> Option<(CardId, PlayerId, usize)> {
     let Some(Val::Int(id)) = v.get(2) else { return None };
     let i = g.player(*q).exile.find(crate::engine::exile::ExileId(*id as u32))?;
     Some((*cd, *q, i))
+}
+
+/// the permanent is a land: a land card on the battlefield or an animated land (its stand-in lives in `perms` and its land in `lands`)
+pub fn is_land_object(g: &Game, m: PermId) -> bool {
+    g.players.iter().any(|q| q.lands.contains(&m))
+        || g.perm(m).cd.is_some_and(|c| g.db.get(c).land)
+        || g.animated.iter().any(|a| a.1 == m)
+        || g.perm(m).ttypes.contains(&"land")
+}
+
+/// the permanent holds a card that is still in exile until it leaves the battlefield (an Oblivion Ring family exile whose
+/// object has not moved on): returning the permanent would free that card
+pub fn holds_live_exile(g: &Game, m: PermId) -> bool {
+    matches!(g.perm(m).data.get(DataKey::Oring), Some(Val::List(v)) if v.iter().any(|e| linked(g, e).is_some()))
 }
 
 /// common.oring_return: src left the battlefield: what it exiled returns (an effect ending, not a trigger)
@@ -1097,6 +1243,84 @@ pub fn sac_before_wipe(g: &mut Game, q: PlayerId, victims: &[PermId]) -> Res<usi
     Ok(n)
 }
 
+/// What a sacrifice of one of q's doomed Tombspawn costs q while an opponent still holds doomed tokens: q's edicts (Grave
+/// Pact) would resolve now and take those, where the simultaneous end-step destroy leaves the opponents their real
+/// creatures. For each edict of q and each opponent holding a doomed token, 0.5 + 0.8 times the value of that opponent's
+/// cheapest nontoken creature (0 when it has none). Shared by `sac_doomed` and the Skullclamp option.
+pub fn edict_penalty(g: &Game, q: PlayerId) -> f64 {
+    let edicts =
+        g.player(q).perms.iter().filter(|&&x| g.perm(x).cd.is_some() && EDICTS.contains(&card_name(g, x))).count();
+    if edicts == 0 {
+        return 0.0;
+    }
+    let mut penalty = 0.0;
+    for r in g.opps(q) {
+        if !g.player(r).perms.iter().any(|&t| !g.perm(t).phased && super::marchesa::doomed(g, t)) {
+            continue;
+        }
+        let real: Vec<PermId> = g
+            .player(r)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !g.perm(x).token)
+            .collect();
+        if let Some(v) = real.iter().map(|&x| pval(g, x)).reduce(f64::min) {
+            penalty += 0.5 + 0.8 * v;
+        }
+    }
+    penalty * edicts as f64
+}
+
+/// Tombstone Stairwell's end step (`impls/marchesa.rs::stairwell_end`): q sacrifices the doomed tokens it controls
+/// (`doomed`: every token the Stairwell made) through its free outlets before they are all destroyed, token by token
+/// while that is worth more than the destroy alone. Every death payoff fires for a destroy as well, so only what a
+/// sacrifice adds counts: the outlet's own gain (altar mana is worth nothing at an end step) and a Mirkwood Bats drain
+/// for each opponent. Against it, an edict of q's (Grave Pact) would resolve while the opponents still hold doomed
+/// tokens and take those, where the simultaneous destroy leaves it their real creatures: for each such opponent
+/// 0.5 + 0.8 times the value of its cheapest nontoken creature, for each edict. Not `sac_before_wipe`, which
+/// sacrifices unconditionally. Returns how many went.
+pub fn sac_doomed(g: &mut Game, q: PlayerId, doomed: &[PermId]) -> Res<usize> {
+    let mine: Vec<PermId> = doomed
+        .iter()
+        .copied()
+        .filter(|&m| {
+            let x = g.perm(m);
+            x.owner == q && x.on_bf && !x.phased && g.is_creature(m) && super::marchesa::doomed(g, m)
+        })
+        .collect();
+    let mut n = 0;
+    for m in mine {
+        if !g.perm(m).on_bf {
+            continue;
+        }
+        let outs: Vec<PermId> = outlets(g, q).into_iter().filter(|&o| o != m).collect();
+        let gain_of =
+            |g: &Game, o: PermId| if outlet_mana(outlet_name(g, q, o)) > 0 { 0.0 } else { outlet_gain(g, q, o) };
+        let Some(&o) = outs.iter().max_by(|&&a, &&b| gain_of(g, a).partial_cmp(&gain_of(g, b)).unwrap()) else {
+            break;
+        };
+        let bats = if g
+            .player(q)
+            .perms
+            .iter()
+            .any(|&x| g.perm(x).cd.is_some() && !g.perm(x).phased && card_name(g, x) == "Mirkwood Bats")
+        {
+            g.opps(q).count() as f64
+        } else {
+            0.0
+        };
+        let gain = gain_of(g, o) + bats;
+        let penalty = edict_penalty(g, q);
+        if gain <= 0.0 || gain <= penalty {
+            break;
+        }
+        sac_through(g, q, o, m)?;
+        n += 1;
+    }
+    Ok(n)
+}
+
 // ======================================================== simple death-trigger creatures
 /// common._dies_other's guard: a creature m died (not src itself if `other`, yours if `yours`, a card if
 /// `nontoken`); then the trigger's window
@@ -1161,7 +1385,8 @@ fn sifter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// Approximate: Spawn token; its sacrifice-for-mana is not modeled
 fn pawn(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if dies_guard(g, src, m, true, false, true, "create a Spawn")?
+    // "this creature or another NONTOKEN creature you control dies": only the "another" clause has the token limit
+    if dies_guard(g, src, m, m != src, false, true, "create a Spawn")?
         && (human_of(g, owner(g, src)).is_none()
             || choices::yes_no(g, owner(g, src), "Pawn of Ulamog: create a 0/1 Eldrazi Spawn token?")?)
     {
@@ -1228,10 +1453,10 @@ fn thrall(g: &mut Game, m: Src, _m: PermId, _cause: Sym) -> Res {
     Ok(())
 }
 
-/// Approximate: drains on token sacrifices (Treasure / Food / Clue included); token creation not counted
+/// drains on every token sacrifice (a permanent token or a Treasure / Food / Clue / Blood counter); creation is `bats_make`
 fn bats_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     let token = match what {
-        Sacrificed::Token(k) => matches!(k, "Treasure" | "Food" | "Clue"),
+        Sacrificed::Token(_) => true,
         Sacrificed::Perm(x) => g.perm(x).token,
         Sacrificed::Card(_) => false,
     };
@@ -2126,10 +2351,16 @@ fn judgment(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// Sign in Blood (Full): you draw two and lose 2
-fn sign_in_blood(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    draw(g, p, 2, false)?;
-    lose_life(g, p, 2, Some(p), "other", None)?;
+/// Sign in Blood (Full): the AI targets itself (draws two, loses 2); a person names the target player (`ctx.face`),
+/// who is not drawn for or hurt when no longer a legal target
+fn sign_in_blood(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let q = if crate::human::is_human(g, p) { ctx.face.unwrap_or(p) } else { p };
+    if super::sheoldred::player_target_ok(g, p, c, q) {
+        draw(g, q, 2, false)?;
+        if g.player(q).alive {
+            lose_life(g, q, 2, Some(p), "other", None)?;
+        }
+    }
     Ok("gy")
 }
 
@@ -2162,19 +2393,20 @@ fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let arg = (c.0 as i64) | ((n as i64) << 16) | ((t.0 as i64) << 24);
-    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Otawara -> {}", name_of(g, t)), otawara_go, arg)])
+    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Channel Otawara -> {}", name_of(g, t)), otawara_go, arg)])
 }
 
 fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, n, t) = (CardId((arg & 0xffff) as u16), ((arg >> 16) & 0xff) as u32, PermId((arg >> 24) as u32));
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, n, "U", false)?;
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
-    apply_removal(g, Some(p), t, "bounce", None)?;
+    if g.perm(t).on_bf {
+        apply_removal(g, Some(p), t, "bounce", None)?;
+    }
     Ok(true)
 }
 
@@ -2730,7 +2962,8 @@ fn privileged(g: &Game, src: Src, m: PermId, k: Sym) -> bool {
 
 /// Sterling Grove (Full): sacrificed late to put an enchantment on top
 fn grove(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(true) || !can_pay(g, p, 1, "", false) {
+    // (a person may use it at any time {1} is payable, at instant speed: only the AI waits for its second main phase)
+    if (post != Some(true) && !crate::human::is_human(g, p)) || !can_pay(g, p, 1, "", false) {
         return Ok(vec![]);
     }
     if !g.player(p).library.iter().any(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)) {
@@ -2751,7 +2984,14 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)).collect();
-    let Some(c) = max_by(&cs, |c| card_worth(g, p, c, false)) else {
+    let pick = if crate::human::is_human(g, p) {
+        // a person chooses which enchantment (or fails to find one)
+        let prompt = "Sterling Grove: search for which enchantment?";
+        crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("none"))?
+    } else {
+        max_by(&cs, |c| card_worth(g, p, c, false))
+    };
+    let Some(c) = pick else {
         shuffle_library(g, p); // (Aven Mindcensor: maybe none in the top four)
         return Ok(true);
     };
@@ -3255,6 +3495,10 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
             crate::dsl::fire(g, "proliferate", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
         }
         crate::impls::card_models2::voidwing_return(g, p)?; // --- card-models-2: from the graveyard
+    }
+    // what the counters triggered (Wildwood Scourge) goes on the stack at the end of the proliferate, at top level
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
 }
@@ -3941,7 +4185,11 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Grim Haruspex")?.dies = Some(haruspex);
     r.card(db, "Midnight Reaper")?.dies = Some(reaper);
     r.card(db, "Sifter of Skulls")?.dies = Some(sifter);
-    r.card(db, "Pawn of Ulamog")?.dies = Some(pawn);
+    // "this creature or another nontoken creature you control dies": a dying permanent no longer hears the `dies` event
+    // (`leave` took it out of the hooks), so its own death is the `self_dies` slot
+    let c = r.card(db, "Pawn of Ulamog")?;
+    c.dies = Some(pawn);
+    c.self_dies = Some(pawn);
     r.card(db, "Requiem Angel")?.dies = Some(requiem);
     r.card(db, "Dark Prophecy")?.dies = Some(prophecy);
     r.card(db, "Vindictive Vampire")?.dies = Some(vindictive);

@@ -329,6 +329,63 @@ fn the_oracle_classifier_reads_the_controls() {
     }
 }
 
+#[test]
+fn rewrite_regrets_only_doubles_the_returned_creatures_entry_not_empower() {
+    for source in
+        [None, Some((P1, ELESH)), Some((P0, ELESH)), Some((P0, "Starfield Vocalist")), Some((P0, "Panharmonicon"))]
+    {
+        let mut g = tbl();
+        if let Some((p, name)) = source {
+            raw(&mut g, p, name);
+        }
+        let titan = card(&g, "Grave Titan");
+        g.player_mut(P0).gy.push(titan);
+        let spell = card(&g, "Rewrite Regrets");
+        cast::resolve(&mut g, P0, spell, &Ctx::default(), "hand").unwrap();
+        sim_core::engine::stack::settle_stack(&mut g).unwrap();
+        assert!(!g.player(P0).gy.contains(&titan));
+        assert_eq!(g.player(P0).perms.iter().filter(|&&m| g.perm(m).cd == Some(titan)).count(), 1);
+        // The Titan's tokens are modelled as black 2/2 bodies (without a Zombie subtype).
+        let zombies = g.player(P0).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count();
+        let expected = match source {
+            None => 2,
+            Some((P1, _)) => 0,
+            _ => 4,
+        };
+        assert_eq!(zombies, expected, "{source:?}: only Grave Titan's entry is copied/suppressed");
+        let jaces: Vec<_> = g.player(P0).perms.iter().filter(|&&m| g.perm(m).name == "Jace Token").collect();
+        assert_eq!(jaces.len(), 1, "{source:?}: Empower is part of the sorcery");
+        assert_eq!(g.perm(*jaces[0]).loyalty, Some(2));
+    }
+}
+
+#[test]
+fn sephiroths_additional_entry_instance_kills_the_next_toughness_band() {
+    for source in
+        [None, Some((P1, ELESH)), Some((P0, ELESH)), Some((P0, "Starfield Vocalist")), Some((P0, "Panharmonicon"))]
+    {
+        let mut g = tbl();
+        if let Some((p, name)) = source {
+            raw(&mut g, p, name);
+        }
+        let small = token(&mut g, P1, 1);
+        let medium = token(&mut g, P1, 3);
+        let big = token(&mut g, P1, 5);
+        let heir = perm(&mut g, P0, "Sephiroth, Planet's Heir");
+        sim_core::engine::stack::settle_stack(&mut g).unwrap();
+        let instances = match source {
+            None => 1,
+            Some((P1, _)) => 0,
+            _ => 2,
+        };
+        assert_eq!(g.perm(small).on_bf, instances == 0, "{source:?}");
+        assert_eq!(g.perm(medium).on_bf, instances < 2, "{source:?}");
+        assert!(g.perm(big).on_bf, "{source:?}");
+        assert_eq!(sim_core::engine::values::etgh(&g, big), 5 - 2 * instances, "{source:?}");
+        assert_eq!(g.perm(heir).plus, instances, "{source:?}: one counter per dead opposing creature");
+    }
+}
+
 // Own-source entry and observer entry paths share the nine controlled modes.
 #[derive(Debug)]
 struct DoubleOutcome {

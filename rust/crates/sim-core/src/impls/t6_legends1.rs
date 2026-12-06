@@ -4,11 +4,11 @@
 
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{may_window_ask, trigger_window};
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
-use crate::hooks::{Action, Opt, Registry, Src};
+use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
@@ -132,7 +132,9 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
 /// creature you control enters, you may pay {G/W} (paid with W, else G) to put a +1/+1 counter on it (two if it is a
 /// Unicorn). The AI pays whenever it can spare the mana.
 fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m == src || p != owner(g, src) || !live(g, src) || !live(g, m) || !g.is_creature(m) || owner(g, m) != p {
+    // (no `live(src)` test: a triggered ability exists apart from its source, CR 113.7a; `hooked` already left out a source that was
+    // gone as the creature entered)
+    if m == src || p != owner(g, src) || !live(g, m) || !g.is_creature(m) || owner(g, m) != p {
         return Ok(());
     }
     let col = if can_pay(g, p, 0, "W", false) {
@@ -142,13 +144,25 @@ fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     } else {
         return Ok(());
     };
-    if !trigger_window(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None)? || !pay(g, p, 0, col, false)? {
+    // ("you may pay": a person is asked at resolution; for the AI this is `trigger_window`, its value test above)
+    let ask = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
+    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)? {
         return Ok(());
     }
     let n = if crate::engine::values::has_type(g, m, "unicorn") { 2 } else { 1 };
     repl::put_plus(g, m, n);
     crate::glog!(g, "    Emiel puts {} +1/+1 counter(s) on {}", n, g.perm(m).name);
     Ok(())
+}
+
+/// creature tokens entered under p's control (a run-now hook): one of Emiel's enters triggers for each, as for any
+/// creature entering (`hooks::queue_etb_per_token`)
+fn emiel_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
+    if p != owner(g, src) {
+        return Ok(());
+    }
+    let toks: Vec<PermId> = toks.iter().copied().filter(|&t| g.is_creature(t)).collect();
+    crate::engine::hooks::queue_etb_per_token(g, src, p, &toks)
 }
 
 // ================================================================== Selvala, Heart of the Wilds
@@ -265,7 +279,10 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
     let c = r.card(db, "Derevi, Empyrial Tactician")?;
     c.etb = Some(derevi_etb);
     c.combat_damage = Some(derevi_hit);
-    r.card(db, "Emiel the Blessed")?.etb = Some(emiel_etb);
+    let c = r.card(db, "Emiel the Blessed")?;
+    c.etb = Some(emiel_etb);
+    c.tokens_enter = Some(emiel_tokens);
+    *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
     let c = r.card(db, "Selvala, Heart of the Wilds")?;
     c.etb = Some(selvala_etb);
     c.dyn_mana_perm = Some(selvala_mana);

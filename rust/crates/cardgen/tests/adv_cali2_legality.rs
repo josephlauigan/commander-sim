@@ -54,30 +54,36 @@ fn deck_of(card: &str) -> RawDeck {
 
 /// the ban list in the guide text matches data/formats.toml, token by token (read from the prose, not from the toml)
 #[test]
-fn the_cali_list_is_the_guide_text_and_nothing_else() {
-    let guide = std::fs::read_to_string(root().join("decklists/cali_commander/arzakon-artifact-combo.md")).unwrap();
-    let flat = guide.replace('\n', " ");
-    let start = flat.find("Banned: ").expect("the guide has a Banned: sentence") + "Banned: ".len();
-    let end = start + flat[start..].find(" are legal").expect("... are legal");
-    let banned_text = &flat[start..end];
-    let (before_legal, _) = banned_text.split_once(". Mana Crypt").expect("Mana Crypt starts the legal sentence");
-    // expand the Moxen
-    let text = before_legal.replace("the five Moxen (Emerald, Jet, Pearl, Ruby, Sapphire)", "MOXEN");
-    let mut want: Vec<String> = vec![];
-    for tok in text.split(", ").map(str::trim) {
-        match tok {
-            "MOXEN" => want.extend(["Emerald", "Jet", "Pearl", "Ruby", "Sapphire"].map(|c| format!("Mox {c}"))),
-            "Erayo" => want.push("Erayo, Soratami Ascendant".into()),
-            "Nadu" => want.push("Nadu, Winged Wisdom".into()),
-            "Tabernacle" => want.push("The Tabernacle at Pendrell Vale".into()),
-            t => want.push(t.trim_start_matches("and ").to_string()),
-        }
-    }
+fn the_retained_cali_pool_format_keeps_its_confirmed_ban_list() {
+    // The former Cali deck now plays Commander. Pin the retained pool-format ban list independently.
+    let mut want: Vec<String> = [
+        "Ancestral Recall",
+        "Balance",
+        "Black Lotus",
+        "Channel",
+        "Erayo, Soratami Ascendant",
+        "Fastbond",
+        "Karakas",
+        "Mox Emerald",
+        "Mox Jet",
+        "Mox Pearl",
+        "Mox Ruby",
+        "Mox Sapphire",
+        "Nadu, Winged Wisdom",
+        "The Tabernacle at Pendrell Vale",
+        "Time Vault",
+        "Time Walk",
+        "Tolarian Academy",
+        "Yawgmoth's Bargain",
+    ]
+    .iter()
+    .map(|n| n.to_string())
+    .collect();
     let (_, cali) = formats();
     let mut got = cali.banned.clone();
     got.sort();
     want.sort();
-    assert_eq!(got, want, "guide text: {before_legal}");
+    assert_eq!(got, want);
     assert_eq!(got.len(), 18);
     // the guide's legal cards are not on it
     for n in [
@@ -122,8 +128,8 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
     assert!(other.iter().all(|o| o.ends_with(": Scryfall not_legal") && o.starts_with("_____")), "{other:?}");
 }
 
-/// every deck in the repository, under Commander (its own format for arzakon): the problem list is empty, and arzakon under
-/// Commander fails on exactly four cards: Dockside Extortionist, Mana Crypt, Primeval Titan and Tinker (the name keeps "three": a
+/// every deck in the repository, under Commander (its own format for tymna_thrasios): the problem list is empty, and tymna_thrasios under
+/// Commander fails on exactly two cards: Mana Crypt and Tinker (the name keeps "three": a
 /// renamed test would read as a deleted one to the names gate)
 #[test]
 fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
@@ -135,10 +141,16 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
         assert!(probs.is_empty(), "{} {}: {probs:?}", d.tier, d.key);
     }
     let (cmd, _) = formats();
-    let arzakon = report.iter().find(|(d, ..)| d.key == "arzakon").unwrap().0.clone();
-    let (probs, _) =
-        card_problems(&cmd, &arzakon.cards, &[arzakon.commander.as_str()], None, None, &|n| c.get(n).cloned());
-    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Primeval Titan, Tinker"]);
+    let arzakon = report.iter().find(|(d, ..)| d.key == "tymna_thrasios").unwrap().0.clone();
+    let (probs, _) = card_problems(
+        &cmd,
+        &arzakon.cards,
+        &[arzakon.commander.as_str(), arzakon.commander2.as_deref().unwrap()],
+        None,
+        None,
+        &|n| c.get(n).cloned(),
+    );
+    assert_eq!(probs, ["banned in Commander: Mana Crypt, Tinker"]);
 }
 
 /// cardgen and sim-core must agree on which cards the Cali list bans: cardgen is what blesses a deck list, sim-core is

@@ -30,9 +30,10 @@ gets layer 3 before it is proposed.
 ## How an agent uses it
 
 The working steps are the section "Card recommendations: use the card knowledge base" in `CLAUDE.md` and `AGENTS.md`
-(the same text in both). In short: read the map, read the deck's digest (header first), query `find` for what the digest
+(the same text in both, apart from the Claude hook paragraph). In short: read the map, read the deck's digest (header first), query `find` for what the digest
 trimmed, read `find --name NAME --full` before proposing a card, run the swap checks and put a `--swap` test in the plan JD approves, and
-say which digest and data date the answer used.
+say which digest and data date the answer used, as the closing `KB:` line (Claude Code hooks check for it; see the
+"Card recommendations" section for the forms and `scripts/cardgen` for the invocation).
 
 | Command | What it gives | Writes |
 |---|---|---|
@@ -429,8 +430,8 @@ a named set of `Out=>In` pairs run together (`commander-sim --deck K --pool all 
 
 ### Where an agent starts
 
-Before naming a card, read the deck's plan: the deck's guide (`decklists/JD/<deck>-*.md`; the Arzakon deck:
-`decklists/cali_commander/arzakon-artifact-combo.md`), `data/plans/<deck>.toml` (engine plan
+Before naming a card, read the deck's plan: the deck's guide (`decklists/JD/<deck>_*.md`; the Tymna/Thrasios deck:
+`decklists/JD/tymna_thrasios_combo.md`), `data/plans/<deck>.toml` (engine plan
 config), `audit/<deck>/FINDINGS.md` (what was tested and why it helped or not), `decklists/CHANGELOG.md` and
 `audit/jd-packages/`. Write down the strategy in a paragraph and the deck's packages (name, job, members, support).
 FINDINGS can name cards that have since left a list: check `data/decks.json`.
@@ -475,17 +476,16 @@ upgrade. The record will be `data/ownership.toml` (tracked; planned, not in the 
 - Each deck in `data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
   `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
   `proxy` is a proxy standing in for the card; `missing` is JD's "Don't Have" (not owned, no proxy). Both count as not owned.
-- `[spare]` lists owned copies that are in no deck (a second copy of a card a deck plays goes here). There is no other
-  category.
+- Ownership is recorded per deck only: there is no list of owned cards that are in no deck, and a card that leaves a deck
+  is only removed from that deck's records.
 - An entry is a name or `{ card = "Name", copies = N }`; `copies` defaults to 1.
 - A deck has `confirmed = "<date>"` once JD has checked it. An unconfirmed deck is unknown: ask JD which cards are
   proxies or not owned.
-- Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards: `spare`, then another
-  deck (`d:` in the digest), then buy. A card taken from another of JD's decks is a cut in that deck: name it there,
+- Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
+  deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
 - Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `data/decks.json`, every name
-  resolves in the catalog, no card has two statuses in a deck, a `spare` card that a deck also lists is shown for JD to confirm
-  (a second copy), not an error, and a `have` card in two decks is a warning until JD records the confirmed copies
+  resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
   (how is defined with the tool).
 
 The file is JD's record. Anything seeded from past records is not true until JD confirms the deck.

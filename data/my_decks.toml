@@ -1,31 +1,62 @@
 # Your decks: the deck key, its file under decklists/, the name the logs use, the commander the simulator
 # plays and the colour identity of the seat, and `tiers`: the opponent tiers it is simulated against (matched power; see CLAUDE.md "Opponent tiers"). `format` (optional, default "commander") names a table in data/formats.toml. Extracted once from the old Python code; this file is now the source.
+# Ban waivers (optional, per deck; Commander house rules JD plays): `allow_banned = ["Card Name", ...]` lets only those named cards past the banned-list check (cardgen validate fails if a named card is not in the deck; a card that is not legal at all, the colour identity and the size are still checked); `ignore_bans` set to true skips the banned-list check of the deck's format for the whole deck. Nothing else is waived.
 
 [sheoldred]
-file = "JD/sheoldred-mono-black.md"
+file = "JD/sheoldred_drain.md"
 name = "Sheoldred"
 commander = "Sheoldred, the Apocalypse"
 ident = "B"
 tiers = ["t3", "t4"]
 
-[arzakon]
-file = "cali_commander/arzakon-artifact-combo.md"
-name = "Arzakon"
-commander = "Arzakon"
-ident = "WUBRG"
-format = "cali"
+[emet_selch]
+file = "JD/emet_selch_sacrifice.md"
+name = "Emet-Selch"
+commander = "Emet-Selch of the Third Seat"
+ident = "UB"
+tiers = ["t3", "t4"]
+
+[tymna_thrasios]
+file = "JD/tymna_thrasios_combo.md"
+name = "Tymna/Thrasios"
+commander = "Tymna the Weaver"
+commander2 = "Thrasios, Triton Hero"
+ident = "WUBG"
+ignore_bans = true
 tiers = ["t5", "t6"]
 
 [urdragon]
-file = "JD/urdragon-five-colour-dragons.md"
+allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn"]
+file = "JD/urdragon_dragons.md"
 name = "Ur-Dragon"
-commander = "The Ur-Dragon"
+commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 
 [karn_gilded]
-file = "JD/karn-gilded-guardian.md"
+file = "JD/karn_gilded_artifacts.md"
 name = "Karn, Gilded Guardian"
 commander = "Karn, Gilded Guardian"
 ident = "WUBRG"
+tiers = ["t4", "t5"]
+
+[karn_reforged]
+file = "JD/karn_reforged_ramp.md"
+name = "Karn, Legacy Reforged"
+commander = "Karn, Legacy Reforged"
+ident = "C"
+tiers = ["t4", "t5"]
+
+[trostani]
+file = "JD/trostani_counters.md"
+name = "Trostani"
+commander = "Trostani, Selesnya's Voice"
+ident = "WG"
+tiers = ["t3", "t4"]
+
+[gix]
+file = "JD/gix_discard.md"
+name = "Gix"
+commander = "Gix, Yawgmoth Praetor"
+ident = "B"
 tiers = ["t4", "t5"]

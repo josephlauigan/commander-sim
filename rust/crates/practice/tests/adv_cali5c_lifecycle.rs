@@ -2,7 +2,9 @@
 //! C5c adversarial tests that need servers of their own: a server without --lan (`two` at either format, joining,
 //! loading a two-person save), shutdown with a table of two waiting (no game, pump or comparison thread left), and the
 //! page files (the ids the script uses exist in the page; nothing writes HTML from event text). No deck is named.
+mod cali_fixture;
 mod common;
+
 use common::Client;
 use practice::catalog::MY_DECKS;
 use practice::server::{self, Config, ServerHandle};
@@ -25,7 +27,7 @@ fn root() -> PathBuf {
 
 fn engine() -> Arc<Engine> {
     static E: OnceLock<Arc<Engine>> = OnceLock::new();
-    E.get_or_init(|| Arc::new(Engine::load(&root().join("data")).expect("card data"))).clone()
+    E.get_or_init(|| Arc::new(Engine::load(cali_fixture::data()).expect("card data"))).clone()
 }
 
 struct Srv {
@@ -65,6 +67,8 @@ fn start(lan: bool, tag: &str) -> Srv {
             std::os::unix::fs::symlink(e.path(), data.join(&n)).unwrap();
         }
     }
+    std::fs::remove_file(data.join("decks.json")).unwrap();
+    std::fs::copy(cali_fixture::data().join("decks.json"), data.join("decks.json")).unwrap();
     let cfg = Config {
         saves: data.join("saves"),
         data: data.clone(),

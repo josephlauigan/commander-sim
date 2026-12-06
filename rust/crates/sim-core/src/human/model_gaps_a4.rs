@@ -266,6 +266,9 @@ pub const BORROWED: &[&str] = &[
     "Urborg Syphon-Mage",
     "Sakura-Tribe Elder",
     "Jace's Archivist",
+    "Cryptbreaker",
+    "Bog Witch",
+    "Doom Whisperer",
 ];
 
 /// is this hook option (a label from Marvin's `options`) one a borrowed person path replaces?
@@ -313,7 +316,7 @@ pub fn marvin_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
         };
         if list.is_empty() {
             list.extend(super::abilities::permanent_abilities(g, p, d));
-            list.extend(super::karn::perm_abilities(g, p, d));
+            list.extend(super::karn::perm_abilities_for(g, p, d, m));
             list.extend(super::cloud::perm_abilities(g, p, d));
             list.extend(super::cards::abilities(g, p, d).unwrap_or_default());
         }

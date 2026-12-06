@@ -8,9 +8,10 @@ Claude-specific model and tool instructions scoped to Claude. This applies in wo
 from a parent directory too; run the commands from the repository root (or use `git -C <repo>`).
 If fetching is unavailable, state that the remote rules could not be refreshed and use the available copies.
 
-Three rules must never be missed: ask JD for approval before starting work, keep swap and package explanations
-enabled for deck decisions, and simulate each owned deck only against its matched tiers in `data/my_decks.toml`.
-Details follow below.
+Four rules must never be missed: ask JD for approval before starting work, keep swap and package explanations
+enabled for deck decisions, simulate each owned deck only against its matched tiers in `data/my_decks.toml`, and answer
+any card, commander, deck, strategy, package or buy question from the card knowledge base (`scripts/cardgen`), not
+from memory, ending with a `KB:` line. Details follow below.
 
 ## Ask for approval before starting work
 
@@ -38,7 +39,7 @@ too. **Routing decides who does the work, never that work may start:** the appro
   with an exact spec. No card modelling, rules judgements or deck advice. Returns paths, lines, snippets and counts,
   not conclusions. Sonnet checks every Haiku result and diff (open the cited files and lines, re-run the key search
   or lookup) and never passes it on unchecked.
-- **GPT-6.1 Sol (Codex, herdr worker)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
+- **GPT-6.1 Sol (Codex, via `sol-run`)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
   difftests, engine debugging, bisects), competing attempts on a bug Sonnet failed twice, adversarial tests against
   Sonnet's card and engine code. Effort: medium; high for debugging and reviews; xhigh/max for competing attempts on
   hard bugs.
@@ -72,7 +73,15 @@ Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Opus root-ca
 **Handoffs** state GOAL, SCOPE (files allowed to change), DONE WHEN (a command and its expected result), CONSTRAINTS
 (minimal diff, no new deps without asking, no destructive git), and end with "Write your results to
 /tmp/handoff/<name>.md and reply with only that path." Never give two workers overlapping files.
+**Card-touching briefs** (any that involves choosing, ranking or checking cards) tell the worker to follow the
+"Card recommendations" steps and to end its handoff with a `KB:` section naming the queries it ran; a worker's card
+claims are relayed to JD only with its `KB:` line. They also carry the rule "Judge cards and packages on strategy,
+never on engine work" (below).
 
+- **Sol launches** go through `~/.claude/bin/sol-run` (see ROUTING.md §3), never a hand-written `codex exec` or an
+  interactive `--kind codex` agent. Only if `~/.claude/bin/sol-run` does not exist on this machine (cloud sessions):
+  `setsid timeout -k 60 4h codex exec ... < /dev/null > log 2>&1` as a background job, and check at 90 seconds that
+  the log shows the codex `session id:` header.
 - **An agent is open no longer than its work needs** (JD, 2026-11-01: "My usage is completely getting eaten up"). A
   Sol worker's loop is its work; it ends when its finish condition is met or it is blocked. **Sims stay with the
   coordinator** (JD, 2026-11-08): no agent, Sol included, runs deck sims or waits on them. An agent writes code or a
@@ -146,7 +155,7 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
 also exported to `data/decks.json`): yshtola t5 (band 1); arzakon t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused);
-yoshimaru t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaces thrasios); sheoldred t3-t4 (band 2;
+yoshimaru t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaces thrasios); emet_selch t3-t4 (UB sacrifice and recursion list, registered 11/26; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused); trostani t3-t4 (Selesnya counters, blink and lifegain list, registered 11/27); gix t4-t5 (Gix discard engine with evasive backup, registered 12/01); sheoldred t3-t4 (band 2;
 ghave retired 11/02); cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck, its list stays only as a
 test seat, its card code stays in the engine; veyran retired 11/01); urdragon t5 (new Dragons list 11/13; the old Ur-Dragon
 list retired 11/05); thrasios retired 11/21 (the Tymna/Thrasios Doomsday list stays only as a test seat, its card code
@@ -192,7 +201,7 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
 
 1. Start from the deck's plan (its guide in `decklists/`, its `data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
    name its packages before naming any card.
-2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck, spare cards,
+2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck,
    buy); each card out with the job lost and why it was chosen (evidence, proxy or not owned, a weaker sub-plan); the
    `Out=>In` pairs; the change in roles, curve, lands and colour sources, Game Changers and any count or invariant the
    plan relies on.
@@ -205,12 +214,44 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
 
+## Judge cards and packages on strategy, never on engine work
+
+(JD, 2026-12-01; first said 2026-11-28.) Whether a card or package is viable, a good fit, worth a slot or worth a cut
+is decided on the deck's strategies, packages and win lines, mana and curve, colours, and how consistently it does its
+job. Engine support never rejects, downgrades, ranks lower, breaks a tie against, shrinks or reshapes a card or
+package, and never counts as a cost: no engine record (`m:N`), any status below Full (Full-auto, Approximate, Partial,
+Unmodeled), an AI that does not cast or use the card (a `WARNING AI:` line, a preflight stop), a sim that does not
+model its effects, or the size of the build. Sim results stay evidence for what the engine models: a paired delta,
+cast rate or stuck-in-hand number for cards at Full or Full-auto counts. For a card with no record or below Full-auto,
+those numbers, and FINDINGS lines recorded while it was so, are not evidence about that card either way, and a delta
+inside the run's noise is evidence for nothing. Report the engine facts afterwards, in a separate section placed after
+the verdict: the engine status, what a build would involve, and what a paired sim can and cannot measure. The
+below-Full step still applies as a gate to pass, not a deterrent: such cards go to JD in one list. Every card-touching
+brief, Opus consults included, carries this rule.
+
 ## Card recommendations: use the card knowledge base
 
-When JD asks what to swap, cut, buy or adopt, or what a deck should be doing, work from the catalog tools, not from
-memory (approach, data and limits: `documents/card-knowledge.md`). This adds to the rules above and overrides none
-of them (approval, swap checks, packages, tiers, explain, FINDINGS). Steps 1-4 are read-only investigation: `map` and `digest`
-also rewrite their own gitignored view file (even with `--stdout`), and nothing else is written.
+Any answer that names, ranks, compares or evaluates a card, commander, strategy, package, deck or purchase works from
+the catalog tools, not memory (approach, data and limits: `documents/card-knowledge.md`). This includes brainstorming,
+hypothetical or new decks, decks JD does not own, and card facts (commander eligibility, legality, colour identity,
+what a card does). This adds to the rules above and overrides none of them (approval, swap checks, packages, tiers,
+explain, FINDINGS). Steps 1-4 are read-only investigation: `map` and `digest` also rewrite their own gitignored view
+file (even with `--stdout`), and nothing else is written. Below, `cardgen` means `scripts/cardgen`: it runs this
+checkout's binary, else the main checkout's, and never builds (if it exits 1, the binary is not built: that is "KB
+unavailable" in step 6, and a build needs JD's approval).
+
+Claude Code hooks (`.claude/settings.json`, `scripts/hooks/kb_guard.py`) add a reminder to card questions and, when the
+turn ends, check once for a KB query and a closing `KB:` line. The check runs after the answer was shown: if it asks for
+a correction, post one that says what changed, ending with the `KB:` line. Details of the check:
+- Only queries made in this session or by Agent-tool subagents count; queries by herdr or Sol workers do not (they run
+  elsewhere), so a coordinator that relays a worker's card claims runs `find --name NAME --full` itself (step 4).
+- On a prompt the hook classes as strong, `KB: not applicable` is rejected; on a weak one it is rejected when the answer
+  names a catalog card of two or more words. Opt-outs are logged (`kb_guard.py report` summarises them).
+- A handoff brief is exempt: its prompt names `/tmp/handoff/` and has `GOAL:` or "write your results to
+  /tmp/handoff/..." (or is over 4000 characters with `GOAL:`). Follow-up messages to a worker repeat the path, or they are
+  checked like any prompt.
+- The check waits while background work started for the question is still running, and warns once, not on every later
+  turn, when a question ends without the KB. Sessions started before the hooks existed need a restart.
 
 1. **Map**: `cardgen map --stdout` (about 3k tokens): what exists, role and colour counts, JD's decks.
 2. **Digest**: `cardgen digest --deck KEY --stdout` (about 40k tokens). Read its header first: data date, role table
@@ -220,13 +261,19 @@ also rewrite their own gitignored view file (even with `--stdout`), and nothing 
 3. **Query**: `cardgen find ...` for what the digest trimmed (`--deck KEY` applies the colour ceiling and leaves out
    the deck's cards; also `--role`, `--text`, `--status`, `--in-deck`, `--not-in-deck`; status, decks and FINDINGS
    hits show only with `--json` or `--full`).
-4. **Read before proposing**: `cardgen find --name NAME --full` for every card you intend to propose: Oracle text,
-   roles with their evidence line, engine status, which of JD's decks play it, FINDINGS hits.
+   No deck key (a new or hypothetical deck): `digest --ident LETTERS` (`C` for colourless) and `find --ident LETTERS ...`,
+   for example `find --ident C --text 'can be your commander'`.
+4. **Read before proposing**: `cardgen find --name NAME --full` for every card or commander you name as a pick,
+   recommendation or example: Oracle text, roles with their evidence line, engine status, which of JD's decks play it,
+   FINDINGS hits.
 5. **Check, then test**: do the swap checks above yourself (flags are a pre-filter: no `BAN` is not the legality
    check, `*` and `d:` are not the cut check), then put the `--swap` runs (explain on, the deck's own tiers) in the
    plan JD approves. The `--swap` explain output is the model-status authority, not `m:`.
-6. **Say what you used**: the digest or queries, the data date and role table from the digest header, and which
-   role tags are unreviewed (`?`).
+6. **Say what you used**, as the last line of the answer (or just before a closing question to JD such as "Approve
+   this plan?"): `KB: <queries run> (data <date>, roles <rules-only|merged>)`, plus which role tags are unreviewed
+   (`?`). Two other forms: `KB: not applicable (<reason>)`, only when the answer names, ranks or evaluates no card;
+   `KB: unavailable (<reason>)` when the catalog or binary is not reachable (cloud, no build), which also tells JD the
+   answer is from memory and unverified.
 
 How the flags mislead if read carelessly:
 - `m:N` = NO engine record: status unknown, not fine and not Unmodeled. An incoming card with `m:N` or below Full

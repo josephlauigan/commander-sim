@@ -9,15 +9,20 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
-pub const FILES: [(&str, &str, &str); 4] = [
-    ("sheoldred", "JD", "sheoldred-mono-black.md"),
-    ("arzakon", "cali_commander", "arzakon-artifact-combo.md"),
-    ("urdragon", "JD", "urdragon-five-colour-dragons.md"),
-    ("karn_gilded", "JD", "karn-gilded-guardian.md"),
+pub const FILES: [(&str, &str, &str); 8] = [
+    ("sheoldred", "JD", "sheoldred_drain.md"),
+    ("emet_selch", "JD", "emet_selch_sacrifice.md"),
+    ("tymna_thrasios", "JD", "tymna_thrasios_combo.md"),
+    ("urdragon", "JD", "urdragon_dragons.md"),
+    ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
+    ("karn_reforged", "JD", "karn_reforged_ramp.md"),
+    ("trostani", "JD", "trostani_counters.md"),
+    ("gix", "JD", "gix_discard.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 4] = ["sheoldred", "arzakon", "urdragon", "karn_gilded"];
+pub const MINE: [&str; 8] =
+    ["sheoldred", "emet_selch", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -227,7 +232,7 @@ mod tests {
     fn the_repository_decks_load() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let mine = load_mine(&root).unwrap();
-        assert_eq!(mine.len(), 4);
+        assert_eq!(mine.len(), 8);
         for (k, v) in &mine {
             assert_eq!(v.len(), 100, "{k}");
         }

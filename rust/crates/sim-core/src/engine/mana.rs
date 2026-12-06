@@ -1094,7 +1094,7 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
         *g.hybrid_paid.borrow_mut() = kept;
         old
     });
-    let new = cost_of_pipeline(g, p, c, x, pips, None);
+    let new = cost_of_pipeline(g, p, c, x, pips, None, false);
     if let Some(old) = old
         && old != new
     {
@@ -1109,7 +1109,23 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
 pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)))
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
+}
+
+/// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
+/// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
+/// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
+pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+}
+
+/// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
+/// reduction applied and the Trinisphere minimum (a cost increase such as Grand Arbiter Augustin IV's {1}, Aura of
+/// Silence's {2} or Thalia's {1} is paid even for a free cast; Eminence, Urza's Incubator and the like still take theirs off).
+/// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
+/// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
+pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", None, true)
 }
 
 /// `PRICE_SHADOW=1` (read once): compare `cost_of_base` with `cost_of_base_legacy`. Temporary, see `cost_of_base`.
@@ -1144,15 +1160,27 @@ fn price_shadow_report(g: &Game, p: PlayerId, c: CardId, old: &(u32, String), ne
 /// hybrid, all unchanged
 ///
 /// `extra` is an additional cost (generic, coloured symbols) added to Tamiyo's emblem's {0} base and to nothing else
-/// (`cost_of_free_with_extra`); every other caller passes `None`
-fn cost_of_pipeline(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str, extra: Option<(i64, &str)>) -> (u32, String) {
+/// (`cost_of_free_with_extra`); every other caller passes `None`. `free` takes the {0} base whatever the card's zone
+/// (`cost_of_free`); every other caller passes `false`
+fn cost_of_pipeline(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    x: i32,
+    pips: &str,
+    extra: Option<(i64, &str)>,
+    free: bool,
+) -> (u32, String) {
     let d = g.db.get(c);
     let pl = g.player(p);
     let t = &d.tags;
     // 1. the mana cost or an alternative cost (601.2b)
-    let (mut gn, mut pips): (i64, String) = if pl.emblems.contains(&"tamiyo") && pl.hand.contains(&c) {
+    let (mut gn, mut pips): (i64, String) = if free || (pl.emblems.contains(&"tamiyo") && pl.hand.contains(&c)) {
         // Tamiyo's emblem: cast without paying its mana cost (an additional cost is still paid, 118.9d)
         extra.map_or((0, String::new()), |(n, s)| (n, s.to_string()))
+    } else if pl.miracle.is_some() && crate::impls::partials::miracle_free(g, p, c) {
+        // Molecule Man's miracle {0} (the cast window of the revealed card): an alternative cost; taxes still apply
+        (0, String::new())
     } else if crate::impls::t45_urdragon::free_dragon(g, p, c) {
         (0, String::new()) // --- Tiers 4/5 (urdragon): Dracogenesis: no mana cost (the commander tax is still paid)
     } else if t.has(Tag::Spectacle) && pl.hit_turn == pl.turns as i32 {

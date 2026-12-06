@@ -223,7 +223,10 @@ pub fn build(carddb: &[CardDbLine], overrides: &[(String, Entry)], cache: &Cache
         }
         if hand_tagged.contains(name) || want.played.contains(name) {
             let in_main = want.main.contains(name);
-            if !in_main {
+            // pool_remove_tags spares only the hand-tagged cards of your decks (their AI is built around those tags): a
+            // card of your decks built from Scryfall text and an override loses the tags like a pool card (Pawn of
+            // Ulamog's `tok` made a Spawn as it entered, and the card code makes it when a creature dies: two paths)
+            if !(in_main && hand_tagged.contains(name)) {
                 for k in &e.pool_remove_tags {
                     cd.remove_tag(k);
                 }

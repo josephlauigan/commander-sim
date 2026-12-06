@@ -19,6 +19,9 @@ pub fn pick_perm(
     cands: &[PermId],
     cancel: Option<&str>,
 ) -> Res<Option<PermId>> {
+    if cands.is_empty() {
+        return Ok(None); // nothing to pick from: never ask (the card code should not offer the choice at all)
+    }
     let labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     Ok(choices::choose(g, p, kind, prompt, &labels, cancel, None)?.map(|k| cands[k]))
 }
@@ -364,7 +367,18 @@ fn target_labels(g: &Game, p: PlayerId, tg: &[Target]) -> Vec<String> {
 /// a copy of an ability that does damage to a target (Rings of Brighthearth, Peter Parker's Camera) chooses its target
 /// anew from everything damage can hit; "keep the target" (or no other target) keeps `t`
 pub(super) fn new_damage_target(g: &Game, p: PlayerId, prompt: &str, t: Target) -> Res<Target> {
-    let tg = choices::damage_targets(g, p, Default::default());
+    new_damage_target_from(g, p, prompt, t, Default::default())
+}
+
+/// `new_damage_target` for a coloured source: a creature with protection from that colour is not offered
+pub(super) fn new_damage_target_from(
+    g: &Game,
+    p: PlayerId,
+    prompt: &str,
+    t: Target,
+    colours: crate::cards::Colors,
+) -> Res<Target> {
+    let tg = choices::damage_targets(g, p, colours);
     if tg.is_empty() {
         return Ok(t);
     }
@@ -793,6 +807,48 @@ fn triskelion(_g: &Game) -> Vec<PermAbility> {
     })]
 }
 
+/// Goblin Bombardment: "Sacrifice a creature: This enchantment deals 1 damage to any target." The target is chosen
+/// before the cost is paid (CR 602.2b), then the creature is sacrificed.
+fn bombardment(_g: &Game) -> Vec<PermAbility> {
+    vec![ability("sacrifice a creature: 1 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
+        let cre: Vec<PermId> =
+            g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+        if cre.is_empty() {
+            return Ok(Some("You have no creature to sacrifice.".into()));
+        }
+        let red = crate::engine::values::colors_of(g, m); // a red source: protection from red makes a target illegal
+        let tg = choices::damage_targets(g, p, red);
+        let labels = target_labels(g, p, &tg);
+        let Some(k) = pick(g, p, "target", "Goblin Bombardment: 1 damage to which target?", &labels)? else {
+            return Ok(None);
+        };
+        let Some(x) = pick_perm(g, p, "choose", "Goblin Bombardment: sacrifice which creature?", &cre, Some("cancel"))?
+        else {
+            return Ok(None);
+        };
+        let by = choices::by(g, Some(m)); // lifelink as the ability is activated
+        crate::glog!(g, "  {} sacrifices {} to Goblin Bombardment", pname(g, p), g.perm(x).name);
+        crate::engine::zones::die(g, x, "sac")?;
+        let tp = if let Target::Perm(t) = tg[k] { Some(t) } else { None };
+        crate::engine::stack::ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, is_copy| {
+            let t = if is_copy {
+                new_damage_target_from(
+                    g,
+                    p,
+                    "The copy of Goblin Bombardment's ability: 1 damage to which target?",
+                    tg[k],
+                    red,
+                )?
+            } else {
+                tg[k]
+            };
+            damage_by(g, p, t, 1, "Goblin Bombardment", "triggers", by).map(|_| ())
+        })?;
+        crate::engine::life::check_state(g)?;
+        Ok(None)
+    })]
+}
+
 fn aetherflux(_g: &Game) -> Vec<PermAbility> {
     vec![ability("pay 50 life: 50 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
         if g.player(p).life < 50 {
@@ -845,9 +901,20 @@ type OutletEffect = fn(&mut Game, PlayerId, PermId, i32) -> Res;
 
 /// cards._outlet: a free sacrifice outlet: "Sacrifice a creature: <text>". effect(g, p, m, power) after the sacrifice
 fn outlet(text: &'static str, effect: OutletEffect) -> Vec<PermAbility> {
-    vec![ability(format!("sacrifice a creature: {text}"), move |g: &mut Game, p: PlayerId, m: PermId| {
-        let cre: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect();
+    outlet_of(text, effect, false)
+}
+
+/// an outlet; `another`: it can't sacrifice itself ("Sacrifice another creature", Woe Strider)
+fn outlet_of(text: &'static str, effect: OutletEffect, another: bool) -> Vec<PermAbility> {
+    let what = if another { "another creature" } else { "a creature" };
+    vec![ability(format!("sacrifice {what}: {text}"), move |g: &mut Game, p: PlayerId, m: PermId| {
+        let cre: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !(another && x == m))
+            .collect();
         if cre.is_empty() {
             return Ok(Some("You have no creature to sacrifice.".into()));
         }
@@ -1062,10 +1129,16 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
         "Otherworld Atlas" => atlas(),
         "Carrion Feeder" => outlet("put a +1/+1 counter on Carrion Feeder", feeder),
         "Viscera Seer" => outlet("scry 1", |g, p, _m, _pw| choices::scry(g, p, 1, false)),
+        "Woe Strider" => outlet_of("scry 1", |g, p, _m, _pw| choices::scry(g, p, 1, false), true),
         "Ashnod's Altar" => outlet("add {C}{C}", |g, p, _m, _pw| {
             g.player_mut(p).pool.add('C', 2);
             Ok(())
         }),
+        "Phyrexian Altar" => outlet("add one mana of any colour", |g, p, _m, _pw| {
+            g.player_mut(p).pool.add('A', 1); // any colour, chosen as it is spent
+            Ok(())
+        }),
+        "Goblin Bombardment" => bombardment(g),
         "Altar of Dementia" => outlet("target player mills cards equal to the sacrificed creature's power", dementia),
         "Coalition Relic" => coalition(g),
         "Vraska, Betrayal's Sting" => walker(&[
@@ -1322,17 +1395,18 @@ fn cast_normally(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards._cycle(2)
 fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some(format!("Can't cycle {}: it is not in your hand.", cname(g, c)))); // an exiled card held there
+    }
     if let Some(why) = super::mana::cost_problem(g, p, 2, "") {
         return Ok(Some(format!("Can't cycle {}. {why}", cname(g, c))));
     }
     super::mana::pay_from_pool(g, p, 2, "");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
     crate::glog!(g, "  {} cycles {}", pname(g, p), cname(g, c));
-    crate::engine::zones::draw(g, p, 1, false)?;
+    crate::engine::zones::discard_cards(g, p, &[c])?; // a discard: the payoffs and Tergrid see it
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        crate::engine::zones::draw(g, p, 1, false)
+    })?;
     Ok(None)
 }
 
@@ -1430,6 +1504,9 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// cards._sokenzan
 fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     use crate::tag::Tag;
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Sokenzan: it is not in your hand.".into()));
+    }
     let leg = g
         .player(p)
         .perms
@@ -1443,11 +1520,7 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(format!("Can't channel Sokenzan. {why}")));
     }
     super::mana::pay_from_pool(g, p, n, "R");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan: two 1/1 Spirits with haste", pname(g, p));
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
         let mut spec = crate::engine::zones::Tokens::new(2, 1);
@@ -1461,6 +1534,9 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// Eiganjo, Seat of the Empire: channel {2}{W}, discard it: 4 damage to target attacking or blocking creature (any
 /// player's), at instant speed; {1} less for each legendary creature you control. Pithing Needle stops it.
 fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Eiganjo: it is not in your hand.".into()));
+    }
     if crate::impls::t6_stax::needle_stops(g, &cname(g, c)) {
         return Ok(Some("Pithing Needle names Eiganjo: its activated abilities can't be activated.".into()));
     }
@@ -1476,11 +1552,7 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let prompt = "Eiganjo: 4 damage to which attacking or blocking creature?";
     let Some(t) = pick_perm(g, p, "target", prompt, &cre, Some("cancel"))? else { return Ok(None) };
     super::mana::pay_from_pool(g, p, n, "W");
-    let pl = g.player_mut(p);
-    if let Some(i) = pl.hand.iter().position(|&x| x == c) {
-        pl.hand.remove(i);
-    }
-    pl.gy.push(c);
+    crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     let what = format!("4 damage to {}", g.perm(t).name);
     crate::glog!(g, "  {} channels Eiganjo: {}", pname(g, p), what);
     crate::engine::stack::ability_run_w(g, p, None, Some(c), &what, None, Some(t), 0.0, |g, is_copy| {
@@ -1507,6 +1579,9 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 /// Takenuma, Abandoned Mire: channel {3}{B}, discard it: mill three cards, then return a creature or planeswalker card
 /// from your graveyard to your hand; {1} less for each legendary creature you control. Pithing Needle stops it.
 fn takenuma(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(Some("Can't channel Takenuma: it is not in your hand.".into()));
+    }
     if crate::impls::t6_stax::needle_stops(g, &cname(g, c)) {
         return Ok(Some("Pithing Needle names Takenuma: its activated abilities can't be activated.".into()));
     }
@@ -2255,14 +2330,15 @@ pub enum CastTarget {
     Picked(PermId),
 }
 
-/// cards.CAST_TARGET lookup + pick_creature(optional=True, keep=...): only Take Up the Shield is listed
+/// A tagless spell's creature target, chosen before paying its costs.
 pub fn cast_target(g: &Game, p: PlayerId, c: CardId) -> Res<CastTarget> {
-    if &*g.db.get(c).name != "Take Up the Shield" {
-        return Ok(CastTarget::NotNeeded);
-    }
+    let prompt = match &*g.db.get(c).name {
+        "Take Up the Shield" => "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?",
+        "Malakir Rebirth // Malakir Mire" => "Malakir Rebirth: which creature returns tapped when it dies this turn?",
+        _ => return Ok(CastTarget::NotNeeded),
+    };
     let keep =
         |g: &Game, p: PlayerId, m: PermId| !(g.perm(m).owner == p && crate::impls::zur::untargetable_by_you(g, m));
-    let prompt = "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?";
     Ok(match pick_creature(g, p, prompt, false, true, Some(&keep))? {
         Some(t) => CastTarget::Picked(t),
         None => CastTarget::Cancelled,
@@ -2769,13 +2845,22 @@ fn turn_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 // ------------------------------------------------------------------ Necropotence (Zur's deck)
-fn necro(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+/// Necropotence's ability for a person: they pick how much life to pay (up to their life total: the cost is only life, so
+/// an empty library does not stop it); `near_death::necro_activate` pays it, puts the ability on the stack and exiles the
+/// cards face down until the next end step. Refused while their life total can't change (Teferi's Protection).
+fn necro(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
     if crate::engine::combat::blocked(g, p, "Necropotence") {
         return Ok(Some("Disruptor Flute names Necropotence: its ability can't be activated.".into()));
     }
-    let most = (g.player(p).life.min(g.player(p).library.len() as i32)).min(30);
+    if crate::impls::near_death::necro_usable(g, p).is_none() {
+        return Ok(Some("Necropotence's ability can't be activated.".into()));
+    }
+    if g.player(p).life_locked {
+        return Ok(Some("Your life total can't change (Teferi's Protection): you can't pay life.".into()));
+    }
+    let most = g.player(p).life;
     if most < 1 {
-        return Ok(Some("You have no life or no library to pay with.".into()));
+        return Ok(Some("You have no life to pay with.".into()));
     }
     let labels: Vec<String> = (1..=most).map(|n| format!("pay {n} life")).collect();
     let prompt = format!(
@@ -2783,62 +2868,8 @@ fn necro(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         g.player(p).life
     );
     let Some(k) = pick(g, p, "choose", &prompt, &labels)? else { return Ok(None) };
-    let n = k as i32 + 1;
-    crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-    crate::glog!(g, "  {} pays {} life to Necropotence", pname(g, p), n);
-    if n > 1 && !crate::engine::stack::rings_of(g, p).is_empty() {
-        // each of the n life payments is an activation of its own, as Walking Ballista's pings are: Rings of
-        // Brighthearth is asked once for the run
-        let q = format!("Rings of Brighthearth: pay {{2}} to copy each of the {n} activations (one more card each)?");
-        let auto = Some(choices::yes_no(g, p, &q)?);
-        crate::engine::stack::with_rings_auto(auto, || -> Res {
-            for _ in 0..n {
-                if g.over {
-                    break;
-                }
-                crate::engine::stack::ability_run(
-                    g,
-                    p,
-                    Some(m),
-                    None,
-                    "exile the top card face down",
-                    None,
-                    None,
-                    |g| {
-                        if !g.over {
-                            necro_exile(g, p, 1);
-                        }
-                        Ok(())
-                    },
-                )?;
-            }
-            Ok(())
-        })?;
-    } else {
-        let what = format!("exile the top {n} card(s) face down");
-        crate::engine::stack::ability_run(g, p, Some(m), None, &what, None, None, |g| {
-            if !g.over {
-                necro_exile(g, p, n as usize);
-            }
-            Ok(())
-        })?;
-    }
-    crate::engine::life::check_state(g)?;
+    crate::impls::near_death::necro_activate(g, p, k as i32 + 1, false)?;
     Ok(None)
-}
-
-/// ais.necro_exile: Necropotence, activated n times by the person: the top n cards exiled face down until p's next end
-/// step (this turn's if it's p's turn before the end step, else the next)
-fn necro_exile(g: &mut Game, p: PlayerId, n: usize) {
-    let ready = if g.active == Some(p) && g.step != crate::state::Step::End {
-        g.player(p).turns
-    } else {
-        g.player(p).turns + 1
-    };
-    for _ in 0..n.min(g.player(p).library.len()) {
-        let c = g.player_mut(p).library.pop().unwrap();
-        g.player_mut(p).necro_wait.push((c, ready));
-    }
 }
 
 // ------------------------------------------------------------------ Y'shtola's deck (Esper Drain)
@@ -2988,6 +3019,9 @@ fn more_abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<Perm
         n @ ("Brass Squire" | "Peter Parker's Camera" | "Jaxis, the Troublemaker" | "Lathliss, Dragon Queen") => {
             return super::urdragon::abilities(n);
         }
+        n @ ("Cryptbreaker" | "Bog Witch" | "Zombie Infestation" | "Tergrid's Lantern" | "Doom Whisperer") => {
+            return super::gix::abilities(n);
+        } // the Gix deck's outlets
         n => return super::gaps_c::abilities(g, p, m, n),
     })
 }
