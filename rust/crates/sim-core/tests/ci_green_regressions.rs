@@ -68,3 +68,16 @@ fn wishclaws_copy_searches_again_without_spending_another_wish() {
     assert!(g.trig_copies.is_empty());
 }
 
+#[test]
+fn malakir_rebirth_asks_the_person_which_creature_to_return_when_it_dies() {
+    let mut g = table(&["sheoldred", "seph"]);
+    g.active = Some(P0);
+    let target = perm(&mut g, P0, "Llanowar Elves");
+    hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);
+    pool(&mut g, P0, &[('B', 1)]);
+    let h = person(&mut g);
+    assert_eq!(human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap(), None);
+    assert!(h.asked().iter().any(|r| r.kind == "target"));
+    assert!(g.perm(target).eot_kw.contains(&"ret_dies_tapped"));
+    assert_eq!(g.player(P0).life, 38);
+}

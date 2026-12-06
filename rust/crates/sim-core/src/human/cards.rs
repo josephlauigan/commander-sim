@@ -2330,14 +2330,15 @@ pub enum CastTarget {
     Picked(PermId),
 }
 
-/// cards.CAST_TARGET lookup + pick_creature(optional=True, keep=...): only Take Up the Shield is listed
+/// A tagless spell's creature target, chosen before paying its costs.
 pub fn cast_target(g: &Game, p: PlayerId, c: CardId) -> Res<CastTarget> {
-    if &*g.db.get(c).name != "Take Up the Shield" {
-        return Ok(CastTarget::NotNeeded);
-    }
+    let prompt = match &*g.db.get(c).name {
+        "Take Up the Shield" => "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?",
+        "Malakir Rebirth // Malakir Mire" => "Malakir Rebirth: which creature returns tapped when it dies this turn?",
+        _ => return Ok(CastTarget::NotNeeded),
+    };
     let keep =
         |g: &Game, p: PlayerId, m: PermId| !(g.perm(m).owner == p && crate::impls::zur::untargetable_by_you(g, m));
-    let prompt = "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?";
     Ok(match pick_creature(g, p, prompt, false, true, Some(&keep))? {
         Some(t) => CastTarget::Picked(t),
         None => CastTarget::Cancelled,
