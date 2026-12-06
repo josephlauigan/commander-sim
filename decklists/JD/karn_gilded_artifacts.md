@@ -38,7 +38,7 @@ name stops the exile at its first copy after the top six) exiles your whole libr
 Genius, Visions of Beyond, Jace's +1 or the draw step.
 Consultation is an instant. Hold protection first (Teferi, Time Raveler, Force of Will, Counterspell, An Offer You Can't
 Refuse, or Hexing Squelcher on the battlefield). After the exile your mill engines get no more draws, so cast it only with
-an outlet in play and a draw ready. If the outlet is removed in response, name a card that is in your library instead: it is a gamble, because the top six cards are exiled first and the named card may be among them.
+an outlet in play and a draw ready. If the outlet is removed in response, name Island, or the basic with the most copies left in your library, instead: it is still a gamble, because the top six cards are exiled first and the named card may be among them.
 
 **Graveyard and storm package.** Underworld Breach gives nonland graveyard cards escape by exiling three other cards.
 Brain Freeze mills three per storm copy; Lotus Petal supplies a cheap spell and mana. Count graveyard fuel and mana
@@ -202,7 +202,7 @@ Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield (a draw from 
 2. Draw one card: Brainstorm ({U}), Visions of Beyond ({U}), Stroke of Genius on yourself (X of 1, four mana), Jace's +1, or
    your draw step. All of these are instants except Jace, so with the Maniac already out the exile and the draw can both be
    cast at the end of an opponent's turn.
-3. If the outlet is removed in response to Consultation, name a card that is in your library instead: it is a gamble, because the top six cards are exiled first and the named card may be among them.
+3. If the outlet is removed in response to Consultation, name Island, or the basic with the most copies left in your library, instead: it is still a gamble, because the top six cards are exiled first and the named card may be among them.
 - **Protect the outlet first.** Hold Teferi, Time Raveler, Force of Will, Counterspell or An Offer You Can't Refuse, or have
   Hexing Squelcher on the battlefield (the exile cannot be countered, and the outlet has ward: pay 2 life), before casting
   the exile. An Offer on the removal spell aimed at the outlet (an opposing Swords to Plowshares or Path to

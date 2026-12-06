@@ -568,7 +568,7 @@ costs {1} to use and Talisman of Dominance deals 1 damage to you for coloured ma
 
 - **Bojuka Bog** exiles target player's graveyard: always aim it at an opponent's, never at yours (the graveyard is the deck's fuel and Emet-Selch's ammunition). It empties an opponent's graveyard before a Tombstone Stairwell round, so they make fewer Tombspawn.
 
-- **Lands that enter tapped:** Bojuka Bog, Treno, Dark City and Path of Ancestry always do. Barad-dûr enters tapped unless you control a legendary creature (Emet-Selch, Mikaeus, Yawgmoth, Sauron, Syr Konrad, Gonti, Arnim Zola, Liliana the Repentant, Sephiroth, Alpharael, Dralnu), Drowned Catacomb unless you control an Island or a Swamp, Sunken Hollow unless you control two or more basic lands (play it third, after two basics, or fetch a basic first), and Morphic Pool unless you have two or more opponents. Plan the turn-4 Emet-Selch around them.
+- **Lands that enter tapped:** Bojuka Bog, Treno, Dark City and Path of Ancestry always do. Barad-dûr enters tapped unless you control a legendary creature (Emet-Selch, Mikaeus, Yawgmoth, Sauron, Syr Konrad, Gonti, Arnim Zola, Liliana the Repentant, Sephiroth, Alpharael, Dralnu), Drowned Catacomb unless you control an Island or a Swamp, Sunken Hollow unless you control two or more basic lands (it needs two basics already on the battlefield: play it third, after two basics, a fetched Island or Swamp counting as one), and Morphic Pool unless you have two or more opponents. Plan the turn-4 Emet-Selch around them.
 
 ## Bracket and Rule 0
 

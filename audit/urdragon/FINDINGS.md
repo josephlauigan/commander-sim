@@ -352,7 +352,7 @@ stuck-in-hand numbers, and what it flips.
 ## Open questions
 
 - Seven lands always enter tapped (four triomes, Sanguine Morass, Field of the Dead, Path of Ancestry) and four more enter tapped under a condition (Rootbound Crag, Sulfur Falls, Minas Tirith, Temple of the Dragon Queen): whether that costs tempo in a deck that wants Scion on turn 5.
-- White (17 land sources) and blue (17) are the thinnest colours (Niv-Mizzet needs both), and Exotic Orchard depends on what the table's lands make.
+- White (17 land sources) and blue (17) are the thinnest colours (Return to Dust needs {W}{W}, Niv-Mizzet {U}{U}), and Exotic Orchard depends on what the table's lands make.
 - Whether the top end (Utvara Hellkite at eight, Summon: Bahamut at nine, Steel Hellkite, Niv-Mizzet) is too heavy now that Chrome Mox and Farseek are gone, and whether Young Pyromancer earns his slot with seventeen instants and sorceries.
 - Protection is thin after the swap (Fierce Guardianship, Teferi's Protection, Dragonlord Ojutai): the deck's known weakness is a board wipe after it has committed its Dragons.
 - Whether the three tutors (Demonic, Vampiric, Worldly) make the Garth combo too consistent for the table.
