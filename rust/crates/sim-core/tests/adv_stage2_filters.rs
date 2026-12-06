@@ -107,7 +107,7 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // other card lost an effect (the six dsl = [] overrides of the Trostani deck: Trostani, Branching Evolution, Conclave
     // Mentor, Treebeard, The Doctor and Elder Gargaroth, had no zone effect to lose)
     // Eye of Ugin (Karn, Legacy Reforged, not modelled yet) adds one compiled creature search
-    // Liliana, the Last Hope (Thraximundar) adds one compiled creature search: her -2 returns a creature card from the graveyard
+    // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
     assert_eq!(count, 105);
     assert_eq!(
         changed,

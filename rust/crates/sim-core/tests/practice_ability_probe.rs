@@ -207,7 +207,7 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "thraximundar: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "emet_selch: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
@@ -215,9 +215,9 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
-    "thraximundar: Scuttlemutt", // not modelled yet: no record on main, so practice mode offers a person no activation until its engine work.
-    "thraximundar: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
-    "gix: Liliana, the Last Hope", // not modelled yet: a record with her +1 and the -7 emblem unparsed, so practice mode offers a person none of her loyalty abilities until her engine work.
+    "emet_selch: Scuttlemutt", // not modelled yet: no record on main, so practice mode offers a person no activation until its engine work.
+    "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
+    "gix: Liliana, the Last Hope", // a record with only her -2 compiled (+1 and the -7 emblem unparsed); practice mode lists no compiled loyalty ability for a person (dsl::human_abilities offers activated abilities only), so a person can use none of hers until that path or her engine work exists.
     "gix: Varragoth, Bloodsky Sire", // not modelled yet: a body-only record with its Boast ({1}{B}: target player searches, puts the card on top) unparsed, so practice mode offers a person no activation until its engine work.
     "karn_gilded: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
 ];
@@ -245,7 +245,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (
-        "thraximundar: Arnim Zola, Bio-Fanatic",
+        "emet_selch: Arnim Zola, Bio-Fanatic",
         "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
 ];

@@ -1011,7 +1011,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "thraximundar: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
 
@@ -1038,7 +1038,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "thraximundar: Mirkwood Bats (Token)",
+        "emet_selch: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
@@ -1092,20 +1092,20 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
     (
-        "thraximundar: Emet-Selch of the Third Seat",
+        "emet_selch: Emet-Selch of the Third Seat",
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "thraximundar: Scuttlemutt",
+        "emet_selch: Scuttlemutt",
         "not modelled yet: no record on main, so its tap ability does not exist until its engine work",
     ),
     (
-        "thraximundar: Dralnu, Lich Lord",
+        "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     (
         "gix: Liliana, the Last Hope",
-        "not modelled yet: a record with her +1 and the -7 emblem unparsed, so the driven moments never offer her loyalty abilities (her engine work adds them)",
+        "a record with only her -2 compiled (+1 and -7 unparsed); a person is offered no compiled loyalty ability, so the driven moments never offer hers",
     ),
     (
         "gix: Varragoth, Bloodsky Sire",
