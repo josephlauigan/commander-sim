@@ -1103,6 +1103,15 @@ const UNPROBED: &[(&str, &str)] = &[
         "thraximundar: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
+    (
+        "gix: Liliana, the Last Hope",
+        "not modelled yet: a record with her +1 and the -7 emblem unparsed, so the driven moments never offer her loyalty abilities (her engine work adds them)",
+    ),
+    (
+        "gix: Varragoth, Bloodsky Sire",
+        "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
+    ),
+    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
