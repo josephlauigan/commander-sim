@@ -5,7 +5,37 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
-## 2026-12-05 (latest): The deck key is now `emet_selch` (a rename; no card changes, not simulated)
+## 2026-12-05 (latest): Scuttlemutt => Unearth (JD's choice; not simulated)
+
+JD chose the swap on 2026-12-05 after a review (Opus, 2026-12-05) and said engine work can wait ("I only want list and document changes for now"). Not simulated: no
+command, seed, game count or noise band, so no numbers. The guide, `data/decks.json`, ownership, printings, the guard fixture and the changelog were updated together;
+`data/plans/emet_selch.toml` names neither card, so it is unchanged. The deck stays 65 nonland cards and 34 lands, 100 cards.
+
+- **Scuttlemutt => Unearth (a package change, not slot for slot:** a mana body becomes a one-mana reanimation spell, mana value 3 to 1).
+  - Job lost: a {3} 2/2 artifact creature (non-Human, so Mikaeus gave it undying) that taps for one mana of any colour, a proxy that came in on 2026-12-03 as a three-colour fixer
+    for the Grixis list. Since 2026-12-04 the deck is UB with no red card, and 34 lands (26 make {B} and 19 make {U}, per the guide's Mana section) and 4 rocks cover its colours. It also counted as one of the 12
+    artifact cards for Alpharael's discard (now 11) and as a non-Human loop body (18 to 17).
+  - Job gained: {B} sorcery, return a creature card with mana value 3 or less from your graveyard to the battlefield; cycling {2}. It returns the Humans that undying never brings back
+    (Priest of Forgotten Gods, Ophiomancer, Marionette Apprentice, Zulaport Cutthroat, Plaguecrafter, Dark Matter Manipulator), Liliana the Repentant (a fresh exhaust) and a non-Human
+    that died with its counter (a new object, so undying is fresh again), and it replays the enters triggers of Snapcaster Mage (another graveyard cast) and Alpharael (draw two).
+  - It is also Emet-Selch's ammunition: a sorcery with no generic mana, so from the graveyard it costs {B} through his trigger (at instant speed), Snapcaster Mage or Dralnu, and cycling
+    it for {2} puts it there when no target is worth returning.
+- **Limit:** it reaches neither Mikaeus nor Yawgmoth, nor Grave Titan, Sephiroth, Syr Konrad or Emet-Selch (all above mana value 3), so Rewrite Regrets and Victimize stay.
+- **Rule 0:** no new loop. Unearth is cast once from hand and at most once more from the graveyard (every route exiles it), and it is not a self-recursive creature.
+- **Checks (`scripts/cardgen find --name NAME --full`, catalog data 2026-11-22):** Unearth is `legal` in Commander, colour identity B (inside UB), not a Game Changer; Scuttlemutt was in the
+  `emet_selch` entry of `data/decks.json` on origin/main (37e1ca63).
+- **Counts after (before), commander not counted, from `data/decks.json` and `data/scryfall_cache.json`:** creatures 29 (30); instants 8 (8); sorceries 12 (11); instants and sorceries 20 (19), all 20 recastable by
+  Emet-Selch; non-Human nontoken creatures, counted as in the 2026-12-05 entry (the Line 1 pool) 17 (18); artifact cards 11 (12); reanimation cards 3 (2: Rewrite Regrets, Victimize,
+  Unearth); enchantments 5 (5), planeswalkers 1 (1). Curve (mana value 1, 2, 3, 4, 5, 6 or more): 11 (10), 18 (18), 18 (19), 10 (10), 4 (4), 4 (4); total mana value 185 (187), average 2.85 (2.88); Game Changers 1 (1).
+- **Ownership:** Unearth is `proxy`, PROVISIONAL (JD has not said whether he owns it); Scuttlemutt's `proxy` record leaves the deck. The printing line for Unearth waits for JD.
+- **Guide:** a mulligan example needed a new hand because Scuttlemutt was its turn-2 play (it now shows a turn-4 Mikaeus); the guide's Rule 0, reanimation, graveyard-filler and discount passages and its counts name Unearth.
+- **Second choice (not made):** Gix, Zephyr Boots => Unearth (weak under Necropotence, which exiles every discard).
+- **Engine facts (after the verdict; not part of it):** Unearth is Full ("returns the best creature card with MV 3 or less; cycling {2} otherwise"). Emet-Selch has no engine record in `data/cards.json`
+  (his body only), so a sim could not measure Unearth's graveyard recasts. Scuttlemutt is Partial (its colour-change ability is not modelled).
+
+- **KB:** `scripts/cardgen find --name NAME --full` for Unearth, Scuttlemutt, Emet-Selch of the Third Seat, Marionette Apprentice, Liliana the Repentant, Snapcaster Mage, Dralnu, Lich Lord and the creatures named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen validate`, `ownership --check`, `audit --mine` and `export --offline` in the worktree.
+
+## 2026-12-05 (later): The deck key is now `emet_selch` (a rename; no card changes, not simulated)
 
 JD asked for the rename on 2026-12-05 ("open PRs and rename the key"): `thraximundar` => `emet_selch`, in its own PR, as the earlier `marchesa` => `thraximundar` rename was. The list, the strategy and every card are unchanged. What moved with the key: the deck table in `data/my_decks.toml` and `data/decks.json` (sorted by key, so the deck is now first), the plan file `data/plans/emet_selch.toml`, printings `data/printings/emet_selch.txt`, the Spellbook file `data/spellbook/emet_selch.json` (its card content is the old fetch, unchanged), this folder (`audit/emet_selch/`; the 2026-12-02 raw outputs keep their folder name, because they record sims of the old Thraximundar deck), the guide `decklists/JD/emet_selch_sacrifice.md`, the `[deck.emet_selch]` table in `data/ownership.toml`, the deck lists in the CLI and practice code, the test fixtures and the tests that name the deck. The Thraximundar card keeps its own code and tests (`impls/thraximundar.rs`, `cards_thraximundar.rs`, `adv_thraximundar.rs`). Library shuffles are seeded from the deck key, so a seeded run made under the old key (the 2026-12-02 raw outputs at seeds 500000 and 600000, and the 2026-11-30 run) cannot be reproduced seed for seed; paired runs are unaffected, because both arms use the same key. Older entries below say `thraximundar` for the deck key as it was when they were written.
 

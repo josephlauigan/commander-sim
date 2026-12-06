@@ -46,7 +46,6 @@
 1 Moonstone, Harsh Mistress (msh) 107
 1 Mox Diamond (sth) 138
 1 Necropotence (ice) 154
-1 Night's Whisper (ema) 100
 1 Noxious Gearhulk (tdc) 191
 1 Orcish Bowmasters (ltr) 103
 1 Polluted Mire (usg) 323
