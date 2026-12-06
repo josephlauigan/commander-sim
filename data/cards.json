@@ -143940,6 +143940,55 @@
    "spell_prio": false
   },
   {
+   "name": "Ulamog, the Infinite Gyre",
+   "types": "C",
+   "generic": 11,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "10",
+    "bomb": "9"
+   },
+   "pow": 10,
+   "tgh": 10,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "annihilator",
+    "indestructible"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, destroy target permanent.",
+    "Annihilator 4",
+    "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
+   ],
+   "derived": {
+    "cmc": 11,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Ulna Alley Shopkeep",
    "types": "C",
    "generic": 2,
