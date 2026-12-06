@@ -345,7 +345,12 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   `Game::draw_ord`), as `discard_ev` does for Discard, and Splendor tests it (`tests/splendor_t6b.rs`, test
   `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`). It reached karn_gilded at t4-t5 (its own card) and
   tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox, so
-  sims of those before this fix measured a wrong Splendor. The rest of T6b stays open.
+  sims of those before this fix measured a wrong Splendor. The ordinal is read beside the `draw_n` increment, before any card
+  effect runs, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis Crawler plus Vilis) cannot
+  change the original card's ordinal: the Splendor part is fixed in full. The rest of T6b stays open.
+- **T-extra-turn-stamp:** `Game::turn_stamp` is round and active player only, so consecutive extra turns reuse the previous
+  turn's per-turn counters (the draw count among them: Splendor misses its second card on the later turn). Pre-existing, touches
+  every per-turn counter, not changed here.
 - **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
   the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
   damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Pool lord-windgrace-jund-lands t2;

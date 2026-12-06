@@ -172,8 +172,15 @@ Trigger order and timing:
   drawn in one resolution gave two Treasures; an opponent who drew in the draw step and then resolved "draw two", or a wheel,
   gave none) because every held Draw trigger read the final `draw_n`. `zones::draw_cards` now stamps the draw ordinal into the
   Draw trigger at event time (`Call::Draw { ord }`, `Game::draw_ord` inside the hook, as `discard_ev` does for Discard) and
-  Splendor tests `draw_ord == 2`; other Draw hooks still read `draw_n`. Tests: `tests/splendor_t6b.rs`,
-  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`. The rest of T6b (other cards) stays a ticket.
+  Splendor tests `draw_ord == 2`; other Draw hooks still read `draw_n`. The ordinal is read beside the `draw_n` increment,
+  before anything that can run card effects, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis
+  Crawler plus Vilis) cannot give the original card a later card's ordinal. The Splendor part is fixed in full. Tests:
+  `tests/splendor_t6b.rs`, `tests/adv_splendor_events.rs`, `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`.
+  The rest of T6b (other cards) stays a ticket.
+- T-extra-turn-stamp - `Game::turn_stamp` is round and active player only, so consecutive extra turns reuse the previous turn's
+  per-turn counters (the draw count `draw_n` stays at its old value, so Splendor's "second card each turn" misses on the later
+  turn). Pre-existing; it touches every per-turn counter and is not changed here. Status: ticket. Source:
+  `adv_splendor_events.rs` `consecutive_extra_turns_start_a_new_draw_count` (ignored).
 - T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
   turn is still read as exiled at cleanup (CR 400.7). Decks: pool lord-windgrace-jund-lands t2; no JD deck faces t2. Status:
   ticket. Fix sketch: remove a card from `valakut_cards` when it leaves the hand by being played (`turn::play_land_card` and the
