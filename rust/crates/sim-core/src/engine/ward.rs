@@ -279,7 +279,8 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
 /// Artist or Zulaport Cutthroat counts the deaths that happen while it is still on the battlefield (`zones::die`), so the
 /// permanents that watch others die go last and see all the rest, whatever order they were picked in.
 fn sacrifice_all(g: &mut Game, actor: PlayerId, mut chosen: Vec<Fodder>) -> Res {
-    chosen.sort_by_key(|f| matches!(f, Fodder::Perm(x) if card_tag(g, *x, Tag::Bartist) || card_tag(g, *x, Tag::Drain)));
+    chosen
+        .sort_by_key(|f| matches!(f, Fodder::Perm(x) if card_tag(g, *x, Tag::Bartist) || card_tag(g, *x, Tag::Drain)));
     for &f in &chosen {
         crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
     }

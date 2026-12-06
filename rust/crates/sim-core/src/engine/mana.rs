@@ -1054,10 +1054,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
             let own = !matches!(w.shape, Shape::Alt(a) if !alt_uses_own(a, n, col));
-            let (tomb, pain) = (
-                !plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l),
-                !plain && t.has(Tag::Pain) && !granted,
-            );
+            let (tomb, pain) =
+                (!plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l), !plain && t.has(Tag::Pain) && !granted);
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
