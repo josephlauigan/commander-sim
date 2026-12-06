@@ -76,6 +76,7 @@
 1 Umezawa's Jitte (pza) 19
 1 Unstable Obelisk (40k) 260
 1 Unwinding Clock (brr) 61
+1 Urza's Factory (tsr) 288
 1 Urza's Incubator (uds) 142
 1 Urza's Mine (chr) 114a
 1 Urza's Power Plant (2xm) 371
@@ -84,7 +85,7 @@
 1 Voltaic Key (usg) 314
 1 War Room (pcmr) 361p
 1 Wasteland (olgc) 2021A
-10 Wastes (plg25) 2
+9 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
 1 Worn Powerstone (lcc) 120

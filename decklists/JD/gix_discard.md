@@ -88,18 +88,21 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Backup, small evasive (3):** Changeling Outcast, Bitterblossom, Bitterbloom Bearer. Cheap evasive pieces (an
   unblockable 1/1; Bitterblossom and Bitterbloom Bearer each cost 1 life and make a 1/1 flying Faerie every upkeep) that
   connect early for Gix's draw, carry equipment and crew Smuggler's Copter.
-- **Backup, mid evasive (7):** Vampire Nighthawk, Hypnotic Specter, Drana, Liberator of Malakir, Rankle, Master of Pranks,
-  Bloodline Keeper, Falkenrath Noble, Mirkwood Bats. Fliers that win the race and feed the table's
-  discards: Hypnotic Specter and Rankle make opponents discard, Nighthawk and Noble gain life, Bloodline Keeper makes a flying Vampire each turn, Mirkwood Bats
-  drains for each token you create or sacrifice, and Drana puts a counter on each attacker.
+- **Backup, mid evasive (6):** Vampire Nighthawk, Hypnotic Specter, Drana, Liberator of Malakir, Rankle, Master of Pranks,
+  Bloodline Keeper, Falkenrath Noble. Fliers that win the race and feed the table's
+  discards: Hypnotic Specter and Rankle make opponents discard, Nighthawk and Noble gain life, Bloodline Keeper makes a flying Vampire each turn,
+  and Drana puts a counter on each attacker.
 - **Backup, big evasive and Skullclamp (3):** Aclazotz, Deepest Betrayal, Doom Whisperer, Skullclamp. Two
   4/4-to-6/6 fliers (Aclazotz makes each opponent discard when it attacks and returns as a land when it dies; Archfiend of
   Ifnir, a third big flier, is counted with the payoffs) and Skullclamp, which draws two for each creature that dies (it
   gives +1/-1, so a Faerie token or a Skeleton dies when equipped).
-- **Support, mana (5):** Sol Ring, Arcane Signet, Jet Medallion, Mana Vault, Mox Diamond. Acceleration for the
+- **Support, mana (5):** Sol Ring, Priest of Yawgmoth, Jet Medallion, Mana Vault, Mox Diamond. Acceleration for the
   three-drops and the seven-mana ability; Jet Medallion makes black spells cost {1} less (43 of the 64 spells have a
   generic part to discount) but does not discount Gix's ability, which is not a spell. Mox Diamond is also a one-shot
-  discard of a land.
+  discard of a land. Priest of Yawgmoth ({1}{B}, 1/2; {T}, sacrifice an artifact: add {B} for each point of the sacrificed
+  artifact's mana value) is a burst, not steady ramp: sacrificing Sol Ring or Mana Vault nets you one {B} and costs the
+  mana they make every turn. Sacrifice the big ones (Cryptcaller Chariot or The One Ring, 4; Noxious Gearhulk, 6; a Sword, 3)
+  toward the seven mana of Gix's ability, or sacrifice any artifact in response to removal aimed at it.
 - **Support, removal (11):** Infernal Grasp, Go for the Throat, Bitter Triumph, Feed the Swarm, Hero's Downfall, Baleful
   Mastery, Dismember, Ravenous Chupacabra, Terror, Noxious Gearhulk, Massacre Wurm. Spot removal for the creature that
   would block or race (Bitter Triumph discards as a cost), and Massacre Wurm as a one-sided sweeper of small creatures.
@@ -107,10 +110,13 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
 - **Support, tutors and card flow (7):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, The One Ring,
   Night's Whisper, Sign in Blood. Find the missing engine piece and refill the hand the outlets empty. Necropotence
   turns life into cards and exiles each discarded card (see the rulings).
-- **Support, other (5):** Sword of Light and Shadow, Sword of Feast and Famine, Orcish Bowmasters, Gray Merchant of
-  Asphodel, Lightning Greaves. Equipment that makes a creature a threat and drains or gains life; Bowmasters punishes
+- **Support, other (6):** Sword of Light and Shadow, Sword of Feast and Famine, Orcish Bowmasters, Gray Merchant of
+  Asphodel, Lightning Greaves, Beast of Burden. Equipment that makes a creature a threat and drains or gains life; Bowmasters punishes
   the draws the table makes; Gray Merchant drains for the devotion the engine builds; Greaves protects Gix from
-  targeted removal.
+  targeted removal. Beast of Burden ({6}, an artifact creature with no other abilities) has power and toughness each equal to the number
+  of creatures on the battlefield, yours and theirs: Faeries, Zombies and Skeletons grow it, and a board wipe or your own
+  Massacre Wurm and Archfiend of Ifnir shrink it. It does not fly, so it does not connect for Gix's draw through blockers; use
+  it as a blocker and a threat on a board with many creatures, or sacrifice it to Priest of Yawgmoth for {B}{B}{B}{B}{B}{B}.
 - **Lands (35):** 27 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified, Urborg, Tomb of Yawgmoth, Cabal Coffers,
   Fell the Profane // Fell Mire, Takenuma, Abandoned Mire, Castle Locthwain. See "Mana".
 
@@ -193,7 +199,7 @@ The discard engine runs on your own turn, but most of the removal and several en
 - **Flash and instant-speed creatures:**
   - **Orcish Bowmasters** ({1}{B}, flash): when it enters, 1 damage to any target, then amass Orcs 1. It also triggers on every card an opponent draws except the first in their draw step. Cast it in the declare attackers step on a 1-toughness attacker, on a mana creature in their end step, after the table has tapped out, or with a draw trigger of theirs on the stack (Rhystic Study, Mystic Remora, Consecrated Sphinx) so that the draw pings. One-toughness targets in the tier lists: Birds of Paradise, Elvish Mystic, Llanowar Elves, Fyndhorn Elves, Lotus Cobra, Faerie Seer, Spectral Sailor, Esper Sentinel, Bloodghast, Gravecrawler, Zulaport Cutthroat.
   - **Bitterbloom Bearer** ({B}{B}, flash, 1/1 flying): a flying blocker, or cast it in an opponent's end step so that the first Faerie arrives in your next upkeep and the Bearer can attack that turn.
-  - **Zombie Infestation** (discard two cards, no mana): a 2/2 Zombie at instant speed. Make it after attackers are declared to put a blocker in front of a ground attacker; with Mirkwood Bats on the battlefield each Zombie also drains each opponent for 1, and with Cryptcaller Chariot the two discards make two more tapped Zombies.
+  - **Zombie Infestation** (discard two cards, no mana): a 2/2 Zombie at instant speed. Make it after attackers are declared to put a blocker in front of a ground attacker; with Cryptcaller Chariot the two discards make two more tapped Zombies.
   - **Smuggler's Copter** ({2}, crew 1): crew it on their turn with any creature of power 1 or more (Changeling Outcast cannot block but can crew) for a 3/3 flying blocker that loots when it blocks.
   - **Bloodline Keeper** ({T}: a 2/2 flying Vampire): activate it in the opponent's end step, so the token can attack on your turn and the Keeper untaps in your untap step. Keep the Keeper untapped as a blocker until then.
 - **Instant-speed discards:**
@@ -286,7 +292,7 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
 35 land slots (34 lands and one modal double-faced card): 27 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified,
 Urborg, Tomb of Yawgmoth, Cabal Coffers, Takenuma, Abandoned Mire, Castle Locthwain and Fell the Profane // Fell Mire.
 Thirty-four lands tap for {B} on their own; Cabal Coffers ({2}, {T}: {B} for each Swamp you control) is the thirty-fifth.
-Arcane Signet and Mox Diamond make {B} too, so the deck has 36 black sources before Cabal Coffers (Bog Witch turns {B}
+Mox Diamond makes {B} too, so the deck has 35 black sources before Cabal Coffers (Bog Witch turns {B}
 and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless mana only, and Jet Medallion makes none.
 
 - **Tapped lands:** Barren Moor, Polluted Mire and Desert of the Glorified always enter tapped; each has cycling
@@ -303,8 +309,8 @@ and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless ma
 - **Castle Locthwain** ({1}{B}{B}, {T}: draw a card, then lose life equal to the cards in your hand) is a late draw.
 - **Heavy black:** Gix and Vampire Nighthawk ({1}{B}{B}), Necropotence ({B}{B}{B}), Massacre Wurm ({3}{B}{B}{B}) and
   Gix's ability ({4}{B}{B}{B}) are the hardest costs.
-- **Mana value:** the 64 spells average 2.91 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 12 at 4, 6 at
-  5 and 3 at 6; nine cards cost 5 or more.
+- **Mana value:** the 64 spells average 2.94 (counting Mox Diamond as 0): 1 at 0, 8 at 1, 20 at 2, 14 at 3, 11 at 4, 6 at
+  5 and 4 at 6; ten cards cost 5 or more.
 
 ## Bracket and Rule 0
 
@@ -322,13 +328,13 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (27).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Mirkwood Bats, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk
+**Creatures (28).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Beast of Burden, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Priest of Yawgmoth, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk
 
 **Planeswalkers (1).** Liliana of the Veil
 
 **Enchantments (5).** Bitterblossom, Faith of the Devoted, Feast of Sanity, Necropotence, Zombie Infestation
 
-**Artifacts (14).** Arcane Signet, Cryptcaller Chariot, Jet Medallion, Lightning Greaves, Mana Vault, Mask of Memory, Mox Diamond, Skullclamp, Smuggler's Copter, Sol Ring, Sword of Feast and Famine, Sword of Light and Shadow, The One Ring, Zephyr Boots
+**Artifacts (13).** Cryptcaller Chariot, Jet Medallion, Lightning Greaves, Mana Vault, Mask of Memory, Mox Diamond, Skullclamp, Smuggler's Copter, Sol Ring, Sword of Feast and Famine, Sword of Light and Shadow, The One Ring, Zephyr Boots
 
 **Sorceries (8).** Bone Shards, Dark Deal, Delirium Skeins, Demonic Tutor, Feed the Swarm, Imperial Seal, Night's Whisper, Sign in Blood
 
@@ -338,11 +344,11 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 ```
 1 Aclazotz, Deepest Betrayal // Temple of the Dead
-1 Arcane Signet
 1 Archfiend of Ifnir
 1 Asylum Visitor
 1 Baleful Mastery
 1 Barren Moor
+1 Beast of Burden
 1 Bitter Triumph
 1 Bitterbloom Bearer
 1 Bitterblossom
@@ -383,7 +389,6 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Mana Vault
 1 Mask of Memory
 1 Massacre Wurm
-1 Mirkwood Bats
 1 Moonstone, Harsh Mistress
 1 Mox Diamond
 1 Necropotence
@@ -391,6 +396,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Noxious Gearhulk
 1 Orcish Bowmasters
 1 Polluted Mire
+1 Priest of Yawgmoth
 1 Rankle, Master of Pranks
 1 Ravenous Chupacabra
 1 Reassembling Skeleton
