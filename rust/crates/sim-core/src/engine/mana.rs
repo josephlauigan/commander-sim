@@ -233,6 +233,8 @@ fn with_exigent_grant(g: &Game, p: PlayerId, l: PermId, own: Option<Unit>, hooke
     if !exigent_grant(g, l) {
         return own.into_iter().collect();
     }
+    // an own ability that makes no mana now (Mana Confluence or Mount Doom at 1 life) offers nothing, its colours included
+    let own = own.filter(|w| w.amt > 0);
     if let Some(w) = own
         && (w.amt > 2 || (w.amt == 2 && !w.cols.is_empty()))
     {
@@ -252,6 +254,12 @@ fn with_exigent_grant(g: &Game, p: PlayerId, l: PermId, own: Option<Unit>, hooke
         cc = Unit { cols: w.cols, shape: Shape::Alt(Colors::NONE), ..cc };
     }
     if hooked && hooks::land_colorless(g, p, l, 2) {
+        // Damping Sphere changes only a tap for two or more mana: the land's own {T}: Add {G} is untouched
+        if let Some(w) = own
+            && !w.cols.is_empty()
+        {
+            return vec![w];
+        }
         cc = Unit { cols: Colors::NONE, amt: 1, shape: Shape::Free, ..cc };
     }
     vec![cc]
@@ -1041,12 +1049,15 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             cardcode::special_unit_paid(g, p, w)?
         }
         Source::Land(l) => {
-            mana_rider(g, w.src, w);
+            // Emrakul's granted {T}: Add {C}{C} has none of the land's printed costs (Mana Confluence's life, Gemstone
+            // Mine's counter) or rider (Cavern of Souls: only its own coloured mana makes the spell uncounterable); what
+            // triggers when it becomes tapped still does (City of Brass, Forbidden Orchard)
+            let granted = granted_use(g, l, w, n, col);
+            if !granted {
+                mana_rider(g, w.src, w);
+            }
             g.perm_mut(l).tapped = true;
             g.tap_cols = Colors::from_letters(col);
-            // Emrakul's granted {T}: Add {C}{C} has none of the land's printed costs (Mana Confluence's life, Gemstone
-            // Mine's counter); what triggers when it becomes tapped still does (City of Brass, Forbidden Orchard)
-            let granted = granted_use(g, l, w, n, col);
             if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
