@@ -1012,7 +1012,6 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
     "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
-    "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -1094,6 +1093,10 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "karn_reforged: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
+    ),
+    (
+        "karn_reforged: Ulamog, the Infinite Gyre",
+        "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     (
         "emet_selch: Emet-Selch of the Third Seat",

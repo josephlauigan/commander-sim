@@ -138,8 +138,8 @@
     "partner": null,
     "replay": {
       "events": 59,
-      "game_hash": "4244d92b6127da40",
-      "hash": "fb5cbd9fc05a5572",
+      "game_hash": "587fd2cf5e569b29",
+      "hash": "96e615043ab842af",
       "live_answers": 2,
       "live_by_seat": {
         "emet_selch": 2
@@ -280,8 +280,8 @@
     "partner": "gix",
     "replay": {
       "events": 91,
-      "game_hash": "73a9721279e5b0ca",
-      "hash": "b022c17039edd5ab",
+      "game_hash": "2a0202b120303961",
+      "hash": "c96513759500c870",
       "live_answers": 30,
       "live_by_seat": {
         "emet_selch": 15,
@@ -8180,7 +8180,7 @@
       "deck": "emet_selch",
       "events": 79,
       "game_hash": "109374a6e19b039f",
-      "hash": "6dcf5fc9b16d1476",
+      "hash": "e31abef6a11d8324",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8203,8 +8203,8 @@
       },
       "deck": "emet_selch",
       "events": 79,
-      "game_hash": "a9c06a33a7d3396f",
-      "hash": "25b68b2a639f515b",
+      "game_hash": "ddcfa4833584d6e2",
+      "hash": "1fd5c6f2b06ecfa1",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8228,7 +8228,7 @@
       "deck": "gix",
       "events": 87,
       "game_hash": "198c1f994f8d3981",
-      "hash": "c294520fad9bbd78",
+      "hash": "d65ceab445c4bcbe",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8250,9 +8250,9 @@
         "gix": 36
       },
       "deck": "gix",
-      "events": 96,
-      "game_hash": "247373702a6a373b",
-      "hash": "b9a44b6bd0a9d7a7",
+      "events": 97,
+      "game_hash": "8cd66fedcfd77407",
+      "hash": "665803021cadf9b1",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8323,8 +8323,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "e66e7a70d6480ab8",
-      "hash": "4626f45515eb47ce",
+      "game_hash": "5b7751cce36bf422",
+      "hash": "e056243850064872",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8347,8 +8347,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "fd2fdca698bbdedd",
-      "hash": "7d3ade51e7a59f1f",
+      "game_hash": "240edaba992fc145",
+      "hash": "ae08e9a9929cf335",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8461,14 +8461,14 @@
       "tier": "t4"
     },
     {
-      "answers": 32,
+      "answers": 33,
       "answers_by_seat": {
-        "tymna_thrasios": 32
+        "tymna_thrasios": 33
       },
       "deck": "tymna_thrasios",
-      "events": 84,
-      "game_hash": "bfe79f4f6ecbf0ef",
-      "hash": "862e08d7404c2440",
+      "events": 86,
+      "game_hash": "eca30d7de561d03c",
+      "hash": "128d34f5f9764905",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8485,14 +8485,14 @@
       "tier": "t5"
     },
     {
-      "answers": 33,
+      "answers": 32,
       "answers_by_seat": {
-        "tymna_thrasios": 33
+        "tymna_thrasios": 32
       },
       "deck": "tymna_thrasios",
-      "events": 93,
-      "game_hash": "1ea904ad18164451",
-      "hash": "69229f34b01bbe33",
+      "events": 90,
+      "game_hash": "f96a9a255d65dbe4",
+      "hash": "f4ea1d65b9515d2b",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8509,14 +8509,14 @@
       "tier": "t6"
     },
     {
-      "answers": 36,
+      "answers": 35,
       "answers_by_seat": {
-        "urdragon": 36
+        "urdragon": 35
       },
       "deck": "urdragon",
-      "events": 94,
-      "game_hash": "7c9bd105f8b9aa8d",
-      "hash": "173ed538fc58b5b9",
+      "events": 91,
+      "game_hash": "bae252002f01701e",
+      "hash": "670a5fb9f8a2ffbe",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8533,14 +8533,14 @@
       "tier": "t5"
     },
     {
-      "answers": 34,
+      "answers": 36,
       "answers_by_seat": {
-        "urdragon": 34
+        "urdragon": 36
       },
       "deck": "urdragon",
-      "events": 91,
-      "game_hash": "415e1643beb0300d",
-      "hash": "8fdc55e7fb4811a8",
+      "events": 96,
+      "game_hash": "c2b3911d3f1de29e",
+      "hash": "3c7dbf136283c034",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8564,8 @@
       },
       "deck": "emet_selch",
       "events": 120,
-      "game_hash": "850869125f3a244d",
-      "hash": "1075e9dd6fb2789e",
+      "game_hash": "1e536c839cf2bc0b",
+      "hash": "969eb1901aedc9b7",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8588,8 +8588,8 @@
       },
       "deck": "emet_selch",
       "events": 135,
-      "game_hash": "371b0f6187c5cf5d",
-      "hash": "7857829b13496436",
+      "game_hash": "bf87cd127e65bd6d",
+      "hash": "674035920f87ee03",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8612,8 +8612,8 @@
       },
       "deck": "emet_selch",
       "events": 347,
-      "game_hash": "81de7b2cf59c5997",
-      "hash": "9c34588c46e8641a",
+      "game_hash": "6d5a4374a4057571",
+      "hash": "57d11b09dd5d5c63",
       "max_rounds": 30,
       "over": {
         "how": "damage",
