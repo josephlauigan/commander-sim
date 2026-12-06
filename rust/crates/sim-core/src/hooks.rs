@@ -1291,13 +1291,16 @@ pub struct Trigger {
     /// so `queue_triggers` makes its own additional triggers only for the ones that are not repeats. Not a copy on the
     /// stack (`stack::copy_trigger`).
     pub repeat: bool,
+    /// the abilities of a multi-ability hook that this trigger stands for (bit i = ability i, `stack::trigger_ability_window`);
+    /// 0 = the whole hook, as every hook is
+    pub abs: u8,
 }
 
 impl Trigger {
     /// a trigger that waits for a hook, an ability or the engine's enter effects to resolve: not known for sure, no
     /// name, not a repeat
     pub fn new(controller: PlayerId, src: Option<PermId>, act: TrigAct) -> Trigger {
-        Trigger { controller, src, act, name: None, known: false, imp: None, cast_etb: false, repeat: false }
+        Trigger { controller, src, act, name: None, known: false, imp: None, cast_etb: false, repeat: false, abs: 0 }
     }
 }
 

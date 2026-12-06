@@ -1476,6 +1476,14 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
+    /// the abilities of the multi-ability hook being resolved that it may run (0 = all): `Trigger::abs`, set by
+    /// `stack::call` (`stack::trigger_ability_window`)
+    pub trig_abs: u8,
+    /// the windows of a multi-ability hook reached so far by the probe being run (`stack::trigger_ability_window`)
+    pub probe_wins: Vec<(u8, crate::flow::Probe)>,
+    /// tests only: every batch of triggers takes the stack path (a priority round on each), as if an ability answer or a
+    /// person were at the table (`stack::abilities_answered`)
+    pub force_stack_path: bool,
     /// the number of discard events so far (`zones::discard_held` numbers each one; an entry of `discard_pending` carries it)
     pub discard_events: u32,
     /// the discard event of the `Event::Discard` trigger being probed or resolved (0: none), set by the hook dispatch
@@ -1731,6 +1739,9 @@ impl Game {
             trig_probe: false,
             trig_current: None,
             trig_ctl: None,
+            trig_abs: 0,
+            probe_wins: vec![],
+            force_stack_path: false,
             discard_events: 0,
             discard_ev: 0,
             trig_copies: vec![],
