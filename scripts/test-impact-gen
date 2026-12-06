@@ -45,7 +45,9 @@ MIN_FREE_GB = 160
 CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
 STRACE_CALLS = "openat,open,openat2,stat,lstat,newfstatat,statx,access,faccessat,faccessat2,readlink,readlinkat,getdents64"
 KEEP_PREFIXES = ("data/", "decklists/", "audit/", "tests/fixtures/", "scripts/", "documents/", ".github/")
-KEEP_EXACT = ("CLAUDE.md", "AGENTS.md")  # recorded so the manifest can show that no test reads the rule files
+# recorded so the manifest can show whether a test reads the rule files; CHANGELOG.md (the repository root one) is list-allowed
+# in scripts/test-select (EXACT_ALLOWED), so a reader of it must be recorded or an edit would select nobody
+KEEP_EXACT = ("CLAUDE.md", "AGENTS.md", "CHANGELOG.md")
 SKIP_PREFIXES = ("rust/target/", ".git/")
 
 
@@ -53,9 +55,27 @@ def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
 
+TRACKED_TMP = None  # the tracked *.tmp paths (read from git once); True when git could not say
+
+
+def tracked_tmp(rel):
+    """is this *.tmp path tracked in git? A tracked file is a deliberate input (a fixture that happens to end in .tmp);
+    an untracked one is a test's own scratch output. When git cannot say, every .tmp counts as tracked."""
+    global TRACKED_TMP
+    if TRACKED_TMP is None:
+        try:
+            out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True).stdout
+            TRACKED_TMP = {p for p in out.decode(errors="surrogateescape").split("\0") if p.endswith(".tmp")}
+        except (OSError, subprocess.CalledProcessError):
+            TRACKED_TMP = True
+    return TRACKED_TMP is True or rel in TRACKED_TMP
+
+
 def keep(rel):
     """a repo-relative path worth recording as a data input of a test"""
-    if rel.startswith(SKIP_PREFIXES) or rel in ("", ".") or rel.endswith(".tmp"):
+    if rel.startswith(SKIP_PREFIXES) or rel in ("", "."):
+        return False
+    if rel.endswith(".tmp") and not tracked_tmp(rel):
         return False  # scratch files (a test's own temporary output, named by process id) are not inputs
     if rel in KEEP_EXACT or rel.startswith(KEEP_PREFIXES):
         return True
@@ -122,26 +142,31 @@ def parse_strace(path, cwd, root=None):
         is_open = call.startswith("open")
         is_dir = is_open and "O_DIRECTORY" in flags
         annotated = ret.group(2) if (ret is not None and ret.group(2)) else None
+        if os.path.isabs(p):
+            full = p
+        elif fdpath and fdpath.startswith("/"):
+            full = os.path.join(fdpath, p)  # AT_FDCWD<cwd> or N<dir>: strace -y names the directory
+        elif fdtok in (None, "AT_FDCWD"):
+            full = os.path.join(cwd, p)
+        else:
+            full = None  # a directory fd strace did not name (no -y): the spelled path cannot be resolved
         if is_open and ok and annotated and annotated.startswith("/"):
             real = re.sub(r" \(deleted\)$", "", annotated)
-        else:
-            if os.path.isabs(p):
-                full = p
-            elif fdpath and fdpath.startswith("/"):
-                full = os.path.join(fdpath, p)  # AT_FDCWD<cwd> or N<dir>: strace -y names the directory
-            elif fdtok in (None, "AT_FDCWD"):
-                full = os.path.join(cwd, p)
-            else:
-                return  # a directory fd strace did not name (no -y): cannot be resolved
+        elif full is not None:
             real = os.path.realpath(full)
-        r = rel(real, directory=is_dir)
-        if r is None:
-            return
-        if is_dir:
-            if ret is None or ok:
-                dirs.add(r)
         else:
-            files.add(r)
+            return
+        # Both the path as the test spelled it and the file it reached: a repository symlink that is retargeted changes
+        # what the spelled path reads, and the old target alone would not name it.
+        for name in (real, os.path.normpath(full) if full is not None else None):
+            r = rel(name, directory=is_dir) if name is not None else None
+            if r is None:
+                continue
+            if is_dir:
+                if ret is None or ok:
+                    dirs.add(r)
+            else:
+                files.add(r)
 
     with open(path, errors="replace") as fh:
         for line in fh:
@@ -522,7 +547,7 @@ def working_tree_hash():
             meta, path = rec.split(b"\t", 1)
             mode, sha, _stage = meta.decode().split()
             if mode != "160000":
-                entries[path.decode(errors="surrogateescape")] = sha
+                entries[path.decode(errors="surrogateescape")] = (mode, sha)
     dirty = [p.decode(errors="surrogateescape") for p in git("diff-files", "--name-only", "-z").split(b"\0") if p]
     live = []
     for p in dirty:
@@ -533,7 +558,10 @@ def working_tree_hash():
             live.append(p)
     if live:
         out = git("hash-object", "--stdin-paths", stdin=("\n".join(live) + "\n").encode()).decode().split()
-        entries.update(zip(live, out))
+        for p, sha in zip(live, out):
+            # the mode git would record for the edited file: executable or not (a symlink is never in `live`)
+            mode = "100755" if os.stat(os.path.join(ROOT, p)).st_mode & 0o100 else "100644"
+            entries[p] = (mode, sha)
     sources = {}
     for p in entries:
         if p.startswith("rust/") and p.endswith(".rs"):

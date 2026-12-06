@@ -50,6 +50,9 @@ class StraceParsing(unittest.TestCase):
         self.root = os.path.realpath(os.path.join(self.tmp.name, "repo"))
         self.alias = os.path.realpath(self.tmp.name) + "/practice-test-1001"
         self.cwd = os.path.join(self.root, "rust", "crates", "practice")
+        patch = mock.patch.object(gen, "TRACKED_TMP", set())  # no tracked *.tmp file: independent of where this runs
+        patch.start()
+        self.addCleanup(patch.stop)
         for p in ("data/decks.json", "data/ownership.toml", "data/printings/gix.txt", "decklists/JD/gix.md",
                   "rust/crates/practice/tests/fixtures/rel.json"):
             write(self.root, p)
@@ -138,6 +141,84 @@ class StraceParsing(unittest.TestCase):
             self.assertTrue(gen.keep(rel), rel)
         for rel in ("rust/target/x", ".git/config", "", ".", "data/x.tmp", "rust/crates/practice/src/lib.rs", "etc/passwd"):
             self.assertFalse(gen.keep(rel), rel)
+
+    def test_a_repository_symlink_is_recorded_under_both_names(self):
+        # the spelled path is what a retargeted symlink changes; the target is what the open reached (symlink_retarget)
+        r = self.root
+        write(r, "data/printings/one.txt")
+        write(r, "data/printings/two.txt")
+        os.symlink("one.txt", os.path.join(r, "data/printings/link.txt"))
+        files, _ = self.parse([f'1 openat(AT_FDCWD, "{r}/data/printings/link.txt", O_RDONLY) = 3<{r}/data/printings/one.txt>'])
+        self.assertEqual(files, {"data/printings/link.txt", "data/printings/one.txt"})
+
+    def test_a_relative_spelling_and_a_symlinked_directory_are_recorded_too(self):
+        r = self.root
+        write(r, "data/real/x.txt")
+        os.symlink("real", os.path.join(r, "data/linkdir"))
+        files, _ = self.parse([f'1 openat(AT_FDCWD<{self.cwd}>, "../../../data/linkdir/x.txt", O_RDONLY) = 3<{r}/data/real/x.txt>',
+                               f'1 stat("{r}/data/linkdir/x.txt", {{st_mode=S_IFREG|0644}}) = 0'])
+        self.assertEqual(files, {"data/linkdir/x.txt", "data/real/x.txt"})
+
+    def test_a_failed_open_through_a_symlink_records_both_names_as_well(self):
+        r = self.root
+        os.symlink("nowhere.txt", os.path.join(r, "data/dangling.txt"))
+        files, _ = self.parse([f'1 openat(AT_FDCWD, "{r}/data/dangling.txt", O_RDONLY) = -1 ENOENT (No such file or directory)'])
+        self.assertEqual(files, {"data/dangling.txt", "data/nowhere.txt"})
+
+    def test_the_root_changelog_is_recorded(self):
+        files, _ = self.parse([f'1 openat(AT_FDCWD, "{self.root}/CHANGELOG.md", O_RDONLY) = 3<{self.root}/CHANGELOG.md>'])
+        self.assertEqual(files, {"CHANGELOG.md"})
+
+    def test_every_path_the_selector_lists_as_data_is_one_the_generator_records(self):
+        # a list-only path the generator drops is a path whose readers nobody can be selected for (root_changelog)
+        for p in ts.EXACT_ALLOWED:
+            self.assertTrue(gen.keep(p), p)
+        for prefix in ts.PREFIX_ALLOWED:
+            self.assertTrue(gen.keep(prefix + "x.txt"), prefix)
+        self.assertTrue(gen.keep("rust/crates/sim-core/tests/enters_census_allow.txt"))
+        self.assertTrue(gen.keep("rust/crates/sim-core/tests/fixtures/f.json"))
+
+    def test_a_tracked_tmp_file_is_an_input_and_an_untracked_one_is_scratch(self):
+        with mock.patch.object(gen, "TRACKED_TMP", {"tests/fixtures/input.tmp"}):
+            self.assertTrue(gen.keep("tests/fixtures/input.tmp"))
+            self.assertFalse(gen.keep("tests/fixtures/scratch-1234.tmp"))
+            self.assertFalse(gen.keep("rust/target/x.tmp"))
+        with mock.patch.object(gen, "TRACKED_TMP", True):  # git could not say: keep every .tmp
+            self.assertTrue(gen.keep("data/x.tmp"))
+
+    def test_tracked_tmp_files_are_read_from_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = git_repo(d)
+            write(d, "tests/fixtures/input.tmp")
+            write(d, "tests/fixtures/other.json")
+            git("add", "-A")
+            git("commit", "-q", "-m", "x")
+            write(d, "tests/fixtures/scratch.tmp")
+            with mock.patch.object(gen, "ROOT", os.path.realpath(d)), mock.patch.object(gen, "TRACKED_TMP", None):
+                self.assertTrue(gen.keep("tests/fixtures/input.tmp"))
+                self.assertFalse(gen.keep("tests/fixtures/scratch.tmp"))
+            with tempfile.TemporaryDirectory() as plain, mock.patch.object(gen, "ROOT", plain), mock.patch.object(gen, "TRACKED_TMP", None):
+                self.assertTrue(gen.keep("data/x.tmp"))  # not a repository: nothing is known to be scratch
+
+
+class CompileInputs(unittest.TestCase):
+    """rustc's dependency files list what a binary embeds: data files are inputs, Rust sources are not (the selector
+    handles those: a changed .rs is a test, a helper or full)"""
+
+    def test_text_json_and_markdown_are_data_inputs_and_rust_is_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.realpath(d)
+            for p in ("rust/crates/sim-core/tests/leaves_inventory.txt", "data/plans/x.toml", "decklists/JD/g.md",
+                      "tests/fixtures/f.json", "rust/crates/sim-core/src/lib.rs", "rust/crates/sim-core/tests/t.rs"):
+                write(root, p)
+            os.makedirs(os.path.join(root, "data/plans/dir"))
+            with mock.patch.object(gen, "ROOT", root), mock.patch.object(gen, "RUST", os.path.join(root, "rust")):
+                got = gen.data_inputs([os.path.join(root, p) for p in (
+                    "rust/crates/sim-core/tests/leaves_inventory.txt", "data/plans/x.toml", "decklists/JD/g.md",
+                    "tests/fixtures/f.json", "rust/crates/sim-core/src/lib.rs", "rust/crates/sim-core/tests/t.rs",
+                    "rust/target/release/deps/x.d", "data/plans/dir")])
+            self.assertEqual(got, {"rust/crates/sim-core/tests/leaves_inventory.txt", "data/plans/x.toml", "decklists/JD/g.md",
+                                   "tests/fixtures/f.json"})
 
 
 class Canaries(unittest.TestCase):
@@ -307,12 +388,36 @@ class TreeHashAndDirtyCheck(unittest.TestCase):
         self.git("commit", "-q", "-m", "engine")
         self.assertEqual(self.committed(), engine)                                 # what test-select sees at that commit
 
-    def test_a_shared_test_helper_is_covered_and_a_standalone_test_is_not(self):
+    def test_shared_helpers_and_standalone_tests_are_covered_but_probe_lists_are_not(self):
         base = gen.working_tree_hash()
         write(self.root, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() { }\n")
-        self.assertEqual(gen.working_tree_hash(), base)
+        self.assertNotEqual(gen.working_tree_hash(), base)       # a test's reads are measured from its source
+        self.git("checkout", "--", "rust/crates/sim-core/tests/t.rs")
         write(self.root, "rust/crates/sim-core/tests/shared.rs", "pub fn s() { }\n")
         self.assertNotEqual(gen.working_tree_hash(), base)
+        self.git("checkout", "--", "rust/crates/sim-core/tests/shared.rs")
+        write(self.root, "rust/crates/sim-core/tests/practice_trigger_probe.rs", "#[test] fn p() { }\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "probe file")
+        probe = gen.working_tree_hash()
+        write(self.root, "rust/crates/sim-core/tests/practice_trigger_probe.rs", "#[test] fn p() { /* a list entry */ }\n")
+        self.assertEqual(gen.working_tree_hash(), probe)         # the list-edited test files stay out of the hash
+
+    def test_a_mode_change_is_covered_staged_unstaged_or_committed(self):
+        write(self.root, "scripts/behavior", "#!/bin/sh\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "script")
+        base = gen.working_tree_hash()
+        os.chmod(os.path.join(self.root, "scripts/behavior"), 0o755)       # unstaged mode change, same blob
+        unstaged = gen.working_tree_hash()
+        self.assertNotEqual(unstaged, base)
+        self.git("add", "scripts/behavior")
+        self.assertEqual(gen.working_tree_hash(), unstaged)
+        write(self.root, "scripts/behavior", "#!/bin/sh\necho\n")         # staged mode, then content edited unstaged
+        edited = gen.working_tree_hash()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "executable")
+        self.assertEqual(self.committed(), edited)
 
     def test_a_deleted_tracked_file_leaves_the_hash(self):
         base = gen.working_tree_hash()

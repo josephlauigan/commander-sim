@@ -9,12 +9,13 @@ work) to --head, or to the working tree plus untracked files when --head is not 
 tests the working tree, so the tree it tests must be the tree it classified. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
 ownership, printings, plans, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
 helper, and cards.json / scryfall_cache.json when the same diff changes a deck list and only adds entries). Anything
-else (engine source, Cargo files, CI, scripts, unknown paths, deletions outside the allow-list) is `full` mode, and
+else (engine source, Cargo files, CI, scripts, unknown paths, any .rs file that is not a standalone test, deletions
+outside the allow-list, and every change while an include! / #[path] with a computed argument exists) is `full` mode, and
 `full` always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
 scripts/test-impact.json (made by scripts/test-impact-gen), those named by a changed test file, new tests missing from
 the manifest, the manifest's "incomplete" binaries, binaries that read nothing, and the measured "canaries" when a
-catalog file changes. A manifest older than the engine it was measured on (its tree hash differs from the base's) means
-`full`. decks.json, cards.json and scryfall_cache.json are read by nearly
+catalog file changes. A manifest older than the engine, the test sources, the file modes or the library-included data it
+was measured on (its tree hash differs from the base's) means `full`. decks.json, cards.json and scryfall_cache.json are read by nearly
 every test, so for them only the readers that name a changed deck key or may scan every deck (every card, for the card
 files) count; --strict turns that off. Any error, or a missing or unreadable manifest, means `full`.
 See documents/test-selection.md. Python standard library only.
@@ -53,6 +54,10 @@ EXACT_ALLOWED = ("data/decks.json", "data/my_decks.toml", "data/ownership.toml",
 PREFIX_ALLOWED = ("data/printings/", "data/plans/", "decklists/", "audit/", "tests/fixtures/", "documents/")
 RE_TEST_RS = re.compile(r"^rust/crates/([^/]+)/tests/([^/]+)\.rs$")
 RE_TEST_ALLOWED = re.compile(r"^rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
+# Standalone test sources that list PRs edit as data (the probe lists: which cards each probe test names). A change to
+# one is list-only and does NOT make the manifest stale; every other standalone test source is in the staleness hash,
+# because an edit can change what the test reads (the manifest's read set is a measurement of the source).
+RE_LIST_EDITED_TEST = re.compile(r"^rust/crates/sim-core/tests/practice_[a-z_]+_probe\.rs$")
 
 MANIFEST_VERSION = 2
 # The manifest's tree hash covers every tracked path a change to which would force `full` (see tree_hash). These files
@@ -131,7 +136,7 @@ class GitRepo:
         return out
 
     def _tree(self, rev):
-        """{path: blob id} for every file of a commit's tree"""
+        """{path: (git mode, blob id)} for every file of a commit's tree"""
         out = {}
         for rec in self._git("ls-tree", "-r", "-z", rev).split(b"\0"):
             if not rec:
@@ -139,7 +144,7 @@ class GitRepo:
             meta, path = rec.split(b"\t", 1)
             mode, kind, sha = meta.decode().split()
             if kind == "blob":
-                out[path.decode(errors="surrogateescape")] = sha
+                out[path.decode(errors="surrogateescape")] = (mode, sha)
         return out
 
     def _blobs(self, wanted):
@@ -159,7 +164,7 @@ class GitRepo:
         if "rs-head" in self._cache:
             return self._cache["rs-head"]
         if self.head:
-            wanted = {p: s for p, s in self._tree(self.head).items() if p.startswith("rust/") and p.endswith(".rs")}
+            wanted = {p: ms[1] for p, ms in self._tree(self.head).items() if p.startswith("rust/") and p.endswith(".rs")}
             out = self._blobs(wanted)
         else:
             out = {}
@@ -179,25 +184,125 @@ class GitRepo:
     def tree_hash(self):
         """the staleness hash of the tree at the base (see tree_hash())"""
         entries = self._tree(self.base)
-        sources = self._blobs({p: s for p, s in entries.items() if p.startswith("rust/") and p.endswith(".rs")})
+        sources = self._blobs({p: ms[1] for p, ms in entries.items() if p.startswith("rust/") and p.endswith(".rs")})
         return tree_hash(entries, sources)
 
 
 # ---------------------------------------------------------------- classification
 RE_RS_TOKEN = re.compile(r"([A-Za-z0-9_]*)\.rs")
-RE_MOD_TOKEN = re.compile(r"mod ([A-Za-z0-9_]*)")
-RE_COMMENT_LINE = re.compile(r"^[ \t]*//.*$", re.M)  # a whole line of `//`, `///` or `//!` (block comments are not stripped)
+# `mod`, then whitespace (spaces, tabs, newlines) or comments, then the name
+RE_MOD_GAP = r"mod(?:\s|/\*.*?\*/|//[^\n]*)+"
+RE_MOD_TOKEN = re.compile(RE_MOD_GAP + r"([A-Za-z0-9_]*)", re.S)
+
+# Where Rust text is code and where it is a comment or a literal. One alternative per construct that can hide `//`,
+# `"` or a path from a line-based reading; the leftmost match wins.
+RE_LEX = re.compile(r"""
+    (?P<lc>//[^\n]*)
+  | (?P<bc>/\*)
+  | (?P<raw>(?<![A-Za-z0-9_])b?r(?P<hashes>\#*)")
+  | (?P<str>")
+  | (?P<chr>'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]*\}|.)|[^\\'\n])')
+""", re.X | re.S)
+RE_STR_STEP = re.compile(r'\\.|"', re.S)
+RE_BLOCK_STEP = re.compile(r"/\*|\*/")
+
+
+def lex(text):
+    """-> [(kind, start, end)] for every comment ('lc' line, 'bc' block), string ('str'), raw string ('raw') and
+    character ('chr') literal in Rust text, or None when the text cannot be read that way (an unterminated string or
+    block comment). A `//` inside a string, including one that continues over a backslash-newline, is part of the
+    string. Callers treat None as "do not interpret", never as "nothing there"."""
+    segs, pos = [], 0
+    while True:
+        m = RE_LEX.search(text, pos)
+        if not m:
+            return segs
+        if m.group("lc") is not None:
+            segs.append(("lc", m.start(), m.end()))
+            pos = m.end()
+        elif m.group("bc") is not None:
+            depth, i = 1, m.end()
+            while depth:
+                step = RE_BLOCK_STEP.search(text, i)
+                if not step:
+                    return None
+                depth += 1 if step.group() == "/*" else -1
+                i = step.end()
+            segs.append(("bc", m.start(), i))
+            pos = i
+        elif m.group("raw") is not None:
+            close = '"' + m.group("hashes")
+            j = text.find(close, m.end())
+            if j < 0:
+                return None
+            segs.append(("raw", m.start(), j + len(close)))
+            pos = j + len(close)
+        elif m.group("str") is not None:
+            i = m.end()
+            while True:
+                step = RE_STR_STEP.search(text, i)
+                if not step:
+                    return None
+                i = step.end()
+                if step.group() == '"':
+                    break
+            segs.append(("str", m.start(), i))
+            pos = i
+        else:
+            segs.append(("chr", m.start(), m.end()))
+            pos = m.end()
+
+
+def strip_comment_lines(text):
+    """text without its full-line `//` comments (`//`, `///`, `//!`). Only a comment the lexer found in code counts: a
+    line that begins inside a string (after a backslash-newline) or inside a block comment is not stripped. When the
+    text cannot be lexed nothing is stripped. Trailing comments and block comments stay (they may still mention)."""
+    segs = lex(text)
+    if not segs:
+        return text
+    out, last = [], 0
+    for kind, a, b in segs:
+        if kind == "lc" and not text[text.rfind("\n", 0, a) + 1:a].strip(" \t"):
+            out.append(text[last:a])
+            last = b
+    out.append(text[last:])
+    return "".join(out)
+
+
+def code_view(text):
+    """text of the same length with comments blanked, string bodies filled with S, raw strings with R and characters
+    with C: macro calls and attributes can be read from it without a quoted or commented lookalike. When the text cannot
+    be lexed it is returned as it is (more lookalikes, never fewer macros)."""
+    segs = lex(text)
+    if segs is None:
+        return text
+    out, last = [], 0
+    for kind, a, b in segs:
+        out.append(text[last:a])
+        if kind in ("lc", "bc"):
+            out.append("".join("\n" if c == "\n" else " " for c in text[a:b]))
+        elif kind == "str":
+            out.append('"' + "S" * (b - a - 2) + '"')
+        elif kind == "raw":
+            out.append("R" * (b - a))
+        else:
+            out.append("C" * (b - a))
+        last = b
+    out.append(text[last:])
+    return "".join(out)
 
 
 class Mentions:
     """Does another .rs file anywhere under rust/ mention a test file? A plain substring rule, `X.rs` or `mod X`: for a
     file stem made of letters, digits and underscores that is a suffix match on the name before a `.rs` and a prefix
-    match on the name after `mod `, so it is counted once per file, not searched once per test file. A false positive
-    only forces `full`. A full-line `//` comment (`//`, `///`, `//!`) is not a mention: prose naming a test file does not
-    make it shared. Code with a trailing comment, and block comments, still count."""
+    match on the name after `mod` (any whitespace or comments between), so it is counted once per file, not searched
+    once per test file. A false positive only forces `full`. A full-line `//` comment (`//`, `///`, `//!`) is not a
+    mention: prose naming a test file does not make it shared. Code with a trailing comment, a quoted `//`, a string
+    that continues onto a `//` line, and block comments, still count. Computed includes are not read here: they make
+    the whole change `full` (see include_scan)."""
 
     def __init__(self, sources):
-        sources = {p: RE_COMMENT_LINE.sub("", t) for p, t in sources.items()}
+        sources = {p: strip_comment_lines(t) for p, t in sources.items()}
         self.sources = sources
         self.rs, self.mod, self.per = Counter(), Counter(), {}
         for path, text in sources.items():
@@ -208,11 +313,59 @@ class Mentions:
 
     def mentioned(self, path, stem):
         if not re.fullmatch(r"[A-Za-z0-9_]+", stem):  # an unusual file name: the plain substring search
-            return any((stem + ".rs") in t or ("mod " + stem) in t for p, t in self.sources.items() if p != path)
+            mod = re.compile(RE_MOD_GAP + re.escape(stem), re.S)
+            return any((stem + ".rs") in t or mod.search(t) for p, t in self.sources.items() if p != path)
         own_rs, own_mod = self.per.get(path, (Counter(), Counter()))
         n_rs = sum(c for k, c in self.rs.items() if k.endswith(stem)) - sum(c for k, c in own_rs.items() if k.endswith(stem))
         n_mod = sum(c for k, c in self.mod.items() if k.startswith(stem)) - sum(c for k, c in own_mod.items() if k.startswith(stem))
         return n_rs > 0 or n_mod > 0
+
+
+# ---------------------------------------------------------------- includes: files a Rust source pulls in
+RE_INCLUDE_CALL = re.compile(r"\binclude(?:_str|_bytes)?\s*!\s*[(\[{]")
+RE_PATH_ATTR = re.compile(r"\#\s*!?\s*\[[^\]]*?\bpath\s*=")
+RE_PLAIN_ARG = re.compile(r'\s*"(?P<lit>[^"\\]*)"\s*[)\]},]')
+# the one computed include the tree has, and a recognised shape: a file generated by a build script into OUT_DIR
+RE_OUT_DIR_ARG = re.compile(r'\s*concat\s*!\s*\(\s*env\s*!\s*\(\s*"(?P<env>[^"\\]*)"\s*\)\s*,\s*"[^"\\]*"\s*,?\s*\)\s*[)\]}]')
+
+
+class IncludeScan:
+    """what the Rust sources include: `unresolved` (a list of "file: what") for an include!, include_str!,
+    include_bytes! or #[path] whose argument is not one plain string literal (concat!, env!, a macro argument, a raw
+    string, an escape): the file it names cannot be known from the text; and `data` {repo path: {crate or None}} for the
+    data files that library, binary and build-script sources (not the tests) pull in with a plain literal."""
+
+    def __init__(self):
+        self.unresolved, self.data = [], {}
+
+
+def include_scan(sources):
+    scan = IncludeScan()
+    for path in sorted(sources):
+        text = sources[path]
+        if "include" not in text and "path" not in text:
+            continue
+        view = code_view(text)
+        is_test = "/tests/" in path
+        crate = re.match(r"rust/crates/([^/]+)/", path)
+        crate = crate.group(1) if crate else None
+        found = [(m, True) for m in RE_INCLUDE_CALL.finditer(view)] + [(m, False) for m in RE_PATH_ATTR.finditer(view)]
+        for m, is_include in sorted(found, key=lambda x: x[0].start()):
+            arg = RE_PLAIN_ARG.match(view, m.end())
+            if arg:
+                lit = text[arg.start("lit"):arg.end("lit")]
+                if lit.startswith("/") or "\\" in lit:  # an absolute path, or an escape or line continuation in the name
+                    scan.unresolved.append("%s: a path that is not a plain relative one" % path)
+                elif is_include and not is_test and not lit.endswith(".rs"):
+                    target = os.path.normpath(os.path.join(os.path.dirname(path), lit)).replace(os.sep, "/")
+                    scan.data.setdefault(target, set()).add(crate)
+                continue
+            out_dir = RE_OUT_DIR_ARG.match(view, m.end()) if is_include else None
+            if out_dir and text[out_dir.start("env"):out_dir.end("env")] == "OUT_DIR":
+                continue
+            line = text.count("\n", 0, m.start()) + 1
+            scan.unresolved.append("%s:%d" % (path, line))
+    return scan
 
 
 def helper_checker(get_sources):
@@ -224,8 +377,11 @@ def helper_checker(get_sources):
         if stem in HELPER_STEMS:
             return True
         if "m" not in state:
-            state["m"] = Mentions(get_sources())
-        return state["m"].mentioned(path, stem)
+            sources = get_sources()
+            # a computed include could pull in any file: every test file counts as shared while one exists
+            state["any"] = bool(include_scan(sources).unresolved)
+            state["m"] = Mentions(sources)
+        return state["any"] or state["m"].mentioned(path, stem)
     return is_helper
 
 
@@ -234,17 +390,34 @@ def hash_excluded(path):
     return path in HASH_EXCLUDED or path.startswith(HASH_EXCLUDED_PREFIXES)
 
 
+def entry_parts(value):
+    """(git mode, blob id) of a tree entry: a plain blob id means a regular file"""
+    return value if isinstance(value, tuple) else ("100644", value)
+
+
 def tree_hash(entries, sources):
-    """The staleness hash: sha256 over the blob id of every tracked path a change to which is NOT list-only (engine
-    source, Cargo files, CI, scripts, unlisted data, shared test helpers ...), without HASH_EXCLUDED. `entries` is
-    {path: blob id}; `sources` {path: text} of the .rs files under rust/ (to tell shared test helpers from standalone
-    tests). A manifest is fresh while this hash at the base equals the one it recorded."""
+    """The staleness hash: sha256 over `mode path blob id` of every tracked path a change to which is NOT list-only
+    (engine source, Cargo files, CI, scripts, unlisted data, shared test helpers ...), without HASH_EXCLUDED, and also of
+      - every standalone test source (rust/crates/*/tests/*.rs) except the list-edited ones (RE_LIST_EDITED_TEST): the
+        manifest's read set for a test is a measurement of its source, so a PR that edits a test makes the manifest
+        stale, and
+      - every data file a library, binary or build-script source includes with include_str! / include_bytes!: the
+        library then reads it whatever test runs, and it can name the files it reads (see IncludeScan.data).
+    The git mode is part of it: making a script executable changes what a test that runs it reads. `entries` is
+    {path: (mode, blob id)} (a bare blob id means mode 100644); `sources` {path: text} of the .rs files under rust/ (to
+    tell shared test helpers from standalone tests). A manifest is fresh while this hash at the base equals the one it
+    recorded."""
     is_helper = helper_checker(lambda: sources)
+    pinned = include_scan(sources).data
     h = hashlib.sha256()
     for path in sorted(entries):
-        if hash_excluded(path) or path_allowed(path, is_helper) is None:
+        if hash_excluded(path):
             continue
-        h.update(path.encode(errors="surrogateescape") + b"\0" + entries[path].encode() + b"\n")
+        standalone = RE_TEST_RS.match(path) and not RE_LIST_EDITED_TEST.match(path)
+        if path_allowed(path, is_helper) is None and not standalone and path not in pinned:
+            continue
+        mode, blob = entry_parts(entries[path])
+        h.update(mode.encode() + b" " + path.encode(errors="surrogateescape") + b"\0" + blob.encode() + b"\n")
     return h.hexdigest()
 
 
@@ -301,6 +474,9 @@ def changed_deck_keys(repo):
 def path_allowed(p, is_helper):
     """-> None when the path is a list-only path, else the reason it forces full mode. `is_helper(path)` says whether a
     test file is a shared helper (named, or mentioned by another .rs file)."""
+    if p.endswith(".rs") and not RE_TEST_RS.match(p):
+        # Rust source can be compiled into a test through #[path] or include!, from anywhere: a fixture, a data folder
+        return "engine source" if "/src/" in p else "Rust source that is not a standalone test"
     if p in EXACT_ALLOWED or any(p.startswith(x) for x in PREFIX_ALLOWED):
         if p.startswith("audit/") and p.endswith(CODE_EXT):
             return "audit script, not a document"
@@ -377,6 +553,9 @@ def classify(changes, repo):
             why = path_allowed(x, is_helper)
             if why:
                 return "full", "%s: %s" % (x, why)
+    unresolved = include_scan(repo.rust_sources_head()).unresolved
+    if unresolved:
+        return "full", "an include or #[path] with a computed argument (%s): the files it pulls in cannot be known" % unresolved[0]
     why = catalog_problem(changes, repo)
     if why:
         return "full", why
@@ -480,6 +659,7 @@ def select(manifest, changes, repo, strict=False):
         if old:
             paths.append(old)
     revdeps = reverse_deps(manifest.get("deps", {}))
+    universe_crates = {k.split("/", 1)[0] for k in universe}
     vocab = set(manifest.get("deck_keys", []))
     deck_keys = changed_deck_keys(repo) if "data/decks.json" in paths and not strict else None
     if deck_keys is not None and not deck_keys <= vocab:
@@ -488,6 +668,7 @@ def select(manifest, changes, repo, strict=False):
     def deck_reader(b, keys):
         return keys is None or b.get("scans_decks", True) or bool(set(b.get("uses", [])) & keys)
 
+    included = include_scan(repo.rust_sources_head()).data
     canary_why = None
     for p in paths:
         m = RE_TEST_RS.match(p)
@@ -524,6 +705,14 @@ def select(manifest, changes, repo, strict=False):
                     add(k, "embeds %s and tests plans" % p)
                 elif b.get("scans_decks", True) or stem in b.get("uses", []):
                     add(k, "embeds %s and names the deck or may scan every deck" % p)
+        for crate in sorted(included.get(p, ()), key=str):
+            # a data file library code includes can name the files that library reads, which no run has seen: every
+            # binary that can reach the library runs, and the canaries
+            canary_why = canary_why or "a file library code includes changed (%s)" % p
+            affected = set(universe_crates) if crate is None else revdeps.get(crate, {crate})
+            for k in bins:
+                if k.split("/", 1)[0] in affected:
+                    add(k, "library code of %s includes %s" % (crate or "the workspace", p))
     if canary_why:
         for k in manifest.get("canaries", []):
             add(k, "canary: " + canary_why)

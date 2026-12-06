@@ -265,16 +265,153 @@ class SharedHelpers(unittest.TestCase):
         head = {"rust/crates/sim-core/src/lib.rs": "/* the probe pure_engine.rs\n   explains it */\n"}
         self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
-    def test_the_hash_ignores_comment_mentions_too(self):
+    def test_a_standalone_test_is_in_the_hash_with_or_without_a_mention(self):
+        # test sources are hashed whether or not a helper rule fires, so a comment mention cannot change the answer
         entries = dict(StalenessGuard.ENTRIES)
-        sources = {"rust/crates/sim-core/src/lib.rs": "//! tests/pure_engine.rs\n"}
         edited = dict(entries, **{"rust/crates/sim-core/tests/pure_engine.rs": "changed"})
-        self.assertEqual(ts.tree_hash(edited, sources), ts.tree_hash(entries, sources))
+        for sources in ({}, {"rust/crates/sim-core/src/lib.rs": "//! tests/pure_engine.rs\n"}):
+            with self.subTest(sources=sources):
+                self.assertNotEqual(ts.tree_hash(edited, sources), ts.tree_hash(entries, sources))
 
     def test_an_unusual_file_name_uses_the_plain_substring_search(self):
         head = {"rust/crates/sim-core/tests/user.rs": "mod odd-name;\n"}
         self.assertEqual(mode(M("rust/crates/sim-core/tests/odd-name.rs"), head=head)[0], "full")
         self.assertEqual(mode(M("rust/crates/sim-core/tests/odd-name.rs"), head={})[0], "list")
+
+
+SHARED = "rust/crates/sim-core/tests/shared_bits.rs"
+CONSUMER = "rust/crates/sim-core/tests/consumer.rs"
+
+
+class HiddenHelperMentions(unittest.TestCase):
+    """Rust spellings that name a shared test file without `X.rs` or `mod X` on one line (second adversarial review)"""
+
+    def helper_mode(self, text, path=SHARED):
+        return mode(M(path), head={CONSUMER: text})
+
+    def test_a_string_continued_onto_a_comment_looking_line_is_still_a_mention(self):
+        # Rust reads this as include!("../tests///shared_bits.rs"): the second line is inside the string
+        m, why = self.helper_mode('include!("../tests/\\\n//shared_bits.rs");\n')
+        self.assertEqual(m, "full")
+        self.assertIn("shared test helper", why)
+
+    def test_a_comment_line_after_a_closed_string_is_still_a_comment(self):
+        for text in ('let a = "x";\n// shared_bits.rs\n', 'let a = "x\\\ny";\n// shared_bits.rs\n',
+                     'let c = \'"\';\n// shared_bits.rs\n', 'let r = r#"a"#;\n// shared_bits.rs\n',
+                     '/* c */\n// shared_bits.rs\n', 'let a = "//";\n// shared_bits.rs\n'):
+            with self.subTest(text=text):
+                self.assertEqual(self.helper_mode(text)[0], "list")
+
+    def test_a_quoted_double_slash_path_is_not_a_comment(self):
+        # a quoted `//` must never hide the path after it (a mutation that blanked quoted `//...` strings survived)
+        for text in ('include!("a//shared_bits.rs");\n', 'let p = "//shared_bits.rs";\n',
+                     'const P: &[&str] = &[\n    "//shared_bits.rs",\n];\n', 'let p = "x"; let q = "//shared_bits.rs";\n'):
+            with self.subTest(text=text):
+                self.assertEqual(self.helper_mode(text)[0], "full")
+
+    def test_a_double_slash_line_inside_a_block_comment_or_string_is_kept(self):
+        for text in ('/*\n// shared_bits.rs\n*/\n', 'let s = "\n// shared_bits.rs\n";\n', 'let s = r"\n// shared_bits.rs\n";\n'):
+            with self.subTest(text=text):
+                self.assertEqual(self.helper_mode(text)[0], "full")
+
+    def test_a_file_that_cannot_be_read_as_rust_strips_nothing(self):
+        text = 'let s = "unterminated;\n// shared_bits.rs\n'
+        self.assertIsNone(ts.lex(text))
+        self.assertEqual(ts.strip_comment_lines(text), text)
+        self.assertEqual(self.helper_mode(text)[0], "full")
+        self.assertEqual(ts.strip_comment_lines("/* open\n// x\n"), "/* open\n// x\n")
+
+    def test_mod_followed_by_any_whitespace_or_comments_is_a_mention(self):
+        for text in ("mod\tshared_bits;\n", "mod  shared_bits;\n", "mod\nshared_bits;\n", "mod\r\n  shared_bits;\n",
+                     "pub mod\t\tshared_bits;\n", "mod /* c */ shared_bits;\n", "mod // c\nshared_bits;\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.helper_mode(text)[0], "full")
+
+    def test_an_unusual_file_name_with_tabs_is_found_too(self):
+        path = "rust/crates/sim-core/tests/odd-name.rs"
+        self.assertEqual(self.helper_mode("mod\todd-name;\n", path)[0], "full")
+
+    def test_the_lexer_reads_literals(self):
+        text = "let a = 'x'; let b = '\\''; let c = '\"'; fn f<'a>(x: &'a str) {} let s = \"a\\\"b\"; // end\n"
+        kinds = [k for k, _, _ in ts.lex(text)]
+        self.assertEqual(kinds, ["chr", "chr", "chr", "str", "lc"])
+        self.assertEqual([k for k, _, _ in ts.lex('/* a /* nested */ still */ x')], ["bc"])
+
+
+class ComputedIncludes(unittest.TestCase):
+    """An include whose argument is not one plain string literal names a file the text cannot give: list mode is off"""
+
+    def classify(self, text, path="data/ownership.toml", crate_file=CONSUMER):
+        return mode(M(path), head={crate_file: text})
+
+    def test_computed_arguments_force_full_for_any_change(self):
+        for text in ('include!(concat!("shared_", "bits", ".rs"));\n',
+                     'include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/x.txt"));\n',
+                     'let s = include_str!(env!("X"));\n',
+                     'macro_rules! inc { ($p:expr) => { include_str!($p) }; }\n',
+                     'include_bytes!(r"x.bin");\n', 'include!("a\\x.rs");\n', 'include!(NAME);\n',
+                     'include ! ( concat ! ( "a", "b" ) );\n',
+                     '#[path = concat!("a", ".rs")]\nmod m;\n', '#[cfg_attr(unix, path = NAME)]\nmod m;\n',
+                     'include!("/abs/x.rs");\n'):
+            with self.subTest(text=text):
+                m, why = self.classify(text)
+                self.assertEqual(m, "full")
+                self.assertIn("computed argument", why)
+
+    def test_a_guide_only_change_is_full_while_a_computed_include_exists(self):
+        self.assertEqual(self.classify('include!(concat!("a", "b"));\n', path="decklists/JD/x.md")[0], "full")
+
+    def test_the_computed_include_can_sit_in_any_file_under_rust(self):
+        for f in ("rust/crates/sim-core/src/lib.rs", "rust/crates/sim-core/build.rs", "rust/crates/practice/tests/common/mod.rs"):
+            with self.subTest(file=f):
+                self.assertEqual(self.classify('include!(concat!("a", "b"));\n', crate_file=f)[0], "full")
+
+    def test_plain_literals_and_lookalikes_are_not_computed(self):
+        for text in ('include_str!("../../../../data/ownership.toml");\n', 'include!("shared.rs");\n',
+                     '#[path = "session_common/mod.rs"]\nmod common;\n', '#[cfg_attr(unix, path = "x.rs")]\nmod m;\n',
+                     'let s = "include!(concat!(a, b))";\n', '// include!(concat!(a, b));\n', '/* include!(x) */\n',
+                     'writeln!(out, "include_str!({:?})", p);\n', '#[derive(Debug)]\nstruct S { path: String }\n',
+                     'let include = 1; let path = 2;\n'):
+            with self.subTest(text=text):
+                self.assertEqual(self.classify(text)[0], "list")
+
+    def test_the_build_script_output_include_is_recognised(self):
+        text = 'include!(concat!(env!("OUT_DIR"), "/plan_files.rs"));\n'
+        self.assertEqual(self.classify(text)[0], "list")
+        self.assertEqual(self.classify('include!(concat!(env!("OTHER"), "/plan_files.rs"));\n')[0], "full")
+
+    def test_while_one_exists_every_test_file_counts_as_shared(self):
+        sources = {CONSUMER: 'include!(concat!("shared_", "bits", ".rs"));\n', SHARED: "pub fn value() -> i32 { 1 }\n"}
+        is_helper = ts.helper_checker(lambda: sources)
+        self.assertTrue(is_helper(SHARED))
+        self.assertTrue(is_helper("rust/crates/sim-core/tests/anything_else.rs"))
+        self.assertFalse(ts.helper_checker(lambda: {SHARED: "pub fn v() {}\n"})(SHARED))
+
+    def test_the_scan_reports_where(self):
+        scan = ts.include_scan({CONSUMER: "fn a() {}\ninclude!(concat!(\"a\", \"b\"));\n"})
+        self.assertEqual(scan.unresolved, [CONSUMER + ":2"])
+
+
+class SourceUnderDataPaths(unittest.TestCase):
+    """Rust source can be compiled into a test from any directory with #[path] or include!: it is never list data"""
+
+    def test_a_rust_file_under_a_fixture_or_data_path_is_full(self):
+        for p in ("tests/fixtures/shared_bits.rs", "rust/crates/sim-core/tests/fixtures/shared_bits.rs",
+                  "rust/crates/sim-core/tests/fixtures/deep/er/x.rs", "data/printings/x.rs", "decklists/JD/x.rs",
+                  "documents/x.rs", "audit/x/y.rs", "data/plans/x.rs"):
+            with self.subTest(path=p):
+                self.assertEqual(mode(M(p))[0], "full")
+                self.assertIsNotNone(ts.path_allowed(p, lambda _: False))
+
+    def test_other_files_under_the_same_directories_stay_list(self):
+        for p in ("tests/fixtures/x.json", "rust/crates/sim-core/tests/fixtures/x.json", "data/printings/x.txt"):
+            with self.subTest(path=p):
+                self.assertEqual(mode(M(p))[0], "list")
+
+    def test_an_added_renamed_or_deleted_fixture_source_is_full_too(self):
+        for ch in (("A", "tests/fixtures/x.rs", None), ("D", "tests/fixtures/x.rs", None), ("R", "tests/fixtures/y.txt", "tests/fixtures/x.rs")):
+            with self.subTest(change=ch):
+                self.assertEqual(mode([ch])[0], "full")
 
 
 class BigJson(unittest.TestCase):
@@ -677,7 +814,7 @@ class StalenessGuard(unittest.TestCase):
     def test_list_only_paths_do_not_change_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
         for p in ("decklists/JD/x.md", "data/decks.json", "data/cards.json", "data/my_decks.toml",
-                  "rust/crates/sim-core/tests/pure_engine.rs", "rust/crates/sim-core/tests/fixtures/f.json",
+                  "rust/crates/sim-core/tests/practice_trigger_probe.rs", "rust/crates/sim-core/tests/fixtures/f.json",
                   "scripts/test-impact.json", "scripts/test-select", "scripts/tests/test_select.py"):
             with self.subTest(path=p):
                 self.assertEqual(self.edited(p), base)
@@ -697,6 +834,7 @@ class StalenessGuard(unittest.TestCase):
     def test_everything_that_forces_full_changes_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
         for p in ("rust/crates/sim-core/src/a.rs", "rust/Cargo.lock", "rust/crates/sim-core/tests/common/mod.rs",
+                  "rust/crates/sim-core/tests/pure_engine.rs",
                   "rust/crates/practice/tests/common.rs", "scripts/cardgen", "data/card_overrides.toml",
                   "CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
             with self.subTest(path=p):
@@ -751,6 +889,83 @@ class StalenessGuard(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             repo = FakeRepo(M("rust/crates/sim-core/src/a.rs"), files=TEST_FILES)
             self.assertEqual(ts.decide(repo, os.path.join(d, "none.json"), cap=False)["mode"], "full")
+
+
+class HashCoversWhatTestsReadFrom(unittest.TestCase):
+    """The staleness hash also covers git modes, standalone test sources and data that library code includes"""
+    E = {"rust/crates/sim-core/src/lib.rs": ("100644", "b1"), "scripts/behavior": ("100644", "b2"),
+         "rust/crates/sim-core/tests/consumer.rs": ("100644", "b3"), "decklists/pool/retired/x.md": ("100644", "b4"),
+         "rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "b5"), "data/ownership.toml": ("100644", "b6")}
+
+    def test_an_executable_bit_changes_the_hash(self):
+        # a test that runs scripts/behavior reads a different file once the script is executable (mode_switch)
+        base = ts.tree_hash(self.E, {})
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"scripts/behavior": ("100755", "b2")}), {}), base)
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"scripts/behavior": ("120000", "b2")}), {}), base)
+
+    def test_a_bare_blob_id_means_a_regular_file(self):
+        flat = {k: v[1] for k, v in self.E.items()}
+        self.assertEqual(ts.tree_hash(flat, {}), ts.tree_hash(self.E, {}))
+
+    def test_a_standalone_test_source_is_in_the_hash(self):
+        # a test_read_change: the test now opens another list file, and only the source says so
+        base = ts.tree_hash(self.E, {})
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"rust/crates/sim-core/tests/consumer.rs": ("100644", "new")}), {}), base)
+        gone = {k: v for k, v in self.E.items() if k != "rust/crates/sim-core/tests/consumer.rs"}
+        self.assertNotEqual(ts.tree_hash(gone, {}), base)
+
+    def test_the_probe_list_tests_are_left_out_so_list_prs_keep_the_manifest_fresh(self):
+        base = ts.tree_hash(self.E, {})
+        edited = dict(self.E, **{"rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "new")})
+        self.assertEqual(ts.tree_hash(edited, {}), base)
+        other = dict(self.E, **{"rust/crates/sim-core/tests/practice_ability_probe.rs": ("100644", "new")})
+        self.assertEqual(ts.tree_hash(other, {}), base)
+        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("rust/crates/sim-core/tests/adv_stage2_filters.rs"))
+        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("rust/crates/practice/tests/practice_x_probe.rs"))
+
+    def test_a_data_file_library_code_includes_is_in_the_hash(self):
+        # embedded_new_input: a config the library embeds picks the file it reads, so editing it must make the manifest stale
+        sources = {"rust/crates/sim-core/src/lib.rs": 'const C: &str = include_str!("../../../../decklists/pool/retired/x.md");\n'}
+        base = ts.tree_hash(self.E, sources)
+        edited = dict(self.E, **{"decklists/pool/retired/x.md": ("100644", "new")})
+        self.assertNotEqual(ts.tree_hash(edited, sources), base)
+        self.assertEqual(ts.tree_hash(edited, {}), ts.tree_hash(self.E, {}))  # not included: a plain list file
+
+    def test_a_data_file_only_a_test_includes_is_not_in_the_hash(self):
+        sources = {"rust/crates/sim-core/tests/consumer.rs": 'const C: &str = include_str!("../../../../data/ownership.toml");\n'}
+        edited = dict(self.E, **{"data/ownership.toml": ("100644", "new")})
+        self.assertEqual(ts.tree_hash(edited, sources), ts.tree_hash(self.E, sources))
+
+
+class IncludedDataSelection(unittest.TestCase):
+    """A data file library code includes selects every binary that links the library, and the canaries"""
+    LIB = {"rust/crates/sim-core/src/testkit.rs": 'let g = include_str!("../../../../decklists/pool/retired/x.md");\n',
+           "rust/crates/practice/src/main.rs": 'const T: &str = include_str!("../../../../tests/fixtures/cfg.txt");\n',
+           "rust/crates/practice/tests/uses.rs": 'let a = include_str!("../../../../decklists/JD/guide.md");\n'}
+
+    def test_a_library_include_selects_the_crate_its_dependents_and_the_canaries(self):
+        got, _, _, why = pick(M("decklists/pool/retired/x.md"), head=self.LIB)
+        self.assertEqual({k for k in got if k.startswith(("sim-core/", "practice/")) and k != "practice/uses"},
+                         {k for k in MANIFEST["binaries"] if k.startswith(("sim-core/", "practice/"))})
+        self.assertIn("sim-core/canary", got)
+        self.assertIn("includes decklists/pool/retired/x.md", why["sim-core/pure_engine"])
+        self.assertNotIn("cardgen/unrelated", got)
+
+    def test_a_binary_crate_include_reaches_only_its_own_crate(self):
+        got, _, _, _ = pick(M("tests/fixtures/cfg.txt"), head=self.LIB)
+        self.assertIn("practice/commander_practice_fixture", got)
+        self.assertNotIn("sim-core/pure_engine", got)
+
+    def test_a_test_files_include_does_not_widen_the_selection(self):
+        # that binary's reads already name the file; a crate-wide run for every guide edit would end the saving
+        got, _, _, _ = pick(M("decklists/JD/guide.md"), head=self.LIB)
+        self.assertNotIn("sim-core/pure_engine", got)
+        self.assertNotIn("sim-core/canary", got)
+
+    def test_the_strict_mode_selects_the_same_binaries(self):
+        repo = FakeRepo(M("decklists/pool/retired/x.md"), files=TEST_FILES, head=self.LIB)
+        chosen, _, _ = ts.select(MANIFEST, M("decklists/pool/retired/x.md"), repo, strict=True)
+        self.assertIn("sim-core/pure_engine", chosen)
 
 
 class Runner(unittest.TestCase):
@@ -903,7 +1118,7 @@ class RealGit(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
             write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
-            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() {}\n")
+            write(d, "rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() {}\n")
             write(d, "data/decks.json", "{}")
             write(d, "decklists/x.md", "x\n")
             git("add", "-A")
@@ -911,12 +1126,29 @@ class RealGit(unittest.TestCase):
             base = ts.GitRepo(d, "HEAD").tree_hash()
             write(d, "data/decks.json", '{"a": 1}')
             write(d, "decklists/x.md", "y\n")
-            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() { }\n")
+            write(d, "rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() { }\n")
             git("commit", "-q", "-am", "list change")
             self.assertEqual(ts.GitRepo(d, "HEAD").tree_hash(), base)
             write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() { }\n")
             git("commit", "-q", "-am", "engine change")
             self.assertNotEqual(ts.GitRepo(d, "HEAD").tree_hash(), base)
+
+    def test_tree_hash_follows_git_modes_and_standalone_test_sources(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = git_repo(d)
+            write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
+            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() {}\n")
+            write(d, "scripts/behavior", "#!/bin/sh\n")
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            base = ts.GitRepo(d, "HEAD").tree_hash()
+            git("update-index", "--chmod=+x", "scripts/behavior")
+            git("commit", "-q", "-m", "mode only")
+            moded = ts.GitRepo(d, "HEAD").tree_hash()
+            self.assertNotEqual(moded, base)
+            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() { }\n")
+            git("commit", "-q", "-am", "the test now reads more")
+            self.assertNotEqual(ts.GitRepo(d, "HEAD").tree_hash(), moded)
 
     def test_the_default_base_is_the_merge_base(self):
         with tempfile.TemporaryDirectory() as d:

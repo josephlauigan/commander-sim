@@ -31,7 +31,9 @@ looks at the paths the change touches.
   `rust/crates/*/tests/*.txt`, a test file `rust/crates/*/tests/*.rs` that no other `.rs` file anywhere under `rust/`
   mentions (see shared helpers below), and `data/cards.json` / `data/scryfall_cache.json` only when the new file adds
   entries and changes or removes none AND the same diff changes `data/decks.json` or `data/printings/**`. The rule
-  inputs `CLAUDE.md` and `AGENTS.md` are not on the list: changing them is `full`.
+  inputs `CLAUDE.md` and `AGENTS.md` are not on the list: changing them is `full`. A Rust file (`*.rs`) is list-only
+  only as a standalone test (`rust/crates/*/tests/*.rs`, above): a `.rs` under `tests/fixtures/**`, `data/**` or any
+  other directory is `full` always, because `#[path]` and `include!` can compile it into a test from anywhere.
 - `full` mode for everything else: engine source, `Cargo.*`, the toolchain file, `data/card_overrides.toml`,
   `.github/**`, `scripts/**` (this tooling too), any other data file, unknown paths, a deleted or renamed test file or
   card database, an empty diff. The output names the first path that forced it. Pushes to `main` always run `full`.
@@ -39,12 +41,23 @@ looks at the paths the change touches.
   - a duplicate deck key in `data/decks.json` or a duplicate card name in `data/cards.json` at the head (the engine
     refuses both when it loads the catalog: `CardDb::from_raw`), a catalog that is not the expected JSON, or a plan
     file under `data/plans/` that is not valid TOML;
+  - any `include!`, `include_str!`, `include_bytes!` or `#[path = ...]` in a file under `rust/` whose argument is not one
+    plain string literal (`concat!`, `env!`, a macro argument, a raw string, an escape or line continuation, an absolute
+    path): the file it pulls in cannot be known from the text, so **computed includes disable list mode** for every
+    change while one exists. The one recognised shape is `include!(concat!(env!("OUT_DIR"), "<literal>"))`, a file a
+    build script generated into the build directory (`sim-core/src/ai/plan_data.rs`); what that build script embeds
+    is covered by the plan rule below;
   - a missing, unparsable or stale manifest (below).
 - In `list` mode the selected binaries are:
   - every binary whose recorded reads include a changed path;
   - every binary of a changed test file, every test file not in the manifest (a new test), every binary listed
     `incomplete`, and every binary whose recorded read set is empty (the manifest has not seen what it reads);
   - the canaries (below) whenever a catalog file or a plan file changed;
+  - when a data file that library, binary or build-script source includes with a plain `include_str!` / `include_bytes!`
+    literal changes (today the retired deck guides under `decklists/pool/retired/` that `sim-core`'s test kit embeds):
+    every binary of that crate and of the crates built on it, and the canaries. Such a file can name the files the library
+    reads, which no run of the manifest has seen. A test's own `include_str!` is not widened this way: that binary
+    already reads the file, so the ordinary read rule selects it;
   - the non-cargo step `scripts/cardgen ownership --check` when `data/ownership.toml` or `data/decks.json` changed.
 - `--run` runs one `cargo test --release --no-fail-fast -p CRATE --test A --test B ...` per crate under the 24 GB
   memory cap (`--dry-run` prints them) and exits non-zero if any failed; the commands after a failing one still run.
@@ -58,10 +71,15 @@ literal naming the file, a directory-style test `tests/consumer/main.rs`, a `mod
 only forces `full`. The named helpers `common`, `cali_fixture`, `session_common`, `deck_fixture`, `play_common`,
 `parity_common` and `sess` always count as shared.
 
+`mod` and the name may be separated by any whitespace (tabs, several spaces, a newline) or comments.
+
 Comments are not mentions: a line that is only a `//`, `///` or `//!` comment is ignored, so prose that names a test file
-(a doc comment in engine source pointing at `tests/practice_trigger_probe.rs`) does not make it shared. Code with a
-trailing comment (`let x = 1; // X.rs`) is not a comment line and still counts, and block comments (`/* ... */`) are not
-stripped, so they still count: conservative on purpose.
+(a doc comment in engine source pointing at `tests/practice_trigger_probe.rs`) does not make it shared. The reading is
+done by a small Rust lexer, not by line: a `//` line that continues a string (the line before ends in a backslash inside
+the literal, as in `include!("../tests/\` then `//shared_bits.rs")`), sits inside a raw string or a block comment, or follows a
+quoted `//` is not a comment line and still counts. Code with a trailing comment (`let x = 1; // X.rs`) is not a comment
+line and still counts, and block comments (`/* ... */`) are not stripped, so they still count. A file the lexer cannot
+read (an unterminated string or block comment) has nothing stripped: conservative on purpose.
 
 ### The catalog files
 
@@ -106,7 +124,10 @@ least one binary that goes through each shared loader runs even when no test nam
 `scripts/test-impact.json` records, per test binary (`crate/test`, `crate/--lib`, `crate/--bin name`), the repository
 data it reads: the paths it opens, stats or lists when run under `strace -y` (each open is named by the file the
 descriptor really points at, so a test that reads through a temporary directory of symlinks, as the practice HTTP tests
-do, is seen reading the repository file), plus the `include_str!` / `include_bytes!` files from its dependency file.
+do, is seen reading the repository file; the path as the test spelled it is recorded too, so a repository symlink that
+is later retargeted still selects its readers), plus the `include_str!` / `include_bytes!` files from its dependency
+file. Every path the list-only rule accepts is a path the generator records (the root `CHANGELOG.md` included); only
+scratch output is dropped: an untracked `*.tmp` file (a tracked one is a fixture and is recorded).
 Directories it lists end in `/`. It also holds, per binary, the deck keys its sources name and the two scan flags; per
 crate the data its library embeds at build time (plan files, model tables); the workspace dependencies; the
 `incomplete` binaries (a test that failed in the generator's baseline run, timed out or needed something the generator
@@ -128,9 +149,17 @@ to start below 160 GB free):
 
 What a test reads depends on engine code, so a manifest measured on an older engine can be wrong (an engine change makes
 sim-core read `data/my_decks.toml` at run time; the manifest still says no test reads it). The manifest records
-`tree_hash`: a hash over the git blob ids of every tracked path that is NOT list-allowed (engine source, Cargo files, CI,
-scripts, unlisted data, shared test helpers, the rule files and CI; not the manifest itself, the two card databases or
-the selection tooling).
+`tree_hash`: a hash over `mode path blob id` of every tracked path that is NOT list-allowed (engine source, Cargo files,
+CI, scripts, unlisted data, shared test helpers, the rule files and CI; not the manifest itself, the two card databases
+or the selection tooling), and also of:
+- every standalone test source `rust/crates/*/tests/*.rs`, because the manifest's read set for a test is a measurement of
+  its source: a PR that edits a test (it can read another file) makes the manifest stale. The probe-list tests
+  `rust/crates/sim-core/tests/practice_*_probe.rs` are left out (`RE_LIST_EDITED_TEST`): list PRs edit the card lists
+  inside them, and the allow-list treats those edits as list-only;
+- every data file a library, binary or build-script source includes with a plain `include_str!` / `include_bytes!`
+  literal (the data a library embeds can name the files it reads);
+- the git mode of each of them: a test that runs a script reads other files once the script is executable.
+
 The selector recomputes it at the base; a mismatch means `full`, with the reason `manifest stale: run
 scripts/test-impact-gen`.
 
@@ -142,6 +171,9 @@ The rule:
   then), when a shared helper changes how tests find decks or cards, and when a deck is added to or removed from
   `data/decks.json` (a key the manifest has not seen selects every reader).
 - `--no-stale-check` skips the comparison, only to replay old commits against the current manifest; never use it in CI.
+- A PR that changes a standalone test source other than the probe lists is itself judged against the manifest as it
+  stood (it is list-only and selects that test), and leaves the manifest stale for the next one: regenerate in that PR
+  to avoid one `full` run.
 - The hash covers everything that forces `full` (`CLAUDE.md`, `AGENTS.md`, `.github/**` and the rest of `scripts/`
   included) except the manifest, the two card databases and the selection tooling itself (this selector, the generator
   and their tests). The rule and CI files are in the hash because the manifest shows a binary reading them:
@@ -157,6 +189,13 @@ The rule:
   whole suite. Keep engine work out of list changes.
 - A dependence the manifest cannot see: the static source patterns above, embedded data a test reaches through library
   code, and anything that changes with the date or network.
+- **Data-dependent reads, accepted with the `main` backstop (not closed).** A list-allowed file whose content names
+  which other file a test or library reads (a config that picks `old.txt` or `new.txt`, a list of paths a test then
+  opens) can move the reads to a file the manifest has never seen. Two shapes are closed: the config is embedded by
+  library, binary or build-script source with `include_str!` / `include_bytes!` (it is in the staleness hash and
+  selects the whole crate), and the test source itself changes (it is in the hash). Left open: the config is read at run
+  time or embedded by a test, and a later change to the file it points at selects nobody until the manifest is
+  regenerated. The full run on every push to `main` names the test within one push.
 - Doc tests never run in list mode (only `full` runs them). The baseline has no doc tests in cardgen and practice and
   one ignored in sim-core; doc tests live in `src`, and `src` changes force `full`.
 - A stale manifest is caught (see the guard), but only at the commit it is compared with: a manifest measured on one
