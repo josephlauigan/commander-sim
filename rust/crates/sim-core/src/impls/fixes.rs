@@ -4,7 +4,7 @@
 use super::partials::{at_once, best_opp_nonland, first_max, first_min, of_type, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, on_cast};
-use crate::engine::hooks::{fire_trigger, hooked};
+use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
@@ -412,20 +412,21 @@ fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Full: tutor any card to hand, then discard a card at random
 fn gamble(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     tutor(g, p, "any", "Gamble")?;
-    let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
-    if let Some(&x) = g.rng.choice(&rest) {
-        let pl = g.player_mut(p);
-        remove_card(&mut pl.hand, x);
-        pl.gy.push(x);
-        g.discard_events += 1;
-        let ev = g.discard_events; // its own discard event, so Necropotence's "that card" finds it (it does not go through `discard_cards`)
-        g.player_mut(p).discard_pending.push((x, ev));
-        crate::glog!(g, "    Gamble discards {}", g.db.get(x).name);
-        if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Discard, Call::Discard { p, c: x, ev })?;
-        }
-    }
+    gamble_discard(g, p, c)?;
     Ok("gy")
+}
+
+/// Gamble's "discard a card at random": one card of the cards really in p's hand (Gamble itself excluded), drawn as before
+/// (`Rng::choice` over the same list in the same order while no exiled card is held), discarded through
+/// `zones::discard_cards` (one discard event: Discard, CardsToGy, DiscardBatch, Tergrid, a commander to the command
+/// zone, `discarded_turn`)
+pub fn gamble_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let rest: Vec<CardId> = crate::engine::values::hand_proper(g, p).into_iter().filter(|&x| x != c).collect();
+    if let Some(&x) = g.rng.choice(&rest) {
+        crate::glog!(g, "    Gamble discards {}", g.db.get(x).name);
+        crate::engine::zones::discard_cards(g, p, &[x])?;
+    }
+    Ok(())
 }
 
 /// Tier 6: may the AI cast Gamble now? With a piece of one of the deck's lines in hand the random discard could bin

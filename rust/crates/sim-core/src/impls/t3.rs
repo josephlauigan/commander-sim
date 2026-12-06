@@ -1806,30 +1806,17 @@ fn obliterator(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], d: PlayerId
     Ok(())
 }
 
-/// end step after an opponent discards: plays the best cheap permanent from an opponent's graveyard
-fn tinybones(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != g.perm(src).owner {
-        return Ok(());
-    }
+/// "At the beginning of each end step, if an opponent discarded a card this turn, you draw a card and you lose 1 life":
+/// every player's end step, for Tinybones' controller; the opponents are that controller's
+fn tinybones(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = g.perm(src).owner;
     let now = Some(g.turn_stamp());
-    if !g.opps(p).any(|q| g.player(q).discarded_turn == now) {
+    if !g.opps(o).any(|q| g.player(q).discarded_turn == now) {
         return Ok(());
     }
-    // (owner, card): only permanents are played, and the card stays its owner's (back to their graveyard later)
-    let cands = |g: &Game| -> Vec<(PlayerId, CardId)> {
-        g.opps(p)
-            .flat_map(|q| g.player(q).gy.iter().map(move |&c| (q, c)))
-            .filter(|&(_, c)| g.db.get(c).perm && !g.db.get(c).land && g.db.get(c).cmc <= 4)
-            .collect()
-    };
-    if cands(g).is_empty() || !trigger_window(g, p, Some(src), "play a card from an opponent's graveyard", None)? {
-        return Ok(());
-    }
-    let cs = cands(g);
-    if let Some((q, c)) = max_by(&cs, |(_, c)| card_worth(g, p, c, false))
-        && remove_card(&mut g.player_mut(q).gy, c)
-    {
-        enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
+    if trigger_window(g, o, Some(src), "draw a card and lose 1 life", None)? {
+        draw(g, o, 1, false)?;
+        lose_life(g, o, 1, Some(o), "life", Some(false))?; // "you lose 1 life": life loss, not damage (CR 120.3)
     }
     Ok(())
 }

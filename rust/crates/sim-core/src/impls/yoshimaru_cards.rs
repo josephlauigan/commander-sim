@@ -7,7 +7,6 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::dsl::model::Filter;
-use crate::engine::life::lose_life;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -349,34 +348,19 @@ fn station_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// enters, you may pay 3 life. If you don't, it enters tapped." and {T}: Add {W}. The card data types the card as its
 /// front face, so the engine's land play never takes it: it is offered as a land through `hand_options`, as
 /// Shatterskull Smashing is (`t6_lands::mdfc_land_opt`), and taps for {W} through `land_cols`. As it enters as a land
-/// its `land_etb` hook marks it `DataKey::LandFace`: it is then only a land (not a white Human Warlock creature) and
-/// the creature face's compiled enters trigger does not fire. The AI plays it as a land only when short of lands (that
+/// `cardcode::land_etb` marks it `DataKey::LandFace` (the one rule for every modal card played as its land face): it is
+/// then only a land (not a white Human Warlock creature) and the creature face's compiled enters trigger does not fire. The AI plays it as a land only when short of lands (that
 /// rule's heuristics) and pays the 3 life by the shared land-payment rule; a person may play it as their land drop any
 /// time they could play a land, and answers the pay-3-life question (not asked without 3 life, or while their life
 /// can't change). With Spelunking out the land enters untapped whatever is paid, so no life is paid and it is not
 /// tapped (the controller's other legal order, tapped, is not offered: nothing rewards it); under Blood Moon it is a
 /// Mountain without the ability, so nothing is paid or asked; it is still the land face (colourless, not a creature:
-/// the face is not an ability, `moon_land_face`). Under an opposing Thalia, Heretic Cathar or Archon of Emeria it enters
+/// the face is not an ability). Under an opposing Thalia, Heretic Cathar or Archon of Emeria it enters
 /// tapped whatever is paid, so nothing is paid or asked (`turn::opp_taps_nonbasic`, the test `land_enters_tapped` uses;
 /// Spelunking, checked first, still makes it untapped). The land face is playable from the hand only (a play permission from
 /// exile or the graveyard does not offer it: an engine limit shared with every modal land).
 fn meadow_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters("W")
-}
-
-/// as the land enters (before landfall and the land-enters event): it is the land face
-fn meadow_land_etb(g: &mut Game, _p: PlayerId, l: PermId) -> Res {
-    g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    Ok(())
-}
-
-/// the face a modal card entered as is a characteristic, not an ability: Blood Moon makes Witch-Blessed Meadow a
-/// Mountain but does not turn it back into Witch Enchanter. cardcode::land_etb runs no land's enters hook under Blood
-/// Moon and calls this instead (a no-op for every other land)
-pub(crate) fn moon_land_face(g: &mut Game, l: PermId) {
-    if &*g.db.get(g.perm(l).card()).name == WITCH {
-        g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    }
 }
 
 fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -409,31 +393,10 @@ fn meadow_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    // "As this land enters, you may pay 3 life": only with the life to pay (not while the player's life can't change),
-    // and not with Spelunking out (the land enters untapped whatever is paid, and the controller may order the two
-    // replacements that way) or under Blood Moon (a Mountain has no such ability of its own: nothing is paid or asked);
-    // and not under an opposing Thalia, Heretic Cathar or Archon of Emeria, which taps it whatever is paid (`forced`:
-    // nothing is paid or asked, and Spelunking, checked first, still wins)
-    let free = super::t12_windgrace::lands_enter_untapped(g, p) || crate::engine::mana::moon_card(g, c);
-    let forced = !free && crate::engine::turn::opp_taps_nonbasic(g, p);
-    let can_pay = !g.player(p).life_locked;
-    let paid = !free
-        && !forced
-        && can_pay
-        && if human {
-            g.player(p).life >= 3
-                && crate::human::choices::yes_no(g, p, "Witch-Blessed Meadow: pay 3 life so it enters untapped?")?
-        } else {
-            crate::engine::turn::pays_for_land(g, p, c, 3)
-        };
-    if paid {
-        lose_life(g, p, 3, Some(p), "other", None)?;
-    }
-    crate::engine::turn::play_land_card(g, p, c, "plays")?;
+    // "As this land enters, you may pay 3 life": what is asked or paid, and when, is `turn::modal_land_pay3_tapped`
+    let tapped = crate::engine::turn::modal_land_pay3_tapped(g, p, c, "Witch-Blessed Meadow")?;
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(tapped))?;
     if let Some(&l) = g.player(p).lands.last().filter(|&&l| g.perm(l).card() == c) {
-        if !paid && !free {
-            g.perm_mut(l).tapped = true;
-        }
         super::t6_lands::traitors_check(g, p, l)?;
     }
     crate::engine::life::check_state(g)?; // paying the life to 0 is lost at once
@@ -487,7 +450,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Minas Tirith")?.land_options = Some(minas_options);
     let w = r.card(db, WITCH)?;
     w.land_cols = Some(meadow_cols);
-    w.land_etb = Some(meadow_land_etb);
     w.hand_options = Some(meadow_options);
     let c = r.card(db, SERIEMA)?;
     c.etb = Some(seriema_etb);

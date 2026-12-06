@@ -4,10 +4,8 @@
 //! Noble's target and the shared `lose_life` arm, Sangromancer, Rankle, Liliana of the Veil -2) and the shared-code lines
 //! (the Blood Moon line in `cardcode::land_etb`, `may_window_ask`).
 //!
-//! A test that passes stays and is named for what it protects. A test that exposes a defect the engine does not fix in
-//! this branch is `#[ignore]`d with the engine ticket (PR3) that fixes it; run it with `-- --ignored`. Probe hooks sit
-//! on Sol Ring (a card with no rules of its own) and write to a thread-local log. A `CardId` is a card DEFINITION: two
-//! Swamps are the same id.
+//! Every test here runs: a test is named for what it protects. Probe hooks sit on Sol Ring (a card with no rules of its
+//! own) and write to a thread-local log. A `CardId` is a card DEFINITION: two Swamps are the same id.
 
 mod play_common;
 use play_common::*;
@@ -409,7 +407,6 @@ fn adv_doom_whisperer_ai_surveil_is_not_a_discard_and_tergrid_necropotence_do_no
 }
 
 #[test]
-#[ignore = "engine ticket PR3: surveil does not fire CardsToGy"]
 fn adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy() {
     // the card goes to the graveyard (not a discard): the graveyard arrival is an event other cards see
     let mut g = table_probe(&["gix", "sheoldred"], 7);
@@ -1153,17 +1150,6 @@ fn adv_the_eight_audit_notes_say_what_is_built() {
 }
 
 #[test]
-fn zz_debug_labels() {
-    let mut g = gix_table();
-    for n in ["Death Cultist", "Blightspeaker", SWORD, "Falkenrath Noble"] {
-        let m = perm(&mut g, P0, n);
-        let a = sim_core::human::abilities::permanent_abilities(&g, P0, m);
-        eprintln!("LABELS {n}: {:?}", a.iter().map(|x| x.label.clone()).collect::<Vec<_>>());
-    }
-}
-
-#[test]
-#[ignore = "engine ticket PR3 (dies look-back): fire_inner skips a dying permanent's non-self triggers"]
 fn adv_falkenrath_its_own_death_drains_for_the_ai() {
     // "Whenever Falkenrath Noble or another creature dies": the AI's Noble dying alone still drains
     let mut g = gix_table();

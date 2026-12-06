@@ -1714,7 +1714,7 @@ note = "flash, flying; draws when an opponent draws their second card each turn 
 
 ["Falkenrath Noble"]
 status = "Full"
-note = "flying; whenever this creature or another creature dies, target player loses 1 life and you gain 1 life (compiled; a person names the player). Until the dies look-back fix (engine ticket PR3) it does not drain on its own death"
+note = "flying; whenever this creature or another creature dies, target player loses 1 life and you gain 1 life (compiled; a person names the player; it drains on its own death too)"
 
 ["Fallen Shinobi"]
 dsl = []
@@ -3094,7 +3094,7 @@ note = "dethrone, and other creatures you control have dethrone; a creature you 
 ["Mardu Charm"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, two modes, its first strike given to all your creatures (no discard mode), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 status = "Full"
-note = "4 damage to a creature (removal), two first-strike Warriors at end of turn, or a noncreature card discarded"
+note = "4 damage to a creature (removal), two first-strike Warriors at end of turn, or the most threatening opponent reveals their hand and you choose a noncreature, nonland card from it, which they discard (one discard event: Tergrid and the discard payoffs see it)"
 
 ["Marwyn, the Nurturer"]
 tags = "leg pow=1 dork=G"
@@ -4961,7 +4961,7 @@ note = ""
 ["Syr Konrad, the Grim"]
 dsl = []
 status = "Approximate"
-note = "another creature dying, or a creature card milled or discarded, deals 1 to each opponent; {1}{B}: each player mills a card (impls/model_gaps_a4.rs: on the stack; the AI mills with spare mana when the creature cards in the libraries are worth the damage and its own library has 8 or more cards; a person and Marvin use it too). Not modelled: the third clause, \"or a creature card leaves your graveyard\" (impls/common.rs:1427 says so: cards leaving graveyards are ignored), so a Liliana the Repentant exhaust, Marchesa's returns and Sauron's exiles do not ping (the record said Full until 2026-12-02)"
+note = "another creature dying, or a creature card milled, discarded or surveilled, deals 1 to each opponent; {1}{B}: each player mills a card (impls/model_gaps_a4.rs: on the stack; the AI mills with spare mana when the creature cards in the libraries are worth the damage and its own library has 8 or more cards; a person and Marvin use it too). Not modelled: the third clause, \"or a creature card leaves your graveyard\" (impls/common.rs:1427 says so: cards leaving graveyards are ignored), so a Liliana the Repentant exhaust, Marchesa's returns and Sauron's exiles do not ping (the record said Full until 2026-12-02)"
 
 ["Szadek, Lord of Secrets"]
 tags = "leg pow=5 tgh=5 fly"
@@ -5277,7 +5277,7 @@ note = "indestructible (flash on a commander)"
 tags = "leg pow=1 tgh=2"
 dsl = []
 status = "Full"
-note = "end step after an opponent discards: plays the best cheap permanent from their graveyard; {4}{B}{B}: each opponent with no cards in hand loses 10 life (impls/model_gaps_a4.rs: on the stack; the AI uses it when an empty-handed opponent is at 10 or less, or 20 or less as the first half of two; a person and Marvin use it too)"
+note = "at the beginning of each end step, if an opponent discarded a card this turn, you draw a card and lose 1 life (impls/t3.rs: a trigger window, every end step; Gamble and Mardu Charm discards count); {4}{B}{B}: each opponent with no cards in hand loses 10 life (impls/model_gaps_a4.rs: on the stack; the AI uses it when an empty-handed opponent is at 10 or less, or 20 or less as the first half of two; a person and Marvin use it too)"
 
 ["Tireless Provisioner"]
 tags = "pow=3 tgh=2"
@@ -6131,8 +6131,8 @@ status = "Full"
 note = "first strike during your turn; {1}{R}: +1/+0 until end of turn (compiled)"
 
 ["Rundvelt Hordemaster"]
-status = "Full"
-note = "other Goblins +1/+1 (compiled); when it or another Goblin you control dies, exile the top card: a Goblin creature card can be cast until the end of your next turn"
+status = "Approximate"
+note = "other Goblins +1/+1 (compiled); when it or another Goblin you control dies, you draw a card (compiled approximation: the card exiles the top card of your library and you may cast it until the end of your next turn if it is a Goblin creature card)"
 
 ["Pia, Determined Rebuilder"]
 tags = "leg human pow=2"

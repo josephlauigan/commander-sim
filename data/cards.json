@@ -111063,7 +111063,9 @@
    "identity": "R",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "Whenever ~ or another Goblin you control dies, exile the top card of your library. If it's a Goblin creature card, you may cast that card until the end of your next turn.   [partly: if it's a goblin creature card, you may cast that card until the end of your next turn]"
+   ],
    "derived": {
     "cmc": 2,
     "land": false,

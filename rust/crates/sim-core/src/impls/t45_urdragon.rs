@@ -250,11 +250,19 @@ pub fn throne_extra(g: &Game, src: PermId) -> usize {
 }
 
 // ================================================================== The Ur-Dragon
+/// which declared attackers The Ur-Dragon's trigger counts: the Dragon creatures the attacking player controls, decided as
+/// the trigger goes on the stack (`CardImpl::attack_counts`), so the count holds at the probe and at resolution
+fn ur_counts(g: &Game, _src: Src, p: PlayerId, m: PermId) -> bool {
+    g.perm(m).owner == p && g.is_creature(m) && has_type(g, m, "dragon")
+}
+
 /// Whenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your
-/// hand onto the battlefield (the best nonland one)
+/// hand onto the battlefield (the best nonland one). The guard uses the controller the trigger stored
+/// (`trigger_controller`), not whether The Ur-Dragon is still out: the ability is on the stack independent of its source
+/// and resolves if the Dragon is destroyed or bounced in response (CR 113.7a)
 fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let n = atk.iter().filter(|&&m| is_dragon(g, m) && g.perm(m).owner == p).count() as u32;
-    if p != owner(g, src) || !live(g, src) || n == 0 {
+    let n = atk.len() as u32; // `atk` holds the Dragons counted as the trigger went on the stack (`ur_counts`)
+    if p != crate::engine::hooks::trigger_controller(g, src) || n == 0 {
         return Ok(vec![]);
     }
     if !trigger_window(g, p, Some(src), &format!("draw {n}, then put a permanent onto the battlefield"), Some(6.0))? {
@@ -1346,7 +1354,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     let has = |n: &str| db.id(n).is_some();
     if has(UR_DRAGON) {
-        r.card(db, UR_DRAGON)?.attack = Some(ur_attack);
+        let c = r.card(db, UR_DRAGON)?;
+        c.attack = Some(ur_attack);
+        c.attack_counts = Some(ur_counts);
     }
     if has(BRASS) {
         r.card(db, BRASS)?.combat_damage = Some(brass_damage);

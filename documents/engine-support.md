@@ -9,6 +9,7 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 - **Model status of every card:** `scripts/cardgen audit --mine` (the authority; `m:` in the digest can lag unexported edits).
   Words: Full (hand-verified), Full-auto (compiled, not hand-verified), Approximate, Partial, Unmodeled, no record.
+- **Every known engine limit, ticket and practice gap, with the decks it reaches and its status:** `documents/engine-limits.md`.
 - **Results and per-change engine facts:** `audit/<deck>/FINDINGS.md`; deck history in `decklists/CHANGELOG.md`.
 - **AI priorities:** `data/plans/<deck>.toml`.
 - **How the engine works:** `documents/how-it-works.md`; practice mode: `documents/practice-mode.md`.
@@ -65,8 +66,6 @@ Deck document: `decklists/JD/gix_discard.md`.
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
 - **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
   you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
-- **Fell Mire and landfall.** Fell the Profane // Fell Mire that enters tapped is tapped a moment after it enters, so a card
-  that watches lands enter sees it untapped. No card in any deck that meets this list reads that.
 - **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
   madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
   opposing nonblack creature worth killing.
@@ -88,8 +87,6 @@ Deck document: `decklists/JD/gix_discard.md`.
   opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
 - **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
   decks it plays against deals that damage today.
-- **Falkenrath Noble does not drain when it dies itself.** Every other creature's death still drains: 1 life lost and
-  1 gained.
 
 ## Karn, Gilded Guardian
 
@@ -170,7 +167,7 @@ Deck document: `decklists/JD/emet_selch_sacrifice.md`.
 - **Mikaeus's undying on a commander.** The simulator returns Emet-Selch through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
-- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled or discarded, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
+- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled, discarded or surveilled, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
 - **Liliana's mill is not applied for each iteration of a catalogued loop.** The loop Yawgmoth with undying creatures resolves in the simulator as one result, so the simulator cannot deck the pilot inside a loop and never tests the "sacrifice her before a loop" rule.
 - **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two (the AI then also holds the Stairwell).
 - **Other self-mill and draws ignore the library size.** Apart from Liliana's own rule, the AI's Stitcher's Supplier death mill, the fillers' enter mills once cast, Skullclamp, Priest of Forgotten Gods and single Yawgmoth activations do not read it: only casting Liliana, the Supplier, the Manipulator and Unmarked Grave stops at 30 cards in the library (Syr Konrad's own mill keeps an 8-card floor).
