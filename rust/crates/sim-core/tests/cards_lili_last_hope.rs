@@ -225,8 +225,12 @@ fn shrink_lasts_until_the_departed_casters_next_turn_would_begin() {
     // the other seats take their turns in the round the shrink was made in (CR 800.4m): it still holds
     g.active = Some(P1);
     assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "P1's turn, same round: the caster's next turn has not begun");
-    // the next round reaches the caster's seat (P0 is first): the turn that would have begun now
+    // the next round begins (`round` moves on first) but no turn has: the end-of-turn window ahead of seat 0
     g.round += 1;
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "the window before the caster's would-be turn: it still holds");
+    // the next round reaches the caster's seat (P0 is first): the turn that would have begun now
+    g.active = Some(P0);
+    g.turn_round = g.round;
     assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "the caster's next turn would have begun: the effect is over");
 }
 
@@ -243,9 +247,12 @@ fn shrink_by_a_caster_at_seat_one_lasts_until_its_seat_comes_round_again() {
         g.active = Some(a);
         assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "round 1, {a:?}'s turn: P1's next turn has not begun");
     }
-    // round 2: P0 (before the caster's seat) takes its turn, the shrink still holds
+    // round 2 begins: the window ahead of P0's turn (P2's turn is the last one begun), the shrink still holds
     g.round += 1;
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "round 2, the window before P0's turn");
+    // P0 (before the caster's seat) takes its turn, the shrink still holds
     g.active = Some(P0);
+    g.turn_round = g.round;
     assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "round 2, P0's turn comes before the caster's seat");
     // round 2 reaches the caster's seat: the turn that would have begun now
     g.active = Some(P1);

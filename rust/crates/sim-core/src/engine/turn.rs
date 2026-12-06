@@ -1310,6 +1310,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         q.flag_turn.shift_remove("hall_no_legend");
     }
     g.active = Some(p);
+    g.turn_round = g.round;
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
         m.eot_pt = (0, 0);

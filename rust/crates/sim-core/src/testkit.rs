@@ -301,6 +301,7 @@ pub fn table_in(keys: &[&str], seed: u64, rules: Rules) -> Game {
         p.turns = 1;
     }
     g.round = 1;
+    g.turn_round = 1;
     g.active = Some(PlayerId(0));
     g.step = Step::Main1;
     g

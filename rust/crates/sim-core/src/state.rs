@@ -1298,6 +1298,10 @@ pub struct Game {
     /// play decisions (Python's `g.rng`, seeded `play:{seed}`)
     pub rng: Rng,
     pub round: u32,
+    /// the round the active player's turn began in (`turn::step_start` sets it with `active`). `round` itself moves on
+    /// before the end-of-turn window ahead of seat 0, while `active` still names the last turn's player; an effect that
+    /// lasts "until your next turn" for a player who has left the game reads this (Liliana, the Last Hope's +1)
+    pub turn_round: u32,
     pub active: Option<PlayerId>,
     pub step: Step,
     pub over: bool,
@@ -1641,6 +1645,7 @@ impl Game {
             perms: vec![],
             rng,
             round: 0,
+            turn_round: 0,
             active: None,
             step: Step::Start,
             over: false,

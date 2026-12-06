@@ -587,6 +587,7 @@ pub fn next_turn(g: &mut Game, p: PlayerId) -> Res<Option<CardId>> {
     g.active = Some(p);
     g.step = TurnStep::Main1;
     g.round += 1;
+    g.turn_round = g.round;
     let pl = g.player_mut(p);
     pl.turns += 1;
     pl.spells_this_turn = 0;
@@ -886,10 +887,12 @@ pub fn eot_play(g: &mut Game, p: PlayerId) -> Res<Option<(Step, Vec<Step>, &'sta
 /// played: nobody but p acts.
 fn window_of(mut w: Game, p: PlayerId) -> Game {
     use crate::engine::values::card_tag;
+    w.round += 1;
     if let Some(q) = w.after(p).filter(|&q| w.player(q).alive).last() {
         w.active = Some(q);
+        // q's turn began in this round when its seat comes before p's, else in the one before (as in `run_rounds`)
+        w.turn_round = if q.0 < p.0 { w.round } else { w.round - 1 };
     }
-    w.round += 1;
     w.player_mut(p).turn_casts = None;
     for q in &mut w.players {
         q.mana.clear();
@@ -1161,6 +1164,7 @@ mod tests {
         pl.library = lib;
         pl.turns = 5;
         g.round = 6;
+        g.turn_round = 6;
         g.active = Some(P0);
         g.step = TurnStep::Main1;
         g

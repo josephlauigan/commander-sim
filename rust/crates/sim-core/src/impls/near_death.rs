@@ -231,6 +231,7 @@ pub(crate) fn copy_of(g: &Game) -> Game {
 fn upkeep_survives(g: &Game, p: PlayerId) -> bool {
     let mut g2 = copy_of(g);
     g2.active = Some(p);
+    g2.turn_round = g2.round;
     let pl = g2.player_mut(p);
     pl.life = 1;
     pl.life_locked = false;

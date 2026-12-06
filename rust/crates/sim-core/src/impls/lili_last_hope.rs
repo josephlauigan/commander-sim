@@ -81,7 +81,9 @@ fn pt_holds(g: &Game, q: PlayerId, t: i64, round: i64) -> bool {
     if g.player(q).alive {
         return g.player(q).turns as i64 == t;
     }
-    let r = g.round as i64;
+    // `turn_round`, not `round`: `round` moves on before the end-of-turn window ahead of seat 0, while `active` still
+    // names the last turn's player (that window is before the turn that would have begun, so it still holds)
+    let r = g.turn_round as i64;
     r <= round || (r == round + 1 && g.active.is_some_and(|a| a.0 < q.0))
 }
 
