@@ -165,7 +165,8 @@ fn pact_is_not_cast_with_a_repeated_name_in_the_library() {
 // ------------------------------------------------------------------ not without the pieces
 /// no outlet: neither card is offered as a line, and the deck's own card (Consultation) is not cast as a tutor or a draw
 /// spell, with mana for everything. Tainted Pact left the karn_gilded list on 2026-12-05, so the plan's value-0 row for it
-/// is gone and the AI may cast a Pact in hand as a plain tutor: the plain-cast checks cover Consultation only.
+/// is gone and the AI may cast a Pact in hand as a plain tutor: the plain-cast checks cover Consultation only (the Tymna/Thrasios
+/// deck, which still plays Pact, pins both exile spells in cards_tymna_outlets.rs).
 #[test]
 fn never_cast_without_an_outlet() {
     let mut g = setup("", &[CONSULT, PACT, BRAINSTORM], 3, 3);

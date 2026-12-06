@@ -211,24 +211,6 @@ JD's own choice, made on the list after the Priest swap; no sim has run, so ther
   JD chose to skip the engine work; a sim of this list would play Beast as a 3/3 and measure nothing about the card. The plan file
   has no row for it.
 
-## Engine tickets that touch this deck
-
-- **PR3 (engine correctness, before any baseline):**
-  - the dies look-back: delete the `fire_inner` guard so a dying permanent's non-self triggers fire (Falkenrath Noble's own
-    death); `adv_falkenrath_its_own_death_drains_for_the_ai` is ignored on it;
-  - surveil fires `CardsToGy` on the AI's and a person's path (`adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy`
-    is ignored on it);
-  - one `LandFace` rule for every non-land card entering as a land, `mdfc_land_go` on the shared pay-3-life helper
-    (Spelunking, Blood Moon, Thalia and Archon, `life_locked`), and `tapped` passed into the land play instead of tapping
-    the land afterwards.
-- **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
-- **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
-  source for the later ones (CR 603.10a).
-- **AI scry and surveil with a tiny library:** `topdeck::scry` has no library-size guard.
-- **Practice-UX list:** compiled sacrifice-cost abilities with a target (Death Cultist, Grima Wormtongue) should ask the
-  target at activation, with a cancel, as Blightspeaker does; Rankle's modes are asked at resolution, not as the trigger
-  goes on the stack.
-
 ### 2026-12-05: Go for the Throat => Varragoth, Bloodsky Sire (JD's choice, not simulated)
 
 JD chose the pair himself on 2026-12-05. Not simulated: no command, seed, game count or noise band, and no paired test. Commander (Gix, Yawgmoth Praetor) and every other card stay.
@@ -282,3 +264,21 @@ Opus was consulted on 2026-12-05 (`/tmp/handoff/opus-final-pairs.md`) and rated 
 - Leaving the list: Jet Medallion and Sword of Light and Shadow are Full. Limits accepted: none recorded for this change.
 
 KB: `scripts/cardgen find --name NAME --full` for Liliana, the Last Hope, Priest of Gix, Jet Medallion, Sword of Light and Shadow, Gix, Yawgmoth Praetor, Necropotence, Bone Miser, Skullclamp, Gray Merchant of Asphodel, Faith of the Devoted, Bog Witch, Urborg Syphon-Mage, Varragoth, Bloodsky Sire, Sword of Feast and Famine, Mask of Memory, Zephyr Boots, Lightning Greaves, Edgar Markov and the removal, tutor and mana cards of the guide's rows (Infernal Grasp, Bitter Triumph, Feed the Swarm, Hero's Downfall, Baleful Mastery, Dismember, Ravenous Chupacabra, Terror, Noxious Gearhulk, Massacre Wurm, Demonic Tutor, Vampiric Tutor, Imperial Seal, Sol Ring, Arcane Signet, Mana Vault, Mox Diamond) (data 2026-11-22; role tags rules-only, unreviewed, not used for any claim); `cardgen ownership --check`, `cardgen validate`.
+
+## Engine tickets that touch this deck
+
+- **PR3 (engine correctness, before any baseline):**
+  - the dies look-back: delete the `fire_inner` guard so a dying permanent's non-self triggers fire (Falkenrath Noble's own
+    death); `adv_falkenrath_its_own_death_drains_for_the_ai` is ignored on it;
+  - surveil fires `CardsToGy` on the AI's and a person's path (`adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy`
+    is ignored on it);
+  - one `LandFace` rule for every non-land card entering as a land, `mdfc_land_go` on the shared pay-3-life helper
+    (Spelunking, Blood Moon, Thalia and Archon, `life_locked`), and `tapped` passed into the land play instead of tapping
+    the land afterwards.
+- **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
+- **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
+  source for the later ones (CR 603.10a).
+- **AI scry and surveil with a tiny library:** `topdeck::scry` has no library-size guard.
+- **Practice-UX list:** compiled sacrifice-cost abilities with a target (Death Cultist, Grima Wormtongue) should ask the
+  target at activation, with a cancel, as Blightspeaker does; Rankle's modes are asked at resolution, not as the trigger
+  goes on the stack.

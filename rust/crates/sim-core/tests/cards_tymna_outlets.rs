@@ -410,6 +410,23 @@ fn countered_consultation_trigger_still_draws_two() {
     assert!(g.player(P0).alive && !g.over);
     assert_eq!(g.player(P0).lib_win_pending, 0);
 }
+/// the plan's value-0 row (data/plans/tymna_thrasios.toml) keeps both exile spells out of the AI's plain casts: neither is
+/// cast as a tutor or a draw spell, with mana for both and no outlet in play. This deck is the only one that plays Tainted
+/// Pact, since its Karn, Gilded Guardian row left with the card (cards_karn_gilded_selfdeck.rs checks Consultation only)
+#[test]
+fn the_exile_spells_are_never_plain_casts_in_this_deck() {
+    let mut g = tbl();
+    hand(&mut g, P0, &[CONSULT, PACT]);
+    lands(&mut g, P0, "Island", 3, false);
+    lands(&mut g, P0, "Swamp", 3, false);
+    let casts: Vec<String> = brain::main_options(&mut g, P0, false)
+        .unwrap()
+        .into_iter()
+        .filter(|o| matches!(&o.act, Some(Action::Cast { card, .. }) if [CONSULT, PACT].contains(&&*g.db.get(*card).name)))
+        .map(|o| o.label)
+        .collect();
+    assert_eq!(casts, Vec::<String>::new(), "no plain cast of either: {:?}", labels(&mut g));
+}
 #[test]
 fn no_arming_without_an_emptier_or_a_connector() {
     for emptier in [true, false] {

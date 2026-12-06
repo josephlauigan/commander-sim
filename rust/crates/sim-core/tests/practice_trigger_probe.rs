@@ -1105,7 +1105,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "gix: Liliana, the Last Hope",
-        "not modelled yet: a record with her +1 and the -7 emblem unparsed, so the driven moments never offer her loyalty abilities (her engine work adds them)",
+        "a record with only her -2 compiled (+1 and -7 unparsed); a person is offered no compiled loyalty ability, so the driven moments never offer hers",
     ),
     (
         "gix: Varragoth, Bloodsky Sire",

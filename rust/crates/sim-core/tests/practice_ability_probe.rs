@@ -217,7 +217,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
     "emet_selch: Scuttlemutt", // not modelled yet: no record on main, so practice mode offers a person no activation until its engine work.
     "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
-    "gix: Liliana, the Last Hope", // not modelled yet: a record with her +1 and the -7 emblem unparsed, so practice mode offers a person none of her loyalty abilities until her engine work.
+    "gix: Liliana, the Last Hope", // a record with only her -2 compiled (+1 and the -7 emblem unparsed); practice mode lists no compiled loyalty ability for a person (dsl::human_abilities offers activated abilities only), so a person can use none of hers until that path or her engine work exists.
     "gix: Varragoth, Bloodsky Sire", // not modelled yet: a body-only record with its Boast ({1}{B}: target player searches, puts the card on top) unparsed, so practice mode offers a person no activation until its engine work.
     "karn_gilded: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
 ];
