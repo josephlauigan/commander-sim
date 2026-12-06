@@ -190,7 +190,6 @@ fn add_land_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 #[test]
-#[ignore = "BUG T6r-valakut: Valakut Exploration can gain exiled cards mid-batch despite its exemption"]
 fn valakut_empty_pile_cannot_start_triggering_mid_end_step_batch() {
     // CR 603.4: an earlier end-step ability can put a land onto the battlefield and fire Valakut's landfall.
     // An empty pile at the beginning of the step means its end-step ability never triggered.
@@ -211,7 +210,7 @@ fn valakut_empty_pile_cannot_start_triggering_mid_end_step_batch() {
 }
 
 #[test]
-fn valakut_needs_a_hook_fix_before_it_can_be_flagged() {
+fn flagged_valakut_probes_clean_and_keeps_its_pile() {
     // CR 603.4, 608.2: a trigger-time probe must not clear its pile before any ability resolves.
     let mut g = game(2, false);
     let source = perm(&mut g, P0, "Sol Ring");
@@ -221,19 +220,13 @@ fn valakut_needs_a_hook_fix_before_it_can_be_flagged() {
     g.player_mut(P0).hand.clear();
     let mut r = sim_core::impls::registry(&g.db).unwrap();
     r.card(&g.db, "Sol Ring").unwrap().upkeep = Some(plain);
-    let imp = r.card(&g.db, "Valakut Exploration").unwrap();
-    *imp = imp.checks_on_trigger(Event::EndStep); // test-only: prove simply flagging this hook is unsafe
     g.registry = Arc::new(r);
+    assert!(g.registry.get(g.perm(valakut).cd.unwrap()).unwrap().is_checked_on_trigger(Event::EndStep));
     let ts = vec![upkeep(&g, source), hook(&g, valakut, Event::EndStep, Call::Player { p: P0 })];
     queue_triggers(&mut g, ts).unwrap();
-    assert!(
-        g.probe_audit
-            .as_ref()
-            .unwrap()
-            .fast_impure
-            .iter()
-            .any(|s| s == "Valakut Exploration [EndStep] (no window): players")
-    );
+    let audit = g.probe_audit.as_ref().unwrap();
+    assert!(audit.fast_probes >= 1 && audit.fast_impure.is_empty(), "{audit:?}");
+    assert_eq!(g.player(P0).valakut_cards, vec![c], "the probe did not clear the pile");
 }
 
 fn remove_last_creature(g: &mut Game, src: Src, _p: PlayerId) -> Res {
@@ -245,7 +238,6 @@ fn remove_last_creature(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 
 #[test]
-#[ignore = "BUG T6r-pestilence: Pestilence lacks a trigger-time intervening-if check"]
 fn pestilence_does_not_trigger_retroactively_after_the_last_creature_leaves() {
     // CR 603.4: a delayed end-step sacrifice does not cause Pestilence to trigger after the step has begun.
     let mut g = game(2, false);
@@ -295,7 +287,6 @@ fn add_opponent_creature(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 
 #[test]
-#[ignore = "BUG T6r-linvala: one Linvala probe admits both independent intervening-if abilities"]
 fn linvala_checks_both_intervening_conditions_before_the_batch() {
     // CR 603.4: Linvala has two distinct ETB abilities, each with its own intervening condition.
     let mut counts = vec![];
@@ -404,18 +395,30 @@ fn windowless_case(which: usize, stack: bool) -> Game {
 }
 
 #[test]
-fn three_known_windowless_hooks_are_never_probed_on_the_fast_path() {
-    // CR 603.3, 608.2: these existing windowless effects belong at resolution; PR4 must not add a fast-path probe.
-    // (Growing Rites of Itlimoc had a fourth case until PR3 gave its hook a window; it is flagged now.)
+fn the_former_windowless_hooks_are_pure_when_probed_and_never_probed_on_the_fast_path() {
+    // CR 603.3, 608.2: Gleaming Splendor now has its window (its effect is after it: a stack-path probe changes
+    // nothing); Marvin's and The Cabbage Merchant's upkeep hooks are bookkeeping (memory of a hit, the Food taps),
+    // not triggered abilities: they run at once and are never queued, so nothing probes them. The no-response path
+    // adds no probe for any of them (Growing Rites of Itlimoc, a fourth, is flagged: its hook has had a window since PR3).
     for which in 0..3 {
         for stack in [false, true] {
             let g = windowless_case(which, stack);
             let audit = g.probe_audit.as_ref().unwrap();
             assert_eq!(audit.fast_probes, 0, "case={which}, stack={stack}");
-            assert_eq!(audit.impure.len(), usize::from(stack), "case={which}, stack={stack}: {audit:?}");
+            if which == 0 {
+                assert!(
+                    audit.impure.is_empty() && audit.stack_dropped.is_empty(),
+                    "case={which}, stack={stack}: {audit:?}"
+                );
+            }
             assert!(audit.fast_impure.is_empty());
         }
     }
+    let g = game(2, false);
+    let cd = |n: &str| g.registry.get(card(&g, n)).unwrap();
+    assert!(cd("Marvin, Murderous Mimic").runs_at_once(Event::CombatDamage));
+    assert!(cd("Hope of Ghirapur").runs_at_once(Event::CombatDamage));
+    assert!(cd("The Cabbage Merchant").runs_at_once(Event::Upkeep));
 }
 
 #[test]

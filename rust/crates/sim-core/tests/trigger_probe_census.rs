@@ -289,3 +289,75 @@ fn fast_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
         "the probe pass dropped a trigger that is not in trigger_probe_drops.txt: {unlisted:#?}"
     );
 }
+
+// ====================================================================== the census on the stack path (2a-1: reporting only)
+/// `play_audited` with every batch of triggers forced onto the stack path (`Game::force_stack_path`: each trigger is
+/// probed as it goes on the stack and the table gets a priority round on it), so the hooks a probe could not reach on the
+/// no-response path are probed too.
+fn play_audited_stack(keys: &[&str], seed: u64) -> Game {
+    use sim_core::format::Rules;
+    use sim_core::settings::{AiMode, Profile, Settings};
+    let seats: Vec<_> = keys.iter().map(|k| seat_spec(k)).collect();
+    let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);
+    settings.rules = Rules::COMMANDER;
+    settings.table = sim_core::format::TableAi::COMMANDER;
+    let mut g = sim_core::engine::turn::setup_game(db(), registry(), Arc::new(settings), seed, &seats, false);
+    g.probe_audit = Some(Default::default());
+    g.force_stack_path = true;
+    sim_core::engine::turn::run_rounds(&mut g, 20);
+    g
+}
+
+/// Every probe the stack path makes (every trigger, not only the flagged ones) changes nothing, asks no one, gives its
+/// window to the controller the trigger had, and drops only what the rules drop. In 2a-1 this only REPORTS the lists
+/// (the work list of 2a-2, the T6s sweep, which switches the asserts on): seeds 1-2 by default,
+/// `TRIGGER_CENSUS_STACK_SEEDS=n` widens it to seeds 1-n.
+#[test]
+fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
+    let seatings = seatings();
+    let n: u64 = std::env::var("TRIGGER_CENSUS_STACK_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
+    let jobs: Vec<(usize, u64)> = (0..seatings.len()).flat_map(|i| (1..=n).map(move |s| (i, s))).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let total = std::sync::Mutex::new(ProbeAudit::default());
+    let games = jobs.len();
+    std::thread::scope(|sc| {
+        for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get().min(8)) {
+            sc.spawn(|| {
+                loop {
+                    let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(&(i, seed)) = jobs.get(k) else { break };
+                    let mut g = play_audited_stack(&seatings[i], seed);
+                    let a = g.probe_audit.take().expect("the audit stays on");
+                    let mut t = total.lock().unwrap();
+                    t.probes += a.probes;
+                    t.stack_probes += a.stack_probes;
+                    t.impure.extend(a.impure);
+                    t.stat_only.extend(a.stat_only);
+                    t.rng_only.extend(a.rng_only);
+                    t.stack_dropped.extend(a.stack_dropped);
+                    t.ctl_mismatch.extend(a.ctl_mismatch);
+                    t.prompt_in_probe.extend(a.prompt_in_probe);
+                }
+            });
+        }
+    });
+    let t = total.into_inner().unwrap();
+    println!(
+        "stack-path census (forced), report only: {games} adaptive games, {} probes in all, {} stack-path probes",
+        t.probes, t.stack_probes
+    );
+    for (name, list) in [
+        ("impure", &t.impure),
+        ("stack_dropped", &t.stack_dropped),
+        ("ctl_mismatch", &t.ctl_mismatch),
+        ("prompt_in_probe", &t.prompt_in_probe),
+        ("stat_only", &t.stat_only),
+        ("rng_only", &t.rng_only),
+    ] {
+        println!("{name} ({}):", list.len());
+        for l in list {
+            println!("  {l}");
+        }
+    }
+    assert!(t.stack_probes > 0, "the forced census probes on the stack path");
+}

@@ -154,7 +154,9 @@ Trigger order and timing:
   windowless hooks run early inside the probe and misplaced guards drop triggers. Reaches every practice game; hits Gix's
   combat-damage trigger (dropped), Braids's Frightful Return, Gleaming Splendor and Steel Hellkite (impure). This is the top
   practice defect. Decks: all eight in practice, and sims only at tables where an ability answer is held or a copier is ready.
-  Status: ticket; plan item 2a (needs PR4 merged first). Source: `engine/stack.rs:594-597`; census in /tmp/handoff/pr4/census.txt.
+  Status: ticket; plan item 2a. 2a-1 (engine core: probe nets, per-ability windows, the forced-stack census, and the named hooks
+  Map, Valakut, Pestilence, Linvala, Keeper, Gleaming Splendor, The Cabbage Merchant, Marvin) is built on branch
+  `engine-2a1-stack-core-2026-12-06`; the sweep of the remaining hooks (2a-2) is open. Source: `engine/stack.rs:594-597`; census in /tmp/handoff/pr4/census.txt.
 - T6 - on the no-response (fast) path, an intervening "if" (CR 603.4) is read when the trigger is processed, not when it triggers;
   PR4 narrows the fix to hooks whose Oracle text has such an "if". Decks: gix (Asylum Visitor), trostani (Felidar Sovereign), tymna_thrasios
   (Near-Death Experience, Triskaidekaphile). Status: fixed in PR4 (unmerged, in progress). Source: audit/trostani/FINDINGS.md:215;
@@ -174,7 +176,9 @@ Trigger order and timing:
   (Tinybones, The Raven Man; Reaper King's queued hook rechecks the entrant's controller). Only an instant-speed steal in response
   shows it. Decks: karn_gilded (Reaper King, `adv2_reaper_king.rs:636`); The Ur-Dragon's attack trigger was the same class (see UD-attack; once
   `urdragon-ur-attack-fix` merges, drop The Ur-Dragon from this line, since it then reads its controller from the trigger).
-  Status: ticket; plan item 2a. Source: `adv_pr3_edges` (the ignored controller-read test); /tmp/handoff/opus-pr3-final.md:153,169,360.
+  Status: ticket; plan item 2a. 2a-1 fixed the engine half (the stack item keeps its trigger-time controller, the audit lists a
+  mismatch) and the named hooks (Tinybones, The Raven Man, Growing Rites, Gleaming Splendor, The Cabbage Merchant, Map, Linvala,
+  Keeper, Pestilence, Valakut; the `adv_pr3_edges` test runs); the sweep of the other hooks is 2a-4. Source: `adv_pr3_edges`; /tmp/handoff/opus-pr3-final.md:153,169,360.
 - T-wipe - creatures destroyed together do not die at the same moment for leaves-the-battlefield look-back (CR 603.10a): `zones::die`
   runs one death at a time, so a Blood Artist or Pawn of Ulamog earlier in the order sees only what died before it. Decks:
   emet_selch (Blood Artist, Pawn of Ulamog, Mikaeus and its Servant), karn_gilded (Dread Tiller, The Reaper), gix (Falkenrath Noble
