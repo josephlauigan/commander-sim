@@ -26,7 +26,7 @@ Each deck plays only the opponent tiers listed for it in `data/my_decks.toml` (`
 | --- | --- |
 | urdragon | t5 |
 | tymna_thrasios | t5-t6 |
-| sheoldred, thraximundar, trostani | t3-t4 |
+| sheoldred, emet_selch, trostani | t3-t4 |
 | karn_gilded, karn_reforged, gix | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside

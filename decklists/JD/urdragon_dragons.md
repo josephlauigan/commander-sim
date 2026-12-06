@@ -5,7 +5,7 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon, using combat, enters-th
 | | |
 |---|---|
 | **Commander** | Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier); all five colours. {2}: puts a Dragon permanent card from your library into your graveyard and becomes a copy of it until end of turn. The Ur-Dragon is a normal card in the 99 |
-| **Bracket** | 4: 8 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
+| **Bracket** | 4: 7 Game Changers and a mandatory Dragon-token loop. Played against Tier 5 (High Bracket 4) |
 | **Buys** | None: every card not owned is proxied |
 
 ### The commander
@@ -227,7 +227,7 @@ The loop was worked by hand from the Oracle text.
 ### Game plan
 
 **Turns 3-4.** Dragonspeaker Shaman or Urza's Incubator (naming Dragon) first, before the big Dragons, then the cheap Dragons (Smaug the Magnificent, Kyodai)
-and an engine (Rhystic Study, The One Ring, The Theorist). Keep
+and an engine (Rhystic Study, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
 
 **Turn 5 and after.** Scion of the Ur-Dragon as soon as you have all five colours, then its {2} before combat each turn it
@@ -251,6 +251,8 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 - **Bottom first:** lands past the fourth, the seven-drops, then situational answers.
 - **A hand of only seven-drops goes back,** even with mana. The deck needs the early game.
+- **Mox Tantalite in the opening hand:** suspend it on turn 1; it arrives at the upkeep of turn 4 and is mana from then. Do not count it
+  in the first three turns.
 - **A hand with a tutor and two mana sources is a keep:** Demonic Tutor, Vampiric Tutor and Gamble each find the
   piece you need.
 - **A hand of return spells and no way to bin a Dragon is weak.** Reanimate, Animate Dead and Phyrexian Delver need a
@@ -323,14 +325,17 @@ The matchup notes are expectations, not measured.
   (its any-colour mana is for Dragon and Omen spells only).
 - **Scion needs all five colours at once.** The five-colour lands and the fetches that reach all five are the way there;
   Hallowed Fountain adds white and blue.
+- **Mox Tantalite** ({T}: one mana of any colour; suspend 3 for {0}): suspend it on turn 1 and it is mana of any colour from turn 4,
+  suspend it on turn 2 and it is mana from turn 5, with no Dragon needed, so it can supply the missing colour for Scion. Mox Jasper makes
+  mana only while you control a Dragon, so it cannot cast the first Dragon.
 - **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
   Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Talisman of Hierarchy and Relic of Sauron.
 - **Life costs:** shock lands, fetchlands, Ancient Tomb and City of Brass all cost life (see the life budget).
 
 ## Bracket and Rule 0
 
-Eight Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study,
-The One Ring and Vampiric Tutor. Disclose the Dockside and Emrakul ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
+Seven Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study
+and Vampiric Tutor. Disclose the Dockside and Emrakul ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
 33 lands, all nonbasic; the list below gives the current mana sources.
 
 ### Deployment, copies and token engines
@@ -357,7 +362,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Creatures (35).** Ancient Brass Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Emrakul, the Aeons Torn, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Tiamat
 
-**Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, The One Ring, Urza's Incubator
+**Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, Urza's Incubator
 
 **Enchantments (5).** Animate Dead, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
@@ -422,6 +427,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Minas Tirith
 1 Morophon, the Boundless
 1 Mox Jasper
+1 Mox Tantalite
 1 Nibelheim Aflame
 1 Niv-Mizzet, the Firemind
 1 Overgrown Tomb
@@ -459,7 +465,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Talisman of Curiosity
 1 Talisman of Hierarchy
 1 Terror of the Peaks
-1 The One Ring
 1 The Theorist, Jace Beleren
 1 The Ur-Dragon
 1 Thundermaw Hellkite

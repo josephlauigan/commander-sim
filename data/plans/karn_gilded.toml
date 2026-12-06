@@ -1,5 +1,5 @@
 # JD's coloured-artifact, blink and mill deck. Existing rows retained only.
-# Mill priorities are assigned to later engine work; no new rows here except the last one (Demonic Consultation and Tainted Pact at 0).
+# Mill priorities are assigned to later engine work; no new rows here except the last one (Demonic Consultation at 0; Tainted Pact left the list on 2026-12-05).
 # There is NO [[prio]] row for Karn here, on purpose: his card-code prio decides (impls/karn_gilded.rs), and a plan row would override it; Reaper King has one (below).
 deck = "karn_gilded"
 default = "plan"

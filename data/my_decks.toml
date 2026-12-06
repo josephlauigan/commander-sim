@@ -9,8 +9,8 @@ commander = "Sheoldred, the Apocalypse"
 ident = "B"
 tiers = ["t3", "t4"]
 
-[thraximundar]
-file = "JD/thraximundar_sacrifice.md"
+[emet_selch]
+file = "JD/emet_selch_sacrifice.md"
 name = "Emet-Selch"
 commander = "Emet-Selch of the Third Seat"
 ident = "UB"

@@ -7,13 +7,11 @@
 1 Bloodstained Mire (mh3) 352
 1 Boseiju, Who Endures (neo) 412
 1 Breeding Pool (rvr) 293
-1 Cabal Coffers (mh2) 325
 1 Chromatic Lantern (sld) 202
 1 Chrome Mox (2xm) 240
 1 City of Brass (2x2) 403
 1 Command Tower (sld) 7030
 1 Counterspell (pf26) 5
-1 Crucible of Worlds (2x2) 393
 1 Cyclonic Rift (2xm) 339
 1 Dark Ritual (3ed) 99
 1 Demonic Consultation (ice) 121
@@ -36,7 +34,6 @@
 1 Grand Abolisher (cmm) 625
 1 Grim Tutor (m21) 315
 1 Hallowed Fountain (sld) 123
-1 Hangarback Walker (plg20) 2
 1 Imperial Seal (2x2) 354
 1 Karn Liberated (2xm) 333
 1 Lightning Greaves (sld) 1662
@@ -57,7 +54,6 @@
 1 Paradise Druid (pwar) 171
 1 Polluted Delta (mh3) 356
 1 Power Artifact (atq) 11
-1 Primeval Titan (fca) 48
 1 Reality Shift (sld) 1781
 1 Rings of Brighthearth (ltc) 352
 1 Savannah (ced) 281
@@ -83,7 +79,6 @@
 1 Underground River (wc98) bs362
 1 Underground Sea (ced) 286
 1 Urborg, Tomb of Yawgmoth (ltc) 375
-1 Urza, Lord High Artificer (fca) 5
 1 Urza's Saga (plst) MH2-259
 1 Vampiric Tutor (soa) 100
 1 Verdant Catacombs (spg) 113
@@ -91,5 +86,4 @@
 1 Walking Ballista (sld) 58
 1 Watery Grave (pgrn) 259p
 1 Windswept Heath (mh3) 360
-1 World Map (fin) 270
 1 Worldly Tutor (dmr) 442

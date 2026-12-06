@@ -5,6 +5,7 @@
 1 Buster Sword (fin) 351
 1 Coalition Relic (m3c) 286
 1 Command Beacon (sld) 470
+1 Crucible of Worlds (2x2) 393
 1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
@@ -48,7 +49,6 @@
 1 Planar Bridge (2x2) 313
 1 Platinum Angel (brr) 41
 1 Quicksilver Amulet (ulg) 130
-1 Retrofitter Foundry (drc) 136
 1 Rogue's Passage (ddm) 77
 1 Scroll Rack (tmp) 308
 1 Sculpting Steel (sld) 864
@@ -56,7 +56,6 @@
 1 Skullclamp (sld) 1112
 1 Sol Ring (slz) 356
 1 Solemn Simulacrum (m21) 319
-1 Spine of Ish Sah (brc) 162
 1 Steel Hellkite (fdn) 681
 1 Swiftfoot Boots (fdn) 355
 1 Sword of Feast and Famine (plst) 2XM-296
@@ -71,6 +70,7 @@
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
 1 Ulamog, the Defiler (mh3) 476
+1 Ulamog, the Infinite Gyre (2x2) 577
 1 Umezawa's Jitte (pza) 19
 1 Unstable Obelisk (40k) 260
 1 Unwinding Clock (brr) 61

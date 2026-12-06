@@ -315,7 +315,7 @@ mod tests {
     #[test]
     fn a_card_the_deck_rule_ranks_zero_gets_the_warning() {
         let s = sim();
-        let (out, inn) = ("World Map", "Cost of Brilliance");
+        let (out, inn) = ("Flusterstorm", "Cost of Brilliance");
         assert!(
             s.mine["tymna_thrasios"].iter().any(|c| c == out) && !s.mine["tymna_thrasios"].iter().any(|c| c == inn)
         );

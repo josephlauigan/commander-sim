@@ -1,4 +1,3 @@
-1 Ambition's Cost (c15) 113
 1 Arcane Signet (soc) 127
 1 Bitter Triumph (sch) 42
 1 Black Market Connections (acr) 87
@@ -6,29 +5,20 @@
 1 Bonders' Enclave (fic) 376
 1 Cabal Coffers (mh2) 325
 1 Charcoal Diamond (plst) MIR-296
-1 Cost of Brilliance (sos) 77
 1 Damnable Pact (ncc) 245
 1 Dark Ritual (itp) 19
 1 Deadly Rollick (cmm) 695
-1 Decorum Dissertation (sos) 78
 1 Demonic Tutor (cmm) 696
 1 Diabolic Tutor (sld) 1592
 1 Diamond Mare (fdn) 672
 1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
-1 Exsanguinate (cmm) 638
-1 Fate Unraveler (bng) 68
 1 Feed the Swarm (mar) 16
-1 Foolish Fate (sos) 83
 1 Geier Reach Sanitarium (emn) 203
 1 Gix, Yawgmoth Praetor (fca) 35
 1 Go for the Throat (j25) 447
-1 Gray Merchant of Asphodel (ths) 89
 1 Grim Tutor (m21) 315
-1 Howling Mine (brr) 83
-1 Ill-Gotten Inheritance (rvr) 77
 1 Infernal Grasp (mar) 18
-1 Invoke Despair (neo) 506
 1 Jet Medallion (mh3) 346
 1 K'rrik, Son of Yawgmoth (sld) 1204
 1 Leech Collector // Bloodletting (sos) 88
@@ -45,26 +35,18 @@
 1 Polluted Bonds (wot) 75
 1 Profane Tutor (mh2) 401
 1 Psychosis Crawler (c15) 263
-1 Read the Bones (j25) 479
-1 Rooftop Assassin (otj) 103
 1 Sanguine Bond (tsr) 330
-1 Seizan, Perverter of Truth (mul) 145
-1 Sephiroth's Intervention (fin) 116
 1 Sheoldred, the Apocalypse (dmu) 436
 1 Snuff Out (mb2) 187
 1 Sol Ring (fdc) 286
-31 Swamp (mdd) 296
+27 Swamp (mdd) 296
 1 Swiftfoot Boots (brr) 58
-1 Syphon Mind (scd) 111
 1 Temple Bell (c13) 265
 1 The Black Gate (hoc) 47
 1 The One Ring (ltr) 451
 1 Thought Vessel (sld) 2561
 1 Torment of Hailfire (sld) 9992
 1 Toxic Deluge (mh3) 412
-1 Underworld Dreams (thb) 121
 1 Vampiric Tutor (soa) 100
-1 Vault Plunderer (otj) 114
 1 Vito, Thorn of the Dusk Rose (j25) 71
-1 Witch of the Moors (jmp) 18
 1 Yawgmoth's Will (wc99) js171
