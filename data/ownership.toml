@@ -73,6 +73,7 @@
 # 2026-12-05 (JD): Gix: Night's Whisper (`have`; his second copy stays in the Sheoldred deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Dark Confidant (`proxy`, PROVISIONAL: JD has not said whether he owns it). Emet-Selch deck: Scuttlemutt (`proxy`; it leaves the records) out for Unearth (`proxy`, PROVISIONAL). Both are his choice, not simulated; the printing lines for the two incoming cards wait for JD.
 # 2026-12-05 (JD): Ur-Dragon: The One Ring (`proxy` here; it leaves this deck's records) out for Mox Tantalite (`proxy`, PROVISIONAL: JD has not said whether he owns it). His choice, not simulated; Mox Jasper stays. The printing is mh1 226.
 # 2026-12-05 (JD): Karn, Legacy Reforged: seven proxies (Steel Overseer, Worn Powerstone, Thought Vessel, Bonders' Enclave, Buried Ruin, Champion's Helm, Shadowspear) out for Walking Ballista, Kuldotha Forgemaster, Planar Bridge, Dark Depths, Thespian's Stage, Void Winnower and Zhulodok, Void Gorger, all `have` ("I have walking ballista, kuldortha forgemaster, planar bridge, dark depths, thespian's stage, and void winnower", "zhulodok is an own").
+# 2026-12-05 (JD): Tymna/Thrasios deck: Urza, Lord High Artificer (his copy, `have`; it leaves no spare record and no deck, printing `(fca) 5`) out for Karn, Scion of Urza (`proxy`: his real copy is `have` in the Karn, Legacy Reforged deck).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -300,7 +301,6 @@ have = [
   "Tymna the Weaver",
   { card = "Underground River", copies = 2 },
   "Urborg, Tomb of Yawgmoth",
-  "Urza, Lord High Artificer",
   "Vampiric Tutor",
   { card = "Voltaic Key", copies = 2 },
   "Walking Ballista",
@@ -325,6 +325,7 @@ proxy = [
   "Godless Shrine",
   "Hangarback Walker",
   "Imperial Seal",
+  "Karn, Scion of Urza",
   "Lotus Petal",
   "Mana Confluence",
   "Mana Vault",

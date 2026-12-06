@@ -83,7 +83,6 @@
 1 Underground River (wc98) bs362
 1 Underground Sea (ced) 286
 1 Urborg, Tomb of Yawgmoth (ltc) 375
-1 Urza, Lord High Artificer (fca) 5
 1 Urza's Saga (plst) MH2-259
 1 Vampiric Tutor (soa) 100
 1 Verdant Catacombs (spg) 113
