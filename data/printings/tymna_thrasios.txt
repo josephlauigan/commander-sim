@@ -23,7 +23,6 @@
 1 Dovin's Veto (p30a) 27
 1 Enlightened Tutor (dmr) 412
 1 Ephemerate (sta) 5
-1 Expedition Map (2xm) 359
 1 Faeburrow Elder (plst) ELD-190
 1 Farewell (neo) 436
 1 Fellwar Stone (4ed) 319
@@ -40,7 +39,6 @@
 1 Hangarback Walker (plg20) 2
 1 Imperial Seal (2x2) 354
 1 Karn Liberated (2xm) 333
-1 Karn, the Great Creator (war) 1★
 1 Lightning Greaves (sld) 1662
 1 Lotus Petal (plst) TMP-294
 1 Mana Confluence (sld) 1012a
@@ -65,7 +63,6 @@
 1 Savannah (ced) 281
 1 Scalding Tarn (spg) 112
 1 Scrubland (cei) 282
-1 Sculpting Steel (sld) 864
 1 Silence (sld) 7003
 1 Snapcaster Mage (inr) 478
 1 Sol Ring (sld) 2093
@@ -78,7 +75,6 @@
 1 Teferi's Protection (mar) 51
 1 Temple Garden (ecl) 351
 1 Tezzeret, Cruel Captain (eoe) 287
-1 Thassa's Oracle (thb) 73
 1 The One Ring (ltr) 451
 1 Thrasios, Triton Hero (fca) 58
 1 Tinker (plst) ULG-45
