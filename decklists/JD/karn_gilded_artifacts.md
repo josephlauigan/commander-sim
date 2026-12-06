@@ -117,14 +117,15 @@ The list has 66 noncommander spells and 33 lands. The packages, with the cards t
   bottom. 0: draw three cards, then put two cards from your hand on top of your library in any order. -1: return target
   creature to its owner's hand. -12: exile all cards from target player's library, then that player shuffles their hand into
   their library. He is a different card from Jace, Wielder of Mysteries, and both can be on the battlefield.
-  - **Three draws in one activation for the mill engines.** The 0 is a Brainstorm every turn, and each draw mills each opponent
-    once per engine (Psychic Corrosion, the Tutelages, Bruvac doubling): six cards per engine per activation, turn after turn.
+  - **Three draws in one activation for the mill engines.** The 0 is a Brainstorm every turn, three draws and three triggers of
+    each engine. Psychic Corrosion mills every opponent six per activation (twelve with Bruvac); Sphinx's Tutelage and
+    Teferi's Tutelage each mill one target opponent six (twelve with Bruvac), turn after turn.
     Iron Man and any other draw payoff trigger three times. The two cards you put back are the next ones you draw, so your own
     library shrinks by one net card per activation.
   - **Filtering.** The +2 looks at the top card of a library and may bottom it: aim it at yourself to set up the next draw, or at
     an opponent to keep a card they need away from their draw. Five +2 activations in a row reach the -12.
   - **A bounce, not removal.** The -1 returns a creature to its owner's hand (a blocker, or a creature aimed at Karn) and leaves
-    him at 2 loyalty from 3. He has no exile or destroy mode.
+    him at 2 loyalty from 3. He has no mode that exiles or destroys a permanent.
   - **What he does not do.** He is not an artifact, so he adds no colour to Karn's draw, and he has no enters trigger for
     Elesh Norn, Gandalf or a blink to repeat. Gold-Forged Thopteryx gives him ward {2} (he is legendary), and Gandalf the
     White lets you cast him with flash, at the end of an opponent's turn.
