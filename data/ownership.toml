@@ -72,6 +72,7 @@
 # 2026-12-05 (JD): the deck key `thraximundar` is now `emet_selch` (a rename: the table `[deck.thraximundar]` is `[deck.emet_selch]`; no card or status changes).
 # 2026-12-05 (JD): Gix: Night's Whisper (`have`; his second copy stays in the Sheoldred deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Dark Confidant (`proxy`, PROVISIONAL: JD has not said whether he owns it). Emet-Selch deck: Scuttlemutt (`proxy`; it leaves the records) out for Unearth (`proxy`, PROVISIONAL). Both are his choice, not simulated; the printing lines for the two incoming cards wait for JD.
 # 2026-12-05 (JD): Ur-Dragon: The One Ring (`proxy` here; it leaves this deck's records) out for Mox Tantalite (`proxy`, PROVISIONAL: JD has not said whether he owns it). His choice, not simulated; Mox Jasper stays. The printing is mh1 226.
+# 2026-12-05 (JD): Karn, Legacy Reforged: seven proxies (Steel Overseer, Worn Powerstone, Thought Vessel, Bonders' Enclave, Buried Ruin, Champion's Helm, Shadowspear) out for Walking Ballista, Kuldotha Forgemaster, Planar Bridge, Dark Depths, Thespian's Stage, Void Winnower and Zhulodok, Void Gorger, all `have` ("I have walking ballista, kuldortha forgemaster, planar bridge, dark depths, thespian's stage, and void winnower", "zhulodok is an own").
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -579,6 +580,7 @@ have = [
   "Ancient Tomb",
   "Blightsteel Colossus",
   "Buster Sword",
+  "Dark Depths",
   "Darksteel Citadel",
   "Darksteel Forge",
   "Eye of Ugin",
@@ -595,6 +597,7 @@ have = [
   "Karn, the Great Creator",
   "Kozilek's Command",
   "Kozilek, Butcher of Truth",
+  "Kuldotha Forgemaster",
   "Mana Vault",
   "Mithril Coat",
   "Molecule Man",
@@ -605,6 +608,7 @@ have = [
   "Nevinyrral's Disk",
   "Ornithopter",
   "Pithing Needle",
+  "Planar Bridge",
   "Quicksilver Amulet",
   "Rogue's Passage",
   "Sculpting Steel",
@@ -613,6 +617,7 @@ have = [
   "Tezzeret, Cruel Captain",
   "The Mightstone and Weakstone",
   "The One Ring",
+  "Thespian's Stage",
   "Thran Dynamo",
   "Thran Weaponry",
   "Ugin, the Ineffable",
@@ -626,15 +631,15 @@ have = [
   "Urza's Power Plant",
   "Urza's Saga",
   "Urza's Tower",
+  "Void Winnower",
   { card = "Voltaic Key", copies = 2 },
+  "Walking Ballista",
   "Whispersilk Cloak",
+  "Zhulodok, Void Gorger",
 ]
 proxy = [
   "All Is Dust",
   "Batterskull",
-  "Bonders' Enclave",
-  "Buried Ruin",
-  "Champion's Helm",
   "Coalition Relic",
   "Command Beacon",
   "Duplicant",
@@ -653,21 +658,17 @@ proxy = [
   "Retrofitter Foundry",
   "Scroll Rack",
   "Sensei's Divining Top",
-  "Shadowspear",
   "Skullclamp",
   "Solemn Simulacrum",
   "Sol Ring",
   "Spine of Ish Sah",
-  "Steel Overseer",
   "Swiftfoot Boots",
   "Sword of Fire and Ice",
   "Sword of the Animist",
-  "Thought Vessel",
   "Unstable Obelisk",
   "War Room",
   "Wasteland",
   "Wayfarer's Bauble",
-  "Worn Powerstone",
   "Wurmcoil Engine",
 ]
 missing = []

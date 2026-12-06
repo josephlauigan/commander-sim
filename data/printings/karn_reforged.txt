@@ -2,12 +2,10 @@
 1 Ancient Tomb (plst) TMP-315
 1 Batterskull (2xm) 356
 1 Blightsteel Colossus (mbs) 99
-1 Bonders' Enclave (cmm) 988
-1 Buried Ruin (brc) 177
 1 Buster Sword (fin) 351
-1 Champion's Helm (cmm) 654
 1 Coalition Relic (m3c) 286
 1 Command Beacon (sld) 470
+1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
 1 Duplicant (mrd) 165
@@ -29,6 +27,7 @@
 1 Karn's Bastion (onc) 156
 1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek's Command (mh3) 11
+1 Kuldotha Forgemaster (2xm) 266
 1 Lightning Greaves (sld) 2558
 1 Liquimetal Torque (sld) 2559
 1 Lotus Petal (plst) TMP-294
@@ -46,6 +45,7 @@
 1 Nevinyrral's Disk (4ed) 338
 1 Ornithopter (dmr) 386
 1 Pithing Needle (2x2) 397
+1 Planar Bridge (2x2) 313
 1 Platinum Angel (brr) 41
 1 Quicksilver Amulet (ulg) 130
 1 Retrofitter Foundry (drc) 136
@@ -53,13 +53,11 @@
 1 Scroll Rack (tmp) 308
 1 Sculpting Steel (sld) 864
 1 Sensei's Divining Top (2x2) 398
-1 Shadowspear (ltc) 353
 1 Skullclamp (sld) 1112
 1 Sol Ring (slz) 356
 1 Solemn Simulacrum (m21) 319
 1 Spine of Ish Sah (brc) 162
 1 Steel Hellkite (fdn) 681
-1 Steel Overseer (brc) 164
 1 Swiftfoot Boots (fdn) 355
 1 Sword of Feast and Famine (plst) 2XM-296
 1 Sword of Fire and Ice (2xm) 365
@@ -67,7 +65,7 @@
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238
 1 The One Ring (ltr) 451
-1 Thought Vessel (sld) 2561
+1 Thespian's Stage (2xm) 327
 1 Thran Dynamo (cmm) 658
 1 Thran Weaponry (ulg) 135
 1 Ugin, the Ineffable (sld) 1243
@@ -82,11 +80,13 @@
 1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (mh2) 259
 1 Urza's Tower (2xm) 372
+1 Void Winnower (bfz) 17
 1 Voltaic Key (usg) 314
+1 Walking Ballista (sld) 58
 1 War Room (pcmr) 361p
 1 Wasteland (olgc) 2021A
 9 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
-1 Worn Powerstone (lcc) 120
 1 Wurmcoil Engine (sld) 1661
+1 Zhulodok, Void Gorger (cmm) 704

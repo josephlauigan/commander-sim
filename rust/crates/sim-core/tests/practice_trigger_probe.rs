@@ -1084,6 +1084,10 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
     (
+        "karn_reforged: Thespian's Stage",
+        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs)",
+    ),
+    (
         "karn_reforged: Karn, Living Legacy",
         "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
     ),
