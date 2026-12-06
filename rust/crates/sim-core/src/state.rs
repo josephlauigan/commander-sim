@@ -207,6 +207,12 @@ pub enum DataKey {
     Stun,
     /// creatures weakened until their caster's next turn: [caster, caster's turn count, power lost] (Mouth of the Storm)
     Weaken,
+    /// until-your-next-turn P/T changes (Liliana, the Last Hope's +1): flat entries of five, `[caster, the caster's turn
+    /// count, the round it was made in, power change, toughness change]`; read by `chars::power` and `chars::toughness` (`lili_last_hope::until_pt`)
+    PtUntil,
+    /// Emrakul, the Exigent Doom's exile ability: this land has "{T}: Add {C}{C}" until that card is cast from exile
+    /// (`[Player(owner), Int(exile object id)]`, `impls/exigent_doom.rs`; read by `engine/mana.rs`)
+    ExigentGrant,
     /// Elrond, Lord of Rivendell: how many times his ability has resolved, and on which turn
     Resolved,
     ResolvedAt,
@@ -1292,6 +1298,10 @@ pub struct Game {
     /// play decisions (Python's `g.rng`, seeded `play:{seed}`)
     pub rng: Rng,
     pub round: u32,
+    /// the round the active player's turn began in (`turn::step_start` sets it with `active`). `round` itself moves on
+    /// before the end-of-turn window ahead of seat 0, while `active` still names the last turn's player; an effect that
+    /// lasts "until your next turn" for a player who has left the game reads this (Liliana, the Last Hope's +1)
+    pub turn_round: u32,
     pub active: Option<PlayerId>,
     pub step: Step,
     pub over: bool,
@@ -1638,6 +1648,7 @@ impl Game {
             perms: vec![],
             rng,
             round: 0,
+            turn_round: 0,
             active: None,
             step: Step::Start,
             over: false,

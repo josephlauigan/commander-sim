@@ -299,3 +299,9 @@ JD's decision; one pair, a list-only change, no paired test and no simulation (n
 - **Engine status (separate from the judgment above):** the Gyre had no engine record; the export added a stub record, Partial: the 10/10 indestructible body is modelled, and the cast trigger, annihilator 4 and the graveyard shuffle are unparsed (annihilator is listed as a keyword the engine does not model). A sim therefore plays a 10/10 body with none of its job: no paired sim measures the destroy or the annihilator until they are modelled, the same limit as Ulamog, the Defiler and Kozilek. Cast rate, stuck-in-hand and the body's damage would be measurable only if the AI casts it, which is not checked. Spine of Ish Sah stays in the engine (Full), so a test of the pair is possible once the Gyre is modelled. The Commander Spellbook file `data/spellbook/karn_reforged.json` still names Spine of Ish Sah in two combos and needs a refetch.
 
 KB: `scripts/cardgen find --name NAME --full` for Ulamog, the Infinite Gyre; Spine of Ish Sah; Molecule Man; Duplicant; Kozilek's Command; Nevinyrral's Disk; All Is Dust; Ugin, the Spirit Dragon; Ugin, the Ineffable; Unstable Obelisk (data 2026-12-05 catalog, roles rules-only; role tags unreviewed).
+
+## 2026-12-06: Emrakul, the Exigent Doom engine limits accepted (LX-D04, LX-D08, LX-D09)
+- **LX-D04**: two grants on one land share one slot; it needs two players exiling their own Emrakul at the same land. JD accepted 2026-12-06.
+- **LX-D08**: animating the target land (Mutavault) in response makes the exile ability fizzle (the exile cost stays paid). JD accepted 2026-12-06.
+- **LX-D09**: the grant can reappear on an animated land after the cast from exile. JD accepted 2026-12-06.
+- Their tests stay ignored in `adv_lili2_emrakul.rs`; the other eight defects of the adversarial review were fixed. Ids are in `documents/engine-limits.md`.

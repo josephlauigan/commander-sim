@@ -1111,10 +1111,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     (
-        "gix: Liliana, the Last Hope",
-        "a record with only her -2 compiled (+1 and -7 unparsed); a person is offered no compiled loyalty ability, so the driven moments never offer hers",
-    ),
-    (
         "gix: Varragoth, Bloodsky Sire",
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),

@@ -22,6 +22,9 @@
 //!   AI's value-balanced split; the target picks the pile it sacrifices).
 //! - **Elspeth, Knight-Errant**: +1 the Soldier, +1 the creature that gets +3/+3 and flying (asked once, before the
 //!   loyalty is paid; legal again, and any ward paid, as the ability resolves), -8 the emblem.
+//! - **Liliana, the Last Hope**: +1 the creature that gets -2/-1 until your next turn, or none (asked once, before the
+//!   loyalty is paid; legal again, and any ward paid, as the ability resolves), -2 the creature card to return after the
+//!   mill, or none (asked as it resolves), -7 the emblem.
 //!
 //! Never reached for an AI seat: `cards::abilities` is only asked for a person's permanent.
 
@@ -33,6 +36,7 @@ use crate::engine::chars::card_types;
 use crate::engine::values::{colors_of, protected_from, untargetable};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::lili_last_hope as lh;
 use crate::impls::rules;
 use crate::impls::yoshimaru_p7 as emp;
 use crate::state::{DataKey, Game, Val};
@@ -99,6 +103,15 @@ pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
                 -8,
                 "You get an emblem with \"Artifacts, creatures, enchantments, and lands you control have indestructible.\"",
                 elspeth_emblem,
+            ),
+        ]),
+        "Liliana, the Last Hope" => walker(&[
+            (1, "up to one target creature gets -2/-1 until your next turn", lh_plus),
+            (-2, "mill two cards, then you may return a creature card from your graveyard to your hand", lh_minus2),
+            (
+                -7,
+                "you get an emblem with \"At the beginning of your end step, create X 2/2 black Zombie creature tokens, where X is two plus the number of Zombies you control.\"",
+                lh_minus7,
             ),
         ]),
         "The Wandering Emperor" => walker(&[
@@ -766,6 +779,46 @@ fn elspeth_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
         }
         Ok(())
     })
+}
+
+// ------------------------------------------------------------------ Liliana, the Last Hope
+/// +1: the person picks up to one creature (any controller's that Liliana may target) before the loyalty is paid
+fn lh_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    let cands = permanents(g, p, |g, x| lh::plus_legal(g, p, m, x));
+    let t = if cands.is_empty() {
+        None
+    } else {
+        pick_one(g, p, "Liliana, the Last Hope +1: which creature gets -2/-1 until your next turn?", &cands, true)?
+    };
+    go(move |g| match t {
+        // still a legal target as it resolves, and a ward on it is paid or the ability is countered
+        Some(t) => lh::plus_resolve(g, p, m, t),
+        None => Ok(()),
+    })
+}
+
+/// -2: mill two cards, then the person may return a creature card from their graveyard (one just milled too)
+fn lh_minus2(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    go(move |g| {
+        // the mill's triggers (Syr Konrad) wait until the return has been chosen
+        lh::hold_triggers(g, |g| {
+            crate::engine::zones::mill(g, p, 2)?;
+            let cands = lh::gy_creatures(g, p);
+            if cands.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
+            let prompt = "Liliana, the Last Hope -2: return which creature card from your graveyard to your hand?";
+            if let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("return none"), None)? {
+                lh::return_card(g, p, cands[k]);
+            }
+            Ok(())
+        })
+    })
+}
+
+fn lh_minus7(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    go(move |g| lh::emblem(g, p, m))
 }
 
 fn elspeth_emblem(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {

@@ -118,6 +118,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if crate::impls::t12_kaalia_sythis::ward_blocks(g, p, m) {
                 continue; // --- Tiers 1/2 (kaalia-sythis): Valgavoth's ward (sacrifice three nonland permanents)
             }
+            if crate::engine::ward::sac_ward_blocks(g, p, m) {
+                continue; // Ward—Sacrifice N permanents (Emrakul, the Exigent Doom): p has fewer than N to give
+            }
             if let Some(s) = st
                 && (protected_from(g, m, s.colors) || crate::impls::tymna_cards::hexproof_from(g, m, s.colors))
             {

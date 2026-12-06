@@ -208,7 +208,7 @@ fn exhaust_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
 }
 
 /// the AI's value of returning card c now (PROVISIONAL scores, see the consts)
-fn exhaust_score(g: &Game, p: PlayerId, c: CardId, need: &[&str]) -> f64 {
+pub(crate) fn exhaust_score(g: &Game, p: PlayerId, c: CardId, need: &[&str]) -> f64 {
     let d = g.db.get(c);
     let n = &*d.name;
     let completes = need.contains(&n);
@@ -228,6 +228,8 @@ fn exhaust_score(g: &Game, p: PlayerId, c: CardId, need: &[&str]) -> f64 {
         SC_KONRAD
     } else if n.starts_with("Sorin") {
         SC_SORIN
+    } else if n == "Liliana, the Last Hope" {
+        super::lili_last_hope::SC_LAST_HOPE
     } else {
         super::marchesa::card_etb_value(g, p, Some(c)) + 0.5 * d.pow as f64
     };

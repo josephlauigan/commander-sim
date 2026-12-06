@@ -679,7 +679,19 @@ fn unit_label(g: &Game, src: Source) -> String {
 
 /// The most p could pay right now: floating mana plus every untapped source
 pub fn available(g: &Game, p: PlayerId) -> u32 {
-    gathered(g, p).total() + sources(g, p).iter().map(|s| s.amount).sum::<u32>()
+    // a land with Emrakul's grant is listed twice (the granted {C}{C} and its own ability) but taps once: its largest amount
+    let mut by_land: Vec<(usize, u32)> = vec![];
+    let mut total = gathered(g, p).total();
+    for s in sources(g, p) {
+        match s.land {
+            Some(l) => match by_land.iter_mut().find(|e| e.0 == l) {
+                Some(e) => e.1 = e.1.max(s.amount),
+                None => by_land.push((l, s.amount)),
+            },
+            None => total += s.amount,
+        }
+    }
+    total + by_land.iter().map(|e| e.1).sum::<u32>()
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -758,6 +770,9 @@ pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
             .or_else(|| srcs.first().map(|s| (0, s.colours.chars().next().unwrap())));
         let Some((i, colour)) = pick else { return false };
         let s = srcs.remove(i);
+        if s.land.is_some() {
+            srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
+        }
         if s.pair {
             let sets = s.amount / s.colours.len() as u32;
             let spare = s.amount % s.colours.len() as u32;

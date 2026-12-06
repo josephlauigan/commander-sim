@@ -63,6 +63,10 @@ pub enum Shape {
     /// WUBRG then, `amt` the own ability's. Which ability a payment used is read from its amount and pips
     /// (`alt_uses_own`): the own one makes Ancient Tomb's damage.
     Alt(Colors),
+    /// a land that makes two coloured mana (`each`: one of each of its two colours, a Karoo; else two of any of `cols`)
+    /// and has Emrakul, the Exigent Doom's grant: per tap that, or the granted {C}{C}. A payment that took only {C}
+    /// pips, or its mana as generic, used the grant (`granted_use`); coloured pips used its own ability.
+    OrC { each: bool },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -84,7 +88,7 @@ impl Unit {
     /// whole sets of one mana of each colour an `Each` unit makes
     fn sets(&self) -> u32 {
         match self.shape {
-            Shape::Each => self.amt / self.cols.count().max(1),
+            Shape::Each | Shape::OrC { each: true } => self.amt / self.cols.count().max(1),
             _ => 0,
         }
     }
@@ -213,6 +217,54 @@ pub fn lands_any_colour(g: &Game, p: PlayerId) -> bool {
         || (pl.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Worldtree)) && pl.lands.len() >= 6)
 }
 
+/// land l has Emrakul, the Exigent Doom's grant: "{T}: Add {C}{C}" (`DataKey::ExigentGrant`)
+pub fn exigent_grant(g: &Game, l: PermId) -> bool {
+    g.perm(l).data.get(DataKey::ExigentGrant).is_some()
+}
+
+/// land l's units once Emrakul's grant is counted: `own` is the unit its own ability makes for this payment (None: it makes
+/// none the payment can use, a restricted land like Mishra's Workshop for a nonartifact spell, or an Ancient Tomb at 2 life
+/// or less). The granted ability is an alternative, one per tap: {C}{C}, unrestricted and painless. A land whose own ability
+/// makes more than two mana (Urza's Tower with Tron) keeps it; one that makes two coloured mana (a Karoo) is `Shape::OrC`
+/// (a person is given the granted {C}{C} as a source of its own, listed first, and the land's own ability as another: tapping
+/// either taps the land); a land that makes one coloured mana gets `Shape::Alt` (one mana of its colour, or {C}{C}); the
+/// rest tap for {C}{C}. Damping Sphere turns the granted {C}{C} into one {C}.
+fn with_exigent_grant(g: &Game, p: PlayerId, l: PermId, own: Option<Unit>, hooked: bool, manual: bool) -> Vec<Unit> {
+    if !exigent_grant(g, l) {
+        return own.into_iter().collect();
+    }
+    // an own ability that makes no mana now (Mana Confluence or Mount Doom at 1 life) offers nothing, its colours included
+    let own = own.filter(|w| w.amt > 0);
+    if let Some(w) = own
+        && (w.amt > 2 || (w.amt == 2 && !w.cols.is_empty()))
+    {
+        if w.amt == 2 && matches!(w.shape, Shape::Each | Shape::Free) {
+            if manual {
+                let cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free };
+                return vec![cc, w];
+            }
+            return vec![Unit { shape: Shape::OrC { each: w.shape == Shape::Each }, ..w }];
+        }
+        return vec![w];
+    }
+    let mut cc = Unit { src: Source::Land(l), cols: Colors::NONE, amt: 2, shape: Shape::Free };
+    if let Some(w) = own
+        && !w.cols.is_empty()
+    {
+        cc = Unit { cols: w.cols, shape: Shape::Alt(Colors::NONE), ..cc };
+    }
+    if hooked && hooks::land_colorless(g, p, l, 2) {
+        // Damping Sphere changes only a tap for two or more mana: the land's own {T}: Add {G} is untouched
+        if let Some(w) = own
+            && !w.cols.is_empty()
+        {
+            return vec![w];
+        }
+        cc = Unit { cols: Colors::NONE, amt: 1, shape: Shape::Free, ..cc };
+    }
+    vec![cc]
+}
+
 fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<CardId>) -> Vec<Unit> {
     let pl = g.player(p);
     let ident = pl.ident;
@@ -234,6 +286,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // Blood Moon: a plain Mountain with no abilities of its own (the board-wide check was made above)
         let plain = moon && !BASIC_NAMES.contains(&&*g.db.get(land.card()).name);
         if !plain && !restr_ok_for(g, p, pay_for, g.db.get(land.card()).mana_restr) {
+            u.extend(with_exigent_grant(g, p, l, None, hooked, manual)); // Emrakul's {C}{C} has no restriction
             continue; // Mishra's Workshop: artifact spells only
         }
         let leyline = !plain && !granted_cols_for(g, p, Colors::NONE, plain).is_empty();
@@ -248,6 +301,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                     amt: 1,
                     shape: Shape::Alt(Colors::NONE),
                 });
+            } else {
+                u.extend(with_exigent_grant(g, p, l, None, hooked, manual)); // Emrakul's {C}{C} deals no damage
             }
             continue;
         }
@@ -289,7 +344,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 cols = Colors::from_letters("WUBRG");
             }
         }
-        u.push(Unit { src: Source::Land(l), cols, amt, shape });
+        u.extend(with_exigent_grant(g, p, l, Some(Unit { src: Source::Land(l), cols, amt, shape }), hooked, manual));
     }
     let rite = has(g, p, Tag::Rite);
     let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
@@ -585,7 +640,7 @@ fn is_pain(g: &Game, src: Source) -> bool {
         Source::Land(l) => {
             let d = g.db.get(g.perm(l).card());
             // Mana Confluence (1 life per tap) and City of Brass (1 damage per tap) hurt like a painland: tapped late
-            let hurts = d.tags.has(Tag::Tomb)
+            let hurts = (d.tags.has(Tag::Tomb) && !exigent_grant(g, l)) // (a granted Tomb taps for the painless {C}{C})
                 || d.tags.has(Tag::Pain)
                 || matches!(&*d.name, "Mana Confluence" | "City of Brass");
             hurts && !moon_land(g, l)
@@ -624,19 +679,32 @@ fn alt_fits(w: &Unit, a: Colors, col: &str, c: char) -> bool {
     if col.is_empty() { c != 'C' || own } else { own && alt_uses_own(a, 0, col) }
 }
 
+/// May an `Each` unit (or the coloured side of an `OrC { each: true }` one), which has paid pips `col` already, pay one more pip `c`?
+fn each_fits(w: &Unit, col: &str, c: char) -> bool {
+    let (k, spare) = (w.sets(), w.amt - w.sets() * w.cols.count());
+    let over: u32 = WUBRG
+        .iter()
+        .filter(|&&x| w.cols.has(x))
+        .map(|&x| (col.chars().filter(|&y| y == x).count() as u32 + u32::from(x == c)).saturating_sub(k))
+        .sum();
+    over <= spare
+}
+
 fn fits_shape(w: &Unit, col: &str, c: char) -> bool {
     match w.shape {
         Shape::Free => true,
         Shape::One => col.is_empty() || col.starts_with(c),
         Shape::Alt(a) => alt_fits(w, a, col, c),
-        Shape::Each => {
-            let (k, spare) = (w.sets(), w.amt - w.sets() * w.cols.count());
-            let over: u32 = WUBRG
-                .iter()
-                .filter(|&&x| w.cols.has(x))
-                .map(|&x| (col.chars().filter(|&y| y == x).count() as u32 + u32::from(x == c)).saturating_sub(k))
-                .sum();
-            over <= spare
+        Shape::Each => each_fits(w, col, c),
+        // the first pip picks the ability: {C} pips are the granted {C}{C}, coloured ones the land's own
+        Shape::OrC { each } => {
+            if col.is_empty() {
+                true
+            } else if col.chars().all(|x| x == 'C') {
+                c == 'C'
+            } else {
+                c != 'C' && (!each || each_fits(w, col, c))
+            }
         }
     }
 }
@@ -648,7 +716,11 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     let mut order: Vec<char> = pips.chars().collect();
     // --- thanos: a {C} pip (colourless mana, not generic: Thanos's power-up) is paid only by a colourless unit
     let fits = |w: &Unit, c: char| match w.shape {
-        Shape::Alt(a) => c != 'C' || (a.is_empty() && w.amt >= 2), // Leyline's any colour, or its own {C}{C}
+        // Leyline's any colour (`cols` is WUBRG then; a granted coloured land's own colours), or its own {C}{C}
+        Shape::Alt(a) => {
+            (c != 'C' && (w.cols.has(c) || w.cols.count() == 5)) || (c == 'C' && a.is_empty() && w.amt >= 2)
+        }
+        Shape::OrC { .. } => c == 'C' || w.cols.has(c), // the granted {C}{C}, or its own coloured mana
         _ if c == 'C' => w.cols.is_empty(),
         _ => w.cols.has(c),
     };
@@ -686,7 +758,9 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             .iter()
             .map(|&c| (c, (0..u.len()).filter(|&i| u[i].cols.has(c)).map(|i| rem[i]).sum::<u32>()))
             .collect();
-        type Key = (bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, waste, colours, scarcity
+        // Emrakul, the Exigent Doom: its cast untaps the lands, so they pay first (after the painless ones, before the pain)
+        let lands_first = g.pay_for.is_some_and(|c| &*g.db.get(c).name == "Emrakul, the Exigent Doom");
+        type Key = (bool, bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, rocks after lands (Emrakul), waste, colours, scarcity
         let mut best: Option<(usize, Key)> = None;
         for (i, w) in u.iter().enumerate() {
             if rem[i] == 0 {
@@ -700,6 +774,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
                 !restricted_float(w.src),
                 last_resort(w.src),
                 is_pain(g, w.src) && !leyline_one,
+                lands_first && !matches!(w.src, Source::Land(_)),
                 waste,
                 w.cols.count(),
                 -(scarce as i64),
@@ -824,6 +899,16 @@ fn leftover_groups(w: &Unit, n: u32, pips: &str, elsewhere: impl Fn(char) -> u32
                 vec![]
             }
         }
+        // the granted {C}{C} (only {C} pips paid), else what its own ability has left
+        Shape::OrC { each } => {
+            if !pips.is_empty() && pips.chars().all(|c| c == 'C') {
+                vec![(Colors::NONE, left)]
+            } else if each {
+                leftover_groups(&Unit { shape: Shape::Each, ..*w }, n, pips, elsewhere)
+            } else {
+                vec![(w.cols, left)]
+            }
+        }
         Shape::One => {
             // the colour it was tapped for: the colour of the pips it paid, else the scarcest the player has elsewhere
             let c = pips
@@ -910,11 +995,32 @@ fn mana_rider(g: &mut Game, src: Source, w: Unit) {
     }
 }
 
+/// the lands whose `on_tap_land` is a triggered ability ("whenever this becomes tapped"), not a cost of their own mana
+/// ability: it happens whichever ability tapped the land, Emrakul's granted one included
+const TAP_TRIGGER_LANDS: [&str; 2] = ["City of Brass", "Forbidden Orchard"];
+
+/// did a payment of n mana of unit w (coloured pips `col`) from land l use Emrakul's granted {C}{C}, not the land's own
+/// ability: the unit is the grant alone (colourless, the land's own mana replaced), the {C}{C} side of an `Alt` unit, or an
+/// `OrC` unit paid with {C} pips or generic mana only
+fn granted_use(g: &Game, l: PermId, w: Unit, n: u32, col: &str) -> bool {
+    if !exigent_grant(g, l) {
+        return false;
+    }
+    match w.shape {
+        Shape::Free => w.cols.is_empty() && w.amt <= 2,
+        Shape::Alt(a) => a.is_empty() && alt_uses_own(a, n, col),
+        Shape::OrC { .. } => n >= 2 && col.chars().all(|c| c == 'C'),
+        _ => false,
+    }
+}
+
 /// Use unit w for n mana; col: the coloured pips it paid for (painlands hurt only then). Taps or sacrifices the
 /// source and runs its side effects: Treasures, floating mana, on-tap triggers, pain. Python's `spend_unit`.
 pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res {
     g.mana_spent += n; // the record of mana spent on the spell being paid for
-    g.mana_colored |= !w.cols.is_empty();
+    // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
+    let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
+    g.mana_colored |= !w.cols.is_empty() && !grant_paid;
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
     match w.src {
@@ -945,17 +1051,24 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             cardcode::special_unit_paid(g, p, w)?
         }
         Source::Land(l) => {
-            mana_rider(g, w.src, w);
+            // Emrakul's granted {T}: Add {C}{C} has none of the land's printed costs (Mana Confluence's life, Gemstone
+            // Mine's counter) or rider (Cavern of Souls: only its own coloured mana makes the spell uncounterable); what
+            // triggers when it becomes tapped still does (City of Brass, Forbidden Orchard)
+            let granted = grant_paid;
+            if !granted {
+                mana_rider(g, w.src, w);
+            }
             g.perm_mut(l).tapped = true;
             g.tap_cols = Colors::from_letters(col);
-            if !moon_land(g, l) {
+            if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
             let t = &g.db.get(g.perm(l).card()).tags;
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
             let own = !matches!(w.shape, Shape::Alt(a) if !alt_uses_own(a, n, col));
-            let (tomb, pain) = (!plain && own && t.has(Tag::Tomb), !plain && t.has(Tag::Pain));
+            let (tomb, pain) =
+                (!plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l), !plain && t.has(Tag::Pain) && !granted);
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }

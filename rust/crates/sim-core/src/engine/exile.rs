@@ -26,6 +26,9 @@ pub struct ExileObj {
     pub until: Option<PermId>,
     /// a silver counter on it (Karn, Scion of Urza: `impls/karn_engines.rs`)
     pub silver: bool,
+    /// its owner may cast it for as long as it remains exiled (Emrakul, the Exigent Doom: `impls/exigent_doom.rs`). The flag
+    /// belongs to the object: a card that leaves exile and is exiled again is a new object without it (rule 400.7)
+    pub may_cast: bool,
 }
 
 /// A player's exile: the cards, oldest first, and their objects (same order, same length).
@@ -46,7 +49,12 @@ impl Deref for ExileZone {
 impl PartialEq for ExileZone {
     /// two exiles are equal when they hold the same cards with the same links (ids are a numbering, not state)
     fn eq(&self, o: &Self) -> bool {
-        self.cards == o.cards && self.objs.iter().zip(&o.objs).all(|(a, b)| (a.until, a.silver) == (b.until, b.silver))
+        self.cards == o.cards
+            && self
+                .objs
+                .iter()
+                .zip(&o.objs)
+                .all(|(a, b)| (a.until, a.silver, a.may_cast) == (b.until, b.silver, b.may_cast))
     }
 }
 
@@ -100,7 +108,7 @@ impl ExileZone {
     pub fn add(&mut self, c: CardId, until: Option<PermId>) -> ExileId {
         let id = self.fresh();
         self.cards.push(c);
-        self.objs.push(ExileObj { id, until, silver: false });
+        self.objs.push(ExileObj { id, until, silver: false, may_cast: false });
         id
     }
 
@@ -163,6 +171,22 @@ impl ExileZone {
     /// the cards with a silver counter, oldest first (Karn, Scion of Urza)
     pub fn silver(&self) -> Vec<CardId> {
         self.entries().filter(|(_, o)| o.silver).map(|(c, _)| c).collect()
+    }
+
+    /// the cards the owner may cast from exile for as long as they remain exiled, with their objects' ids, oldest first
+    pub fn may_cast_ids(&self) -> Vec<(CardId, ExileId)> {
+        self.entries().filter(|(_, o)| o.may_cast).map(|(c, o)| (c, o.id)).collect()
+    }
+
+    /// the object `id` may be cast from exile; false if it is no longer in exile
+    pub fn set_may_cast(&mut self, id: ExileId) -> bool {
+        match self.find(id) {
+            Some(i) => {
+                self.objs[i].may_cast = true;
+                true
+            }
+            None => false,
+        }
     }
 
     /// where the object `id` is, if it is still in exile

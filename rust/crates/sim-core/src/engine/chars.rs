@@ -359,6 +359,7 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     }
     v = v.saturating_add(pt_changes(g, m).0); // --- urdragon: Thrakkus doublings can pass i32
     v = v.saturating_sub(crate::impls::blue_cards::weakened(g, m)); // Mouth of the Storm
+    v = v.saturating_add(crate::impls::lili_last_hope::until_pt(g, m).0); // Liliana, the Last Hope's +1
     let pl = g.player(p);
     let cre = is_creature(g, m);
     if pl.pump != 0 && cre {
@@ -375,6 +376,7 @@ pub fn toughness(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let mut v = x.tgh + x.plus + static_bonus(g, m);
     v = v.saturating_add(pt_changes(g, m).1);
+    v = v.saturating_add(crate::impls::lili_last_hope::until_pt(g, m).1); // Liliana, the Last Hope's +1
     if equipped(g, m, Tag::Sword) {
         v += 2;
     }

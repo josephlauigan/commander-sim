@@ -28,6 +28,7 @@ pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
+pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
 pub mod fixes;
 pub mod galadriel;
 pub mod garland;
@@ -57,6 +58,7 @@ pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter tri
 pub mod lands;
 pub mod legends;
 pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
+pub mod lili_last_hope; // --- marchesa (2026-12-03): Liliana, the Last Hope
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
@@ -279,6 +281,8 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     thraximundar::register(&mut r, db)?; // --- marchesa: Thraximundar
     self_mill::register(&mut r, db)?; // --- marchesa: Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
+    lili_last_hope::register(&mut r, db)?; // --- marchesa: Liliana, the Last Hope
+    exigent_doom::register(&mut r, db)?; // --- karn_reforged: Emrakul, the Exigent Doom
     trostani_counters::register(&mut r, db)?; // --- trostani: batch A
     trostani_life::register(&mut r, db)?; // --- trostani: batch B
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C
