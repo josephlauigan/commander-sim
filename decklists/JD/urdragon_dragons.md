@@ -252,7 +252,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 - **Bottom first:** lands past the fourth, the seven-drops, then situational answers.
 - **A hand of only seven-drops goes back,** even with mana. The deck needs the early game.
 - **Mox Tantalite in the opening hand:** suspend it on turn 1; it arrives at the upkeep of turn 4 and is mana from then. Do not count it
-  in the first three turns, and do not hold up mana for it.
+  in the first three turns.
 - **A hand with a tutor and two mana sources is a keep:** Demonic Tutor, Vampiric Tutor and Gamble each find the
   piece you need.
 - **A hand of return spells and no way to bin a Dragon is weak.** Reanimate, Animate Dead and Phyrexian Delver need a
@@ -327,7 +327,7 @@ The matchup notes are expectations, not measured.
   Hallowed Fountain adds white and blue.
 - **Mox Tantalite** ({T}: one mana of any colour; suspend 3 for {0}): suspend it on turn 1 and it is mana of any colour from turn 4,
   suspend it on turn 2 and it is mana from turn 5, with no Dragon needed, so it can supply the missing colour for Scion. Mox Jasper makes
-  mana only once a Dragon is on the battlefield, so it cannot cast the first Dragon.
+  mana only while you control a Dragon, so it cannot cast the first Dragon.
 - **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
   Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Talisman of Hierarchy and Relic of Sauron.
 - **Life costs:** shock lands, fetchlands, Ancient Tomb and City of Brass all cost life (see the life budget).
