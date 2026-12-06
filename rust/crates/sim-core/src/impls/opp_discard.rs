@@ -117,7 +117,7 @@ fn aclazotz_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return Ok(()); // exiled or otherwise gone
     }
     let l = g.add_land_entering(o, cd, true);
-    crate::cardcode::land_etb(g, o, l)?; // the land face (`temple_land_etb`)
+    crate::cardcode::land_etb(g, o, l)?; // the land face (`cardcode::land_etb`: a modal card entering as a land)
     let st = g.turn_stamp();
     g.entered.retain(|e| e.0 == st);
     g.entered.push((st, l)); // under its owner's control since now: summoning sick if it transforms this turn
@@ -128,20 +128,6 @@ fn aclazotz_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 // ------------------------------------------------------------------ the Temple of the Dead
 fn temple_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters("B")
-}
-
-/// as the land enters: it is the land face (a land, not the creature)
-fn temple_land_etb(g: &mut Game, _p: PlayerId, l: PermId) -> Res {
-    g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    Ok(())
-}
-
-/// the face a modal card entered as is a characteristic, not an ability: Blood Moon makes the Temple a Mountain but does
-/// not turn it back into the creature (`cardcode::land_etb` runs no land's enters hook under Blood Moon and calls this)
-pub(crate) fn moon_land_face(g: &mut Game, l: PermId) {
-    if &*g.db.get(g.perm(l).card()).name == ACLAZOTZ {
-        g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
-    }
 }
 
 /// why the Temple l of p's cannot transform now (the activation rules; the cost is `temple_cost_problem`)
@@ -239,7 +225,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.discard = Some(aclazotz_bat);
     c.self_dies = Some(aclazotz_dies);
     c.land_cols = Some(temple_cols);
-    c.land_etb = Some(temple_land_etb);
     c.land_options = Some(temple_options);
     r.card(db, TERGRID)?.hand_options = Some(lantern_options);
     Ok(())

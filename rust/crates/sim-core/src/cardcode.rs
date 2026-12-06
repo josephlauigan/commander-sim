@@ -9,7 +9,7 @@ use crate::flow::Res;
 use crate::hooks::{CardImpl, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
-use crate::state::Game;
+use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
 
 /// cardimpl.blood_moon: Blood Moon / Magus of the Moon in play (nonbasic lands tap for R)
@@ -808,13 +808,14 @@ pub fn saga_proliferated(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 
 /// CI.LAND_ETB: a land played as a land drop enters (Bojuka Bog ...)
 pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
+    // a card whose printed data is not a land, entering as a land, is its land face (a modal card's back face,
+    // Aclazotz's Temple of the Dead): the face is a characteristic, not an ability, so Blood Moon keeps it (CR 305.7
+    // takes abilities and land types only)
+    if !g.db.get(g.perm(l).card()).land {
+        g.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true));
+    }
     if crate::engine::mana::moon_land(g, l) {
-        // Blood Moon: a plain Mountain has no enters ability; but the face a modal card entered as is not an ability
-        // (Witch-Blessed Meadow, Fell Mire and Aclazotz's Temple of the Dead stay their land faces)
-        crate::impls::yoshimaru_cards::moon_land_face(g, l);
-        crate::impls::gix_backup::moon_land_face(g, l);
-        crate::impls::opp_discard::moon_land_face(g, l);
-        return Ok(());
+        return Ok(()); // Blood Moon: a plain Mountain has no enters ability
     }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };
     let Some(f) = i.land_etb else { return Ok(()) };

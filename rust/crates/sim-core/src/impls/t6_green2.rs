@@ -706,14 +706,20 @@ fn rites_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+/// "At the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc": the
+/// condition is checked as the trigger triggers and again as it resolves (an intervening "if"), and the trigger has its
+/// window, so it transforms at its own place among the end-step triggers
 fn rites_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = g.perm(src).owner;
-    if !g.perm(src).on_bf || g.perm(src).phased || g.active != Some(o) || creatures_of_count(g, o) < 4 {
+    let due =
+        |g: &Game| g.perm(src).on_bf && !g.perm(src).phased && g.active == Some(o) && creatures_of_count(g, o) >= 4;
+    if !due(g) || !trigger_window(g, o, Some(src), "transform into Itlimoc, Cradle of the Sun", None)? || !due(g) {
         return Ok(());
     }
     let (cd, tapped) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped);
     crate::engine::zones::leave(g, src)?;
-    g.add_land(o, cd, tapped);
+    let l = g.add_land(o, cd, tapped);
+    crate::cardcode::land_etb(g, o, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())
 }

@@ -36,7 +36,7 @@ is a named constant or a heuristic that no sim has tuned. The first paired run's
 
 ## Accepted limitations
 
-JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A, L-F, L-C1, L-C2, L-D1 and the Lantern policy reach this list; JD re-accepted L9 and the Lantern policy on 2026-12-03 when Tergrid came back; the
+JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A, L-F, L-C1, L-C2 and the Lantern policy reach this list; JD re-accepted L9 and the Lantern policy on 2026-12-03 when Tergrid came back; the
 guide's "What the simulator cannot do yet" states each in plain words). Drana's L4 was accepted
 earlier and is in the guide too.
 
@@ -60,9 +60,6 @@ earlier and is in the guide too.
   trigger. Ticket T7c.
 - **L-C2 (2026-12-02):** Hypnotic Specter triggers on combat damage only (Oracle: any damage to an opponent). Size today:
   zero; nothing in any deck gives it noncombat damage.
-- **L-D1 (2026-12-02, interim until PR3):** Falkenrath Noble does not drain on its own death (1 life each way per Noble
-  death); the same gap exists in Cordial Vampire, Vengeful Bloodwitch, Rundvelt Hordemaster and Butcher of Malakir. Its
-  test is ignored with the PR3 reason (`adv_gix_d`). The first Gix baseline waits on PR3, so no measured run has it.
 - **L9 (2026-12-02, re-accepted 2026-12-03 when Tergrid came back):** Tergrid's steal is inline, not a trigger, so it always beats an
   opponent's own Necropotence even where APNAP would let Necropotence resolve first.
 - **Lantern policy (2026-12-02, re-accepted 2026-12-03):** the AI casts Tergrid's creature face and never Tergrid's Lantern; a
@@ -74,16 +71,16 @@ Accepted by JD on 2026-12-03, practice only (no simulation reaches them):
   stack; the card allows it whenever they have priority. The AI never returns it in this deck (accepted the same day).
 - **P2 (practice):** when an AI controls Gix and a person's creature deals combat damage to one of that AI's opponents, the
   person is asked whether to pay 1 life and draw, with no chance to respond to the trigger first.
-- **P3 (PR3 ticket, the shared modal-land rule):** Fell the Profane // Fell Mire and Witch Enchanter // Witch-Blessed Meadow
-  are tapped a moment after they enter, so a card that watches lands enter sees them untapped. No card in any deck that
-  meets them reads that.
 
 Accepted too but not reaching this list (named in the PR text only): L10 (cards exiled with permission are held in the hand
 list), L-B (one taken card per card id), L-C (other raw-hand choosers can use an exiled card), L-D (Gitrog misses milled
 lands and counts land deaths singly), L-E (discard triggers from a mana ability's cost resolve early).
 
-Fixed, not limits: L2 (AI opponents now choose their discards for a compiled "discards N") and L5 (Gix's draw for
-opposing creatures); L3 does not occur (`adv_fell_mire_from_moonstone_exile`).
+Fixed, not limits: L2 (AI opponents now choose their discards for a compiled "discards N"), L5 (Gix's draw for
+opposing creatures), L-D1 (a dying permanent's own "this creature or another dies" trigger now fires: Falkenrath Noble
+drains on its own death, and so do Cordial Vampire, Vengeful Bloodwitch, Rundvelt Hordemaster and Butcher of Malakir) and
+P3 (Fell Mire and Witch-Blessed Meadow entered tapped a moment late: the land play now takes the tapped state, so the
+land is tapped as it enters, for all modal lands); L3 does not occur (`adv_fell_mire_from_moonstone_exile`).
 
 ## List changes (JD's choices, not simulated)
 
@@ -295,14 +292,32 @@ guard fixture and the changelog were updated together; the plan file `data/plans
 
 ## Engine tickets that touch this deck
 
-- **PR3 (engine correctness, before any baseline):**
-  - the dies look-back: delete the `fire_inner` guard so a dying permanent's non-self triggers fire (Falkenrath Noble's own
-    death); `adv_falkenrath_its_own_death_drains_for_the_ai` is ignored on it;
-  - surveil fires `CardsToGy` on the AI's and a person's path (`adv_doom_whisperer_surveil_to_graveyard_fires_cards_to_gy`
-    is ignored on it);
-  - one `LandFace` rule for every non-land card entering as a land, `mdfc_land_go` on the shared pay-3-life helper
-    (Spelunking, Blood Moon, Thalia and Archon, `life_locked`), and `tapped` passed into the land play instead of tapping
-    the land afterwards.
+- **PR3 (engine correctness): done.** The dies look-back, surveil heard in the graveyard (`zones::surveil_bin`,
+  `heard_in_gy`), one `LandFace` rule in `cardcode::land_etb`, `tapped` passed into the land play, the shared pay-3-life
+  rule for the modal lands (`turn::modal_land_pay3_tapped`), Gamble's and Mardu Charm's discards through
+  `discard_cards`, Tinybones' real end-step trigger, Atzal and Itlimoc as land faces with Growing Rites' trigger window,
+  and the crew taps of Captain America, Living Legend. Tickets it leaves:
+  - surveil skips `put_in_gy` (Blightsteel Colossus is not shuffled back, a flashback mark is not forgotten);
+    `zones::surveil_bin` is the hook point for the graveyard-arrival rule the Karn engine will need;
+  - Rest in Peace is not checked when a card is discarded or milled (`put_in_gy` and `mill` put it in the graveyard), so
+    Tergrid can take a card discarded under it and Syr Konrad pings for it (zur-esper-enchantment-control, t5, meets this
+    deck at t5); surveil checks it;
+  - T-ctl: a hand-written trigger already on the stack is run again from its source as it resolves and reads its
+    controller then, so if the source changed control in between the new controller gets the effect (CR 603.3a; Tinybones,
+    The Raven Man; compiled triggers keep theirs); its repro in `adv_pr3_edges` is ignored;
+  - life loss passed as damage (the `"triggers"` kind) in hand-written triggers, e.g. Marionette Apprentice
+    (`t3_korvold.rs`), `t4.rs` `each_opp_loses`, `fixes.rs`, `rules.rs`, `t0_anikthea.rs`, `human/marvin_hooks.rs`:
+    damage prevention, Phyrexian Unlife and the damage multipliers apply to it;
+  - Blood Moon is checked before an opposing Thalia, Heretic Cathar or Archon of Emeria, so a nonbasic land enters
+    untapped under both (`turn::land_enters_tapped`, `turn::modal_land_pay3_tapped`); no deck holds Thalia or Archon;
+  - `kefka::surveil` (Corroding Dragonstorm, Grave Researcher) chooses for a person by the AI rule (no deck holds either);
+  - other graveyard arrivals fire no `CardsToGy`: `human/choices.rs` `fill` (Entomb, Buried Alive, Unmarked Grave, Grisly
+    Salvage), the `ai/pool.rs` and `ai/mod.rs` direct pushes, and `mill` fires before it moves its cards;
+  - `mardu_discard_value` counts the raw hand (L-C);
+  - modal cards whose land face is never played (Sink into Stupor, Emeria's Call);
+  - Rundvelt Hordemaster's dies trigger draws a card; Oracle exiles the top card and lets you cast it until the end of your next
+    turn if it is a Goblin creature card (compiled data; its record is Approximate since this PR; krenko-mono-red-goblins, t4);
+  - Captain America, Living Legend's untap is inline, not a trigger.
 - **T6s:** the stack path (a person seated, or an ability answer in hand) probes every hook: windowless hooks run their
   effect in the probe, some pre-window guards read a resolution-time condition, the probe can flush a nested batch, and some
   hooks write statistics before their window (Garland).
@@ -327,7 +342,8 @@ guard fixture and the changelog were updated together; the plan file `data/plans
 - **T7c:** event batching: compiled triggers fired outside a resolution are flushed one at a time, and the engine's inline
   upkeep effects (the delayed draws of Mishra's Bauble and Arcane Denial) run around the hook batch (L-C1).
 - **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
-  source for the later ones (CR 603.10a).
+  source for the later ones (CR 603.10a). Its repro in `adv_pr3_edges` is ignored on it; PR3 makes the dying source count
+  its own death, not the later ones.
 - **AI scry and surveil with a tiny library:** `topdeck::scry` has no library-size guard.
 - **Practice-UX list:** compiled sacrifice-cost abilities with a target (Death Cultist, Grima Wormtongue) should ask the
   target at activation, with a cancel, as Blightspeaker does; Rankle's modes are asked at resolution, not as the trigger

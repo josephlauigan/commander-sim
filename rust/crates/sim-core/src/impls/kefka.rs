@@ -1284,20 +1284,16 @@ fn dragonstorm_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 pub fn surveil(g: &mut Game, p: PlayerId, n: usize) -> Res {
     let n = n.min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
-    let mut keep = vec![];
+    let (mut keep, mut bin) = (vec![], vec![]);
     for c in top {
-        let bin = wants_gy(g, c) && !g.player(p).hand.iter().any(|&x| x == c) || card_worth(g, p, c, false) <= 6.0;
-        if bin {
-            g.player_mut(p).gy.push(c);
-            crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren)
-        } else {
-            keep.push(c);
-        }
+        let away = wants_gy(g, c) && !g.player(p).hand.iter().any(|&x| x == c) || card_worth(g, p, c, false) <= 6.0;
+        if away { bin.push(c) } else { keep.push(c) }
     }
+    let binned = crate::engine::zones::surveil_bin(g, p, &bin);
     // best card on top (the library's top is its end)
     keep.sort_by(|&a, &b| card_worth(g, p, a, false).total_cmp(&card_worth(g, p, b, false)));
     g.player_mut(p).library.extend(keep);
-    Ok(())
+    crate::engine::zones::heard_in_gy(g, p, binned)
 }
 
 /// **Intellect Devourer**: when it enters, each opponent exiles a card from their hand until it leaves the

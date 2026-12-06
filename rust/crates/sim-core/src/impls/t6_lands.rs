@@ -678,8 +678,9 @@ fn mount_wipe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== modal double-faced spell // land
 /// The back faces of Shatterskull Smashing and Razorgrass Ambush are lands, but the card data has them as spells (the
 /// engine's land play only takes cards with the land flag). So the AI plays them as lands through `hand_options`: a
-/// land option when it still has its land drop, holds no other land and has fewer than 4 lands. The land comes in
-/// untapped only if the AI pays 3 life (`turn::pays_for_land`, as for any pay-3-life land); the colour comes from
+/// land option when it still has its land drop, holds no other land and has fewer than 4 lands. They enter as the land
+/// face (`cardcode::land_etb`: the one LandFace rule) and untapped only if 3 life is paid, by the shared pay-3-life rule
+/// (`turn::modal_land_pay3_tapped`: the AI decides by `turn::pays_for_land`, a person is asked); the colour comes from
 /// `land_cols`. See engine-needs-lands.md for the missing engine side (the normal land play, the human's choices).
 const SHATTERSKULL: [&str; 2] = ["Shatterskull Smashing", "Shatterskull Smashing // Shatterskull, the Hammer Pass"];
 const RAZORGRASS: &str = "Razorgrass Ambush // Razorgrass Field";
@@ -712,18 +713,15 @@ pub(crate) fn mdfc_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    // "As this land enters, you may pay 3 life. If you don't, it enters tapped."
-    let paid = crate::engine::turn::pays_for_land(g, p, c, 3);
-    if paid {
-        lose_life(g, p, 3, Some(p), "other", None)?;
-    }
-    crate::engine::turn::play_land_card(g, p, c, "plays")?;
+    // "As this land enters, you may pay 3 life. If you don't, it enters tapped." (the shared rule: a person is asked)
+    let name = g.db.get(c).name.to_string();
+    let face = name.split_once(" // ").map_or(name.as_str(), |(_, back)| back);
+    let tapped = crate::engine::turn::modal_land_pay3_tapped(g, p, c, face)?;
+    crate::engine::turn::play_land_card_tapped(g, p, c, "plays", Some(tapped))?;
     if let Some(&l) = g.player(p).lands.last().filter(|&&l| g.perm(l).card() == c) {
-        if !paid {
-            g.perm_mut(l).tapped = true;
-        }
         traitors_check(g, p, l)?;
     }
+    crate::engine::life::check_state(g)?; // paying the life to 0 is lost at once
     Ok(true)
 }
 

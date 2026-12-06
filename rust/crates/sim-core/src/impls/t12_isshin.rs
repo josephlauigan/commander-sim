@@ -285,7 +285,16 @@ fn ascension_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Play
                 };
                 crate::dsl::run_trigger(g, o, m, c, idx, &ctx)?;
             }
-            AtkTrig::Hook => run_hook(g, m, Event::Attack, &Call::Attack { p, atk: atk.to_vec(), d })?,
+            AtkTrig::Hook => {
+                // the copy counts the attack as the copied card does (`CardImpl::attack_counts`)
+                let call = Call::Attack { p, atk: atk.to_vec(), d };
+                let narrowed = g
+                    .perm(m)
+                    .cd
+                    .and_then(|c| g.registry.get(c).copied())
+                    .and_then(|imp| crate::engine::hooks::attack_for(g, m, &imp, &call));
+                run_hook(g, m, Event::Attack, narrowed.as_ref().unwrap_or(&call))?
+            }
         }
     }
     Ok(vec![])
