@@ -337,7 +337,18 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   it); Linvala and Keeper have a window per ability, so each ability is its own trigger and a copy of one runs only that
   ability. Map's land choice and Keeper's "you may search" for a person are practice items (2d).
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
-- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Includes the known case that two draws held by
+  one resolution both read `draw_n == 2`, so Gleaming Splendor makes two Treasures (ignored test
+  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`).
+- **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
+  the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
+  damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Needs object identity in the pile.
+- **T6r-fastfirst:** on the no-response path the first unprobed hook runs whole, so a Linvala whose second condition becomes
+  true only through a payoff of its own first ability's effect makes its Angel anyway (CR 603.4; ignored test
+  `first_fast_path_linvala_cannot_enable_its_other_ability_retroactively`). Synthetic fixture; no deck card is known to do this.
+- **Step 2a-1 fix pass (Sol's adversarial review):** Growing Rites transforms under the permanent's current controller;
+  Keeper of the Accord and Gleaming Splendor resolve after their source left (CR 113.7a); Pestilence's old controller
+  does not sacrifice a permanent it no longer controls (CR 603.3a, 701.21a).
 - **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response
   path, reverse queue order on the stack path).
 - **T7c:** event batching: compiled triggers fired outside a resolution are flushed one at a time, and the engine's inline

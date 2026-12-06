@@ -168,6 +168,13 @@ Trigger order and timing:
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
+  Includes: two draws held by one resolution both read `draw_n == 2` (Gleaming Splendor makes two Treasures).
+- T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
+  turn is still read as exiled at cleanup (CR 400.7). Decks: none (pool card only). Status: ticket. Source: `adv_2a1_cards.rs`
+  `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`.
+- T6r-fastfirst - on the no-response path the first unprobed hook runs whole, so an ability whose second condition becomes true only
+  through its own first ability's payoff can fire retroactively (CR 603.4); synthetic fixture only. Status: ticket. Source:
+  `adv_2a1_cards.rs` `first_fast_path_linvala_cannot_enable_its_other_ability_retroactively`.
 - T7c - event batching: compiled triggers are flushed one at a time outside a resolution, and inline upkeep effects run in fixed
   order, so one event's triggers do not all go into one batch. Decks: gix (Asylum Visitor against an opponent's inline delayed draw
   such as Mishra's Bauble, which is in urza-mono-blue-artifacts at t5: it misses a draw only when that draw fills an empty hand first). Status: ticket; the narrower L-C1 wording was
