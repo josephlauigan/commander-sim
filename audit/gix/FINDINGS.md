@@ -306,6 +306,18 @@ guard fixture and the changelog were updated together; the plan file `data/plans
 - **T6s:** the stack path (a person seated, or an ability answer in hand) probes every hook: windowless hooks run their
   effect in the probe, some pre-window guards read a resolution-time condition, the probe can flush a nested batch, and some
   hooks write statistics before their window (Garland).
+- **T6r-map:** Archaeomancer's Map (`impls/bulk_white.rs`): the hook returns before its window when no land is in hand, so a probe
+  would drop a valid trigger (the condition is the opponent's land count; the land choice is at resolution). It is not flagged
+  and keeps main's behaviour. Fix with step 2a (T6s): a window before the effect and its guard moved after it, then flag it.
+- **T6r-valakut:** Valakut Exploration (`impls/rules2.rs`): an earlier end-step ability can add to its exile pile (landfall) and the
+  hook has no trigger-time check; it clears the pile before any window. Not flagged. Fix with step 2a (T6s): a window before
+  the effect and its guard moved after it, then flag it.
+- **T6r-pestilence:** Pestilence (`impls/sephfs_cards.rs`): no trigger-time check and no window, so it can trigger after the last
+  creature leaves, and a probe would sacrifice it. Not flagged. Fix with step 2a (T6s): a window before the effect and its guard
+  moved after it, then flag it.
+- **T6r-linvala:** Linvala, the Preserver (`impls/t0_giada.rs`): two independent intervening-if abilities (life gain, Angel token)
+  share one hook, so one probe keeps both when only the first condition held. It is flagged (the probe stops at the first
+  window and keeps the hook, as on main). Fix with step 2a (T6s): separate trigger-time eligibility for each ability.
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
 - **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
 - **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response

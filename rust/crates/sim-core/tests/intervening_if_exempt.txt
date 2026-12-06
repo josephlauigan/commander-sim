@@ -6,7 +6,7 @@
 #   windowless until PR3                       Growing Rites of Itlimoc only (removed when PR3 lands)
 #   no Oracle text in scryfall_cache.json
 #   windowless, not probeable in PR4 (ticket T6s): <why>   a hook with no trigger_window: a probe would run its effect
-# (one line, Pestilence: see the PR4 handoff, open question 1)
+#   unresolved T6 residual: <why>; ticket T6r-<name>   a hook that cannot be flagged today: its guard or effect is wrong for a probe
 
 # ---- fixed at the event: a fact about the event or its object that cannot change before the batch resolves
 Alania, Divergent Storm | fixed at the event: "Whenever you cast a spell, if it's the first instant spell, the first sorcery spell, or the first Otter spell other than Alania you've cast this turn"
@@ -31,11 +31,14 @@ Vision, Synthezoid Avenger | fixed at the event: "Whenever a player casts a spel
 
 # ---- can only turn false: read again as it resolves
 Tombstone Stairwell | can only turn false: "At the beginning of each upkeep, if this enchantment is on the battlefield"
-Valakut Exploration | can only turn false: "At the beginning of your end step, if there are cards exiled with this enchantment" (nothing in an end-step batch adds to its pile; it only loses cards)
 
 # ---- the hook is another ability
 Jocasta, Automaton Avenger | the hook is another ability: combat_damage (the +1/+1 counter; the return from the graveyard is inline, cloud.rs jocasta_attack)
 
 # ---- windowless
 Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun | windowless until PR3
-Pestilence | windowless, not probeable in PR4 (ticket T6s): "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment"; pest_end has no trigger_window, so a probe would sacrifice it
+
+# ---- unresolved T6 residual: fix with step 2a (T6s), then flag
+Archaeomancer's Map | unresolved T6 residual: "Whenever a land an opponent controls enters, if that player controls more lands than you"; the hook returns before its window when no land is in hand, so a probe would drop a valid trigger; ticket T6r-map
+Pestilence | unresolved T6 residual: "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment"; pest_end has no trigger_window and no trigger-time check, so a probe would sacrifice it and it can trigger retroactively; ticket T6r-pestilence
+Valakut Exploration | unresolved T6 residual: "At the beginning of your end step, if there are cards exiled with this enchantment"; an earlier end-step ability can add to the pile (landfall), and the hook has no trigger-time check or window (it clears the pile before one); ticket T6r-valakut

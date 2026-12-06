@@ -211,7 +211,7 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T3: the changeling type list lacks Hydra.
 - T4: the subtype reader ignores face-down creatures.
 - T5: no general last-known information: a dying creature loses its equipped bonus before its dies trigger reads it.
-- T6: fixed (PR4) for hooks with an intervening "if" (CR 603.4, listed in `impls/intervening_if.rs`). On the stack path (a person seated, or an ability answer in hand), the remaining defect is ticket T6s.
+- T6: fixed (PR4) for hooks with an intervening "if" (CR 603.4, listed in `impls/intervening_if.rs`). On the stack path (a person seated, or an ability answer in hand), the remaining defect is ticket T6s. Four hooks are not (or only partly) covered: tickets T6r-map, T6r-valakut, T6r-pestilence, T6r-linvala (audit/gix/FINDINGS.md).
 - T7: fixed (PR4).
 - T8: block triggers bypass the trigger-copier extras (Roaming Throne).
 - T9: Sphere of Safety counts itself but not a phased enchantment.

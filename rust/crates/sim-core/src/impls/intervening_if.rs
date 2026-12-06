@@ -52,8 +52,6 @@ pub const INTERVENING_IF: &[(&str, Event)] = &[
     ("Triskaidekaphile", Event::Upkeep),
     // "At the beginning of your end step, if you control three or more permanents you don't own, draw three cards."
     ("Agent of Treachery", Event::EndStep),
-    // "Whenever a land an opponent controls enters, if that player controls more lands than you, ..." (its Etb hook is another ability)
-    ("Archaeomancer's Map", Event::Landfall),
     // "Whenever a player attacks one of your opponents, if that opponent has more life than another of your opponents, ..."
     ("Breena, the Demagogue", Event::Attack),
     // "When this creature enters, if you control another Elf, create a 1/1 green Elf Warrior creature token."

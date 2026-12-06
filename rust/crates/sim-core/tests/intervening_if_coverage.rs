@@ -9,7 +9,7 @@
 //!   text has the template has a flagged event, or a line in `intervening_if_exempt.txt` (`card | reason`).
 //! - Reverse: every `INTERVENING_IF` card has the template.
 //! - Event: where the matching line names an event word, the flagged event is one of its events.
-//! - The exempt file: only the five reasons below, and no stale line (the card has no queued hook, no template match, or
+//! - The exempt file: only the reasons below, and no stale line (the card has no queued hook, no template match, or
 //!   is flagged after all).
 
 use sim_core::hooks::{Event, TRIGGER_EVENTS};
@@ -18,13 +18,14 @@ use sim_core::testkit::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// the reasons an exempt line may give, each followed by what the line adds
-const REASONS: [&str; 6] = [
+const REASONS: [&str; 7] = [
     "fixed at the event: \"",
     "can only turn false: \"",
     "the hook is another ability: ",
     "windowless until PR3",
     "windowless, not probeable in PR4 (ticket T6s): ",
     "no Oracle text in scryfall_cache.json",
+    "unresolved T6 residual: ",
 ];
 
 /// the lines of a card's Oracle text, reminder text dropped; `None` when the cache has no entry
