@@ -331,7 +331,7 @@ Urborg, Tomb of Yawgmoth, Cabal Coffers, Takenuma, Abandoned Mire, Castle Locthw
 Thirty-four lands tap for {B} on their own; Cabal Coffers ({2}, {T}: {B} for each Swamp you control) is the thirty-fifth.
 Mox Diamond makes {B} too, so the deck has 35 black sources before Cabal Coffers (Bog Witch turns {B}
 and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless mana only, Priest of Gix adds {B}{B}{B} once, when it enters,
-and Priest of Yawgmoth turns a sacrificed artifact into {B}.
+and Priest of Yawgmoth turns a sacrificed artifact into {B} for each point of its mana value.
 
 - **Tapped lands:** Barren Moor, Polluted Mire and Desert of the Glorified always enter tapped; each has cycling
   ({B}, {2} and {1}{B}) and is a discard outlet, so on a hand that has enough lands cycle it instead of playing it. Castle
@@ -366,7 +366,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (30).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Beast of Burden, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Priest of Gix, Priest of Yawgmoth, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk, Varragoth Bloodsky Sire.
+**Creatures (30).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Beast of Burden, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Priest of Gix, Priest of Yawgmoth, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk, Varragoth Bloodsky Sire
 
 **Planeswalkers (2).** Liliana of the Veil, Liliana the Last Hope
 
