@@ -1404,7 +1404,9 @@ fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     super::mana::pay_from_pool(g, p, 2, "");
     crate::glog!(g, "  {} cycles {}", pname(g, p), cname(g, c));
     crate::engine::zones::discard_cards(g, p, &[c])?; // a discard: the payoffs and Tergrid see it
-    crate::engine::zones::draw(g, p, 1, false)?;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        crate::engine::zones::draw(g, p, 1, false)
+    })?;
     Ok(None)
 }
 
@@ -2328,14 +2330,15 @@ pub enum CastTarget {
     Picked(PermId),
 }
 
-/// cards.CAST_TARGET lookup + pick_creature(optional=True, keep=...): only Take Up the Shield is listed
+/// A tagless spell's creature target, chosen before paying its costs.
 pub fn cast_target(g: &Game, p: PlayerId, c: CardId) -> Res<CastTarget> {
-    if &*g.db.get(c).name != "Take Up the Shield" {
-        return Ok(CastTarget::NotNeeded);
-    }
+    let prompt = match &*g.db.get(c).name {
+        "Take Up the Shield" => "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?",
+        "Malakir Rebirth // Malakir Mire" => "Malakir Rebirth: which creature returns tapped when it dies this turn?",
+        _ => return Ok(CastTarget::NotNeeded),
+    };
     let keep =
         |g: &Game, p: PlayerId, m: PermId| !(g.perm(m).owner == p && crate::impls::zur::untargetable_by_you(g, m));
-    let prompt = "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?";
     Ok(match pick_creature(g, p, prompt, false, true, Some(&keep))? {
         Some(t) => CastTarget::Picked(t),
         None => CastTarget::Cancelled,

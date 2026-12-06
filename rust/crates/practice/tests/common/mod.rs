@@ -93,9 +93,9 @@ fn server_in(cali_fixture: bool) -> Option<Server> {
 /// return its `host:port`, saves and images folders.
 fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
     use practice::server::{self, Config};
-    static RUST: std::sync::OnceLock<(String, PathBuf, PathBuf)> = std::sync::OnceLock::new();
-    Some(
-        RUST.get_or_init(|| {
+    static RUST: std::sync::OnceLock<(bool, (String, PathBuf, PathBuf))> = std::sync::OnceLock::new();
+    Some({
+        let (started_with_cali, dirs) = RUST.get_or_init(|| {
             let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
             let real = root.join("data");
             let tmp = std::env::temp_dir().join(format!("practice-test-{}", std::process::id()));
@@ -135,10 +135,14 @@ fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
                 .expect("start the Rust server");
             let addr = format!("127.0.0.1:{}", h.port);
             std::mem::forget(h);
-            (addr, data.join("saves"), data.join("images"))
-        })
-        .clone(),
-    )
+            (cali_fixture, (addr, data.join("saves"), data.join("images")))
+        });
+        assert_eq!(
+            *started_with_cali, cali_fixture,
+            "shared Rust test server configuration mismatch: started with cali_fixture={started_with_cali}, requested cali_fixture={cali_fixture}"
+        );
+        dirs.clone()
+    })
 }
 
 impl Server {

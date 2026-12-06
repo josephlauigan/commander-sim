@@ -315,8 +315,8 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Swamp",
             "Demonic Tutor",
             "Dark Ritual",
-            "Gray Merchant of Asphodel",
-            "Read the Bones",
+            "Bloodthirsty Conqueror",
+            "Phyrexian Arena",
             "Night's Whisper",
         ],
     );
