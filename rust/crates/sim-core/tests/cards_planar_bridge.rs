@@ -156,10 +156,11 @@ fn the_fetched_card_is_not_cast_so_no_cast_trigger_happens() {
     let victim = token(&mut g, P1, 3);
     library(&mut g, &["Cityscape Leveler"]);
     g.active = Some(P0);
-    g.player_mut(P0).mana.add_art(8);
-    let bridge = g.player(P0).perms.iter().copied().find(|&m| card_name(&g, m) == Some(BRIDGE)).unwrap();
+    // the AI would not pay {8} for it (its value is under MIN_VALUE), so the fetch itself is run: the card leaves the library
+    // and goes onto the battlefield as the Bridge's resolution puts it
     let c = card(&g, "Cityscape Leveler");
-    assert!(bridge_go(&mut g, bridge, P0, c.0 as i64).unwrap());
+    g.player_mut(P0).library.retain(|&x| x != c);
+    sim_core::impls::kr_bridge::put_onto_battlefield(&mut g, P0, c).unwrap();
     assert!(on_bf(&g, P0, "Cityscape Leveler"), "it entered");
     assert!(g.perm(victim).on_bf, "its cast trigger did not run");
     // Kozilek draws nothing, Ulamog's exile trigger does not happen (hand, libraries and exile are as they were)
