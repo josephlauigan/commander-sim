@@ -213,7 +213,7 @@ fn plus_target_gone_does_nothing() {
 }
 
 #[test]
-fn shrink_ends_when_caster_eliminated() {
+fn shrink_lasts_until_the_departed_casters_next_turn_would_begin() {
     let mut g = board();
     let l = perm(&mut g, P0, LH);
     let t = perm(&mut g, P1, "Serra Angel");
@@ -221,7 +221,10 @@ fn shrink_ends_when_caster_eliminated() {
     assert_eq!(epow(&g, t), 2);
     life::eliminate(&mut g, P0);
     assert!(!g.player(P0).alive);
-    assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "the caster left the game: the effect is over");
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "the caster left the game, but its next turn has not begun");
+    // the next round reaches the caster's seat (P0 is first): the turn that would have begun now
+    g.round += 1;
+    assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "the caster's next turn would have begun: the effect is over");
 }
 
 // ================================================================== -2

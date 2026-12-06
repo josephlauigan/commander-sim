@@ -672,3 +672,13 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   `spellbook.rs`). Source: audit/emet_selch/FINDINGS.md:479; audit/karn_reforged/FINDINGS.md:64.
 - CARDGEN-ignored - 62 ignored cardgen tests need `data/knowledge/oracle.json` (run `cardgen bulk-sync`) and are not engine limits.
   Decks: none. Status: n/a. Source: `rust/crates/cardgen/tests`.
+- LX-D04 - two grants of Emrakul, the Exigent Doom's exile ability on one land share one slot (`DataKey::ExigentGrant` holds one owner/object pair),
+  so casting the second player's copy ends the first copy's grant too; it needs two players each exiling their own Emrakul at the same land.
+  Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one). Status: accepted by JD 2026-12-06. Source:
+  `adv_lili2_emrakul.rs` (`two_independent_grants_on_one_land_survive_either_cast_order`, ignored).
+- LX-D08 - animating the target land (Mutavault) in response parks the original land handle behind the animated representation, so Emrakul's
+  exile ability fizzles (no grant, no casting permission). Decks: karn_reforged (the cost, exiling Emrakul, is still paid). Status: accepted by
+  JD 2026-12-06. Source: `adv_lili2_emrakul.rs` (`animated_mutavault_is_still_a_legal_target_land`, ignored).
+- LX-D09 - the grant can reappear on an animated land: casting Emrakul from exile while the granted land is animated misses the parked land, and
+  the land has the grant again after the animation ends. Decks: karn_reforged. Status: accepted by JD 2026-12-06. Source: `adv_lili2_emrakul.rs`
+  (`animating_granted_land_does_not_restart_ended_grant`, ignored).

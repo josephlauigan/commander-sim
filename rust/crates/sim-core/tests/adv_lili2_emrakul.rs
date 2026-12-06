@@ -45,7 +45,6 @@ fn activate(g: &mut Game, c: CardId) {
 }
 
 #[test]
-#[ignore = "BUG: D02: human target list includes own shrouded land"]
 fn hand_ability_cannot_target_own_shrouded_land() {
     // CR 702.18a: shroud stops its controller's targeting too.
     let mut g = board();
@@ -62,7 +61,6 @@ fn hand_ability_cannot_target_own_shrouded_land() {
 }
 
 #[test]
-#[ignore = "BUG: D02: AI targets own shrouded land"]
 fn ai_hand_ability_cannot_target_own_shrouded_land() {
     let mut g = board();
     let land = lands(&mut g, P0, "Wastes", 1, false)[0];
@@ -79,7 +77,6 @@ fn ai_hand_ability_cannot_target_own_shrouded_land() {
 }
 
 #[test]
-#[ignore = "BUG: D02: resolution ignores own land shroud"]
 fn land_gaining_shroud_in_response_fizzles_both_effects() {
     // CR 608.2b: an ability with its only target illegal does not resolve.
     let mut g = board();
@@ -103,7 +100,6 @@ fn own_hexproof_land_is_a_legal_target() {
 }
 
 #[test]
-#[ignore = "BUG: D03: exile ability never pays target land ward"]
 fn opponent_land_ward_must_be_paid() {
     // A land creature can have ward; targeting it still triggers ward (CR 702.21).
     let mut g = board();
@@ -129,7 +125,7 @@ fn opponent_land_ward_must_be_paid() {
 }
 
 #[test]
-#[ignore = "BUG: D08: animated land representation rejected as a target land"]
+#[ignore = "BUG: LX-D08 (accepted limit, JD 2026-12-06): animated land representation rejected as a target land"]
 fn animated_mutavault_is_still_a_legal_target_land() {
     let mut g = board();
     let land = lands(&mut g, P0, "Mutavault", 1, false)[0];
@@ -149,7 +145,7 @@ fn animated_mutavault_is_still_a_legal_target_land() {
 }
 
 #[test]
-#[ignore = "BUG: D09: grant expiration misses an animated land"]
+#[ignore = "BUG: LX-D09 (accepted limit, JD 2026-12-06): grant expiration misses an animated land"]
 fn animating_granted_land_does_not_restart_ended_grant() {
     let mut g = board();
     let land = lands(&mut g, P0, "Mutavault", 1, false)[0];
@@ -161,7 +157,7 @@ fn animating_granted_land_does_not_restart_ended_grant() {
 }
 
 #[test]
-#[ignore = "BUG: D04: second land grant overwrites the first"]
+#[ignore = "BUG: LX-D04 (accepted limit, JD 2026-12-06): second land grant overwrites the first"]
 fn two_independent_grants_on_one_land_survive_either_cast_order() {
     // CR 611.2a: each effect has its own duration. Multiplayer supplies two different owners' copies.
     for first_owner in [P0, P1] {
@@ -180,7 +176,6 @@ fn two_independent_grants_on_one_land_survive_either_cast_order() {
 }
 
 #[test]
-#[ignore = "BUG: D05: printed colored multi-mana ability hides granted colorless option"]
 fn granted_karoo_can_pay_colorless_pips_for_ai() {
     let mut g = board();
     let land = lands(&mut g, P0, "Azorius Chancery", 1, false)[0];
@@ -191,7 +186,6 @@ fn granted_karoo_can_pay_colorless_pips_for_ai() {
 }
 
 #[test]
-#[ignore = "BUG: D05: selecting colorless taps the Karoo for its printed colored pair"]
 fn granted_karoo_can_tap_for_colorless_for_person() {
     let mut g = board();
     let land = lands(&mut g, P0, "Azorius Chancery", 1, false)[0];
@@ -203,7 +197,6 @@ fn granted_karoo_can_tap_for_colorless_for_person() {
 }
 
 #[test]
-#[ignore = "BUG: D06: granted ability incorrectly pays Mana Confluence life cost"]
 fn granted_mana_confluence_does_not_charge_printed_life_cost() {
     // The new {T} ability has no "pay 1 life" cost; the old ability's cost must not run.
     let mut observations = vec![];
@@ -237,7 +230,6 @@ fn granted_city_of_brass_still_deals_tap_damage() {
 }
 
 #[test]
-#[ignore = "BUG: D07: ward sacrifices resolve deaths sequentially instead of simultaneously"]
 fn ward_sacrifices_three_creatures_simultaneously() {
     // CR 603.6c/701.17: Blood Artist dying in the same event as the other two sees all three deaths.
     let mut g = board();
@@ -317,7 +309,6 @@ fn cast_from_hand_library_and_exile_untaps_only_casters_lands() {
 }
 
 #[test]
-#[ignore = "BUG: D10: cast trigger untaps phased-out lands"]
 fn cast_trigger_does_not_untap_a_phased_out_land() {
     // CR 702.26b: phased-out permanents are treated as though they do not exist.
     let mut g = board();

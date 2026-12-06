@@ -66,7 +66,6 @@ fn shrink_survives_source_leaving_for_ai_and_person() {
 }
 
 #[test]
-#[ignore = "BUG: D01: shrink expires on elimination instead of when the next turn would begin"]
 fn shrink_does_not_end_immediately_when_controller_leaves() {
     // CR 800.4: "until your next turn" survives the player's departure until that turn would begin.
     let mut g = board();
@@ -152,7 +151,6 @@ fn three_emblems_count_each_resolution_and_ignore_phased_zombies() {
 }
 
 #[test]
-#[ignore = "BUG: D11: shared mill helper resolves Konrad triggers before the return choice"]
 fn minus_two_returns_before_mill_triggers_resolve() {
     // CR 603.3/608.2: the mill trigger cannot resolve in the middle of the loyalty ability.
     let mut g = board();

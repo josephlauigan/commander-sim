@@ -7,10 +7,12 @@
 //!   nothing else is. Ward is paid as it resolves (`ward::pay_ward`), or the ability is countered (the loyalty stays
 //!   paid). "Up to one" lets her tick up with no target. The change is `DataKey::PtUntil` on the creature, read by
 //!   `chars::power` and `chars::toughness` (`until_pt`): it holds while the caster's turn count is the one it was made on
-//!   (it ends as the caster's next turn begins) and the caster is still in the game. A creature left at toughness 0 or
-//!   less dies as a state-based action (indestructible included).
+//!   (it ends as the caster's next turn begins). A caster who has left the game has no more turns: the change then holds
+//!   until the round after the one it was made in reaches the caster's seat, where the next turn would have begun (CR 800.4,
+//!   `pt_holds`). A creature left at toughness 0 or less dies as a state-based action (indestructible included).
 //! - **-2: mill two cards, then you may return a creature card from your graveyard to your hand.** The mill goes through
 //!   `zones::mill` (`Event::CardsToGy`: Syr Konrad pings), then the choice is made, so a card just milled can be chosen.
+//!   The mill's triggers wait until the ability has finished (`hold_triggers`, CR 603.3: they go on the stack afterwards).
 //!   The AI declines when nothing in the graveyard scores `LH_RETURN_MIN`; a person may return none.
 //! - **-7: an emblem** ("at the beginning of your end step, create X 2/2 black Zombie creature tokens, where X is two plus
 //!   the number of Zombies you control"): `Player::emblems`, one trigger per emblem at the beginning of its controller's
@@ -72,16 +74,25 @@ fn lib_len(g: &Game, p: PlayerId) -> usize {
 }
 
 // ================================================================== -2/-1 until your next turn
+/// does a change made by `q` on its turn number `t`, in round `round`, still hold: while `q` is in the game, until its turn
+/// count moves on (its next turn begins); once `q` has left the game it has no more turns, so until the place in the turn
+/// order where its next turn would begin (the round after, at its seat: CR 800.4)
+fn pt_holds(g: &Game, q: PlayerId, t: i64, round: i64) -> bool {
+    if g.player(q).alive {
+        return g.player(q).turns as i64 == t;
+    }
+    let r = g.round as i64;
+    r <= round || (r == round + 1 && g.active.is_some_and(|a| a.0 < q.0))
+}
+
 /// the change `DataKey::PtUntil` puts on m now: (power, toughness). An entry is `[caster, the caster's turn count it was
-/// made on, power, toughness]`; it holds while that turn count is still the caster's current one (`Player::turns` goes up
-/// as the caster's next turn begins) and the caster is in the game.
+/// made on, the round it was made in, power, toughness]`; it holds as `pt_holds` says.
 pub fn until_pt(g: &Game, m: PermId) -> (i32, i32) {
     let Some(Val::List(v)) = g.perm(m).data.get(DataKey::PtUntil) else { return (0, 0) };
     let (mut dp, mut dt) = (0i32, 0i32);
-    for e in v.chunks_exact(4) {
-        if let [Val::Player(q), Val::Int(t), Val::Int(a), Val::Int(b)] = e
-            && g.player(*q).alive
-            && g.player(*q).turns as i64 == *t
+    for e in v.chunks_exact(5) {
+        if let [Val::Player(q), Val::Int(t), Val::Int(r), Val::Int(a), Val::Int(b)] = e
+            && pt_holds(g, *q, *t, *r)
         {
             dp = dp.saturating_add(*a as i32);
             dt = dt.saturating_add(*b as i32);
@@ -95,14 +106,20 @@ pub fn pt_until_next_turn(g: &mut Game, caster: PlayerId, m: PermId, dp: i32, dt
     let turns = g.player(caster).turns as i64;
     let mut v: Vec<Val> = match g.perm(m).data.get(DataKey::PtUntil) {
         Some(Val::List(v)) => v
-            .chunks_exact(4)
-            .filter(|e| matches!(e, [Val::Player(q), Val::Int(t), ..] if g.player(*q).alive && g.player(*q).turns as i64 == *t))
+            .chunks_exact(5)
+            .filter(|e| matches!(e, [Val::Player(q), Val::Int(t), Val::Int(r), ..] if pt_holds(g, *q, *t, *r)))
             .flatten()
             .cloned()
             .collect(),
         _ => vec![],
     };
-    v.extend([Val::Player(caster), Val::Int(turns), Val::Int(dp as i64), Val::Int(dt as i64)]);
+    v.extend([
+        Val::Player(caster),
+        Val::Int(turns),
+        Val::Int(g.round as i64),
+        Val::Int(dp as i64),
+        Val::Int(dt as i64),
+    ]);
     g.perm_mut(m).data.set(DataKey::PtUntil, Val::List(v));
     g.bf_ver += 1;
 }
@@ -238,15 +255,30 @@ pub fn return_card(g: &mut Game, p: PlayerId, c: CardId) {
     }
 }
 
-/// the AI's -2 as it resolves: mill two, then return the best creature card if it is worth it
-fn minus2_eff(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    mill(g, p, 2)?;
-    if let Some((c, s)) = best_return(g, p)
-        && s >= LH_RETURN_MIN
-    {
-        return_card(g, p, c);
+/// run `f` (the -2's mill and return) with the triggers it causes held back: they go on the stack once the ability has
+/// finished (CR 603.3 and 608.2), not in the middle of it, so Syr Konrad's pings land after the return choice
+pub fn hold_triggers(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
+    g.resolving += 1;
+    let r = f(g);
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
+}
+
+/// the AI's -2 as it resolves: mill two, then return the best creature card if it is worth it
+fn minus2_eff(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    hold_triggers(g, |g| {
+        mill(g, p, 2)?;
+        if let Some((c, s)) = best_return(g, p)
+            && s >= LH_RETURN_MIN
+        {
+            return_card(g, p, c);
+        }
+        Ok(())
+    })
 }
 
 // ================================================================== -7: the emblem

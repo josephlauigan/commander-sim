@@ -274,6 +274,28 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
     Ok(())
 }
 
+/// actor sacrifices everything the ward asked for at once (CR 701.17: one cost, one event; CR 603.10a: a permanent that
+/// leaves with the others sees them leave). One batch of its own, and the triggers wait until all have left. A Blood
+/// Artist or Zulaport Cutthroat counts the deaths that happen while it is still on the battlefield (`zones::die`), so the
+/// permanents that watch others die go last and see all the rest, whatever order they were picked in.
+fn sacrifice_all(g: &mut Game, actor: PlayerId, mut chosen: Vec<Fodder>) -> Res {
+    chosen.sort_by_key(|f| matches!(f, Fodder::Perm(x) if card_tag(g, *x, Tag::Bartist) || card_tag(g, *x, Tag::Drain)));
+    for &f in &chosen {
+        crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
+    }
+    g.batch += 1;
+    let prev_batch = g.cur_batch.replace(g.batch);
+    g.resolving += 1;
+    let done = chosen.iter().try_for_each(|&f| sacrifice_fodder(g, actor, f));
+    g.resolving -= 1;
+    g.cur_batch = prev_batch;
+    done?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
 /// Ward—Sacrifice n permanents, paid by `actor` for the spell or ability that targets m. False: it is not paid (it cannot
 /// be, the person lets it be countered, or the AI judges m not worth what it would lose), so the spell or ability is
 /// countered. The AI pays only when the cost is below what it values m at (`pval`), as for Valgavoth's.
@@ -295,19 +317,13 @@ fn pay_sac_ward(g: &mut Game, actor: PlayerId, m: PermId, n: usize) -> Res<bool>
             };
             chosen.push(left.remove(k));
         }
-        for f in chosen {
-            crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
-            sacrifice_fodder(g, actor, f)?;
-        }
+        sacrifice_all(g, actor, chosen)?;
         return Ok(true);
     }
     let Some((chosen, cost)) = ai_fodder(g, actor, n) else { return Ok(false) };
     if cost >= pval(g, m) {
         return Ok(false);
     }
-    for f in chosen {
-        crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
-        sacrifice_fodder(g, actor, f)?;
-    }
+    sacrifice_all(g, actor, chosen)?;
     Ok(true)
 }

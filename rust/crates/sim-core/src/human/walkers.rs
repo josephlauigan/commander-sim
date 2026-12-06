@@ -800,17 +800,20 @@ fn lh_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
 /// -2: mill two cards, then the person may return a creature card from their graveyard (one just milled too)
 fn lh_minus2(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     go(move |g| {
-        crate::engine::zones::mill(g, p, 2)?;
-        let cands = lh::gy_creatures(g, p);
-        if cands.is_empty() {
-            return Ok(());
-        }
-        let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
-        let prompt = "Liliana, the Last Hope -2: return which creature card from your graveyard to your hand?";
-        if let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("return none"), None)? {
-            lh::return_card(g, p, cands[k]);
-        }
-        Ok(())
+        // the mill's triggers (Syr Konrad) wait until the return has been chosen
+        lh::hold_triggers(g, |g| {
+            crate::engine::zones::mill(g, p, 2)?;
+            let cands = lh::gy_creatures(g, p);
+            if cands.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
+            let prompt = "Liliana, the Last Hope -2: return which creature card from your graveyard to your hand?";
+            if let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("return none"), None)? {
+                lh::return_card(g, p, cands[k]);
+            }
+            Ok(())
+        })
     })
 }
 

@@ -14,8 +14,10 @@
 //!   activation; the card waits in the real exile zone as an object with `ExileObj::may_cast` (the permission belongs to the
 //!   object: it dies with it, a card exiled again by something else is not castable). As the ability resolves the land gets
 //!   `DataKey::ExigentGrant` (`engine/mana.rs` reads it: the land also taps for {C}{C}, painless, unrestricted); if the
-//!   target land is gone then, the ability does nothing, and the card stays exiled with no permission (both sentences are the
-//!   ability's effect). The grant ends when THIS object is cast from exile (`grant_ends`, called by
+//!   target land is gone then, or is no longer a legal target (shroud, also on the controller's own land; an opponent's
+//!   hexproof), the ability does nothing, and the card stays exiled with no permission (both sentences are the ability's
+//!   effect). An opponent's land with ward is paid for as the ability resolves (`ward::pay_ward`): unpaid, the same
+//!   (the cost, the exile and the {3}, stays paid). The grant ends when THIS object is cast from exile (`grant_ends`, called by
 //!   `generic_paths::warp_leaves_exile` after the cost is paid, so the granted land can pay for Emrakul itself); the land's
 //!   data goes with the land if it leaves. A card that leaves exile any other way leaves the grant on the land for good.
 //! - **Casting from exile**: `generic_paths::exile_options` (the AI) and `warped_in_exile` / `check_cast_warp` (a person,
@@ -24,6 +26,7 @@
 //! The AI's numbers are PROVISIONAL (named consts, to be tuned from the paired run).
 
 use super::t6_stax::needle_stops;
+use super::vondam_elspeth::may_target;
 use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana_spell};
 use crate::engine::pool::Restr;
@@ -67,8 +70,8 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     for l in g.player(p).lands.clone() {
-        if !g.perm(l).tapped {
-            continue;
+        if !g.perm(l).tapped || g.perm(l).phased {
+            continue; // a phased-out land is treated as though it does not exist (CR 702.26b)
         }
         let stun = g.perm(l).data.int(DataKey::Stun);
         if stun > 0 {
@@ -88,13 +91,14 @@ fn prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 }
 
 // ================================================================== the grant
-/// the lands a person may target: any land on the battlefield, an opponent's too unless it can't be targeted
+/// the lands a person may target: any land on the battlefield that p may target (shroud stops p's own land too; hexproof
+/// only an opponent's)
 fn target_lands(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.lands.iter().copied())
-        .filter(|&l| live(g, l) && (g.perm(l).owner == p || !crate::engine::values::untargetable(g, l)))
+        .filter(|&l| live(g, l) && may_target(g, p, l))
         .collect()
 }
 
@@ -113,7 +117,7 @@ fn grant_gain(g: &Game, p: PlayerId, l: PermId) -> i32 {
 fn ai_land(g: &Game, p: PlayerId) -> Option<PermId> {
     let mut best: Option<(PermId, f64)> = None;
     for &l in &g.player(p).lands {
-        if !live(g, l) || exigent_granted(g, l) {
+        if !live(g, l) || exigent_granted(g, l) || !may_target(g, p, l) {
             continue;
         }
         let name = &*g.db.get(g.perm(l).card()).name;
@@ -152,8 +156,12 @@ pub fn grant_resolves(g: &mut Game, p: PlayerId, id: crate::engine::exile::Exile
         crate::glog!(g, "    the target land is gone: Emrakul's ability does nothing");
         return Ok(());
     }
-    if g.perm(land).owner != p && crate::engine::values::untargetable(g, land) {
+    if !may_target(g, p, land) {
         crate::glog!(g, "    the target land is no longer legal: Emrakul's ability does nothing");
+        return Ok(());
+    }
+    // an opponent's land with ward: the ability is countered unless the ward is paid (the cost stays paid)
+    if !crate::engine::ward::pay_ward(g, p, land)? {
         return Ok(());
     }
     g.player_mut(p).exile.set_may_cast(id);
@@ -236,7 +244,9 @@ fn exile_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let land = if is_human(g, p) {
         let lands = target_lands(g, p);
         if lands.is_empty() {
-            return Ok(false);
+            // no land p may target: nothing is paid and nothing happens (backed out, as a cancel is: `alt::run`)
+            crate::glog!(g, "  {} has no land to target for Emrakul's ability", g.player(p).name);
+            return Ok(true);
         }
         let labels: Vec<String> =
             lands.iter().map(|&l| legal::describe_target(g, p, crate::human::Target::Perm(l))).collect();
