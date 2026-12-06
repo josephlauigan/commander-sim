@@ -47,6 +47,7 @@
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
 1 Mox Jasper (tdm) 325
+1 Mox Tantalite (mh1) 226
 1 Nibelheim Aflame (fin) 339
 1 Niv-Mizzet, the Firemind (p30a) 14
 1 Overgrown Tomb (trk) 289
@@ -84,7 +85,6 @@
 1 Talisman of Curiosity (pip) 245
 1 Talisman of Hierarchy (h1r) 36
 1 Terror of the Peaks (pspl) 1
-1 The One Ring (hoc) 44
 1 The Theorist, Jace Beleren (fra) 363
 1 The Ur-Dragon (sld) 11
 1 Thundermaw Hellkite (scd) 164

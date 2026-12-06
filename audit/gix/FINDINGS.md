@@ -265,6 +265,34 @@ Opus was consulted on 2026-12-05 (`/tmp/handoff/opus-final-pairs.md`) and rated 
 
 KB: `scripts/cardgen find --name NAME --full` for Liliana, the Last Hope, Priest of Gix, Jet Medallion, Sword of Light and Shadow, Gix, Yawgmoth Praetor, Necropotence, Bone Miser, Skullclamp, Gray Merchant of Asphodel, Faith of the Devoted, Bog Witch, Urborg Syphon-Mage, Varragoth, Bloodsky Sire, Sword of Feast and Famine, Mask of Memory, Zephyr Boots, Lightning Greaves, Edgar Markov and the removal, tutor and mana cards of the guide's rows (Infernal Grasp, Bitter Triumph, Feed the Swarm, Hero's Downfall, Baleful Mastery, Dismember, Ravenous Chupacabra, Terror, Noxious Gearhulk, Massacre Wurm, Demonic Tutor, Vampiric Tutor, Imperial Seal, Sol Ring, Arcane Signet, Mana Vault, Mox Diamond) (data 2026-11-22; role tags rules-only, unreviewed, not used for any claim); `cardgen ownership --check`, `cardgen validate`.
 
+### 2026-12-05 (latest): Night's Whisper => Dark Confidant (JD's choice, not simulated)
+
+JD chose the swap on 2026-12-05 after a review (Opus, 2026-12-05) and said engine work can wait ("I only want list and document changes for now").
+No command, seed, game count or noise band: nothing was simulated, so there are no numbers. The guide, `data/decks.json`, ownership, printings, the
+guard fixture and the changelog were updated together; the plan file `data/plans/gix.toml` names neither card, so it is unchanged.
+
+- **Night's Whisper => Dark Confidant. Slot for slot:** card flow for card flow, mana value 2 each, no land change, and no count the plan relies on moves
+  (the guide's "Support, tutors and card flow (7)" row stays at 7).
+  - Job lost: a one-shot draw two for 2 life, owned (his second copy stays in the Sheoldred deck).
+  - Job gained: {1}{B} 2/1 Human Wizard: at each upkeep reveal the top card, put it into your hand and lose life equal to its mana value. A repeatable card
+    that is also a body for Skullclamp, Zephyr Boots and Mask of Memory. Skullclamp kills it (an X/1) and draws two cards.
+  - Why this was an upgrade of an owned card: a repeatable card and a body against two cards once. Sign in Blood stays over Night's Whisper because it can aim at an opponent.
+- **Cost, in life:** about 2 a turn on average (the library's mana values total 194 over 99 cards, lands at 0); the highest reveals are 6 (Massacre Wurm,
+  Noxious Gearhulk, Dark Withering, Beast of Burden). The loss is mandatory, which feeds Edgar's Exquisite Blood and Bloodthirsty Conqueror
+  loops and triggers Ob Nixilis, Captive Kingpin on a mana value 1 reveal. Skullclamp it when one half of a loop is out.
+- **Not a draw:** Sheoldred, Consecrated Sphinx and Narset do not see it, and Gix's trigger and the discard payoffs are unaffected. Under Necropotence it
+  puts a card tutored to the top (Vampiric Tutor, Imperial Seal, Varragoth's boast) into your hand at upkeep, in time to cast it that turn, for life equal to its mana value (Necropotence's card waits for the end step and costs 1 life).
+- **Checks (`scripts/cardgen find --name NAME --full`, catalog data 2026-11-22):** Dark Confidant is `legal` in Commander, colour identity B (inside the deck's B),
+  not a Game Changer; Night's Whisper was in the `gix` entry of `data/decks.json` on origin/main (37e1ca63).
+- **Counts after (before), commander not counted, from `data/decks.json` and `data/scryfall_cache.json`:** creatures 31 (30), sorceries 7 (8), Humans 6 (5);
+  nonland cards 65 (65), lands 34 (34); the curve (0: 1, 1: 8, 2: 18, 3: 16, 4: 12, 5: 6, 6 or more: 4), total mana value 194 and average 2.98 are unchanged; Game Changers 9 (9).
+- **Ownership:** Dark Confidant is `proxy`, PROVISIONAL (JD has not said whether he owns it); Night's Whisper's `have` record leaves the Gix section, and the
+  Sheoldred record's `copies` falls from 2 to 1. The printing line for Dark Confidant waits for JD.
+- **Second choice (not made):** Tymna/Thrasios, Hangarback Walker => Dark Confidant, ranked second; its Near-Death Experience, Triskaidekaphile and Doomsday interactions are manageable (order the triggers).
+- **Engine facts (after the verdict; not part of it):** Dark Confidant is Full. A paired run could measure it; none has been made.
+
+- **KB:** `scripts/cardgen find --name NAME --full` for Dark Confidant, Night's Whisper, Sign in Blood, Skullclamp, Necropotence, Narset, Parter of Veils, Consecrated Sphinx, Ob Nixilis, Captive Kingpin and the reveals named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen validate`, `ownership --check`, `audit --mine` and `export --offline` in the worktree.
+
 ## Engine tickets that touch this deck
 
 - **PR3 (engine correctness, before any baseline):**
