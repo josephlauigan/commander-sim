@@ -1,6 +1,6 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Sheoldred, the Apocalypse deck (mono-B draw punisher, key `sheoldred`, tiers
-# t3-t4). Written in Phase 4 PR 7 from its hand AI, played when AI_HAND is off: `sheoldred::sheoldred_prio` and
+# policy (ai/plans.rs `config`). JD's Sheoldred, the Apocalypse deck (mono-B, key `sheoldred`, tiers
+# t3-t4; a draw punisher when this file was written, a combo list since 2026-12-05). Written in Phase 4 PR 7 from its hand AI, played when AI_HAND is off: `sheoldred::sheoldred_prio` and
 # `pkg2_prio` (the prio rules, rescaled under 90), `sheoldred_protect` / `sheoldred_hold` (the holds).
 # No lines: the hand AI has no tutor wish list (its tutors take the highest-priority card, which the prio rules give).
 # 2026-11-01 (audit/sheoldred/plan-file-2026-11-01.md): the card plays the hand AI gated on the deck (`plays`: the X
@@ -17,7 +17,7 @@
 # Blessing's `[[hold]]` (the commander protection hold) is gone with it.
 deck = "sheoldred"
 default = "plan"
-# the card plays her hand AI made through card code (Exsanguinate's main-phase X cast, Peer into the Abyss, the draw
+# the card plays her hand AI made through card code (Peer into the Abyss, the draw
 # lands; Dark Deal and Otherworld Atlas left the deck 2026-11-07), which the generic policy offers for this deck too
 plays = [
     "Torment of Hailfire",

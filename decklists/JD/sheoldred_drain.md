@@ -12,7 +12,7 @@ enchantment answer follows a Lich's Mastery loop, and against decks that kill yo
 | | |
 |---|---|
 | **Commander** | Sheoldred, the Apocalypse ({2}{B}{B}, 4/5 deathtouch, black) |
-| **Bracket** | 4 (7 Game Changers: The One Ring, Demonic Tutor, Vampiric Tutor, Orcish Bowmasters, Grim Monolith, Imperial Seal, Ancient Tomb; Exquisite Blood or Bloodthirsty Conqueror with Sanguine Bond, Enduring Tenacity, Vito or Marauding Blight-Priest is an infinite drain) |
+| **Bracket** | 4 (7 Game Changers: The One Ring, Demonic Tutor, Vampiric Tutor, Orcish Bowmasters, Grim Monolith, Imperial Seal, Ancient Tomb; Exquisite Blood or Bloodthirsty Conqueror with Sanguine Bond, Enduring Tenacity, Vito, Marauding Blight-Priest, Starscape Cleric or South Wind Avatar is an infinite drain) |
 
 ### The commander
 
@@ -30,10 +30,13 @@ She is the deck's one engine, and she does three jobs:
 
 **Where she is.** She starts in the command zone, so no tutor can find her and she is never in your opening hand. Each
 recast from the command zone costs {2} more per previous cast. When she dies you choose, as she hits the graveyard,
-whether to put her back in the command zone. **Leave her in the graveyard** (or in exile) when a way to bring her back is
-waiting: Yawgmoth's Will (cast her from the graveyard for {2}{B}{B} with no tax), or a return card you cast first (Kaya's
-Ghostform on her, Feign Death, Undying Malice, Malakir Rebirth: each returns her from the graveyard, so the command zone
-would make it fizzle). With none of these, move her to the command zone and pay the tax.
+whether to put her back in the command zone; the choice is made once, as she gets there, and cannot be changed later.
+**Leave her in the graveyard** (or in exile, with Ghostform on her) only when a way to bring her back is ready: Yawgmoth's
+Will in hand with the mana for it ({2}{B}, then {2}{B}{B} with no tax), or a return card that was already on her when she
+died (Kaya's Ghostform attached, or Feign Death, Undying Malice or Malakir Rebirth cast on her earlier that turn: they
+trigger on "dies", so they must be on her first, and each returns her from the graveyard, so the command zone would make it
+fizzle). A return card still in your hand does nothing once she is in the graveyard. With none of these, move her to the
+command zone and pay the tax.
 
 **When to cast her.** Turn 2 with Sol Ring on turn 1 and two Swamps (two lands make {B}{B}, Sol Ring makes {C}{C}), or
 with Dark Ritual and two Swamps. Turn 3 with a rock and three lands (Arcane Signet, Mind Stone, Thought Vessel, Charcoal
@@ -94,9 +97,8 @@ kill turn").
 **The vocabulary.**
 
 - **Starter.** Anything that draws a card or gains life: Phyrexian Arena (each upkeep), Polluted Bonds (an opponent's land
-  drop), Gix (combat damage), Night's Whisper, Temple Bell, Mind Stone, Black Market Connections, Diamond Mare, Leech
-  Collector, Crypt Ghast's extort, Mikokoro, Geier Reach Sanitarium, Bonders' Enclave, or just your draw step with
-  Sheoldred out.
+  drop), Gix (combat damage), Night's Whisper, Temple Bell, Mind Stone, Black Market Connections, Diamond Mare, Crypt Ghast's extort, Mikokoro, Geier Reach Sanitarium, Bonders' Enclave, or just your draw step with
+  Sheoldred out. (Leech Collector's Bloodletting starts the Blood loop but not Mastery: it gains no life and draws nothing.)
 - **Converter.** A card that turns each life gain (or draw) of yours into opponent life loss.
   - **1-point converters** (each opponent loses 1 per gain): Marauding Blight-Priest, **Starscape Cleric** ({1}{B}, flying,
     can't block; offspring {2}{B} adds a second converter) and **South Wind Avatar** ({3}{B}, deathtouch; also gains you the
@@ -117,8 +119,12 @@ kill turn").
 many cards. Whenever you lose life, for each 1 life you lost, exile a permanent you control or a card from your hand or
 graveyard. When Lich's Mastery leaves the battlefield, you lose the game.*
 
-1. With Sheoldred and one converter out, cast Lich's Mastery and start it with any draw or life gain (your own draw step,
-   Arena, Polluted Bonds, a tutor to the top).
+1. With Sheoldred and one converter out, cast Lich's Mastery and start it the same turn with a starter you can use at once:
+   Temple Bell, Mind Stone's cash-in ({1}), Mikokoro or the Sanitarium ({2}), Bonders' Enclave ({3}, with her power of 4),
+   a black spell with Diamond Mare out, Crypt Ghast's extort on any spell, or Night's Whisper (its 2 life exiles 2 cards).
+   Your own draw step, Phyrexian Arena or Polluted Bonds start it only next round, or on an opponent's turn, which leaves
+   Mastery on the table for a full round: use them only when no opponent can answer an enchantment (no open white mana, no
+   Cyclonic Rift). A tutor to the top is not a draw, and its life payment exiles cards.
 2. A draw gains 2, Mastery draws 2, each of those draws gains 2: the chain runs until the library is empty (about 80 cards on
    turns 5 to 7). A draw from an empty library draws nothing, so she does not trigger.
 3. Every card drawn is one converter trigger. A 1-point converter deals about the library size to each opponent: lethal to
@@ -151,9 +157,13 @@ Seven mana (eleven with Sheoldred the same turn); turn 6 or 7. It is a sorcery: 
   mana). With Sheoldred and one 1-point converter out, X is at most your life minus 1 and at most your library: at 41 or
   more life, X = 40 deals 40 to each opponent. With Bloodletter, 21 life is enough.
 - **Stacks with Peer:** cast Peer in the main phase, then Necrologia at the end step for the rest of the library.
+- **With Wound Reflection:** its trigger fires at the beginning of your end step, before you can cast Necrologia. Cast Necrologia
+  with that trigger still on the stack and the trigger counts Necrologia's drain when it resolves (doubled again with
+  Bloodletter); if the trigger resolves first, Necrologia's drain is not repeated this turn.
 - **The X life is a cost.** If it is countered, or Sheoldred is removed in response, you have paid X and sit at 1 life.
-  Cast it only with Defense Grid out, or with Psychosis Crawler out (its damage does not depend on Sheoldred), and with
-  Boots or Coat on her. Choose a smaller X when she is exposed.
+  Counterspell cover is Defense Grid; cover against removal on Sheoldred is Psychosis Crawler out (its damage does not
+  depend on Sheoldred), Boots or Coat on her. Cast it with the Grid out and one of those, and choose a smaller X when she is
+  exposed.
 - **Do not use it under Lich's Mastery:** each point of life paid exiles a card.
 
 #### Line 4: Memory Jar + a doubler + a converter
@@ -171,7 +181,7 @@ the old hand back). With Sheoldred out, cast it and crack it in the same turn, i
 
 **Damnable Pact** ({X}{B}{B} sorcery): *target player draws X cards and loses X life.* Aimed at yourself with Sheoldred out,
 each card gains you 2 and the spell costs 1, so you gain X net. The kill scales with mana: with two converters and Bloodletter
-about 12 mana, with one converter about 22. It is a turn-8-or-later line and a dig engine before then. The X life is lost as
+about 12 mana, with one converter and Bloodletter about 22 (one converter alone needs X = 40). It is a turn-8-or-later line and a dig engine before then. The X life is lost as
 the spell resolves, before her gains, so keep X below your life total. Aimed at an opponent it is reach for one player (each
 card costs them 3 with Sheoldred out), but it hands them X cards, so never aim it at an opponent with no punisher out.
 
@@ -202,8 +212,8 @@ Two kinds of card make a loop that needs no Sheoldred.
 3. Cheap starters: Sheoldred's trigger in anyone's draw step, Polluted Bonds, a 1-point converter, Leech Collector, a draw
    off Mind Stone with Sheoldred out, Ob Nixilis's landfall with Exquisite Blood out.
 
-Mana: Blood 5, Bond 5, Tenacity 4, Vito or Blight-Priest 3. The cheapest pair is a Blood half and Vito or Blight-Priest (8
-mana). Cast a cheap Bond half early, and the Blood half last, when the table is tapped low. Pick the Blood half by what the
+Mana: Blood 5, Bond 5, Tenacity 4, Vito or Blight-Priest 3, Starscape Cleric 2. The cheapest pair is a Blood half and Starscape
+Cleric (7 mana). Cast a cheap Bond half early, and the Blood half last, when the table is tapped low. Pick the Blood half by what the
 table holds: Exquisite Blood is an enchantment (it dodges creature removal and sweepers), Bloodthirsty Conqueror is a
 creature (it dodges counters aimed at noncreature spells and enchantment removal). Destroy any piece while a trigger is on
 the stack and the loop stops after that trigger. This is the line to switch to when Sheoldred keeps being removed: send the
@@ -239,7 +249,8 @@ to tutor for"). K'rrik fits once Sheoldred is out and your life is high.
   free draw a turn for a net +1 life; with Mastery out it starts the loop at your upkeep for no mana, before the draw step; with
   a 1-point converter out each upkeep costs every opponent 1.
 - **Temple Bell** and **Mikokoro, Center of the Sea** / **Geier Reach Sanitarium** (lands): each player draws, at will. Use
-  them at an opponent's end step so you keep your mana. With Sheoldred out each opponent loses 2 per card.
+  them at an opponent's end step so you keep your mana (with Bloodletter out, on your own turn instead: each card costs them 4). With
+  Sheoldred out each opponent loses 2 per card.
 - **Night's Whisper**, **Black Market Connections** (a card each turn for 2 life), **The One Ring** ({4}, indestructible; protection
   from everything for you until your next turn when it is cast, then {T}: add a burden counter and draw a card per counter,
   for 1 life per counter each upkeep; each draw is 2 life back with Sheoldred),
@@ -268,7 +279,7 @@ to tutor for"). K'rrik fits once Sheoldred is out and your life is high.
 **Toxic Deluge** ({2}{B}, sorcery): pay X life, all creatures get -X/-X until end of turn. It hits your own creatures too: X = 4
 kills every creature with toughness 4 or less and leaves Sheoldred (4/5) alive as a 0/1, and Crypt Ghast, K'rrik and the
 converters die. It is the list's only sweeper. **Yawgmoth's Will** ({2}{B}, sorcery): until end of turn you may play lands and
-cast spells from your graveyard; cards that would go to your graveyard are exiled. Replay a spent Mastery, Peer or Jar, the
+cast spells from your graveyard; cards that would go to your graveyard are exiled. Replay a spent Peer or Jar (or a countered Mastery), the
 turn's tutors, or Sheoldred herself if she was left in the graveyard. Graveyard hate (Bojuka Bog, Dauthi Voidwalker,
 Skullsnatcher, Farewell) turns it off.
 
@@ -303,10 +314,10 @@ bottom for each mulligan after the free one. Sheoldred is in the command zone, s
 | # | Hand | Call | Why |
 |---|---|---|---|
 | 1 | Swamp, Swamp, Sol Ring, Starscape Cleric, Night's Whisper, Orcish Bowmasters, Phyrexian Arena | Keep | Swamp and Sol Ring on turn 1, Swamp on turn 2: two Swamps and Sol Ring are four mana, so Sheoldred lands from the command zone on turn 2. Cleric, Arena and Bowmasters follow |
-| 2 | Swamp, Swamp, Swamp, Arcane Signet, Demonic Tutor, Marauding Blight-Priest, Lich's Mastery | Keep | Signet on turn 2, Sheoldred on turn 3, Blight-Priest and the Tutor on turn 4, Mastery around turn 6 with the Tutor finding a starter or protection |
+| 2 | Swamp, Swamp, Swamp, Arcane Signet, Demonic Tutor, Marauding Blight-Priest, Lich's Mastery | Keep | Signet on turn 2, Sheoldred on turn 3, then with a fourth land Blight-Priest and the Tutor on turn 4 (5 mana), Mastery around turn 6 with the Tutor finding a starter or protection |
 | 3 | Swamp, Cabal Coffers, Geier Reach Sanitarium, Bonders' Enclave, Peer into the Abyss, Wound Reflection, Lich's Mastery | Ship | One Swamp and three lands that can't make {B} without help, no play before turn 5, and every spell costs 6 or more |
-| 4 | Swamp, Swamp, Mind Stone, Dark Ritual, Orcish Bowmasters, Vito, Necrologia | Keep (close) | Two lands, but Mind Stone on turn 2 means turn 3 is two Swamps, Mind Stone and Dark Ritual: 5 mana for Sheoldred with no third land, and Bowmasters and Vito are cheap plays while she is out. Necrologia is a late kill |
-| 5 | Swamp, Swamp, Swamp, Swamp, Swamp, Mikokoro, Center of the Sea, Peer into the Abyss | Ship | Six lands go back, and the one spell costs 7 |
+| 4 | Swamp, Swamp, Mind Stone, Dark Ritual, Orcish Bowmasters, Vito, Necrologia | Keep (close) | Two lands: Dark Ritual with two Swamps casts Sheoldred on turn 2, and Mind Stone on turn 2 means turn 3 is two Swamps, Mind Stone and Dark Ritual (5 mana) for Sheoldred with no third land, and Bowmasters and Vito are cheap plays while she is out. Necrologia is a late kill |
+| 5 | Swamp, Swamp, Swamp, Swamp, Swamp, Mikokoro, Center of the Sea, Peer into the Abyss | Ship | Six lands and one 7-mana spell: nothing else to do |
 | 6 | Swamp, Swamp, Swamp, Sol Ring, Vampiric Tutor, Starscape Cleric, Defense Grid | Keep | Sol Ring and three Swamps are Sheoldred on turn 3 (or turn 2 with the first two Swamps), Cleric beside her, Vampiric Tutor at an opponent's end step puts the next piece on top, and Grid is the deck's one counterspell cover |
 | 7 | Swamp, Swamp, Polluted Bonds, Wound Reflection, Peer into the Abyss, Lich's Mastery, Beseech the Mirror | Ship | Two lands, no rock, and every spell costs 4 or more |
 
@@ -327,7 +338,7 @@ that draw is 2 life with Sheoldred out.
 | Diabolic Tutor | {2}{B}{B} | Hand | Sorcery | Four mana: on turn 4 it competes with Sheoldred for the mana. Best from turn 6 on, with the found card castable next turn |
 | Grim Tutor | {1}{B}{B} | Hand | Sorcery | Costs 3 life and Sheoldred gives none back. Off at low life, without Sheoldred out, and against Exquisite Blood plus Sanguine Bond or Vito on the table |
 | Diabolic Intent | {1}{B} | Hand | Sorcery | Sacrifice a creature as a cost: the Orc Army from Bowmasters, a Cleric's offspring token or a cheap body. Do not sacrifice Sheoldred |
-| Wishclaw Talisman | {1}{B}, then {1} and {T} to use | Hand | Your turn only | Three uses, but an opponent gains control of it after each use and can use it on their own turn. Use it when the card wins the game, not for value |
+| Wishclaw Talisman | {1}{B}, then {1} and {T} to use | Hand | Your turn only | Costs no life. Three uses, but an opponent gains control of it after each use and can use it on their own turn. Use it when the card wins the game, not for value |
 | Beseech the Mirror | {1}{B}{B}{B} | Exiled, then hand (or cast free) | Sorcery | Bargain: sacrifice an artifact, enchantment or token and cast the found card free if its mana value is 4 or less. It finds Bloodletter, Cleric, Avatar, Grid or Mithril Coat for no mana |
 | Profane Tutor | {1}{B} to suspend 2 | Hand, two of your upkeeps later | Sorcery, cast free when the last time counter comes off | The slowest tutor: the card arrives two turns after you suspend it, but it costs no life and only two mana |
 
@@ -337,7 +348,7 @@ and the draw spells.
 #### Priority by board
 
 - **Sheoldred out, no converter:** the cheapest converter (Starscape Cleric, 2), or Lich's Mastery if you already hold a converter.
-- **Sheoldred out and a 1-point converter out:** Necrologia if you have 41 or more life and Grid, Boots or the Crawler is out
+- **Sheoldred out and a 1-point converter out:** Necrologia if you have 41 or more life, Grid is out and Boots, Coat or the Crawler covers her
   (5 mana at the end step); otherwise Lich's Mastery (6, plus a starter) or Peer into the Abyss (7).
 - **A kill piece is in hand and a counterspell is likely:** Defense Grid first. After that, a converter beats a second
   protection piece.
@@ -349,7 +360,7 @@ and the draw spells.
 - **Tergrid or Liliana of the Veil out:** cast the found card the same turn, so it is not discarded or taken in hand.
 - **Life 15 or less:** the tutors that cost no life (Demonic, Diabolic, Beseech, Intent, Profane); skip Grim Tutor, Seal,
   Cruel Tutor, Vampiric and K'rrik's life.
-- **Sheoldred in the graveyard (you left her there):** Yawgmoth's Will, or a return card.
+- **Sheoldred in the graveyard (you left her there):** Yawgmoth's Will (7 mana in all).
 
 **K'rrik.** Find it on turn 4 to 6 with 5 to 6 mana sources, a hand of two or more black spells with three or more {B} pips,
 life 25 or more and Sheoldred out or a lifelinker available: it turns the hand into mana. Not when you already have the kill
@@ -379,10 +390,10 @@ is the deck's weak spot: some protection piece shows up by turn 6 in about three
 |---|---|
 | A counterspell on the kill spell (Counterspell, Force of Will, Fierce Guardianship, Swan Song) | **Defense Grid** ({2} artifact): each spell costs {3} more except during its controller's turn, so their counters cost {3} more on your turn. It is not a hard stop (a table with spare mana still counters), and it taxes your own instants on their turns (Feign Death, Malakir Rebirth, Snuff Out, Mithril Coat). Cast it before the kill turn, not with the kill |
 | Targeted removal (Swords to Plowshares, Path to Exile, Go for the Throat, Terminate) | **Swiftfoot Boots** (hexproof, equip {1}, sorcery speed: equip as soon as she lands), **Mithril Coat** (flash; attaches to a legendary creature: destroy and lethal damage fail), or return her with **Kaya's Ghostform** (cast it on her first), **Feign Death**, **Undying Malice** or **Malakir Rebirth** (instants; she comes back tapped, with a +1/+1 counter for Feign Death and Undying Malice) |
-| Destroy effects and lethal damage | **Mithril Coat**; the return cards. They don't stop exile, bounce, -X/-X, sacrifice or a Farewell |
-| Edicts (Sheoldred's Edict, Plaguecrafter, Liliana of the Veil) | Keep tokens and cheap bodies out: the Orc Army from Bowmasters, a Cleric's offspring token, Diamond Mare, Leech Collector, Marauding Blight-Priest. Sheoldred's Edict can choose nontoken creatures, so keep a cheap nontoken creature too |
-| Wipes (Damn, Toxic Deluge, Blasphemous Act, Innocent Blood) | Don't overextend while she is your only engine. Hold creatures in hand. Mastery, Wound Reflection, Polluted Bonds, Arena and the Blood cards are enchantments and survive a creature wipe. The return cards also answer a wipe |
-| Exile, bounce, Farewell, Cyclonic Rift | Recast her from the command zone. Keep a second line ready: the Blood pair, Torment, Jar |
+| Destroy effects and lethal damage | **Mithril Coat** stops destroy and damage only (not exile, bounce, -X/-X or sacrifice). The return cards also cover -X/-X and sacrifice; Kaya's Ghostform also covers exile. Nothing in the deck stops bounce |
+| Edicts (Sheoldred's Edict, Plaguecrafter, Liliana of the Veil) | Keep tokens and cheap bodies out: the Orc Army from Bowmasters, a Cleric's offspring token, Diamond Mare, Leech Collector, Marauding Blight-Priest. Sheoldred's Edict can choose nontoken creatures, so keep a cheap nontoken creature too. Feign Death, Undying Malice or Malakir Rebirth in response returns her if she is chosen |
+| Wipes (Damn, Toxic Deluge, Blasphemous Act, Innocent Blood) | Don't overextend while she is your only engine. Hold creatures in hand. Mastery, Wound Reflection, Polluted Bonds, Arena, Exquisite Blood and Sanguine Bond are enchantments and survive a creature wipe. The return cards also answer a wipe |
+| Exile, bounce, Farewell, Cyclonic Rift | Kaya's Ghostform on her answers exile and Farewell (it returns her when she is exiled). Otherwise recast her from the command zone. Keep a second line ready: the Blood pair, Torment, Jar |
 | A mass enchantment answer after a Mastery loop (Farewell, Austere Command, Ruinous Ultimatum, overloaded Cyclonic Rift) | You lose the game when Mastery leaves. Cast Mastery only when the loop kills the table in the same turn |
 | Steal (New Blood) or turn into an Elk (Oko) | Kill the creature that took her (Infernal Grasp, Overkill), or kill the Elk and recast her |
 | She is dead | See "After a stopped attempt" |
@@ -409,7 +420,7 @@ turn.
 | Overkill | {2}{B} instant | The biggest threat, or a creature with regeneration or indestructible (it shrinks, it doesn't destroy). Not a hexproof creature |
 | Deadly Rollick | {3}{B} instant, free while you control a commander | Exile target creature: with Sheoldred out it costs no mana, so it is an answer you can hold on a tapped-out turn |
 | Orcish Bowmasters | {1}{B} flash | In response to an opponent's extra draw, or at the end of their turn: 1 damage to any target (an X/1 creature, a player) and an Orc Army for edict fodder |
-| Vampiric Tutor, Dark Ritual, Lotus Petal | {B} / {0} instant | Vampiric Tutor at their end step so the draw step takes the card; Dark Ritual to pay for an instant above |
+| Vampiric Tutor, Dark Ritual | {B} instant | Vampiric Tutor at their end step so the draw step takes the card; Dark Ritual to pay for an instant above (Lotus Petal also pays for one) |
 | Feign Death, Undying Malice, Malakir Rebirth, Mithril Coat | {B} (Coat {3}) instant or flash | Protection for Sheoldred, in response to the removal (see above) |
 | Necrologia | {3}{B}{B} instant, your end step only | The kill |
 
@@ -419,7 +430,7 @@ turn.
 ### Matchups (Tiers 3 and 4)
 
 Your tiers are t3 (Atraxa, Aurelia, Korvold, Marwyn, Tergrid) and t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko).
-The list below is the cards and plans against each commander.
+The list below covers three of those ten commanders: the cards and plans against each.
 
 **Types of deck that are bad for you:**
 - **Decks with counterspells and open mana.** Grid, then a creature as the last piece, and bait with a smaller spell first.
@@ -438,12 +449,12 @@ The list below is the cards and plans against each commander.
 
 | What happened | Rebuild |
 |---|---|
-| Sheoldred destroyed | If she is in the graveyard: Yawgmoth's Will, or a return card on her. Otherwise recast her from the command zone for {2} more per previous cast |
+| Sheoldred destroyed | If she is in the graveyard: Yawgmoth's Will (a return card already on her returns her by itself). Otherwise recast her from the command zone for {2} more per previous cast |
 | Sheoldred exiled or bounced, or a wipe | Recast her from the command zone (or from hand). Meanwhile Arena, Torment, Polluted Bonds and the Blood pair carry the damage; hold the symmetric draw cards |
 | A Blood half, a Bond half or Enduring Tenacity answered | Tutor for the missing piece. Vito and Marauding Blight-Priest are the cheapest Bond halves (3 mana); Tenacity is the cheapest that creature removal only delays (4 mana; it returns as an enchantment, which still counts as a piece). Cast a Blood half last, once the table is tapped |
 | A converter removed | Play another: the Crawler or a 1-point converter first, since each one lets the same draw source kill |
 | Peer into the Abyss or Necrologia countered | You paid the life (Necrologia: X, Peer: half). Rebuild with the second line and keep Defense Grid on the table for the next try. Peer is a sorcery: wait until the table is tapped out |
-| Board wiped | Mastery, Wound Reflection, Arena, Bonds and the Blood cards survive a creature wipe. Rebuild with Vito, Blight-Priest, Orcish Bowmasters, then recast Sheoldred |
+| Board wiped | Mastery, Wound Reflection, Arena, Bonds, Exquisite Blood and Sanguine Bond survive a creature wipe. Rebuild with Vito, Blight-Priest, Orcish Bowmasters, then recast Sheoldred |
 | Graveyard hate (Bojuka Bog, Voidwalker, Farewell) | Switch to hard casting: tutors; Yawgmoth's Will and a Sheoldred in the graveyard are off |
 | K'rrik answered | Costs already paid stay paid. Count your mana again before the next black spell: the {B} pips are back to mana. Recast it for {4} and 6 life if your life allows |
 | Life too low to run the engines | Stop The One Ring, Phyrexian Arena, Damnable Pact aimed at you (unless Sheoldred is out) and the tutors that cost life. Draw with Sheoldred first |
@@ -503,13 +514,14 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 2. Tapping out for the engines while Sheoldred is your only engine and the table has removal or a wipe. Boots first.
 3. Treating two Bond halves, or two Blood halves, as a combo. The loop needs one of each.
 4. Casting Lich's Mastery without a converter out, or into a white deck with open mana that holds a mass enchantment answer.
-5. Casting Necrologia without the cover (Grid or Crawler) and without a protection piece on her.
+5. Casting Necrologia without Defense Grid out, or without Boots, Coat or the Crawler covering Sheoldred.
 6. Casting a Blood half into untapped removal. One answer breaks the loop; go when the table is tapped, and keep a second line.
 7. Tutoring while an opponent controls Opposition Agent.
 8. Sacrificing or discarding a nontoken permanent while Tergrid is out (Mind Stone, Memory Jar, the Sanitarium), or ending the
    turn with 8 cards.
-9. Putting Sheoldred in the command zone when you hold Yawgmoth's Will or a return card, which bring her back without the tax,
-   and paying the tax when she is already in the graveyard.
+9. Putting Sheoldred in the command zone when you hold Yawgmoth's Will with the mana for it, or when a return card is already
+   on her (they bring her back without the tax); and the reverse, leaving her in the graveyard with only a return card in hand,
+   which cannot return a card that is already there.
 10. Casting Toxic Deluge for an X that also kills Sheoldred (5 or more) or the creatures the plan needs.
 11. Paying life with K'rrik at low life, against a burn or aggro table, or for a spell that gets countered. The life does not
     come back.
