@@ -26,7 +26,7 @@ decks, whose findings are in `audit/retired/yshtola/` and `audit/retired/yoshima
   the excess is discarded unless Thought Vessel or Reliquary Tower is out (they give no maximum hand size).
 - **The draw is mandatory:** the library can empty; Thassa's Oracle is the outlet, `death_kind decked` is the stat to watch.
 - **Blood Moon and Back to Basics:** the 23 nonbasic lands become Mountains (Blood Moon) or do not untap (Back to Basics); the ten basics keep their colours and untap, so the mana rocks and the basics carry the turn.
-- **Mana:** five fetchlands, three painlands (colour mode), City of Brass, Mana Confluence and Spire of Industry's colour mode cost life next to Necropotence and Doomsday; red and green sources are thin (14 and 12); six lands always enter tapped (four triomes, Path of Ancestry, Jidoor) and Luxury Suite and Sea of Clouds enter tapped in 1v1.
+- **Mana:** five fetchlands, three painlands (colour mode), City of Brass, Mana Confluence and Spire of Industry's colour mode cost life (Vampiric Tutor and Imperial Seal cost life too); red and green sources are thin (14 and 12); six lands always enter tapped (four triomes, Path of Ancestry, Jidoor) and Luxury Suite and Sea of Clouds enter tapped in 1v1.
 - **Engine limits (JD-accepted or open):** The Mind Stone is Approximate (the stone never picks Infinite Guideline Station or The One
   Ring); Teferi's Protection is Approximate (JD waived the Full requirement 2026-11-24); an opponent's Flickerwisp on
   Karn goes to the command zone without asking; Cursed Mirror never copies a commander; the AI does not cast Karn at instant speed under Gandalf;

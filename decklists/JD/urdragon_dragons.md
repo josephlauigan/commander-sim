@@ -325,7 +325,7 @@ The matchup notes are expectations, not measured.
   Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out (its any-colour mana is for
   Dragon and Omen spells only).
 - **Scion needs all five colours at once.** The five-colour lands (Command Tower, City of Brass, Path of Ancestry,
-  Reflecting Pool, Temple of the Dragon Queen, which makes the one colour chosen as it enters) and the fetches that reach
+  Reflecting Pool, which only repeats a colour another land you control could make, and Temple of the Dragon Queen, which makes the one colour chosen as it enters) and the fetches that reach
   all five are the way there. The four triomes (Ketria, Savai, Jetmir's Garden, Xander's Lounge) add three colours each.
 - **Basic land types are scarce:** only the seven basics and the four triomes carry one, and the seven fetchlands find
   exactly those (five to eight targets each). Scion of Draco's discount counts the types you control, so fetch the type

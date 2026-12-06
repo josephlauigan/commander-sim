@@ -33,12 +33,12 @@ your own library. The outlets can be removed in response to an attempt, so reser
 
 **Self-deck backup.** This is the backup win, not the main plan. Demonic Consultation is the only card that exiles your
 library, so the two-card wins are Consultation with Laboratory Maniac and Consultation with Jace. With an outlet on the
-battlefield, Consultation ({B}, naming a card that is not in your deck, never a basic land: the list has ten, and naming
-one stops the exile at its first copy) exiles your whole library, and your next draw wins: Brainstorm, Stroke of
+battlefield, Consultation ({B}, naming a card that is not in your deck, never a basic land: the list has ten, and a basic
+name stops the exile at its first copy after the top six) exiles your whole library, and your next draw wins: Brainstorm, Stroke of
 Genius, Visions of Beyond, Jace's +1 or the draw step.
 Consultation is an instant. Hold protection first (Teferi, Time Raveler, Force of Will, Counterspell, An Offer You Can't
 Refuse, or Hexing Squelcher on the battlefield). After the exile your mill engines get no more draws, so cast it only with
-an outlet in play and a draw ready. If the outlet is removed in response, name a card that is in your library instead.
+an outlet in play and a draw ready. If the outlet is removed in response, name a card that is in your library instead: it is a gamble, because the top six cards are exiled first and the named card may be among them.
 
 **Graveyard and storm package.** Underworld Breach gives nonland graveyard cards escape by exiling three other cards.
 Brain Freeze mills three per storm copy; Lotus Petal supplies a cheap spell and mana. Count graveyard fuel and mana
@@ -197,12 +197,12 @@ is a storm turn that empties them in one burst.
 
 Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield (a draw from an empty library wins), and protection ready:
 
-1. Demonic Consultation ({B}) naming a card that is not in your deck (never a basic land: the list has ten, and naming
-   one stops the exile at its first copy). Your library is exiled.
+1. Demonic Consultation ({B}) naming a card that is not in your deck (never a basic land: the list has ten, and a basic
+   name stops the exile at its first copy after the top six). Your library is exiled.
 2. Draw one card: Brainstorm ({U}), Visions of Beyond ({U}), Stroke of Genius on yourself (X of 1, four mana), Jace's +1, or
    your draw step. All of these are instants except Jace, so with the Maniac already out the exile and the draw can both be
    cast at the end of an opponent's turn.
-3. If the outlet is removed in response to Consultation, name a card that is in your library instead.
+3. If the outlet is removed in response to Consultation, name a card that is in your library instead: it is a gamble, because the top six cards are exiled first and the named card may be among them.
 - **Protect the outlet first.** Hold Teferi, Time Raveler, Force of Will, Counterspell or An Offer You Can't Refuse, or have
   Hexing Squelcher on the battlefield (the exile cannot be countered, and the outlet has ward: pay 2 life), before casting
   the exile. An Offer on the removal spell aimed at the outlet (an opposing Swords to Plowshares or Path to

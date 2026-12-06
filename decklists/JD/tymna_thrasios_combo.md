@@ -229,7 +229,7 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 
 **Life is a resource.** Ancient Tomb (2), City of Brass, Mana Confluence, Spire of Industry, the painlands (Adarkar Wastes, Underground River, Caves of Koilos, Llanowar Wastes, Brushland) and the Talismans (1 each time you tap them for colour), Vampiric Tutor and Imperial Seal (2), Grim Tutor (3), Force of Will (1), Tymna's draw, Doctor Doom (1 a tap), Necropotence, Mana Crypt (3 on a lost flip) and Doomsday (half) all cost life. Count it before Doomsday, and do not spend it on Tymna's draw when the table can attack you back.
 
-**Sequencing rules.** Mana before spells. Bait before the piece: cast the spell you can afford to lose first. With Fblthp, the exile spell goes on the stack on top of his trigger; with Doom, tap it as soon as the exile spell resolves. Tutor at an opponent's end step, draw before you cast Tinker or Gifts Ungiven. Tinker after tapping the artifact you sacrifice. Mana Crypt is Tinker fodder: sacrifice it to Tinker when its flips start to hurt.
+**Sequencing rules.** Mana before spells. Bait before the piece: cast the spell you can afford to lose first. With Fblthp, the exile spell goes on the stack on top of his trigger; with Doom, tap it as soon as the exile spell resolves. Tutor at an opponent's end step, draw before you cast Tinker or Gifts Ungiven or let Urza's Saga's chapter III resolve. Tinker after tapping the artifact you sacrifice. Mana Crypt is Tinker fodder: sacrifice it to Tinker when its flips start to hurt.
 
 ### Mulligans
 
@@ -254,7 +254,7 @@ Example hands:
 
 ### What to tutor for
 
-Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). Tinker, Gifts Ungiven or any other shuffle between the tutor and the draw loses the card.
+Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). Tinker, Gifts Ungiven, Urza's Saga's chapter III or any other shuffle between the tutor and the draw loses the card.
 
 - **Fblthp or Doctor Doom in hand or on the battlefield, no exile spell.** Demonic Consultation ({B}) is the cheapest; Vampiric Tutor, Demonic Tutor or Mystical Tutor ({U}, an instant or sorcery) find it. Tainted Pact ({1}{B}) if Consultation is gone, and it is the one to want with Doom.
 - **An exile spell in hand, no finisher.** Worldly Tutor ({G}, a creature, to the top) finds Fblthp or Doctor Doom; Demonic Tutor, Vampiric Tutor or Grim Tutor find either. The finishers are creatures, so Fierce Guardianship, Force of Negation and Dovin's Veto cannot counter them; the exile spell is the card they can stop. Add Lightning Greaves for Doom.
@@ -325,7 +325,7 @@ Your tiers are t5 (Kinnan, Urza, Miirym, Yawgmoth, Zur the Enchanter) and t6 (Da
 ### Common mistakes
 
 1. Casting Demonic Consultation or Tainted Pact before Fblthp's trigger is on the stack. Wait for the combat damage, then cast the exile spell with the trigger above it.
-2. Casting Tinker or Gifts Ungiven between a tutor and the draw. The shuffle loses the tutored card.
+2. Casting Tinker or Gifts Ungiven, or letting Urza's Saga's chapter III resolve, between a tutor and the draw. The shuffle loses the tutored card.
 3. Drawing, or activating Thrasios or Triskaidekaphile's draw, with an empty library. Doctor Doom's tap is the one draw that still wins.
 4. Tapping Doctor Doom with no haste: it needs Lightning Greaves or a turn on the battlefield. Casting the exile spell first in that case leaves you with an empty library and no win.
 5. Attacking with a creature while Fblthp is out and no exile spell is ready: you draw two and he is shuffled into the library.
@@ -356,11 +356,11 @@ coloured mana and a tutor, engine or interaction, rather than a hand of expensiv
 - **Untapped early.** Seachrome Coast, Darkslick Shores, Blooming Marsh, Botanical Sanctum and Concealed Courtyard
   enter untapped while you control two or fewer other lands. Sea of Clouds, Morphic Pool, Undergrowth Stadium, Bountiful
   Promenade, Rejuvenating Springs and Vault of Champions enter untapped when you have two or more opponents, which is
-  every turn at a four-seat table. Elvenking's Halls always enters tapped.
+  every turn while two or more opponents remain; they enter tapped once the game is heads-up. Elvenking's Halls always enters tapped.
 - **Lands that cost life.** Adarkar Wastes, Underground River, Caves of Koilos, Llanowar Wastes and Brushland tap for
   {C} free, or for a colour at 1 damage to you. Mana Confluence costs 1 life for any colour, City of Brass deals 1 damage each
   time it becomes tapped, and Spire of Industry costs 1 life per coloured mana.
-- **Any colour.** Forbidden Orchard gives a target opponent a 1/1 Spirit each time you tap it. Exotic Orchard makes any
+- **Any colour.** Forbidden Orchard gives a target opponent a 1/1 Spirit each time you tap it for mana. Exotic Orchard makes any
   colour an opponent's land could make.
 
 ## Format and Rule 0
