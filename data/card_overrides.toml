@@ -6131,8 +6131,8 @@ status = "Full"
 note = "first strike during your turn; {1}{R}: +1/+0 until end of turn (compiled)"
 
 ["Rundvelt Hordemaster"]
-status = "Full"
-note = "other Goblins +1/+1 (compiled); when it or another Goblin you control dies, exile the top card: a Goblin creature card can be cast until the end of your next turn"
+status = "Approximate"
+note = "other Goblins +1/+1 (compiled); when it or another Goblin you control dies, you draw a card (compiled approximation: the card exiles the top card of your library and you may cast it until the end of your next turn if it is a Goblin creature card)"
 
 ["Pia, Determined Rebuilder"]
 tags = "leg human pow=2"
