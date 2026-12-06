@@ -169,7 +169,11 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
         };
         return respond(g, q, &format!("{who} {}", top.name), top.card, Some(top.controller));
     }
-    if top.controller == q && mode != "all" && !copy_window(g, q, top.card) {
+    if top.controller == q
+        && mode != "all"
+        && !copy_window(g, q, top.card)
+        && !crate::impls::near_death::person_spell_window(g, q, &top)
+    {
         return Ok(());
     }
     let who =
@@ -210,7 +214,7 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
     let mode = autopass(g, q);
     if mode != "all" {
         let stop = match step {
-            "end" => a != q,
+            "end" => a != q || crate::impls::near_death::person_end_stop(g, q),
             "attackers" => Some(q) == defender,
             "blockers" => (q == a || Some(q) == defender) && can_act(g, q)?,
             _ => false,

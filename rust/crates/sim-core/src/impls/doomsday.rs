@@ -299,7 +299,9 @@ impl<'a> Env<'a> {
 }
 
 /// is a lock in force on every opponent this turn: Silence's cast lock (`cast_locks`, no opponent can cast a spell), or
-/// Ranger-Captain of Eos's
+/// Ranger-Captain of Eos's; and the two static restrictions that are `can_cast` hooks of p's own permanents: Grand
+/// Abolisher on p's turn, and Teferi, Time Raveler (opponents cast only on their own turn). Any other hook (Rule of Law,
+/// Archon of Emeria ...) stays out: it does not stop an opponent's first response
 pub fn silence_up(g: &Game, p: PlayerId) -> bool {
     if g.silence == Some((g.turn_stamp(), p)) {
         return true;
@@ -311,11 +313,27 @@ pub fn silence_up(g: &Game, p: PlayerId) -> bool {
             continue;
         }
         any = true;
-        if !crate::engine::cast::spell_locked(g, q, probe) {
+        if !crate::engine::cast::spell_locked(g, q, probe) && !static_cast_lock(g, p, q, probe) {
             return false;
         }
     }
     any
+}
+
+/// does a Grand Abolisher or Teferi, Time Raveler of p's (live: on the battlefield, not phased out, abilities kept) stop
+/// the opponent q from casting `probe` now: read through the cards' own `can_cast` hooks (`engine::hooks::hooked`). Only
+/// for a seat whose deck holds one of the four novel cards (`Player::novel_outlets`): every other deck's answer is as it was
+fn static_cast_lock(g: &Game, p: PlayerId, q: PlayerId, probe: CardId) -> bool {
+    if g.hooks.is_empty() || !g.player(p).novel_outlets {
+        return false;
+    }
+    let zone = crate::sym::intern("hand");
+    crate::engine::hooks::hooked(g, crate::hooks::Event::CanCast).iter().any(|(src, imp)| {
+        let x = g.perm(*src);
+        x.owner == p
+            && matches!(&*x.name, "Grand Abolisher" | "Teferi, Time Raveler")
+            && !(imp.can_cast.unwrap())(g, *src, q, probe, zone)
+    })
 }
 
 fn half_up(life: i32) -> i32 {
@@ -1055,10 +1073,14 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 fn resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let chosen = if crate::human::is_human(g, p) { human_pile(g, p)? } else { ai_pile(g, p) };
     apply(g, p, &chosen)?;
+    g.player_mut(p).dd_novel = None; // (the novel line's plan is used up: `novel_go` reads it as "it resolved")
     Ok("gy")
 }
 
 fn ai_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
+    if g.player(p).novel_outlets {
+        return novel_pile(g, p);
+    }
     let scn = if g.active == Some(p) { Scn::Main } else { Scn::EndStep };
     if let Some(b) = build(g, p, scn, 0, &[]) {
         return b.pile;
@@ -1137,9 +1159,15 @@ pub fn active(g: &Game, p: PlayerId) -> bool {
     !crate::human::is_human(g, p) && g.player(p).stats.get("doomsday").copied().unwrap_or(0) > 0
 }
 
+/// `active`, for the Oracle pile's searches (the cantrips' choices, the catalogue combo, the held Silence): not for a seat
+/// whose deck holds one of the four novel cards, whose Doomsday is the novel piles' (`NovelKind`), never played as a pile
+fn oracle_pile(g: &Game, p: PlayerId) -> bool {
+    active(g, p) && !g.player(p).novel_outlets
+}
+
 /// Gitaxian Probe's payment while the pile is played: Some(true) pay the 2 life, Some(false) pay {U}
 pub fn pile_probe_life(g: &Game, p: PlayerId) -> Option<bool> {
-    if !active(g, p) {
+    if !oracle_pile(g, p) {
         return None;
     }
     let s = state_now(g, p, None);
@@ -1162,7 +1190,7 @@ pub fn pile_probe_life(g: &Game, p: PlayerId) -> Option<bool> {
 
 /// Brainstorm's two cards to put back (the first goes back first, the second ends on top), by the line that wins
 pub fn pile_putback(g: &Game, p: PlayerId, n: usize, exclude: Option<CardId>) -> Option<Vec<CardId>> {
-    if !active(g, p) || n != 2 {
+    if !oracle_pile(g, p) || n != 2 {
         return None;
     }
     let s = state_now(g, p, exclude);
@@ -1190,7 +1218,7 @@ pub fn pile_putback(g: &Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
 /// the scry of a cantrip: Preordain's scry 2 (then a draw), or Thrasios's scry 1 (then the top card is revealed: a land
 /// goes onto the battlefield, anything else is drawn). (kept on top in order, put on the bottom)
 pub fn pile_scry(g: &Game, p: PlayerId, n: usize) -> Option<(Vec<CardId>, Vec<CardId>)> {
-    if !active(g, p) || !(n == 1 || n == 2) {
+    if !oracle_pile(g, p) || !(n == 1 || n == 2) {
         return None;
     }
     let s = state_now(g, p, None);
@@ -1220,7 +1248,7 @@ pub fn pile_scry(g: &Game, p: PlayerId, n: usize) -> Option<(Vec<CardId>, Vec<Ca
 
 /// Ponder: the order of the top three, top first (never shuffled)
 pub fn pile_ponder(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
-    if !active(g, p) {
+    if !oracle_pile(g, p) {
         return None;
     }
     let s = state_now(g, p, None);
@@ -1244,7 +1272,7 @@ pub fn pile_ponder(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
 
 /// Thassa's Oracle waits for the lock while the pile is played and Silence can still be cast
 pub fn hold_oracle(g: &Game, p: PlayerId) -> bool {
-    if !active(g, p) || silence_up(g, p) || stoppers(g, p) == 0 {
+    if !oracle_pile(g, p) || silence_up(g, p) || stoppers(g, p) == 0 {
         return false;
     }
     let Some(&sil) = g.player(p).hand.iter().find(|&&c| kd(g, c) == K::Silence) else { return false };
@@ -1458,6 +1486,12 @@ fn pre_checks(g: &Game, p: PlayerId, c: CardId, scn: Scn) -> Result<Option<CardI
     if pl.hand.iter().any(|&h| matches!(&*g.db.get(h).name, "Demonic Consultation" | "Tainted Pact")) {
         return Err("Demonic Consultation or Tainted Pact in hand"); // Line 1 is cheaper
     }
+    base_checks(g, p, c, scn)
+}
+
+/// the checks of `pre_checks` after the first (the novel piles' common gates too, `novel_plan`)
+fn base_checks(g: &Game, p: PlayerId, c: CardId, scn: Scn) -> Result<Option<CardId>, &'static str> {
+    let pl = g.player(p);
     // the guide: never cast it under Opposition Agent (its controller would choose the pile), and one spell per turn
     // (Archon of Emeria, Deafening Silence, Rule of Law, Ethersworn Canonist) kills a pile that needs several spells
     let under_lock = g.opps(p).any(|q| {
@@ -1635,7 +1669,15 @@ pub fn tutor_stat(g: &mut Game, p: PlayerId) {
 }
 
 pub fn doomsday_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if crate::human::is_human(g, p) || !g.player(p).alive || active(g, p) {
+    if crate::human::is_human(g, p) || !g.player(p).alive {
+        return Ok(vec![]);
+    }
+    // a novel seat's line is played to its end in one go, so `active` (some Doomsday resolved earlier in the game) says
+    // nothing about the Doomsday in hand now
+    if g.player(p).novel_outlets {
+        return novel_options(g, c, p, post);
+    }
+    if active(g, p) {
         return Ok(vec![]);
     }
     let scn = match post {
@@ -1672,6 +1714,9 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if !g.in_search {
         g.player_mut(p).stat("dd|chosen (cast begun)", 1); // --- doomsday-why (trace-only)
+    }
+    if g.player(p).novel_outlets {
+        return novel_go(g, p, c);
     }
     let scn = if g.active == Some(p) { Scn::Main } else { Scn::EndStep };
     let Some((built, en)) = plan_cast(g, p, c, scn) else { return Ok(false) };
@@ -1718,7 +1763,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ the catalogue combo (the pile on a later turn)
 fn pile_ready(g: &Game, p: PlayerId) -> Ready {
     let no = (false, vec![], vec![]);
-    if !active(g, p)
+    if !oracle_pile(g, p)
         || g.active != Some(p)
         || !g.stack.is_empty()
         || !matches!(g.step, TurnStep::Main1 | TurnStep::Main2)
@@ -1777,4 +1822,467 @@ pub fn revival_target(g: &Game, p: PlayerId) -> Option<CardId> {
 /// blasts no longer matter: once Veil resolves no counter works that turn (`rules::veil_respond`, `values::veil_shield`)
 fn veil_answers(g: &Game, p: PlayerId) -> bool {
     !g.opps(p).any(|q| crate::ai::brain::prob_holding(g, q, |c| &*g.db.get(c).name == "Mindbreak Trap") > 0.0)
+}
+
+// ================================================================== the novel piles (tymna_thrasios)
+// A seat whose deck holds Fblthp, Doctor Doom, Near-Death Experience or Triskaidekaphile (`Player::novel_outlets`) has no
+// Thassa's Oracle: its Doomsday is a Vault. The five cards are not drawn; Necropotence exiles them face down (the library
+// is gone) and a finisher in play ends the game. Everything below is reached only through `novel_outlets`, so a deck
+// without the four cards takes the Oracle code above, line for line (its statistics, its cache and its random numbers).
+// Every choice and number here is PROVISIONAL (engine design, unit U4): none is tuned by a simulation.
+//
+// * **Vault (Doom)**: Doomsday, Necropotence for every card of the pile, Doctor Doom's {T} draws the last card (or the
+//   empty library) and wins. **Gifts**: Doomsday, then Gifts Ungiven takes four of the five ("up to four", `gifts_intent`)
+//   and Doom's draw empties the library. **Vault (Fblthp)**: Doomsday, Fblthp cast and armed, Necropotence empties the
+//   library, the combat's trigger wins. **Last Breath**: the five hold Teferi's Protection; Necropotence puts it in the
+//   hand at the end step, where the Near-Death Experience line (`near_death::nde_end_step`) casts it and pays the life
+//   down to 1; the next upkeep wins. **Thirteen**: with Triskaidekaphile out, the top cards of the pile bring the hand to
+//   exactly thirteen at the end step.
+// * Main phase only. An end-step Vault under Teferi, Time Raveler's +1 is not built (an AI line choice, for JD).
+// * Doomsday is not offered when a cheaper line is ready now: a Doom line, the Fblthp line, or the Near-Death Experience
+//   line with Teferi's Protection already in hand.
+// * A Doomsday that is countered loses nothing but the card; a Doctor Doom that is killed in response still gives the
+//   Vault (the five are taken anyway; the backup finisher arrives at the end step).
+
+/// the novel Doomsday lines, in the order the AI prefers them (the wins of this turn first); `Player::dd_novel` holds the
+/// index
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NovelKind {
+    VaultDoom,
+    Gifts,
+    VaultFblthp,
+    LastBreath,
+    Thirteen,
+}
+
+impl NovelKind {
+    const ORDER: [NovelKind; 5] =
+        [NovelKind::VaultDoom, NovelKind::Gifts, NovelKind::VaultFblthp, NovelKind::LastBreath, NovelKind::Thirteen];
+
+    fn label(self) -> &'static str {
+        match self {
+            NovelKind::VaultDoom => "Vault, Doctor Doom",
+            NovelKind::Gifts => "Gifts, Doctor Doom",
+            NovelKind::VaultFblthp => "Vault, Fblthp",
+            NovelKind::LastBreath => "Last Breath",
+            NovelKind::Thirteen => "Thirteen",
+        }
+    }
+
+    fn index(self) -> u8 {
+        Self::ORDER.iter().position(|&k| k == self).unwrap() as u8
+    }
+
+    fn of(i: u8) -> Option<NovelKind> {
+        Self::ORDER.get(i as usize).copied()
+    }
+}
+
+const FBLTHP: &str = "Fblthp, Impossibly Lost";
+const DOOM: &str = "Doctor Doom, Unrivaled";
+const TP: &str = "Teferi's Protection";
+const GIFTS: &str = "Gifts Ungiven";
+const SILENCE: &str = "Silence";
+/// the pile's size
+const PILE: usize = 5;
+
+fn named_in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
+    crate::engine::values::hand_proper(g, p).into_iter().find(|&c| &*g.db.get(c).name == name)
+}
+
+/// the cards Doomsday may keep: library and graveyard in a stable order (library top first), one of each name first and
+/// the repeats of a name (basic lands) after them. Doomsday searches for five cards, not five names, so a pile takes the
+/// repeats only when there are fewer than five names; Gifts Ungiven's four need different names (`distinct_names`)
+fn novel_avail(g: &Game, p: PlayerId) -> Vec<CardId> {
+    let pl = g.player(p);
+    let mut out: Vec<CardId> = vec![];
+    let mut repeats: Vec<CardId> = vec![];
+    for &c in pl.library.iter().rev().chain(pl.gy.iter()) {
+        if out.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
+            repeats.push(c);
+        } else {
+            out.push(c);
+        }
+    }
+    out.extend(repeats);
+    out
+}
+
+/// how many different names the cards of `avail` (from `novel_avail`) hold
+fn distinct_names(g: &Game, avail: &[CardId]) -> usize {
+    let mut names: Vec<&str> = avail.iter().map(|&c| &*g.db.get(c).name).collect();
+    names.sort_unstable();
+    names.dedup();
+    names.len()
+}
+
+/// the life after Doomsday resolves
+fn life_after(g: &Game, p: PlayerId) -> i32 {
+    let l = g.player(p).life;
+    l - half_up(l)
+}
+
+/// how many cards Doomsday keeps (all of one pile if fewer than five)
+fn pile_size(g: &Game, p: PlayerId) -> usize {
+    let pl = g.player(p);
+    (pl.library.len() + pl.gy.len()).min(PILE)
+}
+
+/// a copy of the game with Doomsday's {B}{B}{B} paid from the lands and the card gone from the hand (the cast, with its
+/// effect left out): what the rest of the line has to work with. None when the lands cannot pay it
+fn after_doomsday(g: &Game, p: PlayerId, c: CardId) -> Option<Game> {
+    let mut copy = super::near_death::copy_of(g);
+    let (gn, pips) = cost_of(&copy, p, c);
+    if !can_pay_spell(&copy, p, c, gn, &pips, false) || !pay_spell(&mut copy, p, c, gn, &pips, false).ok()? {
+        return None;
+    }
+    copy.player_mut(p).hand.retain(|&h| h != c);
+    Some(copy)
+}
+
+/// a line that is ready now and cheaper than a Doomsday: a Doom combo, the Fblthp line, or the Near-Death Experience line
+/// with Teferi's Protection in the hand
+fn cheaper_line(g: &Game, p: PlayerId) -> Option<&'static str> {
+    if super::library_out::COMBOS.iter().any(|c| (c.ready)(g, p).0) {
+        return Some("a Doctor Doom line is ready");
+    }
+    if super::library_out::fblthp_armable(g, p, true) {
+        return Some("the Fblthp line is ready");
+    }
+    if g.db.id(TP).is_some_and(|tp| crate::engine::values::hand_proper(g, p).contains(&tp))
+        && super::near_death::nde_line_possible(g, p, false)
+    {
+        return Some("the Near-Death Experience line is ready");
+    }
+    None
+}
+
+/// the protection step and the mana: with an opponent who could stop a spell and no lock in force, Silence is cast first
+/// when it is held and payable together with the whole line; else the line goes only into a risk the table's threshold
+/// covers
+fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
+    if stoppers(g, p) == 0 || silence_up(g, p) {
+        return true;
+    }
+    if let Some(s) = named_in_hand(g, p, SILENCE)
+        && castable(g, p, s, "hand")
+    {
+        let (sg, sp) = cost_of(g, p, s);
+        if can_pay(g, p, total.0 + sg, &format!("{}{sp}", total.1), false) {
+            return true;
+        }
+    }
+    risk_ok(g, p, false)
+}
+
+/// does a one-spell limit on p's own side of the table (Rule of Law, Archon of Emeria, Deafening Silence, Ethersworn
+/// Canonist) bind p as well: the limits apply to each player, so a line of Doomsday plus a second spell in the turn is
+/// not complete. `second_creature`: the second spell is a creature spell, which Deafening Silence (noncreature spells)
+/// does not count. (An opponent's limit is `base_checks`'s, for every line.)
+fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
+    g.player(p).perms.iter().any(|&m| {
+        !g.perm(m).phased
+            && g.perm(m).cd.is_some_and(|x| match &*g.db.get(x).name {
+                "Rule of Law" | "Archon of Emeria" | "Ethersworn Canonist" => true,
+                "Deafening Silence" => !second_creature,
+                _ => false,
+            })
+    })
+}
+
+/// can the novel line `kind` be played now with this Doomsday (`c`): its needs, the mana for the whole line, the life
+fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost: bool) -> bool {
+    let life = life_after(g, p);
+    let k = pile_size(g, p) as i32;
+    let (dg, dp) = cost_of(g, p, c);
+    let total = |extra: (u32, String)| (dg + extra.0, format!("{dp}{}", extra.1));
+    let necro = super::near_death::necro_usable(g, p).is_some();
+    let doom = super::library_out::doom_ready(g, p).is_some() || super::library_out::doom_greavable(g, p).is_some();
+    match kind {
+        NovelKind::VaultDoom => necro && doom && k > 0 && life - k >= 1 && protected_enough(g, p, &(dg, dp.clone())),
+        NovelKind::Gifts => {
+            let Some(gf) = named_in_hand(g, p, GIFTS) else { return false };
+            let (gg, gp) = cost_of(g, p, gf);
+            let t = total((gg, gp));
+            plain_cost
+                && doom
+                && life >= 1
+                && {
+                    let avail = novel_avail(g, p);
+                    avail.len() >= PILE && distinct_names(g, &avail) >= 4 // Gifts takes four different names
+                }
+                && !own_spell_limit(g, p, false)
+                && castable(g, p, gf, "hand")
+                && can_pay(g, p, t.0, &t.1, false)
+                && protected_enough(g, p, &t)
+        }
+        NovelKind::VaultFblthp => {
+            // Fblthp in the hand (cast with the rest of the line) or already on the battlefield
+            let in_hand = named_in_hand(g, p, FBLTHP);
+            let on_bf = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == FBLTHP);
+            if in_hand.is_none() && !on_bf {
+                return false;
+            }
+            let t = total(in_hand.map_or((0, String::new()), |f| cost_of(g, p, f)));
+            plain_cost
+                && (in_hand.is_none() || !own_spell_limit(g, p, true)) // Fblthp is a second spell
+                && necro
+                && k > 0
+                && life - k >= 1
+                && can_pay(g, p, t.0, &t.1, false)
+                && protected_enough(g, p, &t)
+                && after_doomsday(g, p, c).is_some_and(|after| super::library_out::fblthp_armable(&after, p, false))
+        }
+        NovelKind::LastBreath => {
+            // Teferi's Protection is in the pile, not in the hand (the cheaper line is `cheaper_line`'s)
+            let Some(tp) = g.db.id(TP) else { return false };
+            let pl = g.player(p);
+            if crate::engine::values::hand_proper(g, p).contains(&tp)
+                || !(pl.library.contains(&tp) || pl.gy.contains(&tp))
+                || !super::near_death::nde_line_possible(g, p, true)
+            {
+                return false;
+            }
+            // Doomsday's {B}{B}{B} and Teferi's Protection's {2}{W} of the end step are both for this turn's lands
+            let t = total((2, "W".to_string()));
+            plain_cost
+                && !own_spell_limit(g, p, false) // Teferi's Protection is a second spell of the turn
+                && k > 0
+                && life - k >= 2
+                && can_pay(g, p, t.0, &t.1, false)
+                && protected_enough(g, p, &t)
+        }
+        NovelKind::Thirteen => {
+            let h = crate::engine::values::hand_proper(g, p).len().saturating_sub(1) as i32;
+            let n = 13 - h;
+            super::triskaidekaphile::trisk_live(g, p).is_some()
+                && necro
+                && g.step == TurnStep::Main2
+                && (8..=12).contains(&h)
+                && k >= n
+                && life - n >= crate::ai::necro_floor(g, p)
+                && protected_enough(g, p, &(dg, dp.clone()))
+        }
+    }
+}
+
+/// the line to play with the Doomsday `c` in hand now, or the first check that declined
+pub fn novel_plan(g: &Game, p: PlayerId, c: CardId) -> Result<NovelKind, &'static str> {
+    base_checks(g, p, c, Scn::Main)?;
+    if g.active != Some(p) || !g.stack.is_empty() || !matches!(g.step, TurnStep::Main1 | TurnStep::Main2) {
+        return Err("not its own main phase with an empty stack");
+    }
+    let paid = doomsday_cost(g, p, c, None).ok_or("no {B}{B}{B} to pay for it")?;
+    if let Some(why) = cheaper_line(g, p) {
+        return Err(why);
+    }
+    NovelKind::ORDER
+        .into_iter()
+        .find(|&k| novel_feasible(g, p, c, k, paid == 3))
+        .ok_or("no novel pile wins from the cards, mana and life there are")
+}
+
+fn novel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none()
+        || g.active != Some(p)
+        || !g.stack.is_empty()
+        || !matches!(g.step, TurnStep::Main1 | TurnStep::Main2)
+    {
+        return Ok(vec![]);
+    }
+    let why = novel_plan(g, p, c);
+    why_stat(g, p, Scn::Main, why.map(|_| ()));
+    let Ok(kind) = why else { return Ok(vec![]) };
+    Ok(vec![Opt {
+        utility: 16.0,
+        label: format!("Doomsday ({} line)", kind.label()),
+        act: Some(Action::Plan { f: go_doomsday, arg: c.0 as i64 }),
+    }])
+}
+
+/// `avail` (from `novel_avail`) ordered by `key` within its two parts, the first of each name and then the repeats: a pile
+/// keeps a repeated name only when there are not enough names
+fn sort_names_first<K: Ord>(g: &Game, avail: Vec<CardId>, key: impl Fn(CardId) -> K) -> Vec<CardId> {
+    let (mut first, mut repeats): (Vec<CardId>, Vec<CardId>) = (vec![], vec![]);
+    for c in avail {
+        let seen = first.iter().any(|&x| g.db.get(x).name == g.db.get(c).name);
+        if seen { repeats.push(c) } else { first.push(c) }
+    }
+    first.sort_by_key(|&c| key(c));
+    repeats.sort_by_key(|&c| key(c));
+    first.extend(repeats);
+    first
+}
+
+/// the card ranking of a vault pile (smaller first): the backup finisher, Teferi's Protection, then the counters and the
+/// cover the deck holds, then everything else by `card_worth`
+fn vault_rank(name: &str, backup: Option<&str>) -> usize {
+    if Some(name) == backup {
+        return 0;
+    }
+    match name {
+        TP => 1,
+        "Force of Will" => 2,
+        "Fierce Guardianship" => 3,
+        "Force of Negation" => 4,
+        "Dovin's Veto" => 5,
+        SILENCE => 6,
+        "Counterspell" => 7,
+        _ => 8,
+    }
+}
+
+/// the five cards of a vault, top first (the order does not matter: they are never drawn). `must` first, then `backup`,
+/// then the ranking above
+fn vault_pile(g: &Game, p: PlayerId, must: Option<&str>, backup: Option<&str>) -> Vec<CardId> {
+    let key = |c: CardId| {
+        let n = &*g.db.get(c).name;
+        let first = usize::from(Some(n) != must);
+        (first, vault_rank(n, backup), std::cmp::Reverse((card_worth(g, p, c, false) * 1000.0) as i64), c.0)
+    };
+    let mut avail = sort_names_first(g, novel_avail(g, p), key);
+    avail.truncate(PILE);
+    avail
+}
+
+/// Thirteen's pile: `n` cards for the hand first (counters, the free ones first, then the cheap), then the refills by worth
+fn thirteen_pile(g: &Game, p: PlayerId, n: usize) -> Vec<CardId> {
+    use crate::tag::Tag;
+    let avail = sort_names_first(g, novel_avail(g, p), |c| {
+        let d = g.db.get(c);
+        (!d.tag(Tag::Ctr), !d.tag(Tag::Free), d.cmc, c.0)
+    });
+    let mut pile: Vec<CardId> = avail.iter().copied().take(n).collect();
+    let rest: Vec<CardId> = avail.into_iter().filter(|c| !pile.contains(c)).collect();
+    let rest = sort_names_first(g, rest, |c| (std::cmp::Reverse((card_worth(g, p, c, false) * 1000.0) as i64), c.0));
+    pile.extend(rest.into_iter().take(PILE - pile.len().min(PILE)));
+    pile
+}
+
+/// the pile Doomsday keeps for the line planned in `dd_novel` (library and graveyard as they are now); with no plan, the
+/// plain Vault
+fn novel_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
+    match g.player(p).dd_novel.and_then(NovelKind::of).unwrap_or(NovelKind::VaultDoom) {
+        NovelKind::VaultDoom | NovelKind::Gifts => vault_pile(g, p, None, Some(FBLTHP)),
+        NovelKind::VaultFblthp => vault_pile(g, p, None, Some(DOOM)),
+        NovelKind::LastBreath => vault_pile(g, p, Some(TP), None),
+        NovelKind::Thirteen => {
+            let h = crate::engine::values::hand_proper(g, p).len() as i32;
+            thirteen_pile(g, p, (13 - h).clamp(0, PILE as i32) as usize)
+        }
+    }
+}
+
+/// the mana the whole line needs beyond what Doomsday itself costs, as the protection step prices it
+fn novel_need(g: &Game, p: PlayerId, c: CardId, kind: NovelKind) -> (u32, String) {
+    let (mut gn, mut pips) = cost_of(g, p, c);
+    let mut add = |name: &str| {
+        if let Some(x) = named_in_hand(g, p, name) {
+            let (a, b) = cost_of(g, p, x);
+            gn += a;
+            pips.push_str(&b);
+        }
+    };
+    match kind {
+        NovelKind::Gifts => add(GIFTS),
+        NovelKind::VaultFblthp => add(FBLTHP),
+        NovelKind::LastBreath => {
+            gn += 2;
+            pips.push('W');
+        }
+        NovelKind::VaultDoom | NovelKind::Thirteen => {}
+    }
+    (gn, pips)
+}
+
+/// Lightning Greaves onto a summoning-sick Doctor Doom (equip {0}, sorcery speed), when that makes it ready
+fn greaves_for_doom(g: &mut Game, p: PlayerId) -> Res {
+    if super::library_out::doom_ready(g, p).is_none()
+        && let Some((d, e)) = super::library_out::doom_greavable(g, p)
+    {
+        super::alela::greaves_go(g, e, p, d.0 as i64)?;
+    }
+    Ok(())
+}
+
+/// play the novel line: the protection step, the rituals, Doomsday, and what comes after it resolves
+fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let Ok(mut kind) = novel_plan(g, p, c) else { return Ok(false) };
+    if stoppers(g, p) > 0 && !silence_up(g, p) {
+        let need = novel_need(g, p, c, kind);
+        let reprice = |_: &Game, _: CardId| Some(need.clone());
+        crate::ai::t6_table::protect_before_go_opt_in(g, p, need.clone(), &reprice)?;
+        if g.over || !g.player(p).alive {
+            return Ok(true);
+        }
+        // Silence was cast (or not): the plan is read again with what is left
+        match novel_plan(g, p, c) {
+            Ok(k) => kind = k,
+            Err(_) => return Ok(true),
+        }
+    }
+    if kind == NovelKind::Gifts {
+        greaves_for_doom(g, p)?; // a move at sorcery speed: before the spells
+    }
+    let gifts = named_in_hand(g, p, GIFTS);
+    let (gn, pips) = cost_of(g, p, c);
+    while !can_pay_spell(g, p, c, gn, &pips, false) {
+        let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
+        if !crate::ai::brain::do_cast(g, p, r, None)? {
+            return Ok(true);
+        }
+    }
+    g.player_mut(p).stat(crate::sym::intern(&format!("dd|novel|{}", kind.label())), 1);
+    crate::glog!(g, "  {} casts Doomsday ({} line)", g.player(p).name, kind.label());
+    g.player_mut(p).dd_novel = Some(kind.index());
+    let cast = cast_one(g, p, c);
+    let resolved = g.player(p).dd_novel.is_none();
+    g.player_mut(p).dd_novel = None;
+    if !cast? || !resolved || g.over || !g.player(p).alive {
+        return Ok(true); // countered: nothing was lost but the card
+    }
+    novel_play(g, p, kind, gifts)?;
+    Ok(true)
+}
+
+/// what the AI does with the pile once Doomsday has resolved (the library is the pile)
+fn novel_play(g: &mut Game, p: PlayerId, kind: NovelKind, gifts: Option<CardId>) -> Res {
+    use super::library_out as out;
+    let pile = g.player(p).library.len() as i32;
+    match kind {
+        NovelKind::VaultDoom => {
+            super::near_death::necro_activate(g, p, pile, true)?;
+            if !g.over {
+                greaves_for_doom(g, p)?;
+                out::doom_activate(g, p)?;
+            }
+        }
+        NovelKind::Gifts => {
+            if let Some(gf) = gifts {
+                // "up to four": Gifts takes cards only while Doctor Doom is ready to draw the rest (`tutors::pile_tutor`)
+                let old = g.gifts_intent.replace((p, gf));
+                let r = cast_one(g, p, gf);
+                g.gifts_intent = old;
+                r?;
+            }
+            if !g.over && g.player(p).library.len() <= 1 {
+                out::doom_activate(g, p)?;
+            }
+        }
+        NovelKind::VaultFblthp => {
+            // armed first: the empty-library Necropotence payment is the emptier the arming reads
+            out::arm_fblthp(g, p)?;
+            if !g.over {
+                super::near_death::necro_activate(g, p, pile, true)?;
+            }
+        }
+        NovelKind::LastBreath => {
+            super::near_death::necro_activate(g, p, pile, true)?;
+        }
+        NovelKind::Thirteen => {
+            let n = (13 - crate::engine::values::hand_proper(g, p).len() as i32).clamp(0, pile);
+            super::near_death::necro_activate(g, p, n, true)?;
+        }
+    }
+    Ok(())
 }

@@ -819,6 +819,13 @@ fn goldspan_bonus(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// draws when an opponent casts a noncreature spell unless they can spare {4}
 fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = g.perm(src).owner;
+    if g.player(o).novel_outlets
+        && !crate::human::is_human(g, o)
+        && g.player(o).library.is_empty()
+        && !crate::engine::repl::labman(g, o)
+    {
+        return Ok(());
+    }
     let d = g.db.get(c);
     if caster == o || d.creature || d.land {
         return Ok(());

@@ -275,6 +275,11 @@ pub fn card_worth(g: &Game, p: PlayerId, c: CardId, in_gy: bool) -> f64 {
 /// choice; a person who is the opponent makes the choice themselves.
 pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
     let gifts = n == 4; // (Gifts Ungiven; Intuition has n = 3)
+    // "up to four": the Doomsday line's Gifts Ungiven (`Game::gifts_intent`, set by `impls::doomsday`) takes its cards only
+    // while Doctor Doom is ready to draw the rest of the pile; with Doom gone it chooses none and the five stay
+    if gifts && g.gifts_intent.is_some_and(|(q, _)| q == p) && crate::impls::library_out::doom_ready(g, p).is_none() {
+        return Ok(());
+    }
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut opp = max_by(&opps, |q| threat(g, p, q));
     if opps.len() > 1 && crate::human::is_human(g, p) {
@@ -289,9 +294,11 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
             opp = Some(crate::human::choices::target_opponent(g, p, by)?);
         }
     }
+    // the Doomsday line's Gifts takes four different names, whatever the pile holds (basic lands repeat a name)
+    let names = gifts && g.gifts_intent.is_some_and(|(q, _)| q == p);
     let mut cs: Vec<CardId> = vec![];
     for &c in &g.player(p).library {
-        if !cs.contains(&c) {
+        if !cs.contains(&c) && !(names && cs.iter().any(|&x| g.db.get(x).name == g.db.get(c).name)) {
             cs.push(c);
         }
     }
