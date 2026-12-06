@@ -648,7 +648,7 @@ fn planar_bridge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).neutered {
         return Ok(Some("Planar Bridge has lost its abilities.".into()));
     }
-    if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Planar Bridge")) {
+    if let Some(why) = tap_ok(g, m, true).or_else(|| need(g, p, cost, "", "Planar Bridge")) {
         return Ok(Some(why));
     }
     mana::pay_from_pool(g, p, cost, "");

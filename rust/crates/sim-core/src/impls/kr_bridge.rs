@@ -5,7 +5,8 @@
 //! - *The cost*: {8} (Forensic Gadgeteer's and Power Artifact's reductions apply, `act_cost`) and {T}. Karn, Legacy
 //!   Reforged's upkeep mana pays it: it can't be spent on nonartifact spells, but every ability cost is open to it
 //!   (`mana::restr_ok`), for the AI and for a person's pool alike. The Bridge is not a creature, so it has no summoning
-//!   sickness.
+//!   sickness, unless something animates it: then `combat::tap_sick` applies (CR 302.6) and it can't pay {T} the turn it
+//!   came under its controller's control, for the AI and for a person.
 //! - *The fetch*: any permanent card (a land, planeswalker, creature, artifact or enchantment; not an instant or a
 //!   sorcery) goes onto the battlefield, then the library is shuffled. It is **not cast**: the card enters through
 //!   `zones::enter` with `was_cast: false` (a land through `t12_windgrace::land_onto_bf`), so no cast trigger, counterspell,
@@ -34,7 +35,7 @@
 //! - *A person* (`human/karn.rs` `planar_bridge`): the {8} from the pool, the permanent card from the whole library
 //!   (`choices::search`, "find nothing" allowed), put in by `put_onto_battlefield`.
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::stack::ability_run;
@@ -92,11 +93,12 @@ pub fn cost(g: &Game, p: PlayerId, src: PermId) -> u32 {
     crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, COST, 0)
 }
 
-/// is the Bridge p's, on the battlefield, untapped, with its abilities on
+/// is the Bridge p's, on the battlefield, untapped, not summoning-sick (only an animated one can be), with its abilities on
 fn ready(g: &Game, p: PlayerId, src: PermId) -> bool {
     live(g, src)
         && g.perm(src).owner == p
         && !g.perm(src).tapped
+        && !crate::engine::combat::tap_sick(g, src)
         && !g.perm(src).neutered
         && !crate::cardcode::ability_locked(g, src, p)
 }
@@ -113,7 +115,9 @@ pub fn is_permanent_card(g: &Game, c: CardId) -> bool {
 pub fn put_onto_battlefield(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
     crate::glog!(g, "    {} puts {} onto the battlefield (Planar Bridge)", g.player(p).name, cname(g, c));
     if g.db.get(c).land {
-        crate::impls::t12_windgrace::land_onto_bf(g, p, c, false)?;
+        // the land's own "enters tapped" rule applies (it is put in, not played, and not tapped by the Bridge)
+        let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+        crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
         check_state(g)?;
         return Ok(g.player(p).lands.last().copied());
     }
@@ -165,13 +169,10 @@ pub fn context(g: &Game, p: PlayerId, eot: bool, spare: u32) -> Ctx {
             || pl.perms.iter().filter(|&&m| live(g, m)).filter_map(|&m| g.perm(m).cd).any(kind)
     });
     let exile_mv = g.players.iter().flat_map(|q| q.exile.iter().copied()).map(|c| g.db.get(c).cmc).max().unwrap_or(0);
-    let arts = g
-        .player(p)
-        .perms
-        .iter()
-        .filter(|&&m| live(g, m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
-        .count();
-    Ctx { eot, haste, danger: s.danger >= 0.8 || s.combo_near, wipe, exile_mv, arts, opps: g.opps(p).next().is_some() }
+    // the deck's own artifact count (Karn's upkeep mana uses it): artifact permanents, artifact tokens (Treasure, Clue,
+    // Food, Blood) and artifact lands. A size proxy for Darksteel Forge, not what a destroy sweeper would really spare.
+    let arts = crate::impls::karn::artifacts(g, p) as usize;
+    Ctx { eot, haste, danger: s.danger >= 0.5 || s.combo_near, wipe, exile_mv, arts, opps: g.opps(p).next().is_some() }
 }
 
 /// a permanent card the list above does not name: its worth, its enters value and half its power, capped under the named
@@ -301,11 +302,18 @@ fn bridge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 /// resolves as an ability (the table may answer it): the chosen card if it is still in the library, else the best one
 pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = cost(g, p, src);
-    if !ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)? {
+    if !ready(g, p, src) || !can_pay(g, p, cost, "", false) {
+        return Ok(false);
+    }
+    // a stale action (the library changed since the option was built) must still be worth the {8}
+    let eot = g.active != Some(p);
+    if !pick_now(g, p, src, eot).is_some_and(|(_, v)| v >= MIN_VALUE) {
+        return Ok(false);
+    }
+    if !pay(g, p, cost, "", false)? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the {T} cost
-    let eot = g.active != Some(p);
     ability_run(g, p, Some(src), None, "search for a permanent card", Some(7.0), None, |g| {
         let chosen = CardId(arg as u16);
         let pick = if searchable(g, p).contains(&chosen) && fetch_value(g, p, chosen, &context(g, p, eot, 0)) > 0.0 {
@@ -314,12 +322,13 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
             let spare = total_mana(g, p, false);
             best_fetch(g, p, &context(g, p, eot, spare)).map(|b| b.0)
         };
-        if let Some(c) = pick
-            && take_from_library(g, p, c)
-        {
+        // the library is shuffled before the card enters: `ability_run` holds no triggers, so an enters trigger that draws
+        // or searches would otherwise run on the unshuffled library (CR 603.3: it waits until the search has finished)
+        let got = pick.filter(|&c| take_from_library(g, p, c));
+        shuffle_library(g, p);
+        if let Some(c) = got {
             put_onto_battlefield(g, p, c)?;
         }
-        shuffle_library(g, p);
         Ok(())
     })?;
     Ok(true)
