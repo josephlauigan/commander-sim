@@ -1045,6 +1045,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (
+        "tymna_thrasios: Karn, Scion of Urza (Activate(0))",
+        "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
+    ),
+    (
         "karn_reforged: Tezzeret, Cruel Captain (Activate(2))",
         "the -7 only creates the emblem; its target is chosen at the beginning of combat, not during this activation (t6_godo::tez_emblem asks the person)",
     ),
