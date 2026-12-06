@@ -33,8 +33,9 @@ your own library. The outlets can be removed in response to an attempt, so reser
 
 **Self-deck backup.** This is the backup win, not the main plan. Demonic Consultation is the only card that exiles your
 library, so the two-card wins are Consultation with Laboratory Maniac and Consultation with Jace. With an outlet on the
-battlefield, Consultation ({B}, naming a card that is not in your library: the list has no basic land, so name one) exiles
-your whole library, and your next draw wins: Brainstorm, Stroke of Genius, Visions of Beyond, Jace's +1 or the draw step.
+battlefield, Consultation ({B}, naming a card that is not in your deck, never a basic land: the list has ten, and naming
+one stops the exile at its first copy) exiles your whole library, and your next draw wins: Brainstorm, Stroke of
+Genius, Visions of Beyond, Jace's +1 or the draw step.
 Consultation is an instant. Hold protection first (Teferi, Time Raveler, Force of Will, Counterspell, An Offer You Can't
 Refuse, or Hexing Squelcher on the battlefield). After the exile your mill engines get no more draws, so cast it only with
 an outlet in play and a draw ready. If the outlet is removed in response, name a card that is in your library instead.
@@ -196,8 +197,8 @@ is a storm turn that empties them in one burst.
 
 Laboratory Maniac or Jace, Wielder of Mysteries on the battlefield (a draw from an empty library wins), and protection ready:
 
-1. Demonic Consultation ({B}) naming a card that is not in your library (the list has no basic land, so name any basic
-   land). Your library is exiled.
+1. Demonic Consultation ({B}) naming a card that is not in your deck (never a basic land: the list has ten, and naming
+   one stops the exile at its first copy). Your library is exiled.
 2. Draw one card: Brainstorm ({U}), Visions of Beyond ({U}), Stroke of Genius on yourself (X of 1, four mana), Jace's +1, or
    your draw step. All of these are instants except Jace, so with the Maniac already out the exile and the draw can both be
    cast at the end of an opponent's turn.
@@ -262,7 +263,7 @@ one card on the bottom for each mulligan after the free one. Karn is in the comm
 
 - **Seven cards, keep:** 2-5 lands (count Sol Ring, Arcane Signet, Coalition Relic, The Mind Stone, The Soul Stone and
   Thought Vessel as half a land), including a source of {U} and a source of {W} within reach (Command Tower, City of Brass,
-  Mana Confluence, Tundra and Hallowed Fountain make both), and one play: an engine (Psychic Corrosion, a Tutelage, Rhystic
+  Mana Confluence, Glacial Fortress, Sea of Clouds, Raffine's Tower and Spara's Headquarters make both), and one play: an engine (Psychic Corrosion, a Tutelage, Rhystic
   Study), a cheap artifact creature, a tutor or a draw spell.
 - **Leyline of the Guildpact in the opening hand:** it starts on the battlefield and every land taps for every colour. Keep it
   with two lands and a play.
@@ -276,17 +277,20 @@ one card on the bottom for each mulligan after the free one. Karn is in the comm
 - **Force of Will is free only with another blue card in hand.** Keep a blue card with it.
 
 Hands:
-- **Keep:** Underground Sea, Hallowed Fountain, Command Tower, Sol Ring, Rhystic Study, Baleful Strix, Swords to Plowshares. Three
-  colours in the lands, Sol Ring on turn 1, Strix on turn 2 draws a card, Rhystic Study on turn 3 and Swords for the first threat.
-- **Keep:** Leyline of the Guildpact, Tropical Island, Watery Grave, Esper Sentinel, Thought Vessel, Psychic Corrosion,
-  Counterspell. Leyline is free, Sentinel on turn 1, Thought Vessel on 2, Psychic Corrosion on 3, or Counterspell held with a third land.
-- **Keep:** Plateau, Tundra, Flooded Strand, Arcane Signet, Gold-Forged Thopteryx, Brainstorm, Demonic Tutor. Three lands
-  (white, blue and a fetchland), a rock, a body that colours Karn's draw, a draw spell and a tutor.
-- **Keep:** Watery Grave, Mana Confluence, Sol Ring, Bruvac the Grandiloquent, Orcish Bowmasters, Force of Will, Mystical
+- **Keep:** Island, Underground River, Command Tower, Sol Ring, Rhystic Study, Baleful Strix, Swords to Plowshares. Three
+  colours in the lands (Island for blue, Underground River for blue or black, Command Tower for white), Sol Ring on turn 1,
+  Strix on turn 2 draws a card, Rhystic Study on turn 3 and Swords for the first threat.
+- **Keep:** Leyline of the Guildpact, Island, Plains, Esper Sentinel, Thought Vessel, Psychic Corrosion,
+  Counterspell. Leyline is free and makes both basics tap for every colour, Sentinel on turn 1, Thought Vessel on 2,
+  Psychic Corrosion on 3, or Counterspell held with a third land.
+- **Keep:** Plains, Glacial Fortress, Flooded Strand, Arcane Signet, Gold-Forged Thopteryx, Brainstorm, Demonic Tutor. Three
+  lands (Plains, Glacial Fortress untapped beside it for white and blue, and a fetchland that finds Raffine's Tower for
+  black), a rock, a body that colours Karn's draw, a draw spell and a tutor.
+- **Keep:** Island, Mana Confluence, Sol Ring, Bruvac the Grandiloquent, Orcish Bowmasters, Force of Will, Mystical
   Tutor. Sol Ring makes Bruvac a turn-2 play, Bowmasters is flash, and Force of Will has a blue card to pitch.
 - **Ship:** Command Tower, Flooded Strand, Brain Freeze, Maddening Cacophony, Laboratory Maniac, Underworld Breach, Demonic
   Consultation. Two lands and only payoffs: nothing to draw with and nothing to cast early.
-- **Ship:** Tropical Island, Savannah, Tundra, Underground Sea, Consecrated Sphinx, Elesh Norn, Gandalf the White. Four lands
+- **Ship:** Island, Plains, Glacial Fortress, Underground River, Consecrated Sphinx, Elesh Norn, Gandalf the White. Four lands
   and three five- and six-drops: no play before turn 5.
 
 ### What to tutor for
@@ -430,17 +434,18 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
     they cast another Vampire spell, and the life loop: Exquisite Blood or Bloodthirsty Conqueror (they gain what you
     lose) with Sanguine Bond or Vito, Thorn of the Dusk Rose (you lose what they gain). Removal: Swords, Path, Terminate, Fatal
     Push, Heartless Act, Damn, Abrade, Bojuka Bog, and Ruinous Ultimatum (destroys every nonland permanent you control).
-  - **Your plan:** pay no life with Exquisite Blood or Bloodthirsty Conqueror on the table: no fetchland, shockland, Vampiric
-    Tutor, Imperial Seal, painland or City of Brass if you can avoid it. Anguished Unmaking on Exquisite Blood or Sanguine
+  - **Your plan:** pay no life with Exquisite Blood or Bloodthirsty Conqueror on the table: no fetchland, Vampiric
+    Tutor, Imperial Seal, Mana Confluence or City of Brass if you can avoid it, and tap the painlands (Battlefield Forge,
+    Caves of Koilos, Underground River) and Spire of Industry for {C}, never for a colour. Anguished Unmaking on Exquisite Blood or Sanguine
     Bond, Swords on Vito. Block with Baleful Strix and Elesh Norn, sweep with Wrath of God, and hold Teferi's Protection for
     Ruinous Ultimatum. Mill costs you no life.
 - **Krenko, Mob Boss** (t4, mono-red Goblins).
   - **Their threat:** Krenko makes a Goblin for each Goblin they control every turn; Impact Tremors, Purphoros, Goblin
     Bombardment, Siege-Gang Commander and Kiki-Jiki, Mirror Breaker turn them into damage. Blasphemous Act clears your
     creatures. Vandalblast overloaded destroys every artifact you control and Abrade destroys one. **Blood Moon makes every
-    nonbasic land a Mountain, and all 33 of your lands are nonbasic.**
+    nonbasic land a Mountain: 23 of your 33 lands, while the ten basics keep their colours.**
   - **Your plan:** kill Krenko at once (Swords to Plowshares, Path to Exile, Skyclave Apparition). Elesh Norn stops Impact
-    Tremors and Purphoros. Wrath of God clears the tokens. Against Blood Moon keep The Mind Stone ({W}), The Soul Stone ({B}),
+    Tremors and Purphoros. Wrath of God clears the tokens. Against Blood Moon play the basics and keep The Mind Stone ({W}), The Soul Stone ({B}),
     Sol Ring, Arcane Signet, Coalition Relic and Lotus Petal on the battlefield for coloured mana, and answer it with
     Skyclave Apparition, Anguished Unmaking, Teferi's −3 or Flickerwisp.
 - **Prosper, Tome-Bound** (t4, black-red exile and Treasure).
@@ -471,12 +476,12 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
     (free on your turn) included.
 - **Urza, Lord High Artificer** (t5, mono-blue artifacts).
   - **Their threat:** Isochron Scepter (imprinting Dramatic Reversal) with mana artifacts, Mystic Forge, The One Ring (protection
-    until their next turn), Displacer Kitten, Hullbreaker Horror. Stax: Winter Orb, Static Orb, Back to Basics (your 33
-    nonbasic lands do not untap). **Narset, Parter of Veils: you draw one card a turn.** Counters: Mana Drain, Force of Will, Force
+    until their next turn), Displacer Kitten, Hullbreaker Horror. Stax: Winter Orb, Static Orb, Back to Basics (your 23
+    nonbasic lands do not untap; the ten basics do). **Narset, Parter of Veils: you draw one card a turn.** Counters: Mana Drain, Force of Will, Force
     of Negation, Counterspell, Pact of Negation, Swan Song, Fierce Guardianship.
   - **Your plan:** remove Narset before Karn's trigger (Skyclave Apparition, Anguished Unmaking, or attack it with Karn).
     Skyclave Apparition also answers Isochron Scepter, Winter Orb, Static Orb, Back to Basics and Urza. Under Back to Basics
-    rely on artifact mana. Teferi, Time Raveler on your turn for the counters. The two Treasures An Offer You Can't Refuse
+    rely on the basics and artifact mana. Teferi, Time Raveler on your turn for the counters. The two Treasures An Offer You Can't Refuse
     gives are artifacts Urza taps for {U}, so keep the Offer for a counter aimed at your finishing spell, Winter Orb or
     Back to Basics, not for a cheap artifact.
 - **Miirym, Sentinel Wyrm** (t5, blue-red-green Dragons).
@@ -516,14 +521,29 @@ gives your blockers protection from each colour. Elesh Norn, Mother of Machines 
 12. Playing Jidoor, Aristocratic Capital as a land when you want its Overture.
 13. Casting Maddening Cacophony before Bruvac is on the battlefield: it mills only half.
 14. Starting Underworld Breach with a small graveyard.
-15. Putting every artifact on the battlefield into Vandalblast, or a nonbasic mana base into Blood Moon, with no plan for coloured mana (Krenko, Prosper).
+15. Putting every artifact on the battlefield into Vandalblast, or 23 nonbasic lands into Blood Moon, with no plan for coloured mana (Krenko, Prosper).
 16. Milling a Yawgmoth player over several turns with Reanimate and Animate Dead on their side.
 
 ## Mana
 
-33 lands and 66 noncommander spells. Leyline fixes lands while present; the original duals, shocks and fetches must
-still cast spells without it. Lotus Petal supplies one burst of mana. Jidoor enters tapped and taps for {U}; casting
-Overture first exiles it with permission to play the land later. Keep early coloured mana and an engine or tutor; avoid keeping only expensive payoffs.
+33 lands and 66 noncommander spells. Leyline fixes lands while present; the five-colour lands, the fetchlands and the
+basics must still cast spells without it. Lotus Petal supplies one burst of mana. Jidoor enters tapped and taps for {U};
+casting Overture first exiles it with permission to play the land later. Keep early coloured mana and an engine or
+tutor; avoid keeping only expensive payoffs.
+
+- **Coloured sources** (every land that taps for the colour; a fetchland counts for each colour of the lands it can
+  find): white 20, blue 22, black 18, red 14, green 12 of 33. Red and green are the splash colours; blue and white
+  carry the early plays.
+- **Ten basics** (4 Island, 3 Plains, 2 Swamp, 1 Mountain) are fetchland targets and the lands that survive Blood Moon.
+  Raffine's Tower, Savai Triome, Spara's Headquarters and Zagoth Triome have basic land types too, so the fetchlands
+  find them: Arid Mesa 7 targets, Flooded Strand 11, Marsh Flats 9, Polluted Delta 10, Wooded Foothills 4.
+- **Tapped lands.** Always: Raffine's Tower, Savai Triome, Spara's Headquarters, Zagoth Triome, Path of Ancestry and
+  Jidoor. Glacial Fortress is untapped when you control a Plains or an Island. Mistrise Village is untapped when you
+  control a Mountain or a Forest (the Mountain, Savai Triome, Spara's Headquarters or Zagoth Triome, or any land under
+  Leyline). Luxury Suite and Sea of Clouds are untapped only with two or more opponents, so they enter tapped in 1v1.
+- **Life.** The painlands (Battlefield Forge, Caves of Koilos, Underground River) tap for {C} free and for a colour at
+  1 damage. Mana Confluence costs 1 life and City of Brass 1 damage for each tap. Spire of Industry taps for {C} free
+  and for any colour at 1 life only while you control an artifact (Sol Ring and the other rocks count).
 
 ## Bracket and Rule 0
 
@@ -546,7 +566,7 @@ win replacements and the self-deck backup with Demonic Consultation. These are t
 
 **Planeswalkers (3).** Jace, Wielder of Mysteries, Nicol Bolas, Dragon-God, Teferi, Time Raveler
 
-**Lands (33).** Arid Mesa, Badlands, Battlefield Forge, Bayou, Blood Crypt, Breeding Pool, Caves of Koilos, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hallowed Fountain, Jidoor, Aristocratic Capital // Overture, Mana Confluence, Marsh Flats, Mistrise Village, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Reliquary Tower, Sacred Foundry, Savannah, Scrubland, Steam Vents, Taiga, Temple Garden, Tropical Island, Tundra, Underground Sea, Volcanic Island, Watery Grave, Wooded Foothills
+**Lands (33).** Arid Mesa, Battlefield Forge, Caves of Koilos, City of Brass, Command Tower, Flooded Strand, Glacial Fortress, Jidoor, Aristocratic Capital // Overture, Luxury Suite, Mana Confluence, Marsh Flats, Mistrise Village, Path of Ancestry, Polluted Delta, Raffine's Tower, Reliquary Tower, Savai Triome, Sea of Clouds, Spara's Headquarters, Spire of Industry, Underground River, Wooded Foothills, Zagoth Triome, 4 Island, 1 Mountain, 3 Plains, 2 Swamp
 
 ## Import list (100)
 
@@ -556,15 +576,11 @@ win replacements and the self-deck backup with Demonic Consultation. These are t
 1 Anguished Unmaking
 1 Arcane Signet
 1 Arid Mesa
-1 Badlands
 1 Baleful Strix
 1 Battlefield Forge
-1 Bayou
 1 Birthing Pod
-1 Blood Crypt
 1 Brain Freeze
 1 Brainstorm
-1 Breeding Pool
 1 Breya, Etherium Shaper
 1 Bruvac the Grandiloquent
 1 Caves of Koilos
@@ -586,10 +602,9 @@ win replacements and the self-deck backup with Demonic Consultation. These are t
 1 Flooded Strand
 1 Force of Will
 1 Gandalf the White
+1 Glacial Fortress
 1 Gleaming Splendor
-1 Godless Shrine
 1 Gold-Forged Thopteryx
-1 Hallowed Fountain
 1 Hexing Squelcher
 1 Imperial Seal
 1 Infinite Guideline Station
@@ -601,6 +616,7 @@ win replacements and the self-deck backup with Demonic Consultation. These are t
 1 Leyline of the Guildpact
 1 Lotho, Corrupt Shirriff
 1 Lotus Petal
+1 Luxury Suite
 1 Maddening Cacophony
 1 Mana Confluence
 1 Marsh Flats
@@ -608,47 +624,45 @@ win replacements and the self-deck backup with Demonic Consultation. These are t
 1 Mystical Tutor
 1 Nicol Bolas, Dragon-God
 1 Orcish Bowmasters
-1 Overgrown Tomb
 1 Path of Ancestry
 1 Path to Exile
-1 Plateau
 1 Polluted Delta
 1 Psychic Corrosion
+1 Raffine's Tower
 1 Ranger-Captain of Eos
 1 Reaper King
 1 Reliquary Tower
 1 Restoration Angel
 1 Rhystic Study
 1 Ringsight
-1 Sacred Foundry
-1 Savannah
-1 Scrubland
+1 Savai Triome
+1 Sea of Clouds
 1 Skyclave Apparition
 1 Sol Ring
+1 Spara's Headquarters
 1 Sphinx's Tutelage
-1 Steam Vents
+1 Spire of Industry
 1 Stroke of Genius
 1 Swords to Plowshares
-1 Taiga
 1 Teferi's Protection
 1 Teferi's Tutelage
 1 Teferi, Time Raveler
 1 Teleportation Circle
-1 Temple Garden
 1 The Fire Crystal
 1 The Mind Stone
 1 The Reaper, King No More
 1 The Soul Stone
 1 Thought Vessel
-1 Tropical Island
-1 Tundra
-1 Underground Sea
+1 Underground River
 1 Underworld Breach
 1 Vampiric Tutor
 1 Visions of Beyond
-1 Volcanic Island
-1 Watery Grave
 1 Wooded Foothills
 1 Wrath of God
 1 Yoshimaru, Ever Faithful
+1 Zagoth Triome
+4 Island
+1 Mountain
+3 Plains
+2 Swamp
 ```

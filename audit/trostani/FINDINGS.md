@@ -189,6 +189,14 @@ JD's approval.
   - *The AI's Ugin policy is shared with the Karn decks* (the +1 is worth 1.5, the -3 needs a coloured opposing permanent worth three or
     more); no Trostani-specific value was set.
 
+### Lands (2026-12-06): Temple Garden => Forest (list change only, not simulated)
+JD's audit took the original duals and the Ravnica shock lands out of every deck; this deck's only one was Temple Garden.
+The Forest takes its place: 13 Forest and 12 Plains, 34 lands and the modal double-faced card as before. By the guide's
+count 20 lands make {W} (21 before) and 20 make {G}. Castle Ardenvale now turns on only from a Plains (12 Plains, plus one
+that Fabled Passage or Evolving Wilds fetches; Temple Garden also counted as a Plains); Sunpetal Grove needs a Forest or a
+Plains. Evolving Wilds and Fabled Passage each find 25 basics. The deck no longer has a land that pays life to enter untapped
+except Witch-Blessed Meadow.
+
 ## Engine limits and open decisions (none accepted yet; each needs JD's decision)
 From the Opus triage of the three card batches (2026-11-27) and the final review of the swaps (2026-11-28).
 

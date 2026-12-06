@@ -27,7 +27,7 @@
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Grim Servant (mh3) 97
-7 Island (3ed) 297
+8 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Liliana the Repentant (fra) 305
 1 Marionette Apprentice (mh3) 100
@@ -52,16 +52,14 @@
 1 Sol Ring (slz) 356
 1 Sorin, Imperious Bloodlord (sld) 1244
 1 Stitcher's Supplier (fic) 287
-11 Swamp (3ed) 300
+10 Swamp (3ed) 300
 1 Syr Konrad, the Grim (fca) 10
 1 Talisman of Dominance (mic) 164
 1 Tombstone Stairwell (mir) 149
 1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362
-1 Underground Sea (3ed) 290
 1 Unmarked Grave (mh2) 106
 1 Viscera Seer (soc) 229
-1 Watery Grave (rvr) 301
 1 Woe Strider (clb) 774
 1 Yawgmoth, Thran Physician (fca) 11
 1 Zulaport Cutthroat (bfz) 126

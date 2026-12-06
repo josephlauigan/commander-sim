@@ -3,10 +3,21 @@
 The deck's living list of strengths and weaknesses and what was tested.
 
 **List:** `decklists/JD/urdragon_dragons.md`, built 2026-11-13: an optimised high-bracket-4 Dragons list with
-proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (22 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; ten original duals, seven fetches, six shocks). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
+proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (22 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; seven fetches, seven basics, four triomes, no original duals or shock lands). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
 
-## 2026-12-05 (latest): The One Ring => Mox Tantalite (JD's choice, not simulated)
+## 2026-12-06 (latest): the original duals and shock lands out, fetch targets, basics, check lands and triomes in (JD's audit; list change only, not simulated)
+
+JD's audit removed the original duals and the Ravnica shock lands from every deck. List change only, not simulated: no command, seed, game count or noise band, so no sim numbers. The land count stays 33 (32 lands plus the modal Bloodsoaked Insight // Sanguine Morass).
+
+- **Out (16):** Badlands, Bayou, Blood Crypt, Hallowed Fountain, Overgrown Tomb, Plateau, Sacred Foundry, Savannah, Scrubland, Steam Vents, Stomping Ground, Taiga, Tropical Island, Tundra, Underground Sea, Volcanic Island.
+- **In (16):** Forest (2), Island, Mountain (2), Plains, Swamp, Bloodsoaked Insight // Sanguine Morass, Jetmir's Garden, Ketria Triome, Reflecting Pool, Rootbound Crag, Savai Triome, Sulfur Falls, Temple of the Dragon Queen, Xander's Lounge (written as the 16 pairs below).
+- **Out => In pairs:** Taiga => Rootbound Crag; Stomping Ground => Ketria Triome; Volcanic Island => Sulfur Falls; Steam Vents => Xander's Lounge; Badlands => Mountain; Blood Crypt => Mountain; Tropical Island => Bloodsoaked Insight // Sanguine Morass; Plateau => Jetmir's Garden; Sacred Foundry => Savai Triome; Savannah => Forest; Bayou => Forest; Overgrown Tomb => Swamp; Scrubland => Plains; Tundra => Reflecting Pool; Hallowed Fountain => Island; Underground Sea => Temple of the Dragon Queen.
+- **Mana facts after (by the guide's method, Maelstrom of the Spirit Dragon left out, Sanguine Morass counted by its land side):** coloured land sources white 17, blue 17, black 18, red 24, green 18. Seven basics. Lands that always enter tapped: seven (four triomes, Sanguine Morass, Field of the Dead, Path of Ancestry). Conditional: Rootbound Crag (a Mountain or a Forest), Sulfur Falls (an Island or a Mountain), Minas Tirith (a legendary creature), Temple of the Dragon Queen (a Dragon revealed from the hand, or a Dragon in play). No shock lands, so no shock-land life payments; the seven fetchlands still cost 1 life each and find five to eight lands each (Arid Mesa 7, Flooded Strand 6, Marsh Flats 5, Polluted Delta 5, Scalding Tarn 7, Windswept Heath 6, Wooded Foothills 8). Only 11 lands carry a basic land type (seven basics, four triomes), so Scion of Draco's domain count is lower on average; Blood Moon leaves the seven basics working.
+- **Checks (`scripts/cardgen find --name NAME --full`):** all incoming cards are `legal` in Commander and inside WUBRG (Rootbound Crag RG, Ketria Triome URG, Sulfur Falls UR, Xander's Lounge UBR, Jetmir's Garden WRG, Savai Triome WBR, Sanguine Morass BR; Reflecting Pool, Temple of the Dragon Queen and the basics colourless or one colour); the outgoing lands were in the deck's list on origin/main.
+- **Recorded results:** every entry below describes an older list with the duals and shock lands; none of its numbers carries over to this land base.
+
+## 2026-12-05 (later): The One Ring => Mox Tantalite (JD's choice, not simulated)
 
 JD chose the swap on 2026-12-05 ("I don't feel like having that card in there anymore") after an Opus evaluation of Mox Tantalite for this deck, and said engine work can wait ("I only want list and document changes for now").
 Not simulated: no command, seed, game count or noise band, so no sim numbers. The guide, `data/decks.json`, `data/cards.json` (the card's auto-compiled record), the Scryfall cache, ownership, printings, the guard fixture and the changelog were updated together; `data/plans/urdragon.toml` had five rows naming The One Ring (`engines`, `engines_ahead`, a `wish` row, a `prio` row and `plays`), which the plan test rejects once the card is out of the deck, so those names were dropped (list hygiene, as for Old Gnawbone and Worldly Tutor earlier today; the card cannot be drawn, so no AI behaviour changes). Adding Mox Tantalite to the plan's mana rows is left for the engine work.
@@ -340,8 +351,8 @@ stuck-in-hand numbers, and what it flips.
 
 ## Open questions
 
-- Ten original duals are the expensive part of the mana base; the alternative is the other five shocks and triomes.
-- White (16 land sources) and blue (15) are the thinnest colours for Niv-Mizzet, Fact or Fiction and Austere Command, and Exotic Orchard depends on what the table's lands make.
+- Seven lands always enter tapped (four triomes, Sanguine Morass, Field of the Dead, Path of Ancestry) and four more enter tapped under a condition (Rootbound Crag, Sulfur Falls, Minas Tirith, Temple of the Dragon Queen): whether that costs tempo in a deck that wants Scion on turn 5.
+- White (17 land sources) and blue (17) are the thinnest colours for Niv-Mizzet, Fact or Fiction and Austere Command, and Exotic Orchard depends on what the table's lands make.
 - Whether the top end (Utvara Hellkite at eight, Summon: Bahamut at nine, Steel Hellkite, Niv-Mizzet) is too heavy now that Chrome Mox and Farseek are gone, and whether Young Pyromancer earns his slot with seventeen instants and sorceries.
 - Protection is thin after the swap (Fierce Guardianship, Teferi's Protection, Dragonlord Ojutai): the deck's known weakness is a board wipe after it has committed its Dragons.
 - Whether the three tutors (Demonic, Vampiric, Worldly) make the Garth combo too consistent for the table.

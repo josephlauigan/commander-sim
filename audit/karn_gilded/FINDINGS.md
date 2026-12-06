@@ -2,8 +2,8 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/karn_gilded_artifacts.md`, registered 2026-11-24 (Karn, Gilded Guardian, WUBRG; 64 spells and 35 lands, no basics;
-15 Game Changers, Bracket 4). **Tiers:** t4 and t5 (`data/my_decks.toml`). First runs 2026-11-24 on the Felidar list (see Tested); the current list is not simulated. The deck replaces the Y'shtola and Yoshimaru/Tymna
+**List:** `decklists/JD/karn_gilded_artifacts.md`, registered 2026-11-24 (Karn, Gilded Guardian, WUBRG; at registration 64 spells and 35 lands, no basics, 15 Game Changers,
+Bracket 4; the list now has 66 spells and 33 lands including ten basics and 11 Game Changers, see the entries below). **Tiers:** t4 and t5 (`data/my_decks.toml`). First runs 2026-11-24 on the Felidar list (see Tested); the current list is not simulated. The deck replaces the Y'shtola and Yoshimaru/Tymna
 decks, whose findings are in `audit/retired/yshtola/` and `audit/retired/yoshimaru/`.
 
 ## Plan (what the deck is meant to do)
@@ -25,8 +25,8 @@ decks, whose findings are in `audit/retired/yshtola/` and `audit/retired/yoshima
 - **Hand size at our own end step:** Teleportation Circle and the harnessed The Mind Stone return Karn in our end step, he draws before cleanup and
   the excess is discarded unless Thought Vessel or Reliquary Tower is out (they give no maximum hand size).
 - **The draw is mandatory:** the library can empty; Thassa's Oracle is the outlet, `death_kind decked` is the stat to watch.
-- **Blood Moon effects:** no basic lands.
-- **Mana:** nine shocks, five fetches, three pain lands, City of Brass and Mana Confluence cost life next to Necropotence and Doomsday; red and green sources are thin (17 and 16).
+- **Blood Moon and Back to Basics:** the 23 nonbasic lands become Mountains (Blood Moon) or do not untap (Back to Basics); the ten basics keep their colours and untap, so the mana rocks and the basics carry the turn.
+- **Mana:** five fetchlands, three painlands (colour mode), City of Brass, Mana Confluence and Spire of Industry's colour mode cost life next to Necropotence and Doomsday; red and green sources are thin (14 and 12); six lands always enter tapped (four triomes, Path of Ancestry, Jidoor) and Luxury Suite and Sea of Clouds enter tapped in 1v1.
 - **Engine limits (JD-accepted or open):** The Mind Stone is Approximate (the stone never picks Infinite Guideline Station or The One
   Ring); Teferi's Protection is Approximate (JD waived the Full requirement 2026-11-24); an opponent's Flickerwisp on
   Karn goes to the command zone without asking; Cursed Mirror never copies a commander; the AI does not cast Karn at instant speed under Gandalf;
@@ -266,3 +266,12 @@ Opus was consulted on 2026-12-05 (`/tmp/handoff/opus-final-pairs.md`) and rated 
 - Below Full: none of the incoming card. Limits accepted: none recorded for this change.
 
 KB: `scripts/cardgen find --name NAME --full` for An Offer You Can't Refuse, Tainted Pact, Demonic Consultation, Laboratory Maniac, Jace, Wielder of Mysteries, Hexing Squelcher, Force of Will, Counterspell, Brainstorm, Stroke of Genius, Cyclonic Rift, Kinnan, Bonder Prodigy, Urza, Lord High Artificer, Ranger-Captain of Eos, Esper Sentinel, Yoshimaru, Ever Faithful and the artifact-mana cards named in the counts (Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, Lotus Petal, The Mind Stone, The Soul Stone, Cursed Mirror) (data 2026-11-22; role tags rules-only, unreviewed, not used for any claim); `cardgen ownership --check`, `cardgen validate`.
+
+## 2026-12-06: original duals and shock lands out (JD's choice, list change only, not simulated)
+JD's decision: the original duals and the Ravnica shock lands leave every deck; this list keeps 33 lands. Out (19): Tundra, Hallowed Fountain, Underground Sea, Watery Grave, Scrubland, Godless Shrine, Badlands, Blood Crypt, Volcanic Island, Steam Vents, Plateau, Sacred Foundry, Taiga, Savannah, Temple Garden, Bayou, Overgrown Tomb, Tropical Island, Breeding Pool. In (19): Glacial Fortress, Luxury Suite, Sea of Clouds, Underground River, Raffine's Tower, Savai Triome, Spara's Headquarters, Zagoth Triome, Spire of Industry and ten basics (4 Island, 3 Plains, 2 Swamp, 1 Mountain). All land for land. The five fetchlands stay and find every basic-typed land (basics and the four triomes): Arid Mesa 7 targets, Flooded Strand 11, Marsh Flats 9, Polluted Delta 10, Wooded Foothills 4.
+- **Counts after (before), computed from `data/decks.json` and `data/scryfall_cache.json`:** land colour sources, a fetchland counting for each colour of the lands it can find, W20 (19), U22 (19), B18 (18), R14 (17), G12 (16) of 33; nonbasic lands 23 (33); lands that always enter tapped 6 (2: Path of Ancestry, Jidoor; now also Raffine's Tower, Savai Triome, Spara's Headquarters, Zagoth Triome); lands tapped only in 1v1 2 (Luxury Suite, Sea of Clouds); conditional lands 2 (Glacial Fortress, Mistrise Village). Spells, curve and pips are unchanged.
+- **Job lost:** untapped two-colour lands (the ten original duals entered untapped for free, the nine shock lands for 2 life or tapped) and the red and green depth (R 17 to 14, G 16 to 12; red is a splash with Hexing Squelcher as the one early red play). Job gained: ten basics that survive Blood Moon and untap under Back to Basics, and fetch targets that cost no life beyond the fetch; Spire of Industry as an any-colour source while an artifact is out (the list has many cheap rocks).
+- **Guide changes (play rules):** Demonic Consultation must name a card that is not in the deck, never a basic land, because the list has ten basics and a basic name stops the exile at its first copy. The Edgar Markov line adds Mana Confluence and the coloured modes of the painlands and Spire to the life to avoid, and drops shocklands. Example hands use the new lands.
+- **Not simulated:** list change only. The recorded results above describe the earlier lists.
+
+KB: `scripts/cardgen find --name NAME --full` for Glacial Fortress, Luxury Suite, Sea of Clouds, Underground River, Raffine's Tower, Savai Triome, Spara's Headquarters, Zagoth Triome, Spire of Industry, Mistrise Village, Path of Ancestry, Demonic Consultation, Gold-Forged Thopteryx, Arcane Signet, Rhystic Study, Baleful Strix, Esper Sentinel, Psychic Corrosion, Counterspell, Thought Vessel, Bruvac the Grandiloquent, Orcish Bowmasters, Leyline of the Guildpact, Blood Moon, Back to Basics (data 2026-11-22; role tags rules-only, unreviewed, not used for any claim).
