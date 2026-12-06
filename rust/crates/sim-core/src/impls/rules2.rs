@@ -1215,10 +1215,11 @@ fn unearth_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
     pay(g, p, 2, "", false)?;
-    g.player_mut(p).gy.push(c);
-    draw(g, p, 1, false)?;
+    crate::engine::zones::discard_cards(g, p, &[c])?;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        draw(g, p, 1, false)
+    })?;
     Ok(true)
 }
 
