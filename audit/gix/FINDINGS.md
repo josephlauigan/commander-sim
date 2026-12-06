@@ -337,15 +337,26 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   it); Linvala and Keeper have a window per ability, so each ability is its own trigger and a copy of one runs only that
   ability. Map's land choice and Keeper's "you may search" for a person are practice items (2d).
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
-- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Includes the known case that two draws held by
-  one resolution both read `draw_n == 2`, so Gleaming Splendor makes two Treasures (ignored test
-  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`).
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Gleaming Splendor is wrong
+  in both directions: `zones::draw` fires one Draw event per card and inside a resolution they are held until the flush, so
+  every queued Splendor trigger reads the final `draw_n`. Overcount: two cards drawn in one resolution give two Treasures.
+  Undercount (the common case): an opponent who drew in their draw step and then resolves a "draw two" reads `draw_n == 3` and
+  gets no Treasure; a wheel also gives none; the correct answer is one. Reaches karn_gilded at t4-t5 (its own card) and
+  tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox.
+  Fix sketch: stamp the draw ordinal into the trigger at event time, as `discard_events`/`discard_ev` do for Discard (ignored
+  test `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`).
 - **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
   the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
-  damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Needs object identity in the pile.
-- **T6r-fastfirst:** on the no-response path the first unprobed hook runs whole, so a Linvala whose second condition becomes
-  true only through a payoff of its own first ability's effect makes its Angel anyway (CR 603.4; ignored test
-  `first_fast_path_linvala_cannot_enable_its_other_ability_retroactively`). Synthetic fixture; no deck card is known to do this.
+  damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Pool lord-windgrace-jund-lands t2;
+  no JD deck faces t2. Fix sketch: remove a card from `valakut_cards` when it leaves the hand by being played
+  (`turn::play_land_card` and the cast-from-hand path); card id equality is then enough.
+- **T-transform-ctl:** Growing Rites of Itlimoc's transform is `leave` plus `add_land`, so a stolen Rites becomes a land owned
+  by the thief and a control duration keyed to the old PermId is lost. Pre-existing; needs a control change. Pool marwyn (t3)
+  and rograkh (t6).
+- **T-probe-swallow (2a-2):** the four callers that swallow the probe's stop signal (`t0_stella.rs:1050`, `engine/repl.rs:546`,
+  `impls/common.rs:2491`, `dsl/mod.rs:452`) must re-raise `Stop::Probe` and `Stop::Cancelled`. Effect paths only; reached by
+  a probe through a pre-window write the audit lists. Design verification item 3 (`practice_trigger_probe` with `probe_audit`
+  on and `prompt_in_probe` empty) moves to 2a-2.
 - **Step 2a-1 fix pass (Sol's adversarial review):** Growing Rites transforms under the permanent's current controller;
   Keeper of the Accord and Gleaming Splendor resolve after their source left (CR 113.7a); Pestilence's old controller
   does not sacrifice a permanent it no longer controls (CR 603.3a, 701.21a).

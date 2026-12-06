@@ -168,13 +168,28 @@ Trigger order and timing:
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
-  Includes: two draws held by one resolution both read `draw_n == 2` (Gleaming Splendor makes two Treasures).
+  Includes Gleaming Splendor, wrong in both directions: `zones::draw` fires one Draw event per card and inside a resolution they
+  are held until the flush, so every queued Splendor trigger reads the final `draw_n`. Overcount: two cards drawn in one
+  resolution give two Treasures. Undercount (the common case): an opponent who drew in their draw step and then resolves a
+  "draw two" reads `draw_n == 3` and gets no Treasure; a wheel also gives none. The correct answer is one Treasure. Decks:
+  karn_gilded at t4-t5 (its own card, so every sim of that deck); tymna_thrasios at t6 through pool decks dack-fayden-white-stax,
+  kraum-tymna-blue-breach-midrange and sisay-legends-toolbox. Fix sketch: stamp the draw ordinal into the trigger at event
+  time, as `discard_events`/`discard_ev` do for Discard, and test `draw_n == 2` against it. Source: ignored test
+  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`.
 - T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
-  turn is still read as exiled at cleanup (CR 400.7). Decks: none (pool card only). Status: ticket. Source: `adv_2a1_cards.rs`
-  `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`.
-- T6r-fastfirst - on the no-response path the first unprobed hook runs whole, so an ability whose second condition becomes true only
-  through its own first ability's payoff can fire retroactively (CR 603.4); synthetic fixture only. Status: ticket. Source:
-  `adv_2a1_cards.rs` `first_fast_path_linvala_cannot_enable_its_other_ability_retroactively`.
+  turn is still read as exiled at cleanup (CR 400.7). Decks: pool lord-windgrace-jund-lands t2; no JD deck faces t2. Status:
+  ticket. Fix sketch: remove a card from `valakut_cards` when it leaves the hand by being played (`turn::play_land_card` and the
+  cast-from-hand path); card id equality is then enough, because a card back in hand is no longer in the pile. Source:
+  `adv_2a1_cards.rs` `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`.
+- T-transform-ctl - Growing Rites of Itlimoc's transform is modelled as `leave` plus `add_land`, so a stolen Rites becomes a land
+  owned by the thief (`new_perm` sets owner and controller alike), and a control effect with a duration keyed to the old PermId is
+  lost. Pre-existing; needs a control change. Decks: pool marwyn (t3) and rograkh (t6). Status: ticket.
+- T-probe-swallow - four callers swallow the probe's stop signal: `t0_stella.rs:1050` (Cursed Mirror, `.ok()??`),
+  `engine/repl.rs:546` (replacement order, `unwrap_or(0)`), `impls/common.rs:2491` (Spark Double, `.ok().flatten()`) and
+  `dsl/mod.rs:452` (`ask_target`, `.ok().flatten()`). Each must re-raise `Stop::Probe` and `Stop::Cancelled`. They are effect
+  paths (enter and counter replacements, target choice), reached by a probe only through a pre-window write that the audit
+  already lists; with a person at the table the old double prompt is now a silent default. Status: ticket for 2a-2. Design
+  verification item 3 (`practice_trigger_probe` with `probe_audit` on and `prompt_in_probe` empty) moves to 2a-2 too.
 - T7c - event batching: compiled triggers are flushed one at a time outside a resolution, and inline upkeep effects run in fixed
   order, so one event's triggers do not all go into one batch. Decks: gix (Asylum Visitor against an opponent's inline delayed draw
   such as Mishra's Bauble, which is in urza-mono-blue-artifacts at t5: it misses a draw only when that draw fills an empty hand first). Status: ticket; the narrower L-C1 wording was
