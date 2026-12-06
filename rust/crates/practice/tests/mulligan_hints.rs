@@ -176,7 +176,7 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
         "urdragon",
         &[
             "Sokenzan, Crucible of Defiance",
-            "Lightning Bolt",
+            "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
             "Rhystic Study",
@@ -435,7 +435,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "Steam Vents",
             "Tundra",
             "Tropical Island",
-            "Lightning Bolt",
+            "Gamble",
             "Summon: Bahamut",
             "Rhystic Study",
             "Sneak Attack",

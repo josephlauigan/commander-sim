@@ -23,11 +23,11 @@ when = ["not out:Karn, Gilded Guardian"]
 value = 81
 else = 64
 
-# Demonic Consultation and Tainted Pact (2026-11-29): cast value 0, so the AI never casts either one as a tutor or a draw
-# spell (the derived value would: each exiles six or more cards of the library, and Pact is an exile spell only here). The
+# Demonic Consultation (2026-11-29; Tainted Pact left the list on 2026-12-05): cast value 0, so the AI never casts it as a tutor or a
+# draw spell (the derived value would: it exiles six or more cards of the library). The
 # self-deck backup win is card code (impls/karn_gilded_selfdeck.rs, a `hand_options` entry of both cards): offered only with
 # Laboratory Maniac or Jace on the battlefield and a winning draw payable with the mana left, tried on a copy of the game
 # first. The row is unconditional on purpose: the line does not read the cast value.
 [[prio]]
-cards = ["Demonic Consultation", "Tainted Pact"]
+cards = ["Demonic Consultation"]
 value = 0
