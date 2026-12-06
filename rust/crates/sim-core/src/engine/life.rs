@@ -362,8 +362,10 @@ fn sba_legend(g: &mut Game) -> Res {
         if g.players[i].flag_turn.get("hall_no_legend") == Some(&g.turn_stamp()) {
             continue;
         }
-        // a land that is a copy (a person's Mirage Mirror) can duplicate a legendary land: lands count only then
-        let copies = g.players[i].lands.iter().any(|&l| g.perm(l).phys.is_some());
+        // a land that is a copy (a person's Mirage Mirror), or one its controller does not own (a stolen land), can
+        // duplicate a legendary land: lands count only then
+        let own = g.players[i].id;
+        let copies = g.players[i].lands.iter().any(|&l| g.perm(l).phys.is_some() || g.perm(l).orig != own);
         let n_lands = if copies { g.players[i].lands.len() } else { 0 };
         if !g.players[i].alive || g.players[i].perms.len() + n_lands < 2 {
             continue;
