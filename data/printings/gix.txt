@@ -30,17 +30,16 @@
 1 Feed the Swarm (soa) 29
 1 Fell the Profane // Fell Mire (mh3) 244
 1 Gix, Yawgmoth Praetor (mb2) 245
-1 Go for the Throat (fdc) 100
 1 Gonti, Lord of Luxury (otc) 135
 1 Gray Merchant of Asphodel (thb) 99
 1 Hero's Downfall (ths) 90
 1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
 1 Infernal Grasp (soc) 216
-1 Jet Medallion (plst) TMP-292
 1 Kitchen Imp (mh2) 89
 1 Lightning Greaves (trc) 496
 1 Liliana of the Veil (pdmu) 97p
+1 Liliana, the Last Hope (2x2) 81
 1 Mana Vault (2x2) 308
 1 Mask of Memory (fic) 350
 1 Massacre Wurm (m21) 316
@@ -51,6 +50,7 @@
 1 Noxious Gearhulk (tdc) 191
 1 Orcish Bowmasters (ltr) 103
 1 Polluted Mire (usg) 323
+1 Priest of Gix (plst) DDE-7
 1 Priest of Yawgmoth (atq) 19
 1 Rankle, Master of Pranks (otc) 148
 1 Ravenous Chupacabra (rix) 82
@@ -61,7 +61,6 @@
 1 Sol Ring (sld) 2560
 27 Swamp (mdd) 296
 1 Sword of Feast and Famine (2xm) 364
-1 Sword of Light and Shadow (trc) 502
 1 Takenuma, Abandoned Mire (neo) 416
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 Terror (dmr) 103

@@ -1,4 +1,5 @@
 1 Akroma's Will (soa) 66
+1 An Offer You Can't Refuse (fdn) 311
 1 Anguished Unmaking (soc) 293
 1 Arcane Signet (lcc) 104
 1 Arid Mesa (spg) 109
@@ -32,11 +33,11 @@
 1 Flooded Strand (mh3) 353
 1 Force of Will (all) 28
 1 Gandalf the White (ltr) 442
-1 Giver of Runes (h1r) 3
 1 Gleaming Splendor (hob) 239
 1 Godless Shrine (rvr) 294
 1 Gold-Forged Thopteryx (mat) 31
 1 Hallowed Fountain (rvr) 295
+1 Hexing Squelcher (ecl) 317
 1 Imperial Seal (2x2) 354
 1 Infinite Guideline Station (eoe) 219
 1 Iron Man, Armored Avenger (msc) 33
@@ -52,6 +53,7 @@
 1 Marsh Flats (spg) 110
 1 Mistrise Village (tdm) 397
 1 Mystical Tutor (dmr) 421
+1 Nicol Bolas, Dragon-God (sld) 1246
 1 Orcish Bowmasters (hoc) 19
 1 Overgrown Tomb (rvr) 296
 1 Path of Ancestry (brc) 192
@@ -70,13 +72,11 @@
 1 Scrubland (3ed) 286
 1 Skyclave Apparition (blc) 154
 1 Sol Ring (fic) 357
-1 Solitude (mh2) 307
 1 Sphinx's Tutelage (plst) ORI-76
 1 Steam Vents (trk) 298
 1 Stroke of Genius (soc) 203
 1 Swords to Plowshares (ice) 54
 1 Taiga (3ed) 287
-1 Tainted Pact (ody) 164
 1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (sta) 74
 1 Teferi's Tutelage (m21) 78

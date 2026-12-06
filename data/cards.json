@@ -147135,6 +147135,55 @@
    "spell_prio": false
   },
   {
+   "name": "Varragoth, Bloodsky Sire",
+   "types": "C",
+   "generic": 2,
+   "pips": "B",
+   "tags": {
+    "leg": true,
+    "pow": "2",
+    "tgh": "3",
+    "dt": true
+   },
+   "pow": 2,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "boast",
+    "deathtouch"
+   ],
+   "subtypes": [
+    "demon",
+    "rogue"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Boast — {1}{B}: Target player searches their library for a card, then shuffles and puts that card on top."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Vault Plunderer",
    "types": "C",
    "generic": 2,

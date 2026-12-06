@@ -47,8 +47,12 @@ Deck document: `decklists/JD/gix_discard.md`.
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), one is below
-  Full: Drana, Liberator of Malakir (Approximate).
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), three are below
+  Full: Drana, Liberator of Malakir (Approximate), Varragoth, Bloodsky Sire (Partial) and Liliana, the Last Hope (Partial).
+- **Varragoth, Bloodsky Sire is Partial (body only).** His record in `data/cards.json` models the 2/3 deathtouch body; Boast
+  (the tutor to the top of the library) is not built, so a simulated game never searches with him.
+- **Liliana, the Last Hope is Partial.** Her -2 (mill two, return a creature card to hand) is compiled; her +1 (-2/-1 until
+  your next turn) and her -7 emblem are not modelled.
 - **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
   combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
   she connects. The counters themselves, on every attacking creature of yours, are right.
@@ -100,6 +104,19 @@ Deck document: `decklists/JD/karn_gilded_artifacts.md`.
 The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
 hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
 decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
+
+- **Nicol Bolas, Dragon-God is Approximate.** Only the +1 is modelled: for up to five turns after he enters, he draws a card
+  and each opponent discards a card (the card says each opponent exiles a card from their hand or a permanent they
+  control, so the simulator replaces the exile with a discard and never takes a permanent). His -3 (destroy target
+  creature or planeswalker), his -8 and the loyalty abilities he copies from other planeswalkers on the battlefield
+  (Jace, Wielder of Mysteries and Teferi, Time Raveler among them) are ignored.
+- **Hexing Squelcher is Approximate.** "This spell can't be countered" and "spells you control can't be countered" are
+  compiled, and ward (pay 2 life) on itself and on your other creatures is applied where a targeted effect lands: every
+  removal kind, steals, the compiled tap, counter, pump, grant and phase-out effects, and the card-code tap and -X/-X
+  effects found by a scan of the targeting code. An opponent's spell or ability that targets one of them costs its
+  controller 2 life (a person is asked; any life total of 2 or more can pay), or is countered (the AI at 4 life or less).
+  The other card-code effects that pick a target themselves (about 185 `untargetable` call sites) were not audited one by
+  one; JD accepted that gap on 2026-11-05.
 
 ### Sentence removed from "Bracket and Rule 0"
 
@@ -241,6 +258,14 @@ Deck document: `decklists/JD/urdragon_dragons.md`.
 ### Header row
 
 - Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`
+
+### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
+
+- **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
+  triggers and hooks). The enters trigger of a token that enters attacking is not doubled, which matches the card.
+- **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of
+  the hand with the draw of four when it is cast from the graveyard.
+- **Gamble is Full:** it tutors any card to hand, then discards a card at random.
 
 ### Clause removed from the commander section
 

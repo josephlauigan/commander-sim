@@ -163,16 +163,18 @@ fn pact_is_not_cast_with_a_repeated_name_in_the_library() {
 }
 
 // ------------------------------------------------------------------ not without the pieces
-/// no outlet: neither card is cast, as a line or as a tutor or a draw spell, with mana for everything
+/// no outlet: neither card is offered as a line, and the deck's own card (Consultation) is not cast as a tutor or a draw
+/// spell, with mana for everything. Tainted Pact left the karn_gilded list on 2026-12-05, so the plan's value-0 row for it
+/// is gone and the AI may cast a Pact in hand as a plain tutor: the plain-cast checks cover Consultation only.
 #[test]
 fn never_cast_without_an_outlet() {
     let mut g = setup("", &[CONSULT, PACT, BRAINSTORM], 3, 3);
     assert_eq!(line(&mut g), None);
-    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new(), "no plain cast either: {:?}", labels(&mut g));
+    assert_eq!(casts_of(&mut g, &[CONSULT]), Vec::<String>::new(), "no plain cast either: {:?}", labels(&mut g));
     // Jace in hand (not on the battlefield) is not an outlet either
     let mut g = setup("", &[CONSULT, JACE, BRAINSTORM], 4, 3);
     assert_eq!(line(&mut g), None);
-    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new());
+    assert_eq!(casts_of(&mut g, &[CONSULT]), Vec::<String>::new());
 }
 
 /// an outlet and the cards, but no card of the deck is cast as a plain tutor even then
@@ -181,7 +183,7 @@ fn never_cast_without_a_winning_draw() {
     // no draw spell at all
     let mut g = setup(MANIAC, &[CONSULT, PACT], 3, 3);
     assert_eq!(line(&mut g), None);
-    assert_eq!(casts_of(&mut g, &[CONSULT, PACT]), Vec::<String>::new());
+    assert_eq!(casts_of(&mut g, &[CONSULT]), Vec::<String>::new()); // Pact: see the note above (no plan row since 12-05)
     // a draw spell, but the mana pays for one of the two spells only
     let mut g = setup(MANIAC, &[CONSULT, BRAINSTORM], 0, 1);
     assert_eq!(line(&mut g), None, "{{B}} and {{U}} from one Swamp");
