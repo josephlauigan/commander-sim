@@ -316,8 +316,10 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   creature leaves, and a probe would sacrifice it. Not flagged. Fix with step 2a (T6s): a window before the effect and its guard
   moved after it, then flag it.
 - **T6r-linvala:** Linvala, the Preserver (`impls/t0_giada.rs`): two independent intervening-if abilities (life gain, Angel token)
-  share one hook, so one probe keeps both when only the first condition held. It is flagged (the probe stops at the first
-  window and keeps the hook, as on main). Fix with step 2a (T6s): separate trigger-time eligibility for each ability.
+  share one hook, so one probe keeps both when only the first condition held. Keeper of the Accord (`impls/bulk_white.rs`
+  `keeper_end`: more creatures, more lands) has the same shape and the same ticket. Both are flagged: when neither condition held
+  as the batch began the hook is dropped (right); otherwise it resolves as on main, reading both conditions as it resolves. Fix with
+  step 2a (T6s): separate trigger-time eligibility for each ability.
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
 - **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
 - **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response
