@@ -793,11 +793,15 @@ fn linvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let creatures =
         |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&x| live(g, x) && g.is_creature(x)).count();
     let board_behind = |g: &Game| g.opps(p).any(|q| g.player(q).alive && creatures(g, q) > creatures(g, p));
-    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each
+    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each. An unprobed
+    // whole trigger reads the second "if" now, before the first ability's effects (its trigger time)
+    let whole = g.trig_abs == 0 && !g.trig_probe;
+    let t1 = !whole || board_behind(g);
     if life_behind(g) && trigger_ability_window(g, p, Some(src), 0, "gain 5 life", Some(5.0))? && life_behind(g) {
         gain(g, p, 5)?;
     }
-    if board_behind(g)
+    if t1
+        && board_behind(g)
         && trigger_ability_window(g, p, Some(src), 1, "create a 3/3 Angel", Some(5.0))?
         && board_behind(g)
     {

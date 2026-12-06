@@ -333,7 +333,6 @@ fn gain_creature(g: &mut Game, src: Src, p: PlayerId, _: i32) -> Res {
 
 /// CR 603.4: even the first unprobed hook needs a snapshot of both abilities before one starts resolving.
 #[test]
-#[ignore = "BUG: first fast-path Linvala evaluates its second trigger after the first resolves (CR 603.4)"]
 fn first_fast_path_linvala_cannot_enable_its_other_ability_retroactively() {
     for stack in [true, false] {
         let mut g = game(stack);
@@ -347,6 +346,87 @@ fn first_fast_path_linvala_cannot_enable_its_other_ability_retroactively() {
         queue_triggers(&mut g, vec![t]).unwrap();
         assert_eq!(creatures(&g, P1), 2, "the separate life-gain payoff resolved");
         assert_eq!(creatures(&g, P0), 1, "stack={stack}: the Angel condition was false when Linvala entered");
+    }
+}
+
+fn token_gives_land(g: &mut Game, src: Src, p: PlayerId, _: &[PermId]) -> Res {
+    if p == P0 && trigger_window(g, P1, Some(src), "opponent gets a land after a token", None)? {
+        lands(g, P1, "Island", 1, false);
+    }
+    Ok(())
+}
+
+/// Keeper's mirror of the Linvala test (CR 603.4): the Plains ability's "if" is read when the trigger is made, not
+/// after the Soldier ability and its nested triggers have resolved.
+#[test]
+fn first_fast_path_keeper_cannot_enable_its_other_ability_retroactively() {
+    for stack in [true, false] {
+        let mut g = game(stack);
+        let m = perm(&mut g, P0, KEEPER);
+        g.active = Some(P1);
+        token(&mut g, P1, 1);
+        token(&mut g, P1, 1); // more creatures: the Soldier ability triggers; lands are tied: the Plains one does not
+        let plains = card(&g, "Plains");
+        g.player_mut(P0).library = vec![plains; 10];
+        let r = Arc::get_mut(&mut g.registry).unwrap();
+        r.card(&g.db, "Sol Ring").unwrap().tokens_enter = Some(token_gives_land);
+        perm(&mut g, P1, "Sol Ring");
+        let t = hook(&g, m, Event::EndStep, Call::Player { p: P1 });
+        queue_triggers(&mut g, vec![t]).unwrap();
+        assert_eq!(g.player(P1).lands.len(), 1, "stack={stack}: the separate token payoff resolved");
+        assert_eq!(creatures(&g, P0), 2, "stack={stack}: the Soldier was made");
+        assert_eq!(g.player(P0).lands.len(), 0, "stack={stack}: the land condition was false when Keeper triggered");
+    }
+}
+
+fn bounce_named(g: &mut Game, src: Src, name: &str) -> Res {
+    let o = trigger_controller(g, src);
+    if trigger_window(g, o, Some(src), "bounce it", None)? {
+        let target = g.perms.iter().find(|m| m.on_bf && m.name == name).unwrap().id;
+        bounce(g, target)?;
+    }
+    Ok(())
+}
+
+fn bounce_map(g: &mut Game, src: Src, _: PlayerId) -> Res {
+    bounce_named(g, src, "Archaeomancer's Map")
+}
+
+fn bounce_merchant(g: &mut Game, src: Src, _: PlayerId) -> Res {
+    bounce_named(g, src, "The Cabbage Merchant")
+}
+
+/// CR 113.7a: Map's landfall ability does not depend on Map staying on the battlefield.
+#[test]
+fn map_landfall_puts_the_land_after_map_left_the_battlefield() {
+    for stack in [false, true] {
+        let mut g = game(stack);
+        let m = perm(&mut g, P0, "Archaeomancer's Map");
+        lands(&mut g, P1, "Island", 2, false);
+        hand(&mut g, P0, &["Plains"]);
+        let f = fixture(&mut g, bounce_map);
+        let ts = vec![hook(&g, m, Event::Landfall, Call::Player { p: P1 }), before(&g, f)];
+        queue_triggers(&mut g, ts).unwrap();
+        assert!(!g.perm(m).on_bf, "stack={stack}");
+        assert_eq!(g.player(P0).lands.len(), 1, "stack={stack}: the land was still put onto the battlefield");
+    }
+}
+
+/// CR 113.7a: the Merchant's damage trigger sacrifices a Food even after an earlier item bounced the Merchant.
+#[test]
+fn merchant_damage_sacrifices_the_food_after_the_merchant_left_the_battlefield() {
+    for stack in [false, true] {
+        let mut g = game(stack);
+        let merchant = perm(&mut g, P0, "The Cabbage Merchant");
+        let a = token(&mut g, P1, 1);
+        sim_core::engine::zones::make_artifact_tokens(&mut g, P0, "Food", 1).unwrap();
+        assert_eq!(g.player(P0).foods, 1);
+        let f = fixture(&mut g, bounce_merchant);
+        let t = hook(&g, merchant, Event::CombatDamage, Call::CombatDamage { p: P1, a, d: P0, dmg: 1 });
+        let ts = vec![t, before(&g, f)];
+        queue_triggers(&mut g, ts).unwrap();
+        assert!(!g.perm(merchant).on_bf, "stack={stack}");
+        assert_eq!(g.player(P0).foods, 0, "stack={stack}: the Food was still sacrificed");
     }
 }
 

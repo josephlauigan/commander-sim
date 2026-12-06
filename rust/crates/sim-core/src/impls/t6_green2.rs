@@ -360,7 +360,8 @@ fn merchant_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// one).
 fn merchant_damage(g: &mut Game, src: Src, _p: PlayerId, _a: PermId, d: PlayerId, dmg: i32) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
-    if d != o || dmg <= 0 || !g.perm(src).on_bf {
+    // the Food is sacrificed whether or not the Merchant is still there (CR 113.7a): no `on_bf` check
+    if d != o || dmg <= 0 {
         return Ok(());
     }
     // "sacrifice a Food": the trigger exists whether or not there is one (the Foods are read as it resolves)

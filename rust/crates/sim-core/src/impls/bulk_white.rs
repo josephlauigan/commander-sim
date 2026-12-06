@@ -1253,15 +1253,22 @@ fn keeper_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if o == p || !g.player(p).alive {
         return Ok(());
     }
-    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each
+    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each. An unprobed
+    // whole trigger reads the second "if" now, before the first ability's effects (its trigger time)
+    let smaller = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
+    let whole = g.trig_abs == 0 && !g.trig_probe;
+    let t1 = !whole || smaller(g);
     let fewer = |g: &Game| creatures(g, p).len() > creatures(g, o).len();
     if fewer(g) && trigger_ability_window(g, o, Some(src), 0, "create a Soldier", Some(4.0))? && fewer(g) {
         let spec = Tokens { color: Some(Colors::from_letters("W")), types: vec!["soldier"], ..Tokens::new(1, 1) };
         make_tokens(g, o, spec)?;
     }
-    let smaller = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
     // (Oracle says "you may": a person's yes or no is a practice item, ticket 2d; the AI always searches)
-    if smaller(g) && trigger_ability_window(g, o, Some(src), 1, "search for a basic Plains", Some(4.0))? && smaller(g) {
+    if t1
+        && smaller(g)
+        && trigger_ability_window(g, o, Some(src), 1, "search for a basic Plains", Some(4.0))?
+        && smaller(g)
+    {
         fetch_plains(g, o, 1, true, false)?;
     }
     Ok(())
@@ -1283,7 +1290,8 @@ fn map_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// may put a land card from your hand onto the battlefield (a Plains, else one that doesn't enter tapped)
 fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if o == p || !live(g, src) || !g.player(p).alive {
+    // the land goes onto the battlefield whether or not Map is still there (CR 113.7a): no `live` check
+    if o == p || !g.player(p).alive {
         return Ok(());
     }
     let ahead = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();

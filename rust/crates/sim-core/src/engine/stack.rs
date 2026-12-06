@@ -839,6 +839,10 @@ pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str
 /// ability, or a copy of it, runs only that one); the others are `trigger_window`.
 /// A hook that calls this never calls `trigger_window`, and what it does between its abilities is pure; its window names
 /// are static.
+/// With `trig_abs == 0` outside a probe (the first trigger of a batch, run whole on the no-response path), the hook reads
+/// every ability's intervening "if" before any ability's effect: the second ability's condition is read at its trigger
+/// time, not after the first ability's effects and their nested triggers. Each ability still re-reads its own "if" after
+/// its window.
 pub fn trigger_ability_window(
     g: &mut Game,
     p: PlayerId,
