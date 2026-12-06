@@ -3,7 +3,6 @@
 #   fixed at the event: "<the Oracle words>"   a fact about the event or its object that cannot change before the batch resolves
 #   can only turn false: "<the Oracle words>"  read again as it resolves, so a probe could only keep it
 #   the hook is another ability: <slot>        the "if" ability is inline, tag-driven or compiled, not this hook
-#   windowless until PR3                       Growing Rites of Itlimoc only (removed when PR3 lands)
 #   no Oracle text in scryfall_cache.json
 #   windowless, not probeable in PR4 (ticket T6s): <why>   a hook with no trigger_window: a probe would run its effect
 #   unresolved T6 residual: <why>; ticket T6r-<name>   a hook that cannot be flagged today: its guard or effect is wrong for a probe
@@ -36,7 +35,6 @@ Tombstone Stairwell | can only turn false: "At the beginning of each upkeep, if 
 Jocasta, Automaton Avenger | the hook is another ability: combat_damage (the +1/+1 counter; the return from the graveyard is inline, cloud.rs jocasta_attack)
 
 # ---- windowless
-Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun | windowless until PR3
 
 # ---- unresolved T6 residual: fix with step 2a (T6s), then flag
 Archaeomancer's Map | unresolved T6 residual: "Whenever a land an opponent controls enters, if that player controls more lands than you"; the hook returns before its window when no land is in hand, so a probe would drop a valid trigger; ticket T6r-map

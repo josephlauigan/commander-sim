@@ -381,7 +381,6 @@ fn windowless_case(which: usize, stack: bool) -> Game {
     let source = perm(&mut g, P0, "Sol Ring");
     let (name, event) = [
         ("Gleaming Splendor", Event::Draw),
-        ("Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun", Event::EndStep),
         ("Marvin, Murderous Mimic", Event::CombatDamage),
         ("The Cabbage Merchant", Event::Upkeep),
     ][which];
@@ -391,13 +390,7 @@ fn windowless_case(which: usize, stack: bool) -> Game {
             g.player_mut(P1).draw_n = 2;
             Call::Player { p: P1 }
         }
-        1 => {
-            for _ in 0..4 {
-                token(&mut g, P0, 1);
-            }
-            Call::Player { p: P0 }
-        }
-        2 => Call::CombatDamage { p: P0, a: m, d: P1, dmg: 1 },
+        1 => Call::CombatDamage { p: P0, a: m, d: P1, dmg: 1 },
         _ => {
             g.perm_mut(m).data.set(DataKey::Burden, Val::Int(2));
             Call::Player { p: P0 }
@@ -411,9 +404,10 @@ fn windowless_case(which: usize, stack: bool) -> Game {
 }
 
 #[test]
-fn four_known_windowless_hooks_are_never_probed_on_the_fast_path() {
+fn three_known_windowless_hooks_are_never_probed_on_the_fast_path() {
     // CR 603.3, 608.2: these existing windowless effects belong at resolution; PR4 must not add a fast-path probe.
-    for which in 0..4 {
+    // (Growing Rites of Itlimoc had a fourth case until PR3 gave its hook a window; it is flagged now.)
+    for which in 0..3 {
         for stack in [false, true] {
             let g = windowless_case(which, stack);
             let audit = g.probe_audit.as_ref().unwrap();
@@ -428,7 +422,7 @@ fn four_known_windowless_hooks_are_never_probed_on_the_fast_path() {
 fn same_seed_produces_the_same_state_on_each_path() {
     // CR 603.3b, 603.4: deterministic trigger ordering/probing must not depend on audit collection or prior runs.
     for stack in [false, true] {
-        for which in 0..4 {
+        for which in 0..3 {
             let a = windowless_case(which, stack);
             let b = windowless_case(which, stack);
             assert_eq!(a.players, b.players);

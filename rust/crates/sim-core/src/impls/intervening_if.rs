@@ -60,6 +60,8 @@ pub const INTERVENING_IF: &[(&str, Event)] = &[
     ("Emeritus of Woe // Demonic Tutor", Event::EndStep),
     // "Whenever a nontoken creature enters, if this artifact is untapped, that creature's controller creates a 1/1 ... Myr ..."
     ("Genesis Chamber", Event::Etb),
+    // "At the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc." (its hook has its window since PR3)
+    ("Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun", Event::EndStep),
     // "At the beginning of each opponent's end step, if that player controls more creatures than you, ..." (and "more lands")
     ("Keeper of the Accord", Event::EndStep),
     // "When this creature enters, if an opponent controls more lands than you, ..."

@@ -18,11 +18,10 @@ use sim_core::testkit::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// the reasons an exempt line may give, each followed by what the line adds
-const REASONS: [&str; 7] = [
+const REASONS: [&str; 6] = [
     "fixed at the event: \"",
     "can only turn false: \"",
     "the hook is another ability: ",
-    "windowless until PR3",
     "windowless, not probeable in PR4 (ticket T6s): ",
     "no Oracle text in scryfall_cache.json",
     "unresolved T6 residual: ",
