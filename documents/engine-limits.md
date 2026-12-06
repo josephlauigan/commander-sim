@@ -71,8 +71,8 @@ person activation):
 - PA-sarkhan - Sarkhan, Dragonsoul: no person activation in the driven state. Decks: urdragon (Partial). Status: open; plan item
   2c. Source: `practice_ability_probe.rs:216`.
 - PA-liliana-lh - Liliana, the Last Hope: only her -2 is compiled, and `dsl::human_abilities` offers activated abilities only, so a
-  person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed on the branch
-  `engine-lili-exigent-2026-12-06` (a card-code walker with a person's choices; PR number when opened). Source:
+  person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
+  (a card-code walker with a person's choices; Full). Source:
   `practice_ability_probe.rs:224`.
 - PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: gix (Partial). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
@@ -552,9 +552,9 @@ urdragon (3), karn_reforged (9), gix (5):
   urdragon. Status: open; plan items 2c and 3b. Source: `cardgen audit --mine`.
 - CM-klegacy - Karn, Living Legacy (Unmodeled): stub record, no abilities (PA-klegacy). Decks: karn_reforged. Status: open; plan item
   3a. Source: `cardgen audit --mine`.
-- CM-exigent - Emrakul, the Exigent Doom (Partial on main): untap-all-lands cast trigger and ward--sacrifice three permanents are not
-  modelled. Decks: karn_reforged. Status: fixed on the branch `engine-lili-exigent-2026-12-06` (Full, with the limits LX-D04, LX-D05a, LX-D08,
-  LX-D09 and the T-wipe observer case; PR number when opened). Source: `cardgen audit --mine`;
+- CM-exigent - Emrakul, the Exigent Doom (was Partial): untap-all-lands cast trigger and ward--sacrifice three permanents are not
+  modelled. Decks: karn_reforged. Status: fixed in PR #456 (Full, with the limits LX-D04, LX-D05a, LX-D08,
+  LX-D09 and the T-wipe observer case). Source: `cardgen audit --mine`;
   documents/engine-support.md (State on 2026-12-03).
 - CM-eye - Eye of Ugin (Partial): the cost reduction and the {7},{T} tutor are not modelled. Decks: karn_reforged. Status: open; Karn
   Eldrazi engine PR (ELD). Source: `cardgen audit --mine`.
@@ -572,8 +572,8 @@ urdragon (3), karn_reforged (9), gix (5):
   `cardgen audit --mine`.
 - CM-beast - Beast of Burden (Partial): an amount the compiler could not name runs as 3. Decks: gix. Status: open. Source:
   `cardgen audit --mine`.
-- CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed on the branch
-  `engine-lili-exigent-2026-12-06` (Full; PR number when opened). Source: `cardgen audit --mine`.
+- CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
+  (Full). Source: `cardgen audit --mine`.
 - CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: gix. Status: open; plan item 3a. Source:
   audit/gix/FINDINGS.md:235.
 - CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: gix. Status: accepted by JD (earlier, no date). Source:
