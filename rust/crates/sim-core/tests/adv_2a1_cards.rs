@@ -121,7 +121,6 @@ fn both_linvala_abilities_resolve_after_the_source_leaves() {
 
 /// CR 113.7a/603.4: the Soldier and Plains abilities remain on the stack after Keeper leaves.
 #[test]
-#[ignore = "BUG: Keeper drops both queued abilities after its source leaves (CR 113.7a)"]
 fn keeper_abilities_resolve_after_the_source_leaves() {
     for stack in [true, false] {
         let mut g = game(stack);
@@ -216,7 +215,6 @@ fn tinybones_raven_and_visitor_keep_their_trigger_controller() {
 
 /// CR 603.3a keeps "you" at P0, but transforming a permanent does not transfer its control back from P1.
 #[test]
-#[ignore = "BUG: stolen Growing Rites transforms under the old controller instead of the current one"]
 fn stolen_growing_rites_transforms_under_its_current_controller() {
     for stack in [true, false] {
         let mut g = game(stack);
@@ -234,7 +232,6 @@ fn stolen_growing_rites_transforms_under_its_current_controller() {
 
 /// Oracle second-draw trigger persists independently of its removed source (CR 113.7a).
 #[test]
-#[ignore = "BUG: Splendor loses its second-draw trigger after its source leaves (CR 113.7a)"]
 fn splendor_second_draw_trigger_survives_removal_of_the_enchantment() {
     for stack in [true, false] {
         let mut g = game(stack);
@@ -444,7 +441,6 @@ fn merchant_untap_and_marvin_hit_are_immediate_inside_a_resolution() {
 
 /// CR 603.3a/701.21a: an old controller's sacrifice instruction cannot sacrifice a permanent another player now controls.
 #[test]
-#[ignore = "BUG: Pestilence's old controller sacrifices the new controller's enchantment (CR 701.21a)"]
 fn pestilence_trigger_cannot_sacrifice_the_now_opponents_enchantment() {
     for stack in [true, false] {
         let mut g = game(stack);

@@ -716,10 +716,11 @@ fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !due(g) || !trigger_window(g, o, Some(src), "transform into Itlimoc, Cradle of the Sun", None)? || !due(g) {
         return Ok(());
     }
-    let (cd, tapped) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped);
+    // the condition counted the ability's controller; the land comes under the permanent's current controller
+    let (cd, tapped, now) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped, g.perm(src).owner);
     crate::engine::zones::leave(g, src)?;
-    let l = g.add_land(o, cd, tapped);
-    crate::cardcode::land_etb(g, o, l)?; // the land face: Itlimoc is a land, not the enchantment
+    let l = g.add_land(now, cd, tapped);
+    crate::cardcode::land_etb(g, now, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())
 }

@@ -664,9 +664,8 @@ pub fn pay_sunscour_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> 
 /// Gleaming Splendor: whenever an opponent draws their second card each turn, you create a Treasure
 fn splendor_draw(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
+    // the queued trigger resolves even if the enchantment left (CR 113.7a): no source-live guard
     if p != o
-        && g.perm(src).on_bf
-        && !g.perm(src).phased
         && g.player(p).draw_n == 2
         && g.player(o).alive
         && crate::engine::stack::trigger_window(g, o, Some(src), "create a Treasure", None)?

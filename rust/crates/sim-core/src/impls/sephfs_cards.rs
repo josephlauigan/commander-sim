@@ -503,8 +503,9 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
 /// The intervening "if" (CR 603.4) is read when the end step begins and again as the ability resolves; it is a real
 /// triggered ability with a window (it can be countered), and the sacrifice is a sacrifice (sacrifice payoffs hear it).
 fn pest_end(g: &mut Game, src: Src, _active: PlayerId) -> Res {
-    let empty = |g: &Game| live(g, src) && all_creatures(g).is_empty();
     let o = crate::engine::hooks::trigger_controller(g, src);
+    // an old controller's trigger cannot sacrifice a permanent it no longer controls (CR 603.3a, 701.21a)
+    let empty = |g: &Game| live(g, src) && g.perm(src).owner == o && all_creatures(g).is_empty();
     if empty(g) && trigger_window(g, o, Some(src), "sacrifice Pestilence", None)? && empty(g) {
         crate::glog!(g, "    Pestilence is sacrificed (no creatures)");
         die(g, src, "sac")?;

@@ -1249,7 +1249,8 @@ fn gift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// then if they control more lands than you, you may search for a basic Plains onto the battlefield tapped
 fn keeper_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if o == p || !live(g, src) || !g.player(p).alive {
+    // neither ability depends on Keeper staying on the battlefield (CR 113.7a): no `live` check, last-known controller
+    if o == p || !g.player(p).alive {
         return Ok(());
     }
     // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each
