@@ -718,6 +718,11 @@ pub struct CardImpl {
     /// of the same entering has resolved, CR 603.3b: their controller orders them). A bit per `Event`; see
     /// `engine::stack::is_late` and `late_order`.
     pub late: u128,
+    /// the events whose queued hook is a trigger that resolves before the other triggers put on the stack with it, within
+    /// its controller's group (Near-Death Experience's and Triskaidekaphile's upkeep wins: their controller puts them on
+    /// top of Mana Crypt's damage and The One Ring's burden, CR 603.3b). A bit per `Event`; see `engine::stack::is_first`
+    /// and `late_order`. A batch with no such trigger is ordered exactly as before.
+    pub first: u128,
 }
 
 impl CardImpl {
@@ -836,6 +841,7 @@ impl CardImpl {
             enter_queues: _,
             enter_setup: _,
             late: _,
+            first: _,
         } = self;
         [
             ("etb", etb.is_some()),
@@ -995,6 +1001,16 @@ impl CardImpl {
 
     pub fn is_late(&self, e: Event) -> bool {
         self.late >> (e as u32) & 1 == 1
+    }
+
+    /// Mark the queued hook for e as one that resolves first among its controller's triggers of the batch (see `first`).
+    pub fn first(mut self, e: Event) -> CardImpl {
+        self.first |= 1u128 << (e as u32);
+        self
+    }
+
+    pub fn is_first(&self, e: Event) -> bool {
+        self.first >> (e as u32) & 1 == 1
     }
 
     /// Mark the hook for e as not an enters-caused trigger, or mixed (see `enter_setup`).

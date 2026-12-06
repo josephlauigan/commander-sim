@@ -92,6 +92,7 @@ pub fn on(g: &Game, p: PlayerId, guard: Guard) -> bool {
 /// The cast options p's menu offers (`brain::main_options`, the end-of-turn window): those the follow-up or the combo
 /// guard refuses are dropped (counted in the `rules|followup` and `rules|combo` stats).
 pub fn filter_options(g: &mut Game, p: PlayerId, opts: &mut Vec<Opt>) -> crate::flow::Res {
+    crate::impls::tymna_lines::filter_opts(g, p, opts)?;
     let (fu, cb) = (on(g, p, Guard::Followup), on(g, p, Guard::Combo));
     if !fu && !cb {
         return Ok(());

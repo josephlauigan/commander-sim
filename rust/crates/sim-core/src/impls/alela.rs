@@ -2208,7 +2208,7 @@ fn greaves_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     )])
 }
 
-fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let to = PermId(arg as u32);
     if !controls(g, p, src) || !on_bf(g, to) || g.perm(to).owner != p {
         return Ok(false);

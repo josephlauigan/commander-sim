@@ -28,6 +28,32 @@ name = "Basalt Monolith + Rings of Brighthearth or Power Artifact + a mana sink"
 kind = "combo"
 pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Walking Ballista", "Staff of Domination", "Urza, Lord High Artificer"]]
 
+# The new win lines (2026-12-04; the engine units are impls/library_out.rs, near_death.rs, triskaidekaphile.rs and the novel
+# piles of impls/doomsday.rs). The first is the catalogue combo; the other three are documentation of lines whose steps are card
+# code (Fblthp's arming and combat, the Near-Death Experience end-step line, Triskaidekaphile's tuning). Every number below is
+# PROVISIONAL (Opus design consult, not tuned by any sim).
+# NOT set: `[knobs] protect_before_go = true`. It would also put Silence before the Basalt Monolith line; that is JD's decision.
+[[line]]
+name = "Doctor Doom + Demonic Consultation / Tainted Pact"
+combo = "Doctor Doom + Demonic Consultation / Tainted Pact"
+
+[[line]]
+name = "Fblthp + Demonic Consultation / Tainted Pact"
+kind = "combo"
+spellbook = "742-8266"
+pieces = [["Fblthp, Impossibly Lost"], ["Demonic Consultation", "Tainted Pact"]]
+
+[[line]]
+name = "Near-Death Experience + Necropotence + Teferi's Protection"
+kind = "combo"
+spellbook = "1624-3591"
+pieces = [["Near-Death Experience"], ["Necropotence"], ["Teferi's Protection"]]
+
+[[line]]
+name = "Triskaidekaphile + Necropotence"
+kind = "combo"
+pieces = [["Triskaidekaphile"], ["Necropotence"]]
+
 # What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
 # nothing is going, Meteor Golem or the Rings when the board can't be beaten.
 [[wish]]
@@ -52,6 +78,23 @@ score = 85
 cards = ["Staff of Domination", "Walking Ballista"]
 when = ["out:Basalt Monolith & out:Rings of Brighthearth", "out:Basalt Monolith & out:Power Artifact"]
 score = 95
+
+# The new finishers (PROVISIONAL): Doom once an exile spell is held, Near-Death Experience once Necropotence is out with Teferi's
+# Protection in hand, the Protection once both are out
+[[wish]]
+cards = ["Doctor Doom, Unrivaled"]
+when = ["have:Demonic Consultation", "have:Tainted Pact"]
+score = 88
+
+[[wish]]
+cards = ["Near-Death Experience"]
+when = ["out:Necropotence & have:Teferi's Protection"]
+score = 84
+
+[[wish]]
+cards = ["Teferi's Protection"]
+when = ["out:Near-Death Experience & out:Necropotence"]
+score = 89
 
 [[wish]]
 cards = ["The One Ring"]
@@ -113,6 +156,29 @@ when = ["lands>=6"]
 value = 56
 else = 40
 
+# Demonic Consultation and Tainted Pact: cast value 0, so the AI casts them only through the lines (Doctor Doom, Fblthp, the
+# novel Doomsday piles), never as a plain spell (the derived value would cast either as a tutor or a draw spell).
+[[prio]]
+cards = ["Demonic Consultation", "Tainted Pact"]
+value = 0
+
+# The new cards (PROVISIONAL). Fblthp has no row: its card code holds it at 0 and its line casts it.
+[[prio]]
+cards = ["Doctor Doom, Unrivaled"]
+value = 72
+
+[[prio]]
+cards = ["Near-Death Experience"]
+when = ["out:Necropotence", "have:Teferi's Protection"]
+value = 70
+else = 25
+
+[[prio]]
+cards = ["Triskaidekaphile"]
+when = ["out:Necropotence"]
+value = 60
+else = 35
+
 [[prio]]
 cards = ["Hangarback Walker", "Primeval Titan"]
 value = 68
@@ -136,8 +202,8 @@ protects = ["commander", "The One Ring"]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Worldly Tutor", "Grim Tutor",
     "Tinker"]
 engines = ["The One Ring", "Mystic Remora", "Urza, Lord High Artificer", "Crucible of Worlds"]
-pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Thassa's Oracle",
-    "Blightsteel Colossus"]
+pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Fblthp, Impossibly Lost",
+    "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile", "Blightsteel Colossus"]
 
 [mulligan]
 fast_mana = true

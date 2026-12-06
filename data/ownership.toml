@@ -62,6 +62,7 @@
 # 2026-12-03 (JD): Thraximundar: Triskelion (his copy, `have`; it leaves no spare record) out for Scuttlemutt (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"), to remove the two-card Mikaeus + Triskelion infinite combo.
 # 2026-12-03 (JD): Ur-Dragon: Scourge of Valkas (`proxy`) out for Emrakul, the Aeons Torn (his copy, `have`; it leaves the Karn, Legacy Reforged deck, which now plays Emrakul, the Exigent Doom). Emrakul is banned in Commander: `allow_banned` in `data/my_decks.toml`.
 # 2026-12-04 (JD): Gix: Arcane Signet (a proxy; it leaves the list) out for Priest of Yawgmoth (his copy, `have`). Karn, Legacy Reforged: one Wastes (basic lands are never listed) out for Urza's Factory (his copy, `have`). Gix: Mirkwood Bats (a proxy; it leaves the list) out for Beast of Burden (his copy, `have`).
+# 2026-12-04 (JD): Tymna/Thrasios: Thassa's Oracle (his copy, `have`; it leaves this deck's records), Karn, the Great Creator, Sculpting Steel and Expedition Map (all `proxy`, out) for Fblthp, Impossibly Lost, Doctor Doom, Unrivaled, Near-Death Experience and Triskaidekaphile (all `proxy`, PROVISIONAL: JD approved the proxy status for the change and has not said he owns any of them).
 # 2026-12-04 (JD): Thraximundar deck: Emet-Selch of the Third Seat replaces Thraximundar as the commander, with 21 pairs (his choice, not simulated; the deck key stays `thraximundar`). Out: Thraximundar, Terminate, Bedevil, Chaos Warp, Blasphemous Act, Nibelheim Aflame, Goblin Bombardment, Rakdos Signet, Gamble, Marchesa, the Black Rose, Hexing Squelcher, Nicol Bolas, Dragon-God, Luxury Suite, Sulfur Falls, Crumbling Necropolis, Shivan Reef (all `have` or `proxy` records leave this deck; none goes to a spare list; Badlands, Blood Crypt, Steam Vents, Volcanic Island and both Mountains leave too, and basics are never recorded). In: Toxic Deluge, Altar of Dementia, Dimir Signet, Read the Bones, Urborg, Tomb of Yawgmoth and Marsh Flats (he owns them: `have`); Emet-Selch of the Third Seat, Bloodchief's Thirst, Extinguish the Light, Lethal Throwdown, Necromantic Selection, Rewrite Regrets, Susurian Voidborn, Sephiroth, Planet's Heir, Treno, Dark City and Bojuka Bog are `proxy`, PROVISIONAL: JD did not say whether he owns them (JD to confirm). The Ur-Dragon deck's `Chaos Warp` record drops `copies = 2` (the other copy left the Thraximundar deck and is in no deck).
 # 2026-12-05 (JD): Thraximundar (Emet-Selch) deck: six pairs. Out: Necromantic Selection and Liliana, the Last Hope (`proxy`), An Offer You Can't Refuse (`have`: goes to the Karn, Gilded Guardian deck), Priest of Gix (`have`: goes to the Gix deck), Unsummon and Accursed Marauder (`have`; no new home, no spare list). Zombify was in this change too (JD owns it, `have`) and left the same day for Victimize (JD, 2026-12-05). In: Alpharael, Dreaming Acolyte (JD owns it: `have`), Victimize (his own copy: `have`; the 2026-11-30 note below records it as a spare, and there is no spares file now), Snapcaster Mage (his real copy: moves from the Tymna/Thrasios deck, `have`), and Exsanguinate, Dralnu, Lich Lord and Forbidden Alchemy (`proxy`, PROVISIONAL: JD did not say whether he owns them; his real Exsanguinate stays in the Sheoldred deck). An Offer You Can't Refuse, Priest of Gix and Liliana, the Last Hope go to the Karn, Gilded Guardian and Gix decks in a separate list change (branch `lists-2026-12-05`), which records them there.
 # 2026-12-05 (JD): Tymna/Thrasios deck: Snapcaster Mage (`have`; moves to the Thraximundar deck) out for Yawgmoth's Will (`proxy`, PROVISIONAL: his real copy is `have` in the Sheoldred deck and he has not said which deck keeps it).
@@ -290,7 +291,6 @@ have = [
   { card = "Swords to Plowshares", copies = 2 },
   "Tainted Pact",
   "Talisman of Progress",
-  "Thassa's Oracle",
   "Thrasios, Triton Hero",
   "Tinker",
   "Tymna the Weaver",
@@ -313,20 +313,21 @@ proxy = [
   "City of Brass",
   "Cyclonic Rift",
   "Diabolic Intent",
+  "Doctor Doom, Unrivaled",
   "Enlightened Tutor",
-  "Expedition Map",
+  "Fblthp, Impossibly Lost",
   "Flooded Strand",
   "Gitaxian Probe",
   "Godless Shrine",
   "Hangarback Walker",
   "Imperial Seal",
-  "Karn, the Great Creator",
   "Lotus Petal",
   "Mana Confluence",
   "Mana Vault",
   "Marsh Flats",
   "Misty Rainforest",
   "Mox Opal",
+  "Near-Death Experience",
   "Necropotence",
   "Otawara, Soaring City",
   "Overgrown Tomb",
@@ -335,13 +336,13 @@ proxy = [
   "Savannah",
   "Scalding Tarn",
   "Scrubland",
-  "Sculpting Steel",
   "Talisman of Dominance",
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "Temple Garden",
   "Tezzeret, Cruel Captain",
   "The One Ring",
+  "Triskaidekaphile",
   "Tropical Island",
   "Tundra",
   "Underground Sea",

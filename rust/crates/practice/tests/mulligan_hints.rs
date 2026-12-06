@@ -135,7 +135,7 @@ fn thanos_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
             "Mana Vault",
             "Lotus Petal",
             "Demonic Tutor",
-            "Thassa's Oracle",
+            "Doctor Doom, Unrivaled",
             "Basalt Monolith",
             "Walking Ballista",
         ],
