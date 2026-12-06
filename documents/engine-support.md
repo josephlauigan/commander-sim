@@ -9,6 +9,7 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 - **Model status of every card:** `scripts/cardgen audit --mine` (the authority; `m:` in the digest can lag unexported edits).
   Words: Full (hand-verified), Full-auto (compiled, not hand-verified), Approximate, Partial, Unmodeled, no record.
+- **Every known engine limit, ticket and practice gap, with the decks it reaches and its status:** `documents/engine-limits.md`.
 - **Results and per-change engine facts:** `audit/<deck>/FINDINGS.md`; deck history in `decklists/CHANGELOG.md`.
 - **AI priorities:** `data/plans/<deck>.toml`.
 - **How the engine works:** `documents/how-it-works.md`; practice mode: `documents/practice-mode.md`.
