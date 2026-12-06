@@ -1018,7 +1018,9 @@ fn granted_use(g: &Game, l: PermId, w: Unit, n: u32, col: &str) -> bool {
 /// source and runs its side effects: Treasures, floating mana, on-tap triggers, pain. Python's `spend_unit`.
 pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res {
     g.mana_spent += n; // the record of mana spent on the spell being paid for
-    g.mana_colored |= !w.cols.is_empty();
+    // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
+    let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
+    g.mana_colored |= !w.cols.is_empty() && !grant_paid;
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
     match w.src {
@@ -1052,7 +1054,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             // Emrakul's granted {T}: Add {C}{C} has none of the land's printed costs (Mana Confluence's life, Gemstone
             // Mine's counter) or rider (Cavern of Souls: only its own coloured mana makes the spell uncounterable); what
             // triggers when it becomes tapped still does (City of Brass, Forbidden Orchard)
-            let granted = granted_use(g, l, w, n, col);
+            let granted = grant_paid;
             if !granted {
                 mana_rider(g, w.src, w);
             }
