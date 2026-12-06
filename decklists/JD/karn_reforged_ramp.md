@@ -58,9 +58,9 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
 2. **Cheap artifacts (4).** Ornithopter, Hangarback Walker, Foundry
    Inspector and Wayfarer's Bauble raise Karn's count for little, and Hangarback
    Walker is a mana sink for the Karn mana.
-3. **Card flow and tutors (7).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
+3. **Card flow and tutors (8).** Skullclamp turns every X/1 into cards, The One Ring protects and draws, Mystic Forge
    plays the top artifact, Scroll Rack sinks Karn's mana, Sensei's Divining Top finds the next piece,
-   Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule),.
+   Expedition Map fetches the land you need (an Urza land, Mutavault, Rogue's Passage), Sculpting Steel copies the best artifact (it can't copy Karn while he is on the battlefield without losing one to the legend rule). Crucible of Worlds replays the lands that sacrifice themselves, so Inventors' Fair and Urza's Saga search again (see Mana).
 4. **Equipment and threats (10).** Six Swords and equipment (Fire and Ice, Feast and Famine,
    Buster Sword, Sword of the Animist, Batterskull, Umezawa's Jitte), Whispersilk
    Cloak (unblockable and shroud), Wurmcoil Engine, Steel Hellkite and Blightsteel
@@ -166,7 +166,7 @@ cast nonartifact spells. Until end of turn, you don't lose this mana as steps an
       Mycosynth Lattice or Karn, the Great Creator for the lock, Wurmcoil Engine, Void Winnower. It finds permanents only, not instants or sorceries.
     - **Kuldotha Forgemaster** ({5}, 3/5 artifact creature): {T}, sacrifice three artifacts: search your library for an artifact card, put it onto the
       battlefield, then shuffle. It must have been under your control since the start of the turn (Lightning Greaves or Swiftfoot Boots gives it haste). Pay with
-      the cheapest artifacts (Powerstone tokens, Ornithopter, Servos and Thopters), never Karn. It reaches any artifact: Blightsteel Colossus, Darksteel
+      the cheapest artifacts (Powerstone tokens, Ornithopter, Hangarback Walker's Thopters, Construct and Assembly-Worker tokens), never Karn. It reaches any artifact: Blightsteel Colossus, Darksteel
       Forge, Mycosynth Lattice, Platinum Angel, a Sword, Batterskull or Planar Bridge. The titans are not artifacts, so it can't fetch them.
     - **Void Winnower** ({9}, 11/9 Eldrazi creature, colourless and not an artifact: lands and rocks pay): your opponents can't cast spells with even mana values (zero
       is even) and can't block with creatures with even mana values; a token that is not a copy of a card has mana value 0, so it can't block. Counterspell and
@@ -219,7 +219,7 @@ Walker or Ornithopter) and a land. Mulligan: only lands with no artifact; only f
 
 What each search in the list reaches. Karn's mana pays every activation cost below, and the searches are abilities, so a counterspell cannot stop them.
 
-- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, put onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble or Voltaic Key.
+- **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, put onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble, Everflowing Chalice (it enters with no counters) or Voltaic Key.
 - **Tezzeret, Cruel Captain, -3:** an artifact with mana value 1 or less, to hand: the same cards, and Hangarback Walker and Walking Ballista (mana value 0 in the library).
 - **Inventors' Fair** ({4}, {T}, sacrifice it; only with three or more artifacts you control): any artifact card, to hand. It is the cheap search for the Swords, Jitte, Batterskull, Swiftfoot Boots, Lightning Greaves, Whispersilk Cloak, Mithril Coat, Darksteel Forge, Mycosynth Lattice and Spine of Ish Sah; Kuldotha Forgemaster and Planar Bridge reach them too, onto the battlefield.
 - **Crucible of Worlds** ({3}; you may play lands from your graveyard): it replays the lands that sacrifice themselves, so Inventors' Fair becomes an artifact search every turn, Urza's Saga starts again after chapter III (another Construct maker and another chapter III tutor), and Wasteland, Command Beacon, Dark Depths and Thespian's Stage come back too (Marit Lage can be rebuilt after she is exiled or bounced). A replayed land uses the turn's land drop. Inventors' Fair, Kuldotha Forgemaster and Planar Bridge can find Crucible itself. Graveyard hate (Rest in Peace, Dauthi Voidwalker, Bojuka Bog) shuts it off.
@@ -369,7 +369,7 @@ reuse a creature for a turn, and disrupt an opposing ability; the Needle supplie
 28 lands: Ancient Tomb, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant,
 Urza's Tower, Hall of Echoes, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Dark Depths, Thespian's Stage,
 Eye of Ugin, Urza's Factory and nine Wastes. The three Urza lands make {C}{C}{C} together and Urza's Saga fetches an artifact with mana cost {0} or {1} (Sol Ring,
-Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Skullclamp,
+Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Voltaic Key, Pithing Needle, Wayfarer's Bauble, Everflowing Chalice, Skullclamp,
 Sensei's Divining Top, Expedition Map). With
 the fourteen mana artifacts, that is 40 mana sources before Karn (Eye of Ugin and Dark Depths make no mana). Karn's Bastion ({T}: {C}; {4}, {T}: proliferate) is paid by Karn's
 mana: it adds a loyalty counter to every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge
