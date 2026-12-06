@@ -69,6 +69,7 @@ pub mod newcards_b;
 pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
 pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
+pub mod push_choice; // --- T-tgt (2a-5): the hooks that choose targets and modes as they go on the stack (CR 601.2c, 603.3c)
 pub mod rules;
 pub mod rules2;
 pub mod self_mill; // --- marchesa (2026-12-02): Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
@@ -293,5 +294,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
     triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
+    push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)
 }

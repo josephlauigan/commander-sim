@@ -90,7 +90,7 @@ pub fn choose(
     data: Option<Value>,
 ) -> Res<Option<usize>> {
     let Some(h) = human_of(g, p) else { return Ok(if cancel.is_some() { None } else { Some(0) }) };
-    if g.trig_probe {
+    if g.trig_probe && !g.trig_choosing {
         // a question to a person while the engine only probes whether a hook triggers: the hook asks before its window.
         // The probe ends here as "it triggers"; the question comes once, as the trigger resolves (and the audit lists it)
         let (src, controller) = g.trig_ctl.map_or((None, p), |(s, q)| (Some(s), q));

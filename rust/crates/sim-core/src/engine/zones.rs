@@ -1897,6 +1897,170 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+/// the targeted effect of an `EtbOnce` trigger (the card's other tag effects are separate abilities, bundled in one item)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EtbTarget {
+    /// Orcish Bowmasters: 1 damage to any target
+    Bowmasters,
+    /// a removal creature or artifact: "when this enters, destroy/exile/... target ..."
+    Removal,
+}
+
+/// the targeted tag of the card of `m`, if it has one this player can use
+fn etb_target(g: &Game, p: PlayerId, m: PermId) -> Option<EtbTarget> {
+    let cd = g.perm(m).cd?;
+    let t = &g.db.get(cd).tags;
+    if t.has(Tag::Bowmasters) && g.opps(p).next().is_some() {
+        return Some(EtbTarget::Bowmasters);
+    }
+    match t.str(Tag::Rem) {
+        Some(r) if t.has(Tag::Etb) && !rem_is_static(r) => Some(EtbTarget::Removal),
+        _ => None,
+    }
+}
+
+/// Orcish Bowmasters' AI pick: a creature of an opponent's that 1 damage kills and is worth 2 or more (the one worth
+/// most), else the opponent who is the most threat. Pure.
+fn bowmasters_pick(g: &Game, p: PlayerId) -> Option<crate::engine::choice::TrigChoice> {
+    use crate::engine::choice::TrigChoice;
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let x1: Vec<PermId> = opps
+        .iter()
+        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .filter(|&x| g.is_creature(x) && etgh(g, x) <= 1 && pval(g, x) >= 2.0 && !untargetable(g, x))
+        .collect();
+    if let Some(b) = max_by(&x1, |x| pval(g, x)) {
+        return Some(TrigChoice::of_perm(b));
+    }
+    max_by(&opps, |o| threat(g, p, o)).map(TrigChoice::of_player)
+}
+
+/// the choose pass's answer for an `EtbOnce` trigger: whether it is put on the stack, and what it chose
+pub struct EtbChoice {
+    pub keep: bool,
+    pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
+}
+
+/// The choose pass for an enters trigger of tags (`stack::choose_pass`): the targeted tag chooses as the trigger goes on the
+/// stack (CR 601.2c). A card with no targeted tag is kept as it is. With no legal choice (CR 603.3d) the trigger is not put
+/// on the stack when the targeted tag is its only effect; otherwise the item stays, its other tag effects are separate
+/// abilities, and the targeted one does nothing (it stores an empty choice, so it does not choose again as it resolves).
+pub fn etb_once_choice(g: &mut Game, p: PlayerId, m: PermId) -> Res<EtbChoice> {
+    let Some(kind) = etb_target(g, p, m) else { return Ok(EtbChoice { keep: true, choice: None }) };
+    match etb_choose(g, p, m, kind)? {
+        Some(c) => Ok(EtbChoice { keep: true, choice: Some(Box::new(c)) }),
+        None => {
+            let cd = g.perm(m).cd.unwrap();
+            let t = &g.db.get(cd).tags;
+            let other = kind == EtbTarget::Bowmasters
+                || ETB_TRIGGER_TAGS.iter().any(|&k| t.has(k))
+                || (t.has(Tag::Draw) && !(g.db.get(cd).instant || g.db.get(cd).sorcery));
+            Ok(EtbChoice { keep: other, choice: other.then(|| Box::new(crate::engine::choice::TrigChoice::none())) })
+        }
+    }
+}
+
+fn etb_choose(g: &mut Game, p: PlayerId, m: PermId, kind: EtbTarget) -> Res<Option<crate::engine::choice::TrigChoice>> {
+    with_etb_spec_mut(g, p, m, kind, |g, spec, ai| spec.choose(g, p, ai))
+}
+
+/// run `f` with the spec and the AI's pick of an enters trigger's targeted effect (the closures capture no borrow of `g`,
+/// so `f` may take it mutably)
+fn with_etb_spec_mut<R>(
+    g: &mut Game,
+    p: PlayerId,
+    m: PermId,
+    kind: EtbTarget,
+    f: impl FnOnce(&mut Game, &crate::engine::choice::Spec, crate::engine::choice::AiPick) -> R,
+) -> R {
+    use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
+    let cd = g.perm(m).cd.unwrap();
+    let label = format!("{} enters: choose a target", g.perm(m).name);
+    match kind {
+        EtbTarget::Bowmasters => {
+            let cands = |g: &Game| choice::any_target(g, p, Some(m));
+            let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, p, Some(m), t);
+            let slot = Slot::one("Orcish Bowmasters: 1 damage to which target?", &cands, &legal);
+            f(g, &Spec::single(&slot), &|g: &Game| bowmasters_pick(g, p))
+        }
+        EtbTarget::Removal => {
+            let cands = move |g: &Game| -> Vec<Tgt> {
+                crate::engine::removal::etb_removal_cands(g, p, m, cd).into_iter().map(Tgt::Perm).collect()
+            };
+            let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
+            let slot = Slot::up_to(1, &label, &cands, &legal);
+            let ai = move |g: &Game| -> Option<TrigChoice> {
+                crate::engine::removal::etb_removal_ai(g, p, cd).map(TrigChoice::of_perm)
+            };
+            f(g, &Spec::single(&slot), &ai)
+        }
+    }
+}
+
+/// the choice of an enters trigger's targeted effect as it resolves: the one made as it went on the stack, or (the first
+/// trigger on the no-response path, which has no choose pass) one made now; each target is checked again (CR 608.2b).
+/// None: nothing to do (no legal choice, or every target is gone).
+fn etb_take_choice(
+    g: &mut Game,
+    p: PlayerId,
+    m: PermId,
+    kind: EtbTarget,
+) -> Res<Option<crate::engine::choice::TrigChoice>> {
+    let stored = g.trig_choice.take();
+    with_etb_spec_mut(g, p, m, kind, |g, spec, ai| {
+        let mut ch = match stored {
+            Some(c) => *c,
+            None => match spec.choose(g, p, ai)? {
+                Some(c) => c,
+                None => return Ok(None),
+            },
+        };
+        if ch.targets.is_empty() && !ch.had_targets {
+            return Ok(None); // it chose nothing as it went on the stack: no legal choice
+        }
+        if !spec.recheck(g, &mut ch) {
+            crate::glog!(g, "    {}: its target is gone; the damage or removal does nothing", g.perm(m).name);
+            if let Some(a) = g.probe_audit.as_mut() {
+                a.fizzled += 1;
+            }
+            return Ok(None);
+        }
+        Ok(Some(ch))
+    })
+}
+
+/// Orcish Bowmasters' damage to its chosen target (a person's: the damage, lifelink and the planeswalker's loyalty as for
+/// any damage; the AI's: a creature it kills outright after paying ward, or the opponent's life)
+fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::choice::TrigChoice) -> Res {
+    use crate::engine::choice::Tgt;
+    let Some(t) = ch.targets.first().map(|x| x.1) else { return Ok(()) };
+    if crate::human::is_human(g, p) {
+        let by = crate::human::choices::by(g, Some(m));
+        let target = match t {
+            Tgt::Perm(x) => crate::human::Target::Perm(x),
+            Tgt::Player(q) => crate::human::Target::Player(q),
+            _ => return Ok(()),
+        };
+        return crate::human::choices::apply_damage_by(g, p, target, 1, "Orcish Bowmasters", "triggers", by)
+            .map(|_| ());
+    }
+    let ll = crate::engine::life::has_lifelink(g, m);
+    let mut dealt = 0;
+    match t {
+        Tgt::Perm(b) => {
+            if crate::engine::ward::pay_ward(g, p, b)? {
+                dealt = crate::engine::life::creature_damage(g, p, Some(m), b, 1);
+                die(g, b, "destroy")?;
+            }
+        }
+        Tgt::Player(q) => {
+            dealt = crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?;
+        }
+        _ => {}
+    }
+    crate::engine::life::lifelink(g, m, ll, dealt)
+}
+
 /// the tag-driven enters triggers, as they resolve (Python's `etb_once`)
 pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let cd = g.perm(m).cd.unwrap();
@@ -1984,33 +2148,20 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         }
     }
     if t.has(Tag::Bowmasters) && !opps.is_empty() {
-        if crate::human::is_human(g, p) {
-            crate::human::choices::deal_damage_from(g, p, 1, "Orcish Bowmasters", "triggers", Some(m))?;
-        } else {
-            let ll = crate::engine::life::has_lifelink(g, m);
-            let mut dealt = 0;
-            let x1: Vec<PermId> = opps
-                .iter()
-                .flat_map(|&q| g.player(q).perms.iter().copied())
-                .filter(|&x| g.is_creature(x) && etgh(g, x) <= 1 && pval(g, x) >= 2.0 && !untargetable(g, x))
-                .collect();
-            if let Some(b) = max_by(&x1, |x| pval(g, x)) {
-                if crate::engine::ward::pay_ward(g, p, b)? {
-                    dealt = crate::engine::life::creature_damage(g, p, Some(m), b, 1);
-                    die(g, b, "destroy")?;
-                }
-            } else if let Some(q) = max_by(&opps, |o| threat(g, p, o)) {
-                dealt = crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?;
-            }
-            crate::engine::life::lifelink(g, m, ll, dealt)?;
+        // "deals 1 damage to any target": chosen as it went on the stack (`etb_once_choice`), checked again as it resolves
+        // (CR 608.2b: with its target gone the damage is not dealt; the amass is not targeted and still happens)
+        if let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Bowmasters)? {
+            bowmasters_apply(g, p, m, &ch)?;
         }
         amass(g, p, 1)?;
     }
     if let Some(r) = t.str(Tag::Rem)
         && t.has(Tag::Etb)
         && !rem_is_static(r)
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Removal)?
+        && let Some(x) = ch.perm(0)
     {
-        crate::engine::removal::etb_removal(g, p, m)?;
+        crate::engine::removal::etb_removal_apply(g, p, m, x)?;
     }
     if t.has(Tag::Heir) {
         // Sephiroth, Planet's Heir: opponents' creatures get -2/-2

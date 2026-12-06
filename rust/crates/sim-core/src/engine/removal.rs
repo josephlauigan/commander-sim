@@ -351,14 +351,47 @@ fn etb_removal_pick(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         return crate::human::choices::etb_removal(g, p, m);
     }
     let cd = g.perm(m).cd.unwrap();
-    let t = g.db.get(cd).tags.clone();
+    let Some(best) = etb_removal_ai(g, p, cd) else { return Ok(()) };
+    let db = g.db.clone();
+    let rem = db.get(cd).tags.str(Tag::Rem).unwrap_or("destroy");
+    apply_removal(g, Some(p), best, rem, Some(cd))
+}
+
+/// the AI's target for an enters trigger of removal (card `cd`): the opposing permanent worth most, if it is worth 2 or more.
+/// Pure.
+pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
+    let t = &g.db.get(cd).tags;
     let rem = t.str(Tag::Rem).unwrap_or("destroy");
     let tg = legal_targets(g, p, rem, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd));
-    let Some(best) = max_by(&tg, |x| pval(g, x)) else { return Ok(()) };
-    if pval(g, best) < 2.0 {
-        return Ok(());
+    max_by(&tg, |x| pval(g, x)).filter(|&best| pval(g, best) >= 2.0)
+}
+
+/// the permanents an enters trigger of removal (permanent `m`, card `cd`) may target: a person's set is the card's legal
+/// targets (`human::legal::spell_targets`, but not the permanent itself), the AI's is `legal_targets`. Pure.
+pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
+    if crate::human::human_of(g, p).is_some() {
+        return crate::human::legal::spell_targets(g, p, cd)
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|x| match x {
+                crate::human::Target::Perm(x) if x != m => Some(x),
+                _ => None,
+            })
+            .collect();
     }
-    apply_removal(g, Some(p), best, rem, Some(cd))
+    let t = &g.db.get(cd).tags;
+    legal_targets(g, p, t.str(Tag::Rem).unwrap_or("destroy"), t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd))
+}
+
+/// an enters trigger's removal of the chosen permanent `x` (the source is permanent `m`)
+pub fn etb_removal_apply(g: &mut Game, p: PlayerId, m: PermId, x: PermId) -> Res {
+    let cd = g.perm(m).cd.unwrap();
+    let db = g.db.clone();
+    let rem = db.get(cd).tags.str(Tag::Rem).unwrap_or("destroy");
+    let prev = g.rem_src.replace(m);
+    let r = apply_removal(g, Some(p), x, rem, Some(cd));
+    g.rem_src = prev;
+    r
 }
 
 /// a board wipe of this kind resolves (card: the wipe spell, whose tags matter). Python's `apply_wipe`.
