@@ -1,9 +1,9 @@
 1 Aclazotz, Deepest Betrayal // Temple of the Dead (lci) 88
-1 Arcane Signet (trc) 485
 1 Archfiend of Ifnir (ecc) 70
 1 Asylum Visitor (soi) 99
 1 Baleful Mastery (otc) 126
 1 Barren Moor (ons) 312
+1 Beast of Burden (9ed) 288
 1 Bitter Triumph (lci) 91
 1 Bitterbloom Bearer (ecl) 88
 1 Bitterblossom (wot) 72
@@ -44,7 +44,6 @@
 1 Mana Vault (2x2) 308
 1 Mask of Memory (fic) 350
 1 Massacre Wurm (m21) 316
-1 Mirkwood Bats (ltr) 95
 1 Moonstone, Harsh Mistress (msh) 107
 1 Mox Diamond (sth) 138
 1 Necropotence (ice) 154
@@ -52,6 +51,7 @@
 1 Noxious Gearhulk (tdc) 191
 1 Orcish Bowmasters (ltr) 103
 1 Polluted Mire (usg) 323
+1 Priest of Yawgmoth (atq) 19
 1 Rankle, Master of Pranks (otc) 148
 1 Ravenous Chupacabra (rix) 82
 1 Reassembling Skeleton (plst) M19-116

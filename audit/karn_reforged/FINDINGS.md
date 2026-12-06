@@ -239,3 +239,16 @@ JD's decision, not simulated, and no paired test: Emrakul, the Exigent Doom has 
 - **Checks (`scripts/cardgen find --name ... --full --legal any`, catalog data 2026-11-22):** Emrakul, the Exigent Doom is `legal`, colourless (inside the deck's `C`), not a Game Changer; the Aeons Torn was in the `karn_reforged` entry of `data/decks.json`; the list is 100 cards and six Game Changers.
 - **Ownership and printing:** the Exigent Doom is `proxy`, PROVISIONAL (JD has not said whether he owns it); `(fra) 1`. The Aeons Torn leaves this deck's `have` list for the Ur-Dragon deck's.
 - **Engine status (separate from the verdict):** Partial on `main`; the engine facts are in `documents/engine-support.md`.
+
+## 2026-12-04: Wastes => Urza's Factory (JD's choice, not simulated)
+
+JD's decision; a land-for-land swap, no paired test. Slot for slot: both make {C}, the land count stays 28.
+- **Out: one Wastes** (basic lands are not listed in ownership). Lost: one basic, so Sword of the Animist and Wayfarer's Bauble
+  find one of nine Wastes (Wastes 10 to 9); Wastes also stay untouched under Blood Moon, which Urza's Factory does not.
+- **In: Urza's Factory** (a land with {T}: {C} and {7}, {T}: create a 2/2 colourless Assembly-Worker artifact creature token).
+  Gained: a mana sink for a game that has already reached its mana; the token is an artifact, so it counts for Karn's artifact
+  effects. It is not one of the three Urza lands that make {C}{C}{C} together.
+- **Checks (`scripts/cardgen find --name ... --full`):** Urza's Factory is Commander-legal, colourless (inside the deck's `C`), not a
+  Game Changer; the deck had ten Wastes in the current `data/decks.json`. Game Changers stay at 6.
+- **Ownership and printing:** Urza's Factory is `have` (JD owns it); `(tsr) 288`, PROVISIONAL: the Scryfall printing, to be changed if his copy differs.
+- **Engine status (separate from the verdict):** Full on `main`.
