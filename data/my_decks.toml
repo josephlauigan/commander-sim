@@ -11,9 +11,9 @@ tiers = ["t3", "t4"]
 
 [thraximundar]
 file = "JD/thraximundar_sacrifice.md"
-name = "Thraximundar"
-commander = "Thraximundar"
-ident = "UBR"
+name = "Emet-Selch"
+commander = "Emet-Selch of the Third Seat"
+ident = "UB"
 tiers = ["t3", "t4"]
 
 [tymna_thrasios]

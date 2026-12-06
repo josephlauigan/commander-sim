@@ -123,6 +123,7 @@ Torment of Hailfire | [fixture] Extra opposing Elesh body changes AI choices or 
 Valakut Exploration | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Vampire Socialite | [fixture] No opponent has lost life this turn; its own intervening-if entry trigger does not fire.
 Vicious Rumors | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
+Rewrite Regrets | [fixture] This sorcery returns Grave Titan, whose own entry makes Zombies and is correctly suppressed by opposing Elesh; Empower Jace 2 is not an enters trigger and still creates one Jace with two loyalty.
 Victimize | [fixture] This nonpermanent control returns creatures with their own ETBs, which are correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Warleader's Call | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control enters, this enchantment deals 1 damage to each opponent.
 Weftstalker Ardent | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature or artifact you control enters, this creature deals 1 damage to each opponent.

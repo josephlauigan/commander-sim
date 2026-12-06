@@ -420,6 +420,9 @@ fn cast_timing(seed: u64) -> (Option<(u32, usize, u32)>, String) {
     let db = db();
     let mut me = seat_spec("thraximundar");
     me.commander = db.id(THRAX).unwrap();
+    // Pin the former three-colour list: the live deck now has no red mana sources.
+    me.ident = sim_core::cards::Colors::from_letters("UBR");
+    me.cards = include_str!("fixtures/thraximundar_deck.txt").lines().map(|n| db.id(n).unwrap()).collect();
     let seats = [me, seat_spec("yshtola"), seat_spec("sauron")];
     let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);
     settings.rules = sim_core::format::Rules::COMMANDER;
@@ -444,12 +447,15 @@ fn cast_timing(seed: u64) -> (Option<(u32, usize, u32)>, String) {
 
 #[test]
 fn cast_timing_is_repeatable_for_multiple_seeds() {
+    let mut casts = 0;
     for seed in [1, 2, 3, 4, 5, 6, 7, 19, 42] {
         let a = cast_timing(seed);
         let b = cast_timing(seed);
+        casts += usize::from(a.0.is_some());
         eprintln!("seed {seed}: {:?}", a.0);
         assert_eq!(a, b, "seed {seed} is not deterministic");
     }
+    assert!(casts > 0, "the repeatability check must include a real commander cast");
 }
 
 #[test]

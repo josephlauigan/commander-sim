@@ -20,7 +20,10 @@ mod thraximundar_tests {
     /// P0 plays the thraximundar deck (UBR) with Thraximundar on the battlefield; P1 and P2 have empty boards
     fn tbl() -> (Game, PermId) {
         let mut g = table(&["thraximundar", "yshtola", "sauron"]);
-        let t = perm(&mut g, P0, THRAX);
+        set_commander(&mut g, P0, THRAX);
+        let cmd = g.player(P0).cmd;
+        assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
+        let t = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(cmd)).unwrap();
         (g, t)
     }
 
@@ -37,6 +40,7 @@ mod thraximundar_tests {
     fn it_is_a_hasty_6_6_commander_with_card_code_for_both_triggers() {
         let (g, t) = tbl();
         let d = g.db.get(card(&g, THRAX));
+        assert!(g.perm(t).is_cmd && g.player(P0).is_commander(d.id));
         assert_eq!((d.pow, d.tgh, d.cmc), (6, 6, 7));
         assert!(d.creature && d.has_subtype("zombie") && d.has_subtype("assassin"));
         assert_eq!(d.identity, Some(Colors::from_letters("UBR")));
@@ -391,6 +395,9 @@ mod thraximundar_tests {
         let db = db();
         let mut me = seat_spec("thraximundar");
         me.commander = db.id(THRAX).unwrap();
+        // Pin the former three-colour list: the live deck now has no red mana sources.
+        me.ident = sim_core::cards::Colors::from_letters("UBR");
+        me.cards = include_str!("fixtures/thraximundar_deck.txt").lines().map(|n| db.id(n).unwrap()).collect();
         let seats = [me, seat_spec("yshtola"), seat_spec("sauron")];
         let mut settings = Settings::new(Profile::Loose, AiMode::Adaptive, 1.0);
         settings.rules = sim_core::format::Rules::COMMANDER;

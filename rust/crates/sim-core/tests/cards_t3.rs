@@ -57,18 +57,34 @@ fn bloodchiefs_thirst_kicked_destroys_a_big_creature() {
     assert!(g.player(P0).thirst_kicked);
     assert!(!g.perm(titan).on_bf);
     assert!(g.player(P0).gy.contains(&thirst));
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "base plus kicker costs four mana");
 }
 
 #[test]
 fn bloodchiefs_thirst_unkicked_still_destroys_a_small_creature() {
     let mut g = table(&["tergrid-mono-black-disruption", "sauron"]);
-    lands(&mut g, P0, "Swamp", 4, false);
+    lands(&mut g, P0, "Swamp", 1, false);
     let thirst = hand(&mut g, P0, &["Bloodchief's Thirst"])[0];
+    let d = g.db.get(thirst);
+    assert_eq!((d.generic, &*d.pips, d.cmc, d.devotion_to("B")), (0, "B", 1, 1));
     let elves = perm(&mut g, P1, "Llanowar Elves");
     assert!(sim_core::ai::brain::cast_removal(&mut g, P0, thirst, &[elves], 0, None).unwrap());
     stack::settle_stack(&mut g).unwrap();
     assert!(!g.player(P0).thirst_kicked);
     assert!(!g.perm(elves).on_bf);
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "unkicked costs only one black mana");
+}
+
+#[test]
+fn bloodchiefs_thirst_cannot_destroy_a_big_creature_without_paying_the_kicker() {
+    let mut g = table(&["tergrid-mono-black-disruption", "sauron"]);
+    lands(&mut g, P0, "Swamp", 3, false);
+    let thirst = hand(&mut g, P0, &["Bloodchief's Thirst"])[0];
+    let titan = perm(&mut g, P1, "Grave Titan");
+    assert!(!sim_core::engine::removal::legal_targets(&g, P0, "destroy", "cp", false, Some(thirst)).contains(&titan));
+    assert!(!sim_core::ai::brain::cast_removal(&mut g, P0, thirst, &[titan], 0, None).unwrap());
+    assert!(g.perm(titan).on_bf && g.player(P0).hand.contains(&thirst));
+    assert!(g.player(P0).lands.iter().all(|&l| !g.perm(l).tapped));
 }
 
 #[test]

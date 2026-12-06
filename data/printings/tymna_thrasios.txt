@@ -64,7 +64,6 @@
 1 Scalding Tarn (spg) 112
 1 Scrubland (cei) 282
 1 Silence (sld) 7003
-1 Snapcaster Mage (inr) 478
 1 Sol Ring (sld) 2093
 1 Staff of Domination (cmr) 343
 1 Swords to Plowshares (ice) 54

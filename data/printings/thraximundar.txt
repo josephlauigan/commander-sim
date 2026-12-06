@@ -1,26 +1,20 @@
-1 Accursed Marauder (mh3) 80
-1 An Offer You Can't Refuse (fdn) 311
+1 Altar of Dementia (brr) 3
 1 Arcane Denial (all) 22a
 1 Arcane Signet (msc) 191
 1 Arnim Zola, Bio-Fanatic (msh) 319
 1 Ashnod's Altar (chr) 92
-1 Badlands (3ed) 282
 1 Barad-dûr (ltr) 425
 1 Bastion of Remembrance (iko) 73
-1 Bedevil (brc) 121
 1 Bitter Triumph (soa) 26
-1 Blasphemous Act (soc) 238
 1 Blood Artist (2x2) 352
-1 Blood Crypt (trk) 278
 1 Bloodstained Mire (mh3) 352
+1 Bojuka Bog (soc) 363
 1 Bolas's Citadel (plg21) 3
 1 Braids's Frightful Return (dmu) 85
 1 Carrier Thrall (bfz) 106
 1 Carrion Feeder (sld) 1114
-1 Chaos Warp (pw24) 7
 1 Command Tower (scd) 297
 1 Counterspell (fdc) 61
-1 Crumbling Necropolis (ddh) 74
 1 Dark Matter Manipulator (fra) 340
 1 Deadly Dispute (sld) 2091
 1 Diabolic Intent (mp2) 22
@@ -29,27 +23,18 @@
 1 Eldrazi Monument (m3c) 290
 1 Fatal Push (fca) 9
 1 Fleshbag Marauder (cmr) 648
-1 Gamble (dmr) 433
-1 Goblin Bombardment (c13) 110
 1 Gonti, Lord of Luxury (pkld) 84p
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Grim Servant (mh3) 97
-1 Hexing Squelcher (ecl) 317
-3 Island (3ed) 297
+7 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Liliana the Repentant (fra) 305
-1 Liliana, the Last Hope (2x2) 81
-1 Luxury Suite (msc) 252
-1 Marchesa, the Black Rose (2x2) 382
 1 Marionette Apprentice (mh3) 100
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mindbreak Trap (mar) 11
 1 Mirkwood Bats (ltr) 421
 1 Morphic Pool (trc) 540
-2 Mountain (tdm) 290
-1 Nibelheim Aflame (fin) 339
-1 Nicol Bolas, Dragon-God (sld) 1246
 1 Ophiomancer (mh3) 276
 1 Path of Ancestry (fic) 411
 1 Pawn of Ulamog (c17) 120
@@ -58,31 +43,25 @@
 1 Plaguecrafter (plst) GRN-82
 1 Polluted Delta (mh3) 224
 1 Priest of Forgotten Gods (rvr) 90
-1 Priest of Gix (plst) DDE-7
 1 Propaganda (tmp) 80
-1 Rakdos Signet (gk2) 76
+1 Read the Bones (j25) 479
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
 1 Scuttlemutt (jmp) 484
-1 Shivan Reef (m15) 246
 1 Skullclamp (sld) 1663
+1 Snapcaster Mage (inr) 478
 1 Sol Ring (slz) 356
 1 Sorin, Imperious Bloodlord (sld) 1244
-1 Steam Vents (rvr) 298
 1 Stitcher's Supplier (fic) 287
-1 Sulfur Falls (isd) 248
-9 Swamp (3ed) 300
+11 Swamp (3ed) 300
 1 Syr Konrad, the Grim (fca) 10
 1 Talisman of Dominance (mic) 164
-1 Terminate (dmc) 172
-1 Thraximundar (sld) 142
 1 Tombstone Stairwell (mir) 149
+1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362
 1 Underground Sea (3ed) 290
 1 Unmarked Grave (mh2) 106
-1 Unsummon (fdn) 599
 1 Viscera Seer (soc) 229
-1 Volcanic Island (3ed) 291
 1 Watery Grave (rvr) 301
 1 Woe Strider (clb) 774
 1 Yawgmoth, Thran Physician (fca) 11
