@@ -37,6 +37,3 @@ Jocasta, Automaton Avenger | the hook is another ability: combat_damage (the +1/
 # ---- windowless
 
 # ---- unresolved T6 residual: fix with step 2a (T6s), then flag
-Archaeomancer's Map | unresolved T6 residual: "Whenever a land an opponent controls enters, if that player controls more lands than you"; the hook returns before its window when no land is in hand, so a probe would drop a valid trigger; ticket T6r-map
-Pestilence | unresolved T6 residual: "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment"; pest_end has no trigger_window and no trigger-time check, so a probe would sacrifice it and it can trigger retroactively; ticket T6r-pestilence
-Valakut Exploration | unresolved T6 residual: "At the beginning of your end step, if there are cards exiled with this enchantment"; an earlier end-step ability can add to the pile (landfall), and the hook has no trigger-time check or window (it clears the pile before one); ticket T6r-valakut

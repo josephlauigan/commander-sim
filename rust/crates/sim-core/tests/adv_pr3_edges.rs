@@ -630,7 +630,6 @@ fn control_change_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 // CR 603.3a: once Tinybones' trigger is on the stack, another trigger stealing the source cannot transfer its reward.
 #[test]
-#[ignore = "ticket T-ctl: a hand-written trigger on the stack reads its controller from its source as it resolves"]
 fn tinybones_control_change_after_trigger_does_not_transfer_draw_and_life_loss() {
     let mut g = game();
     let mut r = sim_core::impls::registry(&g.db).unwrap();

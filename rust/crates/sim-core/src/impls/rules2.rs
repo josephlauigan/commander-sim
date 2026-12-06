@@ -1984,13 +1984,19 @@ fn spinner_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ================================================================== Valakut Exploration, Finale, Farseek, Ichormoon
 /// at your end step, each card exiled with it that you didn't play goes to the graveyard: 1 damage each
+///
+/// "if there are cards exiled with this enchantment" is an intervening "if" (CR 603.4): read when the end step begins and
+/// again as the ability resolves, never changed before the window (an earlier end-step ability that exiles a card does
+/// not make it trigger). In this engine an exiled card that can still be played is held in the hand, so "still exiled" is
+/// "still in the hand". The pile keeps only what is still held: `valakut_cleanup` drops the played cards at cleanup.
 fn valakut_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != g.perm(src).owner {
+    if p != crate::engine::hooks::trigger_controller(g, src) {
         return Ok(());
     }
-    let held = g.player(p).valakut_cards.clone();
-    if held.iter().any(|c| g.player(p).hand.contains(c))
-        && !trigger_window(g, p, Some(src), "unplayed cards to the graveyard, 1 damage each", None)?
+    let exiled = |g: &Game| g.player(p).valakut_cards.iter().any(|c| g.player(p).hand.contains(c));
+    if !exiled(g)
+        || !trigger_window(g, p, Some(src), "unplayed cards to the graveyard, 1 damage each", None)?
+        || !exiled(g)
     {
         return Ok(());
     }
@@ -2009,6 +2015,18 @@ fn valakut_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     g.player_mut(p).valakut_cards.clear();
     Ok(())
+}
+
+/// At p's cleanup step: the cards Valakut Exploration exiled that p played (they are no longer in the hand) leave its
+/// pile, so a played card that comes back to the hand later is not counted. The cards still held wait for the next end
+/// step of p (CR: playable for as long as they remain exiled). Bookkeeping, outside any trigger.
+pub fn valakut_cleanup(g: &mut Game, p: PlayerId) {
+    let pl = g.player_mut(p);
+    if pl.valakut_cards.is_empty() {
+        return;
+    }
+    let hand = pl.hand.clone();
+    pl.valakut_cards.retain(|c| hand.contains(c));
 }
 
 /// landfall: exile the top card, playable until end of turn (held in hand)

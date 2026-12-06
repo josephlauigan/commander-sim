@@ -24,6 +24,20 @@ pub struct Probe {
     pub src: Option<PermId>,
     pub name: String,
     pub imp: f64,
+    /// the abilities of a multi-ability hook whose window the probe reached (bit i = ability i, `stack::trigger_ability_window`);
+    /// 0 for an ordinary window: the whole hook
+    pub abs: u8,
+    /// with `abs`: each reached ability's bit, window name and importance, in the order the hook reached them
+    pub wins: Vec<(u8, String, f64)>,
+    /// the probe stopped at a question to a person (`human::choices::choose`), not at a window: "it triggers"
+    pub prompt: bool,
+}
+
+impl Probe {
+    /// the probe of an ordinary `trigger_window`
+    pub fn at(controller: PlayerId, src: Option<PermId>, name: &str, imp: f64) -> Probe {
+        Probe { controller, src, name: name.into(), imp, abs: 0, wins: vec![], prompt: false }
+    }
 }
 
 pub type Res<T = ()> = Result<T, Stop>;

@@ -22,7 +22,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, may_window, trigger_window};
+use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::{
@@ -1248,17 +1248,27 @@ fn gift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Keeper of the Accord: at each opponent's end step, if they control more creatures than you, a 1/1 white Soldier;
 /// then if they control more lands than you, you may search for a basic Plains onto the battlefield tapped
 fn keeper_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    let o = owner(g, src);
-    if o == p || !live(g, src) || !g.player(p).alive {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    // neither ability depends on Keeper staying on the battlefield (CR 113.7a): no `live` check, last-known controller
+    if o == p || !g.player(p).alive {
         return Ok(());
     }
+    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each. An unprobed
+    // whole trigger reads the second "if" now, before the first ability's effects (its trigger time)
+    let smaller = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
+    let whole = g.trig_abs == 0 && !g.trig_probe;
+    let t1 = !whole || smaller(g);
     let fewer = |g: &Game| creatures(g, p).len() > creatures(g, o).len();
-    if fewer(g) && trigger_window(g, o, Some(src), "create a Soldier", Some(4.0))? && fewer(g) {
+    if fewer(g) && trigger_ability_window(g, o, Some(src), 0, "create a Soldier", Some(4.0))? && fewer(g) {
         let spec = Tokens { color: Some(Colors::from_letters("W")), types: vec!["soldier"], ..Tokens::new(1, 1) };
         make_tokens(g, o, spec)?;
     }
-    let smaller = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
-    if smaller(g) && trigger_window(g, o, Some(src), "search for a basic Plains", Some(4.0))? && smaller(g) {
+    // (Oracle says "you may": a person's yes or no is a practice item, ticket 2d; the AI always searches)
+    if t1
+        && smaller(g)
+        && trigger_ability_window(g, o, Some(src), 1, "search for a basic Plains", Some(4.0))?
+        && smaller(g)
+    {
         fetch_plains(g, o, 1, true, false)?;
     }
     Ok(())
@@ -1279,8 +1289,9 @@ fn map_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// Archaeomancer's Map: whenever a land an opponent controls enters, if that player controls more lands than you, you
 /// may put a land card from your hand onto the battlefield (a Plains, else one that doesn't enter tapped)
 fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    let o = owner(g, src);
-    if o == p || !live(g, src) || !g.player(p).alive {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    // the land goes onto the battlefield whether or not Map is still there (CR 113.7a): no `live` check
+    if o == p || !g.player(p).alive {
         return Ok(());
     }
     let ahead = |g: &Game| g.player(p).lands.len() > g.player(o).lands.len();
@@ -1292,10 +1303,8 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
             .filter(|&c| g.db.get(c).land)
             .max_by_key(|&c| (g.db.get(c).has_subtype("plains") as i32 * 2) + !g.db.get(c).tag(Tag::T) as i32)
     };
-    if !ahead(g) || pick(g).is_none() {
-        return Ok(());
-    }
-    if !trigger_window(g, o, Some(src), "put a land onto the battlefield", Some(4.0))? || !ahead(g) {
+    // the intervening "if" is the opponent's land count (CR 603.4); a land in hand is the "you may" at resolution
+    if !ahead(g) || !trigger_window(g, o, Some(src), "put a land onto the battlefield", Some(4.0))? || !ahead(g) {
         return Ok(());
     }
     if let Some(c) = pick(g) {

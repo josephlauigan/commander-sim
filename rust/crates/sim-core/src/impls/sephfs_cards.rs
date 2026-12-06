@@ -18,8 +18,9 @@ use crate::cards::CardDb;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{etgh, indestructible, pval};
-use crate::engine::zones::{Enter, Zone, die, draw, enter, exile_perm, leave, to_zone_card};
+use crate::engine::zones::{Enter, die, draw, enter, exile_perm};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -498,11 +499,16 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
 
 /// at the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence (any player's end
 /// step)
+///
+/// The intervening "if" (CR 603.4) is read when the end step begins and again as the ability resolves; it is a real
+/// triggered ability with a window (it can be countered), and the sacrifice is a sacrifice (sacrifice payoffs hear it).
 fn pest_end(g: &mut Game, src: Src, _active: PlayerId) -> Res {
-    if live(g, src) && all_creatures(g).is_empty() {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    // an old controller's trigger cannot sacrifice a permanent it no longer controls (CR 603.3a, 701.21a)
+    let empty = |g: &Game| live(g, src) && g.perm(src).owner == o && all_creatures(g).is_empty();
+    if empty(g) && trigger_window(g, o, Some(src), "sacrifice Pestilence", None)? && empty(g) {
         crate::glog!(g, "    Pestilence is sacrificed (no creatures)");
-        leave(g, src)?;
-        to_zone_card(g, src, Zone::Gy);
+        die(g, src, "sac")?;
     }
     Ok(())
 }

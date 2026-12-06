@@ -304,7 +304,10 @@ guard fixture and the changelog were updated together; the plan file `data/plans
     deck at t5); surveil checks it;
   - T-ctl: a hand-written trigger already on the stack is run again from its source as it resolves and reads its
     controller then, so if the source changed control in between the new controller gets the effect (CR 603.3a; Tinybones,
-    The Raven Man; compiled triggers keep theirs); its repro in `adv_pr3_edges` is ignored;
+    The Raven Man; compiled triggers keep theirs); fixed for the named hooks in step 2a-1 (the stack item keeps its
+    trigger-time controller; Tinybones, The Raven Man, Growing Rites, Gleaming Splendor, The Cabbage Merchant, Map, Linvala,
+    Keeper, Pestilence and Valakut read `trigger_controller`; the `adv_pr3_edges` repro runs); the rest of the hooks are the
+    2a-4 sweep;
   - life loss passed as damage (the `"triggers"` kind) in hand-written triggers, e.g. Marionette Apprentice
     (`t3_korvold.rs`), `t4.rs` `each_opp_loses`, `fixes.rs`, `rules.rs`, `t0_anikthea.rs`, `human/marvin_hooks.rs`:
     damage prevention, Phyrexian Unlife and the damage multipliers apply to it;
@@ -320,23 +323,43 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   - Captain America, Living Legend's untap is inline, not a trigger.
 - **T6s:** the stack path (a person seated, or an ability answer in hand) probes every hook: windowless hooks run their
   effect in the probe, some pre-window guards read a resolution-time condition, the probe can flush a nested batch, and some
-  hooks write statistics before their window (Garland).
-- **T6r-map:** Archaeomancer's Map (`impls/bulk_white.rs`): the hook returns before its window when no land is in hand, so a probe
-  would drop a valid trigger (the condition is the opponent's land count; the land choice is at resolution). It is not flagged
-  and keeps main's behaviour. Fix with step 2a (T6s): a window before the effect and its guard moved after it, then flag it.
-- **T6r-valakut:** Valakut Exploration (`impls/rules2.rs`): an earlier end-step ability can add to its exile pile (landfall) and the
-  hook has no trigger-time check; it clears the pile before any window. Not flagged. Fix with step 2a (T6s): a window before
-  the effect and its guard moved after it, then flag it.
-- **T6r-pestilence:** Pestilence (`impls/sephfs_cards.rs`): no trigger-time check and no window, so it can trigger after the last
-  creature leaves, and a probe would sacrifice it. Not flagged. Fix with step 2a (T6s): a window before the effect and its guard
-  moved after it, then flag it.
-- **T6r-linvala:** Linvala, the Preserver (`impls/t0_giada.rs`): two independent intervening-if abilities (life gain, Angel token)
-  share one hook, so one probe keeps both when only the first condition held. Keeper of the Accord (`impls/bulk_white.rs`
-  `keeper_end`: more creatures, more lands) has the same shape and the same ticket. Both are flagged: when neither condition held
-  as the batch began the hook is dropped (right); otherwise it resolves as on main, reading both conditions as it resolves. Fix with
-  step 2a (T6s): separate trigger-time eligibility for each ability.
+  hooks write statistics before their window (Garland). Step 2a-1 (the engine core) added the safety nets: a probe holds what
+  it fires (no nested batch, no phantom triggers), a stack-path probe's statistics and RNG draws are undone, a question to a
+  person before the window ends the probe as "it triggers" (the person is asked once, as it resolves), a hook with an
+  intervening "if" per ability has a window per ability (`trigger_ability_window`), and a forced-stack census
+  (`stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop`, reporting only) lists what is left. The hooks it
+  still lists (Brokers Ascendancy, Contagion Engine, Ezuri, Leech Collector, The Eldest Reborn, Weftstalker Ardent as impure;
+  Gix's combat-damage trigger as dropped, seeds 1-2) are the 2a-2 sweep.
+- **T6r-map, T6r-valakut, T6r-pestilence, T6r-linvala (Keeper of the Accord too):** fixed in step 2a-1 and flagged.
+  Map's trigger-time check is the opponent's land count and the land choice is after the window; Valakut reads "cards exiled
+  with it" before and after its window and no longer clears its pile before one (the played cards leave the pile at the
+  controller's cleanup); Pestilence has its window and re-reads its "if", and its sacrifice is a sacrifice now (payoffs hear
+  it); Linvala and Keeper have a window per ability, so each ability is its own trigger and a copy of one runs only that
+  ability. Map's land choice and Keeper's "you may search" for a person are practice items (2d).
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
-- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Gleaming Splendor is wrong
+  in both directions: `zones::draw` fires one Draw event per card and inside a resolution they are held until the flush, so
+  every queued Splendor trigger reads the final `draw_n`. Overcount: two cards drawn in one resolution give two Treasures.
+  Undercount (the common case): an opponent who drew in their draw step and then resolves a "draw two" reads `draw_n == 3` and
+  gets no Treasure; a wheel also gives none; the correct answer is one. Reaches karn_gilded at t4-t5 (its own card) and
+  tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox.
+  Fix sketch: stamp the draw ordinal into the trigger at event time, as `discard_events`/`discard_ev` do for Discard (ignored
+  test `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`).
+- **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
+  the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
+  damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Pool lord-windgrace-jund-lands t2;
+  no JD deck faces t2. Fix sketch: remove a card from `valakut_cards` when it leaves the hand by being played
+  (`turn::play_land_card` and the cast-from-hand path); card id equality is then enough.
+- **T-transform-ctl:** Growing Rites of Itlimoc's transform is `leave` plus `add_land`, so a stolen Rites becomes a land owned
+  by the thief and a control duration keyed to the old PermId is lost. Pre-existing; needs a control change. Pool marwyn (t3)
+  and rograkh (t6).
+- **T-probe-swallow (2a-2):** the four callers that swallow the probe's stop signal (`t0_stella.rs:1050`, `engine/repl.rs:546`,
+  `impls/common.rs:2491`, `dsl/mod.rs:452`) must re-raise `Stop::Probe` and `Stop::Cancelled`. Effect paths only; reached by
+  a probe through a pre-window write the audit lists. Design verification item 3 (`practice_trigger_probe` with `probe_audit`
+  on and `prompt_in_probe` empty) moves to 2a-2.
+- **Step 2a-1 fix pass (Sol's adversarial review):** Growing Rites transforms under the permanent's current controller;
+  Keeper of the Accord and Gleaming Splendor resolve after their source left (CR 113.7a); Pestilence's old controller
+  does not sacrifice a permanent it no longer controls (CR 603.3a, 701.21a).
 - **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response
   path, reverse queue order on the stack path).
 - **T7c:** event batching: compiled triggers fired outside a resolution are flushed one at a time, and the engine's inline

@@ -314,7 +314,9 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::Hook { event, call } => {
             let src = t.src.expect("a hook trigger has a source");
             let prev = g.trig_ctl.replace((src, t.controller));
+            let prev_abs = std::mem::replace(&mut g.trig_abs, t.abs);
             let r = run_hook(g, src, *event, call);
+            g.trig_abs = prev_abs;
             g.trig_ctl = prev;
             r
         }
@@ -360,13 +362,36 @@ fn probe(g: &mut Game, t: &Trigger) -> Res<Option<Probe>> {
 /// the audit records it (`ProbeAudit::fast_probes`, `fast_probed`, `fast_impure`), never the probe.
 fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     let before = g.probe_audit.is_some().then(|| fingerprint(g));
+    // the stack path's probes (a hook may still write a statistic or draw from the RNG before its window) are undone
+    // below, after the audit has looked; the no-response path probes only hooks that are pure up to their window
+    let saved = (!fast).then(|| (g.players.iter().map(|q| q.stats.clone()).collect::<Vec<_>>(), g.rng.clone()));
+    let queued = g.trig_queue.len();
     let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
     let prev = std::mem::replace(&mut g.trig_probe, true);
-    let r = call(g, t);
+    let prev_wins = std::mem::take(&mut g.probe_wins);
+    // a probe must not flush a nested batch: whatever it fires is held (and removed again below)
+    g.resolving += 1;
+    let mut r = call(g, t);
+    g.resolving -= 1;
     g.trig_probe = prev;
     g.last_cast_etb = prev_ce;
+    let wins = std::mem::replace(&mut g.probe_wins, prev_wins);
+    if r.is_ok() && !wins.is_empty() {
+        // a hook with a window for each of its abilities (`trigger_ability_window`) reached the ones that trigger
+        let mut first = wins[0].1.clone();
+        first.abs = wins.iter().fold(0, |m, (bit, _)| m | bit);
+        first.wins = wins.iter().map(|(bit, w)| (*bit, w.name.clone(), w.imp)).collect();
+        r = Err(Stop::Probe(first));
+    }
     if let Some(before) = before {
         audit_probe(g, t, &before, &r, fast);
+    }
+    g.trig_queue.truncate(queued);
+    if let Some((stats, rng)) = saved {
+        for (q, s) in g.players.iter_mut().zip(stats) {
+            q.stats = s;
+        }
+        g.rng = rng;
     }
     match r {
         Err(Stop::Probe(pr)) => Ok(Some(pr)),
@@ -468,8 +493,15 @@ fn audit_probe(g: &mut Game, t: &Trigger, before: &Fingerprint, r: &Res, fast: b
     let rng = before.rng != after.rng;
     let label = audit_label(g, t);
     let tag = if matches!(r, Err(Stop::Probe(_))) { "" } else { " (no window)" };
+    let prompt = matches!(r, Err(Stop::Probe(pr)) if pr.prompt);
     let a = g.probe_audit.as_mut().expect("probe_audit is on");
     a.probes += 1;
+    if prompt {
+        a.prompt_in_probe.insert(label.clone());
+    }
+    if !fast {
+        a.stack_probes += 1;
+    }
     if fast {
         a.fast_probes += 1;
         a.fast_probed.insert(label.clone());
@@ -513,6 +545,18 @@ pub struct ProbeAudit {
     pub rng_only: std::collections::BTreeSet<String>,
     /// a fast-path trigger the probe pass removed that would have triggered at its own slot (T6)
     pub dropped: std::collections::BTreeSet<String>,
+    /// the probes the stack path made (every trigger of a batch that goes on the stack)
+    pub stack_probes: u64,
+    /// a stack-path trigger that was not put on the stack because its probe said it does not trigger, though it triggers
+    /// when its slot comes (the stack path's `dropped`): a hook that checks a resolution-time condition before its window
+    pub stack_dropped: std::collections::BTreeSet<String>,
+    /// a window was given a controller other than the one the trigger had as it triggered (`"<label>: probe P<n>, item
+    /// P<m>"` at push, `"<card> [<window>]: window P<n>, item P<m>"` as it resolves): the hook reads its controller from
+    /// its source instead of `hooks::trigger_controller`
+    pub ctl_mismatch: std::collections::BTreeSet<String>,
+    /// a probe stopped at a question to a person: the hook asks before its window (the question comes at push, not as it
+    /// resolves)
+    pub prompt_in_probe: std::collections::BTreeSet<String>,
 }
 
 /// The fast path's probe pass (the stack path probes every trigger as it builds the stack): which of `order`, the order
@@ -521,8 +565,9 @@ pub struct ProbeAudit {
 /// slot. So only a hook marked `checks_on_trigger` is probed. The trigger that resolves first is never probed (nothing
 /// happens before it, so its own guard sees the same game), nor is a known one (the engine's and the ability
 /// language's: they trigger for sure). Each probed hook is probed now, before any of them resolves, and the
-/// controller, name and importance it reports are not used: the trigger keeps its queue-time controller.
-fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<bool>>> {
+/// controller, name and importance it reports are not used: the trigger keeps its queue-time controller. A hook with a
+/// window for each of its abilities (`trigger_ability_window`) keeps the ones that trigger (`Trigger::abs`).
+fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<Option<u8>>>> {
     if let Some(a) = g.probe_audit.as_mut() {
         a.batches += 1;
         if order.len() == 1 {
@@ -535,10 +580,11 @@ fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<bool>>> {
     if order.len() < 2 || !order[1..].iter().any(|t| !t.known && checked_on_trigger(g, t)) {
         return Ok(None);
     }
-    let mut keep = vec![true; order.len()];
+    // None: removed; Some(abilities): it triggers (0: the whole hook, as an unprobed trigger does)
+    let mut keep = vec![Some(0); order.len()];
     for (i, t) in order.iter().enumerate().skip(1) {
         if !t.known && checked_on_trigger(g, t) {
-            keep[i] = probe_on(g, t, true)?.is_some();
+            keep[i] = probe_on(g, t, true)?.map(|pr| pr.abs);
         }
     }
     Ok(Some(keep))
@@ -555,6 +601,20 @@ fn audit_drop(g: &mut Game, t: &Trigger) -> Res {
     if probe_on(g, t, true)?.is_some() {
         let label = audit_label(g, t);
         g.probe_audit.as_mut().expect("probe_audit is on").dropped.insert(label);
+    }
+    Ok(())
+}
+
+/// Audit only, the stack path's `audit_drop`: the probe left `t` off the stack. Probe it again where it would have
+/// resolved; if it triggers now, its guard failed when the batch began and holds now: a hook that checks a
+/// resolution-time condition before its window (CR 603.4: only an intervening "if" is read as it triggers). Record it.
+fn audit_drop_stack(g: &mut Game, t: &Trigger) -> Res {
+    if g.probe_audit.is_none() {
+        return Ok(());
+    }
+    if probe_on(g, t, false)?.is_some() {
+        let label = audit_label(g, t);
+        g.probe_audit.as_mut().expect("probe_audit is on").stack_dropped.insert(label);
     }
     Ok(())
 }
@@ -577,31 +637,64 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             if g.over {
                 break;
             }
-            if keep.as_ref().is_some_and(|k| !k[i]) {
-                audit_drop(g, t)?;
-                continue;
+            match keep.as_ref().map_or(Some(0), |k| k[i]) {
+                None => audit_drop(g, t)?,
+                Some(0) => call(g, t)?,
+                Some(abs) => call(g, &Trigger { abs, ..t.clone() })?,
             }
-            call(g, t)?;
         }
         return Ok(());
     }
     let mut real = vec![];
+    // audit only: a trigger whose probe said "no" and where it would have been on the stack (how many real triggers
+    // came before it)
+    let mut ghosts: Vec<(usize, Trigger)> = vec![];
     for mut t in late_order(g, batch, false) {
         // which hooks really trigger (guards only, no effects yet)
         if t.known {
             real.push(t);
             continue;
         }
-        if let Some(pr) = probe(g, &t)? {
-            t.controller = pr.controller;
+        let Some(pr) = probe(g, &t)? else {
+            // its guard failed: it doesn't trigger
+            if g.probe_audit.is_some() {
+                ghosts.push((real.len(), t));
+            }
+            continue;
+        };
+        // the item's controller is the one it had as it triggered (CR 603.3a), whoever the hook gave its window
+        if pr.controller != t.controller {
+            let l = format!("{}: probe P{}, item P{}", audit_label(g, &t), pr.controller.0, t.controller.0);
+            if let Some(a) = g.probe_audit.as_mut() {
+                a.ctl_mismatch.insert(l);
+            }
+        }
+        if pr.abs == 0 {
             t.name = Some(crate::sym::intern(&pr.name));
             t.imp = Some(pr.imp);
             real.push(t);
-        } // else: its guard failed: it doesn't trigger
+        } else {
+            // one trigger for each ability that triggers (CR 603.3: two abilities, two triggers), ability 0 resolving
+            // first, as on the no-response path
+            for (bit, name, imp) in pr.wins.iter().rev() {
+                real.push(Trigger { abs: *bit, name: Some(crate::sym::intern(name)), imp: Some(*imp), ..t.clone() });
+            }
+        }
     }
     let real = crate::human::human::order_triggers(g, real)?; // a person orders their own simultaneous triggers
-    let mut items = vec![];
+    // what the resolution loop walks, bottom of the stack first: a trigger on the stack, or (audit) one that was left out
+    enum Slot {
+        Item(Trigger, u32),
+        Ghost(Trigger),
+    }
+    let mut items: Vec<Slot> = vec![];
+    let mut ghosts = ghosts.into_iter().peekable();
+    let mut pushed = 0;
     for t in real {
+        while let Some((_, gt)) = ghosts.next_if(|(at, _)| *at <= pushed) {
+            items.push(Slot::Ghost(gt));
+        }
+        pushed += 1;
         let id = next_id(g);
         let card = t.src.and_then(|m| g.perm(m).cd);
         let from = match &t.act {
@@ -632,13 +725,21 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             countered: false,
             countered_by: None,
         });
-        items.push((t, id));
+        items.push(Slot::Item(t, id));
     }
-    for (t, id) in items.into_iter().rev() {
+    items.extend(ghosts.map(|(_, gt)| Slot::Ghost(gt)));
+    for slot in items.into_iter().rev() {
         // the top of the stack resolves first
         if g.over {
             break;
         }
+        let (t, id) = match slot {
+            Slot::Item(t, id) => (t, id),
+            Slot::Ghost(t) => {
+                audit_drop_stack(g, &t)?;
+                continue;
+            }
+        };
         if !on_stack(g, id) {
             continue;
         }
@@ -685,12 +786,19 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
 pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str, imp: Option<f64>) -> Res<bool> {
     if g.trig_probe {
         g.trig_probe = false;
-        return Err(Stop::Probe(Probe { controller: p, src, name: name.into(), imp: imp.unwrap_or(3.0) }));
+        return Err(Stop::Probe(Probe::at(p, src, name, imp.unwrap_or(3.0))));
     }
     let flow = src.and_then(|m| g.perm(m).cd); // --- ai-flow: the trigger's draws are its source's
     crate::t6stats::flow_source(g, p, flow);
     if let Some(cur) = g.trig_current.take() {
         if on_stack(g, cur) {
+            // the window is the controller of the item, which is whoever controlled the ability as it triggered
+            if let Some(it) = item(g, cur).filter(|it| it.controller != p) {
+                let l = format!("{} [{name}]: window P{}, item P{}", src_name(g, src), p.0, it.controller.0);
+                if let Some(a) = g.probe_audit.as_mut() {
+                    a.ctl_mismatch.insert(l);
+                }
+            }
             let first = g.active.unwrap_or(p);
             priority(g, cur, first)?;
             if let Some(t) = item(g, cur).and_then(|it| it.ctx.trigger.clone()) {
@@ -720,6 +828,56 @@ pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str
         full,
     );
     stack_window(g, p, it)
+}
+
+/// The commit point of one ability of a hook that has several triggered abilities with an intervening "if" each
+/// (Linvala, the Preserver; Keeper of the Accord): ability `ab` (0 to 7), a window of its own. In probe mode it notes
+/// that ability `ab` reached its window and says `false` without stopping the probe, so the hook goes on to read the next
+/// ability's condition at the same moment (CR 603.4); the probe is `Some` with every ability reached
+/// (`Probe::abs`), and the stack path puts one trigger on the stack for each. As the hook resolves, the abilities its
+/// trigger does not stand for (`Game::trig_abs`, `Trigger::abs`) are skipped without a window (a trigger made for one
+/// ability, or a copy of it, runs only that one); the others are `trigger_window`.
+/// A hook that calls this never calls `trigger_window`, and what it does between its abilities is pure; its window names
+/// are static.
+/// With `trig_abs == 0` outside a probe (the first trigger of a batch, run whole on the no-response path), the hook reads
+/// every ability's intervening "if" before any ability's effect: the second ability's condition is read at its trigger
+/// time, not after the first ability's effects and their nested triggers. Each ability still re-reads its own "if" after
+/// its window.
+pub fn trigger_ability_window(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    ab: u8,
+    name: &str,
+    imp: Option<f64>,
+) -> Res<bool> {
+    assert!(ab < 8, "an ability index is 0 to 7");
+    let bit = 1u8 << ab;
+    if g.trig_probe {
+        g.probe_wins.push((bit, Probe::at(p, src, name, imp.unwrap_or(3.0))));
+        return Ok(false);
+    }
+    if g.trig_abs != 0 && g.trig_abs & bit == 0 {
+        return Ok(false);
+    }
+    trigger_window(g, p, src, name, imp)
+}
+
+/// `trigger_ability_window` for a "you may" ability: as `may_window_ask`, with the ability's own window
+pub fn may_trigger_ability_window_ask(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    ab: u8,
+    name: &str,
+    imp: Option<f64>,
+    prompt: &str,
+) -> Res<bool> {
+    let ok = trigger_ability_window(g, p, src, ab, name, imp)?;
+    if !ok || !crate::human::is_human(g, p) {
+        return Ok(ok);
+    }
+    crate::human::choices::yes_no(g, p, prompt)
 }
 
 /// `trigger_window` for a "you may" trigger. The window works as before (the table may respond, the trigger may be
@@ -752,7 +910,7 @@ pub fn may_window_ask(
 pub fn trigger_window_card(g: &mut Game, p: PlayerId, cd: CardId, name: &str) -> Res<bool> {
     if g.trig_probe {
         g.trig_probe = false;
-        return Err(Stop::Probe(Probe { controller: p, src: None, name: name.into(), imp: 3.0 }));
+        return Err(Stop::Probe(Probe::at(p, None, name, 3.0)));
     }
     if g.trig_current.is_some() || g.over || !abilities_answered(g, Some(p)) {
         let r = trigger_window(g, p, None, name, None);
@@ -834,7 +992,7 @@ pub const ABILITY_ANSWERS_HAND: [&str; 3] = ["Ertai Resurrected", "Louisoix's Sa
 /// Could anyone answer an ability of p's (a person at the table, or an opponent with an ability counter)? When nobody
 /// could, an ability resolves without a round of priority, which keeps simulations fast.
 pub fn abilities_answered(g: &Game, p: Option<PlayerId>) -> bool {
-    if g.humans.any() {
+    if g.humans.any() || g.force_stack_path {
         return true;
     }
     // p's own copier: Peter Parker's Camera can copy its trigger

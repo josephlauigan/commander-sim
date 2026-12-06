@@ -1809,7 +1809,7 @@ fn obliterator(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], d: PlayerId
 /// "At the beginning of each end step, if an opponent discarded a card this turn, you draw a card and you lose 1 life":
 /// every player's end step, for Tinybones' controller; the opponents are that controller's
 fn tinybones(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    let o = g.perm(src).owner;
+    let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
     let now = Some(g.turn_stamp());
     if !g.opps(o).any(|q| g.player(q).discarded_turn == now) {
         return Ok(());

@@ -359,11 +359,13 @@ fn merchant_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// Whenever a creature deals combat damage to you, sacrifice a Food token (not optional; nothing happens without
 /// one).
 fn merchant_damage(g: &mut Game, src: Src, _p: PlayerId, _a: PermId, d: PlayerId, dmg: i32) -> Res {
-    let o = g.perm(src).owner;
-    if d != o || dmg <= 0 || !g.perm(src).on_bf || g.player(o).foods == 0 {
+    let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
+    // the Food is sacrificed whether or not the Merchant is still there (CR 113.7a): no `on_bf` check
+    if d != o || dmg <= 0 {
         return Ok(());
     }
-    if trigger_window(g, o, Some(src), "sacrifice a Food", Some(2.0))? {
+    // "sacrifice a Food": the trigger exists whether or not there is one (the Foods are read as it resolves)
+    if trigger_window(g, o, Some(src), "sacrifice a Food", Some(2.0))? && g.player(o).foods > 0 {
         sac_food(g, o, 1)?;
         let t = foods_tapped(g, src).min(g.player(o).foods);
         g.perm_mut(src).data.set(DataKey::Burden, Val::Int(t as i64));
@@ -709,17 +711,17 @@ fn rites_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// "At the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc": the
 /// condition is checked as the trigger triggers and again as it resolves (an intervening "if"), and the trigger has its
 /// window, so it transforms at its own place among the end-step triggers
-fn rites_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    let o = g.perm(src).owner;
-    let due =
-        |g: &Game| g.perm(src).on_bf && !g.perm(src).phased && g.active == Some(o) && creatures_of_count(g, o) >= 4;
+fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
+    let due = |g: &Game| g.perm(src).on_bf && !g.perm(src).phased && p == o && creatures_of_count(g, o) >= 4;
     if !due(g) || !trigger_window(g, o, Some(src), "transform into Itlimoc, Cradle of the Sun", None)? || !due(g) {
         return Ok(());
     }
-    let (cd, tapped) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped);
+    // the condition counted the ability's controller; the land comes under the permanent's current controller
+    let (cd, tapped, now) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped, g.perm(src).owner);
     crate::engine::zones::leave(g, src)?;
-    let l = g.add_land(o, cd, tapped);
-    crate::cardcode::land_etb(g, o, l)?; // the land face: Itlimoc is a land, not the enchantment
+    let l = g.add_land(now, cd, tapped);
+    crate::cardcode::land_etb(g, now, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())
 }
@@ -761,6 +763,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.extra_mana = Some(merchant_mana);
     c.on_tap_perm = Some(merchant_tapped);
     c.upkeep = Some(merchant_untap);
+    *c = c.at_once(crate::hooks::Event::Upkeep); // bookkeeping (the Food taps reset), not a triggered ability
     r.card(db, WOODLAND)?.land_options = Some(woodland_options);
     let c = r.card(db, IKORIA)?;
     c.resolve = Some(ikoria_resolve);
