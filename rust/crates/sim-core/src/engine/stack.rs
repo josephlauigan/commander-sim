@@ -218,15 +218,35 @@ pub fn flush_triggers(g: &mut Game) -> Res {
     Ok(())
 }
 
-/// active player's triggers first (they go on the stack first, so resolve last), then in turn order
-pub fn apnap(g: &Game, mut ts: Vec<Trigger>) -> Vec<Trigger> {
-    let a = g.active.or_else(|| ts.first().map(|t| t.controller));
-    let order: Vec<PlayerId> = match a {
+/// the seats in APNAP order: `first` (the active player, else the controller of the first trigger) and then each seat
+/// in turn order; every seat, in seat order, when there is no `first`
+fn apnap_seats(g: &Game, first: Option<PlayerId>) -> Vec<PlayerId> {
+    match first {
         Some(a) => std::iter::once(a).chain(g.after(a)).collect(),
         None => g.players.iter().map(|q| q.id).collect(),
-    };
+    }
+}
+
+/// active player's triggers first (they go on the stack first, so resolve last), then in turn order
+pub fn apnap(g: &Game, mut ts: Vec<Trigger>) -> Vec<Trigger> {
+    let order = apnap_seats(g, g.active.or_else(|| ts.first().map(|t| t.controller)));
     ts.sort_by_key(|t| order.iter().position(|&q| q == t.controller).unwrap_or(99)); // stable
     ts
+}
+
+/// `ts`, which `apnap` ordered, in the order the no-response path resolves it (CR 603.3b, 101.4): the active player puts
+/// their triggers on the stack first and each other player in turn order after, so they resolve the other way round,
+/// the last seat's group first and the active player's last. Each controller's group keeps its order (a stable sort), and
+/// a controller no seat names (99, as in `apnap`) goes first, as it is pushed last on the stack path. A batch with one
+/// controller is not touched.
+pub fn apnap_resolution_order(g: &Game, ts: &mut [Trigger]) {
+    let Some(first) = ts.first().map(|t| t.controller) else { return };
+    if ts.iter().all(|t| t.controller == first) {
+        return;
+    }
+    let seats = apnap_seats(g, g.active.or(Some(first)));
+    // (never `len - pos`: overflow checks are on in release)
+    ts.sort_by_key(|t| std::cmp::Reverse(seats.iter().position(|&q| q == t.controller).unwrap_or(99)));
 }
 
 /// Does this trigger resolve after the others that go on the stack with it (a hook marked `CardImpl::late` for its
@@ -544,7 +564,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
     let copier = |g: &Game, q: PlayerId| camera_ready(g, q) || crate::impls::t12_brago_meren::resonator_ready(g, q);
     if !abilities_answered(g, None) && !batch.iter().any(|t| copier(g, t.controller)) {
-        // nobody could respond: in order (a late trigger last in its controller's group), without a round of priority
+        // nobody could respond: the last seat's group first and the active player's last (CR 603.3b, as the stack path
+        // resolves them), each group in order (a late trigger last in it), without a round of priority
+        apnap_resolution_order(g, &mut batch);
         crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
         let order = late_order(g, batch, true);
         // CR 603.4: only an intervening "if" is read when the trigger triggers; every other condition is read as it

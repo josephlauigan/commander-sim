@@ -534,10 +534,9 @@ fn apnap_fixture(stack: bool) -> i32 {
 }
 
 /// CR 603.3b/101.4: active player's trigger goes on first and resolves after the opponent's, even with no responses.
-/// (The no-response path resolves the batch in `apnap` order, active player first, which is the reverse; that order
-/// predates Batch B and `late_order` only reorders inside one controller's group. The stack-path twin below passes.)
+/// (The no-response path resolves each controller's group in reverse APNAP order, the active player's last, as the
+/// stack path does: `stack::apnap_resolution_order`. The stack-path twin below passes too.)
 #[test]
-#[ignore = "T7: pending JD"]
 fn late_key_keeps_apnap_resolution_on_fast_path() {
     assert_eq!(apnap_fixture(false), 23);
 }

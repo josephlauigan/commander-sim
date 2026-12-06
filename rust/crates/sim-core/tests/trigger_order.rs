@@ -254,6 +254,137 @@ fn stack_path_still_probes_every_hook() {
     assert_eq!(probes, 3, "{:?}", logged());
 }
 
+/// logs which seat's hook runs, after its window
+fn who_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: who", None)? {
+        log(format!("run p{}", o.0));
+    }
+    Ok(())
+}
+
+/// logs `A pN` (Sol Ring) or `B pN` (Arcane Signet), after its window
+fn a_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: a", None)? {
+        log(format!("A p{}", o.0));
+    }
+    Ok(())
+}
+
+fn b_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "fixture: b", None)? {
+        log(format!("B p{}", o.0));
+    }
+    Ok(())
+}
+
+/// one `who_hook` per seat of an `n`-seat table, `active` upkeep, on the fast path or the stack path; the seats that ran,
+/// in order
+fn who_ran(n: usize, active: u8, stack: bool) -> Vec<String> {
+    reset();
+    let mut g = table_n(n, stack);
+    install(&mut g, WALL, who_hook, false, false);
+    for p in 0..n {
+        perm(&mut g, PlayerId(p as u8), WALL);
+    }
+    upkeep(&mut g, PlayerId(active));
+    logged()
+}
+
+#[test]
+fn fast_path_resolves_the_last_seat_first_and_the_active_player_last() {
+    // CR 603.3b, 101.4: the active player puts their triggers on the stack first, then each other player in turn order, so
+    // the last seat's trigger resolves first and the active player's last (the seats wrap round)
+    assert_eq!(who_ran(4, 1, false), strs(&["run p0", "run p3", "run p2", "run p1"]));
+    assert_eq!(who_ran(4, 3, false), strs(&["run p2", "run p1", "run p0", "run p3"]));
+    // a two-seat table: the non-active seat first
+    assert_eq!(who_ran(2, 0, false), strs(&["run p1", "run p0"]));
+}
+
+#[test]
+fn fast_path_keeps_each_controllers_triggers_in_queue_order() {
+    // two hooks per seat, queued A then B: each controller's group runs A, B (the sort is stable)
+    reset();
+    let mut g = table_n(3, false);
+    let mut r = sim_core::impls::registry(&g.db).unwrap();
+    set(&mut r, &g, RING, a_hook, false, false);
+    set(&mut r, &g, SIGNET, b_hook, false, false);
+    g.registry = Arc::new(r);
+    for p in [P0, P1, P2] {
+        perm(&mut g, p, RING);
+        perm(&mut g, p, SIGNET);
+    }
+    upkeep(&mut g, P0);
+    assert_eq!(logged(), strs(&["A p2", "B p2", "A p1", "B p1", "A p0", "B p0"]));
+}
+
+#[test]
+fn fast_and_stack_paths_order_the_controllers_groups_alike() {
+    // the same table on both paths: the controllers' groups come in the same order (the order inside a group is ticket T7b)
+    for active in 0..4u8 {
+        let dedup = |v: Vec<String>| {
+            let mut out: Vec<String> = vec![];
+            for l in v {
+                if out.last() != Some(&l) {
+                    out.push(l);
+                }
+            }
+            out
+        };
+        assert_eq!(dedup(who_ran(4, active, false)), dedup(who_ran(4, active, true)), "active p{active}");
+    }
+}
+
+// ====================================================================== real cards
+const PIT: &str = "Bottomless Pit";
+const VISITOR: &str = "Asylum Visitor";
+
+#[test]
+fn visitor_does_not_trigger_when_the_hand_had_a_card_as_upkeep_began_though_an_earlier_trigger_emptied_it() {
+    // P1 is active with one card. P0's Bottomless Pit resolves first and empties P1's hand; P2's Asylum Visitor ("if that
+    // player has no cards in hand") did not trigger, as the hand was not empty when the upkeep began (CR 603.4)
+    for stack in [false, true] {
+        let mut g = table_n(3, stack);
+        for p in [P0, P1, P2] {
+            g.player_mut(p).hand.clear();
+        }
+        perm(&mut g, P0, PIT);
+        perm(&mut g, P2, VISITOR);
+        hand(&mut g, P1, &["Island"]);
+        let (h2, l2) = (g.player(P2).hand.len(), g.player(P2).life);
+        upkeep(&mut g, P1);
+        assert!(g.player(P1).hand.is_empty(), "stack={stack}: the Pit made P1 discard");
+        assert_eq!(
+            (g.player(P2).hand.len(), g.player(P2).life),
+            (h2, l2),
+            "stack={stack}: the Visitor did not trigger"
+        );
+    }
+}
+
+#[test]
+fn visitor_draws_before_an_active_opponents_heralds_horn_fills_the_hand() {
+    // L-C1: P1 is active with an empty hand and a Herald's Horn whose chosen type is on top of its library. P0's Asylum
+    // Visitor resolves first (the active player's triggers resolve last): P0 draws, and then the Horn fills P1's hand
+    for stack in [false, true] {
+        let mut g = table_n(2, stack);
+        for p in [P0, P1] {
+            g.player_mut(p).hand.clear();
+        }
+        perm(&mut g, P0, VISITOR);
+        let horn = perm(&mut g, P1, HORN);
+        g.perm_mut(horn).data.set(sim_core::state::DataKey::Ctype, sim_core::state::Val::Str("hero"));
+        let (island, hero) = (card(&g, "Island"), card(&g, HERO));
+        g.player_mut(P0).library.push(island);
+        g.player_mut(P1).library.push(hero);
+        upkeep(&mut g, P1);
+        assert_eq!(g.player(P0).hand, vec![island], "stack={stack}: the Visitor drew");
+        assert_eq!(g.player(P1).hand, vec![hero], "stack={stack}: the Horn took the Hero");
+    }
+}
+
 // ====================================================================== probe-safe hooks
 const HORN: &str = "Herald's Horn";
 const HERO: &str = "Thor, Asgard's Avenger";
