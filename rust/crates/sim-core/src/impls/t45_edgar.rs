@@ -50,13 +50,14 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::cast_card;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::Duration;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, apply_wipe};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, etgh, has_type, indestructible, pval, threat, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by, min_by, searchable};
@@ -305,20 +306,9 @@ fn tenacity(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 }
 
 fn gain_drain(g: &mut Game, src: Src, p: PlayerId, n: i32, card: &str) -> Res {
-    if p == owner(g, src)
-        && live(g, src)
-        && g.opps(p).next().is_some()
-        && g.bond_depth < 3
-        && trigger_window(g, p, Some(src), &format!("target opponent loses {n} life"), Some(5.0))?
-    {
-        if g.opps(p).next().is_none() {
-            return Ok(());
-        }
-        g.bond_depth += 1;
-        let q = crate::impls::t4::bond_target_for(g, p, n, card)?;
-        let r = lose_life(g, q, n, Some(p), "drain", None);
-        g.bond_depth -= 1;
-        r?;
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p == o && live(g, src) && g.opps(p).next().is_some() && g.bond_depth < 3 {
+        crate::impls::t4::bond_drain(g, o, src, n, card, &format!("target opponent loses {n} life"))?;
     }
     Ok(())
 }
@@ -409,20 +399,29 @@ fn captivating_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
 }
 
 // ------------------------------------------------------------------ Clavileño, First of the Blessed
-/// whenever you attack: the attacking non-Demon Vampire likeliest to die becomes a Demon with the death trigger
+/// whenever you attack: target attacking non-Demon Vampire you control becomes a Demon with the death trigger. The target
+/// is chosen as the trigger goes on the stack (CR 601.2c, 603.3d: with no such Vampire it is not put there) and is checked
+/// again as it resolves (CR 608.2b). The AI takes the one likeliest to die in this fight: the lowest toughness, a token
+/// before a card.
 fn clavileno_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let ok = |g: &Game, m: PermId| live(g, m) && vampire(g, m) && !has_type(g, m, "demon");
-    if p != owner(g, src) || !atk.iter().any(|&m| ok(g, m)) {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p != o {
         return Ok(vec![]);
     }
-    if !trigger_window(g, p, Some(src), "an attacking Vampire becomes a Demon", None)? {
-        return Ok(vec![]);
-    }
-    let cands: Vec<PermId> = atk.iter().copied().filter(|&m| ok(g, m)).collect();
-    // the one most likely to die in this fight: the lowest toughness, a token before a card
-    let Some(t) = min_by(&cands, |m| etgh(g, m) as f64 + if g.perm(m).token { 0.0 } else { 0.5 }) else {
+    let ok = |g: &Game, m: PermId| live(g, m) && vampire(g, m) && !has_type(g, m, "demon") && atk.contains(&m);
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &|g, m| ok(g, m) && owner(g, m) == o);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(m) if choice::perm_legal(g, o, Some(src), m, &|g, m| ok(g, m) && owner(g, m) == o));
+    let slot = Slot::one("Clavileño: which attacking Vampire becomes a Demon?", &cands, &legal);
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let cs: Vec<PermId> = atk.iter().copied().filter(|&m| ok(g, m) && owner(g, m) == o).collect();
+        min_by(&cs, |m| etgh(g, m) as f64 + if g.perm(m).token { 0.0 } else { 0.5 }).map(TrigChoice::of_perm)
+    };
+    let Some(ch) =
+        target_window(g, o, Some(src), "an attacking Vampire becomes a Demon", None, &Spec::single(&slot), &ai)?
+    else {
         return Ok(vec![]);
     };
+    let Some(t) = ch.perm(0) else { return Ok(vec![]) };
     let x = g.perm_mut(t);
     x.ttypes.push("demon");
     x.data.set(DataKey::DemonGift, Val::Bool(true));
@@ -550,7 +549,7 @@ fn emeritus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// enters: you may search your library for a Vampire card, then shuffle and put it on top
 fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src {
-        return forerunner_other(g, src, p, &[m]);
+        return forerunner_other(g, src, p, m);
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| vampire_card(g, c)).collect();
     if lib.is_empty() || !trigger_window(g, p, Some(src), "a Vampire card on top of your library", None)? {
@@ -565,29 +564,39 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// another Vampire you control enters: target creature gets +1/+1 until end of turn (your best attacker), once per
-/// Vampire
-fn forerunner_other(g: &mut Game, src: Src, p: PlayerId, ms: &[PermId]) -> Res {
-    let o = owner(g, src);
-    if p != o || !live(g, src) {
+/// another Vampire you control enters: target creature gets +1/+1 until end of turn (the AI: your best attacker). One
+/// trigger for each Vampire (a token is its own: `forerunner_tokens`), each choosing its target as it goes on the stack and
+/// checked again as it resolves (CR 601.2c, 608.2b).
+fn forerunner_other(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p != o || !live(g, src) || m == src || !g.perm(m).on_bf || !vampire(g, m) {
         return Ok(());
     }
-    let k = ms.iter().filter(|&&m| m != src && g.perm(m).on_bf && vampire(g, m)).count();
-    for _ in 0..k {
-        if !trigger_window(g, o, Some(src), "target creature gets +1/+1", None)? {
-            continue;
-        }
-        let cs: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
-        if let Some(t) = max_by(&cs, |m| epow(g, m) as f64 + if g.perm(m).sick { 0.0 } else { 2.0 }) {
-            let x = g.perm_mut(t);
-            x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
-        }
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &|g, x| g.is_creature(x));
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &|g, x| g.is_creature(x)));
+    let slot = Slot::one("Forerunner of the Legion: which creature gets +1/+1?", &cands, &legal);
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let cs: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
+        max_by(&cs, |x| epow(g, x) as f64 + if g.perm(x).sick { 0.0 } else { 2.0 }).map(TrigChoice::of_perm)
+    };
+    let Some(ch) = target_window(g, o, Some(src), "target creature gets +1/+1", None, &Spec::single(&slot), &ai)?
+    else {
+        return Ok(());
+    };
+    if let Some(t) = ch.perm(0) {
+        let x = g.perm_mut(t);
+        x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
     }
     Ok(())
 }
 
+/// Vampire tokens entering under your control: one trigger for each, queued like any creature entering
 fn forerunner_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
-    forerunner_other(g, src, p, toks)
+    if p != owner(g, src) || !live(g, src) {
+        return Ok(());
+    }
+    let vamps: Vec<PermId> = toks.iter().copied().filter(|&t| vampire(g, t)).collect();
+    crate::engine::hooks::queue_etb_per_token(g, src, p, &vamps)
 }
 
 // ------------------------------------------------------------------ Knight of the Ebon Legion
@@ -1003,6 +1012,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         let c = r.card(db, FORERUNNER)?;
         c.etb = Some(forerunner_etb);
         c.tokens_enter = Some(forerunner_tokens);
+        *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
         *c = c.enter_trigger(Event::TokensEnter); // its enters trigger for tokens (a hook that runs now)
     }
     if has(KNIGHT) {

@@ -7,6 +7,7 @@ use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_ca
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, on_cast};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
@@ -107,31 +108,112 @@ pub fn best_target_any_by(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>
 /// `best_target_any_by` without the gain: the damage the AI dealt, for a source whose several damages are one event
 /// (Drakuseth). A person's damage is gained as it is dealt, and counts as 0 here.
 fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>) -> Res<i32> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    if opps.is_empty() {
+    if g.opps(p).next().is_none() {
         return Ok(0);
     }
     if human_of(g, p).is_some() {
         choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", choices::by(g, src))?;
         return Ok(0);
     }
-    Ok(if let Some(&q) = opps.iter().find(|&&q| g.player(q).life <= n) {
-        crate::engine::life::lose_life_dealt(g, q, n, Some(p), "triggers", None)?
-    } else {
-        let tg: Vec<PermId> = opps
-            .iter()
-            .flat_map(|&q| g.player(q).perms.iter().copied())
-            .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
-            .collect();
-        let best = max_by(&tg, |m| pval(g, m));
-        match best {
-            Some(b) if pval(g, b) >= 3.0 => crate::engine::life::removal_damage(g, p, src, b, n, None)?,
-            _ => {
-                let q = max_by(&opps, |q| threat(g, p, q)).unwrap();
-                crate::engine::life::lose_life_dealt(g, q, n, Some(p), "triggers", None)?
-            }
-        }
+    match any_target_pick_in(g, p, n, false) {
+        Some(ch) => any_target_apply_ai(g, p, &ch, n, src),
+        None => Ok(0),
+    }
+}
+
+/// The AI's pick of "deals n damage to any target" (pure): the first opponent the damage kills, else the opposing creature
+/// worth most that it kills (worth 3 or more), else the most threatening opponent's face. None: no opponent to hit.
+pub fn any_target_pick(g: &Game, p: PlayerId, n: i32) -> Option<TrigChoice> {
+    any_target_pick_in(g, p, n, true)
+}
+
+/// `any_target_pick` with `strict` off: a seat already at 0 life or less is still named (the old rule: a source that deals
+/// several damages in one event, Drakuseth, has no state-based actions between them). `strict`: a trigger of its own, so
+/// the seat is out before it resolves and the batch's earlier triggers' damage counts against the targets.
+fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<TrigChoice> {
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    if opps.is_empty() {
+        return None;
+    }
+    // the triggers of this batch chosen before this one (several tokens entering under Terror of the Peaks) already
+    // aim at some targets: count their damage as n each, so the batch does not pile onto one that is already dead
+    let pending = choice::pending_choices(g);
+    let aimed = |t: Tgt| pending.iter().filter(|c| c.slot(0).any(|x| x == t)).count() as i32 * n;
+    if let Some(&q) = opps.iter().find(|&&q| {
+        let left = g.player(q).life - aimed(Tgt::Player(q));
+        left <= n && (!strict || left > 0)
+    }) {
+        return Some(TrigChoice::of_player(q));
+    }
+    let tg: Vec<PermId> = opps
+        .iter()
+        .flat_map(|&q| g.player(q).perms.iter().copied())
+        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && aimed(Tgt::Perm(m)) < etgh(g, m))
+        .collect();
+    let live: Vec<PlayerId> =
+        opps.iter().copied().filter(|&q| !strict || g.player(q).life - aimed(Tgt::Player(q)) > 0).collect();
+    let spread = if live.is_empty() { &opps } else { &live };
+    match max_by(&tg, |m| pval(g, m)) {
+        Some(b) if pval(g, b) >= 3.0 => Some(TrigChoice::of_perm(b)),
+        _ => max_by(spread, |q| threat(g, p, q)).map(TrigChoice::of_player),
+    }
+}
+
+/// the AI's damage to the target `ch` names (slot 0): the damage dealt (`Tgt::Perm`: removal damage; `Tgt::Player`: life loss)
+pub fn any_target_apply_ai(g: &mut Game, p: PlayerId, ch: &TrigChoice, n: i32, src: Option<PermId>) -> Res<i32> {
+    Ok(match ch.slot(0).next() {
+        Some(Tgt::Perm(b)) => crate::engine::life::removal_damage(g, p, src, b, n, None)?,
+        Some(Tgt::Player(q)) => crate::engine::life::lose_life_dealt(g, q, n, Some(p), "triggers", None)?,
+        _ => 0,
     })
+}
+
+/// "deals n damage to any target", as a triggered ability that chooses its target as it goes on the stack (CR 601.2c):
+/// `trigger_window` with the choice. `n` is read as the ability resolves; the AI aims by its value now. `src` is the
+/// trigger's source (the window), `by` the permanent that deals the damage (lifelink). A person's slot is `batched`:
+/// they are asked once whether every trigger of a batch of tokens goes to the same target. `None`: nothing to do.
+#[allow(clippy::too_many_arguments)]
+pub fn any_target_window(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    by: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+    label: &str,
+    n: &dyn Fn(&Game) -> i32,
+    batched: bool,
+) -> Res<Option<TrigChoice>> {
+    let cands = |g: &Game| choice::any_target(g, p, by);
+    let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, p, by, t);
+    let mut slot = Slot::one(label, &cands, &legal);
+    if batched {
+        slot = slot.batched();
+    }
+    let ai = |g: &Game| any_target_pick(g, p, n(g));
+    crate::engine::stack::target_window(g, p, src, name, imp, &Spec::single(&slot), &ai)
+}
+
+/// the damage of an `any_target_window` choice, `n` from `by` (a source with lifelink gains what it dealt): a person's
+/// damage goes through `apply_damage_by`, the AI's through removal and life loss
+pub fn any_target_apply(g: &mut Game, p: PlayerId, ch: &TrigChoice, n: i32, by: Option<PermId>) -> Res {
+    if n <= 0 {
+        return Ok(());
+    }
+    let lifelink = choices::by(g, by);
+    if human_of(g, p).is_some() {
+        let t = match ch.slot(0).next() {
+            Some(Tgt::Perm(m)) => crate::human::Target::Perm(m),
+            Some(Tgt::Player(q)) => crate::human::Target::Player(q),
+            _ => return Ok(()),
+        };
+        return choices::apply_damage_by(g, p, t, n, "Damage", "triggers", lifelink).map(|_| ());
+    }
+    let dealt = any_target_apply_ai(g, p, ch, n, by)?;
+    if let Some((s, ll)) = lifelink {
+        crate::engine::life::lifelink(g, s, ll, dealt)?;
+    }
+    Ok(())
 }
 
 /// how deep a chain of blinks nests before it stops: three for the AI (a chain is a combo, not a loop, here); a person
@@ -564,34 +646,43 @@ fn kaalia(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
     Ok(vec![m])
 }
 
-/// damage equal to power when another creature enters; the targeting life tax is ignored
+/// "Whenever another creature enters under your control, Terror of the Peaks deals damage equal to that creature's power
+/// to any target." The target is chosen as the trigger goes on the stack and checked again as it resolves (CR 601.2c,
+/// 608.2b); the damage is the creature's power as it resolves. A creature token is its own trigger
+/// (`terror_tokens`), so each has its own target; a person is asked once whether all of a batch go to the same one. The
+/// targeting life tax is ignored.
 fn terror(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    let o = owner(g, src);
-    if m != src
-        && owner(g, m) == o
-        && g.is_creature(m)
-        && epow(g, m) > 0
-        && trigger_window(g, o, Some(src), &format!("{} damage to any target", epow(g, m)), Some(5.0))?
-    {
-        let n = epow(g, m);
-        best_target_any_by(g, o, n, Some(src))?;
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if m == src || owner(g, m) != o || !g.is_creature(m) || epow(g, m) <= 0 {
+        return Ok(());
     }
+    let name = format!("{} damage to any target", epow(g, m));
+    let Some(ch) = any_target_window(
+        g,
+        o,
+        Some(src),
+        Some(src),
+        &name,
+        Some(5.0),
+        &format!("Terror of the Peaks: deal {} damage to which target?", epow(g, m)),
+        &|g| epow(g, m),
+        true,
+    )?
+    else {
+        return Ok(());
+    };
+    any_target_apply(g, o, &ch, epow(g, m), Some(src))?;
     Ok(())
 }
 
 /// Terror of the Peaks for tokens (Young Pyromancer, Talrand, Murmuring Mystic ...): they enter through `make_tokens`, which
-/// fires `tokens_enter` instead of the creature `etb` hook; one trigger per token
+/// fires `tokens_enter` instead of the creature `etb` hook; one trigger per token, queued like any creature entering
+/// (`engine::hooks::queue_etb_per_token`), so each goes on the stack with its own target
 fn terror_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res {
-    for &t in toks {
-        if p == owner(g, src) && g.perm(src).on_bf && g.perm(t).on_bf {
-            terror(g, src, p, t)?;
-            crate::engine::life::check_state(g)?;
-            if g.over {
-                break;
-            } // separate token triggers resolve with state-based actions between them
-        }
+    if p != owner(g, src) || !g.perm(src).on_bf {
+        return Ok(());
     }
-    Ok(())
+    crate::engine::hooks::queue_etb_per_token(g, src, p, toks)
 }
 
 // Dragon tokens enter through TokensEnter, rather than Etb (Lathliss and Utvara included).
@@ -1779,6 +1870,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Terror of the Peaks")?;
     c.etb = Some(terror);
     c.tokens_enter = Some(terror_tokens);
+    *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
     *c = c.enter_trigger(Event::TokensEnter); // its enters trigger for tokens (a hook that runs now)
     let c = r.card(db, "Scourge of Valkas")?;
     c.etb = Some(valkas);

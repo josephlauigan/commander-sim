@@ -29,11 +29,11 @@
 use crate::ai::brain::{Situation, card_utility};
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay_spell, cost_of};
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::target_window;
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
-use crate::human::choices;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Game, Step};
 
@@ -122,45 +122,29 @@ fn snapcaster_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(()); // (p is who controlled Snapcaster as it entered: the trigger's controller)
     }
-    let cands = targets(g, p);
-    if cands.is_empty() {
-        return Ok(()); // no target: the ability is not put on the stack (CR 603.3d)
-    }
-    if g.trig_probe {
-        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
-        return trigger_window(g, p, Some(src), TRIGGER, None).map(|_| ());
-    }
-    // the target is chosen as the trigger goes on the stack, before the table can respond
-    let human = crate::human::is_human(g, p);
-    let mut pick = if human {
-        let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
-        let k = choices::choose_one(
-            g,
-            p,
-            "target",
-            "Snapcaster Mage: which instant or sorcery in your graveyard gains flashback this turn (its mana cost)?",
-            &labels,
-        )?;
-        cands[k]
-    } else {
-        let Some(c) = ai_pick(g, p, &cands) else { return Ok(()) };
-        c
+    // the target is chosen as the trigger goes on the stack (CR 601.2c, 603.3d: with none, it is not put there) and is
+    // checked again as it resolves (CR 608.2b: a card that left the graveyard in response means nothing happens)
+    let cands = |g: &Game| targets(g, p).into_iter().map(|c| Tgt::Card(c, p)).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Card(c, q) if q == p && targets(g, p).contains(&c));
+    let slot = Slot::one(
+        "Snapcaster Mage: which instant or sorcery in your graveyard gains flashback this turn (its mana cost)?",
+        &cands,
+        &legal,
+    );
+    // a second instance (Elesh Norn, Panharmonicon) resolves its copy first, so the AI takes another card than the ones
+    // already marked or chosen by another instance, rather than the same one twice; a person may name the same card
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let all = targets(g, p);
+        let marked = marked(g, p);
+        let chosen: Vec<CardId> = choice::pending_choices(g).iter().flat_map(|c| c.cards(0)).collect();
+        let fresh: Vec<CardId> = all.iter().copied().filter(|c| !marked.contains(c) && !chosen.contains(c)).collect();
+        let pick = ai_pick(g, p, &fresh).or_else(|| ai_pick(g, p, &all))?;
+        Some(TrigChoice::of(Tgt::Card(pick, p)))
     };
-    if !trigger_window(g, p, Some(src), TRIGGER, None)? {
-        return Ok(()); // countered
-    }
-    // the target left the graveyard in response (or became a new object): nothing happens
-    if !g.player(p).gy.contains(&pick) {
-        return Ok(());
-    }
-    // a second instance (Elesh Norn, Panharmonicon) resolves its copy first, so the AI, which chose before either
-    // marked anything, takes another card now rather than the same one twice; a person may name the same card
-    if !human && marked(g, p).contains(&pick) {
-        let fresh: Vec<CardId> = targets(g, p).into_iter().filter(|c| !marked(g, p).contains(c)).collect();
-        if let Some(c) = ai_pick(g, p, &fresh) {
-            pick = c;
-        }
-    }
+    let Some(ch) = target_window(g, p, Some(src), TRIGGER, None, &Spec::single(&slot), &ai)? else {
+        return Ok(()); // no target, countered, or the card left the graveyard in response: nothing happens
+    };
+    let Some(pick) = ch.card(0) else { return Ok(()) };
     let st = g.turn_stamp();
     let pl = g.player_mut(p);
     if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {
