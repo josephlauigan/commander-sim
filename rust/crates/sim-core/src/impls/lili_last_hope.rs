@@ -8,7 +8,7 @@
 //!   paid). "Up to one" lets her tick up with no target. The change is `DataKey::PtUntil` on the creature, read by
 //!   `chars::power` and `chars::toughness` (`until_pt`): it holds while the caster's turn count is the one it was made on
 //!   (it ends as the caster's next turn begins). A caster who has left the game has no more turns: the change then holds
-//!   until the round after the one it was made in reaches the caster's seat, where the next turn would have begun (CR 800.4,
+//!   until the round after the one it was made in reaches the caster's seat, where the next turn would have begun (CR 800.4m,
 //!   `pt_holds`). A creature left at toughness 0 or less dies as a state-based action (indestructible included).
 //! - **-2: mill two cards, then you may return a creature card from your graveyard to your hand.** The mill goes through
 //!   `zones::mill` (`Event::CardsToGy`: Syr Konrad pings), then the choice is made, so a card just milled can be chosen.

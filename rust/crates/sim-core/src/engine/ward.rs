@@ -274,7 +274,7 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
     Ok(())
 }
 
-/// actor sacrifices everything the ward asked for at once (CR 701.17: one cost, one event; CR 603.10a: a permanent that
+/// actor sacrifices everything the ward asked for at once (CR 701.21a: sacrifice; CR 601.2h: the cost is paid as one payment, one event; CR 603.10a: a permanent that
 /// leaves with the others sees them leave). One batch of its own, and the triggers wait until all have left. A Blood
 /// Artist or Zulaport Cutthroat counts the deaths that happen while it is still on the battlefield (`zones::die`), so the
 /// permanents that watch others die go last and see all the rest, whatever order they were picked in.

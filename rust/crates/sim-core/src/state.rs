@@ -207,8 +207,8 @@ pub enum DataKey {
     Stun,
     /// creatures weakened until their caster's next turn: [caster, caster's turn count, power lost] (Mouth of the Storm)
     Weaken,
-    /// until-your-next-turn P/T changes (Liliana, the Last Hope's +1): flat entries of four, `[caster, the caster's turn
-    /// count, power change, toughness change]`; read by `chars::power` and `chars::toughness` (`lili_last_hope::until_pt`)
+    /// until-your-next-turn P/T changes (Liliana, the Last Hope's +1): flat entries of five, `[caster, the caster's turn
+    /// count, the round it was made in, power change, toughness change]`; read by `chars::power` and `chars::toughness` (`lili_last_hope::until_pt`)
     PtUntil,
     /// Emrakul, the Exigent Doom's exile ability: this land has "{T}: Add {C}{C}" until that card is cast from exile
     /// (`[Player(owner), Int(exile object id)]`, `impls/exigent_doom.rs`; read by `engine/mana.rs`)
