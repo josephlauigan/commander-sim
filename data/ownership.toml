@@ -74,6 +74,7 @@
 # 2026-12-05 (JD): Ur-Dragon: The One Ring (`proxy` here; it leaves this deck's records) out for Mox Tantalite (`proxy`, PROVISIONAL: JD has not said whether he owns it). His choice, not simulated; Mox Jasper stays. The printing is mh1 226.
 # 2026-12-05 (JD): Karn, Legacy Reforged: seven proxies (Steel Overseer, Worn Powerstone, Thought Vessel, Bonders' Enclave, Buried Ruin, Champion's Helm, Shadowspear) out for Walking Ballista, Kuldotha Forgemaster, Planar Bridge, Dark Depths, Thespian's Stage, Void Winnower and Zhulodok, Void Gorger, all `have` ("I have walking ballista, kuldortha forgemaster, planar bridge, dark depths, thespian's stage, and void winnower", "zhulodok is an own").
 # 2026-12-05 (JD): Tymna/Thrasios deck: Urza, Lord High Artificer (his copy, `have`; it leaves no spare record and no deck, printing `(fca) 5`) out for Karn, Scion of Urza (`proxy`: his real copy is `have` in the Karn, Legacy Reforged deck).
+# 2026-12-05 (JD): Tymna/Thrasios deck: Primeval Titan, World Map, Cabal Coffers (his copies, `have`; they leave no deck and no spare record), Crucible of Worlds (`have`; it moves to Karn, Legacy Reforged) and Hangarback Walker (`proxy`) out for Rhystic Study, Flusterstorm, Assassin's Trophy, Voice of Victory and Adarkar Wastes (all `proxy`); his choice, not simulated.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -257,12 +258,10 @@ have = [
   { card = "Arcane Signet", copies = 4 },
   "Basalt Monolith",
   "Birds of Paradise",
-  "Cabal Coffers",
   "Chromatic Lantern",
   "Chrome Mox",
   { card = "Command Tower", copies = 5 },
   { card = "Counterspell", copies = 2 },
-  "Crucible of Worlds",
   "Dark Ritual",
   "Demonic Consultation",
   "Demonic Tutor",
@@ -287,7 +286,6 @@ have = [
   "Mystic Remora",
   "Mystical Tutor",
   "Paradise Druid",
-  "Primeval Titan",
   "Reality Shift",
   "Rings of Brighthearth",
   "Silence",
@@ -304,11 +302,12 @@ have = [
   "Vampiric Tutor",
   { card = "Voltaic Key", copies = 2 },
   "Walking Ballista",
-  "World Map",
   "Worldly Tutor",
 ]
 proxy = [
+  "Adarkar Wastes",
   "Ancient Tomb",
+  "Assassin's Trophy",
   "Bayou",
   "Blightsteel Colossus",
   "Bloodstained Mire",
@@ -321,9 +320,9 @@ proxy = [
   "Enlightened Tutor",
   "Fblthp, Impossibly Lost",
   "Flooded Strand",
+  "Flusterstorm",
   "Gitaxian Probe",
   "Godless Shrine",
-  "Hangarback Walker",
   "Imperial Seal",
   "Karn, Scion of Urza",
   "Lotus Petal",
@@ -338,6 +337,7 @@ proxy = [
   "Overgrown Tomb",
   "Polluted Delta",
   "Power Artifact",
+  "Rhystic Study",
   "Savannah",
   "Scalding Tarn",
   "Scrubland",
@@ -353,6 +353,7 @@ proxy = [
   "Underground Sea",
   "Urza's Saga",
   "Verdant Catacombs",
+  "Voice of Victory",
   "Watery Grave",
   "Windswept Heath",
   "Yawgmoth's Will",
