@@ -245,17 +245,10 @@ pub fn throne_extra(g: &Game, src: PermId) -> usize {
 }
 
 // ================================================================== The Ur-Dragon
-/// did attacker m attack as a Dragon creature: it is one now (a phased-out one too), or it has left the battlefield since
-/// the trigger went on the stack (destroyed or bounced in response) and its card is a Dragon creature, which is what it
-/// was as it attacked (last known information, CR 608.2h: The Ur-Dragon itself counts when it is removed in response)
-fn attacked_as_dragon(g: &Game, m: PermId) -> bool {
-    if g.perm(m).on_bf {
-        return g.is_creature(m) && has_type(g, m, "dragon");
-    }
-    g.perm(m).cd.is_some_and(|c| {
-        let d = g.db.get(c);
-        d.creature && d.has_subtype("dragon")
-    })
+/// which declared attackers The Ur-Dragon's trigger counts: the Dragon creatures the attacking player controls, decided as
+/// the trigger goes on the stack (`CardImpl::attack_counts`), so the count holds at the probe and at resolution
+fn ur_counts(g: &Game, _src: Src, p: PlayerId, m: PermId) -> bool {
+    g.perm(m).owner == p && g.is_creature(m) && has_type(g, m, "dragon")
 }
 
 /// Whenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your
@@ -263,7 +256,7 @@ fn attacked_as_dragon(g: &Game, m: PermId) -> bool {
 /// (`trigger_controller`), not whether The Ur-Dragon is still out: the ability is on the stack independent of its source
 /// and resolves if the Dragon is destroyed or bounced in response (CR 113.7a)
 fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let n = atk.iter().filter(|&&m| attacked_as_dragon(g, m) && g.perm(m).owner == p).count() as u32;
+    let n = atk.len() as u32; // `atk` holds the Dragons counted as the trigger went on the stack (`ur_counts`)
     if p != crate::engine::hooks::trigger_controller(g, src) || n == 0 {
         return Ok(vec![]);
     }
@@ -1211,7 +1204,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     let has = |n: &str| db.id(n).is_some();
     if has(UR_DRAGON) {
-        r.card(db, UR_DRAGON)?.attack = Some(ur_attack);
+        let c = r.card(db, UR_DRAGON)?;
+        c.attack = Some(ur_attack);
+        c.attack_counts = Some(ur_counts);
     }
     if has(BRASS) {
         r.card(db, BRASS)?.combat_damage = Some(brass_damage);

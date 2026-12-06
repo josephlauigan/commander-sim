@@ -424,6 +424,9 @@ pub fn fire_trigger_entering(
         if enters && trig && (hushed || enter_blanked(g, owner, entering)) {
             continue;
         }
+        // the attack as this card counts it, fixed as it triggers (`CardImpl::attack_counts`)
+        let narrowed = if e == Event::Attack { attack_for(g, src, &imp, &call) } else { None };
+        let call = narrowed.as_ref().unwrap_or(&call);
         let mut reps = 1;
         // a leave-caused trigger (CR 603.6c, 603.10a): Teysa Karlov, Drivnod, Gandalf the White
         if matches!(e, Event::Dies | Event::ExiledFromBf | Event::CreatureToGy | Event::LandGy | Event::Sacrifice)
@@ -500,6 +503,13 @@ pub fn trigger_controller(g: &Game, src: PermId) -> PlayerId {
         Some((s, q)) if s == src => q,
         _ => g.perm(src).owner,
     }
+}
+
+/// the attack as src's hook counts it (`CardImpl::attack_counts`), fixed now, as the ability triggers: the declared
+/// attackers that qualify. `None` for a card that has no such rule (its hook gets the whole declaration)
+pub fn attack_for(g: &Game, src: PermId, imp: &CardImpl, call: &Call) -> Option<Call> {
+    let (f, Call::Attack { p, atk, d }) = (imp.attack_counts?, call) else { return None };
+    Some(Call::Attack { p: *p, atk: atk.iter().copied().filter(|&m| f(g, src, *p, m)).collect(), d: *d })
 }
 
 /// Run src's hook for event e with these arguments (a trigger resolving, or a hook marked at once).

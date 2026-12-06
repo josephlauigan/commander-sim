@@ -149,13 +149,13 @@ fn the_ur_dragon_draws_per_attacking_dragon_and_puts_a_permanent_in() {
     let bird = perm(&mut g, P0, "Birds of Paradise");
     library(&mut g, P0, &["Plains", "Island", "Forest"]);
     hand(&mut g, P0, &["Ancient Copper Dragon"]);
-    let f = imp(&g, u::UR_DRAGON).attack.unwrap();
-    f(&mut g, ur, P0, &[ur, gold, bird], P1).unwrap();
+    // through the attack dispatch: it narrows the declaration to the Dragons (`CardImpl::attack_counts`)
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[ur, gold, bird], P1).unwrap();
     let h: Vec<&str> = g.player(P0).hand.iter().map(|&c| &*g.db.get(c).name).collect();
     assert_eq!(h, vec!["Forest", "Island"], "two Dragons attacked: draw two");
     assert!(on(&g, P0, "Ancient Copper Dragon").is_some(), "the permanent card goes onto the battlefield");
     // no Dragon attacking: nothing
-    f(&mut g, ur, P0, &[bird], P1).unwrap();
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[bird], P1).unwrap();
     assert_eq!(g.player(P0).hand.len(), 2);
 }
 
