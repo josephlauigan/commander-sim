@@ -54,10 +54,10 @@ earlier and is in the guide too.
   in hand are the same card.
 - **L-F (2026-12-02):** nothing exiled "playable this turn" during cleanup can be cast in that cleanup (Containment
   Construct's card). The AI never casts in cleanup, so only a person loses the option.
-- **L-C1 (2026-12-02):** Asylum Visitor under engine tickets T6 and T7: the fast path resolves the active player's upkeep
-  triggers first, and the Visitor's "no cards in hand" check runs only as it resolves. It misses a draw only on an
-  opponent's upkeep with an empty hand and an upkeep trigger that gives them a card (Herald's Horn in edgar t4, Padeem in
-  urza t5). Its test is ignored with this reason (`adv_gix_c`).
+- **L-C1 (2026-12-02):** Asylum Visitor draws correctly against Herald's Horn and Padeem (the non-active player's
+  triggers resolve before the active player's, as on the stack path). What remains is an inline delayed draw: Mishra's
+  Bauble (urza t5) fills the hand as the upkeep begins, before the batch the Visitor's trigger is in, so the Visitor does not
+  trigger. Ticket T7c.
 - **L-C2 (2026-12-02):** Hypnotic Specter triggers on combat damage only (Oracle: any damage to an opponent). Size today:
   zero; nothing in any deck gives it noncombat damage.
 - **L-D1 (2026-12-02, interim until PR3):** Falkenrath Noble does not drain on its own death (1 life each way per Noble
@@ -303,7 +303,15 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   - one `LandFace` rule for every non-land card entering as a land, `mdfc_land_go` on the shared pay-3-life helper
     (Spelunking, Blood Moon, Thalia and Archon, `life_locked`), and `tapped` passed into the land play instead of tapping
     the land afterwards.
-- **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
+- **T6s:** the stack path (a person seated, or an ability answer in hand) probes every hook: windowless hooks run their
+  effect in the probe, some pre-window guards read a resolution-time condition, the probe can flush a nested batch, and some
+  hooks write statistics before their window (Garland).
+- **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
+- **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response
+  path, reverse queue order on the stack path).
+- **T7c:** event batching: compiled triggers fired outside a resolution are flushed one at a time, and the engine's inline
+  upkeep effects (the delayed draws of Mishra's Bauble and Arcane Denial) run around the hook batch (L-C1).
 - **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
   source for the later ones (CR 603.10a).
 - **AI scry and surveil with a tiny library:** `topdeck::scry` has no library-size guard.
