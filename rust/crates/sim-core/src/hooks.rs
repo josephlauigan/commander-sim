@@ -264,6 +264,9 @@ pub type PlayerFn = fn(&mut Game, Src, PlayerId) -> Res;
 pub type CastFn = fn(&mut Game, Src, PlayerId, CardId) -> Res;
 /// attack(g, src, p, atk, d): p attacked d with atk; returns new attacking creatures
 pub type AttackFn = fn(&mut Game, Src, PlayerId, &[PermId], PlayerId) -> Res<Vec<PermId>>;
+/// does this attacker count for the card's attack hook: `(game, source, the attacking player, the attacker)`, see
+/// `CardImpl::attack_counts`
+pub type AttackCountsFn = fn(&Game, Src, PlayerId, PermId) -> bool;
 /// tokens_enter(g, src, p, toks): these tokens entered under p's control (Plumecreed Mentor; run at once)
 pub type TokensFn = fn(&mut Game, Src, PlayerId, &[PermId]) -> Res;
 /// combat_damage(g, src, p, a, d, dmg): attacker a dealt dmg combat damage to player d
@@ -425,7 +428,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 106] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -440,6 +443,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 106] = [
     ("landfall", SlotClass::Rule),
     ("cast", SlotClass::Rule),
     ("attack", SlotClass::Rule),
+    ("attack_counts", SlotClass::Rule),
     ("combat_damage", SlotClass::Rule),
     ("options", SlotClass::Ai),
     ("alt_cost", SlotClass::Rule),
@@ -559,6 +563,11 @@ pub struct CardImpl {
     pub landfall: Option<PlayerFn>,
     pub cast: Option<CastFn>,
     pub attack: Option<AttackFn>,
+    /// which attackers the `attack` hook counts, for a card whose text counts the creatures that attacked ("one or more
+    /// Dragons you control attack, draw that many"): decided as the ability triggers (CR 603.2, 603.3), so the hook's `atk`
+    /// holds only those, at the probe and at resolution alike, whatever happens to the creatures in between. Opt-in: a
+    /// card that leaves it empty gets every declared attacker, read at resolution as before
+    pub attack_counts: Option<AttackCountsFn>,
     pub combat_damage: Option<CombatDamageFn>,
     pub options: Option<OptionsFn>,
     /// the card's alternative cost for a spell cast from hand (engine/altcost.rs): Daze, pitch spells
@@ -728,7 +737,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 106] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 107] {
         let CardImpl {
             etb,
             enter_copy,
@@ -744,6 +753,7 @@ impl CardImpl {
             landfall,
             cast,
             attack,
+            attack_counts,
             combat_damage,
             options,
             alt_cost,
@@ -858,6 +868,7 @@ impl CardImpl {
             ("landfall", landfall.is_some()),
             ("cast", cast.is_some()),
             ("attack", attack.is_some()),
+            ("attack_counts", attack_counts.is_some()),
             ("combat_damage", combat_damage.is_some()),
             ("options", options.is_some()),
             ("alt_cost", alt_cost.is_some()),
