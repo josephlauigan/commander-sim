@@ -47,7 +47,6 @@
 1 Marsh Flats (spg) 110
 1 Mistrise Village (tdm) 397
 1 Mystical Tutor (dmr) 421
-1 Nicol Bolas, Dragon-God (sld) 1246
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (brc) 192
 1 Path to Exile (cmm) 626
