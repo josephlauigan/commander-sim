@@ -239,6 +239,38 @@ class SharedHelpers(unittest.TestCase):
         head = {"rust/crates/sim-core/tests/pure_engine.rs": "// pure_engine.rs: the pure engine\nmod pure_engine {}\n"}
         self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
 
+    def test_a_full_line_comment_is_not_a_mention(self):
+        for text in ("// see tests/pure_engine.rs\nfn f() {}\n", "  /// the probe in pure_engine.rs\n",
+                     "//! tests/pure_engine.rs and mod pure_engine\n", "\t// mod pure_engine;\n",
+                     "fn f() {}\n// include!(\"pure_engine.rs\");\n"):
+            with self.subTest(text=text):
+                head = {"rust/crates/sim-core/src/human/model_gaps.rs": text}
+                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
+
+    def test_code_and_string_mentions_still_count(self):
+        for text in ("mod pure_engine;\n", 'include!("pure_engine.rs");\n', '#[path = "pure_engine.rs"]\nmod x;\n',
+                     'let p = "tests/pure_engine.rs";\n', 'include_str!("../tests/pure_engine.rs")\n',
+                     "// note\nmod pure_engine;\n"):
+            with self.subTest(text=text):
+                head = {"rust/crates/sim-core/src/lib.rs": text}
+                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+
+    def test_a_mention_after_code_on_the_same_line_is_not_a_full_line_comment(self):
+        for text in ("let x = 1; // pure_engine.rs\n", "mod pure_engine; // the engine\n", "fn f() {} /// pure_engine.rs\n"):
+            with self.subTest(text=text):
+                head = {"rust/crates/sim-core/src/lib.rs": text}
+                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+
+    def test_a_block_comment_mention_is_still_conservative(self):
+        head = {"rust/crates/sim-core/src/lib.rs": "/* the probe pure_engine.rs\n   explains it */\n"}
+        self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+
+    def test_the_hash_ignores_comment_mentions_too(self):
+        entries = dict(StalenessGuard.ENTRIES)
+        sources = {"rust/crates/sim-core/src/lib.rs": "//! tests/pure_engine.rs\n"}
+        edited = dict(entries, **{"rust/crates/sim-core/tests/pure_engine.rs": "changed"})
+        self.assertEqual(ts.tree_hash(edited, sources), ts.tree_hash(entries, sources))
+
     def test_an_unusual_file_name_uses_the_plain_substring_search(self):
         head = {"rust/crates/sim-core/tests/user.rs": "mod odd-name;\n"}
         self.assertEqual(mode(M("rust/crates/sim-core/tests/odd-name.rs"), head=head)[0], "full")
@@ -650,6 +682,14 @@ class StalenessGuard(unittest.TestCase):
             with self.subTest(path=p):
                 self.assertEqual(self.edited(p), base)
 
+    def test_rule_and_ci_files_are_in_the_hash_and_still_force_full(self):
+        # the manifest shows cardgen/weekly_script reading them (see test_impact_gen.CommittedManifest)
+        base = ts.tree_hash(self.ENTRIES, {})
+        for p in ("CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
+            with self.subTest(path=p):
+                self.assertNotEqual(self.edited(p), base)
+                self.assertEqual(mode(M(p))[0], "full")
+
     def test_a_new_list_only_path_does_not_change_it(self):
         e = dict(self.ENTRIES, **{"decklists/JD/new.md": "z", "audit/x/FINDINGS.md": "z"})
         self.assertEqual(ts.tree_hash(e, {}), ts.tree_hash(self.ENTRIES, {}))
@@ -657,7 +697,8 @@ class StalenessGuard(unittest.TestCase):
     def test_everything_that_forces_full_changes_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
         for p in ("rust/crates/sim-core/src/a.rs", "rust/Cargo.lock", "rust/crates/sim-core/tests/common/mod.rs",
-                  ".github/workflows/ci.yml", "CLAUDE.md", "rust/crates/practice/tests/common.rs"):
+                  "rust/crates/practice/tests/common.rs", "scripts/cardgen", "data/card_overrides.toml",
+                  "CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
             with self.subTest(path=p):
                 self.assertNotEqual(self.edited(p), base)
 

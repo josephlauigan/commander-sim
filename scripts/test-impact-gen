@@ -44,7 +44,8 @@ MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
 MIN_FREE_GB = 160
 CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
 STRACE_CALLS = "openat,open,openat2,stat,lstat,newfstatat,statx,access,faccessat,faccessat2,readlink,readlinkat,getdents64"
-KEEP_PREFIXES = ("data/", "decklists/", "audit/", "tests/fixtures/", "scripts/", "documents/")
+KEEP_PREFIXES = ("data/", "decklists/", "audit/", "tests/fixtures/", "scripts/", "documents/", ".github/")
+KEEP_EXACT = ("CLAUDE.md", "AGENTS.md")  # recorded so the manifest can show that no test reads the rule files
 SKIP_PREFIXES = ("rust/target/", ".git/")
 
 
@@ -56,7 +57,7 @@ def keep(rel):
     """a repo-relative path worth recording as a data input of a test"""
     if rel.startswith(SKIP_PREFIXES) or rel in ("", ".") or rel.endswith(".tmp"):
         return False  # scratch files (a test's own temporary output, named by process id) are not inputs
-    if rel.startswith(KEEP_PREFIXES):
+    if rel in KEEP_EXACT or rel.startswith(KEEP_PREFIXES):
         return True
     m = re.match(r"rust/crates/[^/]+/tests(/.*)?$", rel)
     return bool(m)

@@ -59,6 +59,11 @@ MANIFEST_VERSION = 2
 # are left out: the manifest itself, the two card databases (list changes add to them) and the selection tooling.
 HASH_EXCLUDED = ("scripts/test-impact.json", "scripts/test-select", "scripts/test-impact-gen",
                  "scripts/tests/test_select.py", "scripts/tests/test_impact_gen.py") + BIG_JSON
+# CLAUDE.md, AGENTS.md and .github/** are NOT excluded: they force `full` for the PR that changes them, and they are in the
+# hash, because the manifest shows a binary reading them (cardgen/weekly_script copies the whole tree into a sandbox).
+# They could be excluded only while no binary reads them; scripts/tests/test_impact_gen.py checks that both ways, and
+# says what to change when a future manifest shows no reader.
+HASH_EXCLUDED_PREFIXES = ()
 STALE = "manifest stale: run scripts/test-impact-gen"
 
 
@@ -181,15 +186,18 @@ class GitRepo:
 # ---------------------------------------------------------------- classification
 RE_RS_TOKEN = re.compile(r"([A-Za-z0-9_]*)\.rs")
 RE_MOD_TOKEN = re.compile(r"mod ([A-Za-z0-9_]*)")
+RE_COMMENT_LINE = re.compile(r"^[ \t]*//.*$", re.M)  # a whole line of `//`, `///` or `//!` (block comments are not stripped)
 
 
 class Mentions:
     """Does another .rs file anywhere under rust/ mention a test file? A plain substring rule, `X.rs` or `mod X`: for a
     file stem made of letters, digits and underscores that is a suffix match on the name before a `.rs` and a prefix
     match on the name after `mod `, so it is counted once per file, not searched once per test file. A false positive
-    only forces `full`."""
+    only forces `full`. A full-line `//` comment (`//`, `///`, `//!`) is not a mention: prose naming a test file does not
+    make it shared. Code with a trailing comment, and block comments, still count."""
 
     def __init__(self, sources):
+        sources = {p: RE_COMMENT_LINE.sub("", t) for p, t in sources.items()}
         self.sources = sources
         self.rs, self.mod, self.per = Counter(), Counter(), {}
         for path, text in sources.items():
@@ -221,6 +229,11 @@ def helper_checker(get_sources):
     return is_helper
 
 
+def hash_excluded(path):
+    """is this path left out of the staleness hash on purpose (see HASH_EXCLUDED)?"""
+    return path in HASH_EXCLUDED or path.startswith(HASH_EXCLUDED_PREFIXES)
+
+
 def tree_hash(entries, sources):
     """The staleness hash: sha256 over the blob id of every tracked path a change to which is NOT list-only (engine
     source, Cargo files, CI, scripts, unlisted data, shared test helpers ...), without HASH_EXCLUDED. `entries` is
@@ -229,7 +242,7 @@ def tree_hash(entries, sources):
     is_helper = helper_checker(lambda: sources)
     h = hashlib.sha256()
     for path in sorted(entries):
-        if path in HASH_EXCLUDED or path_allowed(path, is_helper) is None:
+        if hash_excluded(path) or path_allowed(path, is_helper) is None:
             continue
         h.update(path.encode(errors="surrogateescape") + b"\0" + entries[path].encode() + b"\n")
     return h.hexdigest()

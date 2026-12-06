@@ -405,6 +405,25 @@ class CommittedManifest(unittest.TestCase):
         for site, info in self.m["canary_info"]["sites"].items():
             self.assertTrue(set(info["canaries"]) <= set(self.m["canaries"]), site)
 
+    def test_rule_and_ci_files_are_excluded_from_the_hash_only_while_no_binary_reads_them(self):
+        readers = {}
+        for k, b in self.m["binaries"].items():
+            for r in b["reads"]:
+                for path in ("CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
+                    if r == path or (r.endswith("/") and path.startswith(r)):
+                        readers.setdefault(path, set()).add(k)
+        for path in ("CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
+            if path in readers:
+                self.assertFalse(ts.hash_excluded(path),
+                                 "%s is read by %s, so it must be in the staleness hash: remove its exclusion in "
+                                 "scripts/test-select (HASH_EXCLUDED / HASH_EXCLUDED_PREFIXES)" % (path, sorted(readers[path])))
+            # no reader: excluding it is allowed (the PR that changes it is still full), not required
+
+    def test_the_generator_records_reads_of_those_files(self):
+        # the check above is only worth something while the generator would show such a read
+        for rel in ("CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml", ".github/"):
+            self.assertTrue(gen.keep(rel), rel)
+
     def test_a_binary_that_reads_nothing_is_not_an_http_test_unless_it_is_incomplete(self):
         empty = {k for k, b in self.m["binaries"].items() if not b["reads"]}
         http = {k for k in empty if k.startswith("practice/http_")}

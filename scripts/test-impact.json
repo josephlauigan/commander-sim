@@ -1205,6 +1205,14 @@
   },
   "cardgen/weekly_script": {
    "reads": [
+    ".github/",
+    ".github/.gitignore",
+    ".github/workflows",
+    ".github/workflows/",
+    ".github/workflows/ci.yml",
+    ".github/workflows/realism.yml",
+    "AGENTS.md",
+    "CLAUDE.md",
     "audit/",
     "audit/.gitignore",
     "audit/GAME_CHANGERS.md",
@@ -15340,6 +15348,6 @@
   "sim-core/practice_rings_probe",
   "sim-core/practice_trigger_probe"
  ],
- "tree_hash": "0ed0ee738c28caa008230e498e8f9a4cf4acf4e0ecfc77f3a1da0b85ced7197d",
+ "tree_hash": "98ff2baa5430cea174ea508f91ed2db8adb93460d37cde1832c987e0fbf19830",
  "version": 2
 }

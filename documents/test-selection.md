@@ -53,10 +53,15 @@ looks at the paths the change touches.
 ### Shared test helpers
 
 A changed `rust/crates/*/tests/X.rs` is list-only only if no other `.rs` file anywhere under `rust/` mentions `X.rs` or
-`mod X` (a plain substring rule on the head tree: `include!("X.rs")`, `#[path = "../../other/tests/X.rs"]`, a
-directory-style test `tests/consumer/main.rs`, a `mod X` in engine source). A false positive only forces `full`. The
-named helpers `common`, `cali_fixture`, `session_common`, `deck_fixture`, `play_common`, `parity_common` and `sess` always
-count as shared.
+`mod X` (a plain substring rule on the head tree: `include!("X.rs")`, `#[path = "../../other/tests/X.rs"]`, a string
+literal naming the file, a directory-style test `tests/consumer/main.rs`, a `mod X` in engine source). A false positive
+only forces `full`. The named helpers `common`, `cali_fixture`, `session_common`, `deck_fixture`, `play_common`,
+`parity_common` and `sess` always count as shared.
+
+Comments are not mentions: a line that is only a `//`, `///` or `//!` comment is ignored, so prose that names a test file
+(a doc comment in engine source pointing at `tests/practice_trigger_probe.rs`) does not make it shared. Code with a
+trailing comment (`let x = 1; // X.rs`) is not a comment line and still counts, and block comments (`/* ... */`) are not
+stripped, so they still count: conservative on purpose.
 
 ### The catalog files
 
@@ -124,12 +129,13 @@ to start below 160 GB free):
 What a test reads depends on engine code, so a manifest measured on an older engine can be wrong (an engine change makes
 sim-core read `data/my_decks.toml` at run time; the manifest still says no test reads it). The manifest records
 `tree_hash`: a hash over the git blob ids of every tracked path that is NOT list-allowed (engine source, Cargo files, CI,
-scripts, unlisted data, shared test helpers; not the manifest itself, the two card databases or the selection tooling).
+scripts, unlisted data, shared test helpers, the rule files and CI; not the manifest itself, the two card databases or
+the selection tooling).
 The selector recomputes it at the base; a mismatch means `full`, with the reason `manifest stale: run
 scripts/test-impact-gen`.
 
 The rule:
-- An engine PR (anything that is `full`) regenerates the manifest before merge and commits it.
+- An engine PR (any `full` PR) regenerates the manifest before merge and commits it.
 - If it does not, the next list PR runs `full`: safe by default, only slower. Regenerating on that PR (or any later one)
   restores list mode.
 - Also regenerate when a new test reads list data the manifest has not seen (a new test is selected by name until
@@ -138,8 +144,12 @@ The rule:
 - `--no-stale-check` skips the comparison, only to replay old commits against the current manifest; never use it in CI.
 - The hash covers everything that forces `full` (`CLAUDE.md`, `AGENTS.md`, `.github/**` and the rest of `scripts/`
   included) except the manifest, the two card databases and the selection tooling itself (this selector, the generator
-  and their tests). Because of that, a rule-file or CI-only PR also makes the manifest stale: regenerate there too, or
-  accept one `full` run. After changing how the generator records reads, regenerate by hand: the hash cannot see it.
+  and their tests). The rule and CI files are in the hash because the manifest shows a binary reading them:
+  `cardgen/weekly_script` copies the whole tree into a sandbox. So a rule-file-only or CI-only PR makes the manifest
+  stale: regenerate there too, or accept one `full` run on the next list PR. They could be left out of the hash (the PR
+  that changes them would still be `full`) once no binary reads them; the generator records reads of them, and
+  `scripts/tests/test_impact_gen.py` fails if a manifest shows a reader while the hash excludes the file. After
+  changing how the generator records reads, regenerate by hand: the hash cannot see it.
 
 ## What it cannot catch
 
