@@ -70,6 +70,7 @@
 # 2026-12-05 (JD): Karn, Gilded Guardian: Giver of Runes (`proxy`; his real copy stays in the Ur-Dragon deck), Solitude (`proxy`) and Tainted Pact (`proxy`; his real copy stays in the Tymna/Thrasios deck) out for Hexing Squelcher and Nicol Bolas, Dragon-God (`have`; both left the Thraximundar deck on 2026-12-04) and An Offer You Can't Refuse (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change); his choice, not simulated.
 # 2026-12-05 (JD): Gix: Go for the Throat, Jet Medallion and Sword of Light and Shadow (all `proxy`, all leave) out for Varragoth, Bloodsky Sire (`have`), Priest of Gix (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change) and Liliana, the Last Hope (`proxy`, PROVISIONAL: it was a proxy in the Thraximundar deck, which dropped it in the Emet-Selch change; JD did not say whether he owns it); his choice, not simulated.
 # 2026-12-05 (JD): the deck key `thraximundar` is now `emet_selch` (a rename: the table `[deck.thraximundar]` is `[deck.emet_selch]`; no card or status changes).
+# 2026-12-05 (JD): Tymna/Thrasios deck: Urza, Lord High Artificer (his copy, `have`; it leaves no spare record and no deck, printing `(fca) 5`) out for Karn, Scion of Urza (`proxy`: his real copy is `have` in the Karn, Legacy Reforged deck).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -297,7 +298,6 @@ have = [
   "Tymna the Weaver",
   { card = "Underground River", copies = 2 },
   "Urborg, Tomb of Yawgmoth",
-  "Urza, Lord High Artificer",
   "Vampiric Tutor",
   { card = "Voltaic Key", copies = 2 },
   "Walking Ballista",
@@ -322,6 +322,7 @@ proxy = [
   "Godless Shrine",
   "Hangarback Walker",
   "Imperial Seal",
+  "Karn, Scion of Urza",
   "Lotus Petal",
   "Mana Confluence",
   "Mana Vault",
