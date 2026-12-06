@@ -14951,7 +14951,7 @@
   "practice/adv_cali5c_session",
   "practice/app_entry",
   "practice/http_catalog",
-  "practice/http_images",
+  "practice/http_play",
   "practice/jasper_adversarial",
   "practice/land_hint",
   "practice/leyline_opening",
@@ -14977,36 +14977,33 @@
   "sim-core/cards_arzakon",
   "sim-core/cards_dockside",
   "sim-core/counter_doublers_cap",
-  "sim-core/enters_census",
   "sim-core/locks",
-  "sim-core/practice_choice_probe",
   "sim-core/practice_counter_probe",
   "sim-core/practice_opponent_probe",
-  "sim-core/reveal_tutors",
-  "sim-core/spellbook"
+  "sim-core/reveal_tutors"
  ],
  "canary_info": {
   "sites": {
    "crates/practice/tests/common/mod.rs:125": {
     "canaries": [
-     "practice/http_images",
-     "practice/http_catalog"
+     "practice/http_catalog",
+     "practice/http_play"
     ],
-    "failing": 9
+    "failing": 8
    },
    "crates/practice/tests/session_common/mod.rs:16": {
     "canaries": [
      "practice/land_hint",
      "practice/jasper_adversarial"
     ],
-    "failing": 6
+    "failing": 5
    },
    "crates/practice/tests/session_common/mod.rs:26": {
     "canaries": [
      "practice/adv_cali5a_seats",
      "practice/adv_cali5a_session"
     ],
-    "failing": 4
+    "failing": 5
    },
    "crates/sim-cli/src/coverage.rs:249": {
     "canaries": [
@@ -15103,7 +15100,7 @@
      "sim-core/locks",
      "sim-core/counter_doublers_cap"
     ],
-    "failing": 463
+    "failing": 460
    },
    "crates/sim-core/src/testkit.rs:264": {
     "canaries": [
@@ -15117,7 +15114,7 @@
      "sim-core/locks",
      "sim-core/counter_doublers_cap"
     ],
-    "failing": 465
+    "failing": 461
    }
   },
   "validators": [
@@ -15154,25 +15151,22 @@
    "sim-core/cali_c4_ai_data",
    "sim-core/cards_arzakon",
    "sim-core/cards_dockside",
-   "sim-core/enters_census",
-   "sim-core/practice_choice_probe",
    "sim-core/practice_counter_probe",
    "sim-core/practice_opponent_probe",
-   "sim-core/reveal_tutors",
-   "sim-core/spellbook"
+   "sim-core/reveal_tutors"
   ],
   "variants": {
    "V1 unknown card in a new pool deck": {
-    "failed": 15,
-    "readers": 512
+    "failed": 13,
+    "readers": 507
    },
    "V2 deck whose cards is a number": {
-    "failed": 507,
-    "readers": 512
+    "failed": 502,
+    "readers": 507
    },
    "V3 duplicated card record": {
-    "failed": 502,
-    "readers": 505
+    "failed": 498,
+    "readers": 501
    }
   }
  },
@@ -15341,13 +15335,18 @@
   ]
  },
  "incomplete": [
-  "practice/cali_two_people",
   "practice/commander_practice_fixture",
-  "sim-core/plans",
+  "practice/http_images",
+  "practice/mulligan_hints",
+  "sim-core/adv_stage2_filters",
+  "sim-core/cards_sheoldred",
+  "sim-core/enters_census",
   "sim-core/practice_ability_probe",
+  "sim-core/practice_choice_probe",
   "sim-core/practice_rings_probe",
-  "sim-core/practice_trigger_probe"
+  "sim-core/practice_trigger_probe",
+  "sim-core/spellbook"
  ],
- "tree_hash": "fd9eae8654686478ccd56220aff6da0e911ddb59c957c8ec123a1c6160fe02f7",
+ "tree_hash": "96713463affe76238e13fcea23c4a17359a218942b6c852a00a93e869fc44263",
  "version": 2
 }

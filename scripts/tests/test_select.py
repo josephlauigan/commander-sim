@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1193,6 +1194,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "scripts/test-select":
             print("oops")
         else:
             print(json.dumps({"mode": os.environ.get("FAKE_MODE", "list"), "ownership_check": True,
+                              "reason": os.environ.get("FAKE_REASON", "every changed path is a list-only path (1 paths)"),
                               "args": ["-p cardgen --test ownership", "-p sim-core --lib --test a"]}))
     else:
         if fake == "display-fails":
@@ -1242,6 +1244,17 @@ class CiSelectStep(unittest.TestCase):
         git("commit", "-q", "-m", "M1")
         cls.m1 = git("rev-parse", "HEAD")
         git("update-ref", "refs/remotes/origin/main", cls.m1)
+        git("checkout", "-q", "-b", "tool-scripts", cls.m0)
+        write(d, "scripts/test-select", "# edited\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "T1")
+        cls.t_scripts = git("rev-parse", "HEAD")
+        git("checkout", "-q", "-b", "tool-ci", cls.m0)
+        write(d, ".github/workflows/ci.yml", "# edited\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "T2")
+        cls.t_ci = git("rev-parse", "HEAD")
+        git("checkout", "-q", "main")
         git("checkout", "-q", "-b", "pr", cls.m1)
         git("merge", "-q", "--no-ff", "-m", "merge", "feature")
         cls.merge = git("rev-parse", "HEAD")
@@ -1340,6 +1353,78 @@ class CiSelectStep(unittest.TestCase):
         _, output, _ = self.run_step(self.f1, "push", "refs/heads/topic")
         self.assertEqual(output.count("mode="), 1)
         self.assertTrue(output.rstrip().endswith("ARGS_EOF"))
+
+    def test_the_reason_is_always_shown_in_list_mode_and_in_full_mode(self):
+        r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic")
+        self.assertIn("reason: every changed path is a list-only path (1 paths)", r.stdout)
+        r, output, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full", FAKE_REASON="rust/crates/x/src/a.rs: engine source")
+        self.assertIn("mode: full\nreason: rust/crates/x/src/a.rs: engine source", r.stdout)
+        self.assert_full(output)
+
+    def test_a_stale_manifest_is_annotated_as_a_warning(self):
+        stale = "manifest stale: run scripts/test-impact-gen"
+        r, output, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full", FAKE_REASON=stale)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("reason: " + stale, r.stdout)
+        self.assertIn("::warning::list mode is off, the whole suite runs: " + stale, r.stdout)
+        self.assert_full(output)
+
+    def test_other_reasons_are_not_warnings(self):
+        for reason in ("rust/crates/x/src/a.rs: engine source", "empty diff", "every changed path is a list-only path (1 paths)"):
+            with self.subTest(reason=reason):
+                r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_REASON=reason)
+                self.assertNotIn("::warning::", r.stdout)
+
+    def test_a_manifest_that_could_not_be_checked_is_not_called_stale(self):
+        r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full",
+                                FAKE_REASON="manifest freshness could not be checked (no such ref)")
+        self.assertNotIn("::warning::", r.stdout)
+
+    def test_the_reason_when_there_is_no_base_or_the_selector_fails(self):
+        r, _, _ = self.run_step(self.m1, "push", "refs/heads/main")
+        self.assertIn("reason: no comparison base", r.stdout)
+        r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE="json-fails")
+        self.assertIn("reason: the selector failed", r.stdout)
+
+    def test_a_change_to_scripts_or_ci_is_full_without_asking_the_selector(self):
+        # the selector cannot judge a change to itself: this guard is shell, independent of the Python
+        for commit in (self.t_scripts, self.t_ci):
+            with self.subTest(commit=commit):
+                r, output, calls = self.run_step(commit, "push", "refs/heads/topic")
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assert_full(output)
+                self.assertEqual(calls, [])
+                self.assertIn("reason: tooling or CI changed", r.stdout)
+
+    def test_a_change_to_the_tooling_is_full_even_when_the_selector_would_say_list(self):
+        r, output, calls = self.run_step(self.t_scripts, "push", "refs/heads/topic", FAKE_MODE="list")
+        self.assertTrue(output.startswith("mode=full\n"), output)
+        self.assertEqual(calls, [])
+
+    def test_a_pull_request_that_changes_the_tooling_is_full(self):
+        git = self.git
+        git("checkout", "-q", "-B", "pr-tool", self.m1)
+        git("merge", "-q", "--no-ff", "-m", "merge tool", self.t_scripts)
+        merge = git("rev-parse", "HEAD")
+        r, output, calls = self.run_step(merge, "pull_request", "refs/pull/8/merge")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assert_full(output)
+        self.assertEqual(calls, [])
+        self.assertIn("reason: tooling or CI changed", r.stdout)
+
+    def test_a_failing_git_diff_is_full_too(self):
+        real_git = shutil.which("git")
+        wrapper = os.path.join(self.bin, "git")
+        with open(wrapper, "w") as fh:
+            fh.write('#!/bin/sh\nif [ "$1" = diff ]; then exit 128; fi\nexec %s "$@"\n' % real_git)
+        os.chmod(wrapper, 0o755)
+        try:
+            r, output, calls = self.run_step(self.f1, "push", "refs/heads/topic")
+        finally:
+            os.remove(wrapper)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assert_full(output)
+        self.assertEqual(calls, [])
 
     def test_the_workflow_wires_the_results_into_the_test_job(self):
         with open(CI_FILE) as fh:

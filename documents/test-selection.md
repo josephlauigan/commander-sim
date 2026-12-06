@@ -6,10 +6,21 @@ A change that only touches deck lists and their data runs the test binaries that
 whole suite. The same rule applies locally (`scripts/test-select`) and in CI (the `select` job in
 `.github/workflows/ci.yml`; the `test` job keeps its name).
 
-- **List mode** (a pull request or a branch that is list-only): faster, and it catches what real list changes break
-  (fixtures, census lists, counts, guide facts, ownership, equivalence, whole-catalog loading).
+- **List mode** (a pull request or a branch that is list-only): faster, and it is designed to catch what real list
+  changes break (fixtures, census lists, counts, guide facts, ownership, equivalence). Whole-catalog loading is covered
+  by the canaries, which cover the three measured perturbation kinds V1-V3 (below), not every catalog invariant.
 - **Full mode** (everything else, a stale manifest, any selector problem, and every push to `main`): the whole suite,
-  as before. `main` always runs everything, so a miss in list mode shows up within one push and names the test.
+  as before. `main` always runs everything, so a miss in list mode is detected after the merge, one push later, and the
+  failing test is named. That is detection, not prevention; and while `main` is red (the baseline failures described
+  under "What it cannot catch") a new failure is one more red among known ones, so someone has to read `main`.
+- **How often list mode actually runs** depends on how fresh the manifest is (see "The staleness guard"). Measured on
+  the last 39 merges to `main`, the staleness hash changed on 33 of them (engine, Cargo, rule-file and CI merges, and
+  edits to standalone tests). Stale means `full`, so list mode runs mainly in list-heavy stretches after a regeneration,
+  until the hash is narrowed.
+- CI prints the selector's reason on every run, and a `manifest stale` reason also raises a `::warning::` annotation, so
+  a PR that ran `full` shows whether that was an engine change or a stale manifest. A PR that changes `scripts/` or
+  `.github/` is `full` by a shell check in the workflow before the selector runs (the selector cannot judge a change to
+  itself).
 - The `main` ruleset has no required status checks (only deletion and non-fast-forward), so neither mode blocks a
   merge today. Making `test` a required check is a repository setting JD decides; list mode does not change that.
 
@@ -164,27 +175,36 @@ The selector recomputes it at the base; a mismatch means `full`, with the reason
 scripts/test-impact-gen`.
 
 The rule:
-- An engine PR (any `full` PR) regenerates the manifest before merge and commits it.
-- If it does not, the next list PR runs `full`: safe by default, only slower. Regenerating on that PR (or any later one)
-  restores list mode.
-- Also regenerate when a new test reads list data the manifest has not seen (a new test is selected by name until
-  then), when a shared helper changes how tests find decks or cards, and when a deck is added to or removed from
-  `data/decks.json` (a key the manifest has not seen selects every reader).
+- **Stale means `full`.** That is the expected state after an engine, Cargo, rule-file or CI merge, and it is safe: only
+  slower. CI says so in the log and as a warning annotation.
+- **Regeneration is done by the coordinator, on current `main`, before a batch of list PRs, in a manifest-only PR.**
+  `scripts/test-impact.json` is excluded from the hash, so a PR that changes only the manifest leaves it fresh.
+  Disk rule: about 60 GB for the one `rust/target` it builds, on top of the 100 GB floor (`df -BG --output=avail /`).
+  It takes about 25 minutes. An engine PR does not regenerate before merge: a manifest measured on the PR branch records
+  that branch's hash, and the merge into `main` differs whenever anything hashed merged in between; two such PRs would
+  also conflict on a 15,000-line JSON, and each regeneration costs more than the full run it would save.
+- **A single list PR on a stale manifest simply runs `full`.** Do not regenerate for one PR.
+- Regenerate when a new test reads list data the manifest has not seen (a new test is selected by name until then),
+  when a shared helper changes how tests find decks or cards, and when a deck is added to or removed from
+  `data/decks.json` (a key the manifest has not seen selects every reader), if list PRs are about to follow.
 - `--no-stale-check` skips the comparison, only to replay old commits against the current manifest; never use it in CI.
 - A PR that changes a standalone test source other than the probe lists is itself judged against the manifest as it
-  stood (it is list-only and selects that test), and leaves the manifest stale for the next one: regenerate in that PR
-  to avoid one `full` run.
+  stood (it is list-only and selects that test), and leaves the manifest stale for the next one (stale means `full`).
 - The hash covers everything that forces `full` (`CLAUDE.md`, `AGENTS.md`, `.github/**` and the rest of `scripts/`
   included) except the manifest, the two card databases and the selection tooling itself (this selector, the generator
   and their tests). The rule and CI files are in the hash because the manifest shows a binary reading them:
   `cardgen/weekly_script` copies the whole tree into a sandbox. So a rule-file-only or CI-only PR makes the manifest
-  stale: regenerate there too, or accept one `full` run on the next list PR. They could be left out of the hash (the PR
+  stale (the next list PR runs `full` until the coordinator regenerates). They could be left out of the hash (the PR
   that changes them would still be `full`) once no binary reads them; the generator records reads of them, and
   `scripts/tests/test_impact_gen.py` fails if a manifest shows a reader while the hash excludes the file. After
   changing how the generator records reads, regenerate by hand: the hash cannot see it.
 
 ## What it cannot catch
 
+- A green signal while `main` is red. Some tests already fail on `main` (11 binaries at the time of writing, all failing
+  in the generator's baseline run on the merged tree: see `incomplete` in `scripts/test-impact.json`). List mode always
+  selects the `incomplete` binaries, so every list run is red until they are fixed and the manifest is regenerated. A
+  new failure then shows up as one more red among known ones.
 - An engine regression. That is why anything under `rust/crates/*/src` forces `full`, and why `main` always runs the
   whole suite. Keep engine work out of list changes.
 - A dependence the manifest cannot see: the static source patterns above, embedded data a test reaches through library

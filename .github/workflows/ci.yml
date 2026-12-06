@@ -48,14 +48,27 @@ jobs:
             fi
           fi
           sel=${RUNNER_TEMP:-/tmp}/select.json
-          if [ -n "$base" ] \
-             && python3 scripts/test-select --base "$base" --head HEAD --json > "$sel" \
+          reason=
+          if [ -z "$base" ]; then
+            reason="no comparison base (push to main, or no merge history)"
+          elif ! git diff --quiet "$base" HEAD -- scripts/ .github/; then
+            # the selector is part of the change it would judge: a PR that edits scripts/ or the workflow is full whatever
+            # the (possibly changed) classifier says. `git diff --quiet` fails on a difference and on an error alike.
+            reason="tooling or CI changed"
+          elif python3 scripts/test-select --base "$base" --head HEAD --json > "$sel" \
              && m=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["mode"])' "$sel") \
              && o=$(python3 -c 'import json, sys; print(str(json.load(open(sys.argv[1]))["ownership_check"]).lower())' "$sel") \
              && a=$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["args"]))' "$sel"); then
             if [ "$m" = list ]; then mode=list; ownership=$o; args=$a; fi
+            reason=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("reason", ""))' "$sel") || reason=
+          else
+            reason="the selector failed"
           fi
           echo "event: $EVENT, ref: $REF, base: ${base:-none}, mode: $mode"
+          echo "reason: ${reason:-not given}"
+          case "$reason" in
+            "manifest stale"*) echo "::warning::list mode is off, the whole suite runs: $reason" ;;
+          esac
           if [ "$mode" = list ]; then python3 scripts/test-select --base "$base" --head HEAD || true; fi
           { echo "mode=$mode"; echo "ownership=$ownership"; echo "args<<ARGS_EOF"; printf '%s\n' "$args"; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
 
