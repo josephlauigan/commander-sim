@@ -37,8 +37,8 @@
 # line stays alive). Not done: releasing the hold for a better copy target.
 deck = "urdragon"
 default = "plan"
-engines = ["Rhystic Study", "The One Ring", "Niv-Mizzet, the Firemind"]
-engines_ahead = ["Rhystic Study", "The One Ring"]
+engines = ["Rhystic Study", "Niv-Mizzet, the Firemind"]
+engines_ahead = ["Rhystic Study"]
 
 # The deck wins in combat with hasty fliers: the pool's attack (0.6) a little higher, caution as the pool's.
 [style]
@@ -85,7 +85,7 @@ when = ["out:Draconic Visitor & not out:Terror of the Peaks"]
 
 # Existing tutor rows: an early draw engine, a damage engine, or a free-drop payoff.
 [[wish]]
-cards = ["Rhystic Study", "The One Ring"]
+cards = ["Rhystic Study"]
 when = ["turn<=3"]
 score = 80
 
@@ -102,18 +102,13 @@ when = ["turn<=4 & not out:Urza's Incubator"]
 score = 74
 
 # The damage engines (each Dragon entering or attacking is a burst), the draw engines, and the Treasure and ping Dragons.
-# a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below). The One
-# Ring keeps its generic rating (it reads the life total) once life is low; Rhystic Study's 78 replaces its tithe rating.
+# a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below).
+# Rhystic Study's 78 replaces its tithe rating.
 [[prio]]
 cards = ["Rhystic Study"]
 when = ["turn<=6"]
 value = 78
 else = 62
-
-[[prio]]
-cards = ["The One Ring"]
-when = ["turn<=6 & life>10"]
-value = 78
 
 [[prio]]
 cards = ["Cosmic Cube", "Niv-Mizzet, the Firemind"]
@@ -177,7 +172,7 @@ rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thund
     "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
 plays = ["Sol Ring", "Arcane Signet", "Talisman of Hierarchy", "Talisman of Curiosity", "Llanowar Elves", "Avacyn's Pilgrim",
     "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Rhystic Study",
-    "The One Ring", "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
+    "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Smaug the Magnificent",
     "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa",
     "Lathliss, Dragon Queen", "Miirym, Sentinel Wyrm", "Dragonlord Dromoka",

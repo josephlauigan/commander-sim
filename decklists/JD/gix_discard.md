@@ -129,8 +129,13 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
   would block or race (Bitter Triumph discards as a cost), and Massacre Wurm as a one-sided sweeper of small creatures.
   Baleful Mastery's alternative cost gives an opponent a card, which Orcish Bowmasters punishes.
 - **Support, tutors and card flow (7):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, The One Ring,
-  Night's Whisper, Sign in Blood. Find the missing engine piece and refill the hand the outlets empty. Necropotence
-  turns life into cards and exiles each discarded card (see the rulings).
+  Dark Confidant, Sign in Blood. Find the missing engine piece and refill the hand the outlets empty. Necropotence
+  turns life into cards and exiles each discarded card (see the rulings). Dark Confidant ({1}{B}, 2/1) reveals the top
+  card of your library at each upkeep and puts it into your hand, and you lose life equal to its mana value: about 2 a turn
+  on average, and 6 for Massacre Wurm, Noxious Gearhulk, Dark Withering or Beast of Burden. It is not a draw, so Sheoldred,
+  Consecrated Sphinx and Narset do not see it. It puts a card you tutored to the top into your hand at upkeep, in time to cast it this turn, for life equal to its mana value
+  (under Necropotence that card would wait for the end step and cost 1 life). Put Skullclamp on it (it dies
+  and draws two) when the life it costs is too much.
 - **Tutor body (1):** Varragoth, Bloodsky Sire ({2}{B}, 2/3 deathtouch). Boast {1}{B}: target player searches their library
   for a card, then shuffles and puts that card on top; it can be activated only if Varragoth attacked this turn, and
   once each turn. Aim it at yourself: it is a second Vampiric Tutor that costs {1}{B} and an attack in place of a life
@@ -184,7 +189,7 @@ Four lines. Line 1 and line 2 are the plan; lines 3 and 4 are what the engine pr
 5. **Order the triggers.** When the discard triggers several payoffs, put Necropotence's trigger on the stack first so it
    resolves last; pay Faith of the Devoted's {1} for each trigger you can afford.
 6. **Keep life above the table's reach.** Gix, Necropotence, Vampiric Tutor, Imperial Seal, The One Ring, Mana Vault,
-   Bitterblossom, Night's Whisper, Sign in Blood, Bitter Triumph and Dismember all cost life; Vampire
+   Bitterblossom, Dark Confidant (every upkeep), Sign in Blood, Bitter Triumph and Dismember all cost life; Vampire
    Nighthawk, Falkenrath Noble, Aclazotz, Feast of Sanity, Faith of the Devoted and Gray Merchant gain it.
 
 ### Mulligans
@@ -201,11 +206,12 @@ a mulligan unless lands and a cycling card make an outlet. A hand of lands and n
   payoffs and no outlet (or Zombie Infestation, which needs no mana);
   Necropotence when the hand is a few good cards and life is high.
 - **Vampiric Tutor, Imperial Seal and Varragoth's boast put the card on top of the library:** with Necropotence out you
-  skip your draw step, so pay 1 life to take it.
+  skip your draw step, so pay 1 life to take it. Dark Confidant's upkeep reveal puts that card into your hand at upkeep, in time to cast it
+  this turn, and you lose life equal to its mana value instead of 1.
 - **Varragoth, Bloodsky Sire ({1}{B} boast, once he has attacked):** the same targets as above, aimed at yourself. The
   card goes on top, so you have it at your next draw step, or sooner from any other draw: Gix's combat-damage draw (an
   evasive creature that connects in the same combat), a cycled land (Barren Moor, Polluted Mire, Desert of the
-  Glorified), Night's Whisper, Sign in Blood, Bone Miser (a discarded noncreature, nonland card draws one), Skullclamp,
+  Glorified), Sign in Blood, Bone Miser (a discarded noncreature, nonland card draws one), Skullclamp,
   The One Ring, Castle Locthwain, or a loot from Smuggler's Copter, Mask of Memory or Zephyr Boots. Necropotence's skipped
   draw step is the same trap as with Vampiric Tutor. Boast in the declare attackers step, once you know which of the
   tutor's targets the turn needs.
@@ -267,7 +273,7 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
   - Cards that matter: Terror (their creatures are nonblack), Feed the Swarm, Orcish Bowmasters. Kill these first: Drannith Magistrate (you cannot cast spells from anywhere but your hand, so madness, Moonstone, Containment Construct, Gonti's card and Gix's ability cast nothing; lands still play), Grand Abolisher (on their turn you cannot cast spells or activate artifact, creature or enchantment abilities; cycling still works) and Aven Mindcensor (flash: your tutors and Varragoth's boast look at only the top four cards).
 - **Edgar Markov** (Mardu Vampires and a drain loop):
   - Their plan: Edgar's eminence makes a 1/1 Vampire each time they cast another Vampire spell, from the command zone. The loop is Exquisite Blood or Bloodthirsty Conqueror (whenever an opponent loses life, they gain that much) with Sanguine Bond or Vito, Thorn of the Dusk Rose (whenever they gain life, an opponent loses that much): once both halves are out, any life you lose is the loop, and Blood Artist and Vengeful Bloodwitch add drains. Their sweepers are Damn and Ruinous Ultimatum; Teferi's Protection stops your drains and your attackers' damage for a turn.
-  - Your plan: do not pay life when one half of the loop is on the battlefield: decline Gix's draw, do not cast Vampiric Tutor, Imperial Seal, Night's Whisper or Sign in Blood, pay Bitter Triumph with a discard and Dismember with {B}. Break the loop with Feed the Swarm on Exquisite Blood or Sanguine Bond (the life you lose to Feed the Swarm is paid after the permanent is gone), or with creature removal on Bloodthirsty Conqueror or Vito. Archfiend of Ifnir and Massacre Wurm clear the 1/1 Vampire tokens, and Liliana, the Last Hope's +1 kills one of them each turn or takes 2 power off an attacking Vampire.
+  - Your plan: do not pay life when one half of the loop is on the battlefield: decline Gix's draw, do not cast Vampiric Tutor, Imperial Seal or Sign in Blood, put Skullclamp on Dark Confidant (its upkeep loss is mandatory), pay Bitter Triumph with a discard and Dismember with {B}. Break the loop with Feed the Swarm on Exquisite Blood or Sanguine Bond (the life you lose to Feed the Swarm is paid after the permanent is gone), or with creature removal on Bloodthirsty Conqueror or Vito. Archfiend of Ifnir and Massacre Wurm clear the 1/1 Vampire tokens, and Liliana, the Last Hope's +1 kills one of them each turn or takes 2 power off an attacking Vampire.
   - Cards that matter: Feed the Swarm, Liliana, the Last Hope, Archfiend of Ifnir, Massacre Wurm, Infernal Grasp, Hero's Downfall. Terror and Dark Withering cannot target Edgar or their black Vampires. Bojuka Bog exiles your graveyard (Reassembling Skeleton).
 - **Krenko, Mob Boss** (mono-red Goblin tokens):
   - Their plan: Krenko ({T}: create a 1/1 red Goblin for each Goblin they control) doubles the army each turn; Goblin Bombardment (sacrifice a creature: 1 damage to any target), Impact Tremors, Purphoros, Siege-Gang Commander, Goblin Chieftain, Coat of Arms and Kiki-Jiki turn the tokens into damage. Blasphemous Act and Vandalblast (artifacts) are their answers; Blood Moon makes your nonbasic lands Mountains (on the battlefield they tap only for {R}; the cycling lands still cycle from your hand), and the 27 Swamps are not affected.
@@ -275,7 +281,7 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
   - Cards that matter: Archfiend of Ifnir, Massacre Wurm, Falkenrath Noble, Terror, Orcish Bowmasters and Liliana, the Last Hope's +1 (each kills a token).
 - **Prosper, Tome-Bound** (Rakdos exile and Treasure):
   - Their plan: Prosper makes a Treasure each time they play a card from exile; Ob Nixilis, Captive Kingpin grows and exiles a card each time you lose exactly 1 life; Opposition Agent takes your tutor targets; Dauthi Voidwalker exiles your discards; Aetherflux Reservoir (pay 50 life: 50 damage to any target), Bolas's Citadel and Underworld Breach finish; Toxic Deluge, Blasphemous Act and Delayed Blast Fireball (2 damage to each of your creatures, 5 when cast from exile, foretold or from Prosper) sweep.
-  - Your plan: kill Ob Nixilis before you pay 1 life again (Gix's draw, Necropotence, Bitterblossom and Bitterbloom Bearer each cost exactly 1 life), then the Agent and the Voidwalker as soon as they land. Against a sweeper deck keep the non-creature engine and the Zombie tokens as your board; Delayed Blast Fireball kills Faerie tokens and other small creatures in one cast.
+  - Your plan: kill Ob Nixilis before you pay 1 life again (Gix's draw, Necropotence, Bitterblossom and Bitterbloom Bearer each cost exactly 1 life, and a Dark Confidant reveal of mana value 1 costs it too: Skullclamp the Confidant), then the Agent and the Voidwalker as soon as they land. Against a sweeper deck keep the non-creature engine and the Zombie tokens as your board; Delayed Blast Fireball kills Faerie tokens and other small creatures in one cast.
   - Cards that matter: Infernal Grasp, Hero's Downfall (Terror cannot hit Prosper, Ob Nixilis, the Agent or the Voidwalker: they are black), Bitterblossom, Zombie Infestation, Faith of the Devoted.
 - **Yuriko, the Tiger's Shadow** (Dimir ninjas):
   - Their plan: cheap evasive attackers (Faerie Seer, Spectral Sailor, Ornithopter) then ninjutsu (Yuriko from the command zone for {U}{B}, Ninja of the Deep Hours, Mistblade Shinobi, Skullsnatcher): each Ninja that connects reveals their top card and you lose life equal to its mana value. Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection and An Offer You Can't Refuse protect it; Cyclonic Rift, Rhystic Study and Mystic Remora slow you down.
@@ -286,18 +292,18 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
 
 - **Kinnan, Bonder Prodigy** (Simic mana combo and counters):
   - Their plan: whenever they tap a nonland permanent for mana, Kinnan adds one more mana of a type it produced; Basalt Monolith (it taps for {C}{C}{C} and untaps for {3}) then makes colourless mana without end, which is lethal through Walking Ballista. Hullbreaker Horror (flash, cannot be countered) and Tidespout Tyrant bounce your spells and permanents whenever they cast a spell. Consecrated Sphinx draws them two cards whenever you draw. Force of Will, Mana Drain, Counterspell, Force of Negation, Pact of Negation, Flusterstorm and Fierce Guardianship protect the turn; Cyclonic Rift and Spellskite answer yours.
-  - Your plan: kill Kinnan and their mana creatures early (Orcish Bowmasters kills Birds of Paradise, Elvish Mystic, Llanowar Elves and Fyndhorn Elves). With Kinnan out, hold {1}{B} on their turn. Take their hand before the combo turn (Hypnotic Specter, Rankle, Liliana of the Veil, Delirium Skeins), and do not draw into Consecrated Sphinx: decline Gix's draw, skip Night's Whisper and Sign in Blood until it is dead.
+  - Your plan: kill Kinnan and their mana creatures early (Orcish Bowmasters kills Birds of Paradise, Elvish Mystic, Llanowar Elves and Fyndhorn Elves). With Kinnan out, hold {1}{B} on their turn. Take their hand before the combo turn (Hypnotic Specter, Rankle, Liliana of the Veil, Delirium Skeins), and do not draw into Consecrated Sphinx: decline Gix's draw and skip Sign in Blood until it is dead (Dark Confidant is not a draw, so Sphinx does not see it).
   - Cards that matter: Infernal Grasp, Terror (not Walking Ballista or Spellskite), Orcish Bowmasters, Liliana, the Last Hope (her +1 kills a mana creature with 1 toughness), Hypnotic Specter, Rankle, Liliana of the Veil.
 - **Miirym, Sentinel Wyrm** (Temur Dragons):
   - Their plan: Miirym (flying, ward {2}) makes a token copy of each nontoken Dragon that enters under their control. The Dragons: Terror of the Peaks (damage equal to the power of each other creature that enters), Goldspan Dragon, Old Gnawbone, Thrakkus the Butcher, Scourge of Valkas (damage when a Dragon enters; Dragon Tempest, an enchantment, does the same). Sarkhan, Soul Aflame makes Dragon spells cost {1} less and Dracogenesis lets them cast Dragons free. Mana Drain, Counterspell and Fierce Guardianship protect it; Blasphemous Act sweeps.
   - Your plan: kill Miirym before the next Dragon is cast (killing it in response to the copy trigger does not stop that copy); pay {2} extra for ward. Most of their Dragons fly, so your fliers are the board: Vampire Nighthawk (deathtouch), Doom Whisperer, Aclazotz, Drana and Bloodline Keeper's tokens. Every spell that targets Terror of the Peaks costs you 3 more life; pay Dismember with {B}{B}, not life, when it is the target.
   - Cards that matter: Terror, Infernal Grasp, Dismember, Vampire Nighthawk, Doom Whisperer.
 - **Urza, Lord High Artificer** (mono-blue artifacts and counters):
-  - Their plan: Urza makes a Construct token that grows with each artifact; Isochron Scepter holding Dramatic Reversal untaps their mana rocks each time it is used, which makes mana without end with enough of them; Mystic Forge, Tezzeret the Seeker, Sai, Master Thopterist and Padeem add card flow; Winter Orb, Static Orb and Back to Basics limit your untaps; Narset, Parter of Veils stops you drawing more than one card each turn, which blanks Gix's draw, Bone Miser, Skullclamp and Night's Whisper (Necropotence is not a draw and still works). Mana Drain, Force of Will, Force of Negation, Counterspell and Pact of Negation cover the turn; Windfall makes each player discard their hand.
+  - Their plan: Urza makes a Construct token that grows with each artifact; Isochron Scepter holding Dramatic Reversal untaps their mana rocks each time it is used, which makes mana without end with enough of them; Mystic Forge, Tezzeret the Seeker, Sai, Master Thopterist and Padeem add card flow; Winter Orb, Static Orb and Back to Basics limit your untaps; Narset, Parter of Veils stops you drawing more than one card each turn, which blanks Gix's draw, Bone Miser, Skullclamp and Sign in Blood (Necropotence and Dark Confidant are not draws and still work). Mana Drain, Force of Will, Force of Negation, Counterspell and Pact of Negation cover the turn; Windfall makes each player discard their hand.
   - Your plan: kill Narset (Hero's Downfall, Bitter Triumph, Fell the Profane, or attack her) before the draw payoffs matter. Under Winter Orb or Static Orb, spend your few untaps on the cheapest engine pieces and use Zombie Infestation, which needs no mana. Windfall triggers every payoff once for each card in your hand.
   - Cards that matter: Hero's Downfall, Infernal Grasp (it hits the artifact Construct and Walking Ballista), Orcish Bowmasters (kills a Thopter), Archfiend of Ifnir. Terror cannot hit their artifact creatures but kills Urza, Padeem and Sai.
 - **Yawgmoth, Thran Physician** (mono-black aristocrats):
-  - Their plan: Yawgmoth (protection from Humans; pay 1 life and sacrifice another creature: a -1/-1 counter and a card) with Bloodghast, Gravecrawler, Blood Artist, Zulaport Cutthroat and Grave Pact (whenever a creature they control dies, each other player sacrifices a creature of their choice). Sheoldred, the Apocalypse makes each card you draw cost 2 life. Yawgmoth's counters kill your 1/1 Faeries. The Meathook Massacre, Toxic Deluge and Damnation sweep; Orcish Bowmasters (their own) pings the extra cards you draw; Dauthi Voidwalker and Bojuka Bog hit your graveyard.
+  - Their plan: Yawgmoth (protection from Humans; pay 1 life and sacrifice another creature: a -1/-1 counter and a card) with Bloodghast, Gravecrawler, Blood Artist, Zulaport Cutthroat and Grave Pact (whenever a creature they control dies, each other player sacrifices a creature of their choice). Sheoldred, the Apocalypse makes each card you draw cost 2 life. Yawgmoth's counters kill your 1/1 Faeries and the 2/1 Dark Confidant. The Meathook Massacre, Toxic Deluge and Damnation sweep; Orcish Bowmasters (their own) pings the extra cards you draw; Dauthi Voidwalker and Bojuka Bog hit your graveyard.
   - Your plan: Terror and Dark Withering are dead here (their creatures are black). Kill Sheoldred at once (Infernal Grasp, Hero's Downfall, Dismember) and decline Gix's draw until she is gone: it costs 1 life plus 2. Keep a Zombie or Faerie token on the battlefield for Grave Pact, and destroy Grave Pact with Feed the Swarm before Massacre Wurm or Archfiend of Ifnir kills a row of their creatures. Archfiend's counters kill their 2/1 Bloodghast and Gravecrawler, but both return (landfall, or cast from the graveyard while they control a Zombie), so exile them with Baleful Mastery.
   - Cards that matter: Infernal Grasp, Hero's Downfall, Baleful Mastery, Feed the Swarm, Archfiend of Ifnir, Gray Merchant of Asphodel.
 - **Zur the Enchanter** (Esper enchantment control):
@@ -310,7 +316,7 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
 1. Casting Delirium Skeins or Dark Deal before a payoff or Tergrid is on the battlefield: you discard your own cards for nothing. Cast them once Archfiend of Ifnir, Bone Miser or Faith of the Devoted is out.
 2. Playing a cycling land (Barren Moor, Polluted Mire, Desert of the Glorified) as a land when the hand already holds enough lands: it enters tapped and a cycle is a discard that triggers the payoffs.
 3. Letting Necropotence's trigger resolve before Moonstone, Harsh Mistress or Containment Construct finds the discarded card: put Necropotence's trigger on the stack first.
-4. Paying 1 life for Gix's draw, or casting a life-cost spell, when the table has Sheoldred, Exquisite Blood, Bloodthirsty Conqueror, Consecrated Sphinx or Ob Nixilis, Captive Kingpin: each turns your life or your draws into their gain.
+4. Paying 1 life for Gix's draw, or casting a life-cost spell, when the table has Sheoldred, Exquisite Blood, Bloodthirsty Conqueror, Consecrated Sphinx or Ob Nixilis, Captive Kingpin: each turns your life or your draws into their gain. Dark Confidant's upkeep loss is mandatory, so with one half of the Exquisite Blood loop out, Skullclamp it; a reveal of mana value 1 also triggers Ob Nixilis.
 5. Casting Demonic Tutor, Vampiric Tutor or Imperial Seal, or boasting with Varragoth, with Opposition Agent on the battlefield, or into {2}{B} open against Prosper or Zur (it has flash).
 6. Discarding your best card to an outlet while Dauthi Voidwalker is out: it goes to exile and they can play it for free.
 7. Aiming Terror at a black or artifact creature (Walking Ballista, Baleful Strix, Esper Sentinel, Spellskite, Ornithopter), or Dark Withering at a black creature.
@@ -320,9 +326,9 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
 11. Attacking with Gix himself into untapped blockers. Gix is a 3/3 with no evasion: attack with the evasive creatures so that his trigger fires, and give him Lightning Greaves before an attack or a turn where the table has removal.
 12. Leaving Lightning Greaves unattached when you pass the turn against a table with targeted removal; it attaches only on your turn.
 13. Forgetting Faith of the Devoted's {1}: keep one mana per discard you expect, and order the triggers so that Bone Miser's mana comes first.
-14. Equipping Skullclamp to a creature you want to keep. It gives +1/-1, so put it on a 1-toughness body (a Faerie token, Reassembling Skeleton, Changeling Outcast) that dies and draws two cards.
+14. Equipping Skullclamp to a creature you want to keep. It gives +1/-1, so put it on a 1-toughness body (a Faerie token, Reassembling Skeleton, Changeling Outcast, or Dark Confidant when its life loss is too much) that dies and draws two cards.
 15. Sweeping a row of their creatures with Massacre Wurm or Archfiend of Ifnir into Grave Pact with no token on your side: each death makes you sacrifice a creature.
-16. Letting life payments pile up (Bitterblossom, Bitterbloom Bearer, Gix's draws, Necropotence, the tutors) against a table that drains: Edgar's loop, Krenko's Impact Tremors and Purphoros, Yawgmoth's Blood Artist and The Meathook Massacre. Count next turn's payments before you spend the life.
+16. Letting life payments pile up (Bitterblossom, Bitterbloom Bearer, Dark Confidant's reveals, Gix's draws, Necropotence, the tutors) against a table that drains: Edgar's loop, Krenko's Impact Tremors and Purphoros, Yawgmoth's Blood Artist and The Meathook Massacre. Count next turn's payments before you spend the life.
 
 ## Mana
 
@@ -366,7 +372,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (30).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Beast of Burden, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Priest of Gix, Priest of Yawgmoth, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk, Varragoth Bloodsky Sire
+**Creatures (31).** Aclazotz Deepest Betrayal // Temple of the Dead, Archfiend of Ifnir, Asylum Visitor, Beast of Burden, Bitterbloom Bearer, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Changeling Outcast, Containment Construct, Dark Confidant, Doom Whisperer, Drana Liberator of Malakir, Falkenrath Noble, Gonti Lord of Luxury, Gray Merchant of Asphodel, Hypnotic Specter, Kitchen Imp, Massacre Wurm, Moonstone Harsh Mistress, Noxious Gearhulk, Orcish Bowmasters, Priest of Gix, Priest of Yawgmoth, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Vampire Nighthawk, Varragoth Bloodsky Sire
 
 **Planeswalkers (2).** Liliana of the Veil, Liliana the Last Hope
 
@@ -374,7 +380,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 
 **Artifacts (11).** Cryptcaller Chariot, Lightning Greaves, Mana Vault, Mask of Memory, Mox Diamond, Skullclamp, Smuggler's Copter, Sol Ring, Sword of Feast and Famine, The One Ring, Zephyr Boots
 
-**Sorceries (8).** Bone Shards, Dark Deal, Delirium Skeins, Demonic Tutor, Feed the Swarm, Imperial Seal, Night's Whisper, Sign in Blood
+**Sorceries (7).** Bone Shards, Dark Deal, Delirium Skeins, Demonic Tutor, Feed the Swarm, Imperial Seal, Sign in Blood
 
 **Instants (9).** Baleful Mastery, Bitter Triumph, Dark Withering, Dismember, Fell the Profane // Fell Mire, Hero's Downfall, Infernal Grasp, Terror, Vampiric Tutor
 
@@ -399,6 +405,7 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Changeling Outcast
 1 Containment Construct
 1 Cryptcaller Chariot
+1 Dark Confidant
 1 Dark Deal
 1 Dark Withering
 1 Delirium Skeins
@@ -429,7 +436,6 @@ creature hits another opponent. Life is a resource: expect the deck to pay it.
 1 Moonstone, Harsh Mistress
 1 Mox Diamond
 1 Necropotence
-1 Night's Whisper
 1 Noxious Gearhulk
 1 Orcish Bowmasters
 1 Polluted Mire

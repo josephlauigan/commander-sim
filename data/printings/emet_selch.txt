@@ -47,7 +47,6 @@
 1 Read the Bones (j25) 479
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
-1 Scuttlemutt (jmp) 484
 1 Skullclamp (sld) 1663
 1 Snapcaster Mage (inr) 478
 1 Sol Ring (slz) 356
