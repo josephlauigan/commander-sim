@@ -49,11 +49,12 @@ Deck document: `decklists/JD/gix_discard.md`.
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
 - **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), three are below
-  Full: Drana, Liberator of Malakir (Approximate), Varragoth, Bloodsky Sire (Partial) and Liliana, the Last Hope (Partial).
+  Full: Drana, Liberator of Malakir (Approximate), Varragoth, Bloodsky Sire (Partial) and Liliana, the Last Hope (Partial on main; Full on
+  the branch `engine-lili-exigent-2026-12-06`).
 - **Varragoth, Bloodsky Sire is Partial (body only).** His record in `data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
-- **Liliana, the Last Hope is Partial.** Her -2 (mill two, return a creature card to hand) is compiled; her +1 (-2/-1 until
-  your next turn) and her -7 emblem are not modelled.
+- **Liliana, the Last Hope is Full on the branch `engine-lili-exigent-2026-12-06`** (Partial on main until it merges): her +1 (-2/-1
+  until your next turn), -2 (mill two, return a creature card) and -7 emblem are card code, for the AI and for a person.
 - **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
   combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
   she connects. The counters themselves, on every attacking creature of yours, are right.

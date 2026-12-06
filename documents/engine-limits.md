@@ -71,8 +71,8 @@ person activation):
 - PA-sarkhan - Sarkhan, Dragonsoul: no person activation in the driven state. Decks: urdragon (Partial). Status: open; plan item
   2c. Source: `practice_ability_probe.rs:216`.
 - PA-liliana-lh - Liliana, the Last Hope: only her -2 is compiled, and `dsl::human_abilities` offers activated abilities only, so a
-  person can use none of her loyalty abilities. Decks: gix (Partial). Status: open; built as Full on the unmerged branch
-  `lists-liliana-exigent-2026-12-03` (efc8aeb6; no adversarial pass or Opus review yet); plan item 1c. Source:
+  person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed on the branch
+  `engine-lili-exigent-2026-12-06` (a card-code walker with a person's choices; PR number when opened). Source:
   `practice_ability_probe.rs:224`.
 - PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: gix (Partial). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
@@ -178,7 +178,9 @@ Trigger order and timing:
 - T-wipe - creatures destroyed together do not die at the same moment for leaves-the-battlefield look-back (CR 603.10a): `zones::die`
   runs one death at a time, so a Blood Artist or Pawn of Ulamog earlier in the order sees only what died before it. Decks:
   emet_selch (Blood Artist, Pawn of Ulamog, Mikaeus and its Servant), karn_gilded (Dread Tiller, The Reaper), gix (Falkenrath Noble
-  in a wipe), karn_reforged annihilator (Karn Eldrazi build). Status: accepted by JD 2026-11-25 for The Reaper and Dread Tiller only; open
+  in a wipe), karn_reforged annihilator (Karn Eldrazi build) and Emrakul, the Exigent Doom's ward sacrifice (two drain observers, Blood
+  Artist and Zulaport Cutthroat, among the three sacrificed: the earlier sees one death fewer, 5 drains instead of 6; reached by karn_reforged at t5
+  against yawgmoth-mono-black-aristocrats only; ignored test `adv_lili2_emrakul.rs` `ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw`). Status: accepted by JD 2026-11-25 for The Reaper and Dread Tiller only; open
   for the others; ticket; plan item 2g. Source: `adv_e2.rs:564,584,594,433,958`; audit/karn_gilded/FINDINGS.md:34-37.
 - BAHAMUT - Summon: Bahamut counted its stats twice (`bahamut_enters` ran in the probe as well as the resolution). Decks: urdragon.
   Status: fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/engine-plan-opus.md:110.
@@ -551,8 +553,8 @@ urdragon (3), karn_reforged (9), gix (5):
 - CM-klegacy - Karn, Living Legacy (Unmodeled): stub record, no abilities (PA-klegacy). Decks: karn_reforged. Status: open; plan item
   3a. Source: `cardgen audit --mine`.
 - CM-exigent - Emrakul, the Exigent Doom (Partial on main): untap-all-lands cast trigger and ward--sacrifice three permanents are not
-  modelled. Decks: karn_reforged. Status: built as Full on the unmerged branch `lists-liliana-exigent-2026-12-03` (98e6e291, no
-  adversarial pass or Opus review yet); plan item 1c. Source: `cardgen audit --mine`;
+  modelled. Decks: karn_reforged. Status: fixed on the branch `engine-lili-exigent-2026-12-06` (Full, with the limits LX-D04, LX-D05a, LX-D08,
+  LX-D09 and the T-wipe observer case; PR number when opened). Source: `cardgen audit --mine`;
   documents/engine-support.md (State on 2026-12-03).
 - CM-eye - Eye of Ugin (Partial): the cost reduction and the {7},{T} tutor are not modelled. Decks: karn_reforged. Status: open; Karn
   Eldrazi engine PR (ELD). Source: `cardgen audit --mine`.
@@ -570,8 +572,8 @@ urdragon (3), karn_reforged (9), gix (5):
   `cardgen audit --mine`.
 - CM-beast - Beast of Burden (Partial): an amount the compiler could not name runs as 3. Decks: gix. Status: open. Source:
   `cardgen audit --mine`.
-- CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: open; built
-  on `lists-liliana-exigent-2026-12-03` (unmerged, unreviewed); plan item 1c. Source: `cardgen audit --mine`.
+- CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed on the branch
+  `engine-lili-exigent-2026-12-06` (Full; PR number when opened). Source: `cardgen audit --mine`.
 - CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: gix. Status: open; plan item 3a. Source:
   audit/gix/FINDINGS.md:235.
 - CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: gix. Status: accepted by JD (earlier, no date). Source:
@@ -674,11 +676,18 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   Decks: none. Status: n/a. Source: `rust/crates/cardgen/tests`.
 - LX-D04 - two grants of Emrakul, the Exigent Doom's exile ability on one land share one slot (`DataKey::ExigentGrant` holds one owner/object pair),
   so casting the second player's copy ends the first copy's grant too; it needs two players each exiling their own Emrakul at the same land.
-  Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one). Status: accepted by JD 2026-12-06. Source:
+  Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one: no pool deck does, so no sim reaches it). Status: accepted by JD 2026-12-06. Source:
   `adv_lili2_emrakul.rs` (`two_independent_grants_on_one_land_survive_either_cast_order`, ignored).
+- LX-D05a - a granted land whose own ability already makes two or more mana of one colour (Lotus Field, Gaea's Cradle at three or more creatures)
+  hides Emrakul's granted {C}{C}, so the grant cannot pay a {C} pip from it; generic payments are unaffected. Under Damping Sphere a granted
+  coloured land can make its own colour but not the grant's single {C} for a {C} pip. Decks: karn_reforged. Reach: none in sims (the AI gives the
+  grant only to a land making less than two mana; karn_reforged's lands are colourless); a person aiming the grant at such a land only. Status:
+  accepted by JD 2026-12-06 (Damping Sphere case noted by the builder, not yet put to JD). Source: `adv_lili2_fix2_mana.rs`.
 - LX-D08 - animating the target land (Mutavault) in response parks the original land handle behind the animated representation, so Emrakul's
-  exile ability fizzles (no grant, no casting permission). Decks: karn_reforged (the cost, exiling Emrakul, is still paid). Status: accepted by
+  exile ability fizzles (no grant, no casting permission), which strands that Emrakul in exile uncastable. Decks: karn_reforged (the cost,
+  exiling Emrakul, is still paid). Reach: none in sims (the AI never aims the grant at Mutavault or Hall of Echoes: `UTILITY_LANDS` scores
+  them below 0; no other karn_reforged land animates); a person aiming the ability at an animatable land only. Status: accepted by
   JD 2026-12-06. Source: `adv_lili2_emrakul.rs` (`animated_mutavault_is_still_a_legal_target_land`, ignored).
 - LX-D09 - the grant can reappear on an animated land: casting Emrakul from exile while the granted land is animated misses the parked land, and
-  the land has the grant again after the animation ends. Decks: karn_reforged. Status: accepted by JD 2026-12-06. Source: `adv_lili2_emrakul.rs`
+  the land has the grant again after the animation ends. Decks: karn_reforged. Reach: none in sims (as LX-D08). Status: accepted by JD 2026-12-06. Source: `adv_lili2_emrakul.rs`
   (`animating_granted_land_does_not_restart_ended_grant`, ignored).
