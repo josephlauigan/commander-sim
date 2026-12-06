@@ -8365,14 +8365,14 @@
       "tier": "t5"
     },
     {
-      "answers": 27,
+      "answers": 29,
       "answers_by_seat": {
-        "sheoldred": 27
+        "sheoldred": 29
       },
       "deck": "sheoldred",
-      "events": 73,
-      "game_hash": "3431e48c8ec10e1e",
-      "hash": "33c5a4f3c3698cb7",
+      "events": 78,
+      "game_hash": "367900d4cefe9352",
+      "hash": "c51c2e6220cd6e95",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8389,14 +8389,14 @@
       "tier": "t3"
     },
     {
-      "answers": 30,
+      "answers": 28,
       "answers_by_seat": {
-        "sheoldred": 30
+        "sheoldred": 28
       },
       "deck": "sheoldred",
-      "events": 81,
-      "game_hash": "ba79772122f3a914",
-      "hash": "a5c346c11bc49869",
+      "events": 79,
+      "game_hash": "9257e7a6049ad265",
+      "hash": "b6a3bf77ba786a55",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

@@ -108,7 +108,7 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Mentor, Treebeard, The Doctor and Elder Gargaroth, had no zone effect to lose)
     // Eye of Ugin (Karn, Legacy Reforged, not modelled yet) adds one compiled creature search
     // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
-    // Cruel Tutor adds one compiled library search
+    // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
     assert_eq!(count, 106);
     assert_eq!(
         changed,
