@@ -30,7 +30,7 @@ const LEGEND: &str = "Captain America, Living Legend";
 const VEHICLES: [&str; 4] = ["Esika's Chariot", "Strixhaven Skycoach", "Ribskiff", "Smoldering Stagecoach"];
 
 fn game() -> Game {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 19, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch"], 19, 40);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }

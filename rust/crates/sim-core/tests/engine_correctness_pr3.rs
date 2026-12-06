@@ -275,7 +275,7 @@ fn bins_the_nighthawk(g: &mut Game) -> Arc<ScriptHuman> {
 
 #[test]
 fn syr_konrad_pings_for_a_creature_card_surveilled_into_a_graveyard() {
-    let mut g = table_with(&["gix", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "emet_selch"], 7, 40);
     g.player_mut(P0).hand.clear();
     perm(&mut g, P1, "Syr Konrad, the Grim");
     let (nh, _) = set_top(&mut g, P0, "Vampire Nighthawk", "Swamp");
@@ -287,7 +287,7 @@ fn syr_konrad_pings_for_a_creature_card_surveilled_into_a_graveyard() {
 
 #[test]
 fn person_surveil_records_a_binned_creature_for_twilight_diviner() {
-    let mut g = table_with(&["gix", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "emet_selch"], 7, 40);
     g.player_mut(P0).hand.clear();
     let (nh, sw) = set_top(&mut g, P0, "Vampire Nighthawk", "Swamp");
     let _h = bins_the_nighthawk(&mut g);
@@ -298,7 +298,7 @@ fn person_surveil_records_a_binned_creature_for_twilight_diviner() {
 
 #[test]
 fn surveil_keeping_every_card_fires_nothing() {
-    let mut g = table_probe(&["gix", "marchesa"], 7);
+    let mut g = table_probe(&["gix", "emet_selch"], 7);
     perm(&mut g, P1, PROBE);
     set_top(&mut g, P0, "Vampire Nighthawk", "Swamp");
     let _h = person(&mut g, P0, |_, _| Some(0));
@@ -311,7 +311,7 @@ fn surveil_keeping_every_card_fires_nothing() {
 /// the AI at P0 has plenty of lands, so it wants no land on top but keeps a good card: a surveil of three (a Grave Titan
 /// on top, two Swamps under it) keeps the Titan and bins both Swamps
 fn ai_surveil_table() -> (Game, CardId) {
-    let mut g = table_probe(&["gix", "marchesa"], 7);
+    let mut g = table_probe(&["gix", "emet_selch"], 7);
     perm(&mut g, P1, PROBE);
     lands(&mut g, P0, "Swamp", 8, false);
     let (titan, sw) = (card(&g, "Grave Titan"), card(&g, "Swamp"));
@@ -878,7 +878,7 @@ fn tinybones_does_nothing_for_a_discard_on_an_earlier_turn() {
 
 #[test]
 fn tinybones_counts_any_opponents_discard_at_a_larger_table() {
-    let mut g = tinybones_table(&["gix", "sheoldred", "marchesa"]);
+    let mut g = tinybones_table(&["gix", "sheoldred", "emet_selch"]);
     g.player_mut(P2).discarded_turn = Some(g.turn_stamp());
     assert_eq!(tinybones_end_step(&mut g, P0), (1, 39));
 }
