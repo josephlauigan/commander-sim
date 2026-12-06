@@ -1242,7 +1242,7 @@ pub enum Call {
         ev: u32,
     },
     /// draw: p drew a card, their `ord`th of the turn, counted as it was drawn (`Game::draw_ord` inside the hook;
-    /// 0: a caller that stamped none, which reads the player's `draw_n`)
+    /// 0: none stamped, so no second card; only `Call::Player` readers see the live `draw_n`)
     Draw {
         p: PlayerId,
         ord: u32,

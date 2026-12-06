@@ -172,14 +172,23 @@ Trigger order and timing:
   drawn in one resolution gave two Treasures; an opponent who drew in the draw step and then resolved "draw two", or a wheel,
   gave none) because every held Draw trigger read the final `draw_n`. `zones::draw_cards` now stamps the draw ordinal into the
   Draw trigger at event time (`Call::Draw { ord }`, `Game::draw_ord` inside the hook, as `discard_ev` does for Discard) and
-  Splendor tests `draw_ord == 2`; other Draw hooks still read `draw_n`. The ordinal is read beside the `draw_n` increment,
+  Splendor tests `draw_ord == 2`. The ordinal is read beside the `draw_n` increment,
   before anything that can run card effects, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis
-  Crawler plus Vilis) cannot give the original card a later card's ordinal. The Splendor part is fixed in full. Tests:
+  Crawler plus Vilis) cannot give the original card a later card's ordinal. Splendor's T6b part is fixed in full (Splendor is still affected by
+  T-extra-turn-stamp, below). Tests:
   `tests/splendor_t6b.rs`, `tests/adv_splendor_events.rs`, `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`.
-  The rest of T6b (other cards) stays a ticket.
-- T-extra-turn-stamp - `Game::turn_stamp` is round and active player only, so consecutive extra turns reuse the previous turn's
-  per-turn counters (the draw count `draw_n` stays at its old value, so Splendor's "second card each turn" misses on the later
-  turn). Pre-existing; it touches every per-turn counter and is not changed here. Status: ticket. Source:
+  The rest of T6b stays a ticket; the other Draw hooks still read `draw_n`, by two mechanisms. Queued hooks read the count when
+  held triggers flush (T6b proper): Black Widow, Agile Avenger (`tymna_cards.rs:230`, `draw_n != 2`: Splendor's old bug in both
+  directions), Consecrated Sphinx (`t4.rs:980`: its once-per-turn key is built from `draw_n`, so two held draws read one count and
+  the second trigger is suppressed), Trouble in Pairs (`t3_aurelia.rs:160`: reads `>= 2` once per turn, mostly robust). Faerie
+  Mastermind (`partials.rs:2102`) runs at once, is never held, and is exposed only to a nested draw: a compiled draw trigger that
+  draws (Niv-Mizzet, Parun plus Vilis; Psychosis Crawler plus Vilis) bumps `draw_n` before it reads, so it can draw twice for one
+  turn's second card. All pre-existing and unchanged here; the fix path is `Game::draw_ord`, which any of them can switch to.
+- T-extra-turn-stamp - same root as TURNSTAMP (below): `Game::turn_stamp` is round and active player only, so any extra turn a
+  seat takes right after its own turn (Time Warp, Emrakul, the Aeons Torn) reuses the previous turn's per-turn counters, not only
+  loyalty: the draw count `draw_n` stays at its old value, so Splendor's "second card each turn" misses on the later turn.
+  Decks: urdragon (Emrakul, the Aeons Torn), any pool deck with extra turns; Splendor in karn_gilded when an opponent takes one.
+  Pre-existing; it touches every per-turn counter and is not changed here. Status: ticket. Source:
   `adv_splendor_events.rs` `consecutive_extra_turns_start_a_new_draw_count` (ignored).
 - T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
   turn is still read as exiled at cleanup (CR 400.7). Decks: pool lord-windgrace-jund-lands t2; no JD deck faces t2. Status:

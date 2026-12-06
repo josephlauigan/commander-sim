@@ -347,9 +347,12 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox, so
   sims of those before this fix measured a wrong Splendor. The ordinal is read beside the `draw_n` increment, before any card
   effect runs, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis Crawler plus Vilis) cannot
-  change the original card's ordinal: the Splendor part is fixed in full. The rest of T6b stays open.
-- **T-extra-turn-stamp:** `Game::turn_stamp` is round and active player only, so consecutive extra turns reuse the previous
-  turn's per-turn counters (the draw count among them: Splendor misses its second card on the later turn). Pre-existing, touches
+  change the original card's ordinal: Splendor's T6b part is fixed in full (it is still affected by T-extra-turn-stamp). The rest
+  of T6b stays open: Black Widow, Agile Avenger (`tymna_cards.rs:230`), Consecrated Sphinx (`t4.rs:980`) and Trouble in Pairs
+  (`t3_aurelia.rs:160`) read `draw_n` when held triggers flush; Faerie Mastermind (`partials.rs:2102`) runs at once and is hit
+  only by a nested draw. The fix path is `Game::draw_ord`.
+- **T-extra-turn-stamp:** same root as TURNSTAMP in `documents/engine-limits.md`: `Game::turn_stamp` is round and active player
+  only, so any extra turn a seat takes right after its own turn reuses the previous turn's per-turn counters (the draw count among them: Splendor misses its second card on the later turn). Pre-existing, touches
   every per-turn counter, not changed here.
 - **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
   the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
