@@ -1073,7 +1073,7 @@ fn raven_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !g.players.iter().any(|pl| pl.discarded_turn == now) {
         return Ok(());
     }
-    let o = owner(g, src);
+    let o = crate::engine::hooks::trigger_controller(g, src); // whoever controlled it as it triggered (CR 603.3a)
     if trigger_window(g, o, Some(src), "a 1/1 Bird that can't block", None)? {
         let mut spec =
             Tokens { fly: true, color: Some(Colors::from_letters("B")), types: vec!["bird"], ..Tokens::new(1, 1) };

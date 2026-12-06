@@ -12,7 +12,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{trigger_ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, commander_out, etgh, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, make_artifact_tokens, make_tokens, max_by};
@@ -785,17 +785,22 @@ fn bishop_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 /// **Linvala, the Preserver**: when it enters, if an opponent has more life than you, gain 5 life; and if an
 /// opponent controls more creatures than you, create a 3/3 white Angel with flying
 fn linvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || p != owner(g, src) {
+    let you = crate::engine::hooks::trigger_controller(g, src);
+    if m != src || p != you {
         return Ok(());
     }
     let life_behind = |g: &Game| g.opps(p).any(|q| g.player(q).alive && g.player(q).life > g.player(p).life);
     let creatures =
         |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&x| live(g, x) && g.is_creature(x)).count();
     let board_behind = |g: &Game| g.opps(p).any(|q| g.player(q).alive && creatures(g, q) > creatures(g, p));
-    if life_behind(g) && trigger_window(g, p, Some(src), "gain 5 life", Some(5.0))? && life_behind(g) {
+    // two abilities, each with its own intervening "if" (CR 603.4) and its own trigger: a window for each
+    if life_behind(g) && trigger_ability_window(g, p, Some(src), 0, "gain 5 life", Some(5.0))? && life_behind(g) {
         gain(g, p, 5)?;
     }
-    if board_behind(g) && trigger_window(g, p, Some(src), "create a 3/3 Angel", Some(5.0))? && board_behind(g) {
+    if board_behind(g)
+        && trigger_ability_window(g, p, Some(src), 1, "create a 3/3 Angel", Some(5.0))?
+        && board_behind(g)
+    {
         make_tokens(g, p, angel_token(1, 3))?;
     }
     Ok(())

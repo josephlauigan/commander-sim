@@ -86,6 +86,12 @@ pub const INTERVENING_IF: &[(&str, Event)] = &[
     ("Twilight Prophet", Event::Upkeep),
     // "At the beginning of each end step, if a player lost 4 or more life this turn, you draw a card."
     ("Y'shtola, Night's Blessed", Event::EndStep),
+    // "Whenever a land an opponent controls enters, if that player controls more lands than you, you may put a land card from your hand ..." (a land in hand is the "you may")
+    ("Archaeomancer's Map", Event::Landfall),
+    // "At the beginning of your end step, if there are cards exiled with this enchantment, ..."
+    ("Valakut Exploration", Event::EndStep),
+    // "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment."
+    ("Pestilence", Event::EndStep),
 ];
 
 /// Mark each listed hook. The hook must already be registered (this runs last in `impls::registry`) and be a queued
