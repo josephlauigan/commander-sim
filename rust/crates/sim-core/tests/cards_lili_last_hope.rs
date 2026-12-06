@@ -18,7 +18,7 @@ const LH: &str = "Liliana, the Last Hope";
 const LILI: &str = "Liliana the Repentant";
 
 fn board() -> Game {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

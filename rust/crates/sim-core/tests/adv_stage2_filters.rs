@@ -109,7 +109,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Eye of Ugin (Karn, Legacy Reforged, not modelled yet) adds one compiled creature search
     // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
     // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
-    assert_eq!(count, 106);
+    // Liliana, the Last Hope is card code now (override dsl = []): her compiled creature search above is gone again (106 to 105).
+    assert_eq!(count, 105);
     assert_eq!(
         changed,
         ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
