@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-11-29",
+  "fetched": "2026-12-06",
   "deck": "sheoldred",
   "commanders": [
     "Sheoldred, the Apocalypse"
   ],
-  "request_sha256": "c9c0aa141a2e3de9f81f31724bd9ba0d2002c879fb8ce221ad6923e60e0f3acd",
+  "request_sha256": "2986393234bcd0b34d506d2a8416a98f378dd190275035daed20609d729659ca",
   "identity": "B",
   "included": [
     {
@@ -35,7 +35,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 153231
+      "popularity": 154325
     },
     {
       "id": "314-3966",
@@ -63,7 +63,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 128701
+      "popularity": 129640
     },
     {
       "id": "314-6191",
@@ -91,7 +91,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 98097
+      "popularity": 98840
     },
     {
       "id": "690-6191",
@@ -119,7 +119,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 82168
+      "popularity": 82750
     },
     {
       "id": "3966-5755",
@@ -147,7 +147,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 77556
+      "popularity": 78181
     },
     {
       "id": "5755-6191",
@@ -175,7 +175,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 65686
+      "popularity": 66155
     },
     {
       "id": "110-3966",
@@ -203,7 +203,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 62525
+      "popularity": 62935
     },
     {
       "id": "1561-2498",
@@ -231,7 +231,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 52824
+      "popularity": 53524
     },
     {
       "id": "110-6191",
@@ -259,7 +259,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 50956
+      "popularity": 51327
     },
     {
       "id": "1561-3862",
@@ -288,33 +288,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47302
-    },
-    {
-      "id": "1561-2720",
-      "cards": [
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Underworld Dreams",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has cards in their library greater than their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 37062
+      "popularity": 47820
     },
     {
       "id": "1561-2384",
@@ -341,7 +315,173 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 31851
+      "popularity": 32368
+    },
+    {
+      "id": "3966-5867",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Starscape Cleric",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 29067
+    },
+    {
+      "id": "5867-6191",
+      "cards": [
+        {
+          "name": "Starscape Cleric",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 24035
+    },
+    {
+      "id": "1561-5342",
+      "cards": [
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 16682
+    },
+    {
+      "id": "679-2498",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lich's Mastery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5746
+    },
+    {
+      "id": "3966-7286",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "South Wind Avatar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5633
+    },
+    {
+      "id": "6191-7286",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "South Wind Avatar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4857
     }
   ],
   "included_by_changing_commanders": [],
@@ -371,7 +511,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 57904,
+      "popularity": 58338,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -401,71 +541,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39106,
+      "popularity": 39400,
       "missing": [
         "Aetherflux Reservoir"
       ]
     },
     {
-      "id": "3966-5867",
+      "id": "1561-2720",
       "cards": [
         {
-          "name": "Exquisite Blood",
+          "name": "Peer into the Abyss",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Starscape Cleric",
+          "name": "Underworld Dreams",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "An opponent has cards in their library greater than their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "O",
       "legal": true,
-      "popularity": 28871,
+      "popularity": 37625,
       "missing": [
-        "Starscape Cleric"
-      ]
-    },
-    {
-      "id": "5867-6191",
-      "cards": [
-        {
-          "name": "Starscape Cleric",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 23873,
-      "missing": [
-        "Starscape Cleric"
+        "Underworld Dreams"
       ]
     },
     {
@@ -500,38 +607,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 23098,
+      "popularity": 23344,
       "missing": [
         "Vilis, Broker of Blood"
-      ]
-    },
-    {
-      "id": "314-4141",
-      "cards": [
-        {
-          "name": "Vito, Thorn of the Dusk Rose",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Tribute",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{B}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 17219,
-      "missing": [
-        "Blood Tribute"
       ]
     },
     {
@@ -558,18 +636,47 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 17172,
+      "popularity": 17397,
       "missing": [
         "Ob Nixilis, the Hate-Twisted"
       ]
     },
     {
-      "id": "1561-5342",
+      "id": "314-4141",
       "cards": [
         {
-          "name": "Peer into the Abyss",
+          "name": "Vito, Thorn of the Dusk Rose",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Tribute",
           "zones": [
             "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 17291,
+      "missing": [
+        "Blood Tribute"
+      ]
+    },
+    {
+      "id": "5342-5944",
+      "cards": [
+        {
+          "name": "Unstoppable Slasher",
+          "zones": [
+            "B"
           ]
         },
         {
@@ -583,13 +690,13 @@
         "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "P",
+      "prerequisites": "Unstoppable Slasher cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
       "legal": true,
-      "popularity": 16497,
+      "popularity": 15284,
       "missing": [
-        "Bloodletter of Aclazotz"
+        "Unstoppable Slasher"
       ]
     },
     {
@@ -618,7 +725,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11714,
+      "popularity": 11751,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -647,9 +754,97 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 11548,
+      "popularity": 11734,
       "missing": [
         "Alhammarret's Archive"
+      ]
+    },
+    {
+      "id": "2615-5342",
+      "cards": [
+        {
+          "name": "Tree of Perdition",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a higher life total than Tree of Perdition's toughness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10927,
+      "missing": [
+        "Tree of Perdition"
+      ]
+    },
+    {
+      "id": "4141-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Tribute",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10707,
+      "missing": [
+        "Blood Tribute"
+      ]
+    },
+    {
+      "id": "4475-5944",
+      "cards": [
+        {
+          "name": "Unstoppable Slasher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Unstoppable Slasher cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 9514,
+      "missing": [
+        "Unstoppable Slasher"
       ]
     },
     {
@@ -678,9 +873,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8770,
+      "popularity": 8807,
       "missing": [
         "Defiant Bloodlord"
+      ]
+    },
+    {
+      "id": "5342-6004",
+      "cards": [
+        {
+          "name": "Grievous Wound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Grievous Wound attached to an opponent. You have a way to deal damage to the opponent that has Grievous Wound attached to them.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8535,
+      "missing": [
+        "Grievous Wound"
       ]
     },
     {
@@ -709,9 +933,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8375,
+      "popularity": 8402,
       "missing": [
         "Epicure of Blood"
+      ]
+    },
+    {
+      "id": "4475-6004",
+      "cards": [
+        {
+          "name": "Grievous Wound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Grievous Wound attached to an opponent. You have a way to deal damage to the opponent that has Grievous Wound attached to them.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8127,
+      "missing": [
+        "Grievous Wound"
       ]
     },
     {
@@ -738,9 +991,38 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7843,
+      "popularity": 7853,
       "missing": [
         "Shard of the Nightbringer"
+      ]
+    },
+    {
+      "id": "2615-4475",
+      "cards": [
+        {
+          "name": "Tree of Perdition",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a higher life total than Tree of Perdition's toughness.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 7622,
+      "missing": [
+        "Tree of Perdition"
       ]
     },
     {
@@ -767,7 +1049,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7472,
+      "popularity": 7490,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -797,9 +1079,68 @@
       "mana": "{2}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 6697,
+      "popularity": 6769,
       "missing": [
         "Jaws of Defeat"
+      ]
+    },
+    {
+      "id": "5342-5460",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rush of Dread",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 6624,
+      "missing": [
+        "Rush of Dread"
+      ]
+    },
+    {
+      "id": "1612-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 6424,
+      "missing": [
+        "Shard of the Nightbringer"
       ]
     },
     {
@@ -828,7 +1169,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5958,
+      "popularity": 5971,
       "missing": [
         "Epicure of Blood"
       ]
@@ -857,139 +1198,334 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 5854,
+      "popularity": 5876,
       "missing": [
         "Shard of the Nightbringer"
       ]
     },
     {
-      "id": "679-2498",
+      "id": "5136-5342",
       "cards": [
         {
-          "name": "Sheoldred, the Apocalypse",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Lich's Mastery",
+          "name": "Quietus Spike",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to draw a card.",
+      "prerequisites": "Quietus Spike attached to a creature you control that can attack this turn and that cannot be blocked by an opponent.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5702,
+      "popularity": 5131,
       "missing": [
-        "Lich's Mastery"
+        "Quietus Spike"
       ]
     },
     {
-      "id": "3966-7286",
+      "id": "4475-5136",
       "cards": [
         {
-          "name": "Exquisite Blood",
+          "name": "Quietus Spike",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "South Wind Avatar",
+          "name": "Wound Reflection",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
+      "prerequisites": "Quietus Spike attached to a creature that does not have summoning sickness.\nAn opponent is unable to block and kill the creature with Quietus Spike attached.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5517,
+      "popularity": 5070,
       "missing": [
-        "South Wind Avatar"
+        "Quietus Spike"
       ]
     },
     {
-      "id": "1561-1742-3245",
+      "id": "4475-4794",
       "cards": [
         {
-          "name": "Skirge Familiar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
+          "name": "Fraying Omnipotence",
           "zones": [
             "H"
           ]
         },
         {
-          "name": "Exsanguinate",
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 3565,
+      "missing": [
+        "Fraying Omnipotence"
+      ]
+    },
+    {
+      "id": "5342-7319",
+      "cards": [
+        {
+          "name": "Shredder, Shadow Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents cannot block creatures you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3552,
+      "missing": [
+        "Shredder, Shadow Master"
+      ]
+    },
+    {
+      "id": "4794-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fraying Omnipotence",
           "zones": [
             "H"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifegain",
-        "Near-infinite lifeloss",
-        "Near-infinite looting"
+        "Each opponent loses the game",
+        "Infinite lifeloss"
       ],
       "requires": [],
-      "prerequisites": "You have at least 2 life.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "E",
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{3}{B}{B}",
+      "bracket": "S",
       "legal": true,
-      "popularity": 4978,
+      "popularity": 3462,
       "missing": [
-        "Skirge Familiar"
+        "Fraying Omnipotence"
       ]
     },
     {
-      "id": "6191-7286",
+      "id": "156-5342",
       "cards": [
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "South Wind Avatar",
+          "name": "Scourge of the Skyclaves",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{5}{B}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3291,
+      "missing": [
+        "Scourge of the Skyclaves"
+      ]
+    },
+    {
+      "id": "4843-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Virtus the Veiled",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
+        "Target opponent loses the game"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
+      "prerequisites": "Virtus the Veiled does not have summoning sickness and cannot be blocked by an opponent.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4749,
+      "popularity": 3132,
       "missing": [
-        "South Wind Avatar"
+        "Virtus the Veiled"
+      ]
+    },
+    {
+      "id": "4475-4843",
+      "cards": [
+        {
+          "name": "Virtus the Veiled",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent is unable to block Virtus this turn.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3085,
+      "missing": [
+        "Virtus the Veiled"
+      ]
+    },
+    {
+      "id": "4475-7319",
+      "cards": [
+        {
+          "name": "Shredder, Shadow Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents cannot block creatures you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3033,
+      "missing": [
+        "Shredder, Shadow Master"
+      ]
+    },
+    {
+      "id": "5342-7450",
+      "cards": [
+        {
+          "name": "Pox Plague",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for all players"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}{B}{B}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2845,
+      "missing": [
+        "Pox Plague"
+      ]
+    },
+    {
+      "id": "1612-4475",
+      "cards": [
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2659,
+      "missing": [
+        "Shard of the Nightbringer"
       ]
     },
     {
@@ -1016,9 +1552,38 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1956,
+      "popularity": 1972,
       "missing": [
         "Black Vise"
+      ]
+    },
+    {
+      "id": "5342-6765",
+      "cards": [
+        {
+          "name": "Alpharael, Stonechosen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1955,
+      "missing": [
+        "Alpharael, Stonechosen"
       ]
     },
     {
@@ -1046,7 +1611,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1920,
+      "popularity": 1951,
       "missing": [
         "Requiem Monolith"
       ]
@@ -1078,9 +1643,126 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1832,
+      "popularity": 1869,
       "missing": [
         "Feast of Sanity"
+      ]
+    },
+    {
+      "id": "156-4475",
+      "cards": [
+        {
+          "name": "Scourge of the Skyclaves",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1681,
+      "missing": [
+        "Scourge of the Skyclaves"
+      ]
+    },
+    {
+      "id": "4475-6765",
+      "cards": [
+        {
+          "name": "Alpharael, Stonechosen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1650,
+      "missing": [
+        "Alpharael, Stonechosen"
+      ]
+    },
+    {
+      "id": "2129-4475",
+      "cards": [
+        {
+          "name": "Scytheclaw",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Scytheclaw attached to a creature that does not have summoning sickness.\nAn opponent is unable to block and kill the creature with Scytheclaw attached.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1503,
+      "missing": [
+        "Scytheclaw"
+      ]
+    },
+    {
+      "id": "2129-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scytheclaw",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Scytheclaw attached to a creature you control that can attack this turn and that cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1368,
+      "missing": [
+        "Scytheclaw"
       ]
     },
     {
@@ -1109,9 +1791,128 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1266,
+      "popularity": 1278,
       "missing": [
         "Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant"
+      ]
+    },
+    {
+      "id": "4475-7450",
+      "cards": [
+        {
+          "name": "Pox Plague",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for all players"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}{B}{B}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 968,
+      "missing": [
+        "Pox Plague"
+      ]
+    },
+    {
+      "id": "3354-4475",
+      "cards": [
+        {
+          "name": "Raving Dead",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Raving Dead does not have summoning sickness.\nOpponents have even life totals.\nOpponents are unable to block and kill Raving Dead.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 968,
+      "missing": [
+        "Raving Dead"
+      ]
+    },
+    {
+      "id": "5342-5605",
+      "cards": [
+        {
+          "name": "Torgaar, Famine Incarnate",
+          "zones": [
+            "H",
+            "C"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a life total of 40 or higher.",
+      "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 774,
+      "missing": [
+        "Torgaar, Famine Incarnate"
+      ]
+    },
+    {
+      "id": "4475-5605",
+      "cards": [
+        {
+          "name": "Torgaar, Famine Incarnate",
+          "zones": [
+            "H",
+            "C"
+          ]
+        },
+        {
+          "name": "Wound Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a life total of 40 or higher.",
+      "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 711,
+      "missing": [
+        "Torgaar, Famine Incarnate"
       ]
     },
     {
@@ -1138,7 +1939,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 432,
+      "popularity": 431,
       "missing": [
         "Lich"
       ]
@@ -1167,7 +1968,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 355,
+      "popularity": 359,
       "missing": [
         "Nefarious Lich"
       ]
@@ -1194,9 +1995,41 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 319,
+      "popularity": 324,
       "missing": [
         "Umbilicus"
+      ]
+    },
+    {
+      "id": "602-679",
+      "cards": [
+        {
+          "name": "Feast of Sanity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lich's Mastery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting",
+        "Near-infinite damage",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have more cards in hand than your maximum hand size.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 316,
+      "missing": [
+        "Feast of Sanity"
       ]
     },
     {
@@ -1221,9 +2054,38 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 301,
+      "popularity": 306,
       "missing": [
         "Blood Clock"
+      ]
+    },
+    {
+      "id": "5342-5377",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ebonblade Reaper",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Ebonblade Reaper does not have summoning sickness and cannot be blocked by an opponent.\nYour life total is at least 2.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 285,
+      "missing": [
+        "Ebonblade Reaper"
       ]
     },
     {
@@ -1248,7 +2110,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 36,
+      "popularity": 39,
       "missing": [
         "Obelisk of Undoing"
       ]

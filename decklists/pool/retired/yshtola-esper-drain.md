@@ -1,7 +1,7 @@
 # Y'shtola, Night's Blessed — Esper Drain
 
 **Retired 2026-11-24 (JD).** The deck is dismantled: its drain and Doomsday cards moved into the Karn, Gilded Guardian deck,
-`decklists/JD/karn-gilded-guardian.md`. This guide moved here from `decklists/JD/` on 2026-11-24. The `yshtola` key left
+`decklists/JD/karn_gilded_artifacts.md`. This guide moved here from `decklists/JD/` on 2026-11-24. The `yshtola` key left
 the simulator and practice catalog the same day and stays only as a testkit seat of its card code (`testkit::retired_decks`),
 seated with this guide's Import list, so that list is frozen: the tests read it (`include_str!`), and editing or moving this
 file changes or breaks them. Findings: `audit/retired/yshtola/FINDINGS.md`.

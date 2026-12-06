@@ -1091,7 +1091,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
     let free = free_removal(g, p, c);
     extra += kick;
-    let (rg, rp, rlife) = rem_cost(g, p, c);
+    let (mut rg, mut rp, rlife) = rem_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
     if !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
@@ -1111,6 +1111,12 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
+    if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
+        (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
+        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+            return Ok(false);
+        }
+    }
     let mut fod = None;
     if d.tag(Tag::Needsac) || (d.tag(Tag::Sacor4) && !fods.is_empty()) {
         if fods.is_empty() {

@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/trostani-selesnya-counters-blink.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
+**List:** `decklists/JD/trostani_counters.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
 slots (34 lands and one modal double-faced card) and 64 spells; no Game Changers). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
 only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
 

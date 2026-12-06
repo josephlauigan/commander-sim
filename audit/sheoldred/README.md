@@ -1,6 +1,6 @@
 # Sheoldred: the Jodah trade blocks in the Sheoldred deck (2026-10-11)
 
-Paired swap tests on the bulk-only list (`decklists/JD/sheoldred-mono-black.md`, code dfeb5ee): look-ahead AI, loose
+Paired swap tests on the bulk-only list (`decklists/JD/sheoldred_drain.md`, code dfeb5ee): look-ahead AI, loose
 profile, 1,000 games per list per tier, the same seeds, seats and opponents' draws for both lists (`run.sh sheo-A
 sheo-B sheo-C`; raw output in `sheo-A/`, `sheo-B/`, `sheo-C/`; per-tier lines in `log.txt`). Over all five tiers the
 noise is about ±1.4 points for A and B, ±0.8 for C.

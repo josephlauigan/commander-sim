@@ -54,7 +54,7 @@ fn person(yes: bool) -> Arc<ScriptHuman> {
 
 /// a table with a person at P0 who owns the Stairwell, with creature cards in their graveyard and these lands
 fn board(land: &str, n: usize) -> (Game, PermId) {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     gy_creatures(&mut g, P0, 0, 3);
     lands(&mut g, P0, land, n, false);
     let st = perm(&mut g, P0, STAIR);
@@ -94,7 +94,7 @@ fn p1_saying_no_sacrifices_it_after_the_tokens_are_made() {
 
 #[test]
 fn p1_age_two_asks_for_two_generic_and_two_black() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     gy_creatures(&mut g, P0, 0, 3);
     lands(&mut g, P0, "Swamp", 2, false);
     lands(&mut g, P0, "Wastes", 2, false);
@@ -111,7 +111,7 @@ fn p1_age_two_asks_for_two_generic_and_two_black() {
 
 #[test]
 fn p1_with_no_black_source_it_cannot_be_paid_and_is_sacrificed_without_a_question() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     gy_creatures(&mut g, P0, 0, 3);
     lands(&mut g, P0, "Mountain", 4, false);
     let st = perm(&mut g, P0, STAIR);
@@ -166,7 +166,7 @@ fn p3_the_person_attacks_with_a_tombspawn_the_turn_it_is_made() {
 // ------------------------------------------------------------------ T-P4
 #[test]
 fn p4_the_person_sacrifices_a_tombspawn_to_viscera_seer_in_response_and_the_scry_comes_before_the_destroy() {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     g.log = Some(vec![]);
     gy_creatures(&mut g, P0, 0, 2);
     let seer = perm(&mut g, P0, "Viscera Seer");

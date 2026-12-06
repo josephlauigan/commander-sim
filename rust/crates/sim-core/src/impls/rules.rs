@@ -736,11 +736,8 @@ fn bats_make(g: &mut Game, src: Src, p: PlayerId, _kinds: &[Sym], n: i32) -> Res
 }
 
 /// Bloodchief's Thirst as it's cast (a SELF_CAST hook): is it kicked? Bloodchief's Thirst is {B} with kicker {2}{B};
-/// the engine stores it at the cost the AI always pays, {2}{B}{B}: the {B} and the kicker. The removal code aims it
-/// at a creature or planeswalker with mana value 3 or more only when that mana is there (engine/removal.rs
-/// legal_targets), and the AI pays it whatever the target, so the kick is taken exactly when the target needs it:
-/// recorded here for the resolve. (A person pays the printed {B}, and the kicker only for such a target:
-/// play/legal.target_extra_cost.)
+/// both the AI and a person pay the printed {B}, adding the optional {2}{B} only for a target with mana value 3 or
+/// more (ai/brain::cast_removal, human/legal::target_extra_cost). Record that choice here for the resolve.
 fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let target = g.cur_cast.as_ref().filter(|x| x.0 == c).and_then(|x| x.1.target);
     let needs = target.is_some_and(|t| g.perm(t).cd.is_some_and(|x| g.db.get(x).cmc > 2));
@@ -822,6 +819,13 @@ fn goldspan_bonus(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// draws when an opponent casts a noncreature spell unless they can spare {4}
 fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = g.perm(src).owner;
+    if g.player(o).novel_outlets
+        && !crate::human::is_human(g, o)
+        && g.player(o).library.is_empty()
+        && !crate::engine::repl::labman(g, o)
+    {
+        return Ok(());
+    }
     let d = g.db.get(c);
     if caster == o || d.creature || d.land {
         return Ok(());

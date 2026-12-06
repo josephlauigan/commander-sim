@@ -107,7 +107,7 @@ fn gix_table() -> Game {
 }
 
 fn gix3_table() -> Game {
-    let mut g = table_probe(&["gix", "sheoldred", "marchesa"], 7);
+    let mut g = table_probe(&["gix", "sheoldred", "emet_selch"], 7);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }

@@ -47,6 +47,7 @@ pub mod karn_gilded; // --- karn_gilded (2026-11-24): Karn, Gilded Guardian's en
 pub mod karn_gilded_cards; // --- karn_gilded: the deck's other cards with no record
 pub mod karn_gilded_selfdeck; // --- karn_gilded (2026-11-29): the self-deck backup win
 pub mod kefka;
+pub mod kr_bridge; // --- karn_reforged (2026-12-05): Planar Bridge
 pub mod kr_model; // --- karn_reforged (2026-11-26): Wasteland and Umezawa's Jitte, modelled before the deck is registered
 pub mod kr_weaponry; // --- karn_reforged (2026-11-29): Thran Weaponry, Galvanic Key and the Weaponry loop
 pub mod krrik;
@@ -54,6 +55,7 @@ pub mod kuja;
 pub mod kyodai; // --- thanos (2026-11-22): Kyodai, Soul of Kamigawa's enter trigger
 pub mod lands;
 pub mod legends;
+pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
@@ -61,6 +63,7 @@ pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
 pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abilities
 pub mod mycosynth_golem;
+pub mod near_death; // --- tymna_thrasios: Near-Death Experience, Necropotence on the stack (scaffold)
 pub mod newcards_b;
 pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
@@ -133,15 +136,17 @@ pub mod t6_redirects;
 pub mod t6_scion; // --- scion
 pub mod t6_stax;
 pub mod t6_thanos; // --- thanos
-pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the marchesa deck
+pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the thraximundar deck
 pub mod threats;
 pub mod titania;
 pub mod topdeck;
+pub mod triskaidekaphile; // --- tymna_thrasios: Triskaidekaphile (scaffold)
 pub mod trostani_counters; // --- trostani (2026-11-27): counter cards, batch A
 pub mod trostani_life; // --- trostani: life, populate and trigger cards, batch B
 pub mod trostani_misc; // --- trostani: combat and AI cards, batch C
 pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan King
 pub mod tymna_cards;
+pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
@@ -269,6 +274,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     karn_gilded_selfdeck::register(&mut r, db)?; // --- karn_gilded: Demonic Consultation, Tainted Pact
     kr_model::register(&mut r, db)?; // --- karn_reforged: Wasteland, Umezawa's Jitte
     kr_weaponry::register(&mut r, db)?; // --- karn_reforged: Thran Weaponry
+    kr_bridge::register(&mut r, db)?; // --- karn_reforged: Planar Bridge
     grim_servant::register(&mut r, db)?; // --- marchesa: Grim Servant
     thraximundar::register(&mut r, db)?; // --- marchesa: Thraximundar
     self_mill::register(&mut r, db)?; // --- marchesa: Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
@@ -282,5 +288,8 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     madness::register(&mut r, db)?; // --- gix: Dark Withering, Asylum Visitor
     opp_discard::register(&mut r, db)?; // --- gix: Hypnotic Specter, Aclazotz
     gix_backup::register(&mut r, db)?; // --- gix: Doom Whisperer, Fell the Profane
+    library_out::register(&mut r, db)?; // --- tymna_thrasios: Fblthp, Doctor Doom (scaffold)
+    near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
+    triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     Ok(r)
 }

@@ -238,27 +238,39 @@ pub fn is_late(g: &Game, t: &Trigger) -> bool {
     g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
 }
 
+/// Does this trigger resolve before the others that go on the stack with it (a hook marked `CardImpl::first` for its
+/// event: Near-Death Experience's and Triskaidekaphile's upkeep wins)?
+pub fn is_first(g: &Game, t: &Trigger) -> bool {
+    let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
+}
+
 /// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
 /// the order the batch resolves in, and among them a madness trigger before the others (its cast pays first: Faith of
 /// the Devoted pays from what is left; the controller orders them, CR 603.3b). `late_last`: the batch resolves first
 /// to last (nobody could respond); otherwise it goes on the stack in this order and the last one pushed resolves
 /// first, so the late ones are pushed first (other late, then madness, then the rest).
-/// Only triggers marked late move, and the madness split changes only a batch that holds a madness trigger.
+/// A trigger marked first (`is_first`) resolves before the rest of its controller's group: first in the `late_last`
+/// order, pushed last on the stack.
+/// Only triggers marked late or first move, and the madness split changes only a batch that holds a madness trigger.
 fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
-    if !ts.iter().any(|t| is_late(g, t)) {
+    let any_first = ts.iter().any(|t| is_first(g, t));
+    if !any_first && !ts.iter().any(|t| is_late(g, t)) {
         return ts;
     }
     let mut out = Vec::with_capacity(ts.len());
     let mut i = 0;
     while i < ts.len() {
         let j = (i..ts.len()).find(|&k| ts[k].controller != ts[i].controller).unwrap_or(ts.len());
-        let (late, rest): (Vec<&Trigger>, Vec<&Trigger>) = ts[i..j].iter().partition(|t| is_late(g, t));
+        let (first, group): (Vec<&Trigger>, Vec<&Trigger>) =
+            if any_first { ts[i..j].iter().partition(|t| is_first(g, t)) } else { (vec![], ts[i..j].iter().collect()) };
+        let (late, rest): (Vec<&Trigger>, Vec<&Trigger>) = group.into_iter().partition(|t| is_late(g, t));
         let (madness, other): (Vec<&Trigger>, Vec<&Trigger>) =
             late.into_iter().partition(|t| matches!(t.act, TrigAct::Madness { .. }));
         if late_last {
-            out.extend(rest.into_iter().chain(madness).chain(other).cloned());
+            out.extend(first.into_iter().chain(rest).chain(madness).chain(other).cloned());
         } else {
-            out.extend(other.into_iter().chain(madness).chain(rest).cloned());
+            out.extend(other.into_iter().chain(madness).chain(rest).chain(first).cloned());
         }
         i = j;
     }
@@ -2155,6 +2167,13 @@ pub fn settle_stack(g: &mut Game) -> Res {
     // a copy made inside the cast of the self-deck line's exile spell carries `exile_intent` for the stack it inherited, which
     // is now settled: the Rust call that would restore it is not in the copy, so the copy's own turn goes on without it
     g.exile_intent = None;
+    // the same for the Doomsday line's Gifts Ungiven intent (`impls::doomsday`): a later unrelated Gifts searches normally
+    g.gifts_intent = None;
+    // and Fblthp's pending-trigger count (`impls::library_out::outlet_live`): a copy made inside the trigger window settles a
+    // stack with no Fblthp trigger in it, and the Rust frame that lowers the count is not in the copy
+    for pl in &mut g.players {
+        pl.lib_win_pending = 0;
+    }
     Ok(())
 }
 

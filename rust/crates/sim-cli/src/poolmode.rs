@@ -972,7 +972,7 @@ mod tier_tests {
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
         let want: [(&str, &[&str], Option<&str>); 8] = [
             ("sheoldred", &["t3", "t4"], None), // JD 10/18 bands: 1 t5, 2 t3-t4, 3 t3, 4 t1-t3
-            ("marchesa", &["t3", "t4"], None),
+            ("emet_selch", &["t3", "t4"], None),
             ("tymna_thrasios", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("urdragon", &["t5"], None),
             ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
@@ -1049,7 +1049,7 @@ mod tier_tests {
         let sim = sim();
         let want = vec![
             ("sheoldred".to_string(), v(&["t3", "t4"])),
-            ("marchesa".to_string(), v(&["t3", "t4"])),
+            ("emet_selch".to_string(), v(&["t3", "t4"])),
             ("urdragon".to_string(), v(&["t5"])),
             ("karn_gilded".to_string(), v(&["t4", "t5"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
@@ -1073,7 +1073,7 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["sheoldred", "marchesa", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"]
+            ["sheoldred", "emet_selch", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

@@ -1,5 +1,5 @@
 # Generic policy with priorities for the sacrifice and recursion list.
-deck = "marchesa"
+deck = "emet_selch"
 default = "plan"
 
 [commander]

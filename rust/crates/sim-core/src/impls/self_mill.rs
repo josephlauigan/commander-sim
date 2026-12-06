@@ -1,4 +1,4 @@
-//! The self-mill package of the `marchesa` deck (Thraximundar): Liliana the Repentant, Unmarked Grave, and the size rule of
+//! The self-mill package of the `emet_selch` deck (Emet-Selch): Liliana the Repentant, Unmarked Grave, and the size rule of
 //! Dark Matter Manipulator (restored here; it went with the Gix candidate, commit 9c289b5d). Design:
 //! `/tmp/handoff/lili-design.md` as amended by `/tmp/handoff/opus-lili-design-review.md`.
 //!

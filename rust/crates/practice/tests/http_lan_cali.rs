@@ -337,7 +337,7 @@ fn a_saved_cali_game_for_two_has_no_tier_in_its_name_and_waits_for_the_friend() 
 fn two_at_a_two_seat_format_needs_lan() {
     // a server without --lan (the shared one has it): the same 409 as at a four-seat format
     use practice::server::{self, Config};
-    let Some(shared) = server() else { return }; // holds the lock that keeps the shared server's tests apart
+    let Some(shared) = server_with_cali_deck() else { return }; // holds the lock that keeps the shared server's tests apart
     let d = decks(&mut shared.client());
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let tmp = std::env::temp_dir().join(format!("practice-nolan-{}", std::process::id()));
@@ -370,6 +370,21 @@ fn two_at_a_two_seat_format_needs_lan() {
     assert_eq!((r.status, r.error().contains("--lan")), (409, true));
     h.stop();
     let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn the_shared_server_rejects_a_different_fixture_configuration() {
+    let Some(shared) = server_with_cali_deck() else { return };
+    if !shared.rust {
+        return;
+    }
+    drop(shared);
+    let err = std::panic::catch_unwind(server).err().expect("a mismatched fixture must panic");
+    let message = err.downcast_ref::<String>().expect("the assertion's panic message");
+    assert!(
+        message.contains("shared Rust test server configuration mismatch: started with cali_fixture=true, requested cali_fixture=false"),
+        "{message}"
+    );
 }
 
 #[test]

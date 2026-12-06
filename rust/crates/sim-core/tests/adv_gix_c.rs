@@ -99,7 +99,7 @@ fn gix_table() -> Game {
 }
 
 fn three_table() -> Game {
-    table_with_probe(&["gix", "sheoldred", "marchesa"], 7)
+    table_with_probe(&["gix", "sheoldred", "emet_selch"], 7)
 }
 
 fn person(
