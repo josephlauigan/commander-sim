@@ -54,10 +54,10 @@ earlier and is in the guide too.
   in hand are the same card.
 - **L-F (2026-12-02):** nothing exiled "playable this turn" during cleanup can be cast in that cleanup (Containment
   Construct's card). The AI never casts in cleanup, so only a person loses the option.
-- **L-C1 (2026-12-02):** Asylum Visitor under engine tickets T6 and T7: the fast path resolves the active player's upkeep
-  triggers first, and the Visitor's "no cards in hand" check runs only as it resolves. It misses a draw only on an
-  opponent's upkeep with an empty hand and an upkeep trigger that gives them a card (Herald's Horn in edgar t4, Padeem in
-  urza t5). Its test is ignored with this reason (`adv_gix_c`).
+- **L-C1 (2026-12-02):** Asylum Visitor draws correctly against Herald's Horn and Padeem (the non-active player's
+  triggers resolve before the active player's, as on the stack path). What remains is an inline delayed draw: Mishra's
+  Bauble (urza t5) fills the hand as the upkeep begins, before the batch the Visitor's trigger is in, so the Visitor does not
+  trigger. Ticket T7c.
 - **L-C2 (2026-12-02):** Hypnotic Specter triggers on combat damage only (Oracle: any damage to an opponent). Size today:
   zero; nothing in any deck gives it noncombat damage.
 - **L9 (2026-12-02, re-accepted 2026-12-03 when Tergrid came back):** Tergrid's steal is inline, not a trigger, so it always beats an
@@ -318,7 +318,29 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   - Rundvelt Hordemaster's dies trigger draws a card; Oracle exiles the top card and lets you cast it until the end of your next
     turn if it is a Goblin creature card (compiled data; its record is Approximate since this PR; krenko-mono-red-goblins, t4);
   - Captain America, Living Legend's untap is inline, not a trigger.
-- **PR4 (T6 and T7):** Batch C's recommendation (Asylum Visitor, L-C1); Opus design consult first.
+- **T6s:** the stack path (a person seated, or an ability answer in hand) probes every hook: windowless hooks run their
+  effect in the probe, some pre-window guards read a resolution-time condition, the probe can flush a nested batch, and some
+  hooks write statistics before their window (Garland).
+- **T6r-map:** Archaeomancer's Map (`impls/bulk_white.rs`): the hook returns before its window when no land is in hand, so a probe
+  would drop a valid trigger (the condition is the opponent's land count; the land choice is at resolution). It is not flagged
+  and keeps main's behaviour. Fix with step 2a (T6s): a window before the effect and its guard moved after it, then flag it.
+- **T6r-valakut:** Valakut Exploration (`impls/rules2.rs`): an earlier end-step ability can add to its exile pile (landfall) and the
+  hook has no trigger-time check; it clears the pile before any window. Not flagged. Fix with step 2a (T6s): a window before
+  the effect and its guard moved after it, then flag it.
+- **T6r-pestilence:** Pestilence (`impls/sephfs_cards.rs`): no trigger-time check and no window, so it can trigger after the last
+  creature leaves, and a probe would sacrifice it. Not flagged. Fix with step 2a (T6s): a window before the effect and its guard
+  moved after it, then flag it.
+- **T6r-linvala:** Linvala, the Preserver (`impls/t0_giada.rs`): two independent intervening-if abilities (life gain, Angel token)
+  share one hook, so one probe keeps both when only the first condition held. Keeper of the Accord (`impls/bulk_white.rs`
+  `keeper_end`: more creatures, more lands) has the same shape and the same ticket. Both are flagged: when neither condition held
+  as the batch began the hook is dropped (right); otherwise it resolves as on main, reading both conditions as it resolves. Fix with
+  step 2a (T6s): separate trigger-time eligibility for each ability.
+- **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths.
+- **T7b:** the AI orders its own simultaneous triggers differently on the two paths (queue order on the no-response
+  path, reverse queue order on the stack path).
+- **T7c:** event batching: compiled triggers fired outside a resolution are flushed one at a time, and the engine's inline
+  upkeep effects (the delayed draws of Mishra's Bauble and Arcane Denial) run around the hook batch (L-C1).
 - **T-wipe:** creatures in a wipe die one at a time, so a "whenever a creature dies" creature that dies early is no longer a
   source for the later ones (CR 603.10a). Its repro in `adv_pr3_edges` is ignored on it; PR3 makes the dying source count
   its own death, not the later ones.

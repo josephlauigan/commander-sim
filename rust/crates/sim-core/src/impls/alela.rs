@@ -1381,13 +1381,16 @@ fn ajani(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 }
 
 /// ... II: a 2/1 Cat Warrior and a vigilance counter; III: double strike to your best attacker. The lore counter is
-/// added before the trigger window, so the trigger probe adds one too (as in the Python).
+/// added before the trigger window, but not by the trigger probe (the Python's probe added one too: a probe is a run up to
+/// the window, and the hook runs again to resolve, so it would have added two and skipped a chapter).
 fn ajani_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner || g.perm(src).data.is_empty() || g.perm(src).data.get(DataKey::Lore).is_none() {
         return Ok(());
     }
     let n = g.perm(src).data.int(DataKey::Lore) + 1;
-    g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    if !g.trig_probe {
+        g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
+    }
     let text = if n == 2 { "chapter II: a 2/1 Cat Warrior, a vigilance counter" } else { "chapter III: double strike" };
     let ok = trigger_window(g, p, Some(src), text, Some(3.0))?;
     if ok && n == 2 {

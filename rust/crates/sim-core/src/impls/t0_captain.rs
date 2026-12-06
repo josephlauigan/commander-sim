@@ -385,23 +385,24 @@ fn horn_cost(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
     if owner(g, src) == caster && live(g, src) && g.db.get(c).creature && g.db.get(c).has_subtype(t) { -1 } else { 0 }
 }
 
-/// Herald's Horn: at your upkeep, look at the top card; a creature card of the chosen type may go to your hand
+/// Herald's Horn: at your upkeep, look at the top card; a creature card of the chosen type may go to your hand. The ability
+/// triggers at every one of its owner's upkeeps and looks at the top card as it resolves ("look at the top card of your
+/// library. If it's a creature card of the chosen type ..."), so what an earlier trigger of the same upkeep put on top counts.
 fn horn_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let Some(t) = crate::impls::galadriel::ctype(g, src) else { return Ok(()) };
     if owner(g, src) != p || g.active != Some(p) {
+        return Ok(());
+    }
+    if !trigger_window(g, p, Some(src), "look at the top card of your library", Some(4.0))? {
         return Ok(());
     }
     let Some(&top) = g.player(p).library.last() else { return Ok(()) };
     if !(g.db.get(top).creature && g.db.get(top).has_subtype(t)) {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "reveal the top card into your hand", Some(4.0))?
-        && g.player(p).library.last() == Some(&top)
-    {
-        g.player_mut(p).library.pop();
-        g.player_mut(p).hand.push(top);
-        crate::glog!(g, "    Herald's Horn puts {} into hand", g.db.get(top).name);
-    }
+    g.player_mut(p).library.pop();
+    g.player_mut(p).hand.push(top);
+    crate::glog!(g, "    Herald's Horn puts {} into hand", g.db.get(top).name);
     Ok(())
 }
 

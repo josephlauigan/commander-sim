@@ -583,7 +583,6 @@ fn visitors_p0_p1(person_seat: bool) -> (usize, usize) {
 }
 
 #[test]
-#[ignore = "engine tickets T6/T7 (audit/trostani/FINDINGS.md): the fast path resolves the active player's triggers first"]
 fn visitor_active_and_nonactive_controllers_resolve_in_the_same_order_with_and_without_a_person() {
     let fast = visitors_p0_p1(false);
     let stack = visitors_p0_p1(true);
@@ -1398,6 +1397,43 @@ fn madness_resolves_before_faith_with_and_without_a_person_seated() {
         discard(&mut g, P0, &[imp]);
         assert_eq!(bf(&g, P0, IMP), 1, "seated {seated}: the Imp was cast: {:?}", g.log);
         assert_eq!(g.player(P1).life, opp - 2, "seated {seated}: Faith drained: {:?}", g.log);
+    }
+}
+
+/// `probe_discard` with a trigger window, so that the stack path keeps the trigger (a hook with no window is dropped there)
+fn windowed_discard(g: &mut Game, s: Src, q: PlayerId, c: CardId) -> Res {
+    let o = g.perm(s).owner;
+    if sim_core::engine::stack::trigger_window(g, o, Some(s), "fixture: discard", None)? {
+        probe_discard(g, s, q, c)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn madness_and_faith_keep_their_order_in_a_non_active_group_that_resolves_first() {
+    // P1 (active) controls the probe fixture; P0 controls Bone Miser and Faith of the Devoted and discards Kitchen Imp and a
+    // land (the Miser's {B}{B} is all its mana: Faith pays {1} once, the Imp {B}). P0's group resolves before the active player's (CR 603.3b): the Miser's mana appears, the Imp is cast
+    // for {B} and Faith drains, and P1's fixture then sees the Imp no longer in exile
+    for seated in [false, true] {
+        let mut g = three_table();
+        let mut r = sim_core::impls::registry(&g.db).unwrap();
+        r.card(&g.db, PROBE).unwrap().discard = Some(windowed_discard);
+        g.registry = Arc::new(r);
+        g.active = Some(P1);
+        perm(&mut g, P1, PROBE);
+        perm(&mut g, P0, MISER);
+        perm(&mut g, P0, FAITH);
+        if seated {
+            let _h = person(&mut g, P2, |_, _| Some(0));
+        }
+        let opp = g.player(P1).life;
+        let hs = hand(&mut g, P0, &[IMP, "Swamp"]);
+        discard(&mut g, P0, &hs);
+        assert_eq!(bf(&g, P0, IMP), 1, "seated {seated}: the Imp was cast: {:?}", g.log);
+        assert_eq!(g.player(P1).life, opp - 2, "seated {seated}: Faith drained: {:?}", g.log);
+        let l = logged();
+        let imp_line = l.iter().find(|x| x.starts_with("discard Kitchen Imp p0")).unwrap_or_else(|| panic!("{l:?}"));
+        assert!(imp_line.contains("exile false"), "seated {seated}: P0's group resolved first: {imp_line}");
     }
 }
 

@@ -447,10 +447,9 @@ fn upkeep_thresholds_and_opponents_upkeep() {
 }
 
 /// CR 603.4: gaining the missing life after upkeep begins cannot create a trigger that did not trigger then.
-/// (The no-response path calls each upkeep hook in turn, so Test's "if" is read after the earlier hook gained life;
-/// Felidar Sovereign's hook had the same shape before Batch B. The stack-path twin below passes.)
+/// (The no-response path probes each hook's "if" before the batch resolves, as the stack path does, so Test's "if" is read
+/// before the earlier hook gains life; Felidar Sovereign's hook has the same shape. The stack-path twin below passes too.)
 #[test]
-#[ignore = "T6: pending JD"]
 fn test_of_endurance_cannot_trigger_retroactively_on_fast_path() {
     let mut g = tbl();
     fixture_upkeep(&mut g, raise);
@@ -535,10 +534,9 @@ fn apnap_fixture(stack: bool) -> i32 {
 }
 
 /// CR 603.3b/101.4: active player's trigger goes on first and resolves after the opponent's, even with no responses.
-/// (The no-response path resolves the batch in `apnap` order, active player first, which is the reverse; that order
-/// predates Batch B and `late_order` only reorders inside one controller's group. The stack-path twin below passes.)
+/// (The no-response path resolves each controller's group in reverse APNAP order, the active player's last, as the
+/// stack path does: `stack::apnap_resolution_order`. The stack-path twin below passes too.)
 #[test]
-#[ignore = "T7: pending JD"]
 fn late_key_keeps_apnap_resolution_on_fast_path() {
     assert_eq!(apnap_fixture(false), 23);
 }

@@ -211,8 +211,8 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T3: the changeling type list lacks Hydra.
 - T4: the subtype reader ignores face-down creatures.
 - T5: no general last-known information: a dying creature loses its equipped bonus before its dies trigger reads it.
-- T6: the no-response trigger path reads intervening-if conditions at call time, not at the start of the upkeep.
-- T7: the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key.
+- T6: fixed (PR4) for hooks with an intervening "if" (CR 603.4, listed in `impls/intervening_if.rs`). On the stack path (a person seated, or an ability answer in hand), the remaining defect is ticket T6s. Five hooks are not (or only partly) covered (T6r-linvala covers Linvala and Keeper of the Accord): tickets T6r-map, T6r-valakut, T6r-pestilence, T6r-linvala (audit/gix/FINDINGS.md).
+- T7: fixed (PR4).
 - T8: block triggers bypass the trigger-copier extras (Roaming Throne).
 - T9: Sphere of Safety counts itself but not a phased enchantment.
 - T10 (found 2026-11-28 by the Guiding Hydra review): a non-lethal Dismember does not apply its -5/-5 (`engine/removal.rs` handles a shrink only by

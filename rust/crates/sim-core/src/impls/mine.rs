@@ -2129,8 +2129,10 @@ fn bahamut_enters(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
+    // counted once, as it resolves: after the window (a probe stops there), whether or not the trigger was countered
+    let resolves = trigger_window(g, o, Some(src), bahamut_ch(1), Some(5.0))?;
     g.player_mut(o).stat("bahamut_enters", 1);
-    if !trigger_window(g, o, Some(src), bahamut_ch(1), Some(5.0))? {
+    if !resolves {
         return Ok(());
     }
     bahamut_chapter(g, o, src, 1)

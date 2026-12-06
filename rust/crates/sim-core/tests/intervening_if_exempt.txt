@@ -1,0 +1,42 @@
+# Cards with a queued trigger hook and an Oracle intervening "if" (CR 603.4) that are NOT flagged `checks_on_trigger`
+# (`impls/intervening_if.rs`): the no-response path does not probe them. One line each: card | reason, the reason one of
+#   fixed at the event: "<the Oracle words>"   a fact about the event or its object that cannot change before the batch resolves
+#   can only turn false: "<the Oracle words>"  read again as it resolves, so a probe could only keep it
+#   the hook is another ability: <slot>        the "if" ability is inline, tag-driven or compiled, not this hook
+#   no Oracle text in scryfall_cache.json
+#   windowless, not probeable in PR4 (ticket T6s): <why>   a hook with no trigger_window: a probe would run its effect
+#   unresolved T6 residual: <why>; ticket T6r-<name>   a hook that cannot be flagged today: its guard or effect is wrong for a probe
+
+# ---- fixed at the event: a fact about the event or its object that cannot change before the batch resolves
+Alania, Divergent Storm | fixed at the event: "Whenever you cast a spell, if it's the first instant spell, the first sorcery spell, or the first Otter spell other than Alania you've cast this turn"
+Angelic Sleuth | fixed at the event: "Whenever another permanent you control leaves the battlefield, if it had counters on it"
+Cacophony Unleashed | fixed at the event: "When this enchantment enters, if you cast it"
+Crackling Spellslinger | fixed at the event: "When this creature enters, if you cast it"
+Enduring Tenacity | fixed at the event: "When Enduring Tenacity dies, if it was a creature"
+Enduring Vitality | fixed at the event: "When Enduring Vitality dies, if it was a creature"
+Hawkeye, Avenging Archer | fixed at the event: "Whenever a creature an opponent controls dies, if Hawkeye dealt damage to it this turn"
+Karlach, Fury of Avernus | fixed at the event: "Whenever you attack, if it's the first combat phase of the turn"
+Light-Paws, Emperor's Voice | fixed at the event: "Whenever an Aura you control enters, if you cast it"
+Mangara, the Diplomat | fixed at the event: "Whenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control"
+Mindblade Render | fixed at the event: "Whenever your opponents are dealt combat damage, if any of that damage was dealt by a Warrior"
+Preston, the Vanisher | fixed at the event: "Whenever another nontoken creature you control enters, if it wasn't cast"
+Satoru, the Infiltrator | fixed at the event: "if none of them were cast or no mana was spent to cast them"
+Smaug, Wicked Worm | fixed at the event: "Whenever you cast a spell, if mana from a Treasure was spent to cast it"
+The One Ring | fixed at the event: "When The One Ring enters, if you cast it"
+Tiamat | fixed at the event: "When Tiamat enters, if you cast it"
+Twilight Diviner | fixed at the event: "if they entered or were cast from a graveyard"
+Vibrance | fixed at the event: "When this creature enters, if {R}{R} was spent to cast it" (and {G}{G})
+Vision, Synthezoid Avenger | fixed at the event: "Whenever a player casts a spell, if it isn't that player's turn"
+
+# ---- can only turn false: read again as it resolves
+Tombstone Stairwell | can only turn false: "At the beginning of each upkeep, if this enchantment is on the battlefield"
+
+# ---- the hook is another ability
+Jocasta, Automaton Avenger | the hook is another ability: combat_damage (the +1/+1 counter; the return from the graveyard is inline, cloud.rs jocasta_attack)
+
+# ---- windowless
+
+# ---- unresolved T6 residual: fix with step 2a (T6s), then flag
+Archaeomancer's Map | unresolved T6 residual: "Whenever a land an opponent controls enters, if that player controls more lands than you"; the hook returns before its window when no land is in hand, so a probe would drop a valid trigger; ticket T6r-map
+Pestilence | unresolved T6 residual: "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment"; pest_end has no trigger_window and no trigger-time check, so a probe would sacrifice it and it can trigger retroactively; ticket T6r-pestilence
+Valakut Exploration | unresolved T6 residual: "At the beginning of your end step, if there are cards exiled with this enchantment"; an earlier end-step ability can add to the pile (landfall), and the hook has no trigger-time check or window (it clears the pile before one); ticket T6r-valakut
