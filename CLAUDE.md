@@ -39,7 +39,7 @@ too. **Routing decides who does the work, never that work may start:** the appro
   with an exact spec. No card modelling, rules judgements or deck advice. Returns paths, lines, snippets and counts,
   not conclusions. Sonnet checks every Haiku result and diff (open the cited files and lines, re-run the key search
   or lookup) and never passes it on unchecked.
-- **GPT-6.1 Sol (Codex, herdr worker)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
+- **GPT-6.1 Sol (Codex, via `sol-run`)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
   difftests, engine debugging, bisects), competing attempts on a bug Sonnet failed twice, adversarial tests against
   Sonnet's card and engine code. Effort: medium; high for debugging and reviews; xhigh/max for competing attempts on
   hard bugs.
@@ -78,6 +78,10 @@ Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Opus root-ca
 claims are relayed to JD only with its `KB:` line. They also carry the rule "Judge cards and packages on strategy,
 never on engine work" (below).
 
+- **Sol launches** go through `~/.claude/bin/sol-run` (see ROUTING.md §3), never a hand-written `codex exec` or an
+  interactive `--kind codex` agent. Only if `~/.claude/bin/sol-run` does not exist on this machine (cloud sessions):
+  `setsid timeout -k 60 4h codex exec ... < /dev/null > log 2>&1` as a background job, and check at 90 seconds that
+  the log shows the codex `session id:` header.
 - **An agent is open no longer than its work needs** (JD, 2026-11-01: "My usage is completely getting eaten up"). A
   Sol worker's loop is its work; it ends when its finish condition is met or it is blocked. **Sims stay with the
   coordinator** (JD, 2026-11-08): no agent, Sol included, runs deck sims or waits on them. An agent writes code or a
