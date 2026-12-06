@@ -224,7 +224,7 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 
 **Turns 4-6.** Choose the line your hand supports and the protection it needs. Land Teferi, Time Raveler or Grand Abolisher on a turn when you can afford to lose them, so that the turn you go, opponents cannot respond. Put Doctor Doom on the battlefield a turn before you need it, or hold Lightning Greaves. Use tutors at the end of an opponent's turn: Vampiric Tutor or Mystical Tutor in their end step, then draw the card with Thrasios's {4} or on your draw step. Use Tezzeret, Cruel Captain to untap Basalt Monolith or Mana Vault each turn (0), or to find an artifact with mana value 1 or less (-3: Walking Ballista, Hangarback Walker, any Mox, Sol Ring, Mana Vault, Mana Crypt, Voltaic Key, World Map).
 
-**Turn 7 and later.** The deck plays the long game with card flow: The One Ring, Staff of Domination draws ({5}, {T}), Doctor Doom's tap, Thrasios, Karn Liberated to exile the permanent that stops you, Farewell for a large board (choose only the modes that leave yours standing). Each turn you do not win, hold a counter for an opponent's combo.
+**Turn 7 and later.** The deck plays the long game with card flow: The One Ring, Staff of Domination draws ({5}, {T}), Karn, Scion of Urza, Doctor Doom's tap, Thrasios, Karn Liberated to exile the permanent that stops you, Farewell for a large board (choose only the modes that leave yours standing). Each turn you do not win, hold a counter for an opponent's combo.
 
 **Go or hold.** Go when you hold the finishing pieces and either Silence with {W} open, Grand Abolisher or Teferi on the battlefield, or two counterspells you can pay for (Force of Will with another blue card in hand, Fierce Guardianship with a commander out, Counterspell, Dovin's Veto). Otherwise spend the turn on mana and cards. Hold counters on an opponent's turn when the table has a combo deck: see "Matchups".
 
@@ -240,7 +240,7 @@ The first mulligan is free (you see two 7-card hands). After that it is a London
 - **6 or 5 cards:** keep 2 or 3 lands (or one land and a fast mana) with two plays that cost 3 or less. **4 cards:** keep.
 - **A hand of expensive artifacts is a ship.** Blightsteel Colossus ({12}), Karn Liberated ({7}) and Meteor Golem ({7}) are Tinker targets, not turn-5 plays.
 - **Chrome Mox costs a card.** Keep it only when the hand has a spare nonartifact, nonland card to imprint, and let it make a colour you lack.
-- **Force of Will needs a second blue card in hand.** There are 18 blue cards in the 98, Force of Will and Force of Negation included.
+- **Force of Will needs a second blue card in hand.** There are 17 blue cards in the 98, Force of Will and Force of Negation included.
 - **Count white.** With 17 white land sources, a hand that needs Silence, Abolisher or Farewell wants a white source, and Near-Death Experience ({2}{W}{W}{W}) wants three.
 - **Best opening plays.** Mana Vault into a three-mana artifact on turn 1; Birds of Paradise or a Mox into Thrasios on turn 2; Mystic Remora on turn 1 when the table casts noncreature spells.
 
@@ -255,7 +255,7 @@ Example hands:
 
 ### What to tutor for
 
-Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). A fetchland, Urza's {5} ability or any other shuffle between the tutor and the draw loses the card.
+Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). A fetchland or any other shuffle between the tutor and the draw loses the card.
 
 - **Fblthp or Doctor Doom in hand or on the battlefield, no exile spell.** Demonic Consultation ({B}) is the cheapest; Vampiric Tutor, Demonic Tutor or Mystical Tutor ({U}, an instant or sorcery) find it. Tainted Pact ({1}{B}) if Consultation is gone, and it is the one to want with Doom.
 - **An exile spell in hand, no finisher.** Worldly Tutor ({G}, a creature, to the top) finds Fblthp or Doctor Doom; Demonic Tutor, Vampiric Tutor or Grim Tutor find either. The finishers are creatures, so Fierce Guardianship, Force of Negation and Dovin's Veto cannot counter them; the exile spell is the card they can stop. Add Lightning Greaves for Doom.
@@ -288,7 +288,7 @@ Find the piece you are missing, not the best card in the deck. Demonic Tutor, Gr
 ### Interaction on opponents' turns
 
 - **Fierce Guardianship** ({2}{U} instant, free while you control a commander): counter a noncreature spell. The best use is the spell that would stop your turn or win theirs.
-- **Force of Will** ({3}{U}{U}, or 1 life and exile a blue card from hand): counter any spell. The only free answer to a creature spell. There are 18 blue cards in the 98 to pitch.
+- **Force of Will** ({3}{U}{U}, or 1 life and exile a blue card from hand): counter any spell. The only free answer to a creature spell. There are 17 blue cards in the 98 to pitch.
 - **Force of Negation** ({1}{U}{U}; free only if it is not your turn, exiling a blue card): counter a noncreature spell and exile it. On your own turn it costs three mana.
 - **Counterspell** ({U}{U}): counter any spell.
 - **Dovin's Veto** ({W}{U}): counter a noncreature spell; it cannot be countered. The answer to a counterspell war.
