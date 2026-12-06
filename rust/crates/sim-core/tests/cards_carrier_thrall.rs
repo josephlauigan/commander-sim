@@ -11,7 +11,7 @@ use sim_core::engine::zones;
 const THRALL: &str = "Carrier Thrall";
 
 fn tbl() -> Game {
-    table(&["thraximundar", "yshtola", "sauron"])
+    table(&["emet_selch", "yshtola", "sauron"])
 }
 
 fn scions(g: &Game, p: PlayerId) -> Vec<PermId> {

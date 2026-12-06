@@ -67,6 +67,7 @@
 # 2026-12-05 (JD): Ur-Dragon: Lightning Bolt (`have`; no spares file, so it leaves), Worldly Tutor (`proxy`; his real copy stays in the Tymna/Thrasios deck) and Old Gnawbone (`proxy`) out for Nibelheim Aflame, Gamble and Isshin, Two Heavens as One (`have`); his choice, not simulated. Nibelheim Aflame and Gamble were `have` in the Thraximundar deck until the 2026-12-04 change took them out of it, so each moves with no double count.
 # 2026-12-05 (JD): Karn, Gilded Guardian: Giver of Runes (`proxy`; his real copy stays in the Ur-Dragon deck), Solitude (`proxy`) and Tainted Pact (`proxy`; his real copy stays in the Tymna/Thrasios deck) out for Hexing Squelcher and Nicol Bolas, Dragon-God (`have`; both left the Thraximundar deck on 2026-12-04) and An Offer You Can't Refuse (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change); his choice, not simulated.
 # 2026-12-05 (JD): Gix: Go for the Throat, Jet Medallion and Sword of Light and Shadow (all `proxy`, all leave) out for Varragoth, Bloodsky Sire (`have`), Priest of Gix (his copy, `have`; it left the Thraximundar deck's records in the Emet-Selch change) and Liliana, the Last Hope (`proxy`, PROVISIONAL: it was a proxy in the Thraximundar deck, which dropped it in the Emet-Selch change; JD did not say whether he owns it); his choice, not simulated.
+# 2026-12-05 (JD): the deck key `thraximundar` is now `emet_selch` (a rename: the table `[deck.thraximundar]` is `[deck.emet_selch]`; no card or status changes).
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 
@@ -154,7 +155,7 @@ proxy = [
 ]
 missing = []
 
-[deck.thraximundar]
+[deck.emet_selch]
 confirmed = "2026-12-03"
 have = [
   "Alpharael, Dreaming Acolyte",

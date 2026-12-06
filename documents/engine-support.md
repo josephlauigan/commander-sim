@@ -153,19 +153,19 @@ The AI loops only when it kills the last opponent, or with Clock out, or with on
 - Urza's Incubator: the simulator's AI names the creature type that is most common in the deck, which is Golem here, not Eldrazi, until the Karn engine work lands.
 - Karn, Living Legacy is not modelled yet (Unmodeled: a stub record with her three abilities unparsed). The simulator plays her without her abilities (no Powerstone, no dig, no emblem). Her -1 is paid from Karn's upkeep mana, which lasts the turn, and from Powerstones. Practice mode does not offer a person any of her abilities yet, so at a real table she does all of this and in the simulator's practice mode she is a {4} planeswalker with no activations.
 
-## Thraximundar
+## Emet-Selch
 
-Deck document: `decklists/JD/thraximundar_sacrifice.md`.
+Deck document: `decklists/JD/emet_selch_sacrifice.md`.
 
 ### Header row
 
-- Deck key `thraximundar`; plan `data/plans/thraximundar.toml`; model coverage from `scripts/cardgen audit --mine`
+- Deck key `emet_selch` (`thraximundar` until 2026-12-05); plan `data/plans/emet_selch.toml`; model coverage from `scripts/cardgen audit --mine`
 
 ### Section "What the simulator cannot do yet"
 
 - **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
 - **Eldrazi Monument's AI numbers are provisional too,** and so are the Stairwell's with it: when to cast the Monument, which creature it sacrifices and when to let the Stairwell go have not been tuned by a paired run.
-- **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `data/plans/thraximundar.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
+- **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `data/plans/emet_selch.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
 - **Rest in Peace and Hushbringer** blank every card that triggers on a sacrifice (Mirkwood Bats, Susurian Voidborn's death drain for a sacrificed creature): the engine skips the sacrifice event on that death path.
 - **Mikaeus's undying on a commander.** The simulator returns Emet-Selch through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder

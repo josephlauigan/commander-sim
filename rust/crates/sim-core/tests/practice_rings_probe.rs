@@ -32,7 +32,7 @@ const P1: PlayerId = PlayerId(1);
 /// the decks with Rings of Brighthearth (karn, thanos) or Peter Parker's Camera (sauron) first, then the rest: a card
 /// added to any of them later is covered too
 const DECKS: &[&str] =
-    &["karn", "alela", "cloud", "galadriel", "sheoldred", "thraximundar", "tymna_thrasios", "urdragon", "yshtola"];
+    &["karn", "alela", "cloud", "galadriel", "sheoldred", "emet_selch", "tymna_thrasios", "urdragon", "yshtola"];
 
 /// where the ability is used from
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -444,10 +444,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ),
     ("urdragon: Niv-Mizzet, the Firemind #0", "a setting (where its pings go), not an ability"),
     (
-        "thraximundar: Bolas's Citadel #0",
+        "emet_selch: Bolas's Citadel #0",
         "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",
     ),
-    ("thraximundar: Phyrexian Tower #0", "a mana ability (rule 605): Rings does not copy it"),
+    ("emet_selch: Phyrexian Tower #0", "a mana ability (rule 605): Rings does not copy it"),
 ];
 
 /// both boards: a key is bad if either board shows it unanswered, offered if either board offers it

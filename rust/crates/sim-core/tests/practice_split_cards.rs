@@ -101,7 +101,7 @@ fn strider_and_goat(g: &mut Game) -> (PermId, PermId) {
 
 #[test]
 fn a_person_sacrifices_another_creature_to_woe_strider_and_scries() {
-    let mut g = main_table("thraximundar");
+    let mut g = main_table("emet_selch");
     let (strider, goat) = strider_and_goat(&mut g);
     seat(&mut g, P0, vec![]);
     assert_eq!(abilities_of(&mut g, P0, strider).unwrap().len(), 1, "listed");
@@ -124,7 +124,7 @@ fn a_person_sacrifices_another_creature_to_woe_strider_and_scries() {
 
 #[test]
 fn woe_strider_cannot_sacrifice_itself() {
-    let mut g = main_table("thraximundar");
+    let mut g = main_table("emet_selch");
     let (strider, goat) = strider_and_goat(&mut g);
     sim_core::engine::zones::die(&mut g, goat, "sac").unwrap();
     seat(&mut g, P0, vec![]);
