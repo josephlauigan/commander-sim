@@ -166,6 +166,19 @@ Trigger order and timing:
   `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; audit/trostani/FINDINGS.md:216.
 - T6c - a targeted trigger with no legal target when the batch began that gains one mid-batch (CR 603.3d) is not probed on the fast
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
+- T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
+  (CR 601.2c, 603.3c, 603.3d, 608.2b). Step 2a-5a (the core) adds `engine/choice.rs` (`TrigChoice`, `Spec`, `Slot`), the
+  `stack::target_window` helper, the choose pass after the person orders their triggers, the mirror on `StackItem.ctx.target`,
+  and the `Game::ttgt_full` flag (off: the no-response path chooses as the trigger resolves, as before), and converts 16
+  exemplar hooks (`impls/push_choice.rs`). The other targeted and modal hooks (143 cards) sit in `tests/push_choice_exempt.txt`
+  as `pending 2a-5:` until the sweep PRs 2a-5b to 2a-5i; the flip PR (2a-5z) sets the flag and asserts none is left. Named limits
+  accepted by JD: L1 a graveyard-card target that leaves and returns while the trigger waits is the same card (no zone-change
+  identity for cards); L2 a copy keeps its original's targets (a person is not offered new ones, step 2d; the AI never takes
+  them); L3 "becomes the target" effects (ward, Phantasmal Image) on a hand-written trigger's targets stay at resolution until 2f;
+  L4 retargeting a hand-written trigger: the AI's Redirect Lightning still redirects only compiled abilities and a person's
+  Deflecting Swat finds no new target for one (`protect.rs:85`); L5 an `EtbOnce` item bundles a card's tag-driven enter abilities
+  into one stack item (CR 608.2b and 603.3d applied per ability inside it); L6 Outlaws' Merriment's random mode is drawn at
+  resolution (in no deck). Status: in progress (2a-5a core built). Source: audit/gix/FINDINGS.md "T-tgt".
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
   Includes Gleaming Splendor, wrong in both directions: `zones::draw` fires one Draw event per card and inside a resolution they
@@ -327,9 +340,9 @@ Casting, costs, mana:
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
   Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; audit/trostani/FINDINGS.md:222-225.
-- REAPER-KING - Reaper King's selected target is absent from its stack context (hidden from responses and redirects), and Living Death
-  returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks: karn_gilded. Status: ticket;
-  plan item 2e. Source: `adv2_reaper_king.rs:576,590`.
+- REAPER-KING - Living Death returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks:
+  karn_gilded. Status: ticket; plan item 2e. Source: `adv2_reaper_king.rs:590`. Reaper King's selected target in its stack context
+  is closed by T-tgt step 2a-5a (the stack item carries it; `adv2_reaper_king.rs:576` passes).
 - DIAMOND-MARE - three bugs: `spell_has_color` ignores devoid (gains life for a colourless spell), a prepared Bloodletting cast fires no
   cast event and misses the Mare's life gain, and a fused Wear // Tear is read as red only. Decks: sheoldred (Diamond Mare, Leech
   Collector). Status: open. Source: `adv_diamond_mare.rs:313,338,593`.

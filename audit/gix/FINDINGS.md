@@ -34,6 +34,14 @@ is a named constant or a heuristic that no sim has tuned. The first paired run's
 - **Fell the Profane // Fell Mire:** the AI plays it as a land only when short of lands (the shared modal-land rule
   `t6_lands::mdfc_land_opt`) and pays the 3 life by the shared land-payment rule.
 
+## Targets chosen as triggers go on the stack (T-tgt, step 2a-5a)
+
+Gix's own hook has no target or mode choice, so it is not converted and is not in `impls/push_choice.rs`. What changes for this deck's opponents and for the
+discard engine's own payoffs: Feast of Sanity's "1 damage to any target" now names its target when the trigger goes on the
+stack and checks it again as it resolves (CR 601.2c, 608.2b); with the target gone, neither the damage nor the life gain
+happens. The AI's choice is the one it made before, taken earlier. The `Game::ttgt_full` flag stays off until the flip PR, so
+sims on the no-response path are unchanged; the stack path (a person seated) already chooses at the push.
+
 ## Accepted limitations
 
 JD accepted these on 2026-12-02 (named limits L1, L6, L7, L8b, L9, L-A, L-F, L-C1, L-C2 and the Lantern policy reach this list; JD re-accepted L9 and the Lantern policy on 2026-12-03 when Tergrid came back; the
