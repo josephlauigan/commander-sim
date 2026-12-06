@@ -92,7 +92,6 @@ Retreat to Kazandu | [fixture] No land enters after this permanent is installed;
 Return Upon the Tide | [fixture] This nonpermanent control returns Grave Titan, whose Zombie ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Righteous Valkyrie | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another Angel or Cleric you control enters, you gain life equal to that creature's toughness.
 Riveteers Overlook | [deferred] Its entry sacrifice/search is unmodelled on play_land_card: only lr/lrt tags exist; no LandEtb payload runs without Elesh.
-Rooftop Assassin | [fixture] No opposing creature has been dealt damage this turn; no legal target for its entry trigger.
 Sakashima's Student | [fixture] As-enters copy replacement may choose the added Elesh body; live versus inert same-body control agrees. Copy choice is not being blanked.
 Sarkhan, Soul Aflame | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a Dragon you control enters, you may have Sarkhan become a copy of it until end of turn, except its name is Sarkhan, Soul Aflame and it's legendary in addition to its other types.
 Satoru, the Infiltrator | [deferred] The current hook rejects every cast entry via last_cast_etb; Oracle also permits zero-mana casts, which this census uses. That branch is unmodelled.
@@ -105,6 +104,7 @@ Sigarda's Aid | [fixture] No qualifying subsequent entrant after this source; gu
 Single Combat | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Sporemound | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Springheart Nantuko | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
+Starscape Cleric | [fixture] The census casts it without paying offspring, and offspring is not modelled (Partial), so its conditional token-copy trigger never fires.
 Syphon Mind | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Tainted Observer | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, you may pay {2}. If you do, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)
 Tannuk, Memorial Ensign | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
@@ -123,6 +123,7 @@ Torment of Hailfire | [fixture] Extra opposing Elesh body changes AI choices or 
 Valakut Exploration | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Vampire Socialite | [fixture] No opponent has lost life this turn; its own intervening-if entry trigger does not fire.
 Vicious Rumors | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
+Rewrite Regrets | [fixture] This sorcery returns Grave Titan, whose own entry makes Zombies and is correctly suppressed by opposing Elesh; Empower Jace 2 is not an enters trigger and still creates one Jace with two loyalty.
 Victimize | [fixture] This nonpermanent control returns creatures with their own ETBs, which are correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Warleader's Call | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control enters, this enchantment deals 1 damage to each opponent.
 Weftstalker Ardent | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature or artifact you control enters, this creature deals 1 damage to each opponent.

@@ -1,6 +1,6 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
 # policy (ai/plans.rs `config`). JD's Trostani, Selesnya's Voice deck (key `trostani`, tiers t3-t4:
-# decklists/JD/trostani-selesnya-counters-blink.md, Selesnya counters, blink and lifegain). The plan: mana first, then Trostani or
+# decklists/JD/trostani_counters.md, Selesnya counters, blink and lifegain). The plan: mana first, then Trostani or
 # Emiel, then the counter multipliers (Doubling Season, Branching Evolution, Innkeeper's Talent), then creatures that enter
 # with counters; the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), with Craterhoof
 # Behemoth for a wide board. The deck has no infinite line.

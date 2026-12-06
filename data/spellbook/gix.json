@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-02",
+  "fetched": "2026-12-04",
   "deck": "gix",
   "commanders": [
     "Gix, Yawgmoth Praetor"
   ],
-  "request_sha256": "80865383cd45a559b593483cd0e5f18d6e44e2a718323a90a8369aefe3715b29",
+  "request_sha256": "77021c1dd88d6d877eada4129b2e44597e14a835006928ad4c35ddda830d96c7",
   "identity": "B",
   "included": [],
   "included_by_changing_commanders": [],
@@ -38,40 +38,9 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47577,
+      "popularity": 47740,
       "missing": [
         "Peer into the Abyss"
-      ]
-    },
-    {
-      "id": "2612-5035",
-      "cards": [
-        {
-          "name": "Mirkwood Bats",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Plague of Vermin",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Each opponent loses the game",
-        "Near-infinite creature tokens",
-        "Near-infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "You have the highest life total.",
-      "mana": "{6}{B}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 6482,
-      "missing": [
-        "Plague of Vermin"
       ]
     },
     {
@@ -98,7 +67,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4098,
+      "popularity": 4108,
       "missing": [
         "Crackdown Construct"
       ]
@@ -128,7 +97,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1937,
+      "popularity": 1943,
       "missing": [
         "Requiem Monolith"
       ]
@@ -160,7 +129,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1853,
+      "popularity": 1859,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -187,7 +156,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 725,
+      "popularity": 728,
       "missing": [
         "Ashiok, Wicked Manipulator"
       ]
@@ -218,7 +187,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 465,
+      "popularity": 468,
       "missing": [
         "Tombstone Stairwell"
       ]
@@ -245,7 +214,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 388,
+      "popularity": 389,
       "missing": [
         "Ashiok, Wicked Manipulator"
       ]
@@ -272,7 +241,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 323,
+      "popularity": 325,
       "missing": [
         "Umbilicus"
       ]
@@ -304,7 +273,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 315,
+      "popularity": 314,
       "missing": [
         "Lich's Mastery"
       ]
@@ -331,7 +300,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 304,
+      "popularity": 306,
       "missing": [
         "Blood Clock"
       ]

@@ -45,7 +45,7 @@ Then `## Mana` (counts that match the list) and `## Bracket and Rule 0` (keep th
 ## Decks and tiers
 | Deck key | File | Tiers | Opponents to cover |
 |---|---|---|---|
-| sheoldred | sheoldred-mono-black.md | t3, t4 | t3: atraxa, aurelia, korvold, marwyn, tergrid; t4: as above |
+| sheoldred | sheoldred_drain.md | t3, t4 | t3: atraxa, aurelia, korvold, marwyn, tergrid; t4: as above |
 | yshtola | yshtola-esper-drain.md | t5 | t5: as above |
 
 (The full pool keys are in `data/decks.json` `.pool[] | {key, tier}`.)

@@ -538,7 +538,7 @@ fn adv_bitterblossom_at_one_life_kills_its_controller_at_upkeep() {
 
 #[test]
 fn adv_bitterblossom_and_bearer_in_a_four_player_game_only_the_controllers_upkeep() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa", "gix"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch", "gix"], 7, 40);
     perm(&mut g, P1, BLOSSOM);
     perm(&mut g, P1, BEARER);
     for p in [P0, P2, P3()] {
@@ -575,7 +575,7 @@ fn adv_bitterbloom_bearer_is_a_faerie_rogue_with_flash_and_flying() {
 #[test]
 fn adv_mirkwood_bats_drains_each_opponent_for_a_bitterblossom_token_and_is_mandatory() {
     // Mirkwood Bats: "Whenever you create or sacrifice a token, each opponent loses 1 life." No "may", no target.
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch"], 7, 40);
     perm(&mut g, P0, "Mirkwood Bats");
     perm(&mut g, P0, BLOSSOM);
     let _h = person(&mut g, P0, |_, _| Some(1)); // a "no" to anything it is asked
@@ -706,7 +706,7 @@ fn adv_chupacabra_with_panharmonicon_each_instance_destroys_a_creature() {
 
 #[test]
 fn adv_chupacabra_the_ai_picks_the_best_creature_of_several_opponents() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch"], 7, 40);
     let small = perm(&mut g, P1, "Llanowar Elves");
     let big = perm(&mut g, P2, "Grave Titan");
     perm(&mut g, P0, CHUPACABRA);
@@ -780,7 +780,7 @@ fn adv_sword_real_combat_unblocked_gains_three_once_returns_one_and_pumps_the_da
 // ================================================================== 6. the person paths of the probe
 #[test]
 fn adv_falkenrath_the_ai_drains_an_opponent_never_itself_and_a_person_at_another_seat_is_not_asked() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch"], 7, 40);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }
@@ -1120,7 +1120,7 @@ fn adv_sangromancer_the_ai_still_gains_three_for_a_discard() {
 
 #[test]
 fn adv_blightspeaker_a_person_names_the_player() {
-    let mut g = table_with(&["gix", "sheoldred", "marchesa"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred", "emet_selch"], 7, 40);
     let b = perm(&mut g, P0, "Blightspeaker");
     let h = use_ability(&mut g, P0, b, "", last_player);
     assert_eq!(g.player(P2).life, 39, "the person named the last player: {:?} {:?}", g.log, questions(&h));
@@ -1260,12 +1260,16 @@ fn person_scry_answering_zero_keeps_the_old_order() {
 }
 
 #[test]
-fn adv_the_guide_says_drana_is_approximate_with_the_l4_wording_and_lists_no_full_auto_cards() {
-    let path = sim_core::testkit::data_dir().parent().unwrap().join("decklists/JD/gix-discard-engine-evasive-swarm.md");
-    let text = std::fs::read_to_string(path).unwrap();
+fn adv_the_engine_document_says_drana_is_approximate_with_the_l4_wording_and_lists_no_full_auto_cards() {
+    // Engine statuses live in documents/engine-support.md, not in the deck guide (JD, 2026-12-03).
+    let root = sim_core::testkit::data_dir().parent().unwrap().to_path_buf();
+    let doc = std::fs::read_to_string(root.join("documents/engine-support.md")).unwrap();
+    let text = doc.split("\n## Gix\n").nth(1).unwrap().split("\n## ").next().unwrap();
     assert!(text.contains("Drana, Liberator of Malakir (Approximate)"), "the status line");
     assert!(text.contains("arrive after this") && text.contains("regular damage"), "L4 wording");
     assert!(!text.contains("Full-auto"), "no Full-auto cards are left in the Gix list");
+    let guide = std::fs::read_to_string(root.join("decklists/JD/gix_discard.md")).unwrap();
+    assert!(!guide.contains("Approximate") && !guide.contains("Full-auto"), "the deck guide carries no engine status");
 }
 
 #[test]

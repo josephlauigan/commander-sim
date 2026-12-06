@@ -148,7 +148,7 @@ fn name_to_find(g: &Game, p: PlayerId) -> Option<String> {
 
 /// the effect of the exile spell `consult` (Consultation, else Pact) as it resolves for the AI: the outlet is read now
 fn resolve_exiler(g: &mut Game, p: PlayerId, consult: bool) {
-    let live = repl::labman(g, p);
+    let live = super::library_out::outlet_live(g, p);
     if !live {
         crate::glog!(g, "    {}'s outlet is gone: the library is not exiled", g.player(p).name);
     }
@@ -202,7 +202,7 @@ fn gate(g: &Game, p: PlayerId) -> bool {
 }
 
 /// the exile spells p could cast now, cheapest first (Consultation before Pact): Pact only with no repeated name in the library
-fn exilers(g: &Game, p: PlayerId) -> Vec<CardId> {
+pub(crate) fn exilers(g: &Game, p: PlayerId) -> Vec<CardId> {
     let mut v: Vec<CardId> = hand_proper(g, p)
         .into_iter()
         .filter(|&c| matches!(name(g, c), CONSULT | PACT) && castable(g, p, c, "hand"))
@@ -452,7 +452,7 @@ fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<
 /// how much the table wants to counter Demonic Consultation or Tainted Pact (`spell_imp`): with a live outlet its caster's next
 /// draw wins (a win spell: 9), else nothing, as before the spells had a resolution. Only public state is read: the battlefield
 fn exile_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
-    if repl::labman(g, p) { WIN_IMP } else { 0.0 }
+    if super::library_out::outlet_live(g, p) { WIN_IMP } else { 0.0 }
 }
 
 /// the same for Brainstorm and Visions of Beyond (`spell_imp`): with a live outlet and an empty library the draw wins; else the

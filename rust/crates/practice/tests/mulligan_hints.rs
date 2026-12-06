@@ -135,7 +135,7 @@ fn thanos_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
             "Mana Vault",
             "Lotus Petal",
             "Demonic Tutor",
-            "Thassa's Oracle",
+            "Doctor Doom, Unrivaled",
             "Basalt Monolith",
             "Walking Ballista",
         ],
@@ -176,7 +176,7 @@ fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
         "urdragon",
         &[
             "Sokenzan, Crucible of Defiance",
-            "Lightning Bolt",
+            "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
             "Rhystic Study",
@@ -315,8 +315,8 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
             "Swamp",
             "Demonic Tutor",
             "Dark Ritual",
-            "Gray Merchant of Asphodel",
-            "Read the Bones",
+            "Bloodthirsty Conqueror",
+            "Phyrexian Arena",
             "Night's Whisper",
         ],
     );
@@ -332,7 +332,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_thrasios", "karn_gilded", "sheoldred", "marchesa", "urdragon", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_thrasios", "karn_gilded", "sheoldred", "emet_selch", "urdragon", "kraum-tymna-blue-breach-midrange"]
     {
         let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
         let mut seats: Vec<String> = vec![deck.to_string()];
@@ -435,7 +435,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "Steam Vents",
             "Tundra",
             "Tropical Island",
-            "Lightning Bolt",
+            "Gamble",
             "Summon: Bahamut",
             "Rhystic Study",
             "Sneak Attack",

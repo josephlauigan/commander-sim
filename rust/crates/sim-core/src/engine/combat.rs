@@ -744,7 +744,7 @@ pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
 /// p's attack on d: blocks, then combat damage. Returns the attackers that connected. Python's `resolve_combat`.
 pub fn resolve_combat(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, unbl: &[PermId]) -> Res<Vec<PermId>> {
     let mut tot = 0;
-    let r = resolve_combat_inner(g, p, atk, d, unbl, &mut tot);
+    let r = resolve_combat_inner(g, p, atk, d, unbl, &mut tot, None);
     crate::glog!(
         g,
         "  {} attacks {} with {} creature(s): {} damage (life now {})",
@@ -872,6 +872,7 @@ fn resolve_combat_inner(
     d: PlayerId,
     unbl: &[PermId],
     tot: &mut i32,
+    pending: Option<&mut Vec<DamageCombat>>,
 ) -> Res<Vec<PermId>> {
     step_priority(g, "attackers", Some(d), atk)?; // the declare attackers step's priority
     if g.end_combat {
@@ -896,7 +897,7 @@ fn resolve_combat_inner(
         crate::impls::cloud::force_blocks(g, d, &atk, unbl, &mut assign); // Magitek Scythe: must be blocked if able
         assign
     };
-    resolve_blocks(g, p, atk, d, assign, tot)
+    resolve_blocks_inner(g, p, atk, d, assign, tot, pending)
 }
 
 /// --- phase4-search-b: p's attack on d once d's blocks are declared (`assign`): the blocks' card code, then
@@ -905,10 +906,48 @@ fn resolve_combat_inner(
 pub fn resolve_blocks(
     g: &mut Game,
     p: PlayerId,
+    atk: Vec<PermId>,
+    d: PlayerId,
+    assign: Vec<(PermId, PermId)>,
+    tot: &mut i32,
+) -> Res<Vec<PermId>> {
+    resolve_blocks_inner(g, p, atk, d, assign, tot, None)
+}
+
+// Only a combat with Fblthp needs to defer damage until every defender has declared blocks.
+struct DamageCombat {
+    d: PlayerId,
+    atk: Vec<PermId>,
+    assign: Vec<(PermId, PermId)>,
+    ringblk: Vec<PermId>,
+    to_walker: Vec<(PermId, PermId)>,
+}
+struct DamageStep {
+    first: bool,
+    first_strikers: Vec<PermId>,
+    marked: Vec<(PermId, i32)>,
+}
+impl DamageStep {
+    fn hits(&self, g: &Game, m: PermId) -> bool {
+        if self.first {
+            self.first_strikers.contains(&m)
+        } else {
+            !self.first_strikers.contains(&m) || double_strike(g, m)
+        }
+    }
+    fn marked(&self, m: PermId) -> i32 {
+        self.marked.iter().filter(|x| x.0 == m).map(|x| x.1).ssum()
+    }
+}
+
+fn resolve_blocks_inner(
+    g: &mut Game,
+    p: PlayerId,
     mut atk: Vec<PermId>,
     d: PlayerId,
     mut assign: Vec<(PermId, PermId)>,
     tot: &mut i32,
+    pending: Option<&mut Vec<DamageCombat>>,
 ) -> Res<Vec<PermId>> {
     cardcode::blocks_hooks(g, p, &atk, d, &mut assign)?; // card code that changes blocks
     for &(a, b) in &assign.clone() {
@@ -967,22 +1006,50 @@ pub fn resolve_blocks(
             last_chance(g, d)?; // lethal coming: Teferi's Protection
         }
     }
+    let damage = DamageCombat { d, atk, assign, ringblk, to_walker };
+    if let Some(pending) = pending {
+        pending.push(damage);
+        return Ok(vec![]);
+    }
+    resolve_damage(g, p, &damage, tot, None)
+}
+
+fn resolve_damage(
+    g: &mut Game,
+    p: PlayerId,
+    damage: &DamageCombat,
+    tot: &mut i32,
+    mut damage_step: Option<&mut DamageStep>,
+) -> Res<Vec<PermId>> {
+    let DamageCombat { d, atk, assign, ringblk, to_walker } = damage;
+    let d = *d;
+    let blocker_of = |assign: &[(PermId, PermId)], a: PermId| assign.iter().find(|x| x.0 == a).map(|x| x.1);
     let mut judged: Vec<PermId> = vec![]; // --- cloud-gaps: creatures whose damage Judgment of Alexander prevented
     let mut conn = vec![];
     g.resolving += 1; // combat damage is dealt at once: its triggers wait
     let r = (|| -> Res {
-        for &a in &atk {
-            if !g.perm(a).on_bf || !g.player(d).alive {
+        for &a in atk {
+            if !g.perm(a).on_bf
+                || !g.player(d).alive
+                || (damage_step.is_some() && (g.perm(a).phased || g.perm(a).owner != p))
+            {
+                continue;
+            }
+            let a_hits = damage_step.as_ref().is_none_or(|step| step.hits(g, a));
+            let b_hits = blocker_of(assign, a)
+                .is_some_and(|b| g.perm(b).on_bf && damage_step.as_ref().is_none_or(|step| step.hits(g, b)));
+            if !a_hits && !b_hits {
                 continue;
             }
             // lifelink gains of this attacker, one per damage step: what its damage to a blocker, a planeswalker, a battle or
             // a creature it is redirected to adds up to, gained with its damage to the player in the same step
             // (CR 119.9, 702.15e: one source, one event), or on its own after it; `la0` is its lifelink as the step began
-            let (la0, twice_ok) = (crate::engine::life::has_lifelink(g, a), double_strike(g, a));
+            let (la0, twice_ok) =
+                (crate::engine::life::has_lifelink(g, a), damage_step.is_none() && double_strike(g, a));
             let twice_ok = twice_ok && blocker_of(&assign, a).is_none();
             let mut ll_carry = [0i32; 2];
-            let mut ap = epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
-            if repl::source_prevented(g, a) || repl::dovin(g, a) {
+            let mut ap = epow(g, a).saturating_mul(if damage_step.is_none() && double_strike(g, a) { 2 } else { 1 });
+            if !a_hits || repl::source_prevented(g, a) || repl::dovin(g, a) {
                 ap = 0; // Old Fat Spider's chapter II, Dovin's lock
             }
             let fs = crate::impls::kuja::flare_star(g, Some(a)); // Trance Kuja: a Wizard's damage is doubled
@@ -998,30 +1065,36 @@ pub fn resolve_blocks(
                     if tr { ap } else { 0 } // its blocker is gone: still blocked (trample: all to the player)
                 }
                 Some(b) => {
-                    let (bt, at) = (etgh(g, b), etgh(g, a)); // before wither's -1/-1 counters go on either creature
+                    let (bt, at) = (
+                        etgh(g, b).saturating_sub(damage_step.as_ref().map_or(0, |step| step.marked(b))),
+                        etgh(g, a).saturating_sub(damage_step.as_ref().map_or(0, |step| step.marked(a))),
+                    );
+                    let blocker_power = |g: &Game| if b_hits { epow(g, b) } else { 0 };
                     let t0 = crate::impls::t0_giada::combat_proof;
                     let gs = crate::impls::t3_aurelia::gisela_scale; // Gisela, Blade of Goldnight
-                    let mut a_dies = (gs(
-                        g,
-                        p,
-                        epow(g, b)
-                            .saturating_mul(crate::impls::kuja::flare_star(g, Some(b)))
-                            .saturating_mul(fiery(g, d))
-                            .saturating_mul(crate::engine::life::stagger_mult(g, p)),
-                    ) >= etgh(g, a)
-                        || g.perm(b).dt)
+                    let mut a_dies = (damage_step.is_none() || blocker_power(g) > 0)
+                        && (gs(
+                            g,
+                            p,
+                            blocker_power(g)
+                                .saturating_mul(crate::impls::kuja::flare_star(g, Some(b)))
+                                .saturating_mul(fiery(g, d))
+                                .saturating_mul(crate::engine::life::stagger_mult(g, p)),
+                        ) >= if damage_step.is_some() { at } else { etgh(g, a) }
+                            || g.perm(b).dt)
                         && !protected_from(g, a, colors_of(g, b))
                         && !repl::no_damage(g, a)
                         && !t0(g, a);
                     if repl::source_prevented(g, b) {
                         a_dies = false;
                     }
-                    let mut b_dies = (gs(
-                        g,
-                        d,
-                        ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)),
-                    ) >= bt
-                        || g.perm(a).dt)
+                    let mut b_dies = (damage_step.is_none() || ap > 0)
+                        && (gs(
+                            g,
+                            d,
+                            ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)),
+                        ) >= bt
+                            || g.perm(a).dt)
                         && !protected_from(g, b, colors_of(g, a))
                         && !repl::no_damage(g, b)
                         && !t0(g, b);
@@ -1034,14 +1107,35 @@ pub fn resolve_blocks(
                     if b_dies && crate::impls::t0_captain::sac_creature(g, d, b, ap) {
                         b_dies = false; // Heroic Sacrifice: the damage goes to the chosen creature
                     }
-                    jit_cov = crate::impls::kr_model::jitte_pair(g, a, b)?; // Umezawa's Jitte, before anything dies
+                    if let Some(step) = damage_step.as_ref() {
+                        let s = usize::from(!step.first);
+                        let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
+                        for (src, to, amount) in [(a, b, ap), (b, a, blocker_power(g))] {
+                            if amount > 0
+                                && !fogged
+                                && !repl::source_prevented(g, src)
+                                && !repl::no_damage(g, to)
+                                && !t0(g, to)
+                                && !protected_from(g, to, colors_of(g, src))
+                                && !cardcode::prot_vs(g, to, src)
+                            {
+                                let mut cover = [false; 2];
+                                crate::impls::kr_model::jitte_steps(g, src, &mut cover, &[s])?;
+                                if src == a {
+                                    jit_cov = cover;
+                                }
+                            }
+                        }
+                    } else {
+                        jit_cov = crate::impls::kr_model::jitte_pair(g, a, b)?;
+                    } // Umezawa's Jitte, before anything dies
                     let (fa, fb) = (first_strike(g, a), first_strike(g, b));
                     // --- Tiers 4/5 (krenko): Sting, the Glinting Dagger (blocking or blocked by a Goblin or Orc)
                     let sting = crate::impls::t45_krenko::sting_first_strike;
                     let (fa, fb) = (fa || sting(g, a, b), fb || sting(g, b, a));
-                    if fa && !fb && b_dies {
+                    if damage_step.is_none() && fa && !fb && b_dies {
                         a_dies = false; // first strike kills the blocker first
-                    } else if fb && !fa && a_dies {
+                    } else if damage_step.is_none() && fb && !fa && a_dies {
                         b_dies = false;
                     }
                     let excess = if tr { (ap_raw.saturating_sub(bt)).max(0).saturating_mul(fs) } else { 0 };
@@ -1056,25 +1150,28 @@ pub fn resolve_blocks(
                     if ap > 0 && cardcode::kaldra_exile(g, a, b)? {
                         b_dies = false; // Sword of Kaldra: exiles what it damages
                     }
-                    if epow(g, b) > 0 && g.perm(a).on_bf && cardcode::kaldra_exile(g, b, a)? {
+                    if blocker_power(g) > 0 && g.perm(a).on_bf && cardcode::kaldra_exile(g, b, a)? {
                         a_dies = false;
                     }
                     if ap > 0 && !repl::no_damage(g, b) {
                         crate::impls::newcards_b::cecil_deals(g, a, ap)?; // Cecil, Dark Knight: Darkness
                     }
-                    if epow(g, b) > 0 && !repl::no_damage(g, a) {
-                        crate::impls::newcards_b::cecil_deals(g, b, epow(g, b))?;
+                    if blocker_power(g) > 0 && !repl::no_damage(g, a) {
+                        crate::impls::newcards_b::cecil_deals(g, b, blocker_power(g))?;
                     }
                     if ap > 0 && !repl::no_damage(g, b) && !t0(g, b) && !repl::source_prevented(g, b) {
                         crate::impls::t0_giada::damaged(g, b, ap)?; // Metropolis Reformer
                     }
-                    if epow(g, b) > 0 && !repl::no_damage(g, a) && !t0(g, a) && !repl::source_prevented(g, a) {
-                        crate::impls::t0_giada::damaged(g, a, epow(g, b))?;
+                    if blocker_power(g) > 0 && !repl::no_damage(g, a) && !t0(g, a) && !repl::source_prevented(g, a) {
+                        crate::impls::t0_giada::damaged(g, a, blocker_power(g))?;
                     }
                     // --- Tiers 4/5 (urza-yawgmoth): wither: the damage is -1/-1 counters, on a creature it kills too
                     // (Necroskitter sees them); a first striker that kills its foe takes none
-                    let bp = epow(g, b);
-                    for (src, to, k, hits) in [(a, b, ap, !(fb && !fa && a_dies)), (b, a, bp, !(fa && !fb && b_dies))] {
+                    let bp = blocker_power(g);
+                    for (src, to, k, hits) in [
+                        (a, b, ap, !(damage_step.is_none() && fb && !fa && a_dies)),
+                        (b, a, bp, !(damage_step.is_none() && fa && !fb && b_dies)),
+                    ] {
                         if hits && k > 0 && kw(g, src, "wither") && !kw(g, src, "infect") && !repl::no_damage(g, to) {
                             repl::put_plus(g, to, -k);
                         }
@@ -1086,8 +1183,8 @@ pub fn resolve_blocks(
                     let (la, lb) = (crate::engine::life::has_lifelink(g, a), crate::engine::life::has_lifelink(g, b));
                     if la || lb {
                         let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
-                        let hits_a = !(fb && !fa && a_dies) && !zil && !fogged;
-                        let hits_b = !(fa && !fb && b_dies) && !fogged;
+                        let hits_a = !(damage_step.is_none() && fb && !fa && a_dies) && !zil && !fogged;
+                        let hits_b = !(damage_step.is_none() && fa && !fb && b_dies) && !fogged;
                         let counters = |g: &Game, src: PermId| kw(g, src, "wither") || kw(g, src, "infect");
                         let to_b = if hits_a
                             && !repl::no_damage(g, b)
@@ -1108,7 +1205,7 @@ pub fn resolve_blocks(
                             // trample: the blocker takes what the player does not
                             strikes(
                                 ap.saturating_sub(excess),
-                                double_strike(g, a) && !tr,
+                                damage_step.is_none() && double_strike(g, a) && !tr,
                                 |x| (cnt && x >= bt) || (!ind && (x >= bt || dt)),
                                 |x| one(g, x),
                             )
@@ -1122,7 +1219,7 @@ pub fn resolve_blocks(
                             && !cardcode::prot_vs(g, a, b)
                             && !repl::source_prevented(g, b)
                         {
-                            let pw = epow(g, b).saturating_mul(crate::impls::kuja::flare_star(g, Some(b)));
+                            let pw = blocker_power(g).saturating_mul(crate::impls::kuja::flare_star(g, Some(b)));
                             let one = |g: &Game, x: i32| {
                                 gs(
                                     g,
@@ -1134,8 +1231,8 @@ pub fn resolve_blocks(
                             let (cnt, dt, ind) =
                                 (counters(g, b), g.perm(b).dt, crate::engine::values::indestructible(g, a));
                             strikes(
-                                pw.saturating_mul(if double_strike(g, b) { 2 } else { 1 }),
-                                double_strike(g, b),
+                                pw.saturating_mul(if damage_step.is_none() && double_strike(g, b) { 2 } else { 1 }),
+                                damage_step.is_none() && double_strike(g, b),
                                 |x| (cnt && x >= at) || (!ind && (x >= at || dt)),
                                 |x| one(g, x),
                             )
@@ -1148,6 +1245,30 @@ pub fn resolve_blocks(
                         }
                     }
                     crate::impls::t0_captain::pair_mark(g, a, b); // Hawkeye
+                    if let Some(step) = damage_step.as_mut() {
+                        let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
+                        for (src, to, amount, controller) in [(a, b, ap, d), (b, a, bp, p)] {
+                            if amount > 0
+                                && !fogged
+                                && !kw(g, src, "wither")
+                                && !kw(g, src, "infect")
+                                && !repl::source_prevented(g, src)
+                                && !repl::no_damage(g, to)
+                                && !t0(g, to)
+                                && !protected_from(g, to, colors_of(g, src))
+                                && !cardcode::prot_vs(g, to, src)
+                            {
+                                let dealt = gs(
+                                    g,
+                                    controller,
+                                    amount
+                                        .saturating_mul(fiery(g, g.perm(src).owner))
+                                        .saturating_mul(crate::engine::life::stagger_mult(g, controller)),
+                                );
+                                step.marked.push((to, dealt));
+                            }
+                        }
+                    }
                     if b_dies {
                         crate::impls::sephfs_cards::slaver_mark(g, a, b);
                         die(g, b, "destroy")?;
@@ -1157,7 +1278,7 @@ pub fn resolve_blocks(
                         die(g, a, "destroy")?;
                     }
                     // infect: damage to a creature is -1/-1 counters, which stay on a creature that survives it
-                    for (src, to, k) in [(a, b, ap), (b, a, epow(g, b))] {
+                    for (src, to, k) in [(a, b, ap), (b, a, blocker_power(g))] {
                         if k > 0 && kw(g, src, "infect") && g.perm(to).on_bf && !repl::no_damage(g, to) {
                             repl::put_plus(g, to, -k);
                             if etgh(g, to) <= 0 {
@@ -1229,7 +1350,10 @@ pub fn resolve_blocks(
             if dmg > 0 && (prevents_damage(g, d, Some(p)) || crate::impls::t12_kaalia_sythis::emissary_shields(g, d)) {
                 // protection / Glacial Chasm: no damage, lifelink, commander damage or triggers
                 if crate::impls::cloud::judgment_shield(g, d, Some(p)) {
-                    let twice = double_strike(g, a) && blocker_of(&assign, a).is_none() && dmg % 2 == 0;
+                    let twice = damage_step.is_none()
+                        && double_strike(g, a)
+                        && blocker_of(&assign, a).is_none()
+                        && dmg % 2 == 0;
                     judged.extend(std::iter::repeat_n(a, if twice { 2 } else { 1 })); // its damage strikes back
                 }
                 g.player_mut(d).stat("dmg_prevented", dmg as i64);
@@ -1257,7 +1381,12 @@ pub fn resolve_blocks(
             let infect = dmg > 0 && kw(g, a, "infect");
             // double strike, unblocked: two damage steps (first strike, then regular), so every "deals combat damage to a
             // player" trigger happens twice (Swords, Cloud's doubling on top: four)
-            let hits = if double_strike(g, a) && blocker_of(&assign, a).is_none() && dmg % 2 == 0 { 2 } else { 1 };
+            let hits =
+                if damage_step.is_none() && double_strike(g, a) && blocker_of(&assign, a).is_none() && dmg % 2 == 0 {
+                    2
+                } else {
+                    1
+                };
             let full = dmg;
             for step in 0..hits {
                 let dmg = full / hits;
@@ -1273,7 +1402,9 @@ pub fn resolve_blocks(
                     // Umezawa's Jitte: combat damage to the player. A blocked double striker's damage past its blocker is
                     // dealt in both steps (this loop runs once for it)
                     let blocked = blocker_of(&assign, a).is_some();
-                    let steps = if hits == 2 {
+                    let steps = if let Some(step) = damage_step.as_ref() {
+                        vec![usize::from(!step.first)]
+                    } else if hits == 2 {
                         vec![step as usize]
                     } else {
                         crate::impls::kr_model::damage_steps(g, a, blocked)
@@ -1383,15 +1514,17 @@ pub fn resolve_blocks(
             }
         }
         crate::impls::cloud::judgment_strike(g, d, &judged)?; // --- cloud-gaps: Judgment of Alexander
-        for b in ringblk {
-            if g.perm(b).on_bf {
-                die(g, b, "sac")?; // the Ring, level 3: blockers are sacrificed
+        if damage_step.as_ref().is_none_or(|step| !step.first) {
+            for &b in ringblk {
+                if g.perm(b).on_bf {
+                    die(g, b, "sac")?; // the Ring, level 3: blockers are sacrificed
+                }
             }
+            crate::impls::t0_captain::sac_finish(g)?; // Heroic Sacrifice
+            crate::impls::t12_lightpaws::pariah_finish(g)?; // --- Tiers 1/2 (lightpaws): Pariah
+            cardcode::vanguard_blocks(g, &assign)?; // Defiant Vanguard: at end of combat
+            crate::impls::alela::wall_return(g, &assign)?; // Wall of Junk: back to its owner's hand at end of combat
         }
-        crate::impls::t0_captain::sac_finish(g)?; // Heroic Sacrifice
-        crate::impls::t12_lightpaws::pariah_finish(g)?; // --- Tiers 1/2 (lightpaws): Pariah
-        cardcode::vanguard_blocks(g, &assign)?; // Defiant Vanguard: at end of combat
-        crate::impls::alela::wall_return(g, &assign)?; // Wall of Junk: back to its owner's hand at end of combat
         g.blocking.clear();
         if !conn.is_empty() && has(g, p, Tag::Facebreaker) {
             let n = find(g, p, Tag::Facebreaker).len() as i32;
@@ -1404,6 +1537,58 @@ pub fn resolve_blocks(
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
         check_state(g)?;
+    }
+    Ok(conn)
+}
+
+/// Fblthp observes simultaneous damage across defenders and resolves before the next damage step.
+fn fblthp_combats(g: &mut Game, p: PlayerId, combats: &[DamageCombat]) -> Res<Vec<PermId>> {
+    let mut step = DamageStep { first: true, first_strikers: vec![], marked: vec![] };
+    for c in combats {
+        for &a in &c.atk {
+            if first_strike(g, a) {
+                step.first_strikers.push(a);
+            }
+        }
+        for &(a, b) in &c.assign {
+            if first_strike(g, b) || crate::impls::t45_krenko::sting_first_strike(g, b, a) {
+                step.first_strikers.push(b);
+            }
+            if crate::impls::t45_krenko::sting_first_strike(g, a, b) {
+                step.first_strikers.push(a);
+            }
+        }
+    }
+    let split = !step.first_strikers.is_empty();
+    let mut conn = vec![];
+    let mut totals = vec![0; combats.len()];
+    for first in if split { &[true, false][..] } else { &[false][..] } {
+        step.first = *first;
+        let sources = crate::impls::library_out::fblthp_sources(g, p);
+        let mut connected = vec![];
+        for (i, c) in combats.iter().enumerate() {
+            if g.over || !g.player(p).alive || !g.player(c.d).alive || g.end_combat {
+                continue;
+            }
+            g.blocking = c.assign.iter().map(|x| x.1).collect();
+            connected.extend(resolve_damage(g, p, c, &mut totals[i], if split { Some(&mut step) } else { None })?);
+        }
+        crate::impls::library_out::fblthp_damage_step(g, p, &sources, &connected)?;
+        conn.extend(connected);
+        if g.over || !g.player(p).alive || g.end_combat {
+            break;
+        }
+    }
+    for (c, total) in combats.iter().zip(totals) {
+        crate::glog!(
+            g,
+            "  {} attacks {} with {} creature(s): {} damage (life now {})",
+            g.player(p).name,
+            g.player(c.d).name,
+            c.atk.len(),
+            total,
+            g.player(c.d).life
+        );
     }
     Ok(conn)
 }
@@ -1604,7 +1789,11 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             if atk.is_empty() {
                 break;
             }
-            let plan = if ncomb == 1 { ai::choose_attack(g, p)? } else { None }; // the look-ahead's plan (M4)
+            let plan = if ncomb == 1 && !crate::impls::library_out::fblthp_armed_now(g, p) {
+                ai::choose_attack(g, p)?
+            } else {
+                None
+            }; // the look-ahead's plan (M4)
             if plan.is_some_and(|x| x.1 == "none") {
                 break;
             }
@@ -1628,6 +1817,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 split_attack(g, p, d, &atk, &held)
             };
             let groups = crate::impls::tymna_partners::spread(g, p, groups, &pool); // thrasios, kraum only
+            let groups = crate::impls::library_out::fblthp_groups(g, p, groups, &pool);
             (d, groups)
         };
         let declared: Vec<PermId> = groups.iter().flat_map(|x| x.1.iter().copied()).collect();
@@ -1751,12 +1941,21 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         g.in_combat = atk.clone(); // attacking creatures (Divine Verdict's targets)
         let mut conn = vec![];
         let r = (|| -> Res {
+            let fblthp = !crate::impls::library_out::fblthp_sources(g, p).is_empty();
+            let mut pending = vec![];
             for (gd, xs) in &groups {
-                // each defending player blocks, then takes damage, in turn
+                // Without Fblthp, preserve the existing per-defender combat path.
                 if g.over || !g.player(p).alive || !g.player(*gd).alive || g.end_combat {
                     continue;
                 }
-                conn.extend(resolve_combat(g, p, xs, *gd, &unbl)?);
+                if fblthp {
+                    resolve_combat_inner(g, p, xs, *gd, &unbl, &mut 0, Some(&mut pending))?;
+                } else {
+                    conn.extend(resolve_combat(g, p, xs, *gd, &unbl)?);
+                }
+            }
+            if fblthp {
+                conn.extend(fblthp_combats(g, p, &pending)?);
             }
             Ok(())
         })();

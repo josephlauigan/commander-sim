@@ -345,7 +345,7 @@ fn heroic_intervention_saves_prayer_but_flawless_maneuver_does_not() {
 
 #[test]
 fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
-    let guide = include_str!("../../../../decklists/JD/trostani-selesnya-counters-blink.md");
+    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
     let d = deck("trostani");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
@@ -365,7 +365,8 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(cards, exported);
     assert!(exported.iter().any(|n| n == PRAYER));
     assert!(!exported.iter().any(|n| n == "Teferi's Protection"));
-    assert!(!guide.contains("Teferi's Protection"));
+    // the deck's own text; the matchups name opposing cards, Edgar Markov's list among them
+    assert!(!guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
     assert!(guide.contains("Bracket 2: no Game Changers"));
     let packages: usize = guide
         .lines()

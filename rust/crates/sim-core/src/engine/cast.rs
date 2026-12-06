@@ -1054,7 +1054,10 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         }
         let human_near = g.humans.any()
             && (g.players.iter().any(|q| q.id != p && crate::human::is_human(g, q.id))
-                || crate::human::human::copy_window(g, p, Some(c)));
+                || crate::human::human::copy_window(g, p, Some(c))
+                // a person's own Teferi's Protection with Necropotence to pay down (the Near-Death Experience line): they get
+                // priority on it though its importance is 0 and no other seat is a person (`near_death::person_spell_window`)
+                || (crate::human::is_human(g, p) && crate::impls::near_death::person_spell_window(g, p, &item)));
         let judged = crate::impls::cloud::judgment_watch(g, &ctx); // --- cloud-gaps: Judgment of Alexander in hand
         // (a spell that can't be countered keeps the window open: Mindbreak Trap still exiles it)
         let open = crate::engine::stack::trap_exilable(g, &item);

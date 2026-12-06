@@ -31,11 +31,11 @@ const CREATURES: [&str; 12] = [
 ];
 
 fn four() -> Game {
-    table(&["marchesa", "sheoldred", "korvold-jund-sacrifice", "edgar-markov-mardu-vampires"])
+    table(&["emet_selch", "sheoldred", "korvold-jund-sacrifice", "edgar-markov-mardu-vampires"])
 }
 
 fn two() -> Game {
-    table(&["marchesa", "sheoldred"])
+    table(&["emet_selch", "sheoldred"])
 }
 
 /// put these cards into p's graveyard
@@ -516,7 +516,7 @@ fn s1_every_count_is_fixed_before_any_token_trigger_resolves() {
     // P1's Terror of the Peaks (it damages as the tokens enter) kills P0's Dockside Extortionist: that is one more creature
     // card in P0's graveyard. The wave is one effect with every count fixed first: P0's two creature cards make two
     // Tombspawn (the old one-player-at-a-time wave counted the Extortionist too and made three).
-    let mut g = table(&["marchesa", "korvold-jund-sacrifice"]);
+    let mut g = table(&["emet_selch", "korvold-jund-sacrifice"]);
     g.log = Some(vec![]);
     let st = perm(&mut g, P0, STAIR);
     perm(&mut g, P1, "Terror of the Peaks");

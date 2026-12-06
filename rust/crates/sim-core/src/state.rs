@@ -573,6 +573,15 @@ pub struct Player {
     /// the second commander of a Partner pair (None for every single-commander seat); `cmd` is the first
     pub cmd2: Option<CardId>,
     pub deck_names: Arc<[CardId]>,
+    /// the deck list holds Fblthp, Impossibly Lost, Doctor Doom, Unrivaled, Near-Death Experience or Triskaidekaphile
+    /// (set by `Game::new`, which has the card data); every code path of those four cards is gated on it. Off: nothing changes.
+    pub novel_outlets: bool,
+    /// Fblthp's trigger is waiting on the stack for this player (impls/library_out.rs); 0 means none
+    pub lib_win_pending: u8,
+    /// the player's own turn count (`turns`) when the Fblthp line was armed this turn (impls/library_out.rs); None = not armed
+    pub fblthp_armed: Option<u32>,
+    /// the novel Doomsday pile planned for the Doomsday on the stack (`impls::doomsday`, as a `NovelKind` index); None = none
+    pub dd_novel: Option<u8>,
     /// top card last, as in Python
     pub library: Vec<CardId>,
     pub hand: Vec<CardId>,
@@ -908,6 +917,10 @@ impl Player {
             cmd,
             cmd2: None,
             deck_names: cards,
+            novel_outlets: false,
+            lib_win_pending: 0,
+            fblthp_armed: None,
+            dd_novel: None,
             library,
             hand: vec![],
             gy: vec![],
@@ -1537,6 +1550,9 @@ pub struct Game {
     /// the self-deck line (`impls::karn_gilded_selfdeck`) is casting this exile spell for this player: its resolution, and a
     /// copy's, does the card's effect (set around the cast and restored after, like `combo_spell`)
     pub exile_intent: Option<(PlayerId, CardId)>,
+    /// Gifts Ungiven cast by the Doomsday line (`impls::doomsday`, the novel piles) for this player: its pile tutor offers
+    /// up to four cards (`engine::tutors::pile_tutor`); None = a plain cast
+    pub gifts_intent: Option<(PlayerId, CardId)>,
     /// practice mode: a batch of tokens or a loop is making a person's "deals damage to any target" triggers (Terror of
     /// the Peaks ...): the person is asked once whether to aim them all at one target (`human::choices::DamageBatch`)
     pub damage_batch: Option<crate::human::choices::DamageBatch>,
@@ -1597,9 +1613,15 @@ impl Game {
         mut players: Vec<Player>,
         rng: Rng,
     ) -> Game {
+        let novel: Vec<CardId> =
+            ["Fblthp, Impossibly Lost", "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile"]
+                .iter()
+                .filter_map(|n| db.id(n))
+                .collect();
         for p in &mut players {
             p.start_life = settings.rules.life;
             p.life = settings.rules.life;
+            p.novel_outlets = p.deck_names.iter().any(|c| novel.contains(c));
         }
         let work_cap = settings.game_work;
         let leyline_deck =
@@ -1739,6 +1761,7 @@ impl Game {
             karn_anim: vec![],
             combo_spell: false,
             exile_intent: None,
+            gifts_intent: None,
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner

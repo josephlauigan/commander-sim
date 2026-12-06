@@ -30,7 +30,7 @@ const CREATURES: [&str; 12] = [
 ];
 
 fn two() -> Game {
-    table(&["marchesa", "sheoldred"])
+    table(&["emet_selch", "sheoldred"])
 }
 
 fn gy(g: &mut Game, p: PlayerId, names: &[&str]) {
@@ -265,7 +265,7 @@ fn ai4_a_doomed_tombspawn_is_the_cheapest_thing_to_sacrifice() {
 // ------------------------------------------------------------------ T-AI5
 /// a table where P0 faces plenty of untapped power: its danger reading is high
 fn dangerous(seed: u64) -> Game {
-    let mut g = table_with(&["marchesa", "sheoldred"], seed, 40);
+    let mut g = table_with(&["emet_selch", "sheoldred"], seed, 40);
     g.player_mut(P0).life = 6;
     for _ in 0..3 {
         // distinct cards are not needed for permanents: three Grave Titans' worth of power
@@ -378,7 +378,7 @@ fn ai_skullclamp_goes_on_a_doomed_tombspawn_in_the_second_main_phase() {
 // ------------------------------------------------------------------ T-AI8
 #[test]
 fn ai8_three_rounds_on_the_deck_table() {
-    let keys = ["marchesa", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
+    let keys = ["emet_selch", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
     let mut g = table_with(&keys, 7, 40);
     g.log = Some(vec![]);
     gy_creatures(&mut g, P0, 0, 5);

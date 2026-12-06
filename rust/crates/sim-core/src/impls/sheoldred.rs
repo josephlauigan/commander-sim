@@ -1,4 +1,4 @@
-//! The sheoldred deck (decklists/JD/sheoldred-mono-black.md): mono-black drain around Sheoldred, the Apocalypse. Its
+//! The sheoldred deck (decklists/JD/sheoldred_drain.md): mono-black drain around Sheoldred, the Apocalypse. Its
 //! card code (its AI, deleted on 2026-11-01, is the generic policy and `data/plans/sheoldred.toml`); the brief is
 //! rust/agents/archive/sheoldred-cards.md, the verdicts are in data/card_overrides.toml and the tests are
 //! tests/cards_sheoldred.rs.

@@ -3273,6 +3273,13 @@ pub fn ring_life_ok(g: &Game, p: PlayerId, b: i32) -> bool {
 
 /// {T}: a burden counter, draw that many
 fn ring_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    if g.player(p).novel_outlets
+        && !crate::human::is_human(g, p)
+        && g.player(p).library.is_empty()
+        && !crate::engine::repl::labman(g, p)
+    {
+        return Ok(vec![]);
+    }
     if g.perm(src).owner != p || g.perm(src).tapped {
         return Ok(vec![]);
     }

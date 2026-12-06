@@ -12,7 +12,7 @@ use sim_core::engine::zones;
 const PAWN: &str = "Pawn of Ulamog";
 
 fn tbl() -> Game {
-    table(&["marchesa", "yshtola", "sauron"])
+    table(&["emet_selch", "yshtola", "sauron"])
 }
 
 fn spawns(g: &Game, p: PlayerId) -> Vec<PermId> {

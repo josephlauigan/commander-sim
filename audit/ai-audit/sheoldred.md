@@ -1,6 +1,6 @@
 # Sheoldred (sheoldred) — AI audit, phase 1
 
-Strategy (decklists/JD/sheoldred-mono-black.md): mono-black drain. Sheoldred, the Apocalypse (4/5 deathtouch) drains each
+Strategy (decklists/JD/sheoldred_drain.md): mono-black drain. Sheoldred, the Apocalypse (4/5 deathtouch) drains each
 opponent 2 per draw and gains 2 per own draw; Underworld Dreams / Fate Unraveler add 1 per opposing draw. The deck makes
 everyone draw (Howling Mine, Seizan, Memory Jar, Otherworld Atlas, Mikokoro, Sanitarium, Painful Lesson, Peer into the
 Abyss) and finishes with Exsanguinate / Peer / drain creatures. Weak when she is exiled or removed repeatedly, and when

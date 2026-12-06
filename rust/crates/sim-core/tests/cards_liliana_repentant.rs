@@ -1,4 +1,4 @@
-//! Liliana the Repentant (impls/self_mill.rs; the `marchesa` deck): her mill trigger and its paths, the exhaust, the AI's
+//! Liliana the Repentant (impls/self_mill.rs; the `emet_selch` deck): her mill trigger and its paths, the exhaust, the AI's
 //! sacrifice rule and cast rule, the Tombstone Stairwell guard and Marchesa's return order. Each expectation follows the
 //! Oracle text (data/scryfall_cache.json) or the design (/tmp/handoff/lili-design.md as amended by
 //! /tmp/handoff/opus-lili-design-review.md). Every AI number is PROVISIONAL; the tests pin the rules, not the numbers,
@@ -17,7 +17,7 @@ const STAIR: &str = "Tombstone Stairwell";
 const MIK: &str = "Mikaeus, the Unhallowed";
 
 fn board() -> Game {
-    let mut g = table(&["marchesa", "sheoldred"]);
+    let mut g = table(&["emet_selch", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g
@@ -394,14 +394,15 @@ fn exhaust_is_sorcery_speed_and_needs_five_and_black() {
 
 #[test]
 fn the_ai_picks_by_the_scores_never_an_opponents_graveyard() {
-    // Triskelion with Mikaeus out completes the catalogued loop: it beats Grave Titan
+    // Triskelion with Mikaeus out would complete a catalogued loop, but the deck no longer plays Triskelion (a loop piece
+    // the deck does not play is never a need): Grave Titan wins
     let mut g = board();
     perm(&mut g, P0, MIK);
     let l = perm(&mut g, P0, LILI);
     six_lands(&mut g);
     to_gy(&mut g, P0, &["Grave Titan", "Triskelion"]);
     let o = opts(&mut g, l, Some(false));
-    assert!(find(&o, "Triskelion").is_some(), "{:?}", labels(&o));
+    assert!(find(&o, "Grave Titan").is_some() && find(&o, "Triskelion").is_none(), "{:?}", labels(&o));
     // without Mikaeus out: Grave Titan
     let mut g = board();
     let l = perm(&mut g, P0, LILI);

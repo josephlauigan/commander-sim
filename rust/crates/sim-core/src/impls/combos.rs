@@ -128,6 +128,7 @@ pub fn all() -> &'static [&'static Combo] {
             .chain(super::mikaeus_trisk::COMBOS.iter()) // --- Mikaeus + Triskelion
             .chain(super::t45_urdragon_combos::COMBOS.iter()) // --- Ur-Dragon combos (Astral Dragon, Garth)
             .chain(super::doomsday::COMBOS.iter()) // --- doomsday: the pile line
+            .chain(super::library_out::COMBOS.iter())
             .collect()
     });
     &ALL
@@ -778,7 +779,7 @@ pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
 
 /// combos.interrupted: each opponent may answer one key piece with instant-speed removal (or a stifle effect)
 /// before the loop runs
-fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<bool> {
+pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<bool> {
     if keys.is_empty() {
         return Ok(false);
     }

@@ -129,7 +129,7 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
 }
 
 /// every deck in the repository, under Commander (its own format for tymna_thrasios): the problem list is empty, and tymna_thrasios under
-/// Commander fails on exactly four cards: Dockside Extortionist, Mana Crypt, Primeval Titan and Tinker (the name keeps "three": a
+/// Commander fails on exactly two cards: Mana Crypt and Tinker (the name keeps "three": a
 /// renamed test would read as a deleted one to the names gate)
 #[test]
 fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
@@ -150,7 +150,7 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
         None,
         &|n| c.get(n).cloned(),
     );
-    assert_eq!(probs, ["banned in Commander: Mana Crypt, Primeval Titan, Tinker"]);
+    assert_eq!(probs, ["banned in Commander: Mana Crypt, Tinker"]);
 }
 
 /// cardgen and sim-core must agree on which cards the Cali list bans: cardgen is what blesses a deck list, sim-core is

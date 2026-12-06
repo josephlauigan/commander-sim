@@ -39,7 +39,7 @@ too. **Routing decides who does the work, never that work may start:** the appro
   with an exact spec. No card modelling, rules judgements or deck advice. Returns paths, lines, snippets and counts,
   not conclusions. Sonnet checks every Haiku result and diff (open the cited files and lines, re-run the key search
   or lookup) and never passes it on unchecked.
-- **GPT-6.1 Sol (Codex, herdr worker)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
+- **GPT-6.1 Sol (Codex, via `sol-run`)**: long run → fail → fix loops with a checkable finish condition (tests, builds,
   difftests, engine debugging, bisects), competing attempts on a bug Sonnet failed twice, adversarial tests against
   Sonnet's card and engine code. Effort: medium; high for debugging and reviews; xhigh/max for competing attempts on
   hard bugs.
@@ -78,6 +78,10 @@ Sonnet; Sonnet fails twice → Sol competing attempt; both fail → Opus root-ca
 claims are relayed to JD only with its `KB:` line. They also carry the rule "Judge cards and packages on strategy,
 never on engine work" (below).
 
+- **Sol launches** go through `~/.claude/bin/sol-run` (see ROUTING.md §3), never a hand-written `codex exec` or an
+  interactive `--kind codex` agent. Only if `~/.claude/bin/sol-run` does not exist on this machine (cloud sessions):
+  `setsid timeout -k 60 4h codex exec ... < /dev/null > log 2>&1` as a background job, and check at 90 seconds that
+  the log shows the codex `session id:` header.
 - **An agent is open no longer than its work needs** (JD, 2026-11-01: "My usage is completely getting eaten up"). A
   Sol worker's loop is its work; it ends when its finish condition is met or it is blocked. **Sims stay with the
   coordinator** (JD, 2026-11-08): no agent, Sol included, runs deck sims or waits on them. An agent writes code or a
@@ -151,7 +155,7 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
 also exported to `data/decks.json`): yshtola t5 (band 1); arzakon t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused);
-yoshimaru t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaces thrasios); marchesa t3-t4 (Grixis sacrifice and recursion list, registered 11/26); trostani t3-t4 (Selesnya counters, blink and lifegain list, registered 11/27); gix t4-t5 (Gix discard engine with evasive backup, registered 12/01); sheoldred t3-t4 (band 2;
+yoshimaru t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaces thrasios); emet_selch t3-t4 (UB sacrifice and recursion list, registered 11/26; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused); trostani t3-t4 (Selesnya counters, blink and lifegain list, registered 11/27); gix t4-t5 (Gix discard engine with evasive backup, registered 12/01); sheoldred t3-t4 (band 2;
 ghave retired 11/02); cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck, its list stays only as a
 test seat, its card code stays in the engine; veyran retired 11/01); urdragon t5 (new Dragons list 11/13; the old Ur-Dragon
 list retired 11/05); thrasios retired 11/21 (the Tymna/Thrasios Doomsday list stays only as a test seat, its card code

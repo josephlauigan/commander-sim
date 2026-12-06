@@ -31,14 +31,14 @@
 # hand and Twinflame in hand, or a Demonic or Vampiric Tutor for the missing one) with Garth in hand and payable next
 # turn in count and in colours ({W}{U}{B}{R}{G}: `payable_next_turn`, tapped lands and mana permanents count), or in the
 # library with Doubling Season on the battlefield (the wish row sends a tutor to Garth only then) and a tutor of its own
-# that is payable next turn (Worldly Tutor fetches only Garth). It is released when a piece is dead, Garth is out (then
+# that is payable next turn. It is released when a piece is dead, Garth is out (then
 # the copy decides), Garth (or the tutor that fetches it) cannot be paid for by next
 # turn, or the table's danger (incoming damage over life) reaches 1.0. While it is held Twinflame is held too (the
 # line stays alive). Not done: releasing the hold for a better copy target.
 deck = "urdragon"
 default = "plan"
-engines = ["Rhystic Study", "The One Ring", "Niv-Mizzet, the Firemind"]
-engines_ahead = ["Rhystic Study", "The One Ring"]
+engines = ["Rhystic Study", "Niv-Mizzet, the Firemind"]
+engines_ahead = ["Rhystic Study"]
 
 # The deck wins in combat with hasty fliers: the pool's attack (0.6) a little higher, caution as the pool's.
 [style]
@@ -57,35 +57,35 @@ prio = 88
 # Visitor/Ganax are a mandatory loop: deploy or find the missing piece only with a damage outlet.
 [[wish]]
 cards = ["Draconic Visitor"]
-when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks", "out:Ganax, Astral Hunter & out:Scourge of Valkas"]
+when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks"]
 score = 95
 
 [[wish]]
 cards = ["Ganax, Astral Hunter"]
-when = ["out:Draconic Visitor & out:Terror of the Peaks", "out:Draconic Visitor & out:Scourge of Valkas"]
+when = ["out:Draconic Visitor & out:Terror of the Peaks"]
 score = 95
 
 [[prio]]
 cards = ["Draconic Visitor"]
-when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks", "out:Ganax, Astral Hunter & out:Scourge of Valkas"]
+when = ["out:Ganax, Astral Hunter & out:Terror of the Peaks"]
 value = 98
 
 [[prio]]
 cards = ["Ganax, Astral Hunter"]
-when = ["out:Draconic Visitor & out:Terror of the Peaks", "out:Draconic Visitor & out:Scourge of Valkas"]
+when = ["out:Draconic Visitor & out:Terror of the Peaks"]
 value = 98
 
 [[hold]]
 card = "Draconic Visitor"
-when = ["out:Ganax, Astral Hunter & not out:Terror of the Peaks & not out:Scourge of Valkas"]
+when = ["out:Ganax, Astral Hunter & not out:Terror of the Peaks"]
 
 [[hold]]
 card = "Ganax, Astral Hunter"
-when = ["out:Draconic Visitor & not out:Terror of the Peaks & not out:Scourge of Valkas"]
+when = ["out:Draconic Visitor & not out:Terror of the Peaks"]
 
 # Existing tutor rows: an early draw engine, a damage engine, or a free-drop payoff.
 [[wish]]
-cards = ["Rhystic Study", "The One Ring"]
+cards = ["Rhystic Study"]
 when = ["turn<=3"]
 score = 80
 
@@ -95,19 +95,15 @@ when = ["lands+mana-perms>=5"]
 score = 78
 
 # PROVISIONAL (2026-11-23, no sim yet): Urza's Incubator (names Dragon: Dragon spells cost {2} less) early, before the big
-# Dragons it discounts; Demonic and Vampiric Tutor can fetch it, Worldly Tutor cannot (an artifact). It sits below
+# Dragons it discounts; Demonic and Vampiric Tutor can fetch it. It sits below
 [[wish]]
 cards = ["Urza's Incubator"]
 when = ["turn<=4 & not out:Urza's Incubator"]
 score = 74
 
 # The damage engines (each Dragon entering or attacking is a burst), the draw engines, and the Treasure and ping Dragons.
-# a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below). The One
-# Ring keeps its generic rating (it reads the life total) once life is low; Rhystic Study's 78 replaces its tithe rating.
-[[prio]]
-cards = ["Scourge of Valkas"]
-value = 78
-
+# a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below).
+# Rhystic Study's 78 replaces its tithe rating.
 [[prio]]
 cards = ["Rhystic Study"]
 when = ["turn<=6"]
@@ -115,16 +111,11 @@ value = 78
 else = 62
 
 [[prio]]
-cards = ["The One Ring"]
-when = ["turn<=6 & life>10"]
-value = 78
-
-[[prio]]
 cards = ["Cosmic Cube", "Niv-Mizzet, the Firemind"]
 value = 66
 
 # Kyodai, Soul of Kamigawa ({3}{W}, a 3/3 flash flier, a Dragon Spirit): a cheap Dragon (Eminence takes one off, Urza's Incubator two more),
-# so every Dragon payoff in the deck sees him enter (Terror of the Peaks, Scourge of Valkas, Miirym), and the guide
+# so every Dragon payoff in the deck sees him enter (Terror of the Peaks, Miirym), and the guide
 # holds him for an opponent's end step or in response to a destroy effect on a key permanent. The plan language has no end-step
 # or response atom, so this row only rates him as a plain 60 (the Arzakon plan rated him 60 in the 99), below the Cosmic Cube and Niv-Mizzet.
 # PROVISIONAL (2026-11-23, no sim yet): not a paired test; whether the AI casts him at an end step is unchecked.
@@ -136,8 +127,8 @@ value = 60
 # Buried Alive ({2}{B}, up to three creature cards from the library into the graveyard) is cast, as a plain 66, when a card that brings a
 # creature back is in hand (or Rivaz of the Claw is out) and no Dragon worth returning is in the graveyard yet: the engine's own cast rule for the
 # outside decks does not apply to a plan deck, and with no row it rates 0 ("may never cast it"). What it bins is the engine's own
-# choice (`ai::reanimate::fill_targets`: creatures with a bomb tag of 5 or more: Terror, Goldspan, Thundermaw, Old Gnawbone, Smaug the Impenetrable, Bahamut, The Ur-Dragon,
-# Ancient Brass Dragon, Morophon and Tiamat, which the guide says not to return; Glorybringer, Scourge of Valkas and Ganax carry no bomb tag and are not binned). Phyrexian Delver ({3}{B}{B}, returns one creature card from your own graveyard and
+# choice (`ai::reanimate::fill_targets`: creatures with a bomb tag of 5 or more: Terror, Goldspan, Thundermaw, Smaug the Impenetrable, Bahamut, The Ur-Dragon,
+# Ancient Brass Dragon, Morophon and Tiamat, which the guide says not to return; Glorybringer and Ganax carry no bomb tag and are not binned). Phyrexian Delver ({3}{B}{B}, returns one creature card from your own graveyard and
 # costs life equal to its mana value) is rated 64 once such a Dragon is in the graveyard and 20 before (a 3/2 body, held back but not dead).
 # Ancient Brass Dragon (a seven-drop with a bomb tag) has no row: it is in `bigs` (a hand of only seven-drops goes back), the generic rating casts it, its
 # combat-damage return is card code (`impls/t45_urdragon.rs`), and Scion's {2} can bin it. Not done (needs the engine): Entomb, Reanimate and Animate Dead
@@ -172,17 +163,17 @@ fastmana = ["Sol Ring"]
 visits = []
 tomb = ["Ancient Tomb"]
 dorks = ["Llanowar Elves", "Avacyn's Pilgrim", "Delighted Halfling"]
-bigs = ["Old Gnawbone", "Tiamat", "Morophon, the Boundless", "Smaug the Impenetrable",
+bigs = ["Tiamat", "Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
 # Dragons worth returning, binning or copying (the guide's list; Tiamat is left out, her search needs a cast).
 returners = ["Reanimate", "Animate Dead", "Phyrexian Delver", "Rivaz of the Claw"]
-rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite", "Scourge of Valkas",
-    "Ganax, Astral Hunter", "Old Gnawbone", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
+rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
+    "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
 plays = ["Sol Ring", "Arcane Signet", "Talisman of Hierarchy", "Talisman of Curiosity", "Llanowar Elves", "Avacyn's Pilgrim",
-    "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Rhystic Study",
-    "The One Ring", "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
-    "Scourge of Valkas", "Smaug the Magnificent",
+    "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Rhystic Study",
+    "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
+    "Smaug the Magnificent",
     "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa",
     "Lathliss, Dragon Queen", "Miirym, Sentinel Wyrm", "Dragonlord Dromoka",
     "Hellkite Tyrant", "Niv-Mizzet, the Firemind", "Dragonspeaker Shaman"]

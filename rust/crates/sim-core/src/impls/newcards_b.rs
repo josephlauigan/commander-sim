@@ -228,6 +228,7 @@ pub const NOT_ACTIVATED: &[&str] = &[
     "Emeritus of Conflict // Lightning Bolt",
     "Emeritus of Ideation // Ancestral Recall",
     "Emeritus of Woe // Demonic Tutor",
+    "Fblthp, Impossibly Lost",
     "Grave Researcher // Reanimate",
     "Korlessa, Scale Singer",
     "Leech Collector // Bloodletting",

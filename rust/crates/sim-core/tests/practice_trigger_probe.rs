@@ -1011,8 +1011,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "marchesa: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
-    "tymna_thrasios: World Map (Activate(0), Activate(1))", // engine4-small: person land searches are pending.
+    "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -1038,15 +1037,15 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "marchesa: Mirkwood Bats (Token)",
+        "emet_selch: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
-        "gix: Mirkwood Bats (Token)",
-        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in marchesa",
+        "karn_reforged: Karn, Scion of Urza (Activate(0))",
+        "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (
-        "karn_reforged: Karn, Scion of Urza (Activate(0))",
+        "tymna_thrasios: Karn, Scion of Urza (Activate(0))",
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (
@@ -1088,6 +1087,10 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
     (
+        "karn_reforged: Thespian's Stage",
+        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs)",
+    ),
+    (
         "karn_reforged: Karn, Living Legacy",
         "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
     ),
@@ -1095,7 +1098,27 @@ const UNPROBED: &[(&str, &str)] = &[
         "karn_reforged: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
-    ("marchesa: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    (
+        "karn_reforged: Ulamog, the Infinite Gyre",
+        "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
+    ),
+    (
+        "emet_selch: Emet-Selch of the Third Seat",
+        "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
+    ),
+    (
+        "emet_selch: Dralnu, Lich Lord",
+        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
+        "gix: Liliana, the Last Hope",
+        "a record with only her -2 compiled (+1 and -7 unparsed); a person is offered no compiled loyalty ability, so the driven moments never offer hers",
+    ),
+    (
+        "gix: Varragoth, Bloodsky Sire",
+        "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
+    ),
+    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
