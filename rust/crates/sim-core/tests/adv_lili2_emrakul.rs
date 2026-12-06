@@ -231,7 +231,7 @@ fn granted_city_of_brass_still_deals_tap_damage() {
 
 #[test]
 fn ward_sacrifices_three_creatures_simultaneously() {
-    // CR 603.6c/701.17: Blood Artist dying in the same event as the other two sees all three deaths.
+    // CR 603.6c/701.21a: Blood Artist dying in the same event as the other two sees all three deaths.
     let mut g = board();
     let e = perm(&mut g, P0, EM);
     let artist = perm(&mut g, P1, "Blood Artist");

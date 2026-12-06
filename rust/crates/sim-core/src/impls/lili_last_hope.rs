@@ -76,7 +76,7 @@ fn lib_len(g: &Game, p: PlayerId) -> usize {
 // ================================================================== -2/-1 until your next turn
 /// does a change made by `q` on its turn number `t`, in round `round`, still hold: while `q` is in the game, until its turn
 /// count moves on (its next turn begins); once `q` has left the game it has no more turns, so until the place in the turn
-/// order where its next turn would begin (the round after, at its seat: CR 800.4)
+/// order where its next turn would begin (the round after, at its seat: CR 800.4m)
 fn pt_holds(g: &Game, q: PlayerId, t: i64, round: i64) -> bool {
     if g.player(q).alive {
         return g.player(q).turns as i64 == t;

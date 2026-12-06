@@ -678,11 +678,12 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   so casting the second player's copy ends the first copy's grant too; it needs two players each exiling their own Emrakul at the same land.
   Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one: no pool deck does, so no sim reaches it). Status: accepted by JD 2026-12-06. Source:
   `adv_lili2_emrakul.rs` (`two_independent_grants_on_one_land_survive_either_cast_order`, ignored).
-- LX-D05a - a granted land whose own ability already makes two or more mana of one colour (Lotus Field, Gaea's Cradle at three or more creatures)
+- LX-D05a - a granted land whose own ability already makes three or more mana (Lotus Field, Gaea's Cradle at three or more creatures), or two mana of any one colour,
   hides Emrakul's granted {C}{C}, so the grant cannot pay a {C} pip from it; generic payments are unaffected. Under Damping Sphere a granted
   coloured land can make its own colour but not the grant's single {C} for a {C} pip. Decks: karn_reforged. Reach: none in sims (the AI gives the
   grant only to a land making less than two mana; karn_reforged's lands are colourless); a person aiming the grant at such a land only. Status:
-  accepted by JD 2026-12-06 (Damping Sphere case noted by the builder, not yet put to JD). Source: `adv_lili2_fix2_mana.rs`.
+  accepted by JD 2026-12-06 (Damping Sphere case noted by the builder, not yet put to JD). Source: `adv_lili2_fix2_mana.rs`
+  (`granted_lotus_field_pays_a_colourless_pip_with_the_grant`, `granted_forest_under_damping_sphere_pays_a_colourless_pip_with_the_grant`, both ignored).
 - LX-D08 - animating the target land (Mutavault) in response parks the original land handle behind the animated representation, so Emrakul's
   exile ability fizzles (no grant, no casting permission), which strands that Emrakul in exile uncastable. Decks: karn_reforged (the cost,
   exiling Emrakul, is still paid). Reach: none in sims (the AI never aims the grant at Mutavault or Hall of Echoes: `UTILITY_LANDS` scores
