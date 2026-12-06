@@ -1287,22 +1287,22 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     let w = wishes(g, src) - 1;
     g.perm_mut(src).data.set(DataKey::Wishes, Val::Int(w));
-    if !ability_window(g, p, Some(src), "search for a card", Some(7.0), None)? {
-        return Ok(true);
-    }
-    wishclaw_search(g, p)?;
-    if let Some(q) = super::t3::top_threat(g, p)
-        && on(g, p, src)
-        && wishes(g, src) > 0
-    {
-        crate::impls::kr_weaponry::control_changed(g, src);
-        g.player_mut(p).perms.retain(|&x| x != src);
-        g.perm_mut(src).owner = q;
-        g.player_mut(q).perms.push(src);
-        g.perm_mut(src).tapped = false;
-        g.bf_ver += 1;
-        crate::glog!(g, "    {} gains control of Wishclaw Talisman", pname(g, q));
-    }
+    crate::engine::stack::ability_run(g, p, Some(src), None, "search for a card", Some(7.0), None, |g| {
+        wishclaw_search(g, p)?;
+        if let Some(q) = super::t3::top_threat(g, p)
+            && on(g, p, src)
+            && wishes(g, src) > 0
+        {
+            crate::impls::kr_weaponry::control_changed(g, src);
+            g.player_mut(p).perms.retain(|&x| x != src);
+            g.perm_mut(src).owner = q;
+            g.player_mut(q).perms.push(src);
+            g.perm_mut(src).tapped = false;
+            g.bf_ver += 1;
+            crate::glog!(g, "    {} gains control of Wishclaw Talisman", pname(g, q));
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

@@ -2,6 +2,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::human::{alt, human};
+use sim_core::state::DataKey;
 use std::sync::Arc;
 
 fn person(g: &mut Game) -> Arc<ScriptHuman> {
@@ -46,5 +47,24 @@ fn cycling_from_the_persons_hand_menu_offers_and_resolves_the_rings_copy() {
 #[test]
 fn cycling_from_the_option_hook_offers_and_resolves_the_rings_copy() {
     cycle_unearth(true);
+}
+
+#[test]
+fn wishclaws_copy_searches_again_without_spending_another_wish() {
+    let mut g = table(&["sheoldred", "seph"]);
+    g.active = Some(P0);
+    let claw = perm(&mut g, P0, "Wishclaw Talisman");
+    perm(&mut g, P0, "Rings of Brighthearth");
+    pool(&mut g, P0, &[('C', 3)]);
+    let h = person(&mut g);
+    let before = g.player(P0).hand.len();
+    let i = g.player(P0).perms.iter().position(|&m| m == claw).unwrap();
+    assert_eq!(human::apply(&mut g, P0, &json!({"do": "use", "perm": i})).unwrap(), None);
+    assert!(h.asked().iter().any(|r| r.prompt.starts_with("Rings of Brighthearth: pay {2} to copy")));
+    assert_eq!(g.player(P0).hand.len(), before + 2, "each search puts a card into hand");
+    assert_eq!(g.player(P0).pool.total(), 0);
+    assert_eq!(g.perm(claw).data.get(DataKey::Wishes).unwrap().int(), 2);
+    assert_eq!(g.perm(claw).owner, P1);
+    assert!(g.trig_copies.is_empty());
 }
 
