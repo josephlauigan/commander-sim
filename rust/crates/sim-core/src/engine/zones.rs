@@ -163,7 +163,8 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
             crate::dsl::fire(g, "draw", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
         }
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Draw, Call::Player { p })?;
+            let ord = g.player(p).draw_n; // this card's place in the turn, stamped now: held triggers flush later
+            fire_trigger(g, Event::Draw, Call::Draw { p, ord })?;
         }
         if !g.player(p).emblems.is_empty() {
             cardcode::emblem_draw(g, p)?;

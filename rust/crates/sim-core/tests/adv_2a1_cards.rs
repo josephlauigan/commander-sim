@@ -244,9 +244,8 @@ fn splendor_second_draw_trigger_survives_removal_of_the_enchantment() {
     }
 }
 
-/// Oracle says "second card", not "two triggers when two draws were held until a resolution finished" (known T6b).
+/// Oracle says "second card", not "two triggers when two draws were held until a resolution finished" (T6b).
 #[test]
-#[ignore = "BUG: known T6b: two held draws both see draw_n == 2 and produce two Treasures"]
 fn splendor_two_draws_in_one_resolution_create_exactly_one_treasure() {
     for stack in [true, false] {
         let mut g = game(stack);

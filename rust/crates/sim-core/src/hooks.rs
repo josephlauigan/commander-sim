@@ -1241,6 +1241,12 @@ pub enum Call {
         c: CardId,
         ev: u32,
     },
+    /// draw: p drew a card, their `ord`th of the turn, counted as it was drawn (`Game::draw_ord` inside the hook;
+    /// 0: a caller that stamped none, which reads the player's `draw_n`)
+    Draw {
+        p: PlayerId,
+        ord: u32,
+    },
     /// token_created: p made n Treasure / Food / Clue tokens of these kinds
     ArtifactTokens {
         p: PlayerId,
