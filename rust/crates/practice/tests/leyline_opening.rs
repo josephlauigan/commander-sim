@@ -33,7 +33,7 @@ fn a_kept_hand_with_leyline_is_asked_whether_to_begin_with_it() {
     let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let mut e = sim_core::run::Engine::load(&data).unwrap();
     let d = e.decks.get_mut("tymna_thrasios").unwrap();
-    let i = d.cards.iter().position(|n| n == "Expedition Map").unwrap();
+    let i = d.cards.iter().position(|n| n == "World Map").unwrap();
     d.cards[i] = "Leyline of the Guildpact".into();
     let e = Arc::new(e);
     for seed in 1..400u64 {
