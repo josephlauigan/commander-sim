@@ -1042,10 +1042,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
-        "gix: Mirkwood Bats (Token)",
-        "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition): the same card as in emet_selch",
-    ),
-    (
         "karn_reforged: Karn, Scion of Urza (Activate(0))",
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
