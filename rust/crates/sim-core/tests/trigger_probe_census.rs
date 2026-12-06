@@ -87,11 +87,14 @@ fn clean_hook(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 /// trigger; otherwise the fast path probes all but the one that resolves first.
 fn audited(d: Dirt, stack: bool) -> ProbeAudit {
     set_dirt(d);
-    let mut g = table(&["gix", "sheoldred", "marchesa"]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch"]);
     let mut r = sim_core::impls::registry(&g.db).unwrap();
-    r.card(&g.db, WALL).unwrap().upkeep = Some(dirty_hook);
-    r.card(&g.db, RING).unwrap().upkeep = Some(clean_hook);
-    r.card(&g.db, SIGNET).unwrap().upkeep = Some(clean_hook);
+    // all three are marked `checks_on_trigger`: the fast path probes only the hooks with an intervening "if"
+    for (name, f) in [(WALL, dirty_hook as sim_core::hooks::PlayerFn), (RING, clean_hook), (SIGNET, clean_hook)] {
+        let c = r.card(&g.db, name).unwrap();
+        c.upkeep = Some(f);
+        *c = c.checks_on_trigger(Event::Upkeep);
+    }
     g.registry = Arc::new(r);
     if stack {
         perm(&mut g, P2, "Azorius Guildmage");
@@ -196,8 +199,12 @@ fn listed_drops() -> std::collections::BTreeSet<String> {
     out
 }
 
+/// The first green run (seeds 1-4, 260 games) showed 306 no-response-path probes of 7 hooks (Felidar Sovereign, Genesis
+/// Chamber, Guardian Project, Land Tax, Ophiomancer, Revel in Riches, Tinybones); F1 and F2 are half of that, rounded down.
+const F1: u64 = 153;
+const F2: usize = 3;
+
 #[test]
-#[ignore = "PR4 split rule: the census lists hooks that change the game before their window; run with --ignored for the list"]
 fn fast_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
     let seatings = seatings();
     // seeds 1-4 (about 260 games); TRIGGER_CENSUS_SEEDS=n widens it to seeds 1-n for a one-off look
@@ -221,6 +228,9 @@ fn fast_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
                     t.lone += a.lone;
                     t.skipped_first += a.skipped_first;
                     t.probes += a.probes;
+                    t.fast_probes += a.fast_probes;
+                    t.fast_probed.extend(a.fast_probed);
+                    t.fast_impure.extend(a.fast_impure);
                     t.impure.extend(a.impure);
                     t.stat_only.extend(a.stat_only);
                     t.rng_only.extend(a.rng_only);
@@ -232,24 +242,46 @@ fn fast_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
     let t = total.into_inner().unwrap();
     let per = |n: u64| n as f64 / games as f64;
     println!(
-        "census: {games} adaptive games; per game: {:.1} fast-path batches ({:.1} of two or more, {:.1} lone), {:.1} first-to-resolve hooks skipped, {:.1} probes ({} in all)",
+        "census: {games} adaptive games; per game: {:.1} fast-path batches ({:.1} of two or more, {:.1} lone), {:.1} first-to-resolve hooks skipped, {:.1} probes of both paths ({} in all), {:.1} no-response-path probes ({} in all)",
         per(t.batches),
         per(t.multi),
         per(t.lone),
         per(t.skipped_first),
         per(t.probes),
-        t.probes
+        t.probes,
+        per(t.fast_probes),
+        t.fast_probes
     );
-    for (name, list) in
-        [("impure", &t.impure), ("stat_only", &t.stat_only), ("rng_only", &t.rng_only), ("dropped", &t.dropped)]
-    {
+    // the stack path's probes (a person seated, or an ability answer in hand) are the work list of ticket T6s: report only
+    let stack_impure: Vec<&String> = t.impure.iter().filter(|l| !t.fast_impure.contains(*l)).collect();
+    println!("stack path, report only (T6s work list) ({}):", stack_impure.len());
+    for l in &stack_impure {
+        println!("  {l}");
+    }
+    for (name, list) in [
+        ("fast_probed", &t.fast_probed),
+        ("fast_impure", &t.fast_impure),
+        ("stat_only", &t.stat_only),
+        ("rng_only", &t.rng_only),
+        ("dropped", &t.dropped),
+    ] {
         println!("{name} ({}):", list.len());
         for l in list {
             println!("  {l}");
         }
     }
-    assert!(t.probes >= 2000, "the census probes enough to mean something: {} probes", t.probes);
-    assert!(t.impure.is_empty(), "a probe changed the game before its window: {:#?}", t.impure);
+    // not vacuous: half of what the first green run showed, rounded down (F1 and F2, see the comment above them)
+    assert!(
+        t.fast_probes >= F1,
+        "the census probes enough to mean something: {} no-response-path probes",
+        t.fast_probes
+    );
+    assert!(t.fast_probed.len() >= F2, "the census probes enough hooks: {:?}", t.fast_probed);
+    assert!(
+        t.fast_impure.is_empty(),
+        "a no-response-path probe changed the game before its window: {:#?}",
+        t.fast_impure
+    );
     let listed = listed_drops();
     let unlisted: Vec<_> = t.dropped.iter().filter(|d| !listed.contains(*d)).collect();
     assert!(

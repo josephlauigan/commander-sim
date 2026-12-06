@@ -4,7 +4,8 @@
 //! card's hook is probed first (run in probe mode until its `trigger_window`, which stops it with `Stop::Probe`) to
 //! find out whether it really triggers (CR 603.4: that was settled when the event happened), then pushed, then run for
 //! real top first: its `trigger_window` gives every player priority on it and says whether it was countered. When nobody
-//! could respond, the batch resolves without the stack, after the same probe pass (`triggered_now`).
+//! could respond, the batch resolves without the stack, after a probe pass (`triggered_now`) that probes only the hooks
+//! marked `CardImpl::checks_on_trigger` (those with an intervening "if", CR 603.4).
 
 use crate::ai;
 use crate::engine::altcost;
@@ -245,6 +246,13 @@ pub fn is_first(g: &Game, t: &Trigger) -> bool {
     g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
 }
 
+/// Is this trigger a hook marked `CardImpl::checks_on_trigger` for its event (its ability has a CR 603.4 intervening
+/// "if")? The no-response path probes only these (`triggered_now`).
+fn checked_on_trigger(g: &Game, t: &Trigger) -> bool {
+    let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_checked_on_trigger(*event))
+}
+
 /// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
 /// the order the batch resolves in, and among them a madness trigger before the others (its cast pays first: Faith of
 /// the Devoted pays from what is left; the controller orders them, CR 603.3b). `late_last`: the batch resolves first
@@ -325,6 +333,12 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
 /// it has no window). A hook must not change the game before its window (CR 603.4: whether it triggers is decided now,
 /// it does something only as it resolves); with `Game::probe_audit` on, a probe that does is recorded.
 fn probe(g: &mut Game, t: &Trigger) -> Res<Option<Probe>> {
+    probe_on(g, t, false)
+}
+
+/// `probe`, saying which path asks: `fast` (the no-response path's `triggered_now` and `audit_drop`) only changes how
+/// the audit records it (`ProbeAudit::fast_probes`, `fast_probed`, `fast_impure`), never the probe.
+fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     let before = g.probe_audit.is_some().then(|| fingerprint(g));
     let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
     let prev = std::mem::replace(&mut g.trig_probe, true);
@@ -332,7 +346,7 @@ fn probe(g: &mut Game, t: &Trigger) -> Res<Option<Probe>> {
     g.trig_probe = prev;
     g.last_cast_etb = prev_ce;
     if let Some(before) = before {
-        audit_probe(g, t, &before, &r);
+        audit_probe(g, t, &before, &r, fast);
     }
     match r {
         Err(Stop::Probe(pr)) => Ok(Some(pr)),
@@ -400,7 +414,7 @@ fn audit_label(g: &Game, t: &Trigger) -> String {
 
 /// Record one probe in `Game::probe_audit`: `impure` (it changed the game), `stat_only` (only report statistics),
 /// `rng_only` (only drew from the RNG: drift, not a defect). `r` says whether it reached a window (`Err(Probe)`).
-fn audit_probe(g: &mut Game, t: &Trigger, before: &Fingerprint, r: &Res) {
+fn audit_probe(g: &mut Game, t: &Trigger, before: &Fingerprint, r: &Res, fast: bool) {
     let after = fingerprint(g);
     let mut impure: Vec<String> = vec![];
     if before.players != after.players {
@@ -436,6 +450,13 @@ fn audit_probe(g: &mut Game, t: &Trigger, before: &Fingerprint, r: &Res) {
     let tag = if matches!(r, Err(Stop::Probe(_))) { "" } else { " (no window)" };
     let a = g.probe_audit.as_mut().expect("probe_audit is on");
     a.probes += 1;
+    if fast {
+        a.fast_probes += 1;
+        a.fast_probed.insert(label.clone());
+        if !impure.is_empty() {
+            a.fast_impure.insert(format!("{label}{tag}: {}", impure.join(", ")));
+        }
+    }
     if !impure.is_empty() {
         a.impure.insert(format!("{label}{tag}: {}", impure.join(", ")));
     } else if !stats.is_empty() {
@@ -456,8 +477,14 @@ pub struct ProbeAudit {
     pub multi: u64,
     pub lone: u64,
     pub skipped_first: u64,
-    /// probes made
+    /// probes made (both paths)
     pub probes: u64,
+    /// the probes the no-response path made (`triggered_now`, `audit_drop`): only hooks marked `checks_on_trigger`
+    pub fast_probes: u64,
+    /// the hooks those probes were of, `"<source> [<kind>]"`
+    pub fast_probed: std::collections::BTreeSet<String>,
+    /// the entries of `impure` that came from a no-response-path probe; the rest are the stack path's (report only)
+    pub fast_impure: std::collections::BTreeSet<String>,
     /// a probe changed the game: the players, permanents, work, stack, or a statistic game code reads
     pub impure: std::collections::BTreeSet<String>,
     /// a probe changed only report statistics
@@ -469,9 +496,11 @@ pub struct ProbeAudit {
 }
 
 /// The fast path's probe pass (the stack path probes every trigger as it builds the stack): which of `order`, the order
-/// the batch resolves in, trigger. `None`: all of them, with nothing probed. The trigger that resolves first is never
-/// probed (nothing happens before it, so its own guard sees the same game), nor is a known one (the engine's and the
-/// ability language's: they trigger for sure). Each other hook is probed now, before any of them resolves, and the
+/// the batch resolves in, trigger. `None`: all of them, with nothing probed. CR 603.4: only an intervening "if" is read
+/// when the trigger triggers; every other condition is read as it resolves, which the hook's own guard does at its
+/// slot. So only a hook marked `checks_on_trigger` is probed. The trigger that resolves first is never probed (nothing
+/// happens before it, so its own guard sees the same game), nor is a known one (the engine's and the ability
+/// language's: they trigger for sure). Each probed hook is probed now, before any of them resolves, and the
 /// controller, name and importance it reports are not used: the trigger keeps its queue-time controller.
 fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<bool>>> {
     if let Some(a) = g.probe_audit.as_mut() {
@@ -483,13 +512,13 @@ fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<bool>>> {
             a.skipped_first += u64::from(!order[0].known);
         }
     }
-    if order.len() < 2 || order[1..].iter().all(|t| t.known) {
+    if order.len() < 2 || !order[1..].iter().any(|t| !t.known && checked_on_trigger(g, t)) {
         return Ok(None);
     }
     let mut keep = vec![true; order.len()];
     for (i, t) in order.iter().enumerate().skip(1) {
-        if !t.known {
-            keep[i] = probe(g, t)?.is_some();
+        if !t.known && checked_on_trigger(g, t) {
+            keep[i] = probe_on(g, t, true)?.is_some();
         }
     }
     Ok(Some(keep))
@@ -503,7 +532,7 @@ fn audit_drop(g: &mut Game, t: &Trigger) -> Res {
     if g.probe_audit.is_none() || t.known {
         return Ok(());
     }
-    if probe(g, t)?.is_some() {
+    if probe_on(g, t, true)?.is_some() {
         let label = audit_label(g, t);
         g.probe_audit.as_mut().expect("probe_audit is on").dropped.insert(label);
     }
@@ -518,8 +547,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         // nobody could respond: in order (a late trigger last in its controller's group), without a round of priority
         crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
         let order = late_order(g, batch, true);
-        // CR 603.4: which of them trigger was settled when the event happened, so each hook's guard is read now, before
-        // the first of them resolves, as on the stack path; one whose guard fails then does not exist
+        // CR 603.4: only an intervening "if" is read when the trigger triggers; every other condition is read as it
+        // resolves. So a hook marked `checks_on_trigger` has its guard read now, before the first of them resolves, as
+        // on the stack path; one whose guard fails then does not exist
         let keep = triggered_now(g, &order)?;
         for (i, t) in order.iter().enumerate() {
             if g.over {

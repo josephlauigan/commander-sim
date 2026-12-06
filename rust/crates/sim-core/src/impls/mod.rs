@@ -40,6 +40,7 @@ pub mod green_cards;
 pub mod grim_servant; // --- marchesa (2026-11-27): Grim Servant's enter trigger
 pub mod guiding_hydra; // --- trostani (2026-11-28): Guiding Hydra
 pub mod hall_echoes;
+pub mod intervening_if; // --- PR4 (2026-12-06): the hooks with an intervening "if", probed on the no-response path (CR 603.4)
 pub mod karn;
 pub mod karn_cards;
 pub mod karn_engines;
@@ -291,5 +292,6 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     library_out::register(&mut r, db)?; // --- tymna_thrasios: Fblthp, Doctor Doom (scaffold)
     near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
     triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
+    intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     Ok(r)
 }

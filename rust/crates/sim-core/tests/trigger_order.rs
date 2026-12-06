@@ -106,17 +106,21 @@ fn plain(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     Ok(())
 }
 
-fn install(g: &mut Game, name: &str, f: PlayerFn, late: bool) {
+/// `flag`: the hook is marked `checks_on_trigger` (it has an intervening "if"), so the no-response path probes it
+fn install(g: &mut Game, name: &str, f: PlayerFn, late: bool, flag: bool) {
     let mut r = sim_core::impls::registry(&g.db).unwrap();
-    set(&mut r, g, name, f, late);
+    set(&mut r, g, name, f, late, flag);
     g.registry = Arc::new(r);
 }
 
-fn set(r: &mut sim_core::hooks::Registry, g: &Game, name: &str, f: PlayerFn, late: bool) {
+fn set(r: &mut sim_core::hooks::Registry, g: &Game, name: &str, f: PlayerFn, late: bool, flag: bool) {
     let c = r.card(&g.db, name).unwrap();
     c.upkeep = Some(f);
     if late {
         *c = c.late(Event::Upkeep);
+    }
+    if flag {
+        *c = c.checks_on_trigger(Event::Upkeep);
     }
 }
 
@@ -126,7 +130,7 @@ fn strs(v: &[&str]) -> Vec<String> {
 
 /// a table of `n` seats; the stack path gets a Guildmage on the last seat (no mana: nobody can respond)
 fn table_n(n: usize, stack: bool) -> Game {
-    let keys = ["gix", "sheoldred", "marchesa", "trostani"];
+    let keys = ["gix", "sheoldred", "emet_selch", "trostani"];
     let mut g = table(&keys[..n]);
     if stack {
         perm(&mut g, PlayerId((n - 1) as u8), "Azorius Guildmage");
@@ -147,7 +151,7 @@ fn a_lone_trigger_and_the_first_to_resolve_are_never_probed() {
     // one trigger: no probe
     reset();
     let mut g = table_n(3, false);
-    install(&mut g, WALL, count_hook, false);
+    install(&mut g, WALL, count_hook, false, true);
     perm(&mut g, P1, WALL);
     upkeep(&mut g, P0);
     assert_eq!(logged(), strs(&["run Wall of Omens"]));
@@ -155,7 +159,7 @@ fn a_lone_trigger_and_the_first_to_resolve_are_never_probed() {
     // three controllers: the two that do not resolve first are probed, and the first to resolve is not
     reset();
     let mut g = table_n(3, false);
-    install(&mut g, WALL, count_hook, false);
+    install(&mut g, WALL, count_hook, false, true);
     for p in [P0, P1, P2] {
         perm(&mut g, p, WALL);
     }
@@ -178,8 +182,8 @@ fn a_lone_trigger_and_the_first_to_resolve_are_never_probed() {
     reset();
     let mut g = table_n(3, false);
     let mut r = sim_core::impls::registry(&g.db).unwrap();
-    set(&mut r, &g, WALL, count_hook, false);
-    set(&mut r, &g, RING, count_hook, true);
+    set(&mut r, &g, WALL, count_hook, false, true);
+    set(&mut r, &g, RING, count_hook, true, true);
     g.registry = Arc::new(r);
     perm(&mut g, P1, RING); // queued first, late
     perm(&mut g, P1, WALL);
@@ -194,9 +198,9 @@ fn group_run(flag_at_start: bool, a: PlayerFn, b: PlayerFn) -> Vec<String> {
     FLAG.with(|f| f.set(flag_at_start));
     let mut g = table_n(3, false);
     let mut r = sim_core::impls::registry(&g.db).unwrap();
-    set(&mut r, &g, RING, a, false);
-    set(&mut r, &g, WALL, b, false);
-    set(&mut r, &g, SIGNET, plain, false);
+    set(&mut r, &g, RING, a, false, true);
+    set(&mut r, &g, WALL, b, false, true);
+    set(&mut r, &g, SIGNET, plain, false, true);
     g.registry = Arc::new(r);
     for n in [RING, SIGNET, WALL] {
         perm(&mut g, P1, n);
@@ -221,6 +225,35 @@ fn fast_path_rechecks_a_trigger_whose_guard_held_at_the_start() {
     assert_eq!(group_run(true, raiser, reader), strs(&["acted A", "acted C", "acted B"]));
 }
 
+#[test]
+fn fast_path_never_probes_an_unflagged_hook() {
+    // CR 603.4: only an intervening "if" is read when a trigger triggers. A hook not marked `checks_on_trigger` is never
+    // probed on the no-response path: three controllers, three runs, no probe.
+    reset();
+    let mut g = table_n(3, false);
+    install(&mut g, WALL, count_hook, false, false);
+    for p in [P0, P1, P2] {
+        perm(&mut g, p, WALL);
+    }
+    upkeep(&mut g, P0);
+    assert_eq!(logged(), strs(&["run Wall of Omens", "run Wall of Omens", "run Wall of Omens"]));
+}
+
+#[test]
+fn stack_path_still_probes_every_hook() {
+    // The stack path (a player who could respond) probes every hook whatever `checks_on_trigger` says (ticket T6s): the
+    // same table, unflagged, on the stack path logs three probes.
+    reset();
+    let mut g = table_n(3, true);
+    install(&mut g, WALL, count_hook, false, false);
+    for p in [P0, P1, P2] {
+        perm(&mut g, p, WALL);
+    }
+    upkeep(&mut g, P0);
+    let probes = logged().iter().filter(|l| l.starts_with("probe ")).count();
+    assert_eq!(probes, 3, "{:?}", logged());
+}
+
 // ====================================================================== probe-safe hooks
 const HORN: &str = "Herald's Horn";
 const HERO: &str = "Thor, Asgard's Avenger";
@@ -243,7 +276,7 @@ fn heralds_horn_looks_at_the_top_card_as_it_resolves() {
     for stack in [false, true] {
         reset();
         let mut g = table_n(2, stack);
-        install(&mut g, WALL, hero_on_top, false);
+        install(&mut g, WALL, hero_on_top, false, true);
         let hero = card(&g, HERO);
         assert!(g.db.get(hero).creature && g.db.get(hero).has_subtype("hero"));
         // a group resolves in queue order on the fast path and in reverse on the stack path: the Wall goes first in both
@@ -274,7 +307,7 @@ fn a_saga_probed_in_its_upkeep_batch_adds_one_lore_counter() {
     for stack in [false, true] {
         reset();
         let mut g = table_n(2, stack);
-        install(&mut g, WALL, plain, false);
+        install(&mut g, WALL, plain, false, true);
         perm(&mut g, P0, WALL);
         let saga = perm(&mut g, P0, AJANI);
         let lore = |g: &Game| g.perm(saga).data.int(sim_core::state::DataKey::Lore);

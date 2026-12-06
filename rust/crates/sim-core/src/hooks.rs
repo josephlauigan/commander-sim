@@ -723,6 +723,10 @@ pub struct CardImpl {
     /// top of Mana Crypt's damage and The One Ring's burden, CR 603.3b). A bit per `Event`; see `engine::stack::is_first`
     /// and `late_order`. A batch with no such trigger is ordered exactly as before.
     pub first: u128,
+    /// the events whose queued hook has a CR 603.4 intervening "if" (When/Whenever/At ..., if ...,). The no-response
+    /// path (`stack::triggered_now`) probes only these, before the batch resolves. The stack path probes every hook
+    /// whatever this says (ticket T6s). A bit per `Event`; the list is `impls::intervening_if`.
+    pub checks_on_trigger: u128,
 }
 
 impl CardImpl {
@@ -842,6 +846,7 @@ impl CardImpl {
             enter_setup: _,
             late: _,
             first: _,
+            checks_on_trigger: _,
         } = self;
         [
             ("etb", etb.is_some()),
@@ -1011,6 +1016,16 @@ impl CardImpl {
 
     pub fn is_first(&self, e: Event) -> bool {
         self.first >> (e as u32) & 1 == 1
+    }
+
+    /// Mark the queued hook for e as one whose ability has an intervening "if" (see `checks_on_trigger`).
+    pub fn checks_on_trigger(mut self, e: Event) -> CardImpl {
+        self.checks_on_trigger |= 1u128 << (e as u32);
+        self
+    }
+
+    pub fn is_checked_on_trigger(&self, e: Event) -> bool {
+        self.checks_on_trigger >> (e as u32) & 1 == 1
     }
 
     /// Mark the hook for e as not an enters-caused trigger, or mixed (see `enter_setup`).
