@@ -246,6 +246,23 @@ fn ward_sacrifices_three_creatures_simultaneously() {
 }
 
 #[test]
+#[ignore = "BUG: T-wipe (batch look-back in hand_tag_death)"]
+fn ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw() {
+    // CR 603.10a: Blood Artist and Zulaport Cutthroat sacrificed with a third permanent each see all three leave: 3 + 3 = 6
+    // drains. The engine counts a death only for observers still on the battlefield, so the earlier one misses the later.
+    let mut g = board();
+    let e = perm(&mut g, P0, EM);
+    perm(&mut g, P1, "Blood Artist");
+    perm(&mut g, P1, "Zulaport Cutthroat");
+    token(&mut g, P1, 1);
+    person(&mut g, P1, "");
+    let life = g.player(P0).life;
+    removal::apply_removal(&mut g, Some(P1), e, "destroy", None).unwrap();
+    assert!(!g.perm(e).on_bf, "ward paid and removal resolved");
+    assert_eq!(g.player(P0).life, life - 6, "three deaths seen by two observers");
+}
+
+#[test]
 fn ward_person_declining_third_choice_sacrifices_nothing() {
     let mut g = board();
     let e = perm(&mut g, P0, EM);

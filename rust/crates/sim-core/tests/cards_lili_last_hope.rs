@@ -222,8 +222,33 @@ fn shrink_lasts_until_the_departed_casters_next_turn_would_begin() {
     life::eliminate(&mut g, P0);
     assert!(!g.player(P0).alive);
     assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "the caster left the game, but its next turn has not begun");
+    // the other seats take their turns in the round the shrink was made in (CR 800.4m): it still holds
+    g.active = Some(P1);
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "P1's turn, same round: the caster's next turn has not begun");
     // the next round reaches the caster's seat (P0 is first): the turn that would have begun now
     g.round += 1;
+    assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "the caster's next turn would have begun: the effect is over");
+}
+
+#[test]
+fn shrink_by_a_caster_at_seat_one_lasts_until_its_seat_comes_round_again() {
+    let mut g = table(&["emet_selch", "sheoldred", "gix"]);
+    g.step = Step::Main1;
+    let t = perm(&mut g, P0, "Serra Angel");
+    lh::pt_until_next_turn(&mut g, P1, t, -2, -1);
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3));
+    life::eliminate(&mut g, P1);
+    assert!(!g.player(P1).alive);
+    for a in [P0, P1, P2] {
+        g.active = Some(a);
+        assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "round 1, {a:?}'s turn: P1's next turn has not begun");
+    }
+    // round 2: P0 (before the caster's seat) takes its turn, the shrink still holds
+    g.round += 1;
+    g.active = Some(P0);
+    assert_eq!((epow(&g, t), etgh(&g, t)), (2, 3), "round 2, P0's turn comes before the caster's seat");
+    // round 2 reaches the caster's seat: the turn that would have begun now
+    g.active = Some(P1);
     assert_eq!((epow(&g, t), etgh(&g, t)), (4, 4), "the caster's next turn would have begun: the effect is over");
 }
 
