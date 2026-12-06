@@ -1095,6 +1095,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
     (
+        "karn_reforged: Ulamog, the Infinite Gyre",
+        "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
+    ),
+    (
         "emet_selch: Emet-Selch of the Third Seat",
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),

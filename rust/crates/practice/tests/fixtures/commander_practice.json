@@ -8323,8 +8323,8 @@
       },
       "deck": "karn_reforged",
       "events": 87,
-      "game_hash": "e2cbb14241b325ac",
-      "hash": "dcd8f4aedf7f1fec",
+      "game_hash": "5b7751cce36bf422",
+      "hash": "e056243850064872",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8347,8 +8347,8 @@
       },
       "deck": "karn_reforged",
       "events": 99,
-      "game_hash": "8ef544baa4b4b699",
-      "hash": "f956440858ecbf18",
+      "game_hash": "240edaba992fc145",
+      "hash": "ae08e9a9929cf335",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
