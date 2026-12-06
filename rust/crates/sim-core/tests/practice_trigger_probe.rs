@@ -1096,12 +1096,12 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "thraximundar: Liliana, the Last Hope",
-        "not modelled yet: a stub record with her loyalty abilities unparsed, so the driven moments never offer them (her engine work adds them)",
-    ),
-    (
         "thraximundar: Scuttlemutt",
         "not modelled yet: no record on main, so its tap ability does not exist until its engine work",
+    ),
+    (
+        "thraximundar: Dralnu, Lich Lord",
+        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
