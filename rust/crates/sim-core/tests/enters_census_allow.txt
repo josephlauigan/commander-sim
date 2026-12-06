@@ -104,7 +104,7 @@ Sigarda's Aid | [fixture] No qualifying subsequent entrant after this source; gu
 Single Combat | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Sporemound | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Springheart Nantuko | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
-Starscape Cleric | [fixture] The cast pays no offspring cost, so its conditional entry trigger creates no token.
+Starscape Cleric | [fixture] The census casts it without paying offspring, and offspring is not modelled (Partial), so its conditional token-copy trigger never fires.
 Syphon Mind | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Tainted Observer | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, you may pay {2}. If you do, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)
 Tannuk, Memorial Ensign | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
