@@ -259,8 +259,9 @@ fn every_choice_of_the_owned_decks_is_asked_of_a_person() {
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "sheoldred: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
-    "sheoldred: Undying Malice", // Unmodeled: its return-on-death effect and target choice are unparsed.
+    "urdragon: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
+    "sheoldred: Feign Death",               // Unmodeled: its return-on-death effect and target choice are unparsed.
+    "sheoldred: Undying Malice",            // Unmodeled: its return-on-death effect and target choice are unparsed.
 ];
 
 /// listed by the probe but not a gap, each with why

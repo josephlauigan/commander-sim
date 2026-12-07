@@ -89,6 +89,11 @@ fn pact_declining_every_card_then_brainstorm_wins_with_jace() {
     perm(&mut g, P0, JACE);
     hand(&mut g, P0, &[PACT, BRAINSTORM]);
     pool(&mut g, P0, &[('B', 1), ('U', 1), ('C', 1)]);
+    // A fixed library of distinct names: the live list now repeats basic lands.
+    g.player_mut(P0).library =
+        ["Command Tower", "City of Brass", "Arcane Signet", "Sol Ring", "Plains", "Island", "Swamp", "Mountain"]
+            .map(|n| card(&g, n))
+            .to_vec();
     // "leave it and every card after it exiled": asked once, then the Pact runs to the end of the library
     let (h, _) = person(&mut g, 2, |_| Answer::Pick(2));
     human_main(&mut g, P0, false).unwrap();
@@ -97,13 +102,17 @@ fn pact_declining_every_card_then_brainstorm_wins_with_jace() {
     assert!(g.player(P0).library.is_empty());
 }
 
-/// declining card by card (the second answer on each card) also exiles the library of 98 distinct names
+/// declining card by card (the second answer on each card) also exiles a library of distinct names
 #[test]
 fn pact_declining_card_by_card_runs_to_the_end_of_a_library_of_distinct_names() {
     let mut g = tbl();
     perm(&mut g, P0, MANIAC);
     hand(&mut g, P0, &[PACT]);
     pool(&mut g, P0, &[('B', 1), ('C', 1)]);
+    g.player_mut(P0).library =
+        ["Command Tower", "City of Brass", "Arcane Signet", "Sol Ring", "Plains", "Island", "Swamp", "Mountain"]
+            .map(|n| card(&g, n))
+            .to_vec();
     let len = g.player(P0).library.len();
     let (h, _) = person(&mut g, 1, |_| Answer::Pick(1));
     human_main(&mut g, P0, false).unwrap();
