@@ -63,8 +63,7 @@ fn main_table(key: &str) -> Game {
     g
 }
 
-/// a basic Forest at the bottom of seat 0's library: the Ur-Dragon list has had no basic land since 2026-11-24 (Minas
-/// Tirith took the Forest's place), and these searches are about a basic card
+/// Supply an explicit basic Forest search target independently of the live deck list.
 fn basic_forest_in_library(g: &mut Game) {
     let forest = g.db.id("Forest").expect("Forest is in data/cards.json");
     g.player_mut(P0).library.push(forest);
@@ -671,6 +670,9 @@ fn natures_lore_finds_a_forest_card_untapped() {
 fn forest_search(spell: &str, land: &'static str) -> (Game, Log) {
     let mut g = main_table("urdragon");
     basic_forest_in_library(&mut g);
+    // This test needs an untapped Forest-typed dual; the live list no longer holds one.
+    let bayou = card(&g, "Bayou");
+    g.player_mut(P0).library.push(bayou);
     hand(&mut g, P0, &[spell]);
     pool(&mut g, P0, &all_mana());
     let first = Some(cast_last(&g));
@@ -710,6 +712,8 @@ fn three_visits_finds_a_forest_card_untapped() {
 fn a_shock_land_found_by_three_visits_asks_whether_to_pay_life() {
     for pay in [true, false] {
         let mut g = main_table("urdragon");
+        let tomb = card(&g, "Overgrown Tomb");
+        g.player_mut(P0).library.push(tomb);
         hand(&mut g, P0, &["Three Visits"]);
         pool(&mut g, P0, &all_mana());
         let first = Some(cast_last(&g));
@@ -733,6 +737,8 @@ fn a_shock_land_found_by_natures_lore_asks_whether_to_pay_life() {
     // Nature's Lore and Three Visits share one resolver: the question and both answers work for each
     for pay in [true, false] {
         let mut g = main_table("urdragon");
+        let tomb = card(&g, "Overgrown Tomb");
+        g.player_mut(P0).library.push(tomb);
         hand(&mut g, P0, &["Nature's Lore"]);
         pool(&mut g, P0, &all_mana());
         let first = Some(cast_last(&g));
@@ -754,6 +760,8 @@ fn a_shock_land_found_by_natures_lore_asks_whether_to_pay_life() {
 #[test]
 fn a_shock_land_is_not_paid_for_with_life_the_person_does_not_have() {
     let mut g = main_table("urdragon");
+    let tomb = card(&g, "Overgrown Tomb");
+    g.player_mut(P0).library.push(tomb);
     hand(&mut g, P0, &["Three Visits"]);
     pool(&mut g, P0, &all_mana());
     g.player_mut(P0).life = 1;
