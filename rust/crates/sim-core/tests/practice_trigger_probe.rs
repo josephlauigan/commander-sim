@@ -1108,6 +1108,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
+        "emet_selch: Volrath's Stronghold",
+        "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
