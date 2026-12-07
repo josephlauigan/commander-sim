@@ -155,6 +155,7 @@ fn ordering_precedes_choose_and_no_prompt_comes_from_the_existence_probe() {
     let a = put(&mut g, P0, "Sol Ring");
     let b = put(&mut g, P0, "Arcane Signet");
     put(&mut g, P1, "Wayfarer's Bauble");
+    put(&mut g, P1, "Mind Stone"); // two candidates: a slot with one is not asked
     let spy = Arc::new(OrderSpy(Mutex::new(vec![])));
     g.humans.add(P0, spy.clone());
     let ts = vec![hook(&g, a), hook(&g, b)];
