@@ -119,7 +119,8 @@ impl TrigChoice {
         {
             if let Some(i) = first(&mut self.targets, true) {
                 self.targets[i].1 = Tgt::Perm(m);
-            } else if face != was_face && face.is_none()
+            } else if face != was_face
+                && face.is_none()
                 && let Some(i) = first(&mut self.targets, false)
             {
                 self.targets[i].1 = Tgt::Perm(m); // the player it named became a permanent

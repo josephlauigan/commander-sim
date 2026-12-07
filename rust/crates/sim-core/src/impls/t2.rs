@@ -150,7 +150,9 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<Tri
     let tg: Vec<PermId> = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && (!strict || aimed(Tgt::Perm(m)) < etgh(g, m)))
+        .filter(|&m| {
+            g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && (!strict || aimed(Tgt::Perm(m)) < etgh(g, m))
+        })
         .collect();
     let live: Vec<PlayerId> =
         opps.iter().copied().filter(|&q| !strict || g.player(q).life - aimed(Tgt::Player(q)) > 0).collect();
