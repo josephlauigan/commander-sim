@@ -139,7 +139,7 @@
     "replay": {
       "events": 56,
       "game_hash": "e61f3e49d8690473",
-      "hash": "329f5dc60dad49ea",
+      "hash": "0094648d5283b8be",
       "live_answers": 1,
       "live_by_seat": {
         "emet_selch": 1
@@ -281,7 +281,7 @@
     "replay": {
       "events": 91,
       "game_hash": "18a79f983f7f9cc2",
-      "hash": "351fd68fd2daf5b2",
+      "hash": "d467c1cc62c5b574",
       "live_answers": 30,
       "live_by_seat": {
         "emet_selch": 15,
@@ -8180,7 +8180,7 @@
       "deck": "emet_selch",
       "events": 81,
       "game_hash": "a49c38021e5770d1",
-      "hash": "4117377f51a59dfe",
+      "hash": "893ca2f9bf9c4417",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8203,8 +8203,8 @@
       },
       "deck": "emet_selch",
       "events": 77,
-      "game_hash": "b601c62a0130b8ca",
-      "hash": "a808c0dbeea2df5c",
+      "game_hash": "e92b35e845272299",
+      "hash": "9bd785f4960f3197",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8564,8 @@
       },
       "deck": "emet_selch",
       "events": 120,
-      "game_hash": "4e6e844ff45d07dd",
-      "hash": "b70769094ac2a1ab",
+      "game_hash": "af126b6ce6c886be",
+      "hash": "2522e6519be65613",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8582,14 +8582,14 @@
       "tier": "t3"
     },
     {
-      "answers": 53,
+      "answers": 49,
       "answers_by_seat": {
-        "emet_selch": 53
+        "emet_selch": 49
       },
       "deck": "emet_selch",
-      "events": 137,
-      "game_hash": "f407af2e53dc877a",
-      "hash": "bc67ef3418b5936a",
+      "events": 133,
+      "game_hash": "92e8efd482c8ccb6",
+      "hash": "0ad56d85ec9c6499",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8612,8 +8612,8 @@
       },
       "deck": "emet_selch",
       "events": 391,
-      "game_hash": "c53683d5b0c56cbf",
-      "hash": "1a9f86a217d3efef",
+      "game_hash": "2aa1790d46cd0804",
+      "hash": "d959547bdd995757",
       "max_rounds": 30,
       "over": {
         "how": "damage",

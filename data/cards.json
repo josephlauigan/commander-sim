@@ -90571,7 +90571,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "pool",
+   "source": "manual",
    "unparsed": [],
    "derived": {
     "cmc": 0,

@@ -5,7 +5,15 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
-## 2026-12-06 (latest): the deck becomes a spells engine; the sacrifice package moves to the Gix deck (JD's choices; list change only, not simulated)
+## 2026-12-07 (latest): Thought Scour => Mystic Sanctuary (JD's choice; list change only, not simulated)
+
+JD chose it from the open choice between the two cantrips and the Sanctuary, and kept Intuition (a Game Changer; the deck stays at 2 and Bracket 3).
+- **Package:** a spell becomes a land, so this is a package change, not slot for slot. Out: Thought Scour, a {U} instant that mills two and draws one (a graveyard filler and one more spell to recast). In: Mystic Sanctuary, an Island that enters tapped unless you control three other Islands (the deck has 8 basic Islands and Sunken Hollow) and, when it enters untapped, puts an instant or sorcery from the graveyard on top of the library: a blue source that also replays the best spell. Legal, blue identity, Thought Scour was in the list (checked 2026-12-07).
+- **Counts after (before):** spells 64 (65), instants 20 (21), lands 35 (34), mana value 1 spells 12 (13), average mana value 2.66 (2.63), instants and sorceries 38 (39), blue sources 20 (19), black sources 25 (25). Polluted Delta now finds 20 lands and Scalding Tarn 10.
+- **Ownership:** Mystic Sanctuary is `proxy`, PROVISIONAL (JD will send the details later); its printing line waits for JD.
+- **Engine facts (after the verdict; not part of it).** Mystic Sanctuary is Full; Thought Scour was Full-auto, so the below-Full list is unchanged. A paired run cannot measure this deck's engine until Emet-Selch is built.
+
+## 2026-12-06: the deck becomes a spells engine; the sacrifice package moves to the Gix deck (JD's choices; list change only, not simulated)
 
 A three-deck reallocation (Emet-Selch, Gix, Sheoldred) with JD's rules: one new strategy package across the three (this one), any package that leaves a deck moves to another
 deck, and a card with no slot becomes a named limit. Opus (2026-12-06, three consults) designed it and JD accepted the result. No command, seed, game count or noise band: nothing

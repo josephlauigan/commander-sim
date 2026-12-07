@@ -6,7 +6,7 @@
   "commanders": [
     "Emet-Selch of the Third Seat"
   ],
-  "request_sha256": "1427b5e1d3fed6a0e5de66ecc47bd65efaaddf2d7e5b060c9af61de7b8a80bd0",
+  "request_sha256": "78aaa1486fc4ffc76115f80dfcfd9e6235ce0a8f83a386dcb3c5f5f2d9bfb369",
   "identity": "UB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 377071,
+      "popularity": 377489,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -66,7 +66,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38711,
+      "popularity": 38729,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -95,7 +95,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 37699,
+      "popularity": 37743,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -124,7 +124,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 17421,
+      "popularity": 17430,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -153,7 +153,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1498,
+      "popularity": 1500,
       "missing": [
         "Demonic Pact"
       ]
@@ -182,7 +182,7 @@
       "mana": "{4}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 523,
+      "popularity": 524,
       "missing": [
         "Young Necromancer"
       ]
@@ -211,7 +211,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 309,
+      "popularity": 318,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
