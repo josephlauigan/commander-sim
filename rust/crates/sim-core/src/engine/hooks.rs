@@ -527,7 +527,21 @@ pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
         (Event::EndStep, Call::Player { p }) => imp.end_step.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Main1, Call::Player { p }) => imp.main1.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Main2, Call::Player { p }) => imp.main2.map_or(Ok(()), |f| f(g, src, *p)),
-        (Event::Draw, Call::Player { p }) => imp.draw.map_or(Ok(()), |f| f(g, src, *p)),
+        (Event::Draw, Call::Draw { p, ord }) => {
+            // the trigger's own draw ordinal, for "second card each turn" (`Game::draw_ord`)
+            let saved = std::mem::replace(&mut g.draw_ord, *ord);
+            let r = imp.draw.map_or(Ok(()), |f| f(g, src, *p));
+            g.draw_ord = saved;
+            r
+        }
+        (Event::Draw, Call::Player { p }) => {
+            // a caller that stamped no ordinal: the player's count now
+            let n = g.player(*p).draw_n;
+            let saved = std::mem::replace(&mut g.draw_ord, n);
+            let r = imp.draw.map_or(Ok(()), |f| f(g, src, *p));
+            g.draw_ord = saved;
+            r
+        }
         (Event::Landfall, Call::Player { p }) => imp.landfall.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::LandEnters, Call::Etb { p, m }) => imp.land_enters.map_or(Ok(()), |f| f(g, src, *p, *m)),
         (Event::Crew, Call::Player { p }) => imp.crew.map_or(Ok(()), |f| f(g, src, *p)),

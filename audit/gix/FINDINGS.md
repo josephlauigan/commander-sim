@@ -337,14 +337,23 @@ guard fixture and the changelog were updated together; the plan file `data/plans
   it); Linvala and Keeper have a window per ability, so each ability is its own trigger and a copy of one runs only that
   ability. Map's land choice and Keeper's "you may search" for a person are practice items (2d).
 - **T6c:** CR 603.3d (a trigger with no legal target as the batch begins) on the no-response path.
-- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Gleaming Splendor is wrong
-  in both directions: `zones::draw` fires one Draw event per card and inside a resolution they are held until the flush, so
-  every queued Splendor trigger reads the final `draw_n`. Overcount: two cards drawn in one resolution give two Treasures.
-  Undercount (the common case): an opponent who drew in their draw step and then resolves a "draw two" reads `draw_n == 3` and
-  gets no Treasure; a wheel also gives none; the correct answer is one. Reaches karn_gilded at t4-t5 (its own card) and
-  tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox.
-  Fix sketch: stamp the draw ordinal into the trigger at event time, as `discard_events`/`discard_ev` do for Discard (ignored
-  test `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`).
+- **T6b:** "trigger time" is when the batch is flushed, not the moment of the event, on both paths. Gleaming Splendor's part is
+  fixed in branch engine-splendor-t6b-2026-12-06: it had been wrong in both directions (`zones::draw` fires one Draw event per
+  card and inside a resolution they are held until the flush, so every queued trigger read the final `draw_n`: two cards drawn in
+  one resolution gave two Treasures; an opponent who drew in their draw step and then resolved "draw two", or a wheel, gave none;
+  the correct answer is one). The draw ordinal is now stamped into the trigger at event time (`Call::Draw { ord }`,
+  `Game::draw_ord`), as `discard_ev` does for Discard, and Splendor tests it (`tests/splendor_t6b.rs`, test
+  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`). It reached karn_gilded at t4-t5 (its own card) and
+  tymna_thrasios at t6 through pool decks dack-fayden-white-stax, kraum-tymna-blue-breach-midrange and sisay-legends-toolbox, so
+  sims of those before this fix measured a wrong Splendor. The ordinal is read beside the `draw_n` increment, before any card
+  effect runs, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis Crawler plus Vilis) cannot
+  change the original card's ordinal: Splendor's T6b part is fixed in full (it is still affected by T-extra-turn-stamp). The rest
+  of T6b stays open: Black Widow, Agile Avenger (`tymna_cards.rs:230`), Consecrated Sphinx (`t4.rs:980`) and Trouble in Pairs
+  (`t3_aurelia.rs:160`) read `draw_n` when held triggers flush; Faerie Mastermind (`partials.rs:2102`) runs at once and is hit
+  only by a nested draw. The fix path is `Game::draw_ord`.
+- **T-extra-turn-stamp:** same root as TURNSTAMP in `documents/engine-limits.md`: `Game::turn_stamp` is round and active player
+  only, so any extra turn a seat takes right after its own turn reuses the previous turn's per-turn counters (the draw count among them: Splendor misses its second card on the later turn). Pre-existing, touches
+  every per-turn counter, not changed here.
 - **T6r-valakut-bounce:** Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand
   the same turn is still read as exiled at cleanup (CR 400.7: it is a new object) and can be put into the graveyard with
   damage (ignored test `valakut_played_then_bounced_card_is_not_still_exiled_at_cleanup`). Pool lord-windgrace-jund-lands t2;

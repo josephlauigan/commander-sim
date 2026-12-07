@@ -1498,6 +1498,9 @@ pub struct Game {
     pub discard_events: u32,
     /// the discard event of the `Event::Discard` trigger being probed or resolved (0: none), set by the hook dispatch
     pub discard_ev: u32,
+    /// the draw ordinal (the player's nth card this turn, counted as it was drawn) of the `Event::Draw` trigger being
+    /// probed or resolved, set by the hook dispatch (0: none)
+    pub draw_ord: u32,
     /// ids of trigger items that have a copy which resolved (Peter Parker's Camera): the hook runs its effect again
     /// for each, before the original (`stack::take_copies`)
     pub trig_copies: Vec<u32>,
@@ -1755,6 +1758,7 @@ impl Game {
             force_stack_path: false,
             discard_events: 0,
             discard_ev: 0,
+            draw_ord: 0,
             trig_copies: vec![],
             last_counter: None,
             bounced_spell: false,

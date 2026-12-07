@@ -168,14 +168,28 @@ Trigger order and timing:
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
-  Includes Gleaming Splendor, wrong in both directions: `zones::draw` fires one Draw event per card and inside a resolution they
-  are held until the flush, so every queued Splendor trigger reads the final `draw_n`. Overcount: two cards drawn in one
-  resolution give two Treasures. Undercount (the common case): an opponent who drew in their draw step and then resolves a
-  "draw two" reads `draw_n == 3` and gets no Treasure; a wheel also gives none. The correct answer is one Treasure. Decks:
-  karn_gilded at t4-t5 (its own card, so every sim of that deck); tymna_thrasios at t6 through pool decks dack-fayden-white-stax,
-  kraum-tymna-blue-breach-midrange and sisay-legends-toolbox. Fix sketch: stamp the draw ordinal into the trigger at event
-  time, as `discard_events`/`discard_ev` do for Discard, and test `draw_n == 2` against it. Source: ignored test
-  `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`.
+  Gleaming Splendor's part is FIXED (branch engine-splendor-t6b-2026-12-06): it had been wrong in both directions (two cards
+  drawn in one resolution gave two Treasures; an opponent who drew in the draw step and then resolved "draw two", or a wheel,
+  gave none) because every held Draw trigger read the final `draw_n`. `zones::draw_cards` now stamps the draw ordinal into the
+  Draw trigger at event time (`Call::Draw { ord }`, `Game::draw_ord` inside the hook, as `discard_ev` does for Discard) and
+  Splendor tests `draw_ord == 2`. The ordinal is read beside the `draw_n` increment,
+  before anything that can run card effects, so a draw trigger that causes another draw (Niv-Mizzet, Parun plus Vilis; Psychosis
+  Crawler plus Vilis) cannot give the original card a later card's ordinal. Splendor's T6b part is fixed in full (Splendor is still affected by
+  T-extra-turn-stamp, below). Tests:
+  `tests/splendor_t6b.rs`, `tests/adv_splendor_events.rs`, `splendor_two_draws_in_one_resolution_create_exactly_one_treasure`.
+  The rest of T6b stays a ticket; the other Draw hooks still read `draw_n`, by two mechanisms. Queued hooks read the count when
+  held triggers flush (T6b proper): Black Widow, Agile Avenger (`tymna_cards.rs:230`, `draw_n != 2`: Splendor's old bug in both
+  directions), Consecrated Sphinx (`t4.rs:980`: its once-per-turn key is built from `draw_n`, so two held draws read one count and
+  the second trigger is suppressed), Trouble in Pairs (`t3_aurelia.rs:160`: reads `>= 2` once per turn, mostly robust). Faerie
+  Mastermind (`partials.rs:2102`) runs at once, is never held, and is exposed only to a nested draw: a compiled draw trigger that
+  draws (Niv-Mizzet, Parun plus Vilis; Psychosis Crawler plus Vilis) bumps `draw_n` before it reads, so it can draw twice for one
+  turn's second card. All pre-existing and unchanged here; the fix path is `Game::draw_ord`, which any of them can switch to.
+- T-extra-turn-stamp - same root as TURNSTAMP (below): `Game::turn_stamp` is round and active player only, so any extra turn a
+  seat takes right after its own turn (Time Warp, Emrakul, the Aeons Torn) reuses the previous turn's per-turn counters, not only
+  loyalty: the draw count `draw_n` stays at its old value, so Splendor's "second card each turn" misses on the later turn.
+  Decks: urdragon (Emrakul, the Aeons Torn), any pool deck with extra turns; Splendor in karn_gilded when an opponent takes one.
+  Pre-existing; it touches every per-turn counter and is not changed here. Status: ticket. Source:
+  `adv_splendor_events.rs` `consecutive_extra_turns_start_a_new_draw_count` (ignored).
 - T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
   turn is still read as exiled at cleanup (CR 400.7). Decks: pool lord-windgrace-jund-lands t2; no JD deck faces t2. Status:
   ticket. Fix sketch: remove a card from `valakut_cards` when it leaves the hand by being played (`turn::play_land_card` and the

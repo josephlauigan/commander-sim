@@ -107,6 +107,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
         }
         let pl = g.player_mut(p);
         pl.draw_n += 1;
+        let ord = pl.draw_n; // this card's place in the turn, stamped as it is drawn: a draw trigger can draw again
         let c = pl.library.pop().unwrap();
         pl.hand.push(c);
         pl.drawn_cards.push(c);
@@ -163,7 +164,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
             crate::dsl::fire(g, "draw", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
         }
         if !g.hooks.is_empty() {
-            fire_trigger(g, Event::Draw, Call::Player { p })?;
+            fire_trigger(g, Event::Draw, Call::Draw { p, ord })?;
         }
         if !g.player(p).emblems.is_empty() {
             cardcode::emblem_draw(g, p)?;
