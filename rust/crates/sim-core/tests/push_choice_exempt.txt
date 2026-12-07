@@ -1,6 +1,7 @@
 # Cards with a queued trigger hook whose Oracle trigger line has a target or a mode choice (CR 601.2c, 603.3c) that are NOT
 # in `impls/push_choice.rs::PUSH_CHOICE`: their hook chooses as it resolves. One line each: card | reason, the reason one of
 #   the hook is another ability: <slot>       the targeted ability is inline, tag-driven or compiled, not this hook
+#   not a choice on push: <words>             the Oracle template matches, but the ability makes no target or mode choice
 #   random choice, not a player's: "<words>"  "at random" is no choice
 #   no Oracle text in scryfall_cache.json
 #   compiled: <where>                          the compiled path chooses
@@ -93,7 +94,7 @@ Nath of the Gilt-Leaf | pending 2a-5: ["at the beginning of your upkeep"]
 Oath of Teferi | pending 2a-5: ["when oath of teferi enters"]
 Oblivion Ring | pending 2a-5: ["when this enchantment enters"]
 Omnath, Locus of Rage | pending 2a-5: ["whenever omnath or another elemental you control dies"]
-Outlaws' Merriment | pending 2a-5: ["at the beginning of your upkeep"]
+Outlaws' Merriment | random choice, not a player's: "a random creature token" (named limit L6)
 Palace Jailer | pending 2a-5: ["when this creature enters"]
 Paladin Class | pending 2a-5: ["whenever you attack"]
 Palantír of Orthanc | pending 2a-5: ["at the beginning of your end step"]
@@ -132,7 +133,7 @@ Static Net | pending 2a-5: ["when this enchantment enters"]
 Static Prison | pending 2a-5: ["when this enchantment enters"]
 Sunpearl Kirin | pending 2a-5: ["when this creature enters"]
 Susurian Voidborn | pending 2a-5: ["whenever this creature or another creature or artifact you control dies"]
-Sylvan Library | pending 2a-5: ["at the beginning of your draw step"]
+Sylvan Library | not a choice on push: "choose two cards in your hand" picks cards as it resolves, no target and no mode
 Syr Vondam, Sunstar Exemplar | pending 2a-5: ["when syr vondam dies or is put into exile while its power is 4 or greater"]
 Tataru Taru | pending 2a-5: ["when tataru taru enters"]
 Tectonic Giant | pending 2a-5: ["whenever this creature attacks or becomes the target of a spell an opponent controls"]

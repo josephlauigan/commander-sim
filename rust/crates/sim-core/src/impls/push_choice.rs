@@ -24,45 +24,46 @@ pub enum PushKind {
     Modal,
 }
 
-/// (the card's name in the database, the event of its queued hook, how it chooses)
-pub const PUSH_CHOICE: &[(&str, Event, PushKind)] = &[
+/// (the card's name in the database, the event of its queued hook, how it chooses, the function whose body calls the
+/// window: `tests/push_choice_coverage.rs` reads its source, so the window is reached before the hook asks anyone)
+pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     // "Whenever another Scarecrow you control enters, destroy target permanent."
-    ("Reaper King", Event::Etb, PushKind::Required),
+    ("Reaper King", Event::Etb, PushKind::Required, "reaper_king_etb"),
     // "When The Reaper enters, put a -1/-1 counter on each of up to two target creatures."
-    ("The Reaper, King No More", Event::Etb, PushKind::Optional),
+    ("The Reaper, King No More", Event::Etb, PushKind::Optional, "reaper_etb"),
     // "When this creature enters, put a -1/-1 counter on target creature."
-    ("Dread Tiller", Event::Etb, PushKind::Required),
+    ("Dread Tiller", Event::Etb, PushKind::Required, "tiller_etb"),
     // "Whenever Rankle deals combat damage to a player, choose any number: ..."
-    ("Rankle, Master of Pranks", Event::CombatDamage, PushKind::Modal),
+    ("Rankle, Master of Pranks", Event::CombatDamage, PushKind::Modal, "rankle_damage"),
     // "When Juri dies, it deals damage equal to its power to any target."
-    ("Juri, Master of the Revue", Event::SelfDies, PushKind::Required),
+    ("Juri, Master of the Revue", Event::SelfDies, PushKind::Required, "juri_dies"),
     // "When this creature enters, target instant or sorcery card in your graveyard gains flashback until end of turn."
-    ("Snapcaster Mage", Event::Etb, PushKind::Required),
+    ("Snapcaster Mage", Event::Etb, PushKind::Required, "snapcaster_etb"),
     // "Whenever you gain life, target opponent loses that much life."
-    ("Vito, Thorn of the Dusk Rose", Event::GainLife, PushKind::Required),
-    ("Enduring Tenacity", Event::GainLife, PushKind::Required),
+    ("Vito, Thorn of the Dusk Rose", Event::GainLife, PushKind::Required, "bond_drain"),
+    ("Enduring Tenacity", Event::GainLife, PushKind::Required, "bond_drain"),
     // "Whenever you gain life, target opponent loses that much life."
-    ("Sanguine Bond", Event::GainLife, PushKind::Required),
+    ("Sanguine Bond", Event::GainLife, PushKind::Required, "bond_drain"),
     // "Whenever you attack, target attacking non-Demon Vampire you control becomes a Demon ..."
-    ("Clavileño, First of the Blessed", Event::Attack, PushKind::Required),
+    ("Clavileño, First of the Blessed", Event::Attack, PushKind::Required, "clavileno_attack"),
     // "Whenever another Vampire you control enters, target creature gets +1/+1 until end of turn."
-    ("Forerunner of the Legion", Event::Etb, PushKind::Required),
+    ("Forerunner of the Legion", Event::Etb, PushKind::Required, "forerunner_other"),
     // "Whenever you discard a card, this enchantment deals 1 damage to any target and you gain 1 life."
-    ("Feast of Sanity", Event::Discard, PushKind::Required),
+    ("Feast of Sanity", Event::Discard, PushKind::Required, "feast_discard"),
     // "When this artifact enters, choose one: draw two cards; or target creature gets -5/-5 until end of turn."
-    ("The Mightstone and Weakstone", Event::Etb, PushKind::Modal),
+    ("The Mightstone and Weakstone", Event::Etb, PushKind::Modal, "mightstone_etb"),
     // "At the beginning of your end step, if you gained life this turn, each opponent sacrifices a creature ... and you return up to one target creature card from your graveyard to your hand."
-    ("Witch of the Moors", Event::EndStep, PushKind::Optional),
+    ("Witch of the Moors", Event::EndStep, PushKind::Optional, "witch_end"),
     // "Whenever another creature enters under your control, Terror of the Peaks deals damage equal to that creature's power to any target."
-    ("Terror of the Peaks", Event::Etb, PushKind::Required),
+    ("Terror of the Peaks", Event::Etb, PushKind::Required, "terror"),
     // "Whenever Smaug attacks, it deals damage equal to the number of Treasures you control to any target."
-    ("Smaug the Magnificent", Event::Attack, PushKind::Required),
+    ("Smaug the Magnificent", Event::Attack, PushKind::Required, "smaug_attack"),
 ];
 
 /// Mark each listed hook. The hook must already be registered (this runs late in `impls::registry`) and be a queued
 /// trigger: marking a card with no such hook is an error, not a new empty `CardImpl`.
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    for &(name, e, _) in PUSH_CHOICE {
+    for &(name, e, _, _) in PUSH_CHOICE {
         let id = db.id(name).ok_or_else(|| format!("{name}: not in the card database"))?;
         let queued = r.get(id).is_some_and(|c| c.handles(e) && e.is_trigger() && !c.runs_at_once(e));
         if !queued {
