@@ -64,11 +64,11 @@ fn smaug_pick(g: &Game, p: PlayerId, x: i32, src: PermId) -> Option<TrigChoice> 
     if let Some((m, _)) = smaug_target(g, p, x, &|m| legal.contains(&Tgt::Perm(m))) {
         return Some(TrigChoice::of_perm(m));
     }
-    opps.iter().copied().min_by_key(|&q| g.player(q).life).map(TrigChoice::of_player).or_else(|| {
-        // no opponent can be named: the legal creature or planeswalker worth most
-        let ms: Vec<PermId> = legal.iter().filter_map(|t| if let Tgt::Perm(m) = *t { Some(m) } else { None }).collect();
-        crate::engine::zones::max_by(&ms, |m| pval(g, m)).map(TrigChoice::of_perm)
-    })
+    opps.iter()
+        .copied()
+        .min_by_key(|&q| g.player(q).life)
+        .map(TrigChoice::of_player)
+        .or_else(|| crate::engine::zones::opposing_perm_pick(g, p, &legal))
 }
 
 /// "Whenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target." The target is

@@ -1952,11 +1952,26 @@ fn bowmasters_pick(g: &Game, p: PlayerId, src: PermId) -> Option<crate::engine::
         return Some(TrigChoice::of_perm(b));
     }
     let named: Vec<PlayerId> = opps.iter().copied().filter(|&q| legal.contains(&Tgt::Player(q))).collect();
-    max_by(&named, |o| threat(g, p, o)).map(TrigChoice::of_player).or_else(|| {
-        // no opponent can be named: the legal creature or planeswalker worth most
-        let ms: Vec<PermId> = legal.iter().filter_map(|t| if let Tgt::Perm(m) = *t { Some(m) } else { None }).collect();
-        max_by(&ms, |m| pval(g, m)).map(TrigChoice::of_perm)
-    })
+    max_by(&named, |o| threat(g, p, o)).map(TrigChoice::of_player).or_else(|| opposing_perm_pick(g, p, &legal))
+}
+
+/// no opponent can be named: the legal creature or planeswalker of an opponent's that is worth most, never one of `p`'s own
+/// (with none, nothing is named)
+pub fn opposing_perm_pick(
+    g: &Game,
+    p: PlayerId,
+    legal: &[crate::engine::choice::Tgt],
+) -> Option<crate::engine::choice::TrigChoice> {
+    use crate::engine::choice::{Tgt, TrigChoice};
+    let ms: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| {
+            let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+            (g.is_creature(m) || walker) && legal.contains(&Tgt::Perm(m))
+        })
+        .collect();
+    max_by(&ms, |m| pval(g, m)).map(TrigChoice::of_perm)
 }
 
 /// the choose pass's answer for an `EtbOnce` trigger: whether it is put on the stack, and what it chose
