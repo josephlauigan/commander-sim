@@ -1008,9 +1008,10 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
-    "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
-    "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
+    "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
+    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
+    "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
+    "karn_gilded: Teferi's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger target is pending.
     "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
@@ -1107,6 +1108,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
+        "emet_selch: Volrath's Stronghold",
+        "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
@@ -1114,7 +1119,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "gix: Varragoth, Bloodsky Sire",
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),
-    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

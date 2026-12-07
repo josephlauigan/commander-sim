@@ -282,13 +282,28 @@ fn faith_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
 }
 
 // ------------------------------------------------------------------ Feast of Sanity
-/// whenever you discard a card, 1 damage to any target and you gain 1 life
+/// whenever you discard a card, 1 damage to any target and you gain 1 life. The target is chosen as the trigger goes on the
+/// stack and checked again as it resolves (CR 601.2c, 608.2b: with it gone neither the damage nor the life happens).
 fn feast_discard(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if q != o || !trigger_window(g, o, Some(src), "1 damage to any target, you gain 1 life", None)? {
+    if q != o {
         return Ok(());
     }
-    super::t2::best_target_any_by(g, o, 1, Some(src))?; // the AI's target, a person's choice
+    let Some(ch) = super::t2::any_target_window(
+        g,
+        o,
+        Some(src),
+        Some(src),
+        "1 damage to any target, you gain 1 life",
+        None,
+        "Feast of Sanity: 1 damage to which target?",
+        &|_| 1,
+        false,
+    )?
+    else {
+        return Ok(());
+    };
+    super::t2::any_target_apply(g, o, &ch, 1, Some(src))?; // the AI's target, a person's choice
     gain(g, o, 1)
 }
 

@@ -118,9 +118,8 @@ Life budget (a Dragon's mana value is the life Reanimate costs):
   life; **seven-drops** (Smaug the Impenetrable, Morophon, Ancient Brass Dragon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
 - **Phyrexian Delver costs the same life as Reanimate** (the returned card's mana value). Ancient Brass Dragon's return costs none.
 - **Use Animate Dead on the nine-drops when your life is under about 20.** It costs no life.
-- The mana base also costs life: shock lands (2 life to enter untapped, Hallowed Fountain included), fetchlands (1),
-  Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs and the Talismans (1 when they make colour).
-  Count it before you cast Reanimate.
+- The mana base also costs life: fetchlands (1), Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs
+  and the Talismans (1 when they make colour). Count it before you cast Reanimate.
 
 Graveyard hate:
 - An effect that exiles cards instead of letting them go to the graveyard turns the bin step off: the Dragon is
@@ -190,7 +189,7 @@ The loop was worked by hand from the Oracle text.
 | 5 | Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Kura, Dragonlord Ojutai | The core: damage, haste, removal, Treasures, card selection |
 | 7 | Tiamat, Smaug the Impenetrable, Morophon, Ancient Brass Dragon | The seven-drops; Tiamat is cast, not reanimated. Ancient Brass Dragon is a 7/6 flier whose combat damage to a player rolls a d20 and returns creature cards with that total mana value or less from any graveyard (Scion's {2} can bin it and copy it). Morophon is a Dragon (changeling) and takes {W}{U}{B}{R}{G} off Scion and The Ur-Dragon; Smaug the Impenetrable is hasty and indestructible, so it survives a destroy wipe, and turns noncombat damage dealt to it into Treasures |
 | 9 | Summon: Bahamut, The Ur-Dragon | The finishers: a slow four-chapter removal, card draw and burn; and the 10/10 flier with Eminence and the attack draw |
-| Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: about {2} with five types |
+| Varies | Scion of Draco | Costs {12} minus {2} per basic land type among your lands: {2} with all five types, {4} with four (see Mana) |
 
 ### The ramp and engines
 
@@ -298,7 +297,7 @@ The matchup notes are expectations, not measured.
 | Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz and Tiamat rebuild; Reanimate and Animate Dead return the Dragons that died |
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours; Nibelheim Aflame from a big Dragon clears the small creatures, yours too |
 | Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Return to Dust answers the key one (Return to Dust takes two in your main phase) |
-| Stax / Blood Moon | Under Blood Moon every land here makes only {R} (there is no basic), so lean on the rocks and dorks for the other colours; cast Dromoka to dodge counterspells |
+| Stax / Blood Moon | Under Blood Moon every nonbasic land makes only {R}; the seven basics (2 Forest, 2 Mountain, Island, Plains, Swamp) keep their colours, so crack a fetchland for a basic in response and lean on them, the rocks and the dorks for the other colours; cast Dromoka to dodge counterspells |
 | Graveyard hate | Keep Entomb, Buried Alive, Reanimate, Animate Dead and Phyrexian Delver in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
 
 ### Common mistakes
@@ -314,29 +313,41 @@ The matchup notes are expectations, not measured.
 - Binning a Dragon with Scion or Entomb in front of a table that can reanimate it or exile the graveyard, with no return
   spell in hand to use it the same turn.
 - Fetching a land that adds a colour you already have: a fetch finds any land with one of its two basic types, so pick
-  the dual (or shock) that adds the colour you lack.
+  the land that adds the colour you lack (a basic enters untapped and adds one colour; a triome adds three but enters tapped).
 - Going to combat into a Settle the Wreckage or Aetherize pattern with no Fierce Guardianship up.
 
 ### Mana
 
-- **33 lands, all nonbasic.** Coloured land sources: white 18, blue 17, black 18, red 21, green 17. How they are counted: a
-  fetchland counts for every colour it can fetch from this list; Command Tower, City of Brass, Path of Ancestry and Exotic
-  Orchard count for all five; Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out
-  (its any-colour mana is for Dragon and Omen spells only).
-- **Scion needs all five colours at once.** The five-colour lands and the fetches that reach all five are the way there;
-  Hallowed Fountain adds white and blue.
+- **33 land cards: seven basics, 25 other lands and Bloodsoaked Insight // Sanguine Morass** (a sorcery that can be played
+  as a tapped {B}/{R} land). Coloured land sources: white 17, blue 17, black 18, red 24, green 18. How they are counted: a
+  fetchland counts for every colour it can fetch from this list; Command Tower, City of Brass, Path of Ancestry, Exotic
+  Orchard, Reflecting Pool and Temple of the Dragon Queen count for all five; Sanguine Morass counts by its land side;
+  Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out (its any-colour mana is for
+  Dragon and Omen spells only).
+- **Scion needs all five colours at once.** The five-colour lands (Command Tower, City of Brass, Path of Ancestry,
+  Reflecting Pool, which only repeats a colour another land you control could make, and Temple of the Dragon Queen, which makes the one colour chosen as it enters) and the fetches that reach
+  all five are the way there. The four triomes (Ketria, Savai, Jetmir's Garden, Xander's Lounge) add three colours each.
+- **Basic land types are scarce:** only the seven basics and the four triomes carry one, and the seven fetchlands find
+  exactly those (five to eight targets each). Scion of Draco's discount counts the types you control, so fetch the type
+  you lack; all five types need a Plains, Island, Swamp, Mountain and Forest type among your lands.
+- **Lands that enter tapped.** Always: the four triomes, Sanguine Morass, Field of the Dead and Path of Ancestry.
+  Conditionally untapped:
+  - **Rootbound Crag:** untapped if you control a Mountain or a Forest.
+  - **Sulfur Falls:** untapped if you control an Island or a Mountain.
+  - **Minas Tirith:** untapped if you control a legendary creature.
+  - **Temple of the Dragon Queen:** untapped if you reveal a Dragon card from your hand as it enters or control a Dragon.
 - **Mox Tantalite** ({T}: one mana of any colour; suspend 3 for {0}): suspend it on turn 1 and it is mana of any colour from turn 4,
   suspend it on turn 2 and it is mana from turn 5, with no Dragon needed, so it can supply the missing colour for Scion. Mox Jasper makes
   mana only while you control a Dragon, so it cannot cast the first Dragon.
 - **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
   Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Talisman of Hierarchy and Relic of Sauron.
-- **Life costs:** shock lands, fetchlands, Ancient Tomb and City of Brass all cost life (see the life budget).
+- **Life costs:** fetchlands, Ancient Tomb, City of Brass and Sulfurous Springs cost life (see the life budget).
 
 ## Bracket and Rule 0
 
 Seven Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study
 and Vampiric Tutor. Disclose the Dockside and Emrakul ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
-33 lands, all nonbasic; the list below gives the current mana sources.
+33 land cards, seven of them basics; the list below gives the current mana sources.
 
 ### Deployment, copies and token engines
 
@@ -368,9 +379,9 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Instants (8).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor
 
-**Sorceries (6).** Buried Alive, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate
+**Sorceries (7).** Bloodsoaked Insight // Sanguine Morass, Buried Alive, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate
 
-**Lands (33).** Ancient Tomb, Arid Mesa, Badlands, Bayou, Blood Crypt, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Hallowed Fountain, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Overgrown Tomb, Path of Ancestry, Plateau, Polluted Delta, Sacred Foundry, Savannah, Scalding Tarn, Scrubland, Sokenzan, Crucible of Defiance, Steam Vents, Stomping Ground, Sulfurous Springs, Taiga, Tropical Island, Tundra, Underground Sea, Volcanic Island, Windswept Heath, Wooded Foothills
+**Lands (32).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Reflecting Pool, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
 
 **Planeswalkers (3).** Arzakon, Sarkhan, Dragonsoul, The Theorist, Jace Beleren
 
@@ -384,9 +395,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Arid Mesa
 1 Arzakon
 1 Avacyn's Pilgrim
-1 Badlands
-1 Bayou
-1 Blood Crypt
+1 Bloodsoaked Insight // Sanguine Morass
 1 Buried Alive
 1 Chaos Warp
 1 City of Brass
@@ -412,10 +421,11 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Giver of Runes
 1 Glorybringer
 1 Goldspan Dragon
-1 Hallowed Fountain
 1 Hellkite Tyrant
 1 Heroic Intervention
 1 Isshin, Two Heavens as One
+1 Jetmir's Garden
+1 Ketria Triome
 1 Kiki-Jiki, Mirror Breaker
 1 Kura, the Boundless Sky
 1 Kyodai, Soul of Kamigawa
@@ -430,51 +440,50 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Mox Tantalite
 1 Nibelheim Aflame
 1 Niv-Mizzet, the Firemind
-1 Overgrown Tomb
 1 Path of Ancestry
 1 Path to Exile
 1 Phyrexian Delver
-1 Plateau
 1 Polluted Delta
 1 Ragavan, Nimble Pilferer
 1 Reanimate
+1 Reflecting Pool
 1 Relic of Sauron
 1 Return to Dust
 1 Rhystic Study
 1 Rhythm of the Wild
 1 Rivaz of the Claw
-1 Sacred Foundry
+1 Rootbound Crag
 1 Sarkhan, Dragonsoul
-1 Savannah
+1 Savai Triome
 1 Scalding Tarn
 1 Scion of Draco
 1 Scion of the Ur-Dragon
-1 Scrubland
 1 Smaug the Impenetrable
 1 Smaug the Magnificent
 1 Sneak Attack
 1 Sokenzan, Crucible of Defiance
 1 Sol Ring
 1 Spark Double
-1 Steam Vents
-1 Stomping Ground
+1 Sulfur Falls
 1 Sulfurous Springs
 1 Summon: Bahamut
 1 Swords to Plowshares
-1 Taiga
 1 Talisman of Curiosity
 1 Talisman of Hierarchy
+1 Temple of the Dragon Queen
 1 Terror of the Peaks
 1 The Theorist, Jace Beleren
 1 The Ur-Dragon
 1 Thundermaw Hellkite
 1 Tiamat
-1 Tropical Island
-1 Tundra
-1 Underground Sea
 1 Urza's Incubator
 1 Vampiric Tutor
-1 Volcanic Island
 1 Windswept Heath
 1 Wooded Foothills
+1 Xander's Lounge
+2 Forest
+1 Island
+2 Mountain
+1 Plains
+1 Swamp
 ```

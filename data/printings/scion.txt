@@ -5,11 +5,9 @@
 1 Arid Mesa (mh2) 436
 1 Arzakon (mbc) 33
 1 Avacyn's Pilgrim (isd) 170
-1 Badlands (3ed) 282
-1 Bayou (3ed) 283
-1 Blood Crypt (rvr) 292
+1 Bloodsoaked Insight // Sanguine Morass (mh3) 252
 1 Buried Alive (wth) 63
-1 Chaos Warp (fic) 291
+1 Chaos Warp (pw24) 7
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
 1 Cosmic Cube (msh) 312
@@ -28,14 +26,18 @@
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
+2 Forest (dmr) 411
 1 Gamble (dmr) 433
 1 Ganax, Astral Hunter (clb) 504
 1 Giver of Runes (mh1) 13
 1 Glorybringer (tdc) 215
-1 Goldspan Dragon (soc) 245
-1 Hallowed Fountain (unf) 277
+1 Goldspan Dragon (sld) 1780
 1 Hellkite Tyrant (rvr) 428
 1 Heroic Intervention (sld) 1750
+1 Island (mdd) 294
+1 Isshin, Two Heavens as One (fca) 54
+1 Jetmir's Garden (snc) 250
+1 Ketria Triome (plst) IKO-250
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Kura, the Boundless Sky (neo) 200
 1 Kyodai, Soul of Kamigawa (neo) 407
@@ -46,54 +48,51 @@
 1 Miirym, Sentinel Wyrm (sld) 2500
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
+2 Mountain (mdd) 298
 1 Mox Jasper (tdm) 325
-1 Mox Tantalite (mh1) 226
+1 Mox Tantalite (sld) 1073
 1 Nibelheim Aflame (fin) 339
 1 Niv-Mizzet, the Firemind (p30a) 14
-1 Overgrown Tomb (trk) 289
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (blc) 147
 1 Phyrexian Delver (inv) 115
-1 Plateau (3ed) 284
+1 Plains (mdd) 292
 1 Polluted Delta (mh3) 356
 1 Ragavan, Nimble Pilferer (mh2) 315
 1 Reanimate (plst) TMP-151
+1 Reflecting Pool (frc) 23
 1 Relic of Sauron (hoc) 46
 1 Return to Dust (slz) 8
 1 Rhystic Study (j22) 114
 1 Rhythm of the Wild (pza) 12
 1 Rivaz of the Claw (dmu) 215
-1 Sacred Foundry (unf) 285
+1 Rootbound Crag (fic) 416
 1 Sarkhan, Dragonsoul (sld) 1245
-1 Savannah (3ed) 285
+1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Scion of Draco (mh2) 323
 1 Scion of the Ur-Dragon (sld) 1531
-1 Scrubland (3ed) 286
 1 Smaug the Impenetrable (hoc) 9
 1 Smaug the Magnificent (hob) 229
 1 Sneak Attack (sld) 2178
 1 Sokenzan, Crucible of Defiance (neo) 415
 1 Sol Ring (fdc) 286
 1 Spark Double (rvr) 421
-1 Steam Vents (trk) 298
-1 Stomping Ground (clu) 281
+1 Sulfur Falls (msc) 269
 1 Sulfurous Springs (dmu) 381
 1 Summon: Bahamut (fin) 356
+1 Swamp (mdd) 296
 1 Swords to Plowshares (cst) 54
-1 Taiga (3ed) 287
 1 Talisman of Curiosity (pip) 245
 1 Talisman of Hierarchy (h1r) 36
+1 Temple of the Dragon Queen (tdc) 104
 1 Terror of the Peaks (pspl) 1
 1 The Theorist, Jace Beleren (fra) 363
 1 The Ur-Dragon (sld) 11
 1 Thundermaw Hellkite (scd) 164
 1 Tiamat (afr) 298
-1 Tropical Island (3ed) 288
-1 Tundra (3ed) 289
-1 Underground Sea (3ed) 290
 1 Urza's Incubator (dmr) 453
 1 Vampiric Tutor (dmr) 108
-1 Volcanic Island (3ed) 291
 1 Windswept Heath (mh3) 360
 1 Wooded Foothills (mh3) 361
+1 Xander's Lounge (snc) 260

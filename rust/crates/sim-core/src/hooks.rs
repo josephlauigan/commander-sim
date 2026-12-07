@@ -736,6 +736,10 @@ pub struct CardImpl {
     /// path (`stack::triggered_now`) probes only these, before the batch resolves. The stack path probes every hook
     /// whatever this says (ticket T6s). A bit per `Event`; the list is `impls::intervening_if`.
     pub checks_on_trigger: u128,
+    /// the events whose queued hook is a triggered ability with a target or a mode choice (CR 601.2c, 603.3c): the stack
+    /// path's choose pass asks it for its choice as it goes on the stack (`stack::choose_on`), and the hook reads that
+    /// choice as it resolves (`stack::target_window`). A bit per `Event`; the list is `impls::push_choice`.
+    pub push_choice: u128,
 }
 
 impl CardImpl {
@@ -857,6 +861,7 @@ impl CardImpl {
             late: _,
             first: _,
             checks_on_trigger: _,
+            push_choice: _,
         } = self;
         [
             ("etb", etb.is_some()),
@@ -1037,6 +1042,16 @@ impl CardImpl {
 
     pub fn is_checked_on_trigger(&self, e: Event) -> bool {
         self.checks_on_trigger >> (e as u32) & 1 == 1
+    }
+
+    /// Mark the queued hook for e as one that chooses targets or modes as it goes on the stack (see `push_choice`).
+    pub fn push_choice(mut self, e: Event) -> CardImpl {
+        self.push_choice |= 1u128 << (e as u32);
+        self
+    }
+
+    pub fn chooses_on_push(&self, e: Event) -> bool {
+        self.push_choice >> (e as u32) & 1 == 1
     }
 
     /// Mark the hook for e as not an enters-caused trigger, or mixed (see `enter_setup`).
@@ -1300,13 +1315,29 @@ pub struct Trigger {
     /// the abilities of a multi-ability hook that this trigger stands for (bit i = ability i, `stack::trigger_ability_window`);
     /// 0 = the whole hook, as every hook is
     pub abs: u8,
+    /// what its controller chose as it went on the stack: its modes and targets (CR 601.2c, 603.3c). Made by the choose
+    /// pass (`stack::choose_on`) and read by the hook's `stack::target_window` as it resolves; a copy of the trigger keeps
+    /// it (CR 707.10). None: nothing was chosen at push (a hook that does not choose on push, or the no-response path's
+    /// first trigger, which chooses at its own slot).
+    pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
 }
 
 impl Trigger {
     /// a trigger that waits for a hook, an ability or the engine's enter effects to resolve: not known for sure, no
     /// name, not a repeat
     pub fn new(controller: PlayerId, src: Option<PermId>, act: TrigAct) -> Trigger {
-        Trigger { controller, src, act, name: None, known: false, imp: None, cast_etb: false, repeat: false, abs: 0 }
+        Trigger {
+            controller,
+            src,
+            act,
+            name: None,
+            known: false,
+            imp: None,
+            cast_etb: false,
+            repeat: false,
+            abs: 0,
+            choice: None,
+        }
     }
 }
 

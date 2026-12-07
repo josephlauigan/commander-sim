@@ -17,6 +17,7 @@
 pub mod altcost;
 pub mod cast;
 pub mod chars;
+pub mod choice;
 pub mod combat;
 pub mod control;
 pub mod dungeon;

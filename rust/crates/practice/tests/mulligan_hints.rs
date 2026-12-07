@@ -295,7 +295,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
     let (mut g, p) = game_with(
         "karn_gilded",
         &[
-            "Underground Sea",
+            "Underground River",
             "Rhystic Study",
             "Counterspell",
             "Wrath of God",
@@ -372,7 +372,15 @@ fn the_verdict_is_keeps_hand_over_many_hands() {
 fn the_bottom_choice_says_why() {
     let (mut g, p) = game_with(
         "karn_gilded",
-        &["Tundra", "Plateau", "Bayou", "Sol Ring", "Swords to Plowshares", "Wrath of God", "Consecrated Sphinx"],
+        &[
+            "Sea of Clouds",
+            "Battlefield Forge",
+            "City of Brass",
+            "Sol Ring",
+            "Swords to Plowshares",
+            "Wrath of God",
+            "Consecrated Sphinx",
+        ],
     );
     let r = req("Your opening hand (6 to keep). If you keep, you put 1 card(s) on the bottom.");
     let h = advisor::hint(&mut g, p, &r);
@@ -431,7 +439,15 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
     // The Ur-Dragon's rows are all reasons to mulligan: passing them all keeps the hand
     let (mut g, p) = game_with(
         "scion",
-        &["Steam Vents", "Tundra", "Tropical Island", "Gamble", "Summon: Bahamut", "Rhystic Study", "Sneak Attack"],
+        &[
+            "Sulfur Falls",
+            "Command Tower",
+            "City of Brass",
+            "Gamble",
+            "Summon: Bahamut",
+            "Rhystic Study",
+            "Sneak Attack",
+        ],
     );
     let h = hint(&mut g, p);
     verdict_unchanged(&mut g, p, &h);

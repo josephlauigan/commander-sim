@@ -69,12 +69,12 @@ fn snapshot(g: &Game, p: PlayerId) -> (Vec<String>, usize, i32, u32) {
 
 #[test]
 fn the_hint_plays_the_ais_land_first_and_says_why() {
-    // The Ur-Dragon with a Sokenzan out (the list has had no basic land since 2026-11-24): Tundra (white and blue, untapped)
+    // The Ur-Dragon with a Sokenzan out (the list has had no basic land since 2026-11-24): Sulfurous Springs (black and red, untapped)
     // against Path of Ancestry (four new colours, tapped)
     let (mut g, p) = game_with(
         "scion",
         &["Sokenzan, Crucible of Defiance"],
-        &["Tundra", "Path of Ancestry", "Sol Ring", "Swords to Plowshares"],
+        &["Sulfurous Springs", "Path of Ancestry", "Sol Ring", "Swords to Plowshares"],
     );
     let before = snapshot(&g, p);
     let h = hint(&mut g, p);
@@ -91,7 +91,7 @@ fn the_hint_plays_the_ais_land_first_and_says_why() {
     assert!(why.contains("points"), "{why}");
     assert!(why.contains("your lands don't make yet") || why.contains("no new colour"), "{why}");
     assert!(why.contains("untapped") || why.contains("tapped"), "{why}");
-    let other = if top == "Path of Ancestry" { "Tundra" } else { "Path of Ancestry" };
+    let other = if top == "Path of Ancestry" { "Sulfurous Springs" } else { "Path of Ancestry" };
     let others = d.iter().find(|l| l.starts_with("Your other lands, by points:")).unwrap_or_else(|| panic!("{h}"));
     assert!(others.contains(other), "{others}");
     // after the land, the spell part: what to cast with the land in play, or pass (Path of Ancestry enters tapped)
@@ -114,8 +114,11 @@ fn a_new_colour_beats_a_basic_of_a_colour_you_have() {
 
 #[test]
 fn no_land_once_the_land_drop_is_used() {
-    let (mut g, p) =
-        game_with("scion", &["Sokenzan, Crucible of Defiance"], &["Tundra", "Sol Ring", "Swords to Plowshares"]);
+    let (mut g, p) = game_with(
+        "scion",
+        &["Sokenzan, Crucible of Defiance"],
+        &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"],
+    );
     g.player_mut(p).lands_played = 1;
     let h = hint(&mut g, p);
     assert!(!h["text"].as_str().unwrap().starts_with("Play "), "{h}");

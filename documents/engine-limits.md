@@ -166,6 +166,49 @@ Trigger order and timing:
   `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; audit/trostani/FINDINGS.md:216.
 - T6c - a targeted trigger with no legal target when the batch began that gains one mid-batch (CR 603.3d) is not probed on the fast
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
+- T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
+  (CR 601.2c, 603.3c, 603.3d, 608.2b). Step 2a-5a (the core) adds `engine/choice.rs` (`TrigChoice`, `Spec`, `Slot`), the
+  `stack::target_window` helper, the choose pass after the person orders their triggers, the mirror on `StackItem.ctx.target`,
+  and the `Game::ttgt_full` flag (off: the no-response path chooses as the trigger resolves, with the changes listed below), and converts 16
+  exemplar hooks (`impls/push_choice.rs`). The other targeted and modal hooks (143 cards) sit in `tests/push_choice_exempt.txt`
+  as `pending 2a-5:` until the sweep PRs 2a-5b to 2a-5i; the flip PR (2a-5z) sets the flag and asserts none is left. Named limits
+  accepted by JD: L1 a graveyard-card target that leaves and returns while the trigger waits is the same card (no zone-change
+  identity for cards); L2 a copy keeps its original's targets (a person is not offered new ones, step 2d; the AI never takes
+  them); L3 "becomes the target" effects (ward, Phantasmal Image) on a hand-written trigger's targets stay at resolution until 2f;
+  L4 retargeting a hand-written trigger: the AI's Redirect Lightning still redirects only compiled abilities and a person's
+  Deflecting Swat finds no new target for one (`protect.rs:85`); L5 an `EtbOnce` item bundles a card's tag-driven enter abilities
+  into one stack item (CR 608.2b and 603.3d applied per ability inside it); L6 Outlaws' Merriment's random mode is drawn at
+  resolution (in no deck). Status: in progress (2a-5a core built). Source: audit/gix/FINDINGS.md "T-tgt".
+  **With `ttgt_full` off the no-response path still changes** (each is a correction or an intended conversion, none is a
+  chooser bug, so a same-seed run differs from before the PR on these and only these): (1) Terror of the Peaks and Forerunner
+  of the Legion token triggers are queued one per token; they ran inline inside the token-making effect, and now resolve after
+  it, with Panharmonicon repeats, in batch order; (2) state-based actions run between the enters triggers of one source for
+  different entering permanents (rule below); (3) five source-presence guards are gone (Vito, Enduring Tenacity, Witch of the
+  Moors, Forerunner, Smaug: a trigger already on the stack resolves though its source left, CR 113.7a) and so is Smaug's
+  zero-Treasure guard (no intervening if, CR 603.4); (4) Smaug and Orcish Bowmasters mark damage on a survivor, where the old
+  code expected the target to die; (5) `human::choices::damage_targets` leaves out the controller's own shrouded creature (the
+  helper is shared with callers that are not converted); (6) the shared `targetable_by` reads the controller of the trigger
+  (Reaper King, The Reaper, Dread Tiller); (7) an AI pick that is not a legal target (Leyline of Sanctity, Shalai, shroud, protection
+  from the source's colour; the two the 60-seed census found, Clavileño's and Forerunner's, were the controller's own creatures)
+  now goes to a legal opposing target, or, when the picker finds none, the trigger is skipped (the AI's legacy skip until the
+  flip, where `force_legal` takes over; Orcish Bowmasters and Smaug name only an opponent's creature or planeswalker, never
+  their controller's own permanent); before it was dealt to the illegal target. The same-seed and speed checks of
+  the design (`/tmp/handoff/pr4/inert.sh`; all-decks CPU ratio at most 1.03, gix t4 look-ahead at most 1.05) are to be run
+  and their differences attributed to this list. The state-based-action rule, as of the last commit of the core
+  (e05ae470): `resolve_batch` runs `check_state` between two enters triggers of one source and controller for different entering
+  permanents; its reach is every `Call::Etb` hook (Etb and LandEnters, any "whenever a creature enters" hook with several
+  entrants from one source, Haliya), not only the per-token queues; Panharmonicon repeats for one permanent are excluded. It is
+  narrower than CR 704.3 (F5). Tickets from the final review of 2a-5a: F1 `EtbOnce` removal slot is `Slot::one` for a mandatory
+  target (before the flip); F2 `Spec::force_legal`: modal "any number" may choose zero modes (CR 603.3c), and it needs a least-bad
+  order (flip); F3 the flip's choose pass in `triggered_now`: fill `trig_pending`, index 0 first, the per-ability split of a
+  multi-ability hook, `EtbOnce`, the fast path's statistics and RNG (flip); F4 Terror of the Peaks re-reads "you control", creature
+  and power as it resolves (CR 603.4; T6s class); F5 state-based actions between every two resolutions and before priority
+  (CR 704.3) are an engine-wide gap, not only here (priority runs none): measure at a baseline; also the audit-only ghost slots
+  break the adjacency test, so an SBA can be skipped that production runs; F6 closed (`etb_once` takes the stored choice at
+  entry); F7 the design's P11 classification of the 34 inline engine windows and the generic fizzle and asked-once sweeps
+  (before the sweeps scale); F8 the mirror (`ctx.target`, `ctx.face`) for case-4 inline items outside a batch; F9 `player_legal`
+  ignores colour hexproof (Veil of Summer); F10 `TrigChoice::sync_mirror` can duplicate a target when a retarget moves the first
+  mirror to another target already chosen (reachable only through L4).
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
   Gleaming Splendor's part is FIXED (branch engine-splendor-t6b-2026-12-06): it had been wrong in both directions (two cards
@@ -343,9 +386,9 @@ Casting, costs, mana:
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
   Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; audit/trostani/FINDINGS.md:222-225.
-- REAPER-KING - Reaper King's selected target is absent from its stack context (hidden from responses and redirects), and Living Death
-  returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks: karn_gilded. Status: ticket;
-  plan item 2e. Source: `adv2_reaper_king.rs:576,590`.
+- REAPER-KING - Living Death returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks:
+  karn_gilded. Status: ticket; plan item 2e. Source: `adv2_reaper_king.rs:590`. Reaper King's selected target in its stack context
+  is closed by T-tgt step 2a-5a (the stack item carries it; `adv2_reaper_king.rs:576` passes).
 - DIAMOND-MARE - three bugs: `spell_has_color` ignores devoid (gains life for a colourless spell), a prepared Bloodletting cast fires no
   cast event and misses the Mare's life gain, and a fused Wear // Tear is read as red only. Decks: sheoldred (Diamond Mare, Leech
   Collector). Status: open. Source: `adv_diamond_mare.rs:313,338,593`.

@@ -71,7 +71,18 @@ fn setup(outlet: &str, cards: &[&str], islands: usize, swamps: usize) -> Game {
     hand(&mut g, P0, cards);
     lands(&mut g, P0, "Island", islands, false);
     lands(&mut g, P0, "Swamp", swamps, false);
+    if cards.contains(&PACT) {
+        pact_library(&mut g);
+    }
     g
+}
+
+/// Pact's success cases require distinct names, independently of the live list's repeated basics.
+fn pact_library(g: &mut Game) {
+    g.player_mut(P0).library =
+        ["Command Tower", "City of Brass", "Arcane Signet", "Sol Ring", "Plains", "Island", "Swamp", "Mountain"]
+            .map(|n| card(g, n))
+            .to_vec();
 }
 
 fn log_has(g: &Game, s: &str) -> bool {
@@ -607,6 +618,7 @@ fn stack_item(g: &Game, c: &str) -> sim_core::state::StackItem {
 fn a_rebuilt_stack_resolves_the_exile_spell_under_the_intent_only() {
     for name in [CONSULT, PACT] {
         let mut g = setup(MANIAC, &[], 0, 0);
+        pact_library(&mut g);
         g.exile_intent = Some((P0, card(&g, name)));
         let i = stack_item(&g, name);
         g.stack.push(i);
