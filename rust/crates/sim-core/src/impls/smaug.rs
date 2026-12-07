@@ -113,8 +113,15 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
                     apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
                 }
             } else {
-                let cost = etgh(g, m).max(1);
-                apply_removal(g, Some(p), m, &format!("dmg{}", cost.max(x)), None)?;
+                // exactly X, counted as the trigger resolves: the target was chosen as it went on the stack, so X is
+                // not raised to what kills it now. The creature dies only if X (with damage already marked) is lethal.
+                let dealt = crate::engine::life::creature_damage(g, p, Some(src), m, x);
+                if etgh(g, m) <= dealt + crate::human::combos::marked(g, m) {
+                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
+                } else if g.perm(m).owner == p || crate::engine::ward::pay_ward(g, p, m)? {
+                    crate::human::combos::mark(g, m, dealt);
+                    crate::glog!(g, "    {} survives the damage", g.perm(m).name);
+                }
             }
         }
         _ => {}

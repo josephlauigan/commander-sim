@@ -148,7 +148,6 @@ fn smaug_trigger_survives_its_source_leaving_before_resolution() {
 
 // Smaug's Oracle counts Treasures at resolution, and deals exactly that amount (CR 608.2h).
 #[test]
-#[ignore = "BUG: Smaug inflates damage to the new toughness of its stored target (Oracle; CR 608.2h)"]
 fn smaug_does_not_inflate_damage_to_kill_a_target_that_grew() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
@@ -162,7 +161,6 @@ fn smaug_does_not_inflate_damage_to_kill_a_target_that_grew() {
     assert!(g.perm(victim).on_bf, "two damage cannot kill an eleven-toughness creature");
 }
 #[test]
-#[ignore = "BUG: Smaug inflates reduced Treasure damage to lethal damage (Oracle; CR 608.2h)"]
 fn smaug_recounts_treasures_without_making_a_small_hit_lethal() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
