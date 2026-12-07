@@ -25,9 +25,9 @@ ident = "WUBG"
 ignore_bans = true
 tiers = ["t5", "t6"]
 
-[urdragon]
+[scion]
 allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn"]
-file = "JD/urdragon_dragons.md"
+file = "JD/scion_dragons.md"
 name = "Ur-Dragon"
 commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"

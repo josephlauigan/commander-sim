@@ -81,7 +81,7 @@ MANIFEST = {
     "version": 2,
     "tree_hash": "H",
     "canaries": ["sim-core/canary"],
-    "deck_keys": ["gix", "cloud", "urdragon"],
+    "deck_keys": ["gix", "cloud", "scion"],
     "deps": {"sim-core": [], "practice": ["sim-core"], "cardgen": []},
     "embedded": {"sim-core": ["data/plans/", "data/plans/gix.toml", "data/plans/cloud.toml", "data/eval/model.toml"]},
     "binaries": {
@@ -153,7 +153,7 @@ class ClassifyFull(unittest.TestCase):
                   ".github/workflows/ci.yml", "scripts/cardgen", "scripts/test-select", "scripts/tests/run.sh",
                   "CLAUDE.md", "AGENTS.md", "something/unknown.txt", "data/formats.toml",
                   "data/eval/model.toml", "audit/x/run.sh", "audit/x/summ.awk", "documents/data.json",
-                  "rust/crates/sim-core/tests/deck_fixture/urdragon.json",
+                  "rust/crates/sim-core/tests/deck_fixture/scion.json",
                   "rust/crates/practice/tests/common/mod.rs"]:
             with self.subTest(path=p):
                 m, why = mode(M(p))

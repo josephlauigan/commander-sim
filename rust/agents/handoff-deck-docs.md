@@ -10,4 +10,4 @@ Ur-Dragon (rename to ur-dragon-dragon-copies.md, Combos section, Key lines, brac
 edits).
 
 Left to the coordinator: rust/crates/sim-core/src/human/urdragon.rs line 1 still has the old file name in a doc
-comment (not touched: another branch edits Rust combo code); data/plans/urdragon.toml comment (other branch).
+comment (not touched: another branch edits Rust combo code); data/plans/scion.toml comment (other branch).

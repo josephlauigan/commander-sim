@@ -476,7 +476,7 @@ pub fn rean_targets(g: &Game, p: PlayerId, kind: &str) -> Vec<(f64, CardId, Play
     let need = crate::cardcode::loop_need(g, p);
     for &c in &g.player(p).gy {
         if crate::impls::t6_scion::copy_clash(g, p, c) {
-            continue; // the urdragon seat's Scion is a copy of this legendary card this turn (legend rule)
+            continue; // the scion seat's Scion is a copy of this legendary card this turn (legend rule)
         }
         let d = g.db.get(c);
         let leg = d.tag(Tag::Leg);

@@ -20,7 +20,7 @@ by JD; work through it without asking.
   `impls/t6_scion.rs`) and the plan files. **Don't touch Scion, Garth or `data/plans/*`.**
 
 ## Context
-JD's `urdragon` deck was rebuilt around Dragon entries, token copies and Treasure. It plays the generic policy plus
+JD's `scion` deck was rebuilt around Dragon entries, token copies and Treasure. It plays the generic policy plus
 its plan file. Run `cardgen audit --mine` inside the worktree and read the `== urdragon:` block for the full current
 notes on each card below (their code is in `impls/t45_urdragon.rs`, `impls/t45_miirym.rs` and
 `impls/card_models.rs`, plus wherever the notes point). All five are `Approximate`:
@@ -57,7 +57,7 @@ For each card:
 
 ## Finish
 - **Checks:** `cargo test --release` (from `rust/`, under the cap) passes, except the known
-  `every_plan_file_fits_its_deck` failure for `urdragon` (fixed on another branch). `cargo build --release
+  `every_plan_file_fits_its_deck` failure for `scion` (fixed on another branch). `cargo build --release
   --all-targets` has no warnings.
 - **Commits:** everything committed, with `rust/agents/handoff-urdragon-approx-cards.md` kept current while you work.
 - **Full report** in `rust/agents/report-urdragon-approx-cards.md`: per card, the gaps found, what was fixed, what was

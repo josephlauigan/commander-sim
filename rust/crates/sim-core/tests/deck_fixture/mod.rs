@@ -23,7 +23,7 @@ pub fn table_with(keys: &[&str], seed: u64, life: i32) -> Game {
         .map(|(i, &key)| {
             let text = match key {
                 "tymna_thrasios" => include_str!("arzakon.json"),
-                "urdragon" => include_str!("urdragon.json"),
+                "scion" => include_str!("scion.json"),
                 _ => return testkit::seat(&original.db, i, key, seed),
             };
             let d: RawDeck = serde_json::from_str(text).unwrap();
@@ -55,7 +55,7 @@ pub fn table_with(keys: &[&str], seed: u64, life: i32) -> Game {
 fn frozen(key: &str) -> Option<RawDeck> {
     let text = match key {
         "tymna_thrasios" => include_str!("arzakon.json"),
-        "urdragon" => include_str!("urdragon.json"),
+        "scion" => include_str!("scion.json"),
         _ => return None,
     };
     Some(serde_json::from_str(text).unwrap())

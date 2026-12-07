@@ -34,7 +34,7 @@ so eminence and taxes count.
 - **Cursed Mirror stays an artifact when the AI holds Astral Dragon** (`t0_stella::mirror_copy`). Otherwise the AI
   could copy a creature with it and push the loop back a turn. There's a new test for this.
 
-## Plan file (`data/plans/urdragon.toml`)
+## Plan file (`data/plans/scion.toml`)
 - **Lines:** three `[[line]]` entries ahead of the value lines, each with `combo` set to the exact catalogue name.
 - **Priorities:** Astral Dragon is 92 when a Mirror is out, or when Miirym and Doubling Season are both out. Cursed
   Mirror is 80 when Astral Dragon is held.

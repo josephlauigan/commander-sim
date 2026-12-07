@@ -1065,7 +1065,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "a person is not offered the \"may\": the trigger runs through a window that never asks a person, so the card is always taken (once each turn); a small known limit of The Reaper (audit/karn_gilded/FINDINGS.md), not a false alarm",
     ),
     (
-        "urdragon: Goldspan Dragon (Combat)",
+        "scion: Goldspan Dragon (Combat)",
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
     (
@@ -1116,7 +1116,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
-    ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
         "karn_gilded: Reaper King",
         "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",

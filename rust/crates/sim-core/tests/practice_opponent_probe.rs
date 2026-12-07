@@ -83,7 +83,7 @@ fn relevant(t: &str) -> bool {
 }
 
 // ------------------------------------------------------------------------------------------------ the table
-const P0_KEY: &str = "urdragon";
+const P0_KEY: &str = "scion";
 
 fn build(key1: &str) -> (Game, Arc<ScriptHuman>) {
     let mut g: Game = table(&[P0_KEY, key1]);

@@ -57,7 +57,7 @@ Branch `deck-docs` (from origin/main 51d4d31a). No list section was touched; no 
 
 ## Left for the coordinator
 
-- `rust/crates/sim-core/src/human/urdragon.rs` line 1 (a doc comment) and `data/plans/urdragon.toml` still name the old
+- `rust/crates/sim-core/src/human/urdragon.rs` line 1 (a doc comment) and `data/plans/scion.toml` still name the old
   file; both are in the other agent's area, so untouched. History records (CHANGELOG, audit FINDINGS, rust/agents) keep
   the old name on purpose.
 

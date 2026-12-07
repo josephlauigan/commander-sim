@@ -156,7 +156,7 @@ fn sheoldred_t3() {
 }
 #[test]
 fn urdragon_t5() {
-    play("urdragon", "t5", 1);
+    play("scion", "t5", 1);
 }
 #[test]
 fn karn_gilded_t3() {

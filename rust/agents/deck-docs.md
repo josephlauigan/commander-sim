@@ -9,7 +9,7 @@ already approved by JD; work through it without asking.
 - **Memory cap** on any cargo or binary command: `systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0
   <cmd>`. The shell is zsh, so write the cap out in full.
 - **Run no simulations.** No `Co-Authored-By:` line in commits.
-- **Stay in your area.** Another agent is editing `data/plans/urdragon.toml` and Rust combo code on another branch,
+- **Stay in your area.** Another agent is editing `data/plans/scion.toml` and Rust combo code on another branch,
   so don't touch either.
 
 ## The documents
@@ -52,7 +52,7 @@ The current lists are the `cards` arrays in `data/decks.json` (`.mine[]`, by key
    targeted edits, not rewrites. Keep the bracket and Game Changer statements correct for the current list.
 3. **The Ur-Dragon document.**
    - **Add a `## Combos` section** after `## Key lines`, covering the three infinite combos that Commander Spellbook
-     finds in the deck (`data/spellbook/urdragon.json`, `included`):
+     finds in the deck (`data/spellbook/scion.json`, `included`):
      - Astral Dragon + Cursed Mirror;
      - Miirym, Sentinel Wyrm + Astral Dragon + Doubling Season;
      - Garth One-Eye + Twinflame + Spark Double + Doubling Season.
@@ -73,7 +73,7 @@ The current lists are the `cards` arrays in `data/decks.json` (`.mine[]`, by key
    - **Rename** `decklists/JD/ur-dragon-equipment.md` → `decklists/JD/ur-dragon-dragon-copies.md` with `git mv`.
      Update the live references: `data/my_decks.toml` (`file`), `rust/crates/sim-cli/src/decks.rs`, and anything else
      that reads the path at runtime or in tests (grep for it). Leave history records as they are: `CHANGELOG.md`,
-     `audit/*/FINDINGS.md`, `rust/agents/*.md`. **Don't edit `data/plans/urdragon.toml`**; the other branch updates
+     `audit/*/FINDINGS.md`, `rust/agents/*.md`. **Don't edit `data/plans/scion.toml`**; the other branch updates
      its comment.
 4. **Avery's two documents.** Their lists haven't changed recently, so only check for stale names, and report rather
    than restyle.

@@ -13,7 +13,7 @@ pub const FILES: [(&str, &str, &str); 8] = [
     ("sheoldred", "JD", "sheoldred_drain.md"),
     ("emet_selch", "JD", "emet_selch_sacrifice.md"),
     ("tymna_thrasios", "JD", "tymna_thrasios_combo.md"),
-    ("urdragon", "JD", "urdragon_dragons.md"),
+    ("scion", "JD", "scion_dragons.md"),
     ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("trostani", "JD", "trostani_counters.md"),
@@ -22,7 +22,7 @@ pub const FILES: [(&str, &str, &str); 8] = [
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["sheoldred", "emet_selch", "tymna_thrasios", "urdragon", "karn_gilded", "karn_reforged", "trostani", "gix"];
+    ["sheoldred", "emet_selch", "tymna_thrasios", "scion", "karn_gilded", "karn_reforged", "trostani", "gix"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -244,5 +244,13 @@ mod tests {
         for d in &pool {
             assert!(structural_problems(&d.cards, &d.commander, 100).is_empty(), "{}", d.key);
         }
+    }
+}
+
+/// Retired spelling of JD's current deck key.
+pub fn refused_key(key: &str) -> Option<&'static str> {
+    match key {
+        "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
+        _ => None,
     }
 }

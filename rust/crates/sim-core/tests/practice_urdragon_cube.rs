@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 type Log = Arc<Mutex<Vec<String>>>;
 
 fn tbl() -> Game {
-    let mut g = table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts"]);
+    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts"]);
     g.active = Some(P0);
     perm(&mut g, P0, "Cosmic Cube");
     g

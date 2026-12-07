@@ -278,7 +278,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
     (
-        "urdragon: Maelstrom of the Spirit Dragon",
+        "scion: Maelstrom of the Spirit Dragon",
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
     (

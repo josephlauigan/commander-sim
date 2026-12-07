@@ -51,7 +51,7 @@ fn prompts(h: &ScriptHuman) -> Vec<String> {
 
 // ------------------------------------------------------------------ Hellkite Courser
 fn courser_table() -> Game {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     // the urdragon list is commanded by Scion of the Ur-Dragon now; the Courser question below names The Ur-Dragon
     set_commander(&mut g, P0, "The Ur-Dragon");
     g.active = Some(P0);
@@ -117,7 +117,7 @@ fn hellkite_courser_asks_which_commander_when_two_wait() {
 // ------------------------------------------------------------------ Deflecting Swat
 #[test]
 fn deflecting_swat_asks_the_person_for_the_new_target() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.active = Some(P1);
     let elf = perm(&mut g, P0, "Llanowar Elves");
     let birds = perm(&mut g, P1, "Birds of Paradise");
@@ -153,7 +153,7 @@ fn deflecting_swat_asks_the_person_for_the_new_target() {
 
 #[test]
 fn deflecting_swat_cannot_be_cast_with_nothing_on_the_stack() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.active = Some(P0);
     let swat = hand(&mut g, P0, &["Deflecting Swat"])[0];
     pool(&mut g, P0, &[('R', 1), ('C', 2)]);
@@ -166,7 +166,7 @@ fn deflecting_swat_cannot_be_cast_with_nothing_on_the_stack() {
 // ------------------------------------------------------------------ Maelstrom of the Spirit Dragon
 #[test]
 fn maelstrom_asks_the_person_which_dragon_to_find() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let l = lands(&mut g, P0, "Maelstrom of the Spirit Dragon", 1, false)[0];
     pool(&mut g, P0, &[('C', 4)]);
     let i = g.player(P0).lands.iter().position(|&x| x == l).unwrap();

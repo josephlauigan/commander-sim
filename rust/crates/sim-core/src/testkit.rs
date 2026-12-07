@@ -109,7 +109,7 @@ fn retired_decks() -> Vec<RawDeck> {
             include_str!("../../../../decklists/pool/retired/karn-colorless-artifacts.md"),
         ),
         listed(
-            "urdragon",
+            "scion",
             "The Ur-Dragon",
             "The Ur-Dragon",
             "WUBRG",

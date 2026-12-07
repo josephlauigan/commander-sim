@@ -422,7 +422,9 @@ fn the_exile_spells_are_never_plain_casts_in_this_deck() {
     let casts: Vec<String> = brain::main_options(&mut g, P0, false)
         .unwrap()
         .into_iter()
-        .filter(|o| matches!(&o.act, Some(Action::Cast { card, .. }) if [CONSULT, PACT].contains(&&*g.db.get(*card).name)))
+        .filter(
+            |o| matches!(&o.act, Some(Action::Cast { card, .. }) if [CONSULT, PACT].contains(&&*g.db.get(*card).name)),
+        )
         .map(|o| o.label)
         .collect();
     assert_eq!(casts, Vec::<String>::new(), "no plain cast of either: {:?}", labels(&mut g));
@@ -469,7 +471,7 @@ fn remora_and_ring_decline_with_empty_library() {
 }
 #[test]
 fn other_decks_unchanged_by_the_gates() {
-    for key in ["sheoldred", "gix", "karn_gilded", "urdragon"] {
+    for key in ["sheoldred", "gix", "karn_gilded", "scion"] {
         let mut g = table(&[key, "sheoldred"]);
         g.active = Some(P0);
         g.step = Step::Main1;

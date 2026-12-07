@@ -1,6 +1,6 @@
 # Task: practice-urdragon — the Ur-Dragon deck's combos playable by a person in practice mode (JD, 11/03)
 
-JD asked that every infinite combo in their decks be modelled correctly in practice mode. Deck `urdragon`
+JD asked that every infinite combo in their decks be modelled correctly in practice mode. Deck `scion`
 (`decklists/JD/ur-dragon-equipment.md`). Fix, for a human seat:
 
 1. **Godo, Bandit Warlord + Helm of the Host** and **Combat Celebrant + Helm**: work by hand but take 30-50

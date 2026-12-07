@@ -18,8 +18,7 @@ use sim_core::ids::CardId;
 const CUBE: &str = "Cosmic Cube";
 
 fn tbl() -> Game {
-    let mut g =
-        table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
     g.active = Some(P0);
     g
 }
@@ -184,7 +183,7 @@ fn t07_the_other_five_go_to_the_bottom_and_the_library_is_one_smaller() {
 #[test]
 fn t08_the_bottom_order_is_random_from_the_game_stream_and_repeatable() {
     let run = |seed: u64| -> Vec<String> {
-        let mut g = table_with(&["urdragon", "miirym-temur-dragons"], seed, 40);
+        let mut g = table_with(&["scion", "miirym-temur-dragons"], seed, 40);
         g.active = Some(P0);
         perm(&mut g, P0, CUBE);
         let a = token(&mut g, P0, 6);

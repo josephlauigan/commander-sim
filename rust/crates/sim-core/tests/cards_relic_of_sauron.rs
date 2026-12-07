@@ -1,5 +1,5 @@
 //! Relic of Sauron ({4} artifact): `{T}: Add two mana in any combination of {U}, {B} and/or {R}.`
-//! `{3}, {T}: Draw two cards, then discard a card.` In JD's `urdragon` deck.
+//! `{3}, {T}: Draw two cards, then discard a card.` In JD's `scion` deck.
 
 use sim_core::engine::mana;
 use sim_core::ids::PlayerId;
@@ -9,8 +9,7 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn tbl() -> Game {
-    let mut g =
-        table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
     g.active = Some(P0);
     g
 }

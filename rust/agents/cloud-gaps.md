@@ -73,7 +73,7 @@ Then set both cards' status to Full in `data/card_overrides.toml` with a one-lin
 
 ## Finish
 - **Checks:** `cargo test --release` (from `rust/`, under the cap) passes, except the known
-  `every_plan_file_fits_its_deck` failure for `urdragon` (fixed on another branch). `cargo build --release
+  `every_plan_file_fits_its_deck` failure for `scion` (fixed on another branch). `cargo build --release
   --all-targets` has no warnings.
 - **Commits:** don't edit plan files. Everything committed, with `rust/agents/handoff-cloud-gaps.md` kept current
   while you work.

@@ -2,7 +2,7 @@
 
 **Retired 2026-11-05 (JD).** The deck is broken up: The Ur-Dragon and 66 other cards move to the new Thanos deck
 (`decklists/JD/thanos-artifacts-and-dragons.md`), with The Ur-Dragon in the 99, and the other 33 go to the binder; see
-`documents/doomsday-thanos-rebuild-swaps.md`. The `urdragon` key (tier t5) left the simulator the same day (JD); its plan and Spellbook files were removed. The list is kept here as history only: it is not a pool deck, no test seats it, and it is never drawn. Findings: `audit/retired/urdragon/FINDINGS.md`.
+`documents/doomsday-thanos-rebuild-swaps.md`. The `scion` key (tier t5) left the simulator the same day (JD); its plan and Spellbook files were removed. The list is kept here as history only: it is not a pool deck, no test seats it, and it is never drawn. Findings: `audit/retired/urdragon/FINDINGS.md`.
 
 A five-colour Dragon deck that turns one Dragon into several. Miirym, Lathliss and token multipliers reward Dragons
 entering, while Dragon Tempest, Scourge of Valkas and Terror of the Peaks turn those entries into damage. Astral Dragon
@@ -15,7 +15,7 @@ Dragons but no acceleration.
 |---|---|
 | **Commander** | The Ur-Dragon ({4}{W}{U}{B}{R}{G}, 10/10, five colours) |
 | **Bracket** | 4 (16 Game Changers; three infinite combos found by Commander Spellbook, see Combos) |
-| **Simulator** | none (the deck key `urdragon`, tier t5, was retired 2026-11-05) |
+| **Simulator** | none (the deck key `scion`, tier t5, was retired 2026-11-05) |
 
 ## Strategy
 
@@ -163,7 +163,7 @@ half of that choice.
 
 ## Combos
 
-Commander Spellbook finds three infinite combos in this list (`data/spellbook/urdragon.json`, `included`, fetched
+Commander Spellbook finds three infinite combos in this list (`data/spellbook/scion.json`, `included`, fetched
 11/04). The steps below are worked out from the cards' Oracle text and checked against the Spellbook variants (703-5291,
 380-703-4772 and 1171-1235-3908-4772). The mana figures count only the spells cast to run the combo, not the pieces that
 must already be on the battlefield.

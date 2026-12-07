@@ -9,7 +9,7 @@
 #     l2        20 seeds x (each deck-tier of the tree's data/my_decks.toml + each within-tier pod t1..t6); full records and logs
 #     l3        200 seeds per deck-tier; keeps only exit, panic, timeout, winner-present, last round and the per-card
 #               "casts <card>" flags (no winner names, no logs, no win shares); --cards lists the cards, separated by ';'
-#     goldfish  `--goldfish <first deck of --decks, default urdragon> --games <seeds, default 500> --seed 500000`
+#     goldfish  `--goldfish <first deck of --decks, default scion> --games <seeds, default 500> --seed 500000`
 #     --decks   comma list of deck keys; `within` selects the within-tier pods (l2 only); default all
 #     -P N      games in parallel (default 16)
 # The tree's release binary (<tree>/rust/target/release/commander-sim, built beforehand) is copied into <out> and its

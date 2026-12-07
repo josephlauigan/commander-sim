@@ -65,7 +65,7 @@ Practice reads `data/printings/<key>.txt`; its tests pass.
   `practice_trigger_probe`, practice `http_catalog`, `app_entry`, `http_server`, `server_fake`, sim-cli `decks.rs`,
   `realism.rs` (`--deck karn` -> `thanos`).
 - practice `play_bot_games` Bot answers "mode" requests (The Mightstone and Weakstone) with Pick(0) (fixture limit).
-- `testkit::retired_decks` gained "karn" and "urdragon" seats built from the real retired lists (`listed(...)`, as
+- `testkit::retired_decks` gained "karn" and "scion" seats built from the real retired lists (`listed(...)`, as
   omnath, godo, scion); a dead shadowed "thrasios" commander-plus-basics entry dropped. The other karn/urdragon tests
   are unchanged (NEEDS JD 1).
 

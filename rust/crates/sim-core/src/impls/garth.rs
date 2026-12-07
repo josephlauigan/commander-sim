@@ -1,4 +1,4 @@
-//! Garth One-Eye (JD's `urdragon` deck). Oracle: "{T}: Choose a card name that hasn't been chosen from among
+//! Garth One-Eye (JD's `scion` deck). Oracle: "{T}: Choose a card name that hasn't been chosen from among
 //! Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen
 //! name. You may cast the copy. (You still pay its costs.)"
 //!

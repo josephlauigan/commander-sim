@@ -173,7 +173,7 @@ fn garth_person(
 
 #[test]
 fn garths_copy_is_not_cast_when_the_person_declines() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let i = g.player(P0).perms.iter().position(|&m| m == garth).unwrap();
     pool(&mut g, P0, &[('R', 2), ('C', 4)]);
@@ -191,7 +191,7 @@ fn garths_copy_is_not_cast_when_the_person_declines() {
 
 #[test]
 fn garths_copy_is_cast_when_the_person_accepts() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let i = g.player(P0).perms.iter().position(|&m| m == garth).unwrap();
     pool(&mut g, P0, &[('R', 2), ('C', 4)]);
@@ -204,7 +204,7 @@ fn garths_copy_is_cast_when_the_person_accepts() {
 
 #[test]
 fn garths_braingeyser_x_counts_untapped_lands_and_taps_them() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let i = g.player(P0).perms.iter().position(|&m| m == garth).unwrap();
     let ls = lands(&mut g, P0, "Island", 5, false); // {X}{U}{U} with X = 3: five untapped Islands, an empty pool
@@ -546,7 +546,7 @@ fn teferi_minus_three_may_have_no_target_and_still_draws() {
 // ------------------------------------------------------------------ Wrenn and Six
 #[test]
 fn wrenn_and_six_plus_returns_the_land_the_person_picks() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let w = perm(&mut g, P0, "Wrenn and Six");
     lists(&mut g, w, &["+1:", "-1:", "-7:"]);
     for n in ["Forest", "Island"] {
@@ -567,7 +567,7 @@ fn wrenn_and_six_plus_returns_the_land_the_person_picks() {
 
 #[test]
 fn wrenn_and_six_minus_one_hits_the_target_the_person_picks() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let w = perm(&mut g, P0, "Wrenn and Six");
     perm(&mut g, P1, "Llanowar Elves");
     let life = g.player(P1).life;

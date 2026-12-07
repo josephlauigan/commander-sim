@@ -3,7 +3,7 @@
 **Retired 2026-11-05 (JD).** The Ur-Dragon deck was broken up (The Ur-Dragon and 66 other cards went to the new Thanos deck, the rest to the binder) and its `urdragon` key left the simulator the same day. The findings below are history; the list is `decklists/pool/retired/ur-dragon-dragon-copies.md`.
 
 The list is in `decklists/JD/ur-dragon-equipment.md` (Bracket 4, 16 Game Changers). The deck joined the sim on
-2026-10-30. It plays from `data/plans/urdragon.toml` through the generic policy, with no hand-written deck AI.
+2026-10-30. It plays from `data/plans/scion.toml` through the generic policy, with no hand-written deck AI.
 
 ## 2026-11-04: AI change, not simulated: a copied spell that targets Goldspan Dragon makes a Treasure
 Oracle: "Whenever Goldspan Dragon attacks or becomes the target of a spell, create a Treasure token." A copy of a spell
@@ -120,7 +120,7 @@ PR #238 (build b8fc69f9). Raw: `.claude/worktrees/sim-runs-2026-11-04/urdragon-b
 - **Win rate by opponent seated** (each is seated in about 60% of games, so about 1,200 games per cell, roughly +-2.5
   points at 95%): Kinnan 34.0%, Miirym 28.8%, Urza 25.8%, Yawgmoth 21.5%, Zur 21.2%. Kinnan's 34.0% is clearly above
   Yawgmoth's and Zur's; the other gaps are small.
-- **Old vs new not run, on purpose.** The rewritten plan file (`data/plans/urdragon.toml`) no longer casts the old
+- **Old vs new not run, on purpose.** The rewritten plan file (`data/plans/scion.toml`) no longer casts the old
   Equipment (preflight: Embercleave and Sword of Feast and Famine cast 0%), so an old-list run would measure a crippled
   list rather than the retired one.
 - **Crash check:** a pre-fix run of the same seeds (`urdragon-baseline-prefix.txt`, before PR #238) skipped 10 of 2,000

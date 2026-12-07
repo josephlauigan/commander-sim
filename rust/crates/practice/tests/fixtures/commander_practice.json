@@ -5,10 +5,10 @@
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "sheoldred",
     "trostani",
-    "tymna_thrasios",
-    "urdragon"
+    "tymna_thrasios"
   ],
   "legacy_save": {
     "ai": "adaptive",
@@ -607,6 +607,36 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
+            "scion"
+          ],
+          "short": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        }
+      },
+      "scion": {
+        "one_person": {
+          "again": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "scion",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "short": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          },
+          "wrong": {
+            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
+          }
+        },
+        "two_people": {
+          "again": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "scion",
             "sheoldred"
           ],
           "short": {
@@ -697,36 +727,6 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "tymna_thrasios",
-            "urdragon"
-          ],
-          "short": {
-            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          },
-          "wrong": {
-            "err": "seats: your decks and 2 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          }
-        }
-      },
-      "urdragon": {
-        "one_person": {
-          "again": [
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts",
-            "urdragon",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "short": {
-            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          },
-          "wrong": {
-            "err": "seats: your deck and 3 of kinnan-simic-mana-combo, miirym-temur-dragons, urza-mono-blue-artifacts, yawgmoth-mono-black-aristocrats, zur-esper-enchantment-control, in turn order"
-          }
-        },
-        "two_people": {
-          "again": [
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon",
             "emet_selch"
           ],
           "short": {
@@ -2235,6 +2235,380 @@
           ]
         }
       },
+      "scion": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "scion",
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers"
+          ],
+          "10": [
+            "light-paws-aura-voltron",
+            "isshin-mardu-attack-triggers",
+            "teysa-orzhov-aristocrats",
+            "scion"
+          ],
+          "2": [
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron",
+            "scion",
+            "tatyova-simic-landfall"
+          ],
+          "3": [
+            "tatyova-simic-landfall",
+            "isshin-mardu-attack-triggers",
+            "scion",
+            "teysa-orzhov-aristocrats"
+          ],
+          "4": [
+            "isshin-mardu-attack-triggers",
+            "scion",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall"
+          ],
+          "5": [
+            "light-paws-aura-voltron",
+            "lathril-golgari-elves",
+            "tatyova-simic-landfall",
+            "scion"
+          ],
+          "6": [
+            "scion",
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "lathril-golgari-elves"
+          ],
+          "7": [
+            "scion",
+            "isshin-mardu-attack-triggers",
+            "lathril-golgari-elves",
+            "light-paws-aura-voltron"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "scion",
+            "light-paws-aura-voltron"
+          ],
+          "9": [
+            "lathril-golgari-elves",
+            "teysa-orzhov-aristocrats",
+            "tatyova-simic-landfall",
+            "scion"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "scion",
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control"
+          ],
+          "10": [
+            "lord-windgrace-jund-lands",
+            "brago-azorius-blink-control",
+            "sythis-selesnya-enchantress",
+            "scion"
+          ],
+          "2": [
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands",
+            "scion",
+            "meren-golgari-recursion"
+          ],
+          "3": [
+            "meren-golgari-recursion",
+            "brago-azorius-blink-control",
+            "scion",
+            "sythis-selesnya-enchantress"
+          ],
+          "4": [
+            "brago-azorius-blink-control",
+            "scion",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion"
+          ],
+          "5": [
+            "lord-windgrace-jund-lands",
+            "kaalia-mardu-creature-cheat",
+            "meren-golgari-recursion",
+            "scion"
+          ],
+          "6": [
+            "scion",
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "7": [
+            "scion",
+            "brago-azorius-blink-control",
+            "kaalia-mardu-creature-cheat",
+            "lord-windgrace-jund-lands"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "scion",
+            "lord-windgrace-jund-lands"
+          ],
+          "9": [
+            "kaalia-mardu-creature-cheat",
+            "sythis-selesnya-enchantress",
+            "meren-golgari-recursion",
+            "scion"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "scion",
+            "korvold-jund-sacrifice",
+            "atraxa-infect"
+          ],
+          "10": [
+            "korvold-jund-sacrifice",
+            "atraxa-infect",
+            "tergrid-mono-black-disruption",
+            "scion"
+          ],
+          "2": [
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice",
+            "scion",
+            "marwyn-mono-green-elves"
+          ],
+          "3": [
+            "marwyn-mono-green-elves",
+            "atraxa-infect",
+            "scion",
+            "tergrid-mono-black-disruption"
+          ],
+          "4": [
+            "atraxa-infect",
+            "scion",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves"
+          ],
+          "5": [
+            "korvold-jund-sacrifice",
+            "aurelia-boros-extra-combats",
+            "marwyn-mono-green-elves",
+            "scion"
+          ],
+          "6": [
+            "scion",
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "aurelia-boros-extra-combats"
+          ],
+          "7": [
+            "scion",
+            "atraxa-infect",
+            "aurelia-boros-extra-combats",
+            "korvold-jund-sacrifice"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "scion",
+            "korvold-jund-sacrifice"
+          ],
+          "9": [
+            "aurelia-boros-extra-combats",
+            "tergrid-mono-black-disruption",
+            "marwyn-mono-green-elves",
+            "scion"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "scion",
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo"
+          ],
+          "10": [
+            "krenko-mono-red-goblins",
+            "chulane-bant-value-combo",
+            "yuriko-dimir-ninjas",
+            "scion"
+          ],
+          "2": [
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins",
+            "scion",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "3": [
+            "prosper-rakdos-exile-treasure",
+            "chulane-bant-value-combo",
+            "scion",
+            "yuriko-dimir-ninjas"
+          ],
+          "4": [
+            "chulane-bant-value-combo",
+            "scion",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure"
+          ],
+          "5": [
+            "krenko-mono-red-goblins",
+            "edgar-markov-mardu-vampires",
+            "prosper-rakdos-exile-treasure",
+            "scion"
+          ],
+          "6": [
+            "scion",
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "edgar-markov-mardu-vampires"
+          ],
+          "7": [
+            "scion",
+            "chulane-bant-value-combo",
+            "edgar-markov-mardu-vampires",
+            "krenko-mono-red-goblins"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "scion",
+            "krenko-mono-red-goblins"
+          ],
+          "9": [
+            "edgar-markov-mardu-vampires",
+            "yuriko-dimir-ninjas",
+            "prosper-rakdos-exile-treasure",
+            "scion"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "scion",
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo"
+          ],
+          "10": [
+            "urza-mono-blue-artifacts",
+            "kinnan-simic-mana-combo",
+            "zur-esper-enchantment-control",
+            "scion"
+          ],
+          "2": [
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts",
+            "scion",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "3": [
+            "yawgmoth-mono-black-aristocrats",
+            "kinnan-simic-mana-combo",
+            "scion",
+            "zur-esper-enchantment-control"
+          ],
+          "4": [
+            "kinnan-simic-mana-combo",
+            "scion",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats"
+          ],
+          "5": [
+            "urza-mono-blue-artifacts",
+            "miirym-temur-dragons",
+            "yawgmoth-mono-black-aristocrats",
+            "scion"
+          ],
+          "6": [
+            "scion",
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "miirym-temur-dragons"
+          ],
+          "7": [
+            "scion",
+            "kinnan-simic-mana-combo",
+            "miirym-temur-dragons",
+            "urza-mono-blue-artifacts"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "scion",
+            "urza-mono-blue-artifacts"
+          ],
+          "9": [
+            "miirym-temur-dragons",
+            "zur-esper-enchantment-control",
+            "yawgmoth-mono-black-aristocrats",
+            "scion"
+          ]
+        },
+        "t6": {
+          "1": [
+            "rograkh-thrasios-creature-combo",
+            "scion",
+            "kinnan-bonder-mana-combo",
+            "sisay-legends-toolbox"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "scion",
+            "kinnan-bonder-mana-combo",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "scion",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "3": [
+            "rograkh-thrasios-creature-combo",
+            "scion",
+            "kinnan-bonder-mana-combo",
+            "dack-fayden-white-stax"
+          ],
+          "4": [
+            "scion",
+            "rograkh-silas-turbo-breach",
+            "sisay-legends-toolbox",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "rograkh-silas-turbo-breach",
+            "scion",
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-thrasios-creature-combo",
+            "rograkh-silas-turbo-breach",
+            "kraum-tymna-blue-breach-midrange",
+            "scion"
+          ],
+          "7": [
+            "dack-fayden-white-stax",
+            "rograkh-silas-turbo-breach",
+            "scion",
+            "kinnan-bonder-mana-combo"
+          ],
+          "8": [
+            "dack-fayden-white-stax",
+            "kinnan-bonder-mana-combo",
+            "scion",
+            "rograkh-silas-turbo-breach"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "kinnan-bonder-mana-combo",
+            "scion",
+            "rograkh-thrasios-creature-combo"
+          ]
+        }
+      },
       "sheoldred": {
         "t1": {
           "1": [
@@ -3353,380 +3727,6 @@
             "kraum-tymna-blue-breach-midrange",
             "kinnan-bonder-mana-combo",
             "tymna_thrasios",
-            "rograkh-thrasios-creature-combo"
-          ]
-        }
-      },
-      "urdragon": {
-        "t1": {
-          "1": [
-            "tatyova-simic-landfall",
-            "urdragon",
-            "light-paws-aura-voltron",
-            "isshin-mardu-attack-triggers"
-          ],
-          "10": [
-            "light-paws-aura-voltron",
-            "isshin-mardu-attack-triggers",
-            "teysa-orzhov-aristocrats",
-            "urdragon"
-          ],
-          "2": [
-            "lathril-golgari-elves",
-            "light-paws-aura-voltron",
-            "urdragon",
-            "tatyova-simic-landfall"
-          ],
-          "3": [
-            "tatyova-simic-landfall",
-            "isshin-mardu-attack-triggers",
-            "urdragon",
-            "teysa-orzhov-aristocrats"
-          ],
-          "4": [
-            "isshin-mardu-attack-triggers",
-            "urdragon",
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall"
-          ],
-          "5": [
-            "light-paws-aura-voltron",
-            "lathril-golgari-elves",
-            "tatyova-simic-landfall",
-            "urdragon"
-          ],
-          "6": [
-            "urdragon",
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall",
-            "lathril-golgari-elves"
-          ],
-          "7": [
-            "urdragon",
-            "isshin-mardu-attack-triggers",
-            "lathril-golgari-elves",
-            "light-paws-aura-voltron"
-          ],
-          "8": [
-            "tatyova-simic-landfall",
-            "teysa-orzhov-aristocrats",
-            "urdragon",
-            "light-paws-aura-voltron"
-          ],
-          "9": [
-            "lathril-golgari-elves",
-            "teysa-orzhov-aristocrats",
-            "tatyova-simic-landfall",
-            "urdragon"
-          ]
-        },
-        "t2": {
-          "1": [
-            "meren-golgari-recursion",
-            "urdragon",
-            "lord-windgrace-jund-lands",
-            "brago-azorius-blink-control"
-          ],
-          "10": [
-            "lord-windgrace-jund-lands",
-            "brago-azorius-blink-control",
-            "sythis-selesnya-enchantress",
-            "urdragon"
-          ],
-          "2": [
-            "kaalia-mardu-creature-cheat",
-            "lord-windgrace-jund-lands",
-            "urdragon",
-            "meren-golgari-recursion"
-          ],
-          "3": [
-            "meren-golgari-recursion",
-            "brago-azorius-blink-control",
-            "urdragon",
-            "sythis-selesnya-enchantress"
-          ],
-          "4": [
-            "brago-azorius-blink-control",
-            "urdragon",
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion"
-          ],
-          "5": [
-            "lord-windgrace-jund-lands",
-            "kaalia-mardu-creature-cheat",
-            "meren-golgari-recursion",
-            "urdragon"
-          ],
-          "6": [
-            "urdragon",
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion",
-            "kaalia-mardu-creature-cheat"
-          ],
-          "7": [
-            "urdragon",
-            "brago-azorius-blink-control",
-            "kaalia-mardu-creature-cheat",
-            "lord-windgrace-jund-lands"
-          ],
-          "8": [
-            "meren-golgari-recursion",
-            "sythis-selesnya-enchantress",
-            "urdragon",
-            "lord-windgrace-jund-lands"
-          ],
-          "9": [
-            "kaalia-mardu-creature-cheat",
-            "sythis-selesnya-enchantress",
-            "meren-golgari-recursion",
-            "urdragon"
-          ]
-        },
-        "t3": {
-          "1": [
-            "marwyn-mono-green-elves",
-            "urdragon",
-            "korvold-jund-sacrifice",
-            "atraxa-infect"
-          ],
-          "10": [
-            "korvold-jund-sacrifice",
-            "atraxa-infect",
-            "tergrid-mono-black-disruption",
-            "urdragon"
-          ],
-          "2": [
-            "aurelia-boros-extra-combats",
-            "korvold-jund-sacrifice",
-            "urdragon",
-            "marwyn-mono-green-elves"
-          ],
-          "3": [
-            "marwyn-mono-green-elves",
-            "atraxa-infect",
-            "urdragon",
-            "tergrid-mono-black-disruption"
-          ],
-          "4": [
-            "atraxa-infect",
-            "urdragon",
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves"
-          ],
-          "5": [
-            "korvold-jund-sacrifice",
-            "aurelia-boros-extra-combats",
-            "marwyn-mono-green-elves",
-            "urdragon"
-          ],
-          "6": [
-            "urdragon",
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves",
-            "aurelia-boros-extra-combats"
-          ],
-          "7": [
-            "urdragon",
-            "atraxa-infect",
-            "aurelia-boros-extra-combats",
-            "korvold-jund-sacrifice"
-          ],
-          "8": [
-            "marwyn-mono-green-elves",
-            "tergrid-mono-black-disruption",
-            "urdragon",
-            "korvold-jund-sacrifice"
-          ],
-          "9": [
-            "aurelia-boros-extra-combats",
-            "tergrid-mono-black-disruption",
-            "marwyn-mono-green-elves",
-            "urdragon"
-          ]
-        },
-        "t4": {
-          "1": [
-            "prosper-rakdos-exile-treasure",
-            "urdragon",
-            "krenko-mono-red-goblins",
-            "chulane-bant-value-combo"
-          ],
-          "10": [
-            "krenko-mono-red-goblins",
-            "chulane-bant-value-combo",
-            "yuriko-dimir-ninjas",
-            "urdragon"
-          ],
-          "2": [
-            "edgar-markov-mardu-vampires",
-            "krenko-mono-red-goblins",
-            "urdragon",
-            "prosper-rakdos-exile-treasure"
-          ],
-          "3": [
-            "prosper-rakdos-exile-treasure",
-            "chulane-bant-value-combo",
-            "urdragon",
-            "yuriko-dimir-ninjas"
-          ],
-          "4": [
-            "chulane-bant-value-combo",
-            "urdragon",
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure"
-          ],
-          "5": [
-            "krenko-mono-red-goblins",
-            "edgar-markov-mardu-vampires",
-            "prosper-rakdos-exile-treasure",
-            "urdragon"
-          ],
-          "6": [
-            "urdragon",
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure",
-            "edgar-markov-mardu-vampires"
-          ],
-          "7": [
-            "urdragon",
-            "chulane-bant-value-combo",
-            "edgar-markov-mardu-vampires",
-            "krenko-mono-red-goblins"
-          ],
-          "8": [
-            "prosper-rakdos-exile-treasure",
-            "yuriko-dimir-ninjas",
-            "urdragon",
-            "krenko-mono-red-goblins"
-          ],
-          "9": [
-            "edgar-markov-mardu-vampires",
-            "yuriko-dimir-ninjas",
-            "prosper-rakdos-exile-treasure",
-            "urdragon"
-          ]
-        },
-        "t5": {
-          "1": [
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon",
-            "urza-mono-blue-artifacts",
-            "kinnan-simic-mana-combo"
-          ],
-          "10": [
-            "urza-mono-blue-artifacts",
-            "kinnan-simic-mana-combo",
-            "zur-esper-enchantment-control",
-            "urdragon"
-          ],
-          "2": [
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts",
-            "urdragon",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "3": [
-            "yawgmoth-mono-black-aristocrats",
-            "kinnan-simic-mana-combo",
-            "urdragon",
-            "zur-esper-enchantment-control"
-          ],
-          "4": [
-            "kinnan-simic-mana-combo",
-            "urdragon",
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats"
-          ],
-          "5": [
-            "urza-mono-blue-artifacts",
-            "miirym-temur-dragons",
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon"
-          ],
-          "6": [
-            "urdragon",
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "miirym-temur-dragons"
-          ],
-          "7": [
-            "urdragon",
-            "kinnan-simic-mana-combo",
-            "miirym-temur-dragons",
-            "urza-mono-blue-artifacts"
-          ],
-          "8": [
-            "yawgmoth-mono-black-aristocrats",
-            "zur-esper-enchantment-control",
-            "urdragon",
-            "urza-mono-blue-artifacts"
-          ],
-          "9": [
-            "miirym-temur-dragons",
-            "zur-esper-enchantment-control",
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon"
-          ]
-        },
-        "t6": {
-          "1": [
-            "rograkh-thrasios-creature-combo",
-            "urdragon",
-            "kinnan-bonder-mana-combo",
-            "sisay-legends-toolbox"
-          ],
-          "10": [
-            "sisay-legends-toolbox",
-            "urdragon",
-            "kinnan-bonder-mana-combo",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "2": [
-            "sisay-legends-toolbox",
-            "urdragon",
-            "rograkh-silas-turbo-breach",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "3": [
-            "rograkh-thrasios-creature-combo",
-            "urdragon",
-            "kinnan-bonder-mana-combo",
-            "dack-fayden-white-stax"
-          ],
-          "4": [
-            "urdragon",
-            "rograkh-silas-turbo-breach",
-            "sisay-legends-toolbox",
-            "kinnan-bonder-mana-combo"
-          ],
-          "5": [
-            "rograkh-silas-turbo-breach",
-            "urdragon",
-            "sisay-legends-toolbox",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "6": [
-            "rograkh-thrasios-creature-combo",
-            "rograkh-silas-turbo-breach",
-            "kraum-tymna-blue-breach-midrange",
-            "urdragon"
-          ],
-          "7": [
-            "dack-fayden-white-stax",
-            "rograkh-silas-turbo-breach",
-            "urdragon",
-            "kinnan-bonder-mana-combo"
-          ],
-          "8": [
-            "dack-fayden-white-stax",
-            "kinnan-bonder-mana-combo",
-            "urdragon",
-            "rograkh-silas-turbo-breach"
-          ],
-          "9": [
-            "kraum-tymna-blue-breach-midrange",
-            "kinnan-bonder-mana-combo",
-            "urdragon",
             "rograkh-thrasios-creature-combo"
           ]
         }
@@ -3884,7 +3884,7 @@
               "kinnan-simic-mana-combo",
               "miirym-temur-dragons",
               "karn_reforged",
-              "sheoldred"
+              "scion"
             ]
           },
           "2": {
@@ -3898,7 +3898,7 @@
               "miirym-temur-dragons",
               "kinnan-simic-mana-combo",
               "karn_reforged",
-              "sheoldred"
+              "scion"
             ]
           },
           "3": {
@@ -3911,6 +3911,52 @@
             "two_people": [
               "miirym-temur-dragons",
               "karn_reforged",
+              "scion",
+              "kinnan-simic-mana-combo"
+            ]
+          }
+        }
+      },
+      "scion": {
+        "t5": {
+          "1": {
+            "one_person": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "scion"
+            ],
+            "two_people": [
+              "kinnan-simic-mana-combo",
+              "miirym-temur-dragons",
+              "scion",
+              "sheoldred"
+            ]
+          },
+          "2": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "scion"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "kinnan-simic-mana-combo",
+              "scion",
+              "sheoldred"
+            ]
+          },
+          "3": {
+            "one_person": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "scion",
+              "kinnan-simic-mana-combo"
+            ],
+            "two_people": [
+              "miirym-temur-dragons",
+              "scion",
               "sheoldred",
               "kinnan-simic-mana-combo"
             ]
@@ -4022,7 +4068,7 @@
               "kinnan-simic-mana-combo",
               "miirym-temur-dragons",
               "tymna_thrasios",
-              "urdragon"
+              "emet_selch"
             ]
           },
           "2": {
@@ -4036,7 +4082,7 @@
               "miirym-temur-dragons",
               "kinnan-simic-mana-combo",
               "tymna_thrasios",
-              "urdragon"
+              "emet_selch"
             ]
           },
           "3": {
@@ -4049,52 +4095,6 @@
             "two_people": [
               "miirym-temur-dragons",
               "tymna_thrasios",
-              "urdragon",
-              "kinnan-simic-mana-combo"
-            ]
-          }
-        }
-      },
-      "urdragon": {
-        "t5": {
-          "1": {
-            "one_person": [
-              "kinnan-simic-mana-combo",
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "urdragon"
-            ],
-            "two_people": [
-              "kinnan-simic-mana-combo",
-              "miirym-temur-dragons",
-              "urdragon",
-              "emet_selch"
-            ]
-          },
-          "2": {
-            "one_person": [
-              "miirym-temur-dragons",
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "urdragon"
-            ],
-            "two_people": [
-              "miirym-temur-dragons",
-              "kinnan-simic-mana-combo",
-              "urdragon",
-              "emet_selch"
-            ]
-          },
-          "3": {
-            "one_person": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "urdragon",
-              "kinnan-simic-mana-combo"
-            ],
-            "two_people": [
-              "miirym-temur-dragons",
-              "urdragon",
               "emet_selch",
               "kinnan-simic-mana-combo"
             ]
@@ -4639,6 +4639,140 @@
           }
         }
       },
+      "scion": {
+        "t5": {
+          "1": {
+            "1": [
+              "scion",
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "scion",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "scion",
+              "kinnan-simic-mana-combo"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "urza-mono-blue-artifacts",
+              "kinnan-simic-mana-combo",
+              "scion"
+            ]
+          },
+          "2": {
+            "1": [
+              "scion",
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "miirym-temur-dragons",
+              "scion",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "scion",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "miirym-temur-dragons",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "scion"
+            ]
+          },
+          "3": {
+            "1": [
+              "scion",
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "2": [
+              "yawgmoth-mono-black-aristocrats",
+              "scion",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control"
+            ],
+            "3": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "scion",
+              "zur-esper-enchantment-control"
+            ],
+            "4": [
+              "yawgmoth-mono-black-aristocrats",
+              "kinnan-simic-mana-combo",
+              "zur-esper-enchantment-control",
+              "scion"
+            ]
+          },
+          "4": {
+            "1": [
+              "scion",
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "kinnan-simic-mana-combo",
+              "scion",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "scion",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "kinnan-simic-mana-combo",
+              "urza-mono-blue-artifacts",
+              "yawgmoth-mono-black-aristocrats",
+              "scion"
+            ]
+          },
+          "5": {
+            "1": [
+              "scion",
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "2": [
+              "urza-mono-blue-artifacts",
+              "scion",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "3": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "scion",
+              "yawgmoth-mono-black-aristocrats"
+            ],
+            "4": [
+              "urza-mono-blue-artifacts",
+              "miirym-temur-dragons",
+              "yawgmoth-mono-black-aristocrats",
+              "scion"
+            ]
+          }
+        }
+      },
       "sheoldred": {
         "t5": {
           "1": {
@@ -5037,140 +5171,6 @@
               "miirym-temur-dragons",
               "yawgmoth-mono-black-aristocrats",
               "tymna_thrasios"
-            ]
-          }
-        }
-      },
-      "urdragon": {
-        "t5": {
-          "1": {
-            "1": [
-              "urdragon",
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo"
-            ],
-            "2": [
-              "yawgmoth-mono-black-aristocrats",
-              "urdragon",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo"
-            ],
-            "3": [
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "urdragon",
-              "kinnan-simic-mana-combo"
-            ],
-            "4": [
-              "yawgmoth-mono-black-aristocrats",
-              "urza-mono-blue-artifacts",
-              "kinnan-simic-mana-combo",
-              "urdragon"
-            ]
-          },
-          "2": {
-            "1": [
-              "urdragon",
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "miirym-temur-dragons",
-              "urdragon",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "urdragon",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "miirym-temur-dragons",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats",
-              "urdragon"
-            ]
-          },
-          "3": {
-            "1": [
-              "urdragon",
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control"
-            ],
-            "2": [
-              "yawgmoth-mono-black-aristocrats",
-              "urdragon",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control"
-            ],
-            "3": [
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "urdragon",
-              "zur-esper-enchantment-control"
-            ],
-            "4": [
-              "yawgmoth-mono-black-aristocrats",
-              "kinnan-simic-mana-combo",
-              "zur-esper-enchantment-control",
-              "urdragon"
-            ]
-          },
-          "4": {
-            "1": [
-              "urdragon",
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "kinnan-simic-mana-combo",
-              "urdragon",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "urdragon",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "kinnan-simic-mana-combo",
-              "urza-mono-blue-artifacts",
-              "yawgmoth-mono-black-aristocrats",
-              "urdragon"
-            ]
-          },
-          "5": {
-            "1": [
-              "urdragon",
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "2": [
-              "urza-mono-blue-artifacts",
-              "urdragon",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "3": [
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "urdragon",
-              "yawgmoth-mono-black-aristocrats"
-            ],
-            "4": [
-              "urza-mono-blue-artifacts",
-              "miirym-temur-dragons",
-              "yawgmoth-mono-black-aristocrats",
-              "urdragon"
             ]
           }
         }
@@ -6305,11 +6305,11 @@
             "tatyova-simic-landfall",
             "light-paws-aura-voltron",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "teysa-orzhov-aristocrats",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "isshin-mardu-attack-triggers"
           ],
@@ -6317,35 +6317,35 @@
             "light-paws-aura-voltron",
             "tatyova-simic-landfall",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "teysa-orzhov-aristocrats",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "isshin-mardu-attack-triggers"
           ],
           "4": [
             "light-paws-aura-voltron",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "isshin-mardu-attack-triggers"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "tatyova-simic-landfall",
             "karn_reforged",
             "lathril-golgari-elves"
           ],
           "6": [
             "tatyova-simic-landfall",
-            "sheoldred",
+            "scion",
             "light-paws-aura-voltron",
             "karn_reforged"
           ],
           "7": [
             "lathril-golgari-elves",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "isshin-mardu-attack-triggers"
           ],
@@ -6353,12 +6353,12 @@
             "tatyova-simic-landfall",
             "teysa-orzhov-aristocrats",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "9": [
             "teysa-orzhov-aristocrats",
             "lathril-golgari-elves",
-            "sheoldred",
+            "scion",
             "karn_reforged"
           ]
         },
@@ -6367,11 +6367,11 @@
             "meren-golgari-recursion",
             "lord-windgrace-jund-lands",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "sythis-selesnya-enchantress",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "brago-azorius-blink-control"
           ],
@@ -6379,35 +6379,35 @@
             "lord-windgrace-jund-lands",
             "meren-golgari-recursion",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "sythis-selesnya-enchantress",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "brago-azorius-blink-control"
           ],
           "4": [
             "lord-windgrace-jund-lands",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "brago-azorius-blink-control"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "meren-golgari-recursion",
             "karn_reforged",
             "kaalia-mardu-creature-cheat"
           ],
           "6": [
             "meren-golgari-recursion",
-            "sheoldred",
+            "scion",
             "lord-windgrace-jund-lands",
             "karn_reforged"
           ],
           "7": [
             "kaalia-mardu-creature-cheat",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "brago-azorius-blink-control"
           ],
@@ -6415,12 +6415,12 @@
             "meren-golgari-recursion",
             "sythis-selesnya-enchantress",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "9": [
             "sythis-selesnya-enchantress",
             "kaalia-mardu-creature-cheat",
-            "sheoldred",
+            "scion",
             "karn_reforged"
           ]
         },
@@ -6429,11 +6429,11 @@
             "marwyn-mono-green-elves",
             "korvold-jund-sacrifice",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "tergrid-mono-black-disruption",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "atraxa-infect"
           ],
@@ -6441,35 +6441,35 @@
             "korvold-jund-sacrifice",
             "marwyn-mono-green-elves",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "tergrid-mono-black-disruption",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "atraxa-infect"
           ],
           "4": [
             "korvold-jund-sacrifice",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "atraxa-infect"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "marwyn-mono-green-elves",
             "karn_reforged",
             "aurelia-boros-extra-combats"
           ],
           "6": [
             "marwyn-mono-green-elves",
-            "sheoldred",
+            "scion",
             "korvold-jund-sacrifice",
             "karn_reforged"
           ],
           "7": [
             "aurelia-boros-extra-combats",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "atraxa-infect"
           ],
@@ -6477,12 +6477,12 @@
             "marwyn-mono-green-elves",
             "tergrid-mono-black-disruption",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "9": [
             "tergrid-mono-black-disruption",
             "aurelia-boros-extra-combats",
-            "sheoldred",
+            "scion",
             "karn_reforged"
           ]
         },
@@ -6491,11 +6491,11 @@
             "prosper-rakdos-exile-treasure",
             "krenko-mono-red-goblins",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "yuriko-dimir-ninjas",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "chulane-bant-value-combo"
           ],
@@ -6503,35 +6503,35 @@
             "krenko-mono-red-goblins",
             "prosper-rakdos-exile-treasure",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "yuriko-dimir-ninjas",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "chulane-bant-value-combo"
           ],
           "4": [
             "krenko-mono-red-goblins",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "chulane-bant-value-combo"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "prosper-rakdos-exile-treasure",
             "karn_reforged",
             "edgar-markov-mardu-vampires"
           ],
           "6": [
             "prosper-rakdos-exile-treasure",
-            "sheoldred",
+            "scion",
             "krenko-mono-red-goblins",
             "karn_reforged"
           ],
           "7": [
             "edgar-markov-mardu-vampires",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "chulane-bant-value-combo"
           ],
@@ -6539,12 +6539,12 @@
             "prosper-rakdos-exile-treasure",
             "yuriko-dimir-ninjas",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "9": [
             "yuriko-dimir-ninjas",
             "edgar-markov-mardu-vampires",
-            "sheoldred",
+            "scion",
             "karn_reforged"
           ]
         },
@@ -6553,11 +6553,11 @@
             "yawgmoth-mono-black-aristocrats",
             "urza-mono-blue-artifacts",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "zur-esper-enchantment-control",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "kinnan-simic-mana-combo"
           ],
@@ -6565,35 +6565,35 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "zur-esper-enchantment-control",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "kinnan-simic-mana-combo"
           ],
           "4": [
             "urza-mono-blue-artifacts",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "kinnan-simic-mana-combo"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "yawgmoth-mono-black-aristocrats",
             "karn_reforged",
             "miirym-temur-dragons"
           ],
           "6": [
             "yawgmoth-mono-black-aristocrats",
-            "sheoldred",
+            "scion",
             "urza-mono-blue-artifacts",
             "karn_reforged"
           ],
           "7": [
             "miirym-temur-dragons",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "kinnan-simic-mana-combo"
           ],
@@ -6601,12 +6601,12 @@
             "yawgmoth-mono-black-aristocrats",
             "zur-esper-enchantment-control",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "9": [
             "zur-esper-enchantment-control",
             "miirym-temur-dragons",
-            "sheoldred",
+            "scion",
             "karn_reforged"
           ]
         },
@@ -6615,11 +6615,11 @@
             "sisay-legends-toolbox",
             "rograkh-thrasios-creature-combo",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "10": [
             "sisay-legends-toolbox",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "kinnan-bonder-mana-combo"
           ],
@@ -6627,35 +6627,35 @@
             "sisay-legends-toolbox",
             "kraum-tymna-blue-breach-midrange",
             "karn_reforged",
-            "sheoldred"
+            "scion"
           ],
           "3": [
             "kinnan-bonder-mana-combo",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "rograkh-thrasios-creature-combo"
           ],
           "4": [
             "sisay-legends-toolbox",
             "karn_reforged",
-            "sheoldred",
+            "scion",
             "kinnan-bonder-mana-combo"
           ],
           "5": [
-            "sheoldred",
+            "scion",
             "sisay-legends-toolbox",
             "karn_reforged",
             "kraum-tymna-blue-breach-midrange"
           ],
           "6": [
             "rograkh-silas-turbo-breach",
-            "sheoldred",
+            "scion",
             "rograkh-thrasios-creature-combo",
             "karn_reforged"
           ],
           "7": [
             "rograkh-silas-turbo-breach",
-            "sheoldred",
+            "scion",
             "karn_reforged",
             "dack-fayden-white-stax"
           ],
@@ -6663,13 +6663,387 @@
             "rograkh-silas-turbo-breach",
             "dack-fayden-white-stax",
             "karn_reforged",
+            "scion"
+          ],
+          "9": [
+            "kraum-tymna-blue-breach-midrange",
+            "rograkh-thrasios-creature-combo",
+            "scion",
+            "karn_reforged"
+          ]
+        }
+      },
+      "scion": {
+        "t1": {
+          "1": [
+            "tatyova-simic-landfall",
+            "light-paws-aura-voltron",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "teysa-orzhov-aristocrats",
+            "sheoldred",
+            "scion",
+            "isshin-mardu-attack-triggers"
+          ],
+          "2": [
+            "light-paws-aura-voltron",
+            "tatyova-simic-landfall",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "teysa-orzhov-aristocrats",
+            "scion",
+            "sheoldred",
+            "isshin-mardu-attack-triggers"
+          ],
+          "4": [
+            "light-paws-aura-voltron",
+            "scion",
+            "sheoldred",
+            "isshin-mardu-attack-triggers"
+          ],
+          "5": [
+            "sheoldred",
+            "tatyova-simic-landfall",
+            "scion",
+            "lathril-golgari-elves"
+          ],
+          "6": [
+            "tatyova-simic-landfall",
+            "sheoldred",
+            "light-paws-aura-voltron",
+            "scion"
+          ],
+          "7": [
+            "lathril-golgari-elves",
+            "sheoldred",
+            "scion",
+            "isshin-mardu-attack-triggers"
+          ],
+          "8": [
+            "tatyova-simic-landfall",
+            "teysa-orzhov-aristocrats",
+            "scion",
+            "sheoldred"
+          ],
+          "9": [
+            "teysa-orzhov-aristocrats",
+            "lathril-golgari-elves",
+            "sheoldred",
+            "scion"
+          ]
+        },
+        "t2": {
+          "1": [
+            "meren-golgari-recursion",
+            "lord-windgrace-jund-lands",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "sythis-selesnya-enchantress",
+            "sheoldred",
+            "scion",
+            "brago-azorius-blink-control"
+          ],
+          "2": [
+            "lord-windgrace-jund-lands",
+            "meren-golgari-recursion",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "sythis-selesnya-enchantress",
+            "scion",
+            "sheoldred",
+            "brago-azorius-blink-control"
+          ],
+          "4": [
+            "lord-windgrace-jund-lands",
+            "scion",
+            "sheoldred",
+            "brago-azorius-blink-control"
+          ],
+          "5": [
+            "sheoldred",
+            "meren-golgari-recursion",
+            "scion",
+            "kaalia-mardu-creature-cheat"
+          ],
+          "6": [
+            "meren-golgari-recursion",
+            "sheoldred",
+            "lord-windgrace-jund-lands",
+            "scion"
+          ],
+          "7": [
+            "kaalia-mardu-creature-cheat",
+            "sheoldred",
+            "scion",
+            "brago-azorius-blink-control"
+          ],
+          "8": [
+            "meren-golgari-recursion",
+            "sythis-selesnya-enchantress",
+            "scion",
+            "sheoldred"
+          ],
+          "9": [
+            "sythis-selesnya-enchantress",
+            "kaalia-mardu-creature-cheat",
+            "sheoldred",
+            "scion"
+          ]
+        },
+        "t3": {
+          "1": [
+            "marwyn-mono-green-elves",
+            "korvold-jund-sacrifice",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "tergrid-mono-black-disruption",
+            "sheoldred",
+            "scion",
+            "atraxa-infect"
+          ],
+          "2": [
+            "korvold-jund-sacrifice",
+            "marwyn-mono-green-elves",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "tergrid-mono-black-disruption",
+            "scion",
+            "sheoldred",
+            "atraxa-infect"
+          ],
+          "4": [
+            "korvold-jund-sacrifice",
+            "scion",
+            "sheoldred",
+            "atraxa-infect"
+          ],
+          "5": [
+            "sheoldred",
+            "marwyn-mono-green-elves",
+            "scion",
+            "aurelia-boros-extra-combats"
+          ],
+          "6": [
+            "marwyn-mono-green-elves",
+            "sheoldred",
+            "korvold-jund-sacrifice",
+            "scion"
+          ],
+          "7": [
+            "aurelia-boros-extra-combats",
+            "sheoldred",
+            "scion",
+            "atraxa-infect"
+          ],
+          "8": [
+            "marwyn-mono-green-elves",
+            "tergrid-mono-black-disruption",
+            "scion",
+            "sheoldred"
+          ],
+          "9": [
+            "tergrid-mono-black-disruption",
+            "aurelia-boros-extra-combats",
+            "sheoldred",
+            "scion"
+          ]
+        },
+        "t4": {
+          "1": [
+            "prosper-rakdos-exile-treasure",
+            "krenko-mono-red-goblins",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "yuriko-dimir-ninjas",
+            "sheoldred",
+            "scion",
+            "chulane-bant-value-combo"
+          ],
+          "2": [
+            "krenko-mono-red-goblins",
+            "prosper-rakdos-exile-treasure",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "yuriko-dimir-ninjas",
+            "scion",
+            "sheoldred",
+            "chulane-bant-value-combo"
+          ],
+          "4": [
+            "krenko-mono-red-goblins",
+            "scion",
+            "sheoldred",
+            "chulane-bant-value-combo"
+          ],
+          "5": [
+            "sheoldred",
+            "prosper-rakdos-exile-treasure",
+            "scion",
+            "edgar-markov-mardu-vampires"
+          ],
+          "6": [
+            "prosper-rakdos-exile-treasure",
+            "sheoldred",
+            "krenko-mono-red-goblins",
+            "scion"
+          ],
+          "7": [
+            "edgar-markov-mardu-vampires",
+            "sheoldred",
+            "scion",
+            "chulane-bant-value-combo"
+          ],
+          "8": [
+            "prosper-rakdos-exile-treasure",
+            "yuriko-dimir-ninjas",
+            "scion",
+            "sheoldred"
+          ],
+          "9": [
+            "yuriko-dimir-ninjas",
+            "edgar-markov-mardu-vampires",
+            "sheoldred",
+            "scion"
+          ]
+        },
+        "t5": {
+          "1": [
+            "yawgmoth-mono-black-aristocrats",
+            "urza-mono-blue-artifacts",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "zur-esper-enchantment-control",
+            "sheoldred",
+            "scion",
+            "kinnan-simic-mana-combo"
+          ],
+          "2": [
+            "urza-mono-blue-artifacts",
+            "yawgmoth-mono-black-aristocrats",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "zur-esper-enchantment-control",
+            "scion",
+            "sheoldred",
+            "kinnan-simic-mana-combo"
+          ],
+          "4": [
+            "urza-mono-blue-artifacts",
+            "scion",
+            "sheoldred",
+            "kinnan-simic-mana-combo"
+          ],
+          "5": [
+            "sheoldred",
+            "yawgmoth-mono-black-aristocrats",
+            "scion",
+            "miirym-temur-dragons"
+          ],
+          "6": [
+            "yawgmoth-mono-black-aristocrats",
+            "sheoldred",
+            "urza-mono-blue-artifacts",
+            "scion"
+          ],
+          "7": [
+            "miirym-temur-dragons",
+            "sheoldred",
+            "scion",
+            "kinnan-simic-mana-combo"
+          ],
+          "8": [
+            "yawgmoth-mono-black-aristocrats",
+            "zur-esper-enchantment-control",
+            "scion",
+            "sheoldred"
+          ],
+          "9": [
+            "zur-esper-enchantment-control",
+            "miirym-temur-dragons",
+            "sheoldred",
+            "scion"
+          ]
+        },
+        "t6": {
+          "1": [
+            "sisay-legends-toolbox",
+            "rograkh-thrasios-creature-combo",
+            "scion",
+            "sheoldred"
+          ],
+          "10": [
+            "sisay-legends-toolbox",
+            "sheoldred",
+            "scion",
+            "kinnan-bonder-mana-combo"
+          ],
+          "2": [
+            "sisay-legends-toolbox",
+            "kraum-tymna-blue-breach-midrange",
+            "scion",
+            "sheoldred"
+          ],
+          "3": [
+            "kinnan-bonder-mana-combo",
+            "scion",
+            "sheoldred",
+            "rograkh-thrasios-creature-combo"
+          ],
+          "4": [
+            "sisay-legends-toolbox",
+            "scion",
+            "sheoldred",
+            "kinnan-bonder-mana-combo"
+          ],
+          "5": [
+            "sheoldred",
+            "sisay-legends-toolbox",
+            "scion",
+            "kraum-tymna-blue-breach-midrange"
+          ],
+          "6": [
+            "rograkh-silas-turbo-breach",
+            "sheoldred",
+            "rograkh-thrasios-creature-combo",
+            "scion"
+          ],
+          "7": [
+            "rograkh-silas-turbo-breach",
+            "sheoldred",
+            "scion",
+            "dack-fayden-white-stax"
+          ],
+          "8": [
+            "rograkh-silas-turbo-breach",
+            "dack-fayden-white-stax",
+            "scion",
             "sheoldred"
           ],
           "9": [
             "kraum-tymna-blue-breach-midrange",
             "rograkh-thrasios-creature-combo",
             "sheoldred",
-            "karn_reforged"
+            "scion"
           ]
         }
       },
@@ -7427,11 +7801,11 @@
             "tatyova-simic-landfall",
             "light-paws-aura-voltron",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "teysa-orzhov-aristocrats",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "isshin-mardu-attack-triggers"
           ],
@@ -7439,35 +7813,35 @@
             "light-paws-aura-voltron",
             "tatyova-simic-landfall",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "teysa-orzhov-aristocrats",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "isshin-mardu-attack-triggers"
           ],
           "4": [
             "light-paws-aura-voltron",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "isshin-mardu-attack-triggers"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "tatyova-simic-landfall",
             "tymna_thrasios",
             "lathril-golgari-elves"
           ],
           "6": [
             "tatyova-simic-landfall",
-            "urdragon",
+            "emet_selch",
             "light-paws-aura-voltron",
             "tymna_thrasios"
           ],
           "7": [
             "lathril-golgari-elves",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "isshin-mardu-attack-triggers"
           ],
@@ -7475,12 +7849,12 @@
             "tatyova-simic-landfall",
             "teysa-orzhov-aristocrats",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "teysa-orzhov-aristocrats",
             "lathril-golgari-elves",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
           ]
         },
@@ -7489,11 +7863,11 @@
             "meren-golgari-recursion",
             "lord-windgrace-jund-lands",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "sythis-selesnya-enchantress",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "brago-azorius-blink-control"
           ],
@@ -7501,35 +7875,35 @@
             "lord-windgrace-jund-lands",
             "meren-golgari-recursion",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "sythis-selesnya-enchantress",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "brago-azorius-blink-control"
           ],
           "4": [
             "lord-windgrace-jund-lands",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "brago-azorius-blink-control"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "meren-golgari-recursion",
             "tymna_thrasios",
             "kaalia-mardu-creature-cheat"
           ],
           "6": [
             "meren-golgari-recursion",
-            "urdragon",
+            "emet_selch",
             "lord-windgrace-jund-lands",
             "tymna_thrasios"
           ],
           "7": [
             "kaalia-mardu-creature-cheat",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "brago-azorius-blink-control"
           ],
@@ -7537,12 +7911,12 @@
             "meren-golgari-recursion",
             "sythis-selesnya-enchantress",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "sythis-selesnya-enchantress",
             "kaalia-mardu-creature-cheat",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
           ]
         },
@@ -7551,11 +7925,11 @@
             "marwyn-mono-green-elves",
             "korvold-jund-sacrifice",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "tergrid-mono-black-disruption",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "atraxa-infect"
           ],
@@ -7563,35 +7937,35 @@
             "korvold-jund-sacrifice",
             "marwyn-mono-green-elves",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "tergrid-mono-black-disruption",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "atraxa-infect"
           ],
           "4": [
             "korvold-jund-sacrifice",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "atraxa-infect"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "marwyn-mono-green-elves",
             "tymna_thrasios",
             "aurelia-boros-extra-combats"
           ],
           "6": [
             "marwyn-mono-green-elves",
-            "urdragon",
+            "emet_selch",
             "korvold-jund-sacrifice",
             "tymna_thrasios"
           ],
           "7": [
             "aurelia-boros-extra-combats",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "atraxa-infect"
           ],
@@ -7599,12 +7973,12 @@
             "marwyn-mono-green-elves",
             "tergrid-mono-black-disruption",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "tergrid-mono-black-disruption",
             "aurelia-boros-extra-combats",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
           ]
         },
@@ -7613,11 +7987,11 @@
             "prosper-rakdos-exile-treasure",
             "krenko-mono-red-goblins",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "yuriko-dimir-ninjas",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "chulane-bant-value-combo"
           ],
@@ -7625,35 +7999,35 @@
             "krenko-mono-red-goblins",
             "prosper-rakdos-exile-treasure",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "yuriko-dimir-ninjas",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "chulane-bant-value-combo"
           ],
           "4": [
             "krenko-mono-red-goblins",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "chulane-bant-value-combo"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "prosper-rakdos-exile-treasure",
             "tymna_thrasios",
             "edgar-markov-mardu-vampires"
           ],
           "6": [
             "prosper-rakdos-exile-treasure",
-            "urdragon",
+            "emet_selch",
             "krenko-mono-red-goblins",
             "tymna_thrasios"
           ],
           "7": [
             "edgar-markov-mardu-vampires",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "chulane-bant-value-combo"
           ],
@@ -7661,12 +8035,12 @@
             "prosper-rakdos-exile-treasure",
             "yuriko-dimir-ninjas",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "yuriko-dimir-ninjas",
             "edgar-markov-mardu-vampires",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
           ]
         },
@@ -7675,11 +8049,11 @@
             "yawgmoth-mono-black-aristocrats",
             "urza-mono-blue-artifacts",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "zur-esper-enchantment-control",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "kinnan-simic-mana-combo"
           ],
@@ -7687,35 +8061,35 @@
             "urza-mono-blue-artifacts",
             "yawgmoth-mono-black-aristocrats",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "zur-esper-enchantment-control",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "kinnan-simic-mana-combo"
           ],
           "4": [
             "urza-mono-blue-artifacts",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "kinnan-simic-mana-combo"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "yawgmoth-mono-black-aristocrats",
             "tymna_thrasios",
             "miirym-temur-dragons"
           ],
           "6": [
             "yawgmoth-mono-black-aristocrats",
-            "urdragon",
+            "emet_selch",
             "urza-mono-blue-artifacts",
             "tymna_thrasios"
           ],
           "7": [
             "miirym-temur-dragons",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "kinnan-simic-mana-combo"
           ],
@@ -7723,12 +8097,12 @@
             "yawgmoth-mono-black-aristocrats",
             "zur-esper-enchantment-control",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "zur-esper-enchantment-control",
             "miirym-temur-dragons",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
           ]
         },
@@ -7737,11 +8111,11 @@
             "sisay-legends-toolbox",
             "rograkh-thrasios-creature-combo",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "10": [
             "sisay-legends-toolbox",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "kinnan-bonder-mana-combo"
           ],
@@ -7749,35 +8123,35 @@
             "sisay-legends-toolbox",
             "kraum-tymna-blue-breach-midrange",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "3": [
             "kinnan-bonder-mana-combo",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "rograkh-thrasios-creature-combo"
           ],
           "4": [
             "sisay-legends-toolbox",
             "tymna_thrasios",
-            "urdragon",
+            "emet_selch",
             "kinnan-bonder-mana-combo"
           ],
           "5": [
-            "urdragon",
+            "emet_selch",
             "sisay-legends-toolbox",
             "tymna_thrasios",
             "kraum-tymna-blue-breach-midrange"
           ],
           "6": [
             "rograkh-silas-turbo-breach",
-            "urdragon",
+            "emet_selch",
             "rograkh-thrasios-creature-combo",
             "tymna_thrasios"
           ],
           "7": [
             "rograkh-silas-turbo-breach",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios",
             "dack-fayden-white-stax"
           ],
@@ -7785,387 +8159,13 @@
             "rograkh-silas-turbo-breach",
             "dack-fayden-white-stax",
             "tymna_thrasios",
-            "urdragon"
+            "emet_selch"
           ],
           "9": [
             "kraum-tymna-blue-breach-midrange",
             "rograkh-thrasios-creature-combo",
-            "urdragon",
+            "emet_selch",
             "tymna_thrasios"
-          ]
-        }
-      },
-      "urdragon": {
-        "t1": {
-          "1": [
-            "tatyova-simic-landfall",
-            "light-paws-aura-voltron",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "teysa-orzhov-aristocrats",
-            "emet_selch",
-            "urdragon",
-            "isshin-mardu-attack-triggers"
-          ],
-          "2": [
-            "light-paws-aura-voltron",
-            "tatyova-simic-landfall",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "teysa-orzhov-aristocrats",
-            "urdragon",
-            "emet_selch",
-            "isshin-mardu-attack-triggers"
-          ],
-          "4": [
-            "light-paws-aura-voltron",
-            "urdragon",
-            "emet_selch",
-            "isshin-mardu-attack-triggers"
-          ],
-          "5": [
-            "emet_selch",
-            "tatyova-simic-landfall",
-            "urdragon",
-            "lathril-golgari-elves"
-          ],
-          "6": [
-            "tatyova-simic-landfall",
-            "emet_selch",
-            "light-paws-aura-voltron",
-            "urdragon"
-          ],
-          "7": [
-            "lathril-golgari-elves",
-            "emet_selch",
-            "urdragon",
-            "isshin-mardu-attack-triggers"
-          ],
-          "8": [
-            "tatyova-simic-landfall",
-            "teysa-orzhov-aristocrats",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "teysa-orzhov-aristocrats",
-            "lathril-golgari-elves",
-            "emet_selch",
-            "urdragon"
-          ]
-        },
-        "t2": {
-          "1": [
-            "meren-golgari-recursion",
-            "lord-windgrace-jund-lands",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "sythis-selesnya-enchantress",
-            "emet_selch",
-            "urdragon",
-            "brago-azorius-blink-control"
-          ],
-          "2": [
-            "lord-windgrace-jund-lands",
-            "meren-golgari-recursion",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "sythis-selesnya-enchantress",
-            "urdragon",
-            "emet_selch",
-            "brago-azorius-blink-control"
-          ],
-          "4": [
-            "lord-windgrace-jund-lands",
-            "urdragon",
-            "emet_selch",
-            "brago-azorius-blink-control"
-          ],
-          "5": [
-            "emet_selch",
-            "meren-golgari-recursion",
-            "urdragon",
-            "kaalia-mardu-creature-cheat"
-          ],
-          "6": [
-            "meren-golgari-recursion",
-            "emet_selch",
-            "lord-windgrace-jund-lands",
-            "urdragon"
-          ],
-          "7": [
-            "kaalia-mardu-creature-cheat",
-            "emet_selch",
-            "urdragon",
-            "brago-azorius-blink-control"
-          ],
-          "8": [
-            "meren-golgari-recursion",
-            "sythis-selesnya-enchantress",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "sythis-selesnya-enchantress",
-            "kaalia-mardu-creature-cheat",
-            "emet_selch",
-            "urdragon"
-          ]
-        },
-        "t3": {
-          "1": [
-            "marwyn-mono-green-elves",
-            "korvold-jund-sacrifice",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "tergrid-mono-black-disruption",
-            "emet_selch",
-            "urdragon",
-            "atraxa-infect"
-          ],
-          "2": [
-            "korvold-jund-sacrifice",
-            "marwyn-mono-green-elves",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "tergrid-mono-black-disruption",
-            "urdragon",
-            "emet_selch",
-            "atraxa-infect"
-          ],
-          "4": [
-            "korvold-jund-sacrifice",
-            "urdragon",
-            "emet_selch",
-            "atraxa-infect"
-          ],
-          "5": [
-            "emet_selch",
-            "marwyn-mono-green-elves",
-            "urdragon",
-            "aurelia-boros-extra-combats"
-          ],
-          "6": [
-            "marwyn-mono-green-elves",
-            "emet_selch",
-            "korvold-jund-sacrifice",
-            "urdragon"
-          ],
-          "7": [
-            "aurelia-boros-extra-combats",
-            "emet_selch",
-            "urdragon",
-            "atraxa-infect"
-          ],
-          "8": [
-            "marwyn-mono-green-elves",
-            "tergrid-mono-black-disruption",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "tergrid-mono-black-disruption",
-            "aurelia-boros-extra-combats",
-            "emet_selch",
-            "urdragon"
-          ]
-        },
-        "t4": {
-          "1": [
-            "prosper-rakdos-exile-treasure",
-            "krenko-mono-red-goblins",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "yuriko-dimir-ninjas",
-            "emet_selch",
-            "urdragon",
-            "chulane-bant-value-combo"
-          ],
-          "2": [
-            "krenko-mono-red-goblins",
-            "prosper-rakdos-exile-treasure",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "yuriko-dimir-ninjas",
-            "urdragon",
-            "emet_selch",
-            "chulane-bant-value-combo"
-          ],
-          "4": [
-            "krenko-mono-red-goblins",
-            "urdragon",
-            "emet_selch",
-            "chulane-bant-value-combo"
-          ],
-          "5": [
-            "emet_selch",
-            "prosper-rakdos-exile-treasure",
-            "urdragon",
-            "edgar-markov-mardu-vampires"
-          ],
-          "6": [
-            "prosper-rakdos-exile-treasure",
-            "emet_selch",
-            "krenko-mono-red-goblins",
-            "urdragon"
-          ],
-          "7": [
-            "edgar-markov-mardu-vampires",
-            "emet_selch",
-            "urdragon",
-            "chulane-bant-value-combo"
-          ],
-          "8": [
-            "prosper-rakdos-exile-treasure",
-            "yuriko-dimir-ninjas",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "yuriko-dimir-ninjas",
-            "edgar-markov-mardu-vampires",
-            "emet_selch",
-            "urdragon"
-          ]
-        },
-        "t5": {
-          "1": [
-            "yawgmoth-mono-black-aristocrats",
-            "urza-mono-blue-artifacts",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "zur-esper-enchantment-control",
-            "emet_selch",
-            "urdragon",
-            "kinnan-simic-mana-combo"
-          ],
-          "2": [
-            "urza-mono-blue-artifacts",
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "zur-esper-enchantment-control",
-            "urdragon",
-            "emet_selch",
-            "kinnan-simic-mana-combo"
-          ],
-          "4": [
-            "urza-mono-blue-artifacts",
-            "urdragon",
-            "emet_selch",
-            "kinnan-simic-mana-combo"
-          ],
-          "5": [
-            "emet_selch",
-            "yawgmoth-mono-black-aristocrats",
-            "urdragon",
-            "miirym-temur-dragons"
-          ],
-          "6": [
-            "yawgmoth-mono-black-aristocrats",
-            "emet_selch",
-            "urza-mono-blue-artifacts",
-            "urdragon"
-          ],
-          "7": [
-            "miirym-temur-dragons",
-            "emet_selch",
-            "urdragon",
-            "kinnan-simic-mana-combo"
-          ],
-          "8": [
-            "yawgmoth-mono-black-aristocrats",
-            "zur-esper-enchantment-control",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "zur-esper-enchantment-control",
-            "miirym-temur-dragons",
-            "emet_selch",
-            "urdragon"
-          ]
-        },
-        "t6": {
-          "1": [
-            "sisay-legends-toolbox",
-            "rograkh-thrasios-creature-combo",
-            "urdragon",
-            "emet_selch"
-          ],
-          "10": [
-            "sisay-legends-toolbox",
-            "emet_selch",
-            "urdragon",
-            "kinnan-bonder-mana-combo"
-          ],
-          "2": [
-            "sisay-legends-toolbox",
-            "kraum-tymna-blue-breach-midrange",
-            "urdragon",
-            "emet_selch"
-          ],
-          "3": [
-            "kinnan-bonder-mana-combo",
-            "urdragon",
-            "emet_selch",
-            "rograkh-thrasios-creature-combo"
-          ],
-          "4": [
-            "sisay-legends-toolbox",
-            "urdragon",
-            "emet_selch",
-            "kinnan-bonder-mana-combo"
-          ],
-          "5": [
-            "emet_selch",
-            "sisay-legends-toolbox",
-            "urdragon",
-            "kraum-tymna-blue-breach-midrange"
-          ],
-          "6": [
-            "rograkh-silas-turbo-breach",
-            "emet_selch",
-            "rograkh-thrasios-creature-combo",
-            "urdragon"
-          ],
-          "7": [
-            "rograkh-silas-turbo-breach",
-            "emet_selch",
-            "urdragon",
-            "dack-fayden-white-stax"
-          ],
-          "8": [
-            "rograkh-silas-turbo-breach",
-            "dack-fayden-white-stax",
-            "urdragon",
-            "emet_selch"
-          ],
-          "9": [
-            "kraum-tymna-blue-breach-midrange",
-            "rograkh-thrasios-creature-combo",
-            "emet_selch",
-            "urdragon"
           ]
         }
       }
@@ -8365,6 +8365,54 @@
       "tier": "t5"
     },
     {
+      "answers": 36,
+      "answers_by_seat": {
+        "scion": 36
+      },
+      "deck": "scion",
+      "events": 94,
+      "game_hash": "bfbbb6a75ec5b86a",
+      "hash": "8e60eeb9471c9264",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "yawgmoth-mono-black-aristocrats"
+      },
+      "partner": null,
+      "seats": [
+        "yawgmoth-mono-black-aristocrats",
+        "scion",
+        "urza-mono-blue-artifacts",
+        "kinnan-simic-mana-combo"
+      ],
+      "seed": 1,
+      "tier": "t5"
+    },
+    {
+      "answers": 36,
+      "answers_by_seat": {
+        "scion": 36
+      },
+      "deck": "scion",
+      "events": 97,
+      "game_hash": "695d311d54f7fe57",
+      "hash": "60b8ac44fd21ccff",
+      "max_rounds": 3,
+      "over": {
+        "how": "timeout",
+        "winner": "miirym-temur-dragons"
+      },
+      "partner": null,
+      "seats": [
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
+        "scion",
+        "yawgmoth-mono-black-aristocrats"
+      ],
+      "seed": 2,
+      "tier": "t5"
+    },
+    {
       "answers": 29,
       "answers_by_seat": {
         "sheoldred": 29
@@ -8507,54 +8555,6 @@
       ],
       "seed": 2,
       "tier": "t6"
-    },
-    {
-      "answers": 35,
-      "answers_by_seat": {
-        "urdragon": 35
-      },
-      "deck": "urdragon",
-      "events": 91,
-      "game_hash": "bae252002f01701e",
-      "hash": "670a5fb9f8a2ffbe",
-      "max_rounds": 3,
-      "over": {
-        "how": "timeout",
-        "winner": "yawgmoth-mono-black-aristocrats"
-      },
-      "partner": null,
-      "seats": [
-        "yawgmoth-mono-black-aristocrats",
-        "urdragon",
-        "urza-mono-blue-artifacts",
-        "kinnan-simic-mana-combo"
-      ],
-      "seed": 1,
-      "tier": "t5"
-    },
-    {
-      "answers": 36,
-      "answers_by_seat": {
-        "urdragon": 36
-      },
-      "deck": "urdragon",
-      "events": 96,
-      "game_hash": "c2b3911d3f1de29e",
-      "hash": "3c7dbf136283c034",
-      "max_rounds": 3,
-      "over": {
-        "how": "timeout",
-        "winner": "miirym-temur-dragons"
-      },
-      "partner": null,
-      "seats": [
-        "miirym-temur-dragons",
-        "urza-mono-blue-artifacts",
-        "urdragon",
-        "yawgmoth-mono-black-aristocrats"
-      ],
-      "seed": 2,
-      "tier": "t5"
     },
     {
       "answers": 61,

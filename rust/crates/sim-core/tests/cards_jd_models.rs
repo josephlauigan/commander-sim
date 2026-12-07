@@ -269,7 +269,7 @@ fn treasure_vault_needs_two_mana_for_x_one() {
 // ======================================================== The Ur-Dragon: Dragonlord Ojutai
 /// The Ur-Dragon at a t5 table
 fn urdragon_table() -> Game {
-    table(&["urdragon", "kinnan-simic-mana-combo", "urza-mono-blue-artifacts"])
+    table(&["scion", "kinnan-simic-mana-combo", "urza-mono-blue-artifacts"])
 }
 
 #[test]

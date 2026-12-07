@@ -1,4 +1,4 @@
-//! `data/plans/urdragon.toml`: the keep rule and the plan's wiring for JD's Ur-Dragon deck (the guide's Mulligans table).
+//! `data/plans/scion.toml`: the keep rule and the plan's wiring for JD's Ur-Dragon deck (the guide's Mulligans table).
 
 use sim_core::ai::plan_data;
 use sim_core::ids::PlayerId;
@@ -8,14 +8,14 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn tbl() -> Game {
-    table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
+    table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
 }
 
 fn keeps(cards: &[&str]) -> bool {
     let mut g = tbl();
     g.player_mut(P0).hand.clear();
     hand(&mut g, P0, cards);
-    plan_data::keeps_hand(&g, P0).expect("urdragon has a plan with a mulligan rule")
+    plan_data::keeps_hand(&g, P0).expect("scion has a plan with a mulligan rule")
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn a_hand_with_nothing_to_do_or_too_little_mana_goes_back() {
 #[test]
 fn the_plan_is_active_for_the_deck_and_holds_the_token_loop_without_an_outlet() {
     let g = tbl();
-    let l = plan_data::active(&g, P0).expect("the plan file is read for urdragon");
+    let l = plan_data::active(&g, P0).expect("the plan file is read for scion");
     assert!(
         l.plan
             .line
@@ -163,7 +163,7 @@ fn the_plan_is_active_for_the_deck_and_holds_the_token_loop_without_an_outlet() 
 #[test]
 fn dragonspeaker_shaman_has_one_priority_row_through_turn_six_and_a_low_else() {
     let g = tbl();
-    let l = plan_data::active(&g, P0).expect("the plan file is read for urdragon");
+    let l = plan_data::active(&g, P0).expect("the plan file is read for scion");
     let rows: Vec<_> = l.plan.prio.iter().filter(|r| r.cards.iter().any(|c| c == "Dragonspeaker Shaman")).collect();
     assert_eq!(rows.len(), 1, "one [[prio]] row names Dragonspeaker Shaman");
     let r = rows[0];

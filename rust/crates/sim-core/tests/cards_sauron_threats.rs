@@ -225,7 +225,7 @@ fn sauron_ai_plays_the_early_cards_on_turn_two() {
 #[test]
 fn dualcasters_copy_triggers_magecraft_for_any_deck() {
     let drawn = |emeritus: bool| {
-        let mut g = table(&["urdragon", "cloud"]);
+        let mut g = table(&["scion", "cloud"]);
         lands(&mut g, P0, "Mountain", 3, false);
         perm(&mut g, P0, if emeritus { "Archmage Emeritus" } else { "Guttersnipe" });
         let life = g.player(P1).life;

@@ -9,7 +9,7 @@ use sim_core::impls::draconic_visitor::{GANAX, VISITOR};
 use sim_core::state::{DataKey, Val};
 
 fn tbl() -> Game {
-    table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
+    table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
 }
 fn dragons(g: &Game) -> Vec<PermId> {
     g.player(P0)

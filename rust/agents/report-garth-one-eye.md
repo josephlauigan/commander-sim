@@ -20,7 +20,7 @@ Garth is offered only for a copy that can be cast now and is worth casting: Terr
 target with pval >= 2.5 / 2.0 (also in the end-of-turn window); Shivan Dragon when affordable (card_utility + 1);
 Regrowth when the best graveyard card is a nonland with bomb >= 3 or mana value >= 3; Braingeyser when X >= 3 (UU
 paid, library keeps 8); Black Lotus at utility 6 when its three mana make a hand card or the commander castable this
-turn, else 0.5 (last resort). Sorcery-speed names only in a main phase. `data/plans/urdragon.toml` untouched.
+turn, else 0.5 (last resort). Sorcery-speed names only in a main phase. `data/plans/scion.toml` untouched.
 
 ## Shared files touched
 - `rust/crates/cardgen/src/export.rs`: the four cards added to the always-exported `extra` list.

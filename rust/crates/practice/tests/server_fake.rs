@@ -233,7 +233,7 @@ fn a_game_through_the_routes() {
         (
             400,
             Some(
-                "deck: one of sheoldred, emet_selch, tymna_thrasios, urdragon, karn_gilded, karn_reforged, trostani, gix"
+                "deck: one of sheoldred, emet_selch, tymna_thrasios, scion, karn_gilded, karn_reforged, trostani, gix"
             )
         )
     );
@@ -431,7 +431,7 @@ fn lobby_and_join_with_lan() {
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of sheoldred, emet_selch, tymna_thrasios, urdragon, karn_gilded, karn_reforged, trostani, gix"
+        "deck: one of sheoldred, emet_selch, tymna_thrasios, scion, karn_gilded, karn_reforged, trostani, gix"
     );
     assert_eq!(join("guest", &code, "karn_gilded")["ok"], true);
     assert_eq!(join("guest", &code, "karn_gilded")["error"], "There is no game waiting for a second player.");

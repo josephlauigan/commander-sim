@@ -314,7 +314,7 @@ fn human_draws_after_source_leaves_and_can_decline_permanent() {
     assert!(h.asked().iter().any(|r| r.prompt.starts_with("The Ur-Dragon: put a permanent")));
 }
 
-// ticket UD-1 (audit/urdragon/FINDINGS.md): The Ur-Dragon's choice leaves out every Aura, a person's too, though an Aura put
+// ticket UD-1 (audit/scion/FINDINGS.md): The Ur-Dragon's choice leaves out every Aura, a person's too, though an Aura put
 // onto the battlefield may enter attached to a legal object (CR 303.4f)
 #[test]
 #[ignore = "ticket UD-1: a person cannot choose an Aura for The Ur-Dragon's put-onto-the-battlefield"]

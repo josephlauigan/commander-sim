@@ -1,4 +1,4 @@
-//! Scion of the Ur-Dragon as the `urdragon` commander (impls/t6_scion.rs `urdragon_options`, routed from
+//! Scion of the Ur-Dragon as the `scion` commander (impls/t6_scion.rs `urdragon_options`, routed from
 //! impls/t45_urdragon.rs `scion_options`): the copy of The Ur-Dragon and of Old Gnawbone, the AI's copy and
 //! reanimation-target choices, the legend-rule guard, and the decks that must not change.
 
@@ -18,7 +18,7 @@ const TERROR: &str = "Terror of the Peaks";
 const THUNDERMAW: &str = "Thundermaw Hellkite";
 
 fn tbl() -> Game {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     set_commander(&mut g, P0, SCION);
     let ur = card(&g, UR_DRAGON);
     g.player_mut(P0).library.push(ur);
@@ -468,7 +468,7 @@ fn scion_commander_seat_plays_seeded_games() {
     let mut copies = 0;
     let mut acts = 0;
     for seed in 1..=8u64 {
-        let mut mine = seat_spec("urdragon");
+        let mut mine = seat_spec("scion");
         mine.commander = db.id(SCION).unwrap();
         let mut cards: Vec<_> = mine.cards.to_vec();
         cards.retain(|&c| c != mine.commander);

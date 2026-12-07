@@ -1709,12 +1709,12 @@ fn an_injected_context_prints_m_d_k_in_the_fixed_order_with_question_mark_last_a
     let id = env.index.lookup("Smothering Tithe")[0];
     let c = &env.index.cards[id as usize];
     // letters from the deck keys, in order: the first unused letter of the key, else the first unused of A to Z
-    let keys: Vec<String> = ["cloud", "sheoldred", "thanos", "thrasios", "urdragon", "yshtola", "cat", "c"]
+    let keys: Vec<String> = ["cloud", "sheoldred", "thanos", "thrasios", "scion", "yshtola", "cat", "c"]
         .iter()
         .map(|s| s.to_string())
         .collect();
     let letters = digest::Context::letters(&keys);
-    assert_eq!(letters.iter().map(|(c, _)| *c).collect::<String>(), "CSTHUYAB");
+    assert_eq!(letters.iter().map(|(c, _)| *c).collect::<String>(), "CSTHIYAB");
     let mut ctx = digest::Context { deck_letters: letters, ..Default::default() };
     ctx.model_status.insert(id, "F".into());
     ctx.findings.insert(id, 3);
@@ -1752,7 +1752,7 @@ fn an_injected_context_prints_m_d_k_in_the_fixed_order_with_question_mark_last_a
     let deck = env.deck("thanos");
     let with = digest::build_with(&env.index, &env.table, &env.spec(Some(&deck), &Prev::Missing), &ctx).unwrap();
     let legend = "# d: letters of JD's decks that also play the card: \
-                  C=cloud S=sheoldred T=thanos H=thrasios U=urdragon Y=yshtola A=cat B=c";
+                  C=cloud S=sheoldred T=thanos H=thrasios I=scion Y=yshtola A=cat B=c";
     assert!(with.text.contains(legend), "{}", &with.text[..1500]);
     assert!(!env.digest("thanos").text.contains("# d: letters"));
     // the line itself carries the context's flags

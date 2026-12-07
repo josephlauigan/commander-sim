@@ -16,7 +16,7 @@ use sim_core::{
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 fn tbl() -> Game {
-    table(&["karn_reforged", "urdragon", "miirym-temur-dragons"])
+    table(&["karn_reforged", "scion", "miirym-temur-dragons"])
 }
 fn land(g: &mut Game) -> PermId {
     lands(g, P, HALL, 1, false)[0]

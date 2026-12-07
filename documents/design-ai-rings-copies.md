@@ -164,7 +164,7 @@ Name check against the newconsts gate: no `NO_`, `SKIP`, `FIX` or similar.
   - Its Ballista is on the plain window.
   - Its full list of non-mana activated abilities: Urza {5}; Tezzeret the Seeker +1/-X; Narset -2; Basalt untap; Isochron Scepter; Sensei's Top (two); Mystic Forge; Manifold Key (two); Aether Spellbomb (two); Mishra's Bauble; Spellskite; Tormod's Crypt; Welding Jar; Walking Ballista (two); Lightning Greaves equip; The One Ring; Emry; Sai; The Reality Chip reconfigure; Uthros station; Inventors' Fair; Academy Ruins; Buried Ruin; Otawara channel (from hand); Urza's Saga's Construct ability; Forensic Gadgeteer's Clues.
 - **Any seat whose clone copies a Rings** (Phyrexian Metamorph in urza itself, or another t5 deck's clone at a table with urza). Rare, and covered by "the table contains a Rings deck" below.
-- **So every JD t5 baseline moves**: yshtola t5, urdragon t5, yoshimaru t5 and arzakon t5. That is engine drift to disclose, as FINDINGS limit 10 did on 11-23.
+- **So every JD t5 baseline moves**: yshtola t5, scion t5, yoshimaru t5 and arzakon t5. That is engine drift to disclose, as FINDINGS limit 10 did on 11-23.
   - Leaving Urza out of v1 is not enough to avoid it: the generic draw rule still copies the Spellbomb.
   - Keeping the pool decks unchanged would need no Urza hook and no generic compiled rule, with Staff's draw allowed by card name instead. That is a deck-shaped rule, and the arzakon deck's Urza wouldn't copy either.
   - **I recommend the generic version.** AGENTS.md wants deck-specific AI rules only when a generic one won't do, and a real Urza pilot copies the {5}. Re-measure the t5 baselines when JD approves that run.
@@ -306,7 +306,7 @@ Existing tests that put an AI Rings on the battlefield may change (cards_karn_ve
 ## Risks
 
 1. **The look-ahead spreads the change to every game where a Rings deck sits at the table.** Rollouts with re-dealt hands can copy, which changes evaluations and decisions even when no copy is made in the real game. Line-by-line attribution is impossible. Only "SAME outside those tables" and the `AI_RINGS=0` re-runs prove isolation.
-2. **t5 baselines move for yshtola, urdragon, yoshimaru and arzakon** (the Urza pool deck's {5} and Spellbomb copies). Any paired comparison against an older t5 baseline mixes this drift in.
+2. **t5 baselines move for yshtola, scion, yoshimaru and arzakon** (the Urza pool deck's {5} and Spellbomb copies). Any paired comparison against an older t5 baseline mixes this drift in.
 3. **Every constant is a guess** (margin, DSL minimum, bank value, Urza, tutor, emblem, Karn), and so is the greedy "what {2} costs".
    - The greedy sum ignores mana sinks among activated abilities (Urza's {5} again, Staff draws, Ballista's {4}), next-turn plans, and the opponents' turns, except for counters and protection held through `hold_value`.
    - Copies can starve those plays, or be skipped where a person would copy.

@@ -502,7 +502,7 @@ fn a_necropotence_cleanup_after_the_delivery_exiles_every_discard_and_keeps_seve
 // ======================================================== 7. Tergrid
 #[test]
 fn two_tergrids_take_a_discarded_card_once() {
-    let mut g = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "scion"], 7);
     perm(&mut g, P0, TERGRID);
     perm(&mut g, P2, TERGRID);
     g.player_mut(P1).hand.clear();
@@ -684,7 +684,7 @@ fn smallpox_makes_each_player_choose_and_each_discard_is_its_own_event() {
 #[test]
 fn a_person_opponent_is_still_asked_for_an_each_opponent_discard_and_three_players_all_choose() {
     // Rank Rat: when it enters, each opponent discards a card
-    let mut g = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
+    let mut g = table_with_probe(&["gix", "sheoldred", "scion"], 7);
     g.player_mut(P1).hand.clear();
     g.player_mut(P2).hand.clear();
     hand(&mut g, P1, &["Island", "Dark Ritual", "Counterspell"]);
@@ -705,7 +705,7 @@ fn a_person_opponent_is_still_asked_for_an_each_opponent_discard_and_three_playe
     assert!(!h.asked().is_empty(), "the person is prompted");
     assert_eq!(gy_names(&g, P1), ["Counterspell"], "and their pick is the card discarded");
     assert_eq!(g.player(P2).gy.len(), 1, "the AI opponent discards one, by choice");
-    let mut twin = table_with_probe(&["gix", "sheoldred", "urdragon"], 7);
+    let mut twin = table_with_probe(&["gix", "sheoldred", "scion"], 7);
     twin.player_mut(P2).hand.clear();
     hand(&mut twin, P2, &NINE);
     cast::discard_worst(&mut twin, P2, 1).unwrap();
