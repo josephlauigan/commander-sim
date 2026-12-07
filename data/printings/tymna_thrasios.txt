@@ -1,5 +1,7 @@
+1 Adarkar Wastes (dmu) 377
 1 Ancient Tomb (tmp) 315
 1 Arcane Signet (cmr) 297
+1 Assassin's Trophy (acr) 228
 1 Basalt Monolith (3ed) 235
 1 Bayou (ced) 279
 1 Birds of Paradise (dmr) 439
@@ -17,15 +19,18 @@
 1 Demonic Consultation (ice) 121
 1 Demonic Tutor (cmm) 696
 1 Diabolic Intent (ltc) 526
+1 Doctor Doom, Unrivaled (msc) 654
 1 Doomsday (sld) 1115
 1 Dovin's Veto (p30a) 27
 1 Enlightened Tutor (dmr) 412
 1 Ephemerate (sta) 5
 1 Faeburrow Elder (plst) ELD-190
 1 Farewell (neo) 436
+1 Fblthp, Impossibly Lost (fra) 213
 1 Fellwar Stone (4ed) 319
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
+1 Flusterstorm (mh3) 496
 1 Force of Negation (2x2) 346
 1 Force of Will (dmr) 418
 1 Gifts Ungiven (2x2) 347
@@ -36,6 +41,7 @@
 1 Hallowed Fountain (sld) 123
 1 Imperial Seal (2x2) 354
 1 Karn Liberated (2xm) 333
+1 Karn, Scion of Urza (dom) 1
 1 Lightning Greaves (sld) 1662
 1 Lotus Petal (plst) TMP-294
 1 Mana Confluence (sld) 1012a
@@ -48,6 +54,7 @@
 1 Mystic Confluence (tsr) 312
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
+1 Near-Death Experience (roe) 38
 1 Necropotence (dkm) 7
 1 Otawara, Soaring City (neo) 414
 1 Overgrown Tomb (rvr) 296
@@ -55,6 +62,7 @@
 1 Polluted Delta (mh3) 356
 1 Power Artifact (atq) 11
 1 Reality Shift (sld) 1781
+1 Rhystic Study (wot) 71
 1 Rings of Brighthearth (ltc) 352
 1 Savannah (ced) 281
 1 Scalding Tarn (spg) 112
@@ -73,6 +81,7 @@
 1 The One Ring (ltr) 451
 1 Thrasios, Triton Hero (fca) 58
 1 Tinker (plst) ULG-45
+1 Triskaidekaphile (mid) 81
 1 Tropical Island (ced) 284
 1 Tundra (ced) 285
 1 Tymna the Weaver (fca) 18
@@ -82,8 +91,10 @@
 1 Urza's Saga (plst) MH2-259
 1 Vampiric Tutor (soa) 100
 1 Verdant Catacombs (spg) 113
+1 Voice of Victory (tdm) 331
 1 Voltaic Key (dde) 17
 1 Walking Ballista (sld) 58
 1 Watery Grave (pgrn) 259p
 1 Windswept Heath (mh3) 360
 1 Worldly Tutor (dmr) 442
+1 Yawgmoth's Will (usg) 171

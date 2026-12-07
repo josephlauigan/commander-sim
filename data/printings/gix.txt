@@ -1,9 +1,9 @@
-1 Aclazotz, Deepest Betrayal // Temple of the Dead (lci) 88
-1 Archfiend of Ifnir (ecc) 70
+1 Aclazotz, Deepest Betrayal // Temple of the Dead (lci) 316
+1 Archfiend of Ifnir (pakh) 78
 1 Asylum Visitor (soi) 99
 1 Baleful Mastery (otc) 126
 1 Barren Moor (ons) 312
-1 Beast of Burden (9ed) 288
+1 Beast of Burden (ulg) 122
 1 Bitter Triumph (lci) 91
 1 Bitterbloom Bearer (ecl) 88
 1 Bitterblossom (wot) 72
@@ -11,18 +11,19 @@
 1 Bog Witch (mmq) 118
 1 Bone Miser (c19) 15
 1 Bone Shards (mh2) 395
-1 Cabal Coffers (mh2) 301
+1 Cabal Coffers (mh2) 325
 1 Castle Locthwain (fdc) 299
 1 Changeling Outcast (plst) MH1-82
 1 Containment Construct (neo) 243
 1 Cryptcaller Chariot (dft) 80
+1 Dark Confidant (rav) 81
 1 Dark Deal (frf) 66
 1 Dark Withering (dmr) 301
 1 Delirium Skeins (dis) 41
 1 Demonic Tutor (cmm) 150
 1 Desert of the Glorified (hou) 171
 1 Dismember (tsr) 322
-1 Doom Whisperer (mkc) 128
+1 Doom Whisperer (plst) MKC-128
 1 Drana, Liberator of Malakir (lcc) 193
 1 Faith of the Devoted (akh) 90
 1 Falkenrath Noble (j25) 441
@@ -35,28 +36,28 @@
 1 Hero's Downfall (ths) 90
 1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
-1 Infernal Grasp (soc) 216
+1 Infernal Grasp (mar) 18
 1 Kitchen Imp (mh2) 89
 1 Lightning Greaves (trc) 496
 1 Liliana of the Veil (pdmu) 97p
-1 Liliana, the Last Hope (2x2) 81
+1 Liliana, the Last Hope (2x2) 333
 1 Mana Vault (2x2) 308
 1 Mask of Memory (fic) 350
 1 Massacre Wurm (m21) 316
 1 Moonstone, Harsh Mistress (msh) 107
 1 Mox Diamond (sth) 138
-1 Necropotence (ice) 154
+1 Necropotence (5ed) 182
 1 Noxious Gearhulk (tdc) 191
 1 Orcish Bowmasters (ltr) 103
 1 Polluted Mire (usg) 323
 1 Priest of Gix (plst) DDE-7
 1 Priest of Yawgmoth (atq) 19
-1 Rankle, Master of Pranks (otc) 148
+1 Rankle, Master of Pranks (plst) WOC-116
 1 Ravenous Chupacabra (rix) 82
 1 Reassembling Skeleton (plst) M19-116
 1 Sign in Blood (m13) 110
 1 Skullclamp (fic) 355
-1 Smuggler's Copter (nec) 160
+1 Smuggler's Copter (fca) 62
 1 Sol Ring (sld) 2560
 27 Swamp (mdd) 296
 1 Sword of Feast and Famine (2xm) 364
@@ -65,8 +66,9 @@
 1 Terror (dmr) 103
 1 The One Ring (ltr) 246
 1 Urborg Syphon-Mage (dmr) 106
-1 Urborg, Tomb of Yawgmoth (tsr) 287
+1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Vampire Nighthawk (plst) M13-112
 1 Vampiric Tutor (dmr) 108
+1 Varragoth, Bloodsky Sire (fca) 37
 1 Zephyr Boots (stx) 261
 1 Zombie Infestation (dmr) 111
