@@ -258,7 +258,7 @@ that drive the engine.
   on an opponent's turn, it opens only instants. Each card is still exiled after its one cast.
   - **A Will turn.** With Emet-Selch and Rona out, Yawgmoth's Will from hand ({2}{B}), then Dark Ritual, Dissection Practice,
     Ebony Charm and Misery Charm from the graveyard ({B} each; the Ritual's {B}{B}{B}
-    pays for most of them) is five casts: five Rona triggers, 5 life from every opponent, and the three one-target drains add 4
+    pays for the other three, four {B} in all after the Will) is five casts: five Rona triggers, 5 life from every opponent, and the three one-target drains add 4
     more to one of them (9), before Emet-Selch's own recast from the first trigger.
 - **Victimize** ({2}{B} sorcery: choose two target creature cards in your graveyard, sacrifice a creature; if you do, return
   the chosen cards to the battlefield tapped). It has no mana value limit.
@@ -607,8 +607,8 @@ Bitter Triumph) takes the commander, and Ritual of the Machine steals Aurelia, K
 
 35 lands: Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh
 Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma, Abandoned Mire, Treno, Dark City,
-Underground River, Volrath's Stronghold, 8 Island and 9 Swamp. There is no red source and no red card. Twenty-five lands make
-{B} (Cabal Coffers is one of the 25, so 24 without it) and 20 make {U}, counting each fetchland by the lands it can find (Sunken
+Underground River, 8 Island and 10 Swamp. There is no red source and no red card. Twenty-six lands make
+{B} (Cabal Coffers is one of the 26, so 25 without it) and 20 make {U}, counting each fetchland by the lands it can find (Sunken
 Hollow is an Island Swamp, so all four fetchlands can find it and Scalding Tarn counts for {B}). Four mana rocks, three of which
 add colour (Sol Ring makes {C}{C}): Arcane Signet and Talisman of Dominance each make {U} or {B}, and Dimir Signet makes {U}{B}
 together; the Signet costs {1} to use and Talisman of Dominance deals 1 damage to you for coloured mana, and so does Underground
@@ -621,15 +621,16 @@ River ({U} or {B}). Dark Ritual is a one-shot {B}{B}{B}.
   Sephiroth ({4}{U}{B}), Drown in the Loch ({U}{B}), Snapcaster Mage ({1}{U}), Brainstorm ({U}), Intuition ({2}{U}),
   Forbidden Alchemy ({2}{U}), Fact or Fiction ({3}{U}), Donate ({2}{U}), Arcane Denial and Propaganda need one {U}, and Mindbreak Trap
   ({2}{U}{U}) and Barrin ({1}{U}{U}) need two: count the sources before you cast Emet-Selch.
-- **Fetchland targets:** Bloodstained Mire finds 11 lands (9 Swamp, Sunken Hollow and Leechridden Swamp), Marsh Flats 11 (the same, as
-  the deck has no Plains), Polluted Delta 20 (8 Island, Mystic Sanctuary, 9 Swamp, Sunken Hollow and Leechridden Swamp) and Scalding Tarn 10 (8 Island,
+- **Fetchland targets:** Bloodstained Mire finds 12 lands (10 Swamp, Sunken Hollow and Leechridden Swamp), Marsh Flats 12 (the same, as
+  the deck has no Plains), Polluted Delta 21 (8 Island, Mystic Sanctuary, 10 Swamp, Sunken Hollow and Leechridden Swamp) and Scalding Tarn 10 (8 Island,
   Mystic Sanctuary and Sunken Hollow). No fetchland finds Takenuma, which has no basic land type. A fetched basic Island or Swamp counts toward
   Sunken Hollow's two, but the Hollow is untapped only if you already control two basics as it enters. A fetched Leechridden Swamp
   enters tapped.
 - **Mystic Sanctuary** (an Island land: {T}: add {U}; enters tapped unless you control three or more other Islands; when it enters
-  untapped, you may put target instant or sorcery card from your graveyard on top of your library): the deck has 8 basic Islands and
-  Sunken Hollow, so it is usually untapped from the middle of the game. Put back the best cheap instant or sorcery and draw it
-  again, or leave it on top for Bolas's Citadel. A fetched Mystic Sanctuary is not a basic land and does not count toward Sunken Hollow's two.
+  untapped, you may put target instant or sorcery card from your graveyard on top of your library): the deck has only nine other
+  Islands (8 basic Islands and Sunken Hollow), so three of them are rarely out and it usually enters tapped. Treat it as a blue source,
+  and when the return matters, hold it for a turn with three Islands in play. A fetched Mystic Sanctuary is not a basic land and does
+  not count toward Sunken Hollow's two.
 - **Leechridden Swamp** ({T}: add {B}; enters tapped; {B}, {T}: each opponent loses 1 life, only if you control two or more black
   permanents). Emet-Selch, Underworld Dreams, Ob Nixilis and most of the creatures are black, so the condition is met by the middle game.
   It is a Swamp: Cabal Coffers counts it, Drowned Catacomb is untapped next to it, and it is the deck's only drain that needs no card.
@@ -638,19 +639,15 @@ River ({U} or {B}). Dark Ritual is a one-shot {B}{B}{B}.
   creature you control (the deck has 9, Emet-Selch among them, so with two or three out it costs {1}{B} or {B}). It is the graveyard
   plan in a land slot: the three milled cards feed Emet-Selch's graveyard casts, and it brings back a milled Rona or Sauron or a
   creature that a wipe killed. Barad-dûr and Takenuma are both legendary lands with different names, so both can be on the battlefield.
-- **Cabal Coffers** ({2}, {T}: Add {B} for each Swamp you control) counts the nine basic Swamps, Sunken Hollow (an Island Swamp) and
+- **Cabal Coffers** ({2}, {T}: Add {B} for each Swamp you control) counts the ten basic Swamps, Sunken Hollow (an Island Swamp) and
   Leechridden Swamp, and any basic Swamp a fetchland brings; no other land is a Swamp. It costs {2}, so it nets one mana with three
   Swamps and one more for each further Swamp, and it makes {B} only: it pays for Exsanguinate's or Torment of Hailfire's X and the
   {B}{B}{B} costs.
-- **Volrath's Stronghold** ({T}: Add {C}. {1}{B}, {T}: Put target creature card from your graveyard on top of your library.) It makes
-  {C}, so it is neither a black nor a blue source. The ability puts a creature card back on top of the library for your next draw:
-  a milled Rona or Sauron, or Emet-Selch himself. A mill (Liliana the Repentant, Stitcher's Supplier, Forbidden Alchemy's four cards)
-  can bury it before you draw it. In response to graveyard exile (Bojuka Bog, Farewell) it saves one creature card.
 - **Bojuka Bog** exiles target player's graveyard: always aim it at an opponent's, never at yours (the graveyard is the deck's fuel
   and Emet-Selch's ammunition).
 - **Lands that enter tapped:** Bojuka Bog, Leechridden Swamp, Treno, Dark City and Path of Ancestry always do. Barad-dûr enters tapped
   unless you control a legendary creature (Emet-Selch, Sauron, Liliana the Repentant, Sephiroth, Alpharael, Dralnu, Barrin, Rona,
-  Vohar), Drowned Catacomb unless you control an Island or a Swamp, Sunken Hollow unless you control two or more basic lands (it needs
+  Vohar), Mystic Sanctuary unless you control three or more other Islands (rarely), Drowned Catacomb unless you control an Island or a Swamp, Sunken Hollow unless you control two or more basic lands (it needs
   two basics already on the battlefield: play it third, after two basics, a fetched Island or Swamp counting as one), and Morphic Pool
   unless you have two or more opponents. Plan the turn-4 Emet-Selch around them.
 
@@ -710,7 +707,7 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 
 **Instants (20).** Arcane Denial, Baleful Mastery, Bitter Triumph, Brainstorm, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Drown in the Loch, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Infernal Grasp, Intuition, Mindbreak Trap, Misery Charm
 
-**Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, Volrath's Stronghold, 8 Island, 9 Swamp
+**Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
 
 **Planeswalkers (1).** Ob Nixilis the Hate-Twisted
 
@@ -799,9 +796,8 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 1 Unmarked Grave
 1 Victimize
 1 Vohar, Vodalian Desecrator
-1 Volrath's Stronghold
 1 Woe Strider
 1 Yawgmoth's Will
 8 Island
-9 Swamp
+10 Swamp
 ```

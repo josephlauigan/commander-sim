@@ -5,10 +5,17 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
-## 2026-12-07 (latest): Thought Scour => Mystic Sanctuary (JD's choice; list change only, not simulated)
+## 2026-12-07 (latest): Volrath's Stronghold => Swamp (JD's choice; the Stronghold moves to the Gix deck; list change only, not simulated)
+
+- **Pair:** Out: Volrath's Stronghold. In: Swamp. Land for land: the Stronghold is a colourless legendary land that puts a creature card on top of the library for {1}{B}, {T}; the Swamp is a basic black source. Same job family (land), mana value 0, no count the plan relies on changes except black sources.
+- **Counts after (before):** black sources 26 (25), Swamps 10 (9), colourless lands 0 (1). Bloodstained Mire and Marsh Flats now find 12 lands (11), Polluted Delta 21 (20), Scalding Tarn 10 (10); Cabal Coffers counts ten basic Swamps.
+- **Ownership:** the Stronghold is JD's single copy (`have`, printing sth 143) and moves with its record to `[deck.gix]`; the incoming Swamp is a basic and is not listed.
+- **Engine facts (after the verdict; not part of it).** Volrath's Stronghold is Partial (its {1}{B}, {T} ability is not modelled); the Swamp is Full. The deck now has one fewer below-Full card.
+
+## 2026-12-07: Thought Scour => Mystic Sanctuary (JD's choice; list change only, not simulated)
 
 JD chose it from the open choice between the two cantrips and the Sanctuary, and kept Intuition (a Game Changer; the deck stays at 2 and Bracket 3).
-- **Package:** a spell becomes a land, so this is a package change, not slot for slot. Out: Thought Scour, a {U} instant that mills two and draws one (a graveyard filler and one more spell to recast). In: Mystic Sanctuary, an Island that enters tapped unless you control three other Islands (the deck has 8 basic Islands and Sunken Hollow) and, when it enters untapped, puts an instant or sorcery from the graveyard on top of the library: a blue source that also replays the best spell. Legal, blue identity, Thought Scour was in the list (checked 2026-12-07).
+- **Package:** a spell becomes a land, so this is a package change, not slot for slot. Out: Thought Scour, a {U} instant that mills two and draws one (a graveyard filler and one more spell to recast). In: Mystic Sanctuary, an Island that enters tapped unless you control three other Islands (the deck has 8 basic Islands and Sunken Hollow) and, when it enters untapped, puts an instant or sorcery from the graveyard on top of the library: a blue source that also replays the best spell. Legal, blue identity, Thought Scour was in the list (checked 2026-12-07). The Sanctuary rarely enters untapped: the deck has nine other Islands, and a simulation (each land drawn is assumed played) puts three of them in play on about 6% of games by turn 6, 11% by turn 8 and 21% by turn 12, so it is mostly a blue source whose return fires late.
 - **Counts after (before):** spells 64 (65), instants 20 (21), lands 35 (34), mana value 1 spells 12 (13), average mana value 2.66 (2.63), instants and sorceries 38 (39), blue sources 20 (19), black sources 25 (25). Polluted Delta now finds 20 lands and Scalding Tarn 10.
 - **Ownership:** Mystic Sanctuary is `proxy`, PROVISIONAL (JD will send the details later); its printing line waits for JD.
 - **Engine facts (after the verdict; not part of it).** Mystic Sanctuary is Full; Thought Scour was Full-auto, so the below-Full list is unchanged. A paired run cannot measure this deck's engine until Emet-Selch is built.
@@ -33,7 +40,7 @@ was simulated, and the paired sim cannot measure this deck's engine (Emet-Selch 
   Night's Whisper, Thought Scour, Brainstorm, Go for the Throat, Dark Ritual. (Intuition is the new Game Changer: 2 now.)
 - **Counts after (before), commander not counted:** creatures 14 (29), instants 21 (7), sorceries 18 (12), artifacts 7 (10), enchantments 4 (6), planeswalkers 1 (1), lands 34 (34);
   average mana value 2.63 (2.97); Game Changers 2 (1). Bracket 3 still holds; the guide drops the infinite-loop text.
-- **Open choices not made for JD:** Brainstorm and Thought Scour against Mystic Sanctuary; Intuition (a Game Changer) against Night's Whisper.
+- **Open choices:** decided 2026-12-07 (JD): Thought Scour out for Mystic Sanctuary, Intuition kept.
 - **Ownership:** Sign in Blood, Baleful Mastery, Dismember and Yawgmoth's Will (JD's copy, from Sheoldred) keep their status; every other incoming card is `proxy`, PROVISIONAL (JD will send
   the details later). Printing lines for those wait for JD.
 - **Plan file:** the old priority rows named the sacrifice cards that left, so `data/plans/emet_selch.toml` now keeps the commander and Woe Strider only; priorities for the new enablers and

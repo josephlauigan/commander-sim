@@ -6,7 +6,7 @@
   "commanders": [
     "Gix, Yawgmoth Praetor"
   ],
-  "request_sha256": "0d79e6becd565e51af01cd53541828e1af1cbe1a0472767828fe3bde627b9e0d",
+  "request_sha256": "77458c4107ceb6a41377e424b211e2f68150de707c8ffb0c7a4f0d853371651c",
   "identity": "B",
   "included": [
     {
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24716
+      "popularity": 24754
     },
     {
       "id": "328-628-4279",
@@ -72,7 +72,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 16125
+      "popularity": 16148
     },
     {
       "id": "2842-6215",
@@ -100,7 +100,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 6999
+      "popularity": 7009
     },
     {
       "id": "323-6215",
@@ -128,7 +128,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 470
+      "popularity": 469
     }
   ],
   "included_by_changing_commanders": [],
@@ -155,7 +155,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 83079,
+      "popularity": 83217,
       "missing": [
         "Gravecrawler"
       ]
@@ -190,7 +190,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 68161,
+      "popularity": 68257,
       "missing": [
         "Pitiless Plunderer"
       ]
@@ -221,7 +221,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 48768,
+      "popularity": 48823,
       "missing": []
     },
     {
@@ -251,7 +251,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47879,
+      "popularity": 47928,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -284,7 +284,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 44246,
+      "popularity": 44318,
       "missing": [
         "Pitiless Plunderer"
       ]
@@ -315,7 +315,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 43944,
+      "popularity": 44010,
       "missing": []
     },
     {
@@ -344,7 +344,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 42678,
+      "popularity": 42733,
       "missing": []
     },
     {
@@ -371,7 +371,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 34416,
+      "popularity": 34462,
       "missing": []
     },
     {
@@ -408,7 +408,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24962,
+      "popularity": 25005,
       "missing": []
     },
     {
@@ -445,7 +445,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24933,
+      "popularity": 24979,
       "missing": []
     },
     {
@@ -480,7 +480,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 22502,
+      "popularity": 22538,
       "missing": [
         "Forsaken Miner"
       ]
@@ -519,7 +519,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 18056,
+      "popularity": 18094,
       "missing": []
     },
     {
@@ -554,7 +554,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 14805,
+      "popularity": 14822,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -589,7 +589,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 13593,
+      "popularity": 13615,
       "missing": [
         "Plague Belcher"
       ]
@@ -625,7 +625,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 13402,
+      "popularity": 13414,
       "missing": [
         "Nether Traitor"
       ]
@@ -652,7 +652,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12441,
+      "popularity": 12463,
       "missing": [
         "Walking Ballista"
       ]
@@ -689,7 +689,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11665,
+      "popularity": 11678,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -724,7 +724,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10684,
+      "popularity": 10703,
       "missing": [
         "Plague Belcher"
       ]
@@ -759,7 +759,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9865,
+      "popularity": 9876,
       "missing": [
         "Plague Belcher"
       ]
@@ -788,7 +788,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8895,
+      "popularity": 8916,
       "missing": [
         "Triskelion"
       ]
@@ -826,7 +826,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8878,
+      "popularity": 8890,
       "missing": [
         "Ayara, First of Locthwain"
       ]
@@ -859,7 +859,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8748,
+      "popularity": 8760,
       "missing": [
         "Sifter of Skulls"
       ]
@@ -896,7 +896,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7199,
+      "popularity": 7207,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -927,7 +927,7 @@
       "mana": "{6}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 6539,
+      "popularity": 6547,
       "missing": [
         "Plague of Vermin"
       ]
@@ -954,7 +954,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5687,
+      "popularity": 5691,
       "missing": [
         "Liliana, Untouched by Death"
       ]
@@ -992,7 +992,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5346,
+      "popularity": 5350,
       "missing": [
         "Kokusho, the Evening Star"
       ]
@@ -1028,7 +1028,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4537,
+      "popularity": 4542,
       "missing": [
         "Blight Mound"
       ]
@@ -1057,7 +1057,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4126,
+      "popularity": 4133,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1090,7 +1090,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3693,
+      "popularity": 3696,
       "missing": [
         "Bloodsoaked Champion"
       ]
@@ -1126,7 +1126,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2240,
+      "popularity": 2243,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -1194,7 +1194,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2139,
+      "popularity": 2143,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -1233,7 +1233,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2023,
+      "popularity": 2029,
       "missing": []
     },
     {
@@ -1264,7 +1264,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1994,
+      "popularity": 2002,
       "missing": [
         "Plague Belcher"
       ]
@@ -1297,7 +1297,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1983,
+      "popularity": 1985,
       "missing": [
         "Tormod, the Desecrator"
       ]
@@ -1327,7 +1327,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1959,
+      "popularity": 1965,
       "missing": [
         "Requiem Monolith"
       ]
@@ -1360,7 +1360,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1772,
+      "popularity": 1775,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -1393,7 +1393,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1762,
+      "popularity": 1767,
       "missing": [
         "Desecrated Tomb"
       ]
@@ -1430,7 +1430,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1648,
+      "popularity": 1653,
       "missing": [
         "Forsaken Miner"
       ]
@@ -1469,7 +1469,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1581,
+      "popularity": 1586,
       "missing": []
     },
     {
@@ -1504,7 +1504,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1495,
+      "popularity": 1497,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1531,7 +1531,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1326,
+      "popularity": 1325,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1568,7 +1568,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1188,
+      "popularity": 1191,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1601,7 +1601,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1073,
+      "popularity": 1076,
       "missing": [
         "Skeleton Crew"
       ]
@@ -1667,7 +1667,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 988,
+      "popularity": 989,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -1731,7 +1731,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 900,
+      "popularity": 901,
       "missing": [
         "Nadier's Nightblade"
       ]
@@ -1762,51 +1762,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 890,
+      "popularity": 892,
       "missing": [
         "Vein Ripper"
-      ]
-    },
-    {
-      "id": "1580-2530-2842-4050",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 831,
-      "missing": [
-        "Carnival of Souls"
       ]
     },
     {
@@ -1847,7 +1805,49 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 830,
+      "popularity": 833,
+      "missing": [
+        "Carnival of Souls"
+      ]
+    },
+    {
+      "id": "1580-2530-2842-4050",
+      "cards": [
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carnival of Souls",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Artist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 833,
       "missing": [
         "Carnival of Souls"
       ]
@@ -1883,7 +1883,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 829,
+      "popularity": 827,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -1926,7 +1926,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 817,
+      "popularity": 820,
       "missing": [
         "Carnival of Souls"
       ]
@@ -1963,7 +1963,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 808,
+      "popularity": 811,
       "missing": [
         "Forsaken Miner"
       ]
@@ -2005,7 +2005,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 779,
+      "popularity": 781,
       "missing": [
         "Carnival of Souls"
       ]
@@ -2075,7 +2075,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 736,
+      "popularity": 737,
       "missing": [
         "Tatterkite"
       ]
@@ -2102,7 +2102,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 729,
+      "popularity": 730,
       "missing": [
         "Ashiok, Wicked Manipulator"
       ]
@@ -2170,7 +2170,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 603,
+      "popularity": 602,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -2205,7 +2205,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 598,
+      "popularity": 599,
       "missing": [
         "Tatterkite"
       ]
@@ -2240,7 +2240,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 560,
+      "popularity": 561,
       "missing": [
         "Carnifex Demon"
       ]
@@ -2283,7 +2283,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 502,
+      "popularity": 503,
       "missing": [
         "Carnival of Souls"
       ]
@@ -2316,45 +2316,9 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 469,
+      "popularity": 470,
       "missing": [
         "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "628-4050-4929",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cryptic Trilobite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana that can only be spent to activate abilities"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 465,
-      "missing": [
-        "Cryptic Trilobite"
       ]
     },
     {
@@ -2400,6 +2364,42 @@
       ]
     },
     {
+      "id": "628-4050-4929",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cryptic Trilobite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana that can only be spent to activate abilities"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 464,
+      "missing": [
+        "Cryptic Trilobite"
+      ]
+    },
+    {
       "id": "228-628-4929",
       "cards": [
         {
@@ -2430,7 +2430,7 @@
       "mana": "{1} if Cryptic Trilobite does not have a +1/+1 counter on it",
       "bracket": "S",
       "legal": true,
-      "popularity": 451,
+      "popularity": 450,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -2465,7 +2465,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 437,
+      "popularity": 439,
       "missing": [
         "Moonshadow"
       ]
@@ -2500,7 +2500,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 424,
+      "popularity": 423,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -2535,7 +2535,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 401,
+      "popularity": 403,
       "missing": [
         "Moonshadow"
       ]
@@ -2636,7 +2636,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 331,
+      "popularity": 333,
       "missing": [
         "Embalmer's Tools"
       ]
@@ -2663,7 +2663,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 325,
+      "popularity": 328,
       "missing": [
         "Umbilicus"
       ]
@@ -2705,6 +2705,33 @@
       ]
     },
     {
+      "id": "628-1242",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cinderhaze Wretch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 317,
+      "missing": [
+        "Cinderhaze Wretch"
+      ]
+    },
+    {
       "id": "628-2193-2292",
       "cards": [
         {
@@ -2738,33 +2765,6 @@
       ]
     },
     {
-      "id": "628-1242",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cinderhaze Wretch",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 315,
-      "missing": [
-        "Cinderhaze Wretch"
-      ]
-    },
-    {
       "id": "3363-4933",
       "cards": [
         {
@@ -2786,7 +2786,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 308,
+      "popularity": 310,
       "missing": [
         "Blood Clock"
       ]
@@ -2860,6 +2860,39 @@
       ]
     },
     {
+      "id": "628-2292-7217",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Moonshadow",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 280,
+      "missing": [
+        "Moonshadow"
+      ]
+    },
+    {
       "id": "628-2193-4050",
       "cards": [
         {
@@ -2892,39 +2925,6 @@
       "popularity": 279,
       "missing": [
         "Chainbreaker"
-      ]
-    },
-    {
-      "id": "628-2292-7217",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Moonshadow",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 278,
-      "missing": [
-        "Moonshadow"
       ]
     },
     {
@@ -3027,7 +3027,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 265,
+      "popularity": 266,
       "missing": [
         "Grim Poppet"
       ]
@@ -3062,7 +3062,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 258,
+      "popularity": 259,
       "missing": [
         "Moonshadow"
       ]
@@ -3130,9 +3130,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 253,
+      "popularity": 255,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
+      ]
+    },
+    {
+      "id": "628-2034-3108",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Poppet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 252,
+      "missing": [
+        "Grim Poppet"
       ]
     },
     {
@@ -3168,41 +3203,6 @@
       "popularity": 252,
       "missing": [
         "Crystalline Crawler"
-      ]
-    },
-    {
-      "id": "628-2034-3108",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Poppet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 251,
-      "missing": [
-        "Grim Poppet"
       ]
     },
     {
@@ -3378,7 +3378,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 179,
+      "popularity": 178,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -3560,7 +3560,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 150,
+      "popularity": 151,
       "missing": [
         "Cinderhaze Wretch"
       ]
@@ -3628,7 +3628,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 130,
+      "popularity": 131,
       "missing": [
         "Cinderhaze Wretch"
       ]
@@ -3957,7 +3957,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 89,
+      "popularity": 88,
       "missing": [
         "Grim Poppet"
       ]
@@ -4215,7 +4215,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 59,
+      "popularity": 60,
       "missing": [
         "Heirloom Auntie"
       ]
@@ -4283,7 +4283,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 57,
+      "popularity": 58,
       "missing": [
         "Heirloom Auntie"
       ]
@@ -4394,7 +4394,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 43,
+      "popularity": 44,
       "missing": [
         "Heirloom Auntie"
       ]
@@ -4464,7 +4464,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40,
+      "popularity": 41,
       "missing": [
         "Thornbite Staff"
       ]
@@ -4524,7 +4524,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 37,
+      "popularity": 38,
       "missing": [
         "Thornbite Staff"
       ]
@@ -4559,7 +4559,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 36,
+      "popularity": 37,
       "missing": [
         "Thornbite Staff"
       ]
@@ -4625,7 +4625,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 28,
+      "popularity": 29,
       "missing": [
         "Creakwood Safewright"
       ]
@@ -4838,6 +4838,39 @@
       ]
     },
     {
+      "id": "1580-4050-8347",
+      "cards": [
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sela, Tal Shiar Paradox",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 18,
+      "missing": [
+        "Sela, Tal Shiar Paradox"
+      ]
+    },
+    {
       "id": "628-4050-7865",
       "cards": [
         {
@@ -4905,39 +4938,6 @@
       "popularity": 18,
       "missing": [
         "Gnarlbark Elm"
-      ]
-    },
-    {
-      "id": "1580-4050-8347",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sela, Tal Shiar Paradox",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17,
-      "missing": [
-        "Sela, Tal Shiar Paradox"
       ]
     },
     {

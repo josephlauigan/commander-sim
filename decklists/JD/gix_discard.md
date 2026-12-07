@@ -189,8 +189,8 @@ The 64 spells split as follows (Gix is the 100th card, the 35 lands the rest).
   - **A spare Priest is a creature card to discard:** Bone Miser turns it into a Zombie, Liliana, the Last Hope's -2 returns
     it (not under Necropotence), and Skullclamp on the 2/1 (it becomes 3/0) draws two cards. Its {B} also adds to the
     devotion Gray Merchant and Grim Servant count. Being a Human, it is not a loop body.
-- **Lands (35):** 26 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified, Urborg, Tomb of Yawgmoth, Cabal Coffers,
-  Phyrexian Tower, Fell the Profane // Fell Mire, Takenuma, Abandoned Mire, Castle Locthwain. See "Mana".
+- **Lands (35):** 25 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified, Urborg, Tomb of Yawgmoth, Cabal Coffers,
+  Phyrexian Tower, Volrath's Stronghold, Fell the Profane // Fell Mire, Takenuma, Abandoned Mire, Castle Locthwain. See "Mana".
 
 ### How the deck wins
 
@@ -324,7 +324,7 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
   - Your plan: do not pay life when one half of the loop is on the battlefield: decline Gix's draw, do not cast Vampiric Tutor, Imperial Seal, Grim Tutor or Grim Servant, do not sacrifice to Yawgmoth, put Skullclamp on Dark Confidant (its upkeep loss is mandatory), and pay Bitter Triumph with a discard. Break the loop with Feed the Swarm on Exquisite Blood or Sanguine Bond (the life you lose to Feed the Swarm is paid after the permanent is gone), or with creature removal on Bloodthirsty Conqueror or Vito. Archfiend of Ifnir and Massacre Wurm clear the 1/1 Vampire tokens, and Liliana, the Last Hope's +1 kills one of them each turn or takes 2 power off an attacking Vampire.
   - Cards that matter: Feed the Swarm, Liliana, the Last Hope, Archfiend of Ifnir, Massacre Wurm, Infernal Grasp, Fell the Profane. Edicts (Fleshbag Marauder, Grave Pact, Priest of Forgotten Gods) take a Vampire token, not Edgar. Bojuka Bog exiles your graveyard (Reassembling Skeleton, Tombstone Stairwell's count).
 - **Krenko, Mob Boss** (mono-red Goblin tokens):
-  - Their plan: Krenko ({T}: create a 1/1 red Goblin for each Goblin they control) doubles the army each turn; Goblin Bombardment (sacrifice a creature: 1 damage to any target), Impact Tremors, Purphoros, Siege-Gang Commander, Goblin Chieftain, Coat of Arms and Kiki-Jiki turn the tokens into damage. Blasphemous Act and Vandalblast (artifacts) are their answers; Blood Moon makes your nonbasic lands Mountains (on the battlefield they tap only for {R}, and Phyrexian Tower loses its sacrifice ability; the cycling lands still cycle from your hand), and the 26 Swamps are not affected.
+  - Their plan: Krenko ({T}: create a 1/1 red Goblin for each Goblin they control) doubles the army each turn; Goblin Bombardment (sacrifice a creature: 1 damage to any target), Impact Tremors, Purphoros, Siege-Gang Commander, Goblin Chieftain, Coat of Arms and Kiki-Jiki turn the tokens into damage. Blasphemous Act and Vandalblast (artifacts) are their answers; Blood Moon makes your nonbasic lands Mountains (on the battlefield they tap only for {R}, and Phyrexian Tower and Volrath's Stronghold lose their abilities; the cycling lands still cycle from your hand), and the 25 Swamps are not affected.
   - Your plan: kill Krenko before its first activation (Infernal Grasp, Bitter Triumph). It cannot tap the turn it enters, so an answer on your own turn is in time, unless they equip it with Lightning Greaves (haste and shroud): kill it in response to the equip. Archfiend of Ifnir kills the tokens a counter at a time, and every discard is another counter; Massacre Wurm kills all the 1/1 tokens and costs their controller 2 life for each one; Falkenrath Noble and Blood Artist drain for each death. Goblin Bombardment shoots your X/1 creatures (Faerie tokens, Blood Artist, Viscera Seer, Carrion Feeder, Orcish Bowmasters). Edicts (Fleshbag Marauder, Grave Pact, Priest of Forgotten Gods) take a Goblin token, so they do little here.
   - Cards that matter: Archfiend of Ifnir, Massacre Wurm, Falkenrath Noble, Infernal Grasp, Orcish Bowmasters and Liliana, the Last Hope's +1 (each kills a token).
 - **Prosper, Tome-Bound** (Rakdos exile and Treasure):
@@ -383,20 +383,25 @@ Your tiers are t4 (Chulane, Edgar Markov, Krenko, Prosper, Yuriko) and t5 (Kinna
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): 26 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified,
-Urborg, Tomb of Yawgmoth, Cabal Coffers, Phyrexian Tower, Takenuma, Abandoned Mire, Castle Locthwain and Fell the Profane // Fell Mire.
-Thirty-three land slots tap for {B} on their own; Cabal Coffers ({2}, {T}: {B} for each Swamp you control) and Phyrexian Tower ({C}, or sacrifice a creature for {B}{B}) are the other two.
-Mox Diamond makes {B} too, so the deck has 34 black sources before Cabal Coffers and Phyrexian Tower (Bog Witch turns {B}
+35 land slots (34 lands and one modal double-faced card): 25 Swamp, Barren Moor, Polluted Mire, Desert of the Glorified,
+Urborg, Tomb of Yawgmoth, Cabal Coffers, Phyrexian Tower, Volrath's Stronghold, Takenuma, Abandoned Mire, Castle Locthwain and Fell the Profane // Fell Mire.
+Thirty-two land slots tap for {B} on their own; Cabal Coffers ({2}, {T}: {B} for each Swamp you control), Phyrexian Tower ({C}, or sacrifice a creature for {B}{B}) and Volrath's Stronghold ({C}) are the other three.
+Mox Diamond makes {B} too, so the deck has 33 black sources before Cabal Coffers and Phyrexian Tower (Bog Witch turns {B}
 and a discarded card into {B}{B}{B}). Sol Ring and Mana Vault make colourless mana only, Priest of Gix adds {B}{B}{B} once, when it enters,
 and the Altars, Priest of Forgotten Gods and the Spawn turn creatures into mana.
 
 - **Tapped lands:** Barren Moor, Polluted Mire and Desert of the Glorified always enter tapped; each has cycling
   ({B}, {2} and {1}{B}) and is a discard outlet, so on a hand that has enough lands cycle it instead of playing it. Castle
-  Locthwain enters tapped unless you control a Swamp (26 Swamps and Urborg make that nearly always). Fell Mire enters
+  Locthwain enters tapped unless you control a Swamp (25 Swamps and Urborg make that nearly always). Fell Mire enters
   tapped unless you pay 3 life.
 - **Urborg, Tomb of Yawgmoth** makes every land a Swamp: Cabal Coffers counts all of your lands and Castle Locthwain
   enters untapped.
 - **Phyrexian Tower** ({T}: {C}; {T}, sacrifice a creature: {B}{B}) is a legendary land that is also a sacrifice outlet: sacrificing a creature swaps its {C} for {B}{B}, and the creature's death triggers every payoff.
+- **Volrath's Stronghold** ({T}: Add {C}. {1}{B}, {T}: Put target creature card from your graveyard on top of your library.) It makes
+  {C}, so it is not a black source. The ability puts a creature card back on top of the library for your next draw, which a draw
+  from Gix's trigger or Yawgmoth's ability takes: Grave Titan, Syr Konrad or a creature a sweeper or a discard binned. A creature card
+  leaving your graveyard is also a Syr Konrad ping for each opponent. A mill (Liliana, the Last Hope's -2, Syr Konrad's own {1}{B})
+  can bury the card before you draw it, and in response to graveyard exile it saves one creature card.
 - **Fell the Profane // Fell Mire** is a spell (an instant that destroys a creature or planeswalker for {2}{B}{B}) or a
   land, so the land slot doubles as a late removal spell.
 - **Takenuma, Abandoned Mire** taps for {B} and has channel ({3}{B}, discard it: mill three, then return a creature or
@@ -426,7 +431,7 @@ creature hits another opponent, and that the deck has two infinite loops. Life i
 ## Decklist by type (100)
 **Commander (1).** Gix, Yawgmoth Praetor
 
-**Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, 26 Swamp
+**Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 25 Swamp
 
 **Creatures (34).** Archfiend of Ifnir, Bitterbloom Bearer, Blood Artist, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Carrion Feeder, Containment Construct, Dark Confidant, Falkenrath Noble, Fleshbag Marauder, Grave Titan, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, Massacre Wurm, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Priest of Forgotten Gods, Priest of Gix, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Susurian Voidborn, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Varragoth Bloodsky Sire, Viscera Seer, Yawgmoth Thran Physician, Zulaport Cutthroat
 
@@ -514,8 +519,9 @@ creature hits another opponent, and that the deck has two infinite loops. Life i
 1 Vampiric Tutor
 1 Varragoth, Bloodsky Sire
 1 Viscera Seer
+1 Volrath's Stronghold
 1 Yawgmoth, Thran Physician
 1 Zombie Infestation
 1 Zulaport Cutthroat
-26 Swamp
+25 Swamp
 ```

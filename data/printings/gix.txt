@@ -55,7 +55,7 @@
 1 Sol Ring (sld) 2560
 1 Sorin, Imperious Bloodlord (sld) 1244
 1 Susurian Voidborn (eoe) 118
-26 Swamp (mdd) 296
+25 Swamp (mdd) 296
 1 Syr Konrad, the Grim (fca) 10
 1 Takenuma, Abandoned Mire (neo) 416
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
@@ -66,6 +66,7 @@
 1 Vampiric Tutor (dmr) 108
 1 Varragoth, Bloodsky Sire (fca) 37
 1 Viscera Seer (soc) 229
+1 Volrath's Stronghold (sth) 143
 1 Yawgmoth, Thran Physician (fca) 11
 1 Zombie Infestation (dmr) 111
 1 Zulaport Cutthroat (bfz) 126

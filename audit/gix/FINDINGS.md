@@ -303,6 +303,14 @@ guard fixture and the changelog were updated together; the plan file `data/plans
 
 - **KB:** `scripts/cardgen find --name NAME --full` for Dark Confidant, Night's Whisper, Sign in Blood, Skullclamp, Necropotence, Narset, Parter of Veils, Consecrated Sphinx, Ob Nixilis, Captive Kingpin and the reveals named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen validate`, `ownership --check`, `audit --mine` and `export --offline` in the worktree.
 
+### 2026-12-07: Swamp => Volrath's Stronghold (JD's choice; from the Emet-Selch deck; list change only, not simulated)
+
+- **Pair:** Out: Swamp. In: Volrath's Stronghold. Land for land: a basic black source becomes a colourless legendary land that puts a creature card from the graveyard on top of the library for {1}{B}, {T}.
+- **What it does here:** the next draw takes the creature (Gix's own combat-damage draw, Yawgmoth's ability), so Grave Titan, Syr Konrad or a creature a sweeper or discard binned comes back; a creature card leaving the graveyard is also a Syr Konrad ping for each opponent. A mill can bury it before the draw, and in response to graveyard exile it saves one creature card.
+- **Cost:** one black source: Swamps 25 (26), land slots that tap for {B} on their own 32 (33), black sources 33 (34) before Cabal Coffers and Phyrexian Tower. Blood Moon turns it off like the Tower.
+- **Ownership:** JD's single copy (`have`, printing sth 143) moves here from the Emet-Selch deck.
+- **Engine facts (after the verdict; not part of it).** Volrath's Stronghold is Partial (its {1}{B}, {T} ability is not modelled), so this deck gains one below-Full card (six now, not counting Full-auto cards); a paired run cannot measure the ability.
+
 ### 2026-12-06: the sacrifice package comes over from the Emet-Selch deck; Yawgmoth, Thran Physician is the tutored second engine (JD's choices, not simulated)
 
 A three-deck reallocation (Emet-Selch, Gix, Sheoldred) with JD's rules: one new strategy package across the three (the Emet-Selch spells engine), any package that

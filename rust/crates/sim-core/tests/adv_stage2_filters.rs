@@ -110,7 +110,7 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
     // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
     // Liliana, the Last Hope is card code now (override dsl = []): her compiled creature search above is gone again (106 to 105).
-    // The Emet-Selch spells engine (2026-12-06) adds two: Hazel's Nocturne (a compiled creature search from the graveyard) and Misery Charm (one mode).
+    // The Emet-Selch spells engine (2026-12-06) adds two: Hazel's Nocturne (a compiled creature search from the graveyard) and Misery Charm (one mode). Misery Charm's regrow filter is empty (it should be Cleric only, CM-misery): fixing the record lowers this count.
     assert_eq!(count, 107);
     assert_eq!(
         changed,

@@ -1108,7 +1108,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "emet_selch: Volrath's Stronghold",
+        "gix: Volrath's Stronghold",
         "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     (
@@ -1119,7 +1119,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "gix: Varragoth, Bloodsky Sire",
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),
-    ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: a stub record, its loyalty abilities are unparsed, so the driven moments never offer them (CM-obnixilis)"),
+    ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
