@@ -413,7 +413,7 @@ fn clavileno_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pla
     let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(m) if choice::perm_legal(g, o, Some(src), m, &|g, m| ok(g, m) && owner(g, m) == o));
     let slot = Slot::one("Clavileño: which attacking Vampire becomes a Demon?", &cands, &legal);
     let ai = |g: &Game| -> Option<TrigChoice> {
-        let cs: Vec<PermId> = atk.iter().copied().filter(|&m| ok(g, m) && owner(g, m) == o).collect();
+        let cs: Vec<PermId> = atk.iter().copied().filter(|&m| legal(g, Tgt::Perm(m))).collect();
         min_by(&cs, |m| etgh(g, m) as f64 + if g.perm(m).token { 0.0 } else { 0.5 }).map(TrigChoice::of_perm)
     };
     let Some(ch) =
@@ -578,7 +578,7 @@ fn forerunner_other(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &|g, x| g.is_creature(x)));
     let slot = Slot::one("Forerunner of the Legion: which creature gets +1/+1?", &cands, &legal);
     let ai = |g: &Game| -> Option<TrigChoice> {
-        let cs: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
+        let cs: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| legal(g, Tgt::Perm(x))).collect();
         max_by(&cs, |x| epow(g, x) as f64 + if g.perm(x).sick { 0.0 } else { 2.0 }).map(TrigChoice::of_perm)
     };
     let Some(ch) = target_window(g, o, Some(src), "target creature gets +1/+1", None, &Spec::single(&slot), &ai)?

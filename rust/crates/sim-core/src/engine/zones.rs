@@ -1921,18 +1921,31 @@ fn etb_target(g: &Game, p: PlayerId, m: PermId) -> Option<EtbTarget> {
 
 /// Orcish Bowmasters' AI pick: a creature of an opponent's that 1 damage kills and is worth 2 or more (the one worth
 /// most), else the opponent who is the most threat. Pure.
-fn bowmasters_pick(g: &Game, p: PlayerId) -> Option<crate::engine::choice::TrigChoice> {
-    use crate::engine::choice::TrigChoice;
+fn bowmasters_pick(g: &Game, p: PlayerId, src: PermId) -> Option<crate::engine::choice::TrigChoice> {
+    use crate::engine::choice::{Tgt, TrigChoice};
+    // only a legal target of Bowmasters' damage is named
+    let legal = crate::engine::choice::any_target(g, p, Some(src));
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let x1: Vec<PermId> = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
-        .filter(|&x| g.is_creature(x) && etgh(g, x) <= 1 && pval(g, x) >= 2.0 && !untargetable(g, x))
+        .filter(|&x| {
+            g.is_creature(x)
+                && etgh(g, x) <= 1
+                && pval(g, x) >= 2.0
+                && !untargetable(g, x)
+                && legal.contains(&Tgt::Perm(x))
+        })
         .collect();
     if let Some(b) = max_by(&x1, |x| pval(g, x)) {
         return Some(TrigChoice::of_perm(b));
     }
-    max_by(&opps, |o| threat(g, p, o)).map(TrigChoice::of_player)
+    let named: Vec<PlayerId> = opps.iter().copied().filter(|&q| legal.contains(&Tgt::Player(q))).collect();
+    max_by(&named, |o| threat(g, p, o)).map(TrigChoice::of_player).or_else(|| {
+        // no opponent can be named: the legal creature or planeswalker worth most
+        let ms: Vec<PermId> = legal.iter().filter_map(|t| if let Tgt::Perm(m) = *t { Some(m) } else { None }).collect();
+        max_by(&ms, |m| pval(g, m)).map(TrigChoice::of_perm)
+    })
 }
 
 /// the choose pass's answer for an `EtbOnce` trigger: whether it is put on the stack, and what it chose
@@ -1961,7 +1974,8 @@ pub fn etb_once_choice(g: &mut Game, p: PlayerId, m: PermId) -> Res<EtbChoice> {
 }
 
 fn etb_choose(g: &mut Game, p: PlayerId, m: PermId, kind: EtbTarget) -> Res<Option<crate::engine::choice::TrigChoice>> {
-    with_etb_spec_mut(g, p, m, kind, |g, spec, ai| spec.choose(g, p, ai))
+    let who = if g.probe_audit.is_some() { format!("{} [enters]", g.perm(m).name) } else { String::new() };
+    with_etb_spec_mut(g, p, m, kind, |g, spec, ai| spec.choose(g, p, ai, &who))
 }
 
 /// run `f` with the spec and the AI's pick of an enters trigger's targeted effect (the closures capture no borrow of `g`,
@@ -1981,7 +1995,7 @@ fn with_etb_spec_mut<R>(
             let cands = |g: &Game| choice::any_target(g, p, Some(m));
             let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, p, Some(m), t);
             let slot = Slot::one("Orcish Bowmasters: 1 damage to which target?", &cands, &legal);
-            f(g, &Spec::single(&slot), &|g: &Game| bowmasters_pick(g, p))
+            f(g, &Spec::single(&slot), &|g: &Game| bowmasters_pick(g, p, m))
         }
         EtbTarget::Removal => {
             let cands = move |g: &Game| -> Vec<Tgt> {
@@ -2007,10 +2021,11 @@ fn etb_take_choice(
     kind: EtbTarget,
 ) -> Res<Option<crate::engine::choice::TrigChoice>> {
     let stored = g.trig_choice.take();
+    let who = if g.probe_audit.is_some() { format!("{} [enters]", g.perm(m).name) } else { String::new() };
     with_etb_spec_mut(g, p, m, kind, |g, spec, ai| {
         let mut ch = match stored {
             Some(c) => *c,
-            None => match spec.choose(g, p, ai)? {
+            None => match spec.choose(g, p, ai, &who)? {
                 Some(c) => c,
                 None => return Ok(None),
             },

@@ -21,13 +21,13 @@ use crate::state::Game;
 
 pub const SMAUG: &str = "Smaug the Magnificent";
 
-/// the permanent Smaug's X damage should kill, if any: (it, the damage that kills it)
-pub fn smaug_target(g: &Game, p: PlayerId, x: i32) -> Option<(PermId, i32)> {
+/// the permanent Smaug's X damage should kill, if any, among those `ok` allows: (it, the damage that kills it)
+pub fn smaug_target(g: &Game, p: PlayerId, x: i32, ok: &dyn Fn(PermId) -> bool) -> Option<(PermId, i32)> {
     let mut best: Option<(PermId, i32, f64)> = None;
     for q in g.opps(p) {
         for &m in &g.player(q).perms {
             let pm = g.perm(m);
-            if !pm.on_bf || pm.phased || untargetable(g, m) || repl::no_damage(g, m) || indestructible(g, m) {
+            if !pm.on_bf || pm.phased || untargetable(g, m) || !ok(m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
             }
             let walker = pm.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
@@ -54,16 +54,21 @@ pub fn smaug_target(g: &Game, p: PlayerId, x: i32) -> Option<(PermId, i32)> {
 }
 
 /// Smaug's AI target for X damage: an opponent it kills (the one with the least life), else the permanent X kills
-/// (`smaug_target`), else the opponent with the least life. Pure.
-fn smaug_pick(g: &Game, p: PlayerId, x: i32) -> Option<TrigChoice> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+/// (`smaug_target`), else the opponent with the least life; only a legal target of Smaug's damage (`src`) is named. Pure.
+fn smaug_pick(g: &Game, p: PlayerId, x: i32, src: PermId) -> Option<TrigChoice> {
+    let legal = choice::any_target(g, p, Some(src));
+    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| legal.contains(&Tgt::Player(q))).collect();
     if let Some(q) = opps.iter().copied().filter(|&q| g.player(q).life <= x).min_by_key(|&q| g.player(q).life) {
         return Some(TrigChoice::of_player(q));
     }
-    if let Some((m, _)) = smaug_target(g, p, x) {
+    if let Some((m, _)) = smaug_target(g, p, x, &|m| legal.contains(&Tgt::Perm(m))) {
         return Some(TrigChoice::of_perm(m));
     }
-    opps.iter().copied().min_by_key(|&q| g.player(q).life).map(TrigChoice::of_player)
+    opps.iter().copied().min_by_key(|&q| g.player(q).life).map(TrigChoice::of_player).or_else(|| {
+        // no opponent can be named: the legal creature or planeswalker worth most
+        let ms: Vec<PermId> = legal.iter().filter_map(|t| if let Tgt::Perm(m) = *t { Some(m) } else { None }).collect();
+        crate::engine::zones::max_by(&ms, |m| pval(g, m)).map(TrigChoice::of_perm)
+    })
 }
 
 /// "Whenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target." The target is
@@ -81,7 +86,7 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     let cands = |g: &Game| choice::any_target(g, o, Some(src));
     let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, o, Some(src), t);
     let slot = Slot::one("Smaug: damage equal to your Treasures to which target?", &cands, &legal);
-    let ai = |g: &Game| smaug_pick(g, o, g.player(o).treasures as i32);
+    let ai = |g: &Game| smaug_pick(g, o, g.player(o).treasures as i32, src);
     let Some(ch) =
         target_window(g, o, Some(src), "damage equal to your Treasures", Some(4.0), &Spec::single(&slot), &ai)?
     else {

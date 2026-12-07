@@ -433,7 +433,11 @@ impl<'a> Spec<'a> {
 
     /// The controller's choice: a person is asked, mode by mode and slot by slot; the AI's `ai` is called. `None`: the
     /// trigger is removed (no legal choice, no mode chosen, or the AI's legacy skip while `!ttgt_full`).
-    pub fn choose(&self, g: &mut Game, p: PlayerId, ai: AiPick) -> Res<Option<TrigChoice>> {
+    ///
+    /// An AI pick that is not legal is recorded (`ProbeAudit::chooser_illegal`, under `who`: the source and the
+    /// ability) and filtered; if that leaves a required slot empty, a legal choice is made instead (the AI's pick must
+    /// not cost the trigger when a legal one exists, CR 603.3d).
+    pub fn choose(&self, g: &mut Game, p: PlayerId, ai: AiPick, who: &str) -> Res<Option<TrigChoice>> {
         if !self.exists(g) {
             return Ok(None);
         }
@@ -456,7 +460,9 @@ impl<'a> Spec<'a> {
             return Ok(None); // CR 603.3c: no mode chosen, the trigger is removed
         }
         if let Err(why) = self.validate(g, &ch) {
-            debug_assert!(false, "a chooser picked an illegal choice: {why}");
+            if let Some(a) = g.probe_audit.as_mut() {
+                a.chooser_illegal.insert(format!("{who}: {why}"));
+            }
             if g.ttgt_full {
                 // a chooser that picked an illegal target: a required slot left empty is filled, else it is dropped
                 self.sanitize(g, &mut ch);
@@ -469,7 +475,10 @@ impl<'a> Spec<'a> {
             } else {
                 self.sanitize(g, &mut ch);
                 if self.validate(g, &ch).is_err() {
-                    return Ok(None);
+                    match self.force_legal(g, p) {
+                        Some(c) => ch = c,
+                        None => return Ok(None),
+                    }
                 }
             }
         }

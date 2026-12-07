@@ -358,6 +358,11 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
     src.map_or_else(|| "A token".into(), |m| g.perm(m).name.to_string())
 }
 
+/// the audit's label for a choice made by the hook of `src` for its ability `name` (empty with the audit off)
+fn choose_label(g: &Game, src: Option<PermId>, name: &str) -> String {
+    if g.probe_audit.is_some() { format!("{} [{name}]", src_name(g, src)) } else { String::new() }
+}
+
 /// Run a pending hook trigger in probe mode: up to its `trigger_window`, where it stops with `Stop::Probe` (it triggers:
 /// the controller, name and importance it reported), or to its end without reaching one (`None`: its guard failed, or
 /// it has no window). A hook must not change the game before its window (CR 603.4: whether it triggers is decided now,
@@ -1154,7 +1159,8 @@ fn window_choosing(
             if ab.is_some() && !mine {
                 return Ok(None); // another ability's item
             }
-            let Some(ch) = spec.choose(g, p, ai)? else { return Ok(None) };
+            let who = choose_label(g, src, name);
+            let Some(ch) = spec.choose(g, p, ai, &who)? else { return Ok(None) };
             g.trig_probe = false;
             if let Some(a) = g.probe_audit.as_mut() {
                 a.choose_passes += 1;
@@ -1186,7 +1192,8 @@ fn window_choosing(
                     a.late_choice.insert(label);
                 }
             }
-            match spec.choose(g, p, ai)? {
+            let who = choose_label(g, src, name);
+            match spec.choose(g, p, ai, &who)? {
                 Some(c) => c,
                 None => return Ok(None), // CR 603.3d: no legal choice, no trigger
             }

@@ -115,7 +115,7 @@ fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>)
         choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", choices::by(g, src))?;
         return Ok(0);
     }
-    match any_target_pick_in(g, p, n, false) {
+    match any_target_pick_in(g, p, n, false, &|_| true) {
         Some(ch) => any_target_apply_ai(g, p, &ch, n, src),
         None => Ok(0),
     }
@@ -123,20 +123,27 @@ fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>)
 
 /// The AI's pick of "deals n damage to any target" (pure): the first opponent the damage kills, else the opposing creature
 /// worth most that it kills (worth 3 or more), else the most threatening opponent's face. None: no opponent to hit.
-pub fn any_target_pick(g: &Game, p: PlayerId, n: i32) -> Option<TrigChoice> {
+pub fn any_target_pick(g: &Game, p: PlayerId, n: i32, by: Option<PermId>) -> Option<TrigChoice> {
     // the strict rule is new with T-tgt: it applies as a trigger goes on the stack (the choose pass) and once the flip is on.
-    // Until then the no-response path chooses as each trigger resolves, exactly as `best_target_any_dealt` did
-    any_target_pick_in(g, p, n, g.ttgt_full || g.trig_choosing)
+    // Until then the no-response path chooses as each trigger resolves, exactly as `best_target_any_dealt` did, except
+    // that the pick is a legal target of `by`'s damage (a player Leyline of Sanctity covers, a creature with protection
+    // from the source's colour, are not named)
+    let legal = choice::any_target(g, p, by);
+    any_target_pick_in(g, p, n, g.ttgt_full || g.trig_choosing, &|t| legal.contains(&t))
 }
 
 /// `any_target_pick` with `strict` off: a seat already at 0 life or less is still named (the old rule: a source that deals
 /// several damages in one event, Drakuseth, has no state-based actions between them). `strict`: a trigger of its own, so
 /// the seat is out before it resolves and the batch's earlier triggers' damage counts against the targets.
-fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<TrigChoice> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    if opps.is_empty() {
+///
+/// `ok` says which targets may be named: the opponents and creatures it rejects are skipped, so a pick is never an illegal
+/// one while a legal one exists (it changes no pick that was legal).
+fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(Tgt) -> bool) -> Option<TrigChoice> {
+    let all: Vec<PlayerId> = g.opps(p).collect();
+    if all.is_empty() {
         return None;
     }
+    let opps: Vec<PlayerId> = all.iter().copied().filter(|&q| ok(Tgt::Player(q))).collect();
     // the triggers of this batch chosen before this one (several tokens entering under Terror of the Peaks) already
     // aim at some targets: count their damage as n each, so the batch does not pile onto one that is already dead
     let pending = if strict { choice::pending_choices(g) } else { vec![] };
@@ -147,11 +154,15 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<Tri
     }) {
         return Some(TrigChoice::of_player(q));
     }
-    let tg: Vec<PermId> = opps
+    let tg: Vec<PermId> = all
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && (!strict || aimed(Tgt::Perm(m)) < etgh(g, m))
+            g.is_creature(m)
+                && !untargetable(g, m)
+                && ok(Tgt::Perm(m))
+                && etgh(g, m) <= n
+                && (!strict || aimed(Tgt::Perm(m)) < etgh(g, m))
         })
         .collect();
     let live: Vec<PlayerId> =
@@ -159,7 +170,19 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<Tri
     let spread = if live.is_empty() { &opps } else { &live };
     match max_by(&tg, |m| pval(g, m)) {
         Some(b) if pval(g, b) >= 3.0 => Some(TrigChoice::of_perm(b)),
-        _ => max_by(spread, |q| threat(g, p, q)).map(TrigChoice::of_player),
+        _ => match max_by(spread, |q| threat(g, p, q)) {
+            Some(q) => Some(TrigChoice::of_player(q)),
+            None => {
+                // no opponent can be named (each is covered by Leyline of Sanctity or the like): the opposing creature
+                // worth most that can be
+                let cs: Vec<PermId> = all
+                    .iter()
+                    .flat_map(|&q| g.player(q).perms.iter().copied())
+                    .filter(|&m| g.is_creature(m) && ok(Tgt::Perm(m)))
+                    .collect();
+                max_by(&cs, |m| pval(g, m)).map(TrigChoice::of_perm)
+            }
+        },
     }
 }
 
@@ -194,7 +217,7 @@ pub fn any_target_window(
     if batched {
         slot = slot.batched();
     }
-    let ai = |g: &Game| any_target_pick(g, p, n(g));
+    let ai = |g: &Game| any_target_pick(g, p, n(g), by);
     crate::engine::stack::target_window(g, p, src, name, imp, &Spec::single(&slot), &ai)
 }
 
