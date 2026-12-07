@@ -786,9 +786,22 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
     Ok(slots.into_iter().flatten().collect())
 }
 
-/// are `a` and `b` two triggers of one ability source under one controller (the per-token triggers of Terror of the Peaks)
-fn same_ability_source(a: &Trigger, b: &Trigger) -> bool {
-    a.src.is_some() && a.src == b.src && a.controller == b.controller
+/// (controller, source, entering permanent) of a hook's enters trigger, one per permanent that entered (a token each:
+/// `engine::hooks::queue_etb_per_token`)
+type EntersKey = Option<(PlayerId, PermId, PermId)>;
+
+fn enters_key(t: &Trigger) -> EntersKey {
+    match (&t.act, t.src) {
+        (TrigAct::Hook { call: crate::hooks::Call::Etb { m, .. }, .. }, Some(s)) => Some((t.controller, s, *m)),
+        _ => None,
+    }
+}
+
+/// are `a` and `b` enters triggers of one source and controller for different permanents (the per-token triggers of Terror
+/// of the Peaks)? State-based actions are checked between such triggers (CR 704.3), as the old per-token loops did; a
+/// trigger's repeats for one permanent (Panharmonicon) and unrelated triggers are left as they were.
+fn separate_entrants(a: EntersKey, b: EntersKey) -> bool {
+    matches!((a, b), (Some(x), Some(y)) if x.0 == y.0 && x.1 == y.1 && x.2 != y.2)
 }
 
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
@@ -814,7 +827,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                 Some(0) => call(g, t)?,
                 Some(abs) => call(g, &Trigger { abs, ..t.clone() })?,
             }
-            if order.get(i + 1).is_some_and(|u| same_ability_source(t, u)) {
+            if order.get(i + 1).is_some_and(|u| separate_entrants(enters_key(t), enters_key(u))) {
                 check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
             }
         }
@@ -914,12 +927,12 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         items.push(Slot::Item(t, id));
     }
     items.extend(ghosts.map(|(_, gt)| Slot::Ghost(gt)));
-    // the triggers of one source that resolve one after the other (a token each: Terror of the Peaks, Forerunner of the
-    // Legion): state-based actions are checked between them (CR 704.3), as the old per-token loops did
-    let sources: Vec<Option<(PlayerId, PermId)>> = items
+    // the enters triggers of one source for different permanents that resolve one after the other (a token each: Terror of
+    // the Peaks, Forerunner of the Legion): state-based actions are checked between them (CR 704.3)
+    let sources: Vec<EntersKey> = items
         .iter()
         .map(|s| match s {
-            Slot::Item(t, _) => t.src.map(|m| (t.controller, m)),
+            Slot::Item(t, _) => enters_key(t),
             Slot::Ghost(_) => None,
         })
         .collect();
@@ -966,7 +979,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                     _ => call(g, &t)?,
                 }
             }
-            if n > 0 && sources[n].is_some() && sources[n] == sources[n - 1] {
+            if n > 0 && separate_entrants(sources[n], sources[n - 1]) {
                 check_state(g)?; // as after a hook's trigger below (CR 704.3)
             }
             continue;
@@ -978,7 +991,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         g.trig_current = prev;
         remove_item(g, id); // (if its guard failed this time, it no longer triggers)
         r?;
-        if n > 0 && sources[n].is_some() && sources[n] == sources[n - 1] {
+        if n > 0 && separate_entrants(sources[n], sources[n - 1]) {
             check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
         }
     }
