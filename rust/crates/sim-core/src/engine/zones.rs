@@ -2027,8 +2027,8 @@ fn etb_take_choice(
     p: PlayerId,
     m: PermId,
     kind: EtbTarget,
+    stored: Option<Box<crate::engine::choice::TrigChoice>>,
 ) -> Res<Option<crate::engine::choice::TrigChoice>> {
-    let stored = g.trig_choice.take();
     let who = if g.probe_audit.is_some() { format!("{} [enters]", g.perm(m).name) } else { String::new() };
     with_etb_spec_mut(g, p, m, kind, |g, spec, ai| {
         let mut ch = match stored {
@@ -2093,6 +2093,9 @@ fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::ch
 
 /// the tag-driven enters triggers, as they resolve (Python's `etb_once`)
 pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    // the choice made as the trigger went on the stack is this item's alone: take it now, so nothing the untargeted tags
+    // below do can read it (a `target_window` they reach would otherwise take it)
+    let mut stored = g.trig_choice.take();
     let cd = g.perm(m).cd.unwrap();
     let d = g.db.get(cd);
     let t = d.tags.clone();
@@ -2180,7 +2183,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Bowmasters) && !opps.is_empty() {
         // "deals 1 damage to any target": chosen as it went on the stack (`etb_once_choice`), checked again as it resolves
         // (CR 608.2b: with its target gone the damage is not dealt; the amass is not targeted and still happens)
-        if let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Bowmasters)? {
+        if let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Bowmasters, stored.take())? {
             bowmasters_apply(g, p, m, &ch)?;
         }
         amass(g, p, 1)?;
@@ -2188,7 +2191,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if let Some(r) = t.str(Tag::Rem)
         && t.has(Tag::Etb)
         && !rem_is_static(r)
-        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Removal)?
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Removal, stored.take())?
         && let Some(x) = ch.perm(0)
     {
         crate::engine::removal::etb_removal_apply(g, p, m, x)?;

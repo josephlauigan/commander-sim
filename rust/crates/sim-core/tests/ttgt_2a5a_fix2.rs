@@ -169,6 +169,17 @@ fn a_life_gain_drain_asks_which_opponent_with_two() {
     assert_eq!(g.player(P1).life + g.player(P2).life, 77);
 }
 
+// ---------------------------------------------------------------------------------------------------------- F6
+/// an `EtbOnce` item takes the choice stored for it at entry: the untargeted effects it runs cannot read it
+#[test]
+fn etb_once_takes_its_stored_choice_at_entry() {
+    let mut g = game(false);
+    let m = put(&mut g, P0, "Grave Titan");
+    g.trig_choice = Some(Box::new(TrigChoice::none()));
+    sim_core::engine::zones::etb_once(&mut g, P0, m).unwrap();
+    assert!(g.trig_choice.is_none(), "the stored choice is taken when etb_once starts");
+}
+
 // ---------------------------------------------------------------------------------------------------------- S2
 /// a removal-enters card that also has an untargeted effect from `etb_triggers`' other tags (here a Scryfall-sourced
 /// Treasure tag) and no legal removal target: the item stays and the untargeted effect happens (CR 603.3d removes only
