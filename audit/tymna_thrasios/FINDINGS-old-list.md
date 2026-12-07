@@ -4,7 +4,7 @@
 
 The list is Scion v1 minus Scion, Ancient Copper Dragon, Korvold and Prismari, plus Fierce Guardianship, Deflecting
 Swat and Deadly Rollick (`decklists/JD/thanos-five-colour-turbo.md`). Thanos took Scion's seat, plan file and tests on
-2026-10-30. Scion's history is in `audit/scion/`.
+2026-10-30. Scion's history is in `audit/scion_retired/`.
 
 ## 2026-11-04: AI change, not simulated: Ragavan's exiled card no longer counts as a card in hand
 Ragavan, Nimble Pilferer's exiled card waits in the hand for the turn (the engine's way to let it be cast). Counting

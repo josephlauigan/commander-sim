@@ -110,7 +110,7 @@ fn iron_man_puts_the_counter_on_the_creature_the_person_picks() {
 // ------------------------------------------------------------------ Korvold, Fae-Cursed King
 #[test]
 fn korvold_enter_trigger_sacrifices_what_the_person_picks() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let ring = perm(&mut g, P0, "Sol Ring");
     g.player_mut(P0).treasures = 1;
     let log = person(&mut g, |r| if r.prompt.starts_with("Korvold") { Some(text(r, "Sol Ring")) } else { None });
@@ -123,7 +123,7 @@ fn korvold_enter_trigger_sacrifices_what_the_person_picks() {
 
 #[test]
 fn korvold_attack_trigger_can_sacrifice_a_treasure_or_a_land() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let k = perm(&mut g, P0, "Korvold, Fae-Cursed King");
     g.player_mut(P0).treasures = 1;
     let forest = lands(&mut g, P0, "Forest", 1, false)[0];
@@ -141,7 +141,7 @@ fn korvold_attack_trigger_can_sacrifice_a_treasure_or_a_land() {
 // ------------------------------------------------------------------ Kura, the Boundless Sky
 #[test]
 fn kura_dies_the_person_chooses_the_mode_and_the_lands() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let kura = perm(&mut g, P0, "Kura, the Boundless Sky");
     let lands_in_lib = |g: &Game| g.player(P0).library.iter().filter(|&&c| g.db.get(c).land).count();
     let hand_lands = |g: &Game| g.player(P0).hand.iter().filter(|&&c| g.db.get(c).land).count();
@@ -164,7 +164,7 @@ fn kura_dies_the_person_chooses_the_mode_and_the_lands() {
 
 #[test]
 fn kura_dies_the_person_may_take_the_spirit_when_the_ai_would_fetch_lands() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let kura = perm(&mut g, P0, "Kura, the Boundless Sky");
     lands(&mut g, P0, "Forest", 3, false);
     let log = person(&mut g, |r| if r.prompt.contains("choose one") { Some(text(r, "Spirit")) } else { None });
@@ -287,7 +287,7 @@ fn voidborn_drains_the_opponent_the_person_picks() {
 // ------------------------------------------------------------------ Sylvan Library
 #[test]
 fn sylvan_library_the_person_chooses_two_cards_and_pays_or_puts_back() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Sylvan Library");
     g.active = Some(P0);
     let hand0 = g.player(P0).hand.len();
@@ -310,7 +310,7 @@ fn sylvan_library_the_person_chooses_two_cards_and_pays_or_puts_back() {
 
 #[test]
 fn sylvan_library_put_back_goes_on_top_and_declining_draws_nothing_extra() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Sylvan Library");
     g.active = Some(P0);
     let hand0 = g.player(P0).hand.len();
@@ -325,7 +325,7 @@ fn sylvan_library_put_back_goes_on_top_and_declining_draws_nothing_extra() {
     assert_eq!(g.player(P0).life, 40, "{}", dump(&log));
     assert_eq!(g.player(P0).hand.len(), hand0 + 1, "two of the three cards went back: {}", dump(&log));
     // a second turn's draw with "no" to the question draws just the one
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Sylvan Library");
     g.active = Some(P0);
     let hand0 = g.player(P0).hand.len();

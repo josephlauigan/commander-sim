@@ -1008,9 +1008,10 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
-    "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
-    "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
+    "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
+    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
+    "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
+    "karn_gilded: Teferi's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger target is pending.
     "gix: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
@@ -1065,7 +1066,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "a person is not offered the \"may\": the trigger runs through a window that never asks a person, so the card is always taken (once each turn); a small known limit of The Reaper (audit/karn_gilded/FINDINGS.md), not a false alarm",
     ),
     (
-        "urdragon: Goldspan Dragon (Combat)",
+        "scion: Goldspan Dragon (Combat)",
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
     (
@@ -1107,6 +1108,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
+        "emet_selch: Volrath's Stronghold",
+        "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
+    ),
+    (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
@@ -1115,9 +1120,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: a stub record, its loyalty abilities are unparsed, so the driven moments never offer them (CM-obnixilis)"),
-    ("emet_selch: Volrath's Stronghold", "Partial: its {1}{B},{T} ability is not offered in the driven moments (ticket)"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
-    ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
         "karn_gilded: Reaper King",
         "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",

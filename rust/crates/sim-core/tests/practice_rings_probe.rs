@@ -32,7 +32,7 @@ const P1: PlayerId = PlayerId(1);
 /// the decks with Rings of Brighthearth (karn, thanos) or Peter Parker's Camera (sauron) first, then the rest: a card
 /// added to any of them later is covered too
 const DECKS: &[&str] =
-    &["karn", "alela", "cloud", "galadriel", "sheoldred", "emet_selch", "tymna_thrasios", "urdragon", "yshtola"];
+    &["karn", "alela", "cloud", "galadriel", "sheoldred", "emet_selch", "tymna_thrasios", "scion", "yshtola"];
 
 /// where the ability is used from
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -436,13 +436,13 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("urdragon: Elven Chorus #0", "engine4-practice: Rings copy not offered by the person path"),
-    ("urdragon: Kiki-Jiki, Mirror Breaker #0", "engine4-practice: probe lacks a nonlegendary copy target"),
+    ("scion: Elven Chorus #0", "engine4-practice: Rings copy not offered by the person path"),
+    ("scion: Kiki-Jiki, Mirror Breaker #0", "engine4-practice: probe lacks a nonlegendary copy target"),
     (
         "tymna_thrasios: Basalt Monolith #0",
         "\"start the loop\": a table shortcut standing for the whole Basalt Monolith + Rings loop (each pass of it is a real activation Rings copies, see play_rings.rs); not an ability itself",
     ),
-    ("urdragon: Niv-Mizzet, the Firemind #0", "a setting (where its pings go), not an ability"),
+    ("scion: Niv-Mizzet, the Firemind #0", "a setting (where its pings go), not an ability"),
     (
         "emet_selch: Bolas's Citadel #0",
         "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",

@@ -1,4 +1,4 @@
-//! The Ur-Dragon deck's three infinite combos (`data/spellbook/urdragon.json`, `included`), as `combos::Combo`s with
+//! The Ur-Dragon deck's three infinite combos (`data/spellbook/scion.json`, `included`), as `combos::Combo`s with
 //! declared steps (`combos::Step`, the pattern of `t6_combos_godo.rs`): each step has the answer window that fits it,
 //! an answered step stops the combo (the pieces already played stay), and once the last answerable step passes the
 //! loop is not played out but resolved by the combo's `finish`. The steps pay their own mana (so `mana` is empty);
@@ -66,8 +66,8 @@ const REGROWTH: &str = "Regrowth";
 /// p is The Ur-Dragon deck's seat: the raw key, not `ai::hand_key` (which is "" for it: the deck has no hand-written AI).
 /// The first expression of every branch that exists for this deck's Garth line and free drop, so a game with no such
 /// seat plays exactly as before.
-pub fn urdragon_seat(g: &Game, p: PlayerId) -> bool {
-    &*g.player(p).key == "urdragon"
+pub fn scion_seat(g: &Game, p: PlayerId) -> bool {
+    &*g.player(p).key == "scion"
 }
 
 /// p's turn, before combat: a line that wins by attacking with hasty tokens needs a combat still to come
@@ -120,7 +120,7 @@ pub fn garth_line_alive(g: &Game, p: PlayerId) -> bool {
 /// tutor in hand (Demonic or Vampiric; Worldly Tutor finds only creatures) that can fetch whichever of the two is still
 /// in the library. Stricter than `garth_line_alive`: a Spark Double spent on Garth gives up the best creature's copy.
 pub fn spark_garth_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    if !urdragon_seat(g, p) {
+    if !scion_seat(g, p) {
         return None;
     }
     let garth = card_garth(g, p)?;
@@ -155,7 +155,7 @@ pub const SPARK_HOLD_DANGER: f64 = 1.0;
 /// `next_turn_mana`) or in the library with a tutor of its own, never on the battlefield (then `spark_garth_target`
 /// decides, with the same near test, so the hold never outlives Garth's arrival).
 pub fn spark_hold_shape(g: &Game, p: PlayerId) -> bool {
-    if !urdragon_seat(g, p) || card_garth(g, p).is_some() || !line_near(g, p) {
+    if !scion_seat(g, p) || card_garth(g, p).is_some() || !line_near(g, p) {
         return false;
     }
     let garth_hand = in_hand(g, p, GARTH);
@@ -167,7 +167,7 @@ pub fn spark_hold_shape(g: &Game, p: PlayerId) -> bool {
         let worldly = u32::from(tutor("Worldly Tutor"));
         let other_missing = u32::from(in_hand(g, p, TWINFLAME).is_none())
             + u32::from(bf(g, p, SEASON).is_none() && in_hand(g, p, SEASON).is_none());
-        // The plan's wish rows send a tutor to Garth only once Doubling Season is out (`out:`, data/plans/urdragon.toml;
+        // The plan's wish rows send a tutor to Garth only once Doubling Season is out (`out:`, data/plans/scion.toml;
         // the Terror and Goldspan row comes before the line), so with Season only in hand the tutor fetches a Dragon.
         if !in_lib(g, p, GARTH) || bf(g, p, SEASON).is_none() || other_missing + 1 > any + worldly {
             return false; // Garth is dead (graveyard, exile, phased out, elsewhere) or no castable tutor is left for it

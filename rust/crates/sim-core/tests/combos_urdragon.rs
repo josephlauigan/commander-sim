@@ -16,7 +16,7 @@ const MIIRYM: &str = "Miirym + Astral Dragon + Doubling Season";
 const GARTH: &str = "Garth One-Eye + Twinflame + Spark Double + Doubling Season";
 
 fn tbl_with(seed: u64) -> Game {
-    let mut g = table_with(&["urdragon", "seph"], seed, 40);
+    let mut g = table_with(&["scion", "seph"], seed, 40);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     // the Ur-Dragon out of the command zone: its eminence would take {1} off Astral Dragon

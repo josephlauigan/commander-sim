@@ -259,11 +259,10 @@ fn every_choice_of_the_owned_decks_is_asked_of_a_person() {
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
+    "emet_selch: Donate", // not modelled yet: an Unmodeled record, so the target player and the permanent it gives are not asked of a person until its engine work.
+    "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
     "sheoldred: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
     "sheoldred: Undying Malice", // Unmodeled: its return-on-death effect and target choice are unparsed.
-    "emet_selch: Donate", // Unmodeled: the control-change effect and its target choice are unparsed.
-    "emet_selch: Thought Scour", // Full-auto: the compiled "target player mills two cards" picks the player for the person; found 2026-12-06 (new in the list), ticket.
-    "urdragon: Temple of the Dragon Queen", // the reveal-a-Dragon choice as it enters is made for the person (found 2026-12-06, not touched by the Emet list change).
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -281,7 +280,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
     (
-        "urdragon: Maelstrom of the Spirit Dragon",
+        "scion: Maelstrom of the Spirit Dragon",
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
     (

@@ -90,9 +90,9 @@ fn retired_decks() -> Vec<RawDeck> {
             include_str!("../../../../decklists/pool/retired/sephiroth-fs-wipe-steal.md"),
         ),
         // --- thanos: JD's Scion deck, retired 2026-10-30 (Thanos took its seat): the tests of Scion's card code
-        // (t6_scion.rs, t6_combos_scion.rs) still seat it with its real list, and that code still keys on "scion"
+        // (t6_scion.rs, t6_combos_scion.rs) still seat it with its real list, and that code still keys on "scion_retired"
         listed(
-            "scion",
+            "scion_retired",
             "Scion",
             "Scion of the Ur-Dragon",
             "WUBRG",
@@ -101,6 +101,8 @@ fn retired_decks() -> Vec<RawDeck> {
         // JD's Karn and Ur-Dragon decks, retired 2026-11-05 (their cards went to the new Thanos deck and the binder): the
         // tests of their card code still seat them with their real lists (decklists/pool/retired/); no deck AI or plan
         // keys on these keys any more
+        // (the `scion` entry below is shadowed by the live deck: decks() puts JD's decks first and deck() takes the first
+        // match, so it is never seated)
         listed(
             "karn",
             "Karn",
@@ -109,7 +111,7 @@ fn retired_decks() -> Vec<RawDeck> {
             include_str!("../../../../decklists/pool/retired/karn-colorless-artifacts.md"),
         ),
         listed(
-            "urdragon",
+            "scion",
             "The Ur-Dragon",
             "The Ur-Dragon",
             "WUBRG",

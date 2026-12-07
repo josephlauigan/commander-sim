@@ -27,7 +27,7 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
   `sim-core/tests/ai_eldrazi_monument.rs::a15_three_rounds_on_the_deck_table`) and one difference from the design (the
   Liliana emblem makes 3 Zombies, then 6, by the Oracle text).
 - **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit`: the body and "can't be countered" are modelled; annihilator 6 is a keyword not modelled, and the status line lists the extra-turn cast trigger, protection from coloured spells and the graveyard shuffle among the clauses not built. Also,
-  `data/plans/urdragon.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
+  `data/plans/scion.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
   not start (stopped 2026-12-03).
 - **Triskelion** left the Thraximundar list on 2026-12-03; Scuttlemutt replaced it. The engine's combo catalogue still has a
   Mikaeus + Triskelion entry (`rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
@@ -239,11 +239,11 @@ Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI
 
 ## Ur-Dragon
 
-Deck document: `decklists/JD/urdragon_dragons.md`.
+Deck document: `decklists/JD/scion_dragons.md`.
 
 ### Header row
 
-- Deck key `urdragon`, tier T5; findings in `audit/urdragon/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/urdragon.toml`
+- Deck key `scion`, tier T5; findings in `audit/scion/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/scion.toml`
 
 ### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
 

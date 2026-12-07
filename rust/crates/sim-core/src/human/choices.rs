@@ -10,7 +10,7 @@ use crate::cards::Types;
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
 use crate::engine::repl;
-use crate::engine::values::{etgh, protected_from, untargetable};
+use crate::engine::values::{etgh, protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
@@ -90,7 +90,7 @@ pub fn choose(
     data: Option<Value>,
 ) -> Res<Option<usize>> {
     let Some(h) = human_of(g, p) else { return Ok(if cancel.is_some() { None } else { Some(0) }) };
-    if g.trig_probe {
+    if g.trig_probe && !g.trig_choosing {
         // a question to a person while the engine only probes whether a hook triggers: the hook asks before its window.
         // The probe ends here as "it triggers"; the question comes once, as the trigger resolves (and the audit lists it)
         let (src, controller) = g.trig_ctl.map_or((None, p), |(s, q)| (Some(s), q));
@@ -450,7 +450,9 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
             if x.phased || !(g.is_creature(m) || pw) {
                 continue;
             }
-            if (x.owner != p && untargetable(g, m)) || (!colours.is_empty() && protected_from(g, m, colours)) {
+            // shroud (the keyword, Lightning Greaves, Whispersilk Cloak) stops its controller too; hexproof does not
+            let hidden = if x.owner == p { untargetable_by_its_controller(g, m, colours) } else { untargetable(g, m) };
+            if hidden || (!colours.is_empty() && protected_from(g, m, colours)) {
                 continue;
             }
             out.push(Target::Perm(m));

@@ -1,6 +1,6 @@
 # Engine limits ledger
 
-One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (urdragon, sheoldred,
+One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, sheoldred,
 trostani, tymna_thrasios, karn_gilded, karn_reforged, gix, emet_selch), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `rust/crates/sim-core/tests`, each deck's `audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
@@ -8,7 +8,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`data/decks.json` `pool`) that the deck plays against at one of its own tiers (`data/my_decks.toml`; sheoldred, emet_selch and
-trostani t3-t4, karn_gilded, karn_reforged and gix t4-t5, tymna_thrasios t5-t6, urdragon t5). A pool deck's card reaches by the
+trostani t3-t4, karn_gilded, karn_reforged and gix t4-t5, tymna_thrasios t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 
 How to read a bullet:
@@ -68,7 +68,7 @@ person activation):
   ticket (plan item 3a). Source: `practice_ability_probe.rs:223`.
 - PA-blackgate - The Black Gate: no person activation in the driven state. Decks: sheoldred (Partial). Status: open; plan item 2c.
   Source: `practice_ability_probe.rs:215`.
-- PA-sarkhan - Sarkhan, Dragonsoul: no person activation in the driven state. Decks: urdragon (Partial). Status: open; plan item
+- PA-sarkhan - Sarkhan, Dragonsoul: no person activation in the driven state. Decks: scion (Partial). Status: open; plan item
   2c. Source: `practice_ability_probe.rs:216`.
 - PA-liliana-lh - Liliana, the Last Hope: only her -2 is compiled, and `dsl::human_abilities` offers activated abilities only, so a
   person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
@@ -91,7 +91,7 @@ Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX
 - PT-unprobed - sixteen cards the trigger probe cannot drive, each with its reason (cards not modelled, or a trigger the driven
   moments never fire): Eye of Ugin, Hall of Echoes, Thespian's Stage, Karn Living Legacy, Ulamog the Defiler, Ulamog the Infinite
   Gyre, Emet-Selch of the Third Seat, Dralnu, Liliana the Last Hope, Varragoth, Nicol Bolas, The Black Gate, Sarkhan Dragonsoul,
-  Reaper King, The Mind Stone, The Soul Stone. Decks: karn_reforged, emet_selch, gix, karn_gilded, sheoldred, urdragon. Status:
+  Reaper King, The Mind Stone, The Soul Stone. Decks: karn_reforged, emet_selch, gix, karn_gilded, sheoldred, scion. Status:
   open. The probe cannot see a person path for them. Source: `practice_trigger_probe.rs:1083-1136`.
 
 Choices made by the AI for the person (`practice_choice_probe.rs` TO_FIX, lines 261-264):
@@ -102,10 +102,10 @@ Choices made by the AI for the person (`practice_choice_probe.rs` TO_FIX, lines 
 
 Other practice gaps:
 - PR-chorus - Elven Chorus: the person path does not offer Rings of Brighthearth's copy. Decks: none of the eight (Rings is in
-  tymna_thrasios, Chorus in urdragon). Status: open, low priority. Source: `practice_rings_probe.rs:439`.
+  tymna_thrasios, Chorus in scion). Status: open, low priority. Source: `practice_rings_probe.rs:439`.
 - PX-agent - a person's search (tutor, land ramp, land to hand, Unmarked Grave, Entomb, Buried Alive) returns before
   `agent_for` is checked, so under an opposing Opposition Agent the person keeps the card the Agent should take; the AI path honours
-  it. Decks: emet_selch (Unmarked Grave), urdragon (Entomb, Buried Alive), at the t4 and t5 tables that hold the Agent. Status:
+  it. Decks: emet_selch (Unmarked Grave), scion (Entomb, Buried Alive), at the t4 and t5 tables that hold the Agent. Status:
   accepted by JD 2026-12-02 (Liliana package, limit L9 of the Repentant note); plan item 2d proposes a fix. Source:
   `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; audit/emet_selch/FINDINGS.md:209.
 - PX-cancel - "cancel" ends the session and `yes_no` falls back to "yes" after five invalid answers, so cancel is not "no" on an
@@ -138,7 +138,7 @@ Other practice gaps:
 - PX-bmc - Black Market Connections asks a person for its modes after the response window. Decks: sheoldred. Status: open (named
   "practice only" in the findings, no acceptance). Source: audit/sheoldred/FINDINGS.md:122.
 - PX-theorist-ward - the Theorist's practice -2 pays ward per target in a per-target loop, so one unpaid ward cannot counter the
-  whole ability (the same root as the ward limit in the rules section). Decks: urdragon (The Theorist, Jace Beleren). Status:
+  whole ability (the same root as the ward limit in the rules section). Decks: scion (The Theorist, Jace Beleren). Status:
   accepted by JD 2026-11-21 (engine-wide, three ignored tests); plan item 2f proposes the fix. Source: `theorist_adversarial.rs:265,279,292`.
 - PX-hydra - Trostani: a person with several counter effects is asked the order once for each creature Guiding Hydra's trigger
   touches (T16), and a trigger with nothing to do is not put on the stack, so a person cannot respond to it (T17). Decks: trostani.
@@ -166,6 +166,49 @@ Trigger order and timing:
   `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; audit/trostani/FINDINGS.md:216.
 - T6c - a targeted trigger with no legal target when the batch began that gains one mid-batch (CR 603.3d) is not probed on the fast
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
+- T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
+  (CR 601.2c, 603.3c, 603.3d, 608.2b). Step 2a-5a (the core) adds `engine/choice.rs` (`TrigChoice`, `Spec`, `Slot`), the
+  `stack::target_window` helper, the choose pass after the person orders their triggers, the mirror on `StackItem.ctx.target`,
+  and the `Game::ttgt_full` flag (off: the no-response path chooses as the trigger resolves, with the changes listed below), and converts 16
+  exemplar hooks (`impls/push_choice.rs`). The other targeted and modal hooks (143 cards) sit in `tests/push_choice_exempt.txt`
+  as `pending 2a-5:` until the sweep PRs 2a-5b to 2a-5i; the flip PR (2a-5z) sets the flag and asserts none is left. Named limits
+  accepted by JD: L1 a graveyard-card target that leaves and returns while the trigger waits is the same card (no zone-change
+  identity for cards); L2 a copy keeps its original's targets (a person is not offered new ones, step 2d; the AI never takes
+  them); L3 "becomes the target" effects (ward, Phantasmal Image) on a hand-written trigger's targets stay at resolution until 2f;
+  L4 retargeting a hand-written trigger: the AI's Redirect Lightning still redirects only compiled abilities and a person's
+  Deflecting Swat finds no new target for one (`protect.rs:85`); L5 an `EtbOnce` item bundles a card's tag-driven enter abilities
+  into one stack item (CR 608.2b and 603.3d applied per ability inside it); L6 Outlaws' Merriment's random mode is drawn at
+  resolution (in no deck). Status: in progress (2a-5a core built). Source: audit/gix/FINDINGS.md "T-tgt".
+  **With `ttgt_full` off the no-response path still changes** (each is a correction or an intended conversion, none is a
+  chooser bug, so a same-seed run differs from before the PR on these and only these): (1) Terror of the Peaks and Forerunner
+  of the Legion token triggers are queued one per token; they ran inline inside the token-making effect, and now resolve after
+  it, with Panharmonicon repeats, in batch order; (2) state-based actions run between the enters triggers of one source for
+  different entering permanents (rule below); (3) five source-presence guards are gone (Vito, Enduring Tenacity, Witch of the
+  Moors, Forerunner, Smaug: a trigger already on the stack resolves though its source left, CR 113.7a) and so is Smaug's
+  zero-Treasure guard (no intervening if, CR 603.4); (4) Smaug and Orcish Bowmasters mark damage on a survivor, where the old
+  code expected the target to die; (5) `human::choices::damage_targets` leaves out the controller's own shrouded creature (the
+  helper is shared with callers that are not converted); (6) the shared `targetable_by` reads the controller of the trigger
+  (Reaper King, The Reaper, Dread Tiller); (7) an AI pick that is not a legal target (Leyline of Sanctity, Shalai, shroud, protection
+  from the source's colour; the two the 60-seed census found, Clavileño's and Forerunner's, were the controller's own creatures)
+  now goes to a legal opposing target, or, when the picker finds none, the trigger is skipped (the AI's legacy skip until the
+  flip, where `force_legal` takes over; Orcish Bowmasters and Smaug name only an opponent's creature or planeswalker, never
+  their controller's own permanent); before it was dealt to the illegal target. The same-seed and speed checks of
+  the design (`/tmp/handoff/pr4/inert.sh`; all-decks CPU ratio at most 1.03, gix t4 look-ahead at most 1.05) are to be run
+  and their differences attributed to this list. The state-based-action rule, as of the last commit of the core
+  (e05ae470): `resolve_batch` runs `check_state` between two enters triggers of one source and controller for different entering
+  permanents; its reach is every `Call::Etb` hook (Etb and LandEnters, any "whenever a creature enters" hook with several
+  entrants from one source, Haliya), not only the per-token queues; Panharmonicon repeats for one permanent are excluded. It is
+  narrower than CR 704.3 (F5). Tickets from the final review of 2a-5a: F1 `EtbOnce` removal slot is `Slot::one` for a mandatory
+  target (before the flip); F2 `Spec::force_legal`: modal "any number" may choose zero modes (CR 603.3c), and it needs a least-bad
+  order (flip); F3 the flip's choose pass in `triggered_now`: fill `trig_pending`, index 0 first, the per-ability split of a
+  multi-ability hook, `EtbOnce`, the fast path's statistics and RNG (flip); F4 Terror of the Peaks re-reads "you control", creature
+  and power as it resolves (CR 603.4; T6s class); F5 state-based actions between every two resolutions and before priority
+  (CR 704.3) are an engine-wide gap, not only here (priority runs none): measure at a baseline; also the audit-only ghost slots
+  break the adjacency test, so an SBA can be skipped that production runs; F6 closed (`etb_once` takes the stored choice at
+  entry); F7 the design's P11 classification of the 34 inline engine windows and the generic fizzle and asked-once sweeps
+  (before the sweeps scale); F8 the mirror (`ctx.target`, `ctx.face`) for case-4 inline items outside a batch; F9 `player_legal`
+  ignores colour hexproof (Veil of Summer); F10 `TrigChoice::sync_mirror` can duplicate a target when a retarget moves the first
+  mirror to another target already chosen (reachable only through L4).
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
   Gleaming Splendor's part is FIXED (branch engine-splendor-t6b-2026-12-06): it had been wrong in both directions (two cards
@@ -187,7 +230,7 @@ Trigger order and timing:
 - T-extra-turn-stamp - same root as TURNSTAMP (below): `Game::turn_stamp` is round and active player only, so any extra turn a
   seat takes right after its own turn (Time Warp, Emrakul, the Aeons Torn) reuses the previous turn's per-turn counters, not only
   loyalty: the draw count `draw_n` stays at its old value, so Splendor's "second card each turn" misses on the later turn.
-  Decks: urdragon (Emrakul, the Aeons Torn), any pool deck with extra turns; Splendor in karn_gilded when an opponent takes one.
+  Decks: scion (Emrakul, the Aeons Torn), any pool deck with extra turns; Splendor in karn_gilded when an opponent takes one.
   Pre-existing; it touches every per-turn counter and is not changed here. Status: ticket. Source:
   `adv_splendor_events.rs` `consecutive_extra_turns_start_a_new_draw_count` (ignored).
 - T6r-valakut-bounce - Valakut Exploration's pile is per player and card id, so a card played from it and bounced to hand the same
@@ -222,22 +265,22 @@ Trigger order and timing:
   Artist and Zulaport Cutthroat, among the three sacrificed: the earlier sees one death fewer, 5 drains instead of 6; reached by karn_reforged at t5
   against yawgmoth-mono-black-aristocrats only; ignored test `adv_lili2_emrakul.rs` `ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw`). Status: accepted by JD 2026-11-25 for The Reaper and Dread Tiller only; open
   for the others; ticket; plan item 2g. Source: `adv_e2.rs:564,584,594,433,958`; audit/karn_gilded/FINDINGS.md:34-37.
-- BAHAMUT - Summon: Bahamut counted its stats twice (`bahamut_enters` ran in the probe as well as the resolution). Decks: urdragon.
+- BAHAMUT - Summon: Bahamut counted its stats twice (`bahamut_enters` ran in the probe as well as the resolution). Decks: scion.
   Status: fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/engine-plan-opus.md:110.
 - UD-attack - The Ur-Dragon's attack trigger checks `owner` and `live` before its window, so the trigger was lost when the Dragon was
   removed in response (the draw engine of JD's commander), and it recounted the Dragons when it resolved, so a Dragon token exiled in
-  response shifted the count. Decks: urdragon. Status: fixed on the unmerged branch `urdragon-ur-attack-fix` (not in PR3 or PR4):
+  response shifted the count. Decks: scion. Status: fixed on the unmerged branch `urdragon-ur-attack-fix` (not in PR3 or PR4):
   the trigger resolves independently of its source and counts the Dragons that attacked, through a new opt-in `attack_counts` slot
   (d95c711f, 2026-11-26, and the adversarial-test commit 8489d74b); not merged; plan item 1d. Source: `impls/t45_urdragon.rs:255-259`;
   `git show urdragon-ur-attack-fix:audit/urdragon/FINDINGS.md` (2026-11-26 entry).
 - UD-L1 - the attack narrowing is made when the attack trigger is dispatched, not at the declaration, so attack payloads written as
-  inline code or compiled DSL triggers (`combat.rs:687-709`) can act before it; rare in this deck. Decks: urdragon. Status: accepted
+  inline code or compiled DSL triggers (`combat.rs:687-709`) can act before it; rare in this deck. Decks: scion. Status: accepted
   by JD 2026-11-26 (on the unmerged branch `urdragon-ur-attack-fix`, audit/urdragon/FINDINGS.md:160). Source: that branch's FINDINGS.
 - UD-L2 - a Firebender Ascension copy of the trigger recomputes the narrowing when the Ascension's own trigger resolves, instead of
-  copying the original trigger's list (two ignored tests). Decks: urdragon. Status: accepted by JD 2026-11-26 (same source). Source: that
+  copying the original trigger's list (two ignored tests). Decks: scion. Status: accepted by JD 2026-11-26 (same source). Source: that
   branch's FINDINGS:160; commit 8489d74b.
 - UD-1 - practice gap: a person cannot choose a legal Aura for The Ur-Dragon's "put a permanent card onto the battlefield" (`ur_attack`
-  excludes every Aura; the comment is wrong under CR 303.4f); the AI leaving an Aura is fine. Decks: urdragon. Status: ticket (JD
+  excludes every Aura; the comment is wrong under CR 303.4f); the AI leaving an Aura is fine. Decks: scion. Status: ticket (JD
   2026-11-26; on the unmerged branch). Source: that branch's FINDINGS:161; the ignored test `human_may_put_aura_onto_existing_legal_creature`.
 - UD-2 - `magda_attack` (`impls/t6_legends2.rs`) has the same early return on the source leaving that `ur_attack` had. Decks: Magda,
   Brazen Outlaw is in no deck of the eight; it is in prosper-rakdos-exile-treasure, so it reaches emet_selch, gix, karn_gilded,
@@ -245,10 +288,10 @@ Trigger order and timing:
   branch's FINDINGS:161.
 - UD-3 - other attack hooks count their attackers when they resolve instead of as the attack was declared and could adopt
   `attack_counts`, each after an Oracle check: `kindred_attack` (`impls/mine.rs`), `linden_attack` (`t45_heliod_zur.rs`), `t3.rs`
-  FableGoblin, `t0_giada.rs`, `titania.rs`, `t12_isshin.rs`, `cloud.rs`. Decks: urdragon (Isshin, by card name) and, as an opponent, Giada (aurelia-boros-extra-combats, t3: emet_selch, sheoldred, trostani)
+  FableGoblin, `t0_giada.rs`, `titania.rs`, `t12_isshin.rs`, `cloud.rs`. Decks: scion (Isshin, by card name) and, as an opponent, Giada (aurelia-boros-extra-combats, t3: emet_selch, sheoldred, trostani)
   and Titania (t3 and t4 pool decks); the other hooks were not looked up. Status: ticket (JD 2026-11-26; on the unmerged branch). Source: that branch's FINDINGS:161.
-- UD-4 - the guards on `hoard_etb` and `other_nontoken_dragon` read the battlefield when the trigger resolves. Decks: urdragon (Lathliss, Miirym) and, as an opponent at t5 (miirym-temur-dragons: Dragon's Hoard, Lathliss,
-  Miirym), gix, karn_gilded, karn_reforged, tymna_thrasios and urdragon. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
+- UD-4 - the guards on `hoard_etb` and `other_nontoken_dragon` read the battlefield when the trigger resolves. Decks: scion (Lathliss, Miirym) and, as an opponent at t5 (miirym-temur-dragons: Dragon's Hoard, Lathliss,
+  Miirym), gix, karn_gilded, karn_reforged, tymna_thrasios and scion. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
   that branch's FINDINGS:161.
 - HORN-AJANI - Herald's Horn looked at the top card too early, and Ajani Fells the Godsire added a lore counter in the probe. Decks:
   Herald's Horn is in edgar-markov-mardu-vampires, so it reaches emet_selch, gix, karn_gilded, karn_reforged, sheoldred and trostani as
@@ -264,7 +307,7 @@ Death, leaving play and replacement effects:
   Hordemaster, Butcher of Malakir). Decks: gix. Status: accepted by JD 2026-12-02 as an interim; fixed in PR3 (#452, open, commit
   3cf1a33c, "dying permanent's own trigger fires"). Source: audit/gix/FINDINGS.md:63-65; `adv_gix_d.rs:1166`.
 - SURV-RIP - surveil does not fire the graveyard event and puts cards into the graveyard under Rest in Peace; Gamble and Mardu
-  Charm discarded by hand and skipped the discard path. Decks: gix (Doom Whisperer's surveil; the card is still in the list), urdragon (Gamble), at tables with an
+  Charm discarded by hand and skipped the discard path. Decks: gix (Doom Whisperer's surveil; the card is still in the list), scion (Gamble), at tables with an
   opposing Rest in Peace. Status: surveil event and Gamble and Mardu Charm discards fixed in PR3 (#452, open); surveil under Rest in
   Peace fixed in PR3 (#452, 3bc42ea6); Gamble and surveil skipping Tergrid, Raven Man and Tinybones fixed in PR3. Source: `adv_gix_d.rs:412`;
   /tmp/handoff/opus-pr3-final.md:332.
@@ -305,7 +348,7 @@ Death, leaving play and replacement effects:
 Ward, protection, targeting:
 - WARD-ALL - ward is paid per target inside `engine/removal.rs` `apply_removal`, which returns success after an unpaid ward, so an
   unpaid ward counters only the warded target of a multi-target ability, and the AI picks the warded permanent although "up to one"
-  would let it skip it. Decks: urdragon (The Theorist), karn_gilded (Hexing Squelcher), karn_reforged (Emrakul, the Exigent Doom,
+  would let it skip it. Decks: scion (The Theorist), karn_gilded (Hexing Squelcher), karn_reforged (Emrakul, the Exigent Doom,
   ward). Status: accepted by JD 2026-11-21 (three engine-wide limits); plan item 2f fixes it together with the Karn Eldrazi ward limit. Source:
   `theorist_adversarial.rs:265,279,292`.
 - ELD-L7 - ward paid as the effect lands (the same root as the limit above), for Ulamog and Emrakul. Decks: karn_reforged. Status:
@@ -315,10 +358,10 @@ Ward, protection, targeting:
   audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
 - PROT-RECHECK - `apply_removal` does not recheck protection from the spell's colour at resolution (Unsummon). Decks: none of the
   eight (Unsummon left the emet_selch list 2026-12-05). Status: open. Source: `cards_unsummon.rs:265`.
-- WALK-neut - walker options ignore `neutered`. Decks: urdragon, karn_reforged, karn_gilded, tymna_thrasios (walkers at a table with
+- WALK-neut - walker options ignore `neutered`. Decks: scion, karn_reforged, karn_gilded, tymna_thrasios (walkers at a table with
   an opposing effect). Status: accepted by JD 2026-11-21. Source: memory (theorist-map-bauble-swaps-2026-11-21).
 - TURNSTAMP - loyalty uses are stamped by round and seat, so a consecutive extra turn of the same seat is not a new turn and a
-  planeswalker used the turn before cannot activate on it. Decks: urdragon (Emrakul, the Aeons Torn's extra turn), karn_reforged
+  planeswalker used the turn before cannot activate on it. Decks: scion (Emrakul, the Aeons Torn's extra turn), karn_reforged
   (Emrakul, the Exigent Doom). Status: accepted by JD 2026-11-21 (loyalty stamp); proposed as limit L1 of the Karn Eldrazi build, not
   accepted; build it with the Emrakul card (plan item 3b). Source: `adv_molecule_man.rs:269`; `theorist_adversarial.rs:571,577`.
 
@@ -337,15 +380,15 @@ Casting, costs, mana:
 - STAGE2 - colour indicators are ignored when a card has no coloured mana cost (Dryad Arbor, Pact of Negation), "other" excludes by
   CardId not by name (Morcant's Loyalist), Intuition's search does not require different names, and cancelling an opponent's pile split
   loses the pile. Decks: as an opponent: Intuition (kraum-tymna-blue-breach-midrange, t6) and Dryad Arbor (rograkh-thrasios-creature-combo,
-  t6) reach tymna_thrasios; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, karn_reforged, urdragon at t5 and
+  t6) reach tymna_thrasios; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, karn_reforged, scion at t5 and
   tymna_thrasios at t5 and t6; Morcant's Loyalist is in lathril-golgari-elves (t1) and reaches none. The pile tutor's other users were
   not checked. Status: ticket. Source: `adv_stage2_filters.rs:183,194`; `adv_stage2_piles.rs:89,95,166`.
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
   Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; audit/trostani/FINDINGS.md:222-225.
-- REAPER-KING - Reaper King's selected target is absent from its stack context (hidden from responses and redirects), and Living Death
-  returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks: karn_gilded. Status: ticket;
-  plan item 2e. Source: `adv2_reaper_king.rs:576,590`.
+- REAPER-KING - Living Death returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks:
+  karn_gilded. Status: ticket; plan item 2e. Source: `adv2_reaper_king.rs:590`. Reaper King's selected target in its stack context
+  is closed by T-tgt step 2a-5a (the stack item carries it; `adv2_reaper_king.rs:576` passes).
 - DIAMOND-MARE - three bugs: `spell_has_color` ignores devoid (gains life for a colourless spell), a prepared Bloodletting cast fires no
   cast event and misses the Mare's life gain, and a fused Wear // Tear is read as red only. Decks: sheoldred (Diamond Mare, Leech
   Collector). Status: open. Source: `adv_diamond_mare.rs:313,338,593`.
@@ -410,7 +453,7 @@ Combat:
   ignored test says accepted, the findings say JD to accept; no date). Source: `adv_kr_model.rs:99`.
 - COMBAT-WALKER - planeswalker attacks are assigned after blockers, opponents' generic burn never aims at planeswalkers, damage to a
   noncreature planeswalker skips prevention and ward, and opponents over-value a walker whose ultimate reads as game-ending.
-  Decks: urdragon (Arzakon, Sarkhan), karn_reforged and tymna_thrasios (walkers). Status: accepted by JD 2026-11-23. Source:
+  Decks: scion (Arzakon, Sarkhan), karn_reforged and tymna_thrasios (walkers). Status: accepted by JD 2026-11-23. Source:
   audit/tymna_thrasios/FINDINGS.md:154-157.
 - KR-jitte - Umezawa's Jitte: no trigger for Pariah-redirected damage, Gisela's halving not applied, and the counters are added at once
   instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: karn_reforged. Status: open (the
@@ -587,15 +630,15 @@ tymna_thrasios (2) and karn_gilded (8):
 - CM-mindstone - The Mind Stone (Approximate): the stone never picks Infinite Guideline Station or The One Ring. Decks: karn_gilded.
   Status: open. Source: audit/karn_gilded/FINDINGS.md:30.
 
-urdragon (3), karn_reforged (9), gix (8):
+scion (3), karn_reforged (9), gix (5):
 - CM-emrakul-at - Emrakul, the Aeons Torn (Partial): annihilator 6, the extra-turn cast trigger, protection from coloured spells and the
-  graveyard shuffle are not modelled, and `data/plans/urdragon.toml` has no Sneak Attack rule for it. Decks: urdragon. Status: open;
+  graveyard shuffle are not modelled, and `data/plans/scion.toml` has no Sneak Attack rule for it. Decks: scion. Status: open;
   JD approved modelling annihilator and an AI rule 2026-12-03, work stopped; plan item 3b with the extra-turn stamp fix. Source:
   documents/engine-support.md (State on 2026-12-03).
-- CM-tantalite - Mox Tantalite (Partial): suspend 3 is not modelled. Decks: urdragon. Status: open; plan item 3b. Source:
+- CM-tantalite - Mox Tantalite (Partial): suspend 3 is not modelled. Decks: scion. Status: open; plan item 3b. Source:
   `cardgen audit --mine`.
 - CM-sarkhan - Sarkhan, Dragonsoul (Partial): the 1-damage-to-each-opponent-and-their-creatures ability is not modelled. Decks:
-  urdragon. Status: open; plan items 2c and 3b. Source: `cardgen audit --mine`.
+  scion. Status: open; plan items 2c and 3b. Source: `cardgen audit --mine`.
 - CM-klegacy - Karn, Living Legacy (Unmodeled): stub record, no abilities (PA-klegacy). Decks: karn_reforged. Status: open; plan item
   3a. Source: `cardgen audit --mine`.
 - CM-exigent - Emrakul, the Exigent Doom (was Partial): untap-all-lands cast trigger and ward--sacrifice three permanents are not
@@ -671,7 +714,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
   rocks-first priority names only Arcane Signet and Jet Medallion, and the AI never casts Yawgmoth's Will. Decks: sheoldred (Sign in Blood is now in emet_selch only; Yawgmoth's Will is in emet_selch and tymna_thrasios). Status: open (for JD to accept or fix). Source: audit/sheoldred/FINDINGS.md:122.
 - AI-numbers - provisional untuned AI constants: Tombstone Stairwell and Eldrazi Monument (MON-M, STW-L, accepted 2026-12-01), the Fire
   Crystal (accepted 2026-11-25), the Arzakon rules (accepted 2026-11-23), the Fblthp and Doomsday lines (accepted 2026-12-04), the Gix
-  and Karn Gilded plan files (open). Decks: emet_selch, karn_gilded, urdragon, tymna_thrasios, gix. Status: as listed. Source: the
+  and Karn Gilded plan files (open). Decks: emet_selch, karn_gilded, scion, tymna_thrasios, gix. Status: as listed. Source: the
   FINDINGS lines above.
 - AI-karn-r - the AI loops Thran Weaponry only when it kills the last opponent, with Unwinding Clock out, or with one Key held back;
   the AI uses Nevinyrral's Disk when the opponents lose clearly more, and spends Jitte counters only after blocks and in its own main
@@ -709,9 +752,9 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - TIDEBINDER - Tishana's Tidebinder's response skips every enters hook (LIL-F F1). Decks: none (no Tidebinder in any deck). Status:
   accepted by JD 2026-12-02. Source: audit/emet_selch/FINDINGS.md:206.
 - UD-garth - the Ur-Dragon AI's Garth One-Eye / Twinflame lethal-release limits (L1-L9), Twinflame's hold with no timeout, and the
-  Spark Double ordering gap. Decks: none of the eight hold Garth or Twinflame today; the release logic is keyed to the urdragon seat.
+  Spark Double ordering gap. Decks: none of the eight hold Garth or Twinflame today; the release logic is keyed to the scion seat.
   Twinflame is also in miirym-temur-dragons (t5) and kaalia-mardu-creature-cheat (t2); whether it reaches the t5 decks as an opponent
-  was not checked (see Open questions in the handoff). Status: open. Source: audit/urdragon/FINDINGS.md:315-328.
+  was not checked (see Open questions in the handoff). Status: open. Source: audit/scion/FINDINGS.md:315-328.
 - GIX-pr-only - L10 (cards exiled with permission held in the hand list), L-B (one taken card per card id), L-C (other raw-hand choosers
   can use an exiled card), L-D (Gitrog misses milled lands), L-E (discard triggers from a mana ability's cost resolve early). Decks:
   none of the eight. Status: accepted by JD 2026-12-02 (named in the PR text only). Source: audit/gix/FINDINGS.md:81-83.

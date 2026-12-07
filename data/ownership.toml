@@ -372,7 +372,8 @@ proxy = [
 ]
 missing = []
 
-[deck.urdragon]
+# 2026-12-06: deck key urdragon renamed to scion; ownership unchanged.
+[deck.scion]
 confirmed = "2026-12-06"
 have = [
   "Animate Dead",

@@ -787,7 +787,7 @@ fn braingeyser_through_garth() {
     // {X}{U}{U}: eight Islands are X = 6 bare, X = 7 with Sapphire Medallion
     for (reducer, x) in [(false, 6), (true, 7)] {
         let mut g =
-            table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+            table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
         g.player_mut(P0).hand.clear();
         let cmd = card(&g, "The Ur-Dragon");
         g.player_mut(P0).set_cmd_zone(cmd, false);

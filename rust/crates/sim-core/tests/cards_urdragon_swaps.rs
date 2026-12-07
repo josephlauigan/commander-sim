@@ -1,4 +1,4 @@
-//! Cards added to JD's `urdragon` deck on 11-14 whose model is compiled from the Oracle text: Niv-Mizzet, the Firemind
+//! Cards added to JD's `scion` deck on 11-14 whose model is compiled from the Oracle text: Niv-Mizzet, the Firemind
 //! and Utvara Hellkite. Each test checks the card's Oracle behaviour.
 
 use sim_core::ids::{PermId, PlayerId};
@@ -8,8 +8,7 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn tbl() -> Game {
-    let mut g =
-        table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
     g.active = Some(P0);
     g
 }

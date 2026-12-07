@@ -71,7 +71,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -86,7 +86,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/printings/veyran.txt",
     "data/python_hooks.txt",
     "data/realism",
@@ -140,7 +140,7 @@
     "data/spellbook/teysa-orzhov-aristocrats.json",
     "data/spellbook/trostani.json",
     "data/spellbook/tymna_thrasios.json",
-    "data/spellbook/urdragon.json",
+    "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
     "data/spellbook/yawgmoth-mono-black-aristocrats.json",
     "data/spellbook/yuriko-dimir-ninjas.json",
@@ -158,7 +158,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
@@ -265,7 +265,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -354,7 +354,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -434,7 +434,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -567,7 +567,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -582,7 +582,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/printings/veyran.txt",
     "data/python_hooks.txt",
     "data/realism",
@@ -636,7 +636,7 @@
     "data/spellbook/teysa-orzhov-aristocrats.json",
     "data/spellbook/trostani.json",
     "data/spellbook/tymna_thrasios.json",
-    "data/spellbook/urdragon.json",
+    "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
     "data/spellbook/yawgmoth-mono-black-aristocrats.json",
     "data/spellbook/yuriko-dimir-ninjas.json",
@@ -654,7 +654,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
@@ -756,7 +756,7 @@
     "cloud",
     "sheoldred",
     "thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -812,7 +812,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -884,7 +884,7 @@
     "audit/sheoldred/FINDINGS.md",
     "audit/trostani/FINDINGS.md",
     "audit/tymna_thrasios/FINDINGS.md",
-    "audit/urdragon/FINDINGS.md",
+    "audit/scion/FINDINGS.md",
     "data/audit.toml",
     "data/card_overrides.toml",
     "data/carddb.txt",
@@ -901,7 +901,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -1047,7 +1047,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -4016,38 +4016,38 @@
     "audit/rust-port/reference-commit.txt",
     "audit/rust-port/reference-sauron-t1-loose.txt",
     "audit/rust-port/rust-m5-sauron-t1-loose.txt",
-    "audit/scion",
-    "audit/scion/",
-    "audit/scion/.gitignore",
-    "audit/scion/2026-10-26-baseline",
-    "audit/scion/2026-10-26-baseline/",
-    "audit/scion/2026-10-26-baseline/goldfish-adaptive.txt",
-    "audit/scion/2026-10-26-baseline/goldfish-lookahead.txt",
-    "audit/scion/2026-10-26-baseline/pool-t6-lookahead.txt",
-    "audit/scion/2026-10-27-win-cap",
-    "audit/scion/2026-10-27-win-cap/",
-    "audit/scion/2026-10-27-win-cap/.gitignore",
-    "audit/scion/2026-10-27-win-cap/after",
-    "audit/scion/2026-10-27-win-cap/after/",
-    "audit/scion/2026-10-27-win-cap/after/realism-t0.txt",
-    "audit/scion/2026-10-27-win-cap/after/realism-t1.txt",
-    "audit/scion/2026-10-27-win-cap/after/realism-t2.txt",
-    "audit/scion/2026-10-27-win-cap/after/realism-t3.txt",
-    "audit/scion/2026-10-27-win-cap/after/realism-t4.txt",
-    "audit/scion/2026-10-27-win-cap/after/realism-t6.txt",
-    "audit/scion/2026-10-27-win-cap/before",
-    "audit/scion/2026-10-27-win-cap/before/",
-    "audit/scion/2026-10-27-win-cap/before/realism-t0.txt",
-    "audit/scion/2026-10-27-win-cap/before/realism-t1.txt",
-    "audit/scion/2026-10-27-win-cap/before/realism-t2.txt",
-    "audit/scion/2026-10-27-win-cap/before/realism-t3.txt",
-    "audit/scion/2026-10-27-win-cap/before/realism-t4.txt",
-    "audit/scion/2026-10-27-win-cap/before/realism-t6.txt",
-    "audit/scion/2026-10-27-win-cap/goldfish-adaptive.txt",
-    "audit/scion/2026-10-27-win-cap/goldfish-holdw0.txt",
-    "audit/scion/2026-10-27-win-cap/goldfish-lookahead.txt",
-    "audit/scion/2026-10-27-win-cap/pool-t6-lookahead.txt",
-    "audit/scion/FINDINGS.md",
+    "audit/scion_retired",
+    "audit/scion_retired/",
+    "audit/scion_retired/.gitignore",
+    "audit/scion_retired/2026-10-26-baseline",
+    "audit/scion_retired/2026-10-26-baseline/",
+    "audit/scion_retired/2026-10-26-baseline/goldfish-adaptive.txt",
+    "audit/scion_retired/2026-10-26-baseline/goldfish-lookahead.txt",
+    "audit/scion_retired/2026-10-26-baseline/pool-t6-lookahead.txt",
+    "audit/scion_retired/2026-10-27-win-cap",
+    "audit/scion_retired/2026-10-27-win-cap/",
+    "audit/scion_retired/2026-10-27-win-cap/.gitignore",
+    "audit/scion_retired/2026-10-27-win-cap/after",
+    "audit/scion_retired/2026-10-27-win-cap/after/",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t0.txt",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t1.txt",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t2.txt",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t3.txt",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t4.txt",
+    "audit/scion_retired/2026-10-27-win-cap/after/realism-t6.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before",
+    "audit/scion_retired/2026-10-27-win-cap/before/",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t0.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t1.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t2.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t3.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t4.txt",
+    "audit/scion_retired/2026-10-27-win-cap/before/realism-t6.txt",
+    "audit/scion_retired/2026-10-27-win-cap/goldfish-adaptive.txt",
+    "audit/scion_retired/2026-10-27-win-cap/goldfish-holdw0.txt",
+    "audit/scion_retired/2026-10-27-win-cap/goldfish-lookahead.txt",
+    "audit/scion_retired/2026-10-27-win-cap/pool-t6-lookahead.txt",
+    "audit/scion_retired/FINDINGS.md",
     "audit/seph",
     "audit/seph/",
     "audit/seph/.gitignore",
@@ -4596,19 +4596,19 @@
     "audit/tymna_thrasios/FINDINGS-old-list.md",
     "audit/tymna_thrasios/FINDINGS.md",
     "audit/tymna_thrasios/handoff.md",
-    "audit/urdragon",
+    "audit/scion",
     "audit/urdragon-pilgrim-paired-2026-11-26",
     "audit/urdragon-pilgrim-paired-2026-11-26/",
     "audit/urdragon-pilgrim-paired-2026-11-26/README.md",
     "audit/urdragon-pilgrim-paired-2026-11-26/old-vs-new.txt",
     "audit/urdragon-pilgrim-paired-2026-11-26/run.sh",
     "audit/urdragon-pilgrim-paired-2026-11-26/status.txt",
-    "audit/urdragon/",
-    "audit/urdragon/.gitignore",
-    "audit/urdragon/FINDINGS.md",
-    "audit/urdragon/sims-2026-11-24",
-    "audit/urdragon/sims-2026-11-24/",
-    "audit/urdragon/sims-2026-11-24/urdragon-paired.txt",
+    "audit/scion/",
+    "audit/scion/.gitignore",
+    "audit/scion/FINDINGS.md",
+    "audit/scion/sims-2026-11-24",
+    "audit/scion/sims-2026-11-24/",
+    "audit/scion/sims-2026-11-24/urdragon-paired.txt",
     "audit/veyran",
     "audit/veyran/",
     "audit/veyran/.gitignore",
@@ -4672,7 +4672,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -4687,7 +4687,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/printings/veyran.txt",
     "data/python_hooks.txt",
     "data/realism",
@@ -4741,7 +4741,7 @@
     "data/spellbook/teysa-orzhov-aristocrats.json",
     "data/spellbook/trostani.json",
     "data/spellbook/tymna_thrasios.json",
-    "data/spellbook/urdragon.json",
+    "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
     "data/spellbook/yawgmoth-mono-black-aristocrats.json",
     "data/spellbook/yuriko-dimir-ninjas.json",
@@ -4760,7 +4760,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool",
     "decklists/pool/",
     "decklists/pool/.gitignore",
@@ -5315,7 +5315,7 @@
     "rust/crates/sim-core/tests/deck_fixture/",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
     "rust/crates/sim-core/tests/deck_fixture/mod.rs",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json",
+    "rust/crates/sim-core/tests/deck_fixture/scion.json",
     "rust/crates/sim-core/tests/doomsday.rs",
     "rust/crates/sim-core/tests/doomsday_led.rs",
     "rust/crates/sim-core/tests/doomsday_novel.rs",
@@ -5662,7 +5662,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -5677,7 +5677,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/printings/veyran.txt",
     "data/python_hooks.txt",
     "data/realism",
@@ -5731,7 +5731,7 @@
     "data/spellbook/teysa-orzhov-aristocrats.json",
     "data/spellbook/trostani.json",
     "data/spellbook/tymna_thrasios.json",
-    "data/spellbook/urdragon.json",
+    "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
     "data/spellbook/yawgmoth-mono-black-aristocrats.json",
     "data/spellbook/yuriko-dimir-ninjas.json",
@@ -5749,7 +5749,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
@@ -5848,7 +5848,7 @@
     "sisay-legends-toolbox",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/--bin commander-practice": {
@@ -5876,7 +5876,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -5885,7 +5885,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -5935,7 +5935,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/adv_cali5a_seats": {
@@ -5953,7 +5953,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yoshimaru",
     "yshtola"
    ]
@@ -5983,7 +5983,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -5992,7 +5992,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6052,7 +6052,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6061,7 +6061,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6145,7 +6145,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/printings/veyran.txt",
     "data/scryfall_cache.json",
     "decklists/",
@@ -6159,7 +6159,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
@@ -6264,7 +6264,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6273,7 +6273,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6368,7 +6368,7 @@
     "karn_gilded",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/http_catalog": {
@@ -6384,7 +6384,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6393,7 +6393,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6446,7 +6446,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/http_images": {
@@ -6465,7 +6465,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6474,7 +6474,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6534,7 +6534,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6543,7 +6543,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6604,7 +6604,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6613,7 +6613,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6672,7 +6672,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6681,7 +6681,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6742,7 +6742,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6751,7 +6751,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6801,7 +6801,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/jasper_adversarial": {
@@ -6816,7 +6816,7 @@
     "miirym-temur-dragons",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/join_keeps_lobby": {
@@ -6827,7 +6827,7 @@
     "karn_gilded",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/land_hint": {
@@ -6842,7 +6842,7 @@
     "kraum-tymna-blue-breach-midrange",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "zur-esper-enchantment-control"
    ]
   },
@@ -6874,7 +6874,7 @@
     "rograkh-silas-turbo-breach",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/play_bot_games": {
@@ -6888,7 +6888,7 @@
     "karn_gilded",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/server_fake": {
@@ -6907,7 +6907,7 @@
     "data/printings/sheoldred.txt",
     "data/printings/trostani.txt",
     "data/printings/tymna_thrasios.txt",
-    "data/printings/urdragon.txt",
+    "data/printings/scion.txt",
     "data/scryfall_cache.json",
     "decklists/JD/emet_selch_sacrifice.md",
     "decklists/JD/gix_discard.md",
@@ -6916,7 +6916,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/pool-results.md",
     "decklists/pool/t0-b2-precons/anikthea-enduring-enchantments.md",
@@ -6966,7 +6966,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "practice/session_basic": {
@@ -7004,7 +7004,7 @@
     "karn_gilded",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-cli/--bin commander-sim": {
@@ -7036,7 +7036,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -7121,7 +7121,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -7203,7 +7203,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/t0-b2-precons",
     "decklists/pool/t0-b2-precons/",
@@ -7287,7 +7287,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -7368,7 +7368,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/t0-b2-precons",
     "decklists/pool/t0-b2-precons/",
@@ -7453,7 +7453,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -7540,7 +7540,7 @@
     "decklists/JD/sheoldred_drain.md",
     "decklists/JD/trostani_counters.md",
     "decklists/JD/tymna_thrasios_combo.md",
-    "decklists/JD/urdragon_dragons.md",
+    "decklists/JD/scion_dragons.md",
     "decklists/pool/",
     "decklists/pool/CHANGELOG.md",
     "decklists/pool/README.md",
@@ -7602,7 +7602,7 @@
    "scans_cards": true,
    "scans_decks": true,
    "uses": [
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/--lib": {
@@ -7633,7 +7633,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -7718,7 +7718,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
@@ -7727,7 +7727,7 @@
     "krenko-mono-red-goblins",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yoshimaru",
     "yshtola"
    ]
@@ -7737,14 +7737,14 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "karn_gilded",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_arzakon_mana2": {
@@ -7752,7 +7752,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": true,
    "scans_decks": true,
@@ -7760,7 +7760,7 @@
     "atraxa-infect",
     "karn_gilded",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_b1a_identity": {
@@ -7790,7 +7790,7 @@
     "data/plans/thrasios.toml",
     "data/plans/trostani.toml",
     "data/plans/tymna_thrasios.toml",
-    "data/plans/urdragon.toml",
+    "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
     "data/plans/yoshimaru.toml",
     "data/plans/yshtola.toml",
@@ -7923,7 +7923,7 @@
    "uses": [
     "gix",
     "sheoldred",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_gix_a2": {
@@ -8063,14 +8063,14 @@
     "data/decks.json",
     "data/scryfall_cache.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "seph",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_liliana_repentant": {
@@ -8085,7 +8085,7 @@
     "emet_selch",
     "sheoldred",
     "trostani",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_molecule_man": {
@@ -8190,7 +8190,7 @@
     "brago-azorius-blink-control",
     "miirym-temur-dragons",
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/adv_stage2_filters": {
@@ -8830,7 +8830,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
@@ -8841,7 +8841,7 @@
     "miirym-temur-dragons",
     "seph",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -8850,14 +8850,14 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "seph",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/ai_xtutor": {
@@ -8936,7 +8936,7 @@
     "aurelia-boros-extra-combats",
     "seph",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yoshimaru"
    ]
   },
@@ -9450,14 +9450,14 @@
     "data/decks.json",
     "data/scryfall_cache.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "seph",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -9470,7 +9470,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -9484,7 +9484,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -9547,14 +9547,14 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "kinnan-simic-mana-combo",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts"
    ]
   },
@@ -9640,7 +9640,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -9740,7 +9740,7 @@
    "uses": [
     "karn_reforged",
     "miirym-temur-dragons",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/cards_hybrid_cost": {
@@ -9786,7 +9786,7 @@
     "sisay-legends-toolbox",
     "teysa-orzhov-aristocrats",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "yshtola",
     "yuriko-dimir-ninjas",
@@ -9809,7 +9809,7 @@
     "sisay-legends-toolbox",
     "tergrid-mono-black-disruption",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "zur-esper-enchantment-control"
    ]
   },
@@ -9851,14 +9851,14 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "karn_gilded",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -10001,7 +10001,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
@@ -10009,7 +10009,7 @@
     "seph",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -10081,7 +10081,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
@@ -10089,7 +10089,7 @@
     "kraum-tymna-blue-breach-midrange",
     "sisay-legends-toolbox",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/cards_leyline_multimana": {
@@ -10097,7 +10097,7 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
@@ -10105,7 +10105,7 @@
     "kraum-tymna-blue-breach-midrange",
     "sisay-legends-toolbox",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/cards_lifelink": {
@@ -10197,7 +10197,7 @@
    "uses": [
     "karn_reforged",
     "miirym-temur-dragons",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/cards_near_death": {
@@ -10269,7 +10269,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -10359,7 +10359,7 @@
    "uses": [
     "cloud",
     "seph",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -10390,7 +10390,7 @@
     "kraum-tymna-blue-breach-midrange",
     "seph",
     "sheoldred",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "yawgmoth-mono-black-aristocrats"
    ]
@@ -10940,7 +10940,7 @@
    "uses": [
     "kinnan-simic-mana-combo",
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "yawgmoth-mono-black-aristocrats"
    ]
@@ -11445,7 +11445,7 @@
     "karn_gilded",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/cards_unsummon": {
@@ -11469,7 +11469,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -11479,14 +11479,14 @@
     "data/cards.json",
     "data/decks.json",
     "rust/crates/sim-core/tests/deck_fixture/arzakon.json",
-    "rust/crates/sim-core/tests/deck_fixture/urdragon.json"
+    "rust/crates/sim-core/tests/deck_fixture/scion.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
     "miirym-temur-dragons",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -11502,7 +11502,7 @@
     "miirym-temur-dragons",
     "thrasios",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -11516,7 +11516,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -11704,7 +11704,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/commander_pending_return": {
@@ -11764,7 +11764,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/doomsday": {
@@ -11806,7 +11806,7 @@
     "sheoldred",
     "thrasios",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -12542,7 +12542,7 @@
     "krenko-mono-red-goblins",
     "sheoldred",
     "thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/hand_off": {
@@ -13427,7 +13427,7 @@
     "sheoldred",
     "sisay-legends-toolbox",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yoshimaru",
     "yshtola"
    ]
@@ -13453,7 +13453,7 @@
     "karn_reforged",
     "kinnan-bonder-mana-combo",
     "thrasios",
-    "urdragon",
+    "scion",
     "yawgmoth-mono-black-aristocrats",
     "yoshimaru",
     "yshtola",
@@ -13469,7 +13469,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -13831,7 +13831,7 @@
    "scans_decks": false,
    "uses": [
     "kinnan-simic-mana-combo",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts"
    ]
   },
@@ -13924,7 +13924,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_altcost_cards": {
@@ -13961,7 +13961,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_binder": {
@@ -13973,7 +13973,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_choice_probe": {
@@ -13988,7 +13988,7 @@
     "karn_reforged",
     "seph",
     "sheoldred",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_counter_probe": {
@@ -14026,7 +14026,7 @@
     "cloud",
     "seph",
     "thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_gaps_a": {
@@ -14039,7 +14039,7 @@
    "uses": [
     "seph",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_gaps_c": {
@@ -14115,7 +14115,7 @@
    "uses": [
     "seph",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -14152,7 +14152,7 @@
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_person_parity": {
@@ -14167,7 +14167,7 @@
     "miirym-temur-dragons",
     "seph",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "zur-esper-enchantment-control"
    ]
@@ -14221,7 +14221,7 @@
     "seph",
     "sheoldred",
     "tymna_thrasios",
-    "urdragon",
+    "scion",
     "yshtola"
    ]
   },
@@ -14236,7 +14236,7 @@
     "seph",
     "thrasios",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_snuff_out": {
@@ -14299,7 +14299,7 @@
     "seph",
     "thrasios",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_trigger_probe": {
@@ -14319,7 +14319,7 @@
     "sheoldred",
     "trostani",
     "tymna_thrasios",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_triggers_t1": {
@@ -14332,7 +14332,7 @@
    "uses": [
     "cloud",
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_triggers_t2": {
@@ -14407,7 +14407,7 @@
    "scans_decks": false,
    "uses": [
     "miirym-temur-dragons",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts"
    ]
   },
@@ -14420,7 +14420,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/practice_x_spells": {
@@ -14555,7 +14555,7 @@
     "korvold-jund-sacrifice",
     "marwyn-mono-green-elves",
     "sheoldred",
-    "urdragon"
+    "scion"
    ]
   },
   "sim-core/solitude_fix": {
@@ -14613,7 +14613,7 @@
     "data/spellbook/teysa-orzhov-aristocrats.json",
     "data/spellbook/trostani.json",
     "data/spellbook/tymna_thrasios.json",
-    "data/spellbook/urdragon.json",
+    "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
     "data/spellbook/yawgmoth-mono-black-aristocrats.json",
     "data/spellbook/yuriko-dimir-ninjas.json",
@@ -14631,7 +14631,7 @@
     "rograkh-silas-turbo-breach",
     "sheoldred",
     "sisay-legends-toolbox",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "yawgmoth-mono-black-aristocrats",
     "yoshimaru"
@@ -14914,7 +14914,7 @@
     "miirym-temur-dragons",
     "seph",
     "stella-lee-quick-draw",
-    "urdragon",
+    "scion",
     "urza-mono-blue-artifacts",
     "yshtola",
     "zur-esper-enchantment-control"
@@ -15214,7 +15214,7 @@
   "thrasios",
   "trostani",
   "tymna_thrasios",
-  "urdragon",
+  "scion",
   "urza-mono-blue-artifacts",
   "veyran",
   "yawgmoth-mono-black-aristocrats",
@@ -15262,7 +15262,7 @@
    "data/plans/thrasios.toml",
    "data/plans/trostani.toml",
    "data/plans/tymna_thrasios.toml",
-   "data/plans/urdragon.toml",
+   "data/plans/scion.toml",
    "data/plans/yawgmoth-mono-black-aristocrats.toml",
    "data/plans/yoshimaru.toml",
    "data/plans/yshtola.toml",
@@ -15310,7 +15310,7 @@
    "data/plans/thrasios.toml",
    "data/plans/trostani.toml",
    "data/plans/tymna_thrasios.toml",
-   "data/plans/urdragon.toml",
+   "data/plans/scion.toml",
    "data/plans/yawgmoth-mono-black-aristocrats.toml",
    "data/plans/yoshimaru.toml",
    "data/plans/yshtola.toml",

@@ -603,6 +603,19 @@ fn karn_exile_importance_and_resolution_preserve_both_replacements() {
             g.player_mut(P1).hand.clear();
             perm(&mut g, P0, outlet);
             let c = hand(&mut g, P0, &[spell])[0];
+            // Both emptiers must succeed: Pact needs distinct names, unlike the live list's repeated basics.
+            g.player_mut(P0).library = [
+                "Command Tower",
+                "City of Brass",
+                "Arcane Signet",
+                "Sol Ring",
+                "Plains",
+                "Island",
+                "Swamp",
+                "Mountain",
+            ]
+            .map(|n| card(&g, n))
+            .to_vec();
             let imp = *g.registry.get(c).unwrap();
             assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), 9.0);
             g.exile_intent = Some((P0, c));

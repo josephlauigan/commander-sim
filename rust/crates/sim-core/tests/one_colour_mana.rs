@@ -14,8 +14,12 @@ const P1: PlayerId = PlayerId(1);
 
 /// a five-colour seat (scion) against three seats, its hand emptied
 fn five_colours() -> Game {
-    let mut g =
-        table(&["scion", "kraum-tymna-blue-breach-midrange", "dack-fayden-white-stax", "kinnan-bonder-mana-combo"]);
+    let mut g = table(&[
+        "scion_retired",
+        "kraum-tymna-blue-breach-midrange",
+        "dack-fayden-white-stax",
+        "kinnan-bonder-mana-combo",
+    ]);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     g

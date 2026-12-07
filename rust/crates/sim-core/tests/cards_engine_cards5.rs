@@ -14,7 +14,7 @@ const RIVAZ: &str = "Rivaz of the Claw";
 const GOLD: &str = "Goldspan Dragon";
 
 fn tbl() -> Game {
-    let mut g = table(&["urdragon", "urza-mono-blue-artifacts", "kinnan-simic-mana-combo"]);
+    let mut g = table(&["scion", "urza-mono-blue-artifacts", "kinnan-simic-mana-combo"]);
     for q in &mut g.players {
         q.hand.clear();
         q.gy.clear();

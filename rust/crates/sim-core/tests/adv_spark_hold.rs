@@ -141,7 +141,7 @@ fn enter_spark(g: &mut Game) -> String {
 // ------------------------------------------------------------------ 1. refactor equivalence
 /// the body of `spark_garth_target` on origin/main f1ffd896, from the public state only
 fn old_target(g: &Game, p: PlayerId) -> Option<sim_core::ids::PermId> {
-    if &*g.player(p).key != "urdragon" {
+    if &*g.player(p).key != "scion" {
         return None;
     }
     let live = |m: sim_core::ids::PermId| g.perm(m).on_bf && !g.perm(m).phased;
@@ -164,7 +164,7 @@ fn old_target(g: &Game, p: PlayerId) -> Option<sim_core::ids::PermId> {
 #[test]
 fn a1_spark_garth_target_equals_the_old_body_over_every_state() {
     let mut n = 0;
-    for key in ["urdragon", "aragorn"] {
+    for key in ["scion", "aragorn"] {
         for c in all_cfgs() {
             let g = build(key, &c);
             assert_eq!(spark_garth_target(&g, P0), old_target(&g, P0), "{key} {c:?}");
@@ -173,7 +173,7 @@ fn a1_spark_garth_target_equals_the_old_body_over_every_state() {
     }
     // Garth that is Spark Double's own copy on the battlefield (the real card is then the copy source)
     let c = Cfg { garth: G::Z(Z::Bf), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 };
-    let mut g = build("urdragon", &c);
+    let mut g = build("scion", &c);
     assert_eq!(enter_spark(&mut g), GARTH);
     // now remove the plain Garth: only the Spark copy of Garth is left
     let plain = *g
@@ -223,13 +223,13 @@ fn a2_whenever_the_hold_is_on_garths_best_case_arrival_is_copied() {
     let mut bad = vec![];
     let mut held = 0;
     for c in all_cfgs() {
-        let g = build("urdragon", &c);
+        let g = build("scion", &c);
         if !spark_hold_shape(&g, P0) {
             continue;
         }
         held += 1;
         let a = arrival(&c);
-        let mut ga = build("urdragon", &a);
+        let mut ga = build("scion", &a);
         if spark_garth_target(&ga, P0).is_none() {
             bad.push(format!("{c:?}"));
         } else if enter_spark(&mut ga) != GARTH {
@@ -248,7 +248,7 @@ fn a2b_hold_off_with_plain_garth_out_and_line_near_spark_copies_garth() {
         if c.garth != G::Z(Z::Bf) {
             continue;
         }
-        let mut g = build("urdragon", &c);
+        let mut g = build("scion", &c);
         assert!(!spark_hold_shape(&g, P0), "{c:?}: held with Garth out");
         if spark_garth_target(&g, P0).is_some() {
             assert_eq!(enter_spark(&mut g), GARTH, "{c:?}");
@@ -263,17 +263,17 @@ fn a2b_hold_off_with_plain_garth_out_and_line_near_spark_copies_garth() {
 fn a2c_worldly_is_not_counted_for_a_noncreature_piece() {
     for (season, twin) in [(Z::Hand, Z::Library), (Z::Library, Z::Hand)] {
         let c = Cfg { garth: G::Z(Z::Hand), season, twin, tutors: 4, lands: 7 };
-        let g = build("urdragon", &c);
+        let g = build("scion", &c);
         assert!(!spark_hold_shape(&g, P0), "{c:?}");
     }
     // Demonic AND Vampiric in hand, Garth in the library, Season out, Twinflame in the library: Garth by one, Twin by the
     // other: the hold is right to be on
     let c = Cfg { garth: G::Z(Z::Library), season: Z::Bf, twin: Z::Library, tutors: 3, lands: 7 };
-    assert!(spark_hold_shape(&build("urdragon", &c), P0));
+    assert!(spark_hold_shape(&build("scion", &c), P0));
     // one tutor, two pieces still to fetch: no hold
     for t in [1u8, 2] {
         let c = Cfg { garth: G::Z(Z::Library), season: Z::Bf, twin: Z::Library, tutors: t, lands: 7 };
-        assert!(!spark_hold_shape(&build("urdragon", &c), P0), "tutors {t}");
+        assert!(!spark_hold_shape(&build("scion", &c), P0), "tutors {t}");
     }
 }
 
@@ -288,7 +288,7 @@ fn b1_danger_exactly_one_releases_just_below_holds() {
     let c = Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 };
     // 4 power flier: danger 4/life
     for (life, expect_hold) in [(5, true), (4, false), (3, false), (400, true)] {
-        let mut g = build("urdragon", &c);
+        let mut g = build("scion", &c);
         opp_flier(&mut g, 4);
         g.player_mut(P0).life = life;
         let d = Situation::new(&g, P0).danger;
@@ -303,7 +303,7 @@ fn b1_danger_exactly_one_releases_just_below_holds() {
         assert_eq!(spark_offered(&mut g), !expect_hold, "in_search life {life}");
     }
     // the danger is exactly 1.0 at life 4
-    let mut g = build("urdragon", &c);
+    let mut g = build("scion", &c);
     opp_flier(&mut g, 4);
     g.player_mut(P0).life = 4;
     assert_eq!(Situation::new(&g, P0).danger, 1.0);
@@ -317,7 +317,7 @@ fn b2_utility_none_iff_hold_over_random_states_and_stable_across_calls() {
     let (mut h, mut r) = (0, 0);
     for i in 0..600 {
         let c = rng.choice(&cfgs).unwrap().clone();
-        let mut g = build("urdragon", &c);
+        let mut g = build("scion", &c);
         for _ in 0..rng.below(4) {
             let m = token(&mut g, P1, 1 + rng.below(9) as i32);
             g.perm_mut(m).fly = rng.below(2) == 0;
@@ -370,9 +370,9 @@ fn c1_other_seats_never_hold_and_utility_is_the_same_as_without_the_line() {
 }
 
 #[test]
-fn c2_a_non_urdragon_seat_in_the_same_game_is_unaffected() {
+fn c2_a_non_scion_seat_in_the_same_game_is_unaffected() {
     // seat 0 aragorn, seat 1 urdragon with the line in hand; and the reverse
-    for (a, b) in [("aragorn", "urdragon"), ("urdragon", "aragorn")] {
+    for (a, b) in [("aragorn", "scion"), ("scion", "aragorn")] {
         let mut g = table(&[a, b]);
         for q in &mut g.players {
             q.hand.clear();
@@ -388,7 +388,7 @@ fn c2_a_non_urdragon_seat_in_the_same_game_is_unaffected() {
             perm(&mut g, p, TERROR);
         }
         let spark = card(&g, SPARK);
-        let (ur, other) = if a == "urdragon" { (P0, P1) } else { (P1, P0) };
+        let (ur, other) = if a == "scion" { (P0, P1) } else { (P1, P0) };
         assert!(spark_hold(&g, ur));
         assert!(!spark_hold(&g, other));
         assert!(card_utility(&g, ur, &Situation::new(&g, ur), spark).is_none());
@@ -400,18 +400,18 @@ fn c2_a_non_urdragon_seat_in_the_same_game_is_unaffected() {
 #[test]
 fn d1_free_drop_cases() {
     let c = Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 };
-    let g = build("urdragon", &c);
+    let g = build("scion", &c);
     let spark = card(&g, SPARK);
     let land = card(&g, "Plains");
     assert_eq!(ur_pick(&g, P0, &[spark]), None);
     assert_eq!(ur_pick(&g, P0, &[spark, land]), Some(land), "a land is still picked");
     // danger releases it
-    let mut g = build("urdragon", &c);
+    let mut g = build("scion", &c);
     opp_flier(&mut g, 40);
     assert_eq!(ur_pick(&g, P0, &[spark]), Some(spark));
     // Tiamat and Spark both out of the offer
     let tiamat = card(&g, "Tiamat");
-    let g = build("urdragon", &c);
+    let g = build("scion", &c);
     assert_eq!(ur_pick(&g, P0, &[spark, tiamat]), None);
     assert_eq!(ur_pick(&g, P0, &[spark, tiamat, land]), Some(land));
 }
@@ -421,7 +421,7 @@ fn d1_free_drop_cases() {
 fn e1_yawgmoths_will_does_not_cast_a_held_spark_from_the_graveyard() {
     for (garth, expect) in [(G::Z(Z::Hand), false), (G::Z(Z::Gy), true)] {
         let c = Cfg { garth, season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 };
-        let mut g = build("urdragon", &c);
+        let mut g = build("scion", &c);
         let spark = card(&g, SPARK);
         g.player_mut(P0).hand.retain(|&x| x != spark);
         g.player_mut(P0).gy.push(spark);
@@ -434,7 +434,7 @@ fn e1_yawgmoths_will_does_not_cast_a_held_spark_from_the_graveyard() {
 
 // ------------------------------------------------------------------ 7. mana: Garth castable by next turn
 fn hold_row_mana(land: &str, n: usize, extra: &[&str]) -> Game {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     for q in &mut g.players {
         q.hand.clear();
         q.gy.clear();
@@ -477,7 +477,7 @@ fn f2_garth_in_library_with_an_uncastable_tutor_does_not_hold_spark() {
 /// a tax: Sphere of Resistance (each spell costs {1} more) makes Garth six with five mana sources
 #[test]
 fn f3_a_tax_that_prices_garth_out_of_next_turns_mana_releases_the_hold() {
-    let mut g = build("urdragon", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 5 });
+    let mut g = build("scion", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 5 });
     assert!(spark_hold(&g, P0));
     assert!(g.db.id("Sphere of Resistance").is_some(), "Sphere of Resistance is in the card database");
     perm(&mut g, P1, "Sphere of Resistance");
@@ -491,7 +491,7 @@ fn f3_a_tax_that_prices_garth_out_of_next_turns_mana_releases_the_hold() {
 /// Garth countered after Spark was held: the hold ends, Spark is offered
 #[test]
 fn f4_garth_countered_releases_the_hold() {
-    let mut g = build("urdragon", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 });
+    let mut g = build("scion", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 });
     assert!(spark_hold(&g, P0));
     put(&mut g, P0, GARTH, Z::Gy);
     assert!(!spark_hold(&g, P0));
@@ -502,7 +502,7 @@ fn f4_garth_countered_releases_the_hold() {
 #[test]
 fn f5_stolen_phased_token_garth_release_and_spark_copies_something_else_consistently() {
     for garth in [G::Stolen, G::BfPhased, G::BfToken] {
-        let mut g = build("urdragon", &Cfg { garth, season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 });
+        let mut g = build("scion", &Cfg { garth, season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 7 });
         assert!(!spark_hold(&g, P0), "{garth:?}");
         assert!(spark_offered(&mut g), "{garth:?}");
         assert_eq!(spark_garth_target(&g, P0), None, "{garth:?}");
@@ -512,7 +512,7 @@ fn f5_stolen_phased_token_garth_release_and_spark_copies_something_else_consiste
 /// four lands and no land in hand: next turn four mana against Garth's five, so the hold is off
 #[test]
 fn f6_four_lands_and_no_land_in_hand_cannot_reach_garths_five() {
-    let g = build("urdragon", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 4 });
+    let g = build("scion", &Cfg { garth: G::Z(Z::Hand), season: Z::Hand, twin: Z::Hand, tutors: 0, lands: 4 });
     assert!(!spark_hold(&g, P0));
 }
 

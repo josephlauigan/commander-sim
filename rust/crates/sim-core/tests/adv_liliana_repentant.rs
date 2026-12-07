@@ -300,7 +300,7 @@ fn laboratory_maniac_wins_a_draw_from_the_library_liliana_emptied() {
 fn a_tidebinder_counters_the_creatures_own_trigger_not_lilianas_mill() {
     // Tidebinder counters up to one target triggered ability: the AI picks the creature's own enters trigger; Liliana's
     // "another creature enters" trigger is a separate ability that still resolves
-    let mut g = table(&["emet_selch", "urdragon"]);
+    let mut g = table(&["emet_selch", "scion"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     perm(&mut g, P0, LILI);

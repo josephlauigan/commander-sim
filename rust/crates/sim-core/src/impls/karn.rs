@@ -20,9 +20,10 @@
 //!   casting Karn early) went with the `karn` key on 2026-11-05.
 
 use crate::cards::{CardDb, Types};
+use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::total_mana;
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::values::{epow, etgh, pval, untargetable};
 use crate::engine::zones::draw;
 use crate::flow::Res;
@@ -120,48 +121,53 @@ fn shrink5(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 }
 
 /// When it enters, choose one: draw two cards; or target creature gets -5/-5 until end of turn. (The {T}: add {C}{C}
-/// that can't be spent on nonartifact spells is the `rock` tag with `pstone`: `engine::mana`.) The AI kills the best
-/// opposing creature the -5/-5 handles when it is worth a card (a threat of 5 or more), else it draws.
+/// that can't be spent on nonartifact spells is the `rock` tag with `pstone`: `engine::mana`.) The mode and the target are
+/// chosen as the trigger goes on the stack (CR 603.3c: a mode with no legal target cannot be chosen) and the target is
+/// checked again as it resolves (CR 608.2b: with it gone, no cards are drawn either). The AI kills the best opposing
+/// creature the -5/-5 handles when it is worth a card (a threat of 5 or more), else it draws.
 fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || g.perm(src).owner != p {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if m != src || o != p {
         return Ok(());
     }
-    let victims: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
-        .collect();
-    let human = crate::human::is_human(g, p);
-    let best = victims.iter().copied().filter(|&x| etgh(g, x) <= 5).max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
-    if !trigger_window(g, p, Some(src), "draw two cards, or -5/-5 on a creature", Some(5.0))? {
-        return Ok(());
-    }
-    if human {
-        // a targeted mode can only be chosen with a legal target (CR 601.2c): with no creature on the table the person
-        // has only "draw two cards" (asking them to pick a target among none would panic in `pick_perm`)
-        let all: Vec<PermId> = g
-            .players
-            .iter()
-            .flat_map(|q| q.perms.clone())
+    let creature = |g: &Game, x: PermId| live(g, x) && g.is_creature(x);
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &creature);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &creature));
+    let slots = [Slot::one("The Mightstone and Weakstone: -5/-5 on which creature?", &cands, &legal).in_mode(1)];
+    let modes =
+        Modes { labels: &["Draw two cards", "Target creature gets -5/-5 until end of turn"], min: 1, max: 1, each: "" };
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let victims: Vec<PermId> = g
+            .opps(o)
+            .flat_map(|q| g.player(q).perms.clone())
             .filter(|&x| live(g, x) && g.is_creature(x) && !untargetable(g, x))
             .collect();
-        if !all.is_empty() {
-            let labels = vec!["Draw two cards".to_string(), "Target creature gets -5/-5 until end of turn".to_string()];
-            let k =
-                crate::human::choices::choose_one(g, p, "mode", "The Mightstone and Weakstone: choose one", &labels)?;
-            if k == 1 {
-                if let Some(t) = crate::human::cards::pick_perm(g, p, "target", "-5/-5 on which creature?", &all, None)?
-                {
-                    return shrink5(g, p, t);
-                }
-            }
-        }
-        return draw(g, p, 2, false);
+        let best =
+            victims.iter().copied().filter(|&x| etgh(g, x) <= 5).max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+        Some(match best {
+            Some(t) if pval(g, t) >= 5.0 => TrigChoice::with_modes(0b10).and(0, Tgt::Perm(t)),
+            _ => TrigChoice::with_modes(0b01),
+        })
+    };
+    let Some(ch) = target_window(
+        g,
+        o,
+        Some(src),
+        "draw two cards, or -5/-5 on a creature",
+        Some(5.0),
+        &Spec::modal(modes, &slots),
+        &ai,
+    )?
+    else {
+        return Ok(());
+    };
+    if ch.mode(1) {
+        return match ch.perm(0) {
+            Some(t) => shrink5(g, o, t),
+            None => Ok(()),
+        };
     }
-    match best {
-        Some(t) if pval(g, t) >= 5.0 => shrink5(g, p, t),
-        _ => draw(g, p, 2, false),
-    }
+    draw(g, o, 2, false)
 }
 
 // ================================================================== Tron and Urza's Workshop

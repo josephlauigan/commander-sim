@@ -33,5 +33,5 @@ fn the_sheoldred_seat_is_offered_torment_of_hailfire_for_the_kill() {
 
 #[test]
 fn a_seat_whose_plan_does_not_list_it_is_not() {
-    assert_eq!(options_for("urdragon"), 0);
+    assert_eq!(options_for("scion"), 0);
 }

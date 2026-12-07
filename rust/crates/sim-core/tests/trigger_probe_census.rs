@@ -310,12 +310,13 @@ fn play_audited_stack(keys: &[&str], seed: u64) -> Game {
 
 /// Every probe the stack path makes (every trigger, not only the flagged ones) changes nothing, asks no one, gives its
 /// window to the controller the trigger had, and drops only what the rules drop. In 2a-1 this only REPORTS the lists
-/// (the work list of 2a-2, the T6s sweep, which switches the asserts on): seeds 1-2 by default,
-/// `TRIGGER_CENSUS_STACK_SEEDS=n` widens it to seeds 1-n.
+/// (the work list of 2a-2, the T6s sweep, which switches the asserts on): seeds 1-60 by default (about 12 s),
+/// `TRIGGER_CENSUS_STACK_SEEDS=n` widens it to seeds 1-n. The choose pass's lists (`chooser_illegal`, `late_choice`,
+/// `unregistered_choice`) are asserted empty.
 #[test]
 fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
     let seatings = seatings();
-    let n: u64 = std::env::var("TRIGGER_CENSUS_STACK_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
+    let n: u64 = std::env::var("TRIGGER_CENSUS_STACK_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
     let jobs: Vec<(usize, u64)> = (0..seatings.len()).flat_map(|i| (1..=n).map(move |s| (i, s))).collect();
     let next = std::sync::atomic::AtomicUsize::new(0);
     let total = std::sync::Mutex::new(ProbeAudit::default());
@@ -337,6 +338,10 @@ fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
                     t.stack_dropped.extend(a.stack_dropped);
                     t.ctl_mismatch.extend(a.ctl_mismatch);
                     t.prompt_in_probe.extend(a.prompt_in_probe);
+                    t.chooser_illegal.extend(a.chooser_illegal);
+                    t.late_choice.extend(a.late_choice);
+                    t.unregistered_choice.extend(a.unregistered_choice);
+                    t.choose_passes += a.choose_passes;
                 }
             });
         }
@@ -351,6 +356,9 @@ fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
         ("stack_dropped", &t.stack_dropped),
         ("ctl_mismatch", &t.ctl_mismatch),
         ("prompt_in_probe", &t.prompt_in_probe),
+        ("chooser_illegal", &t.chooser_illegal),
+        ("late_choice", &t.late_choice),
+        ("unregistered_choice", &t.unregistered_choice),
         ("stat_only", &t.stat_only),
         ("rng_only", &t.rng_only),
     ] {
@@ -359,5 +367,13 @@ fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
             println!("  {l}");
         }
     }
+    println!("choose passes: {}", t.choose_passes);
     assert!(t.stack_probes > 0, "the forced census probes on the stack path");
+    assert!(t.chooser_illegal.is_empty(), "an AI chooser picked an illegal target or mode: {:#?}", t.chooser_illegal);
+    assert!(t.late_choice.is_empty(), "a hook chose as it resolved, though it was on the stack: {:#?}", t.late_choice);
+    assert!(
+        t.unregistered_choice.is_empty(),
+        "a hook reaches target_window but is not in impls::push_choice: {:#?}",
+        t.unregistered_choice
+    );
 }

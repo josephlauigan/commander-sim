@@ -130,7 +130,7 @@ fn loran_cannot_draw_while_tapped() {
 
 // ------------------------------------------------------------------ Maelstrom of the Spirit Dragon
 fn maelstrom_table() -> (Game, PermId) {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let l = lands(&mut g, P0, "Maelstrom of the Spirit Dragon", 1, false)[0];
     pool(&mut g, P0, &[('C', 4)]);
     (g, l)

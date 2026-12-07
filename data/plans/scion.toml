@@ -1,8 +1,8 @@
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
 # Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds Spark Double and
 # Tiamat but neither Twinflame nor Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
-# (they run only for the raw key `urdragon`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat fix still applies.
-# Card-code fixes (the Garth branches run only for the raw key `urdragon`, so no other deck's choices change): The
+# (they run only for the raw key `scion`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat fix still applies.
+# Card-code fixes (the Garth branches run only for the raw key `scion`, so no other deck's choices change): The
 # Ur-Dragon's free drop never puts Tiamat onto the battlefield (`ur_pick`: her search is "if you cast it"); Twinflame is
 # held while the Garth line is alive (Garth, Spark Double and Doubling Season each in hand, library or on the
 # battlefield) and released when a piece is dead, the table can kill you, or this turn's copies and ready fliers are
@@ -35,7 +35,7 @@
 # the copy decides), Garth (or the tutor that fetches it) cannot be paid for by next
 # turn, or the table's danger (incoming damage over life) reaches 1.0. While it is held Twinflame is held too (the
 # line stays alive). Not done: releasing the hold for a better copy target.
-deck = "urdragon"
+deck = "scion"
 default = "plan"
 engines = ["Rhystic Study", "Niv-Mizzet, the Firemind"]
 engines_ahead = ["Rhystic Study"]

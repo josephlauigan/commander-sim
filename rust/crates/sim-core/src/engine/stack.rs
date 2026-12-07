@@ -11,8 +11,9 @@ use crate::ai;
 use crate::engine::altcost;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
+use crate::engine::choice::{AiPick, Spec, TrigChoice};
 use crate::engine::hooks::run_hook;
-use crate::engine::life::{gain, lose_life};
+use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
@@ -315,12 +316,19 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
             let src = t.src.expect("a hook trigger has a source");
             let prev = g.trig_ctl.replace((src, t.controller));
             let prev_abs = std::mem::replace(&mut g.trig_abs, t.abs);
+            let prev_choice = std::mem::replace(&mut g.trig_choice, t.choice.clone());
             let r = run_hook(g, src, *event, call);
+            g.trig_choice = prev_choice;
             g.trig_abs = prev_abs;
             g.trig_ctl = prev;
             r
         }
-        TrigAct::EtbOnce { p, m } => crate::engine::zones::etb_once(g, *p, *m),
+        TrigAct::EtbOnce { p, m } => {
+            let prev_choice = std::mem::replace(&mut g.trig_choice, t.choice.clone());
+            let r = crate::engine::zones::etb_once(g, *p, *m);
+            g.trig_choice = prev_choice;
+            r
+        }
         TrigAct::Dsl { p, src, card, idx, ctx } => crate::dsl::run_trigger(g, *p, *src, *card, *idx, ctx),
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
         TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
@@ -350,12 +358,34 @@ fn src_name(g: &Game, src: Option<PermId>) -> String {
     src.map_or_else(|| "A token".into(), |m| g.perm(m).name.to_string())
 }
 
+/// the audit's label for a choice made by the hook of `src` for its ability `name` (empty with the audit off)
+fn choose_label(g: &Game, src: Option<PermId>, name: &str) -> String {
+    if g.probe_audit.is_some() { format!("{} [{name}]", src_name(g, src)) } else { String::new() }
+}
+
 /// Run a pending hook trigger in probe mode: up to its `trigger_window`, where it stops with `Stop::Probe` (it triggers:
 /// the controller, name and importance it reported), or to its end without reaching one (`None`: its guard failed, or
 /// it has no window). A hook must not change the game before its window (CR 603.4: whether it triggers is decided now,
 /// it does something only as it resolves); with `Game::probe_audit` on, a probe that does is recorded.
 fn probe(g: &mut Game, t: &Trigger) -> Res<Option<Probe>> {
     probe_on(g, t, false)
+}
+
+/// The choose pass's run of a hook: `probe_on` with `trig_choosing`, so the hook's `target_window` asks a person and
+/// calls the AI's pick, and the probe stops with `Probe::choice` (None: the trigger has no legal choice, or no mode was
+/// chosen, so it is not put on the stack: CR 603.3c, 603.3d). Everything else is a probe: it changes nothing.
+fn choose_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
+    let prev = std::mem::replace(&mut g.trig_choosing, true);
+    let r = probe_on(g, t, fast);
+    g.trig_choosing = prev;
+    r
+}
+
+/// Is this trigger a hook marked `CardImpl::push_choice` for its event (it chooses targets or modes as it goes on the
+/// stack)?
+fn chooses_on_push(g: &Game, t: &Trigger) -> bool {
+    let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
 }
 
 /// `probe`, saying which path asks: `fast` (the no-response path's `triggered_now` and `audit_drop`) only changes how
@@ -369,6 +399,7 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
     let prev = std::mem::replace(&mut g.trig_probe, true);
     let prev_wins = std::mem::take(&mut g.probe_wins);
+    let prev_chooses = std::mem::replace(&mut g.probe_chooses, false);
     // a probe must not flush a nested batch: whatever it fires is held (and removed again below)
     g.resolving += 1;
     let mut r = call(g, t);
@@ -376,6 +407,12 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     g.trig_probe = prev;
     g.last_cast_etb = prev_ce;
     let wins = std::mem::replace(&mut g.probe_wins, prev_wins);
+    let chose = std::mem::replace(&mut g.probe_chooses, prev_chooses);
+    if chose && g.probe_audit.is_some() && !chooses_on_push(g, t) {
+        // the hook asked for a choice (`target_window`) but is not listed in `impls::push_choice`: it would choose late
+        let label = audit_label(g, t);
+        g.probe_audit.as_mut().expect("probe_audit is on").unregistered_choice.insert(label);
+    }
     if r.is_ok() && !wins.is_empty() {
         // a hook with a window for each of its abilities (`trigger_ability_window`) reached the ones that trigger
         let mut first = wins[0].1.clone();
@@ -557,6 +594,21 @@ pub struct ProbeAudit {
     /// a probe stopped at a question to a person: the hook asks before its window (the question comes at push, not as it
     /// resolves)
     pub prompt_in_probe: std::collections::BTreeSet<String>,
+    /// choose passes made (a hook's choice was made as it went on the stack, `choose_on`)
+    pub choose_passes: u64,
+    /// triggers that resolved with every target gone (CR 608.2b: they did nothing), and with some of them gone (they did
+    /// the rest); triggers the engine filled a required target for (`ttgt_full`'s forced choice)
+    pub fizzled: u64,
+    pub partial: u64,
+    pub forced: u64,
+    /// a hook's chooser picked a target or mode that is not legal (a bug in the hook's `Spec`; the pick was filtered)
+    pub chooser_illegal: std::collections::BTreeSet<String>,
+    /// a hook chose as it resolved, though it was on the stack (case 4 of `target_window` reached from a batch item)
+    pub late_choice: std::collections::BTreeSet<String>,
+    /// a hook reached `target_window` but is not listed in `impls::push_choice`
+    pub unregistered_choice: std::collections::BTreeSet<String>,
+    /// at resolution the AI's chooser would pick another target than the one stored (audit only; the flip PR reports it)
+    pub repick_differs: std::collections::BTreeSet<String>,
 }
 
 /// The fast path's probe pass (the stack path probes every trigger as it builds the stack): which of `order`, the order
@@ -567,7 +619,7 @@ pub struct ProbeAudit {
 /// language's: they trigger for sure). Each probed hook is probed now, before any of them resolves, and the
 /// controller, name and importance it reports are not used: the trigger keeps its queue-time controller. A hook with a
 /// window for each of its abilities (`trigger_ability_window`) keeps the ones that trigger (`Trigger::abs`).
-fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<Option<u8>>>> {
+fn triggered_now(g: &mut Game, order: &mut [Trigger]) -> Res<Option<Vec<Option<u8>>>> {
     if let Some(a) = g.probe_audit.as_mut() {
         a.batches += 1;
         if order.len() == 1 {
@@ -577,14 +629,31 @@ fn triggered_now(g: &mut Game, order: &[Trigger]) -> Res<Option<Vec<Option<u8>>>
             a.skipped_first += u64::from(!order[0].known);
         }
     }
-    if order.len() < 2 || !order[1..].iter().any(|t| !t.known && checked_on_trigger(g, t)) {
+    let full = g.ttgt_full;
+    if order.len() < 2
+        || !order[1..].iter().any(|t| !t.known && (checked_on_trigger(g, t) || (full && chooses_on_push(g, t))))
+    {
         return Ok(None);
     }
     // None: removed; Some(abilities): it triggers (0: the whole hook, as an unprobed trigger does)
     let mut keep = vec![Some(0); order.len()];
-    for (i, t) in order.iter().enumerate().skip(1) {
-        if !t.known && checked_on_trigger(g, t) {
-            keep[i] = probe_on(g, t, true)?.map(|pr| pr.abs);
+    for i in 1..order.len() {
+        let t = order[i].clone();
+        if t.known {
+            continue;
+        }
+        if full && chooses_on_push(g, &t) {
+            // T-tgt's flip: a hook that chooses targets or modes chooses as the batch begins (CR 601.2c), the first trigger
+            // at its own slot, which is the same game (every probe and choose pass is pure); only the AI is on this path
+            match choose_on(g, &t, true)? {
+                Some(pr) => {
+                    order[i].choice = pr.choice;
+                    keep[i] = Some(pr.abs);
+                }
+                None => keep[i] = None,
+            }
+        } else if checked_on_trigger(g, &t) {
+            keep[i] = probe_on(g, &t, true)?.map(|pr| pr.abs);
         }
     }
     Ok(Some(keep))
@@ -619,6 +688,127 @@ fn audit_drop_stack(g: &mut Game, t: &Trigger) -> Res {
     Ok(())
 }
 
+/// The choose pass (CR 601.2c, 603.3c, 603.3d): after a person has ordered their triggers, each trigger of the batch that
+/// chooses targets or modes is run once more to choose, in the order they go on the stack. A person is asked (the modes,
+/// then each target slot; a damage batch asks "the same target for all of them?" once); the AI's pick is called. A trigger
+/// with no legal choice, or that chose no mode, is not put on the stack. The choice goes onto the trigger (`Trigger::choice`)
+/// and with it onto the stack item, where the hook reads it as it resolves. An `EtbOnce` trigger with a targeted tag
+/// chooses through `zones::etb_once_choice`.
+fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
+    if !real.iter().any(|t| chooses_on_push(g, t) || matches!(t.act, TrigAct::EtbOnce { .. })) {
+        return Ok(real);
+    }
+    g.trig_pending.clear();
+    let mut scope: Option<((PlayerId, Option<PermId>), bool)> = None; // the (person, source) whose damage batch is open
+    // a person's "the same target for all of them?" question is for several triggers of one source (Terror of the Peaks
+    // and its tokens), not for one trigger or for different cards
+    let same_source: Vec<usize> = real
+        .iter()
+        .map(|t| real.iter().filter(|u| u.controller == t.controller && u.src == t.src && u.src.is_some()).count())
+        .collect();
+    // a person chooses in the order the triggers go on the stack; an AI's triggers of one controller go on the stack in this
+    // order and resolve the other way round, so it chooses for the one that resolves first first: a kill goes to it, and
+    // the state-based actions after it (CR 704.3) are seen by the ones that follow
+    let mut order: Vec<usize> = (0..real.len()).collect();
+    let mut i = 0;
+    while i < real.len() {
+        let j = (i..real.len()).find(|&k| real[k].controller != real[i].controller).unwrap_or(real.len());
+        if !crate::human::is_human(g, real[i].controller) {
+            order[i..j].reverse();
+        }
+        i = j;
+    }
+    let mut slots: Vec<Option<Trigger>> = real.into_iter().map(Some).collect();
+    for at in order {
+        let mut t = slots[at].take().expect("each trigger is chosen for once");
+        let many = same_source[at] > 1;
+        let hook = chooses_on_push(g, &t);
+        let etb = matches!(t.act, TrigAct::EtbOnce { .. });
+        if !hook && !etb {
+            slots[at] = Some(t);
+            continue;
+        }
+        let key = (t.controller, t.src);
+        if scope.is_some_and(|(k, _)| k != key) || !many {
+            if let Some((_, opened)) = scope.take() {
+                crate::human::choices::batch_end(g, opened);
+            }
+        }
+        if many && scope.is_none() {
+            scope = Some((key, crate::human::choices::batch_begin(g, t.controller)));
+        }
+        let kept = if hook {
+            match choose_on(g, &t, false) {
+                Ok(Some(pr)) => {
+                    t.name = Some(crate::sym::intern(&pr.name));
+                    t.imp = Some(pr.imp);
+                    t.choice = pr.choice;
+                    true
+                }
+                Ok(None) => false,
+                Err(e) => {
+                    g.trig_pending.clear();
+                    if let Some((_, opened)) = scope.take() {
+                        crate::human::choices::batch_end(g, opened);
+                    }
+                    return Err(e);
+                }
+            }
+        } else {
+            let TrigAct::EtbOnce { p, m } = t.act else { unreachable!() };
+            match crate::engine::zones::etb_once_choice(g, p, m) {
+                Ok(c) => {
+                    if let Some(a) = g.probe_audit.as_mut()
+                        && c.choice.is_some()
+                    {
+                        a.choose_passes += 1;
+                    }
+                    t.choice = c.choice;
+                    c.keep
+                }
+                Err(e) => {
+                    g.trig_pending.clear();
+                    if let Some((_, opened)) = scope.take() {
+                        crate::human::choices::batch_end(g, opened);
+                    }
+                    return Err(e);
+                }
+            }
+        };
+        if kept {
+            if let Some(c) = t.choice.as_deref() {
+                g.trig_pending.push(c.clone());
+            }
+            slots[at] = Some(t);
+        } else if g.probe_audit.is_some() {
+            crate::glog!(g, "    {}: no legal choice, it is not put on the stack", audit_label(g, &t));
+        }
+    }
+    if let Some((_, opened)) = scope.take() {
+        crate::human::choices::batch_end(g, opened);
+    }
+    g.trig_pending.clear();
+    Ok(slots.into_iter().flatten().collect())
+}
+
+/// (controller, source, entering permanent) of a hook's enters trigger, one per permanent that entered (a token each:
+/// `engine::hooks::queue_etb_per_token`)
+type EntersKey = Option<(PlayerId, PermId, PermId)>;
+
+fn enters_key(t: &Trigger) -> EntersKey {
+    match (&t.act, t.src) {
+        (TrigAct::Hook { call: crate::hooks::Call::Etb { m, .. }, .. }, Some(s)) => Some((t.controller, s, *m)),
+        _ => None,
+    }
+}
+
+/// are `a` and `b` enters triggers of one source and controller for different permanents (the per-token triggers of Terror
+/// of the Peaks)? State-based actions are checked between such triggers (CR 704.3), as the old per-token loops did; a
+/// trigger's repeats for one permanent (Panharmonicon) and unrelated triggers are left as they were.
+fn separate_entrants(a: EntersKey, b: EntersKey) -> bool {
+    matches!((a, b), (Some(x), Some(y)) if x.0 == y.0 && x.1 == y.1 && x.2 != y.2)
+}
+
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
@@ -628,11 +818,11 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         // resolves them), each group in order (a late trigger last in it), without a round of priority
         apnap_resolution_order(g, &mut batch);
         crate::impls::kr_weaponry::karn_first(g, &mut batch, false); // Karn's mana before Thran Weaponry's echo
-        let order = late_order(g, batch, true);
+        let mut order = late_order(g, batch, true);
         // CR 603.4: only an intervening "if" is read when the trigger triggers; every other condition is read as it
         // resolves. So a hook marked `checks_on_trigger` has its guard read now, before the first of them resolves, as
         // on the stack path; one whose guard fails then does not exist
-        let keep = triggered_now(g, &order)?;
+        let keep = triggered_now(g, &mut order)?;
         for (i, t) in order.iter().enumerate() {
             if g.over {
                 break;
@@ -641,6 +831,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                 None => audit_drop(g, t)?,
                 Some(0) => call(g, t)?,
                 Some(abs) => call(g, &Trigger { abs, ..t.clone() })?,
+            }
+            if order.get(i + 1).is_some_and(|u| separate_entrants(enters_key(t), enters_key(u))) {
+                check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
             }
         }
         return Ok(());
@@ -682,6 +875,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         }
     }
     let real = crate::human::human::order_triggers(g, real)?; // a person orders their own simultaneous triggers
+    let real = choose_pass(g, real)?; // each trigger that chooses targets or modes chooses as it goes on the stack
     // what the resolution loop walks, bottom of the stack first: a trigger on the stack, or (audit) one that was left out
     enum Slot {
         Item(Trigger, u32),
@@ -701,7 +895,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             TrigAct::Madness { c, .. } => g.db.get(*c).name.to_string(), // no source permanent: the card is the source
             _ => src_name(g, t.src),
         };
-        let name = format!("{from}: {}", t.name.unwrap_or("trigger"));
+        let mut name = format!("{from}: {}", t.name.unwrap_or("trigger"));
         // --- card-models-2: a compiled trigger with a single target is aimed as it goes on the stack
         let (target, dsl_ab) = match &t.act {
             TrigAct::Dsl { p, src, card, idx, ctx } if ctx.target.is_none() => {
@@ -710,11 +904,21 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             TrigAct::Dsl { card, idx, .. } => (None, Some((*card, *idx))),
             _ => (None, None),
         };
+        // a hook's choice shows on the item: the first permanent and player it targets, and the names, for a responder
+        let (target, face) = match t.choice.as_deref() {
+            Some(c) => {
+                if c.had_targets {
+                    name = format!("{name} -> {}", c.describe(g, t.controller));
+                }
+                (target.or(c.first_perm()), c.first_player())
+            }
+            None => (target, None),
+        };
         g.stack.push(StackItem {
             id,
             controller: t.controller,
             card,
-            ctx: Ctx { source: t.src, trigger: Some(Box::new(t.clone())), target, dsl_ab, ..Ctx::default() },
+            ctx: Ctx { source: t.src, trigger: Some(Box::new(t.clone())), target, face, dsl_ab, ..Ctx::default() },
             zone: "trigger",
             imp: t.imp.unwrap_or(3.0),
             aff: vec![],
@@ -728,7 +932,16 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         items.push(Slot::Item(t, id));
     }
     items.extend(ghosts.map(|(_, gt)| Slot::Ghost(gt)));
-    for slot in items.into_iter().rev() {
+    // the enters triggers of one source for different permanents that resolve one after the other (a token each: Terror of
+    // the Peaks, Forerunner of the Legion): state-based actions are checked between them (CR 704.3)
+    let sources: Vec<EntersKey> = items
+        .iter()
+        .map(|s| match s {
+            Slot::Item(t, _) => enters_key(t),
+            Slot::Ghost(_) => None,
+        })
+        .collect();
+    for (n, slot) in items.into_iter().enumerate().rev() {
         // the top of the stack resolves first
         if g.over {
             break;
@@ -750,6 +963,10 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             let copies = take_copies(g, id);
             let countered = item(g, id).is_some_and(|it| it.countered);
             let aimed = item(g, id).and_then(|it| it.ctx.target);
+            let mut t = t;
+            if let (Some(c), Some(it)) = (t.choice.as_mut(), item(g, id)) {
+                c.sync_mirror(it.ctx.target, it.ctx.face); // an enters trigger's changed target (before its copies read it)
+            }
             remove_item(g, id);
             for _ in 0..copies {
                 run_copy(g, &t)?; // Camera copies resolve before the original (choosing targets anew)
@@ -767,6 +984,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                     _ => call(g, &t)?,
                 }
             }
+            if n > 0 && separate_entrants(sources[n], sources[n - 1]) {
+                check_state(g)?; // as after a hook's trigger below (CR 704.3)
+            }
             continue;
         }
         let prev = g.trig_current.replace(id);
@@ -776,6 +996,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         g.trig_current = prev;
         remove_item(g, id); // (if its guard failed this time, it no longer triggers)
         r?;
+        if n > 0 && separate_entrants(sources[n], sources[n - 1]) {
+            check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
+        }
     }
     Ok(())
 }
@@ -784,6 +1007,20 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
 /// hooks it stops with `Stop::Probe`; while resolving a stack item for it, players get priority on it first; called
 /// from engine code outside a batch, it gets its own round. True if it resolves. Python's `trigger_window`.
 pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str, imp: Option<f64>) -> Res<bool> {
+    Ok(trigger_window_out(g, p, src, name, imp)?.0)
+}
+
+/// `trigger_window`, and the item as it left the stack: the permanent and the player its `ctx` named (a target a
+/// responder changed while it waited), None when it never was on the stack
+type Mirror = Option<(Option<PermId>, Option<PlayerId>)>;
+
+fn trigger_window_out(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+) -> Res<(bool, Mirror)> {
     if g.trig_probe {
         g.trig_probe = false;
         return Err(Stop::Probe(Probe::at(p, src, name, imp.unwrap_or(3.0))));
@@ -801,19 +1038,24 @@ pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str
             }
             let first = g.active.unwrap_or(p);
             priority(g, cur, first)?;
-            if let Some(t) = item(g, cur).and_then(|it| it.ctx.trigger.clone()) {
+            let mirror = item(g, cur).map(|it| (it.ctx.target, it.ctx.face));
+            if let Some(mut t) = item(g, cur).and_then(|it| it.ctx.trigger.clone()) {
+                // a copy has the original's targets as they are now, a changed one included (CR 707.10)
+                if let (Some(c), Some((perm, face))) = (t.choice.as_mut(), mirror) {
+                    c.sync_mirror(perm, face);
+                }
                 for _ in 0..take_copies(g, cur) {
                     run_copy(g, &t)?; // each copy resolves before the original
                 }
             }
             let countered = item(g, cur).is_some_and(|it| it.countered);
             remove_item(g, cur);
-            return Ok(!countered);
+            return Ok((!countered, mirror));
         }
-        return Ok(true);
+        return Ok((true, None));
     }
     if g.over || !abilities_answered(g, Some(p)) {
-        return Ok(true);
+        return Ok((true, None));
     }
     let card = src.and_then(|m| g.perm(m).cd);
     let full = if src.is_some() { format!("{}: {name}", src_name(g, src)) } else { name.to_string() };
@@ -827,7 +1069,165 @@ pub fn trigger_window(g: &mut Game, p: PlayerId, src: Option<PermId>, name: &str
         StackKind::Trigger,
         full,
     );
-    stack_window(g, p, it)
+    Ok((stack_window(g, p, it)?, None))
+}
+
+// ------------------------------------------------------------------ targets and modes (CR 601.2c, 603.3c, 603.3d, 608.2b)
+/// The commit point of a triggered ability that chooses targets or modes as it goes on the stack (a hook listed in
+/// `impls::push_choice`): `trigger_window`, with the choice. `spec` says what can be chosen and `ai` is the AI's pick
+/// (pure; `None` is the legacy "skip a bad mandatory target", honoured only while `!g.ttgt_full`). `None` comes back when
+/// the hook must do nothing: the trigger has no legal choice (CR 603.3d), it was countered, or every target it chose is
+/// illegal as it resolves (CR 608.2b). `Some(choice)` is what to do: the targets that are still legal.
+///
+/// It runs one of four ways:
+/// 1. **Existence probe** (a probe, not the choose pass): pure. No legal choice: `Ok(None)`, with no `Stop::Probe`, so
+///    the trigger is not put on the stack. Otherwise `Stop::Probe` with `chooses`.
+/// 2. **Choose pass** (`choose_on`, at push after the person ordered their triggers): a person is asked; the AI's
+///    `ai` is called; the result goes into `Probe::choice`.
+/// 3. **Resolving, with a stored choice** (`Trigger::choice`, via `g.trig_choice`): the window (priority), then every
+///    target is checked again. A copy of the trigger reads the same choice (CR 707.10).
+/// 4. **Resolving, with none** (the first trigger on the no-response path, a hook that runs outside a batch, everything
+///    while `!ttgt_full` on the no-response path): choose now, then as 3.
+///
+/// A converted hook calls this once per ability, asks no person before it and has no `cands.is_empty()` guard before it.
+pub fn target_window(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+) -> Res<Option<TrigChoice>> {
+    window_choosing(g, p, src, name, imp, spec, ai, None, None)
+}
+
+/// `target_window` for a "you may" ability with a target (Restoration Angel): the target is chosen at push and "you may"
+/// is asked of a person at resolution, after the recheck (CR 608.2d); `None` comes back on no. For the AI the hook's own
+/// code decides after the window.
+#[allow(clippy::too_many_arguments)]
+pub fn may_target_window(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+    prompt: &str,
+) -> Res<Option<TrigChoice>> {
+    window_choosing(g, p, src, name, imp, spec, ai, None, Some(prompt))
+}
+
+/// `target_window` for ability `ab` (0 to 7) of a hook with a window for each of its abilities
+/// (`trigger_ability_window`). In the existence probe it records ability `ab` only when it has a legal choice (CR 603.3d,
+/// per ability) and goes on to the next ability; in the choose pass and as it resolves, an ability the trigger does not
+/// stand for (`Game::trig_abs`) returns `None` silently. Each of the per-ability items carries its own choice.
+#[allow(clippy::too_many_arguments)]
+pub fn ability_target_window(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    ab: u8,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+) -> Res<Option<TrigChoice>> {
+    assert!(ab < 8, "an ability index is 0 to 7");
+    window_choosing(g, p, src, name, imp, spec, ai, Some(ab), None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn window_choosing(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+    ab: Option<u8>,
+    may: Option<&str>,
+) -> Res<Option<TrigChoice>> {
+    let bit = ab.map_or(0, |a| 1u8 << a);
+    if g.trig_probe {
+        g.probe_chooses = true;
+        let mine = g.trig_abs == 0 || g.trig_abs & bit != 0;
+        if g.trig_choosing {
+            // 2. the choose pass
+            if ab.is_some() && !mine {
+                return Ok(None); // another ability's item
+            }
+            let who = choose_label(g, src, name);
+            let Some(ch) = spec.choose(g, p, ai, &who)? else { return Ok(None) };
+            g.trig_probe = false;
+            if let Some(a) = g.probe_audit.as_mut() {
+                a.choose_passes += 1;
+            }
+            let pr = Probe { chooses: true, choice: Some(Box::new(ch)), ..Probe::at(p, src, name, imp.unwrap_or(3.0)) };
+            return Err(Stop::Probe(pr));
+        }
+        // 1. the existence probe
+        if !spec.exists(g) {
+            return Ok(None);
+        }
+        if ab.is_some() {
+            g.probe_wins.push((bit, Probe { chooses: true, ..Probe::at(p, src, name, imp.unwrap_or(3.0)) }));
+            return Ok(None); // the hook goes on to its next ability
+        }
+        g.trig_probe = false;
+        return Err(Stop::Probe(Probe { chooses: true, ..Probe::at(p, src, name, imp.unwrap_or(3.0)) }));
+    }
+    if ab.is_some() && g.trig_abs != 0 && g.trig_abs & bit == 0 {
+        return Ok(None); // an ability this trigger does not stand for
+    }
+    // 3 and 4: resolving
+    let mut ch = match g.trig_choice.take() {
+        Some(c) => *c,
+        None => {
+            if g.trig_current.is_some_and(|c| c != 0) {
+                let label = format!("{} [{name}]", src_name(g, src));
+                if let Some(a) = g.probe_audit.as_mut() {
+                    a.late_choice.insert(label);
+                }
+            }
+            let who = choose_label(g, src, name);
+            match spec.choose(g, p, ai, &who)? {
+                Some(c) => c,
+                None => return Ok(None), // CR 603.3d: no legal choice, no trigger
+            }
+        }
+    };
+    let (ok, mirror) = trigger_window_out(g, p, src, name, imp)?;
+    if !ok {
+        return Ok(None);
+    }
+    // a target a responder changed while the item waited (Redirect Lightning, Deflecting Swat) is the choice now; the
+    // recheck below drops it if it is not legal
+    if let Some((perm, face)) = mirror {
+        ch.sync_mirror(perm, face);
+    }
+    let before = ch.targets.len();
+    if !spec.recheck(g, &mut ch) {
+        crate::glog!(g, "    {}: its targets are gone; it does nothing", src_name(g, src));
+        if let Some(a) = g.probe_audit.as_mut() {
+            a.fizzled += 1;
+        }
+        return Ok(None);
+    }
+    if ch.targets.len() < before
+        && let Some(a) = g.probe_audit.as_mut()
+    {
+        a.partial += 1;
+    }
+    if let Some(prompt) = may
+        && crate::human::is_human(g, p)
+        && !crate::human::choices::yes_no(g, p, prompt)?
+    {
+        return Ok(None);
+    }
+    Ok(Some(ch))
 }
 
 /// The commit point of one ability of a hook that has several triggered abilities with an intervening "if" each

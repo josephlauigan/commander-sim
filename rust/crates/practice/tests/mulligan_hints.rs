@@ -15,7 +15,7 @@ use sim_core::state::Game;
 /// a game whose seat 0 is `deck`, with exactly this hand (taken from the library; the rest stays shuffled)
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
+    let others = ["sheoldred", "scion", "tymna_thrasios", "karn_gilded"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let (mut g, _) =
@@ -171,9 +171,9 @@ fn kraum_colours_say_what_ad_nauseam_needs() {
 }
 
 #[test]
-fn urdragon_one_lander_without_fast_mana_goes_back_by_its_row() {
+fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
     let (mut g, p) = game_with(
-        "urdragon",
+        "scion",
         &[
             "Sokenzan, Crucible of Defiance",
             "Gamble",
@@ -231,7 +231,7 @@ fn thanos_one_lander_with_too_little_fast_mana_goes_back() {
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
 /// longer offers the deck, so the seat is built the way the engine tests build theirs
 fn cloud_game_with(hand: &[&str]) -> (Game, PlayerId) {
-    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "urdragon", "tymna_thrasios"]);
+    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "scion", "tymna_thrasios"]);
     let p = PlayerId(0);
     for n in hand {
         let i = g
@@ -295,7 +295,7 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
     let (mut g, p) = game_with(
         "karn_gilded",
         &[
-            "Underground Sea",
+            "Underground River",
             "Rhystic Study",
             "Counterspell",
             "Wrath of God",
@@ -332,9 +332,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_thrasios", "karn_gilded", "sheoldred", "emet_selch", "urdragon", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_thrasios", "karn_gilded", "sheoldred", "emet_selch", "scion", "kraum-tymna-blue-breach-midrange"]
     {
-        let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
+        let others = ["sheoldred", "scion", "tymna_thrasios", "karn_gilded"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {
@@ -372,7 +372,15 @@ fn the_verdict_is_keeps_hand_over_many_hands() {
 fn the_bottom_choice_says_why() {
     let (mut g, p) = game_with(
         "karn_gilded",
-        &["Tundra", "Plateau", "Bayou", "Sol Ring", "Swords to Plowshares", "Wrath of God", "Consecrated Sphinx"],
+        &[
+            "Sea of Clouds",
+            "Battlefield Forge",
+            "City of Brass",
+            "Sol Ring",
+            "Swords to Plowshares",
+            "Wrath of God",
+            "Consecrated Sphinx",
+        ],
     );
     let r = req("Your opening hand (6 to keep). If you keep, you put 1 card(s) on the bottom.");
     let h = advisor::hint(&mut g, p, &r);
@@ -430,11 +438,11 @@ fn print_example_hints() {
 fn a_hand_no_row_fits_says_why_it_is_kept() {
     // The Ur-Dragon's rows are all reasons to mulligan: passing them all keeps the hand
     let (mut g, p) = game_with(
-        "urdragon",
+        "scion",
         &[
-            "Steam Vents",
-            "Tundra",
-            "Tropical Island",
+            "Sulfur Falls",
+            "Command Tower",
+            "City of Brass",
             "Gamble",
             "Summon: Bahamut",
             "Rhystic Study",

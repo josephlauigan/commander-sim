@@ -118,7 +118,7 @@ fn plan_turn_for_the_other_decks_is_unchanged() {
     let p = player("sheoldred", &[("tymna", 2)]);
     assert_eq!(plan_turn(&p, "tymna_thrasios"), None);
     assert_eq!(plan_turn(&p, "yshtola"), None);
-    assert_eq!(plan_turn(&player("urdragon", &[("combo", 5), ("tymna", 2)]), "urdragon"), Some(5));
+    assert_eq!(plan_turn(&player("scion", &[("combo", 5), ("tymna", 2)]), "scion"), Some(5));
 }
 
 #[test]

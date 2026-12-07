@@ -63,8 +63,7 @@ fn main_table(key: &str) -> Game {
     g
 }
 
-/// a basic Forest at the bottom of seat 0's library: the Ur-Dragon list has had no basic land since 2026-11-24 (Minas
-/// Tirith took the Forest's place), and these searches are about a basic card
+/// Supply an explicit basic Forest search target independently of the live deck list.
 fn basic_forest_in_library(g: &mut Game) {
     let forest = g.db.id("Forest").expect("Forest is in data/cards.json");
     g.player_mut(P0).library.push(forest);
@@ -89,7 +88,7 @@ fn in_gy(g: &Game, p: PlayerId, name: &str) -> bool {
 // ------------------------------------------------------------------ Garth One-Eye
 #[test]
 fn garth_is_listed_with_no_mana_and_chooses_a_name_and_a_target() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let elves = perm(&mut g, P1, "Llanowar Elves");
     seat(&mut g, P0, vec![]); // a person sits down; the pool is empty
@@ -130,7 +129,7 @@ fn garth_is_listed_with_no_mana_and_chooses_a_name_and_a_target() {
 
 #[test]
 fn garth_with_nothing_to_pay_with_uses_the_name_up() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let first = Some(use_perm(&g, garth));
     let log =
@@ -144,7 +143,7 @@ fn garth_with_nothing_to_pay_with_uses_the_name_up() {
 
 #[test]
 fn garth_casts_a_shivan_dragon_copy_from_the_pool() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let garth = perm(&mut g, P0, "Garth One-Eye");
     pool(&mut g, P0, &[('R', 2), ('C', 4)]);
     let first = Some(use_perm(&g, garth));
@@ -194,7 +193,7 @@ fn kefka_does_nothing_without_the_mana() {
 // ------------------------------------------------------------------ Nicol Bolas, the Ravager
 #[test]
 fn nicol_bolas_transforms_at_sorcery_speed() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let bolas = perm(&mut g, P0, "Nicol Bolas, the Ravager");
     seat(&mut g, P0, vec![]);
     assert_eq!(ability_count(&mut g, bolas), 1);
@@ -283,7 +282,7 @@ fn ranger_captain_sacrifices_to_silence_the_table() {
 // ------------------------------------------------------------------ Scion of the Ur-Dragon
 #[test]
 fn scion_searches_for_a_dragon_the_person_picks() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let scion = perm(&mut g, P0, "Scion of the Ur-Dragon");
     seat(&mut g, P0, vec![]);
     assert_eq!(ability_count(&mut g, scion), 1, "listed with an empty pool");
@@ -313,7 +312,7 @@ fn scion_searches_for_a_dragon_the_person_picks() {
 // ------------------------------------------------------------------ Dragon's Hoard
 #[test]
 fn dragons_hoard_draws_by_removing_a_gold_counter() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let hoard = perm(&mut g, P0, "Dragon's Hoard");
     g.perm_mut(hoard).data.set(DataKey::T45Dragon, Val::Int(1));
     seat(&mut g, P0, vec![]);
@@ -579,7 +578,7 @@ fn foreboding_ruins_asks_whether_to_reveal() {
 // ------------------------------------------------------------------ Cavern of Souls
 #[test]
 fn cavern_of_souls_asks_for_a_creature_type() {
-    for key in ["urdragon", "tymna_thrasios"] {
+    for key in ["scion", "tymna_thrasios"] {
         let mut g = main_table(key);
         hand(&mut g, P0, &["Cavern of Souls"]);
         let first = Some(json!({"do": "land", "card": 0}));
@@ -596,7 +595,7 @@ fn cavern_of_souls_asks_for_a_creature_type() {
 // ------------------------------------------------------------------ Decimate
 #[test]
 fn decimate_destroys_the_four_targets_the_person_chooses() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let _ = perm(&mut g, P1, "Sol Ring");
     let elves = perm(&mut g, P1, "Llanowar Elves");
     let birds = perm(&mut g, P1, "Birds of Paradise");
@@ -632,7 +631,7 @@ fn decimate_destroys_the_four_targets_the_person_chooses() {
 // ------------------------------------------------------------------ Kindred Dominance
 #[test]
 fn kindred_dominance_asks_for_the_creature_type() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     let elves = perm(&mut g, P0, "Llanowar Elves"); // Elf Druid
     let birds = perm(&mut g, P1, "Birds of Paradise"); // Bird
     let elder = perm(&mut g, P1, "Sakura-Tribe Elder"); // Snake Shaman
@@ -654,7 +653,7 @@ fn kindred_dominance_asks_for_the_creature_type() {
 // ------------------------------------------------------------------ Nature's Lore and Rampant Growth
 #[test]
 fn natures_lore_finds_a_forest_card_untapped() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     hand(&mut g, P0, &["Nature's Lore"]);
     pool(&mut g, P0, &all_mana());
     let first = Some(cast_last(&g));
@@ -669,8 +668,11 @@ fn natures_lore_finds_a_forest_card_untapped() {
 
 /// seat 0 casts `spell` and answers its Forest search with the choice that is exactly `land`
 fn forest_search(spell: &str, land: &'static str) -> (Game, Log) {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     basic_forest_in_library(&mut g);
+    // This test needs an untapped Forest-typed dual; the live list no longer holds one.
+    let bayou = card(&g, "Bayou");
+    g.player_mut(P0).library.push(bayou);
     hand(&mut g, P0, &[spell]);
     pool(&mut g, P0, &all_mana());
     let first = Some(cast_last(&g));
@@ -709,7 +711,9 @@ fn three_visits_finds_a_forest_card_untapped() {
 #[test]
 fn a_shock_land_found_by_three_visits_asks_whether_to_pay_life() {
     for pay in [true, false] {
-        let mut g = main_table("urdragon");
+        let mut g = main_table("scion");
+        let tomb = card(&g, "Overgrown Tomb");
+        g.player_mut(P0).library.push(tomb);
         hand(&mut g, P0, &["Three Visits"]);
         pool(&mut g, P0, &all_mana());
         let first = Some(cast_last(&g));
@@ -732,7 +736,9 @@ fn a_shock_land_found_by_three_visits_asks_whether_to_pay_life() {
 fn a_shock_land_found_by_natures_lore_asks_whether_to_pay_life() {
     // Nature's Lore and Three Visits share one resolver: the question and both answers work for each
     for pay in [true, false] {
-        let mut g = main_table("urdragon");
+        let mut g = main_table("scion");
+        let tomb = card(&g, "Overgrown Tomb");
+        g.player_mut(P0).library.push(tomb);
         hand(&mut g, P0, &["Nature's Lore"]);
         pool(&mut g, P0, &all_mana());
         let first = Some(cast_last(&g));
@@ -753,7 +759,9 @@ fn a_shock_land_found_by_natures_lore_asks_whether_to_pay_life() {
 
 #[test]
 fn a_shock_land_is_not_paid_for_with_life_the_person_does_not_have() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
+    let tomb = card(&g, "Overgrown Tomb");
+    g.player_mut(P0).library.push(tomb);
     hand(&mut g, P0, &["Three Visits"]);
     pool(&mut g, P0, &all_mana());
     g.player_mut(P0).life = 1;
@@ -776,7 +784,7 @@ fn opposition_agent_takes_the_forest_a_person_finds() {
     // Opposition Agent: "You control your opponents while they're searching their libraries. While searching their
     // libraries, they exile each card they find. You may play those cards ..." (held in the Agent player's hand here)
     for spell in ["Three Visits", "Nature's Lore"] {
-        let mut g = main_table("urdragon");
+        let mut g = main_table("scion");
         basic_forest_in_library(&mut g);
         perm(&mut g, P1, "Opposition Agent");
         hand(&mut g, P0, &[spell]);
@@ -804,7 +812,7 @@ fn opposition_agent_takes_the_forest_a_person_finds() {
 #[test]
 fn opposition_agent_takes_the_forest_the_ai_finds() {
     // the AI at seat 0 casts Nature's Lore with two Forests to pay: the card it finds goes to the Agent's controller
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     perm(&mut g, P1, "Opposition Agent");
     lands(&mut g, P0, "Forest", 2, false);
     let lore = hand(&mut g, P0, &["Nature's Lore"])[0];
@@ -819,7 +827,7 @@ fn opposition_agent_takes_the_forest_the_ai_finds() {
 
 #[test]
 fn rampant_growth_finds_a_basic_land_tapped() {
-    let mut g = main_table("urdragon");
+    let mut g = main_table("scion");
     basic_forest_in_library(&mut g);
     hand(&mut g, P0, &["Rampant Growth"]);
     pool(&mut g, P0, &all_mana());

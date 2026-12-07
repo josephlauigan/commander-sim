@@ -1,4 +1,4 @@
-//! Scion of the Ur-Dragon's dragon line for the `scion` deck (impls/t6_scion.rs, impls/t6_combos_scion.rs): the copy
+//! Scion of the Ur-Dragon's dragon line for the `scion_retired` deck (impls/t6_scion.rs, impls/t6_combos_scion.rs): the copy
 //! and its end, the lost ability, stacked activations, Prismari's storm and ward, the copied Dragons' card code, and
 //! the lines the seat finds.
 
@@ -13,7 +13,7 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    table(&["scion", "kraum-tymna-blue-breach-midrange", "dack-fayden-white-stax", "kinnan-bonder-mana-combo"])
+    table(&["scion_retired", "kraum-tymna-blue-breach-midrange", "dack-fayden-white-stax", "kinnan-bonder-mana-combo"])
 }
 
 fn in_lib(g: &Game, p: PlayerId, name: &str) -> bool {

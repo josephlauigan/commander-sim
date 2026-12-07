@@ -159,11 +159,11 @@ fn a_refused_join_keeps_the_lobby_and_the_code() {
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()), "the host's lobby is gone after a refused join");
     assert!(!game_running(&h));
     // a second guest with another deck joins with the same code and the game starts
-    assert_eq!(join(&h, "guest2", &code, "urdragon"), None);
+    assert_eq!(join(&h, "guest2", &code, "scion"), None);
     assert_eq!(lobby_code(&h), None);
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
-    assert_eq!(h.seat_of("guest2", false).as_deref(), Some("urdragon"));
+    assert_eq!(h.seat_of("guest2", false).as_deref(), Some("scion"));
     assert_eq!(h.seat_of("host", true).as_deref(), Some("karn_gilded"));
     h.shutdown();
 }
@@ -221,7 +221,7 @@ fn a_successful_join_starts_the_game_and_closes_the_lobby() {
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
     // the lobby is used up: a second try is "nothing waiting"
-    assert_eq!(join(&h, "late", &code, "urdragon").as_deref(), Some("There is no game waiting for a second player."));
+    assert_eq!(join(&h, "late", &code, "scion").as_deref(), Some("There is no game waiting for a second player."));
     h.shutdown();
 }
 
@@ -242,7 +242,7 @@ fn two_guests_at_once_never_half_take_the_lobby() {
                 join(&h, token, &code, deck)
             })
         };
-        let (bad, good) = (spawn("g1", "sheoldred"), spawn("g2", "urdragon"));
+        let (bad, good) = (spawn("g1", "sheoldred"), spawn("g2", "scion"));
         let (bad, good) = (bad.join().unwrap(), good.join().unwrap());
         // the refused guest either took the lobby first (the engine's refusal) or came second ("nothing waits")
         let nothing = "There is no game waiting for a second player.";
@@ -258,7 +258,7 @@ fn two_guests_at_once_never_half_take_the_lobby() {
                 assert_eq!(bad.as_deref(), Some(REFUSED), "the good guest can only miss if the bad one held the lobby");
                 assert!(lobby && !game, "the good guest arrived mid-refusal: the lobby is back, no game");
                 // and it still works afterwards
-                assert_eq!(join(&h, "g2", &code, "urdragon"), None);
+                assert_eq!(join(&h, "g2", &code, "scion"), None);
                 assert!(game_running(&h));
             }
         }
@@ -280,7 +280,7 @@ fn a_deck_the_check_refuses_never_reaches_new_session() {
     }
     assert_eq!(f.new_calls.load(Ordering::SeqCst), 0, "new_session was called for a deck the check refuses");
     // the same code works for a deck that fits: one session, made once
-    assert_eq!(join(&h, "g1", &code, "urdragon"), None);
+    assert_eq!(join(&h, "g1", &code, "scion"), None);
     assert!(game_running(&h));
     assert_eq!((f.new_calls.load(Ordering::SeqCst), f.made.load(Ordering::SeqCst)), (1, 1));
     h.shutdown();
