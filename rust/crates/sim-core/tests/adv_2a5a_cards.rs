@@ -130,7 +130,6 @@ fn forerunner_trigger_survives_its_source_leaving_before_resolution() {
     assert_eq!(epow(&g, entrant), 5, "the target selected at push gets +1/+1");
 }
 #[test]
-#[ignore = "BUG: Smaug rechecks source presence before resolving an already-stacked ability (CR 113.7a)"]
 fn smaug_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");

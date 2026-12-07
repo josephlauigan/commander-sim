@@ -70,7 +70,8 @@ fn smaug_pick(g: &Game, p: PlayerId, x: i32) -> Option<TrigChoice> {
 /// chosen as the trigger goes on the stack and checked again as it resolves (CR 601.2c, 608.2b); X is counted as it resolves.
 fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if o != p || !atk.contains(&src) || !g.perm(src).on_bf {
+    // the trigger on the stack exists without Smaug (CR 113.7a): only the attack declaration is read
+    if o != p || !atk.contains(&src) {
         return Ok(vec![]);
     }
     if g.player(p).treasures == 0 || g.opps(p).next().is_none() {
