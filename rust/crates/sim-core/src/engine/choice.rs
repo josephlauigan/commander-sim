@@ -463,22 +463,12 @@ impl<'a> Spec<'a> {
             if let Some(a) = g.probe_audit.as_mut() {
                 a.chooser_illegal.insert(format!("{who}: {why}"));
             }
-            if g.ttgt_full {
-                // a chooser that picked an illegal target: a required slot left empty is filled, else it is dropped
-                self.sanitize(g, &mut ch);
-                if self.validate(g, &ch).is_err() {
-                    match self.force_legal(g, p) {
-                        Some(c) => ch = c,
-                        None => return Ok(None),
-                    }
-                }
-            } else {
-                self.sanitize(g, &mut ch);
-                if self.validate(g, &ch).is_err() {
-                    match self.force_legal(g, p) {
-                        Some(c) => ch = c,
-                        None => return Ok(None),
-                    }
+            // a chooser that picked an illegal target: a required slot left empty is filled, else it is dropped
+            self.sanitize(g, &mut ch);
+            if self.validate(g, &ch).is_err() {
+                match self.force_legal(g, p) {
+                    Some(c) => ch = c,
+                    None => return Ok(None),
                 }
             }
         }
