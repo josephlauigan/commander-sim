@@ -569,7 +569,9 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// checked again as it resolves (CR 601.2c, 608.2b).
 fn forerunner_other(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if p != o || !live(g, src) || m == src || !g.perm(m).on_bf || !vampire(g, m) {
+    // a trigger already on the stack exists apart from its source (CR 113.7a) and from the Vampire that caused it: neither
+    // leaving stops it
+    if p != o || m == src || !vampire(g, m) {
         return Ok(());
     }
     let cands = |g: &Game| choice::perms_where(g, o, Some(src), &|g, x| g.is_creature(x));

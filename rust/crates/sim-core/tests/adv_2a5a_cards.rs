@@ -121,7 +121,6 @@ fn witch_trigger_survives_its_source_leaving_before_resolution() {
     assert!(!g.perm(victim).on_bf, "the untargeted edict still resolves with zero targets chosen");
 }
 #[test]
-#[ignore = "BUG: Forerunner rechecks source presence before resolving an already-stacked ability (CR 113.7a)"]
 fn forerunner_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Forerunner of the Legion");
@@ -657,7 +656,6 @@ fn reaper_zero_targets_is_a_valid_push_choice() {
     clean(&g);
 }
 #[test]
-#[ignore = "BUG: Forerunner rechecks entrant presence and loses an already-stacked token trigger (Oracle; CR 603.2)"]
 fn forerunner_token_trigger_survives_the_entering_token_leaving() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Forerunner of the Legion");
