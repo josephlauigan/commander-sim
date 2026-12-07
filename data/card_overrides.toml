@@ -10774,3 +10774,22 @@ tags = "pow=1 tgh=3 nomax"
 dsl = []
 status = "Full"
 note = "You have no maximum hand size (the nomax tag; a phased-out copy gives none). At the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game (impls/triskaidekaphile.rs: trisk_upkeep; counted in values::hand_proper, so cards held from exile and Necropotence's waiting cards are not in the hand; read at the trigger and on resolution; first among its controller's upkeep triggers). {3}{U}: draw a card (a person's whenever payable; Disruptor Flute stops it). The AI tunes the hand to thirteen: Necropotence at its end step, its own draw ability before its turn, Dark Ritual or an instant that leaves the hand smaller when over, a hold at thirteen (every option that changes the count is dropped), never its last card, Greaves moved onto it with Necropotence out (never off a summoning-sick Doctor Doom that needs the haste). Tests: tests/cards_triskaidekaphile.rs, tests/adv_tymna_b.rs, tests/doomsday_novel.rs (the Thirteen pile). Limits: every tuning number and rule is PROVISIONAL (untuned)"
+
+["Drown in the Loch"]
+dsl = [] # the compiler kept only an invented "exile every player's graveyard" mode; both real modes need the number of cards in the spell controller's graveyard, which the language cannot express
+status = "Unmodeled"
+note = "no effect: the counter mode (mana value at most the cards in the spell's controller's graveyard) and the destroy mode (the same limit, on a creature) are not built"
+
+["Ebony Charm"]
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [[{ do = "lose_life", n = 1, who = "target_opponent" }, { do = "gain_life", n = 1, who = "you", per_opponent = false }]] }] }]
+status = "Partial"
+note = "only the first mode (target opponent loses 1 life and you gain 1 life) is built; exile up to three target cards from a single graveyard and fear are not (the compiler had read the graveyard mode as exiling every player's whole graveyard, which was removed)"
+
+["Hazel's Nocturne"]
+dsl = [{ type = "spell", effects = [{ do = "regrow", filter = { type = "creature" }, from = "yours" }, { do = "regrow", filter = { type = "creature" }, from = "yours" }, { do = "lose_life", n = 2, who = "each_opponent" }, { do = "gain_life", n = 2, who = "you", per_opponent = false }] }]
+note = "returns up to two creature cards from your graveyard to your hand (two regrows; the AI takes what is there), each opponent loses 2 life and you gain 2 life"
+
+["Misery Charm"]
+tags = ""
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [[{ do = "destroy", what = { sel = "target", filter = { type = "creature", subtype = "cleric" }, upto = false } }], [{ do = "regrow", filter = { subtype = "cleric" }, from = "yours" }], [{ do = "lose_life", n = 2, who = "target_player" }]] }] }]
+note = "destroy target Cleric, return a Cleric card from your graveyard to your hand, or target player loses 2 life (the compiler had left both Cleric modes without their filter)"

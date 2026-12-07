@@ -558,7 +558,7 @@ Sheoldred engine facts:
 
 ## Card-model limits (below Full)
 
-Counts from `scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swap; Mystic Sanctuary for Thought Scour is Full and adds no entry): 47 entries, 46 unique cards (the two Full-auto entries CM-misery and CM-hazel are not counted: the audit leaves Full-auto out). Every one goes to JD in one list
+Counts from `scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swap; Mystic Sanctuary for Thought Scour is Full and adds no entry): 49 entries, 48 unique cards. Every one goes to JD in one list
 before it is accepted.
 
 sheoldred (8):
@@ -579,7 +579,7 @@ sheoldred (8):
 - CM-priest - Priest of Yawgmoth (Approximate): regex-tagged "dork". Decks: sheoldred (moved from gix 2026-12-06). Status: open; plan item 3b. Source:
   `cardgen audit --mine`.
 
-emet_selch (13, and two Full-auto entries the audit leaves out: CM-misery, CM-hazel):
+emet_selch (15):
 - CM-emet - Emet-Selch of the Third Seat (Partial): body only, so neither the {2} discount on spells cast from the graveyard nor the
   once-each-turn recast when an opponent loses life exists; a paired sim measures a commander that does nothing. Decks: emet_selch.
   Status: open; plan item 3a (parked, no build approved). Source: documents/engine-support.md (Emet-Selch);
@@ -589,13 +589,13 @@ emet_selch (13, and two Full-auto entries the audit leaves out: CM-misery, CM-ha
 - CM-forbidden - Forbidden Alchemy (Approximate): regex-tagged draw and flashback; see the Snapcaster bullet for its flashback cost. Decks:
   emet_selch. Status: open. Source: `cardgen audit --mine`.
 - CM-dissection - Dissection Practice (Partial): the -1/-1 mode on up to one target creature is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-drown - Drown in the Loch (Partial): the counter mode (mana value at most the number of cards in your graveyard) is unparsed, and the destroy mode is missing: the compiled record has one mode, "exile every player's whole graveyard" (the caster's own included), so in the engine the card wipes graveyards and neither counters nor destroys. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-ebony - Ebony Charm (Partial): the fear mode (target creature gains fear until end of turn) is unparsed, and the graveyard mode is compiled as "exile every player's whole graveyard" (the caster's own included), not "exile up to three target cards from a single graveyard". Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
+- CM-drown - Drown in the Loch (Unmodeled): JD chose overrides 2026-12-07. The compiler had kept only an invented "exile every player's graveyard" mode; the override removes it (`dsl = []`), so the card now has no effect: the counter mode and the destroy mode (each limited by mana value against the cards in the spell controller's graveyard) are not built. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (override 2026-12-07).
+- CM-ebony - Ebony Charm (Partial): JD chose overrides 2026-12-07. Only the first mode (target opponent loses 1 life and you gain 1 life) is built; the graveyard mode (exile up to three target cards from a single graveyard) and fear are not. The compiled "exile every player's whole graveyard" mode was removed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (override 2026-12-07).
 - CM-leechridden - Leechridden Swamp (Partial): the audit's land-utility label; the {B}, {T} drain (each opponent loses 1 life) is compiled and offered to the AI and a person, but its condition (two or more black permanents) is not compiled, and its use is unmeasured; it is one of the deck's enablers for Emet-Selch's trigger. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (paths_ok).
 - PA-obnixilis - Ob Nixilis, the Hate-Twisted: the practice ability probe offers a person no activation in its driven state, although the -2 is compiled; the cause is not found. Decks: emet_selch. Status: open; ticket. Source: `practice_ability_probe.rs` (TO_FIX).
 - CM-obnixilis - Ob Nixilis, the Hate-Twisted (Partial): the ping on each opponent's draw is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-misery - Misery Charm (Full-auto): the compiled destroy and regrow modes carry an empty filter, so the engine plays "destroy target nonland permanent" and "return any card from the graveyard to hand", where the Oracle limits both to Clerics. Decks: emet_selch. Status: open; found in the 2026-12-07 review (JD to choose an override with `dsl = []` or accept it as a named limit). Source: `data/cards.json`; `adv_stage2_filters.rs`.
-- CM-hazel - Hazel's Nocturne (Full-auto): the compiled regrow returns one creature card, where the Oracle returns up to two; the drain is right. Decks: emet_selch. Status: open; found in the 2026-12-07 review (JD to choose an override or accept it as a named limit). Source: `data/cards.json`.
+- CM-misery - Misery Charm (Approximate): JD chose overrides 2026-12-07. The destroy and regrow modes now carry the Cleric filter and the card's tags no longer aim it at any nonland permanent; its status is Approximate (regex tags) until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; data/card_overrides.toml.
+- CM-hazel - Hazel's Nocturne (Approximate): JD chose overrides 2026-12-07. The record now returns up to two creature cards (two regrows) and keeps the drain; its status is Approximate until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; data/card_overrides.toml.
 - CM-rona - Rona, Sheoldred's Faithful (Partial): casting her from the graveyard by discarding two cards is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-vohar - Vohar, Vodalian Desecrator (Partial): the {T} loot and the {2}, sacrifice recast from the graveyard are unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-donate - Donate (Unmodeled): the control-change effect and its target choice are unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.

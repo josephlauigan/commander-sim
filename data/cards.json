@@ -37964,25 +37964,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "modal",
-       "choose": 1,
-       "modes": [
-        [
-         {
-          "do": "exile_graveyard",
-          "who": "each_player"
-         }
-        ]
-       ]
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -37990,10 +37972,8 @@
    "ward": 0,
    "identity": "BU",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "• counter target spell with mana value less than or equal to the number of cards in its controller's graveyard"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -38736,12 +38716,6 @@
           "who": "you",
           "per_opponent": false
          }
-        ],
-        [
-         {
-          "do": "exile_graveyard",
-          "who": "each_player"
-         }
         ]
        ]
       }
@@ -38755,10 +38729,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "• target creature gains fear until end of turn"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -61596,6 +61568,13 @@
        "from": "yours"
       },
       {
+       "do": "regrow",
+       "filter": {
+        "type": "creature"
+       },
+       "from": "yours"
+      },
+      {
        "do": "lose_life",
        "n": 2,
        "who": "each_opponent"
@@ -61616,7 +61595,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -86858,7 +86837,7 @@
    "pips": "B",
    "tags": {
     "rem": "destroy",
-    "tgt": "nl"
+    "tgt": "c"
    },
    "pow": 0,
    "tgh": 0,
@@ -86876,7 +86855,10 @@
           "do": "destroy",
           "what": {
            "sel": "target",
-           "filter": {},
+           "filter": {
+            "type": "creature",
+            "subtype": "cleric"
+           },
            "upto": false
           }
          }
@@ -86884,7 +86866,9 @@
         [
          {
           "do": "regrow",
-          "filter": {},
+          "filter": {
+           "subtype": "cleric"
+          },
           "from": "yours"
          }
         ],
@@ -86907,7 +86891,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,

@@ -11,6 +11,7 @@ plan file is `data/plans/emet_selch.toml`.
 - **Counts after (before):** black sources 26 (25), Swamps 10 (9), colourless lands 0 (1). Bloodstained Mire and Marsh Flats now find 12 lands (11), Polluted Delta 21 (20), Scalding Tarn 10 (10); Cabal Coffers counts ten basic Swamps.
 - **Ownership:** the Stronghold is JD's single copy (`have`, printing sth 143) and moves with its record to `[deck.gix]`; the incoming Swamp is a basic and is not listed.
 - **Engine facts (after the verdict; not part of it).** Volrath's Stronghold is Partial (its {1}{B}, {T} ability is not modelled); the Swamp is Full. The deck now has one fewer below-Full card.
+- **Card records overridden (JD, 2026-12-07; `data/card_overrides.toml`).** Four compiled records misread their Oracle text and were replaced: Misery Charm (destroy and regrow now limited to Clerics; Approximate), Hazel's Nocturne (returns up to two creature cards; Approximate), Ebony Charm (only the drain mode is built; Partial; the compiled "exile every graveyard" mode is gone) and Drown in the Loch (no effect; Unmodeled; the compiled "exile every graveyard" mode is gone). A paired sim cannot measure Drown in the Loch or Ebony Charm's other modes.
 
 ## 2026-12-07: Thought Scour => Mystic Sanctuary (JD's choice; list change only, not simulated)
 
