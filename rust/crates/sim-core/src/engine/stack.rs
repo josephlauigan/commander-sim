@@ -786,6 +786,11 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
     Ok(slots.into_iter().flatten().collect())
 }
 
+/// are `a` and `b` two triggers of one ability source under one controller (the per-token triggers of Terror of the Peaks)
+fn same_ability_source(a: &Trigger, b: &Trigger) -> bool {
+    a.src.is_some() && a.src == b.src && a.controller == b.controller
+}
+
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
     let mut batch = apnap(g, batch);
     // --- Tiers 1/2 (brago-meren): a Strionic Resonator copies triggers too
@@ -809,8 +814,8 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                 Some(0) => call(g, t)?,
                 Some(abs) => call(g, &Trigger { abs, ..t.clone() })?,
             }
-            if i + 1 < order.len() {
-                check_state(g)?; // each trigger resolves on its own: state-based actions come before the next one (CR 704.3)
+            if order.get(i + 1).is_some_and(|u| same_ability_source(t, u)) {
+                check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
             }
         }
         return Ok(());
@@ -909,6 +914,15 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         items.push(Slot::Item(t, id));
     }
     items.extend(ghosts.map(|(_, gt)| Slot::Ghost(gt)));
+    // the triggers of one source that resolve one after the other (a token each: Terror of the Peaks, Forerunner of the
+    // Legion): state-based actions are checked between them (CR 704.3), as the old per-token loops did
+    let sources: Vec<Option<(PlayerId, PermId)>> = items
+        .iter()
+        .map(|s| match s {
+            Slot::Item(t, _) => t.src.map(|m| (t.controller, m)),
+            Slot::Ghost(_) => None,
+        })
+        .collect();
     for (n, slot) in items.into_iter().enumerate().rev() {
         // the top of the stack resolves first
         if g.over {
@@ -948,7 +962,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                     _ => call(g, &t)?,
                 }
             }
-            if n > 0 {
+            if n > 0 && sources[n].is_some() && sources[n] == sources[n - 1] {
                 check_state(g)?; // as after a hook's trigger below (CR 704.3)
             }
             continue;
@@ -960,8 +974,8 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         g.trig_current = prev;
         remove_item(g, id); // (if its guard failed this time, it no longer triggers)
         r?;
-        if n > 0 {
-            check_state(g)?; // each trigger resolves on its own: state-based actions come before the next one (CR 704.3)
+        if n > 0 && sources[n].is_some() && sources[n] == sources[n - 1] {
+            check_state(g)?; // separate triggers of one source (a token each): state-based actions between them (CR 704.3)
         }
     }
     Ok(())
