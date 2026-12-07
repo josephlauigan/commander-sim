@@ -83,7 +83,6 @@ fn clean(g: &Game) {
 
 // CR 113.7a: once triggered, an ability exists independently of its source.
 #[test]
-#[ignore = "BUG: Vito rechecks source presence before resolving an already-stacked ability (CR 113.7a)"]
 fn vito_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Vito, Thorn of the Dusk Rose");
@@ -95,7 +94,6 @@ fn vito_trigger_survives_its_source_leaving_before_resolution() {
     assert_eq!(g.player(P1).life + g.player(P2).life, 43, "Vito's already-stacked trigger must still drain");
 }
 #[test]
-#[ignore = "BUG: Tenacity rechecks source presence before resolving an already-stacked ability (CR 113.7a)"]
 fn tenacity_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Enduring Tenacity");

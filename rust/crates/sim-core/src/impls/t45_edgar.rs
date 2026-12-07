@@ -299,15 +299,15 @@ fn vito(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     gain_drain(g, src, p, n, VITO)
 }
 
-/// Enduring Tenacity has Vito's trigger word for word (it keeps it as the returned enchantment: `live` only asks that
-/// it is on the battlefield)
+/// Enduring Tenacity has Vito's trigger word for word (it keeps it as the returned enchantment)
 fn tenacity(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     gain_drain(g, src, p, n, TENACITY)
 }
 
 fn gain_drain(g: &mut Game, src: Src, p: PlayerId, n: i32, card: &str) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if p == o && live(g, src) && g.opps(p).next().is_some() && g.bond_depth < 3 {
+    // the ability on the stack exists without its source (CR 113.7a): only the event, the controller and the depth are read
+    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
         crate::impls::t4::bond_drain(g, o, src, n, card, &format!("target opponent loses {n} life"))?;
     }
     Ok(())
