@@ -169,7 +169,7 @@ Trigger order and timing:
 - T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
   (CR 601.2c, 603.3c, 603.3d, 608.2b). Step 2a-5a (the core) adds `engine/choice.rs` (`TrigChoice`, `Spec`, `Slot`), the
   `stack::target_window` helper, the choose pass after the person orders their triggers, the mirror on `StackItem.ctx.target`,
-  and the `Game::ttgt_full` flag (off: the no-response path chooses as the trigger resolves, as before), and converts 16
+  and the `Game::ttgt_full` flag (off: the no-response path chooses as the trigger resolves, with the changes listed below), and converts 16
   exemplar hooks (`impls/push_choice.rs`). The other targeted and modal hooks (143 cards) sit in `tests/push_choice_exempt.txt`
   as `pending 2a-5:` until the sweep PRs 2a-5b to 2a-5i; the flip PR (2a-5z) sets the flag and asserts none is left. Named limits
   accepted by JD: L1 a graveyard-card target that leaves and returns while the trigger waits is the same card (no zone-change
@@ -179,6 +179,33 @@ Trigger order and timing:
   Deflecting Swat finds no new target for one (`protect.rs:85`); L5 an `EtbOnce` item bundles a card's tag-driven enter abilities
   into one stack item (CR 608.2b and 603.3d applied per ability inside it); L6 Outlaws' Merriment's random mode is drawn at
   resolution (in no deck). Status: in progress (2a-5a core built). Source: audit/gix/FINDINGS.md "T-tgt".
+  **With `ttgt_full` off the no-response path still changes** (each is a correction or an intended conversion, none is a
+  chooser bug, so a same-seed run differs from before the PR on these and only these): (1) Terror of the Peaks and Forerunner
+  of the Legion token triggers are queued one per token; they ran inline inside the token-making effect, and now resolve after
+  it, with Panharmonicon repeats, in batch order; (2) state-based actions run between the enters triggers of one source for
+  different entering permanents (rule below); (3) five source-presence guards are gone (Vito, Enduring Tenacity, Witch of the
+  Moors, Forerunner, Smaug: a trigger already on the stack resolves though its source left, CR 113.7a) and so is Smaug's
+  zero-Treasure guard (no intervening if, CR 603.4); (4) Smaug and Orcish Bowmasters mark damage on a survivor, where the old
+  code expected the target to die; (5) `human::choices::damage_targets` leaves out the controller's own shrouded creature (the
+  helper is shared with callers that are not converted); (6) the shared `targetable_by` reads the controller of the trigger
+  (Reaper King, The Reaper, Dread Tiller); (7) an AI pick that is not a legal target (Leyline of Sanctity, Shalai, protection
+  from the source's colour) now goes to a legal one; before it was dealt to the illegal target. The same-seed and speed checks of
+  the design (`/tmp/handoff/pr4/inert.sh`; all-decks CPU ratio at most 1.03, gix t4 look-ahead at most 1.05) are to be run
+  and their differences attributed to this list. The state-based-action rule, as of the last commit of the core
+  (e05ae470): `resolve_batch` runs `check_state` between two enters triggers of one source and controller for different entering
+  permanents; its reach is every `Call::Etb` hook (Etb and LandEnters, any "whenever a creature enters" hook with several
+  entrants from one source, Haliya), not only the per-token queues; Panharmonicon repeats for one permanent are excluded. It is
+  narrower than CR 704.3 (F5). Tickets from the final review of 2a-5a: F1 `EtbOnce` removal slot is `Slot::one` for a mandatory
+  target (before the flip); F2 `Spec::force_legal`: modal "any number" may choose zero modes (CR 603.3c), and it needs a least-bad
+  order (flip); F3 the flip's choose pass in `triggered_now`: fill `trig_pending`, index 0 first, the per-ability split of a
+  multi-ability hook, `EtbOnce`, the fast path's statistics and RNG (flip); F4 Terror of the Peaks re-reads "you control", creature
+  and power as it resolves (CR 603.4; T6s class); F5 state-based actions between every two resolutions and before priority
+  (CR 704.3) are an engine-wide gap, not only here (priority runs none): measure at a baseline; also the audit-only ghost slots
+  break the adjacency test, so an SBA can be skipped that production runs; F6 closed (`etb_once` takes the stored choice at
+  entry); F7 the design's P11 classification of the 34 inline engine windows and the generic fizzle and asked-once sweeps
+  (before the sweeps scale); F8 the mirror (`ctx.target`, `ctx.face`) for case-4 inline items outside a batch; F9 `player_legal`
+  ignores colour hexproof (Veil of Summer); F10 `TrigChoice::sync_mirror` can duplicate a target when a retarget moves the first
+  mirror to another target already chosen (reachable only through L4).
 - T6b - "trigger time" on both paths is when the batch is flushed (after the resolving spell finishes), not the instant of the event.
   Decks: all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:64.
   Includes Gleaming Splendor, wrong in both directions: `zones::draw` fires one Draw event per card and inside a resolution they
