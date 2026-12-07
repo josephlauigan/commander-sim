@@ -1814,12 +1814,8 @@ pub fn rem_is_static(kind: &str) -> bool {
 }
 
 pub fn etb_triggers(g: &Game, cd: CardId) -> bool {
-    let d = g.db.get(cd);
-    let t = &d.tags;
-    if ETB_TRIGGER_TAGS.iter().any(|&k| t.has(k)) || matches!(t.str(Tag::Fill), Some("stitcher" | "wayfinder")) {
-        return true;
-    }
-    if t.has(Tag::Draw) && !(d.instant || d.sorcery) {
+    let t = &g.db.get(cd).tags;
+    if etb_other_effects(g, cd) {
         return true;
     }
     if let Some(r) = t.str(Tag::Rem)
@@ -1828,7 +1824,22 @@ pub fn etb_triggers(g: &Game, cd: CardId) -> bool {
     {
         return true;
     }
-    g.db.get(cd).source_scryfall() && ETB_SCRYFALL_TAGS.iter().any(|&k| t.has(k))
+    false
+}
+
+/// the enters effects of a card that are not its removal (`Tag::Rem` with `Tag::Etb`): the tags of `etb_triggers` less
+/// that clause. They are separate abilities (`etb_once` runs them), so they happen when the removal has no legal target
+/// (CR 603.3d applies only to the targeted ability).
+pub fn etb_other_effects(g: &Game, cd: CardId) -> bool {
+    let d = g.db.get(cd);
+    let t = &d.tags;
+    if ETB_TRIGGER_TAGS.iter().any(|&k| t.has(k)) || matches!(t.str(Tag::Fill), Some("stitcher" | "wayfinder")) {
+        return true;
+    }
+    if t.has(Tag::Draw) && !(d.instant || d.sorcery) {
+        return true;
+    }
+    d.source_scryfall() && ETB_SCRYFALL_TAGS.iter().any(|&k| t.has(k))
 }
 
 /// what an enters trigger is called on the stack, and how much it matters
@@ -1964,10 +1975,7 @@ pub fn etb_once_choice(g: &mut Game, p: PlayerId, m: PermId) -> Res<EtbChoice> {
         Some(c) => Ok(EtbChoice { keep: true, choice: Some(Box::new(c)) }),
         None => {
             let cd = g.perm(m).cd.unwrap();
-            let t = &g.db.get(cd).tags;
-            let other = kind == EtbTarget::Bowmasters
-                || ETB_TRIGGER_TAGS.iter().any(|&k| t.has(k))
-                || (t.has(Tag::Draw) && !(g.db.get(cd).instant || g.db.get(cd).sorcery));
+            let other = kind == EtbTarget::Bowmasters || etb_other_effects(g, cd);
             Ok(EtbChoice { keep: other, choice: other.then(|| Box::new(crate::engine::choice::TrigChoice::none())) })
         }
     }

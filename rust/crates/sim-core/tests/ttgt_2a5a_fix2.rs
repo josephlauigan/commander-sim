@@ -168,3 +168,32 @@ fn a_life_gain_drain_asks_which_opponent_with_two() {
     assert_eq!(h.asked_kind("target").len(), 1, "{:?}", h.asked());
     assert_eq!(g.player(P1).life + g.player(P2).life, 77);
 }
+
+// ---------------------------------------------------------------------------------------------------------- S2
+/// a removal-enters card that also has an untargeted effect from `etb_triggers`' other tags (here a Scryfall-sourced
+/// Treasure tag) and no legal removal target: the item stays and the untargeted effect happens (CR 603.3d removes only
+/// the targeted ability)
+#[test]
+fn an_enters_removal_with_no_target_keeps_its_untargeted_scryfall_effect() {
+    use sim_core::cards::CardDb;
+    use sim_core::export::{TagValue, load_cards};
+    let mut g = game(false);
+    let mut raw = load_cards(&data_dir().join("cards.json")).unwrap();
+    let mut r = raw.iter().find(|c| c.name == "Shriekmaw").unwrap().clone();
+    r.name = "Shriekmaw (treasure fixture)".into();
+    r.source = "scryfall".into();
+    r.tags.insert("treas".into(), TagValue::Value("1".into()));
+    r.derived = r.compute_derived();
+    raw.push(r);
+    g.db = Arc::new(CardDb::from_raw(&raw).unwrap());
+    let c = card(&g, "Shriekmaw (treasure fixture)");
+    let m = g.new_perm(P0, Some(c), "", 0, 0);
+    g.perm_mut(m).on_bf = true;
+    g.player_mut(P0).perms.push(m);
+    let before = g.player(P0).treasures;
+    let ch = sim_core::engine::zones::etb_once_choice(&mut g, P0, m).unwrap();
+    assert!(ch.keep, "its Treasure is a separate effect: the item is kept though the removal has no target");
+    assert!(ch.choice.is_some_and(|c| c.targets.is_empty()), "the removal chose nothing");
+    sim_core::engine::zones::etb_once(&mut g, P0, m).unwrap();
+    assert_eq!(g.player(P0).treasures, before + 1);
+}
