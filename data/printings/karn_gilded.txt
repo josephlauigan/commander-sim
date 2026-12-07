@@ -29,12 +29,15 @@
 1 Flooded Strand (mh3) 353
 1 Force of Will (all) 28
 1 Gandalf the White (ltr) 442
+1 Glacial Fortress (msc) 248
 1 Gleaming Splendor (hob) 239
 1 Gold-Forged Thopteryx (mat) 31
 1 Hexing Squelcher (ecl) 317
 1 Imperial Seal (2x2) 354
 1 Infinite Guideline Station (eoe) 219
 1 Iron Man, Armored Avenger (msc) 33
+4 Island (mdd) 294
+1 Jace, the Mind Sculptor (sld) 8001
 1 Jace, Wielder of Mysteries (war) 54★
 1 Jidoor, Aristocratic Capital // Overture (fin) 284
 1 Karn, Gilded Guardian (fra) 316
@@ -42,26 +45,35 @@
 1 Leyline of the Guildpact (mkm) 217
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Lotus Petal (p30m) 2
+1 Luxury Suite (msc) 252
 1 Maddening Cacophony (znr) 67
 1 Mana Confluence (sld) 1012a
 1 Marsh Flats (spg) 110
 1 Mistrise Village (tdm) 397
+1 Mountain (tdm) 290
 1 Mystical Tutor (dmr) 421
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (brc) 192
 1 Path to Exile (cmm) 626
+3 Plains (mdd) 292
 1 Polluted Delta (mh3) 356
 1 Psychic Corrosion (plst) M19-68
+1 Raffine's Tower (snc) 254
 1 Ranger-Captain of Eos (fca) 2
 1 Reaper King (sld) 9
 1 Reliquary Tower (sld) 7104
 1 Restoration Angel (2x2) 421
 1 Rhystic Study (wot) 71
 1 Ringsight (ltr) 220
+1 Savai Triome (iko) 253
+1 Sea of Clouds (trc) 555
 1 Skyclave Apparition (blc) 154
 1 Sol Ring (fic) 357
+1 Spara's Headquarters (snc) 257
 1 Sphinx's Tutelage (plst) ORI-76
+1 Spire of Industry (brc) 203
 1 Stroke of Genius (soc) 203
+2 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
 1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (sta) 74
@@ -72,9 +84,11 @@
 1 The Reaper, King No More (ecc) 4
 1 The Soul Stone (spm) 66
 1 Thought Vessel (sld) 2561
+1 Underground River (wc98) bs362
 1 Underworld Breach (pza) 10
 1 Vampiric Tutor (dmr) 430
 1 Visions of Beyond (uma) 81
 1 Wooded Foothills (mh3) 236
 1 Wrath of God (dmr) 416
 1 Yoshimaru, Ever Faithful (pf25) 5
+1 Zagoth Triome (iko) 259
