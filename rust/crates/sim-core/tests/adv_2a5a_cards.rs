@@ -567,7 +567,6 @@ fn forerunner_target_gaining_shroud_fizzles() {
     clean(&g);
 }
 #[test]
-#[ignore = "BUG: strict AI chooser changes no-response behavior with ttgt_full false (approved inertness contract)"]
 fn legacy_feast_no_response_target_choice_matches_the_pre_pr_zero_life_rule() {
     let mut g = game(false, false);
     let src = put(&mut g, P0, "Feast of Sanity");

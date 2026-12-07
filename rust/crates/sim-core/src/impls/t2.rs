@@ -124,7 +124,9 @@ fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>)
 /// The AI's pick of "deals n damage to any target" (pure): the first opponent the damage kills, else the opposing creature
 /// worth most that it kills (worth 3 or more), else the most threatening opponent's face. None: no opponent to hit.
 pub fn any_target_pick(g: &Game, p: PlayerId, n: i32) -> Option<TrigChoice> {
-    any_target_pick_in(g, p, n, true)
+    // the strict rule is new with T-tgt: it applies as a trigger goes on the stack (the choose pass) and once the flip is on.
+    // Until then the no-response path chooses as each trigger resolves, exactly as `best_target_any_dealt` did
+    any_target_pick_in(g, p, n, g.ttgt_full || g.trig_choosing)
 }
 
 /// `any_target_pick` with `strict` off: a seat already at 0 life or less is still named (the old rule: a source that deals
@@ -137,7 +139,7 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<Tri
     }
     // the triggers of this batch chosen before this one (several tokens entering under Terror of the Peaks) already
     // aim at some targets: count their damage as n each, so the batch does not pile onto one that is already dead
-    let pending = choice::pending_choices(g);
+    let pending = if strict { choice::pending_choices(g) } else { vec![] };
     let aimed = |t: Tgt| pending.iter().filter(|c| c.slot(0).any(|x| x == t)).count() as i32 * n;
     if let Some(&q) = opps.iter().find(|&&q| {
         let left = g.player(q).life - aimed(Tgt::Player(q));
@@ -148,7 +150,7 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool) -> Option<Tri
     let tg: Vec<PermId> = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && aimed(Tgt::Perm(m)) < etgh(g, m))
+        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n && (!strict || aimed(Tgt::Perm(m)) < etgh(g, m)))
         .collect();
     let live: Vec<PlayerId> =
         opps.iter().copied().filter(|&q| !strict || g.player(q).life - aimed(Tgt::Player(q)) > 0).collect();
