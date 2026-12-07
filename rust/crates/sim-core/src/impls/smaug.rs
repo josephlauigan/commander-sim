@@ -74,7 +74,8 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     if o != p || !atk.contains(&src) {
         return Ok(vec![]);
     }
-    if g.player(p).treasures == 0 || g.opps(p).next().is_none() {
+    // no intervening "if" (CR 603.4): with no Treasures now it still triggers, and counts those it has as it resolves
+    if g.opps(p).next().is_none() {
         return Ok(vec![]);
     }
     let cands = |g: &Game| choice::any_target(g, o, Some(src));

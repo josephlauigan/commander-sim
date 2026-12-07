@@ -168,7 +168,6 @@ fn smaug_recounts_treasures_without_making_a_small_hit_lethal() {
     assert!(g.perm(victim).on_bf, "one damage cannot kill a four-toughness creature");
 }
 #[test]
-#[ignore = "BUG: Smaug wrongly requires Treasures at trigger time (Oracle; CR 603.4)"]
 fn smaug_with_zero_treasures_still_triggers_and_counts_treasures_gained_in_response() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
