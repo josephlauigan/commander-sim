@@ -1432,7 +1432,7 @@ fn moseo_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// sacrifices are `edict` (each picks its least valuable creature).
 fn witch_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if p != o || !on_bf(g, src) || !gained_life(g, p) {
+    if p != o || !gained_life(g, p) {
         return Ok(());
     }
     let cands = |g: &Game| gy_creatures(g, o).into_iter().map(|c| Tgt::Card(c, o)).collect::<Vec<_>>();

@@ -105,7 +105,6 @@ fn tenacity_trigger_survives_its_source_leaving_before_resolution() {
     assert_eq!(g.player(P1).life + g.player(P2).life, 43, "Tenacity's already-stacked trigger must still drain");
 }
 #[test]
-#[ignore = "BUG: Witch rechecks source presence before resolving an already-stacked ability (CR 113.7a)"]
 fn witch_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Witch of the Moors");
