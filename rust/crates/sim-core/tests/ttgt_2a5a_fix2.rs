@@ -136,3 +136,35 @@ fn smaug_does_not_name_a_player_it_cannot_target() {
         assert!(a.chooser_illegal.is_empty(), "stack={stack}: {:?}", a.chooser_illegal);
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------- S3
+/// 1v1 practice: Sanguine Bond, Vito and Enduring Tenacity have one opponent to name, so nobody is asked
+#[test]
+fn a_life_gain_drain_asks_nothing_in_a_two_player_game() {
+    for name in ["Sanguine Bond", "Vito, Thorn of the Dusk Rose", "Enduring Tenacity"] {
+        let mut g = game_of(&["gix", "sheoldred"], true);
+        let src = put(&mut g, P0, name);
+        let h = Arc::new(ScriptHuman::from_fn(|r| {
+            if r.kind == "priority" { Answer::Action(serde_json::json!({"do":"pass"})) } else { Answer::Pick(0) }
+        }));
+        g.humans.add(P0, h.clone());
+        let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3 });
+        run(&mut g, vec![t]);
+        assert_eq!(h.asked_kind("target").len(), 0, "{name}: {:?}", h.asked());
+        assert_eq!(g.player(P1).life, 37, "{name}");
+    }
+}
+/// with two opponents the person is asked which one
+#[test]
+fn a_life_gain_drain_asks_which_opponent_with_two() {
+    let mut g = game(true);
+    let src = put(&mut g, P0, "Sanguine Bond");
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" { Answer::Action(serde_json::json!({"do":"pass"})) } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h.clone());
+    let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3 });
+    run(&mut g, vec![t]);
+    assert_eq!(h.asked_kind("target").len(), 1, "{:?}", h.asked());
+    assert_eq!(g.player(P1).life + g.player(P2).life, 77);
+}

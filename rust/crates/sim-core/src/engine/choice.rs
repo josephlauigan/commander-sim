@@ -541,6 +541,10 @@ impl<'a> Spec<'a> {
                 if left.is_empty() {
                     break;
                 }
+                if s.min == 1 && s.max == 1 && left.len() == 1 {
+                    ch.targets.push((k as u8, left[0])); // the only target there is: no question (as for a single mode)
+                    break;
+                }
                 let labels: Vec<String> = left.iter().map(|&t| describe(g, p, t)).collect();
                 if s.batched && s.max == 1 && s.min == 1 {
                     let t = ask_batched(g, p, s.label, &left, &labels)?;
