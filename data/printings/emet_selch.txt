@@ -2,57 +2,41 @@
 1 Altar of Dementia (tmp) 276
 1 Arcane Denial (all) 22a
 1 Arcane Signet (msc) 191
-1 Arnim Zola, Bio-Fanatic (msh) 319
-1 Ashnod's Altar (chr) 92
+1 Baleful Mastery (otc) 126
 1 Barad-dûr (ltr) 425
 1 Barrin, Master Wizard (usg) 63
-1 Bastion of Remembrance (iko) 73
 1 Bitter Triumph (soa) 26
-1 Blood Artist (2x2) 352
 1 Bloodstained Mire (mh3) 352
 1 Bojuka Bog (soc) 363
 1 Bolas's Citadel (plg21) 3
 1 Braids's Frightful Return (dmu) 85
 1 Cabal Coffers (mh2) 301
 1 Carrier Thrall (bfz) 106
-1 Carrion Feeder (sld) 1114
 1 Command Tower (scd) 297
 1 Dark Matter Manipulator (fra) 340
 1 Deadly Dispute (sld) 2091
 1 Diabolic Intent (mp2) 22
 1 Diabolic Tutor (m14) 95
 1 Dimir Signet (rav) 260
+1 Dismember (tsr) 322
 1 Donate (uds) 31
 1 Dralnu, Lich Lord (tsp) 237
 1 Drowned Catacomb (trc) 525
-1 Eldrazi Monument (m3c) 290
 1 Emet-Selch of the Third Seat (fic) 473
 1 Exsanguinate (cmm) 638
 1 Extinguish the Light (j25) 438
 1 Fatal Push (fca) 9
-1 Fleshbag Marauder (cmr) 648
 1 Forbidden Alchemy (isd) 55
-1 Gonti, Lord of Luxury (pkld) 84p
-1 Grave Pact (cmm) 639
-1 Grave Titan (sld) 223
-1 Grim Servant (mh3) 97
 1 Illusions of Grandeur (ice) 79
 8 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Liliana the Repentant (fra) 305
 1 Marsh Flats (spg) 110
-1 Mikaeus, the Unhallowed (sld) 490
 1 Mindbreak Trap (mar) 11
-1 Mirkwood Bats (ltr) 421
 1 Morphic Pool (trc) 540
 1 Ophiomancer (mh3) 276
 1 Path of Ancestry (fic) 411
-1 Pawn of Ulamog (c17) 120
-1 Phyrexian Altar (2x2) 396
-1 Phyrexian Tower (usg) 322
-1 Plaguecrafter (plst) GRN-82
 1 Polluted Delta (mh3) 224
-1 Priest of Forgotten Gods (rvr) 90
 1 Propaganda (tmp) 80
 1 Read the Bones (dmc) 117
 1 Rewrite Regrets (fra) 62
@@ -60,26 +44,21 @@
 1 Sauron, the Necromancer (ltr) 310
 1 Scalding Tarn (mh2) 439
 1 Sephiroth, Planet's Heir (fin) 553
+1 Sign in Blood (m13) 110
 1 Skullclamp (sld) 1663
 1 Snapcaster Mage (inr) 478
 1 Sol Ring (slz) 356
-1 Sorin, Imperious Bloodlord (sld) 1244
 1 Stitcher's Supplier (fic) 287
 1 Sunken Hollow (trc) 564
-1 Susurian Voidborn (eoe) 118
 9 Swamp (3ed) 300
-1 Syr Konrad, the Grim (fca) 10
 1 Takenuma, Abandoned Mire (neo) 278
 1 Talisman of Dominance (mic) 164
-1 Tombstone Stairwell (mir) 149
 1 Toxic Deluge (2xm) 345
 1 Treno, Dark City (fin) 290
 1 Underground River (wc98) bs362
 1 Unearth (ulg) 72
 1 Unmarked Grave (mh2) 106
 1 Victimize (mh3) 413
-1 Viscera Seer (soc) 229
 1 Volrath's Stronghold (sth) 143
 1 Woe Strider (clb) 774
-1 Yawgmoth, Thran Physician (fca) 11
-1 Zulaport Cutthroat (bfz) 126
+1 Yawgmoth's Will (wc99) js171

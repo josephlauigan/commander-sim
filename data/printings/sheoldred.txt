@@ -33,6 +33,7 @@
 1 Peer into the Abyss (plst) M21-117
 1 Phyrexian Arena (fdn) 322
 1 Polluted Bonds (wot) 75
+1 Priest of Yawgmoth (atq) 19
 1 Profane Tutor (mh2) 401
 1 Psychosis Crawler (c15) 263
 1 Sanguine Bond (tsr) 330
@@ -49,4 +50,3 @@
 1 Toxic Deluge (mh3) 412
 1 Vampiric Tutor (soa) 100
 1 Vito, Thorn of the Dusk Rose (j25) 71
-1 Yawgmoth's Will (wc99) js171

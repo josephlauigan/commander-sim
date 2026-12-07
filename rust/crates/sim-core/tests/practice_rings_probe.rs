@@ -447,7 +447,6 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "emet_selch: Bolas's Citadel #0",
         "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",
     ),
-    ("emet_selch: Phyrexian Tower #0", "a mana ability (rule 605): Rings does not copy it"),
 ];
 
 /// both boards: a key is bad if either board shows it unanswered, offered if either board offers it

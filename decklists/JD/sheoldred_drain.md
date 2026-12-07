@@ -31,8 +31,7 @@ She is the deck's one engine, and she does three jobs:
 **Where she is.** She starts in the command zone, so no tutor can find her and she is never in your opening hand. Each
 recast from the command zone costs {2} more per previous cast. When she dies you choose, as she hits the graveyard,
 whether to put her back in the command zone; the choice is made once, as she gets there, and cannot be changed later.
-**Leave her in the graveyard** (or in exile, with Ghostform on her) only when a way to bring her back is ready: Yawgmoth's
-Will in hand with the mana for it ({2}{B}, then {2}{B}{B} with no tax), or a return card that was already on her when she
+**Leave her in the graveyard** (or in exile, with Ghostform on her) only when a return card was already on her when she
 died (Kaya's Ghostform attached, or Feign Death, Undying Malice or Malakir Rebirth cast on her earlier that turn: they
 trigger on "dies", so they must be on her first, and each returns her from the graveyard, so the command zone would make it
 fizzle). A return card still in your hand does nothing once she is in the graveyard. With none of these, move her to the
@@ -58,9 +57,9 @@ Generic mana, {X} and colourless costs are not reduced.
 |---|---|---|
 | Vampiric Tutor, Imperial Seal, Kaya's Ghostform, Feign Death, Undying Malice, Malakir Rebirth | {B} | 2 life (each card's own life cost on top) |
 | Dark Ritual | {B} | 2 life, and it still makes {B}{B}{B} |
-| Demonic Tutor, Night's Whisper, Infernal Grasp, Feed the Swarm, Go for the Throat, Bitter Triumph, Starscape Cleric, Diabolic Intent, Wishclaw Talisman | {1}{B} | {1} and 2 life (plus each card's own life cost) |
+| Demonic Tutor, Night's Whisper, Infernal Grasp, Feed the Swarm, Go for the Throat, Bitter Triumph, Starscape Cleric, Diabolic Intent, Wishclaw Talisman, Priest of Yawgmoth | {1}{B} | {1} and 2 life (plus each card's own life cost) |
 | Deadly Rollick (free while you control a commander), Crypt Ghast, South Wind Avatar | {3}{B} | {3} and 2 life |
-| Yawgmoth's Will, Overkill, Toxic Deluge, Cruel Tutor | {2}{B} | {2} and 2 life |
+| Overkill, Toxic Deluge, Cruel Tutor | {2}{B} | {2} and 2 life |
 | Grim Tutor | {1}{B}{B} | {1} and 4 life, plus the 3 life it costs |
 | Diabolic Tutor, Enduring Tenacity, Sheoldred | {2}{B}{B} | {2} and 4 life |
 | Bloodletter of Aclazotz, Beseech the Mirror | {1}{B}{B}{B} | {1} and 6 life |
@@ -274,21 +273,22 @@ to tutor for"). K'rrik fits once Sheoldred is out and your life is high.
   draw (a starter). The deck rarely attacks (Starscape Cleric, Bloodletter and Bloodthirsty Conqueror fly, and The Black
   Gate makes one creature unblockable), and the trigger is symmetric, so treat it as a 3-mana body.
 
-#### Remove threats and recur
+#### Remove threats
 
 **Toxic Deluge** ({2}{B}, sorcery): pay X life, all creatures get -X/-X until end of turn. It hits your own creatures too: X = 4
 kills every creature with toughness 4 or less and leaves Sheoldred (4/5) alive as a 0/1, and Crypt Ghast, K'rrik and the
-converters die. It is the list's only sweeper. **Yawgmoth's Will** ({2}{B}, sorcery): until end of turn you may play lands and
-cast spells from your graveyard; cards that would go to your graveyard are exiled. Replay a spent Peer or Jar (or a countered Mastery), the
-turn's tutors, or Sheoldred herself if she was left in the graveyard. Graveyard hate (Bojuka Bog, Dauthi Voidwalker,
-Skullsnatcher, Farewell) turns it off.
+converters die. It is the list's only sweeper.
 
 #### Ramp
 
 Rocks: **Sol Ring**, **Arcane Signet** (makes {B}), **Mind Stone**, **Thought Vessel**, **Charcoal Diamond** (enters tapped,
 makes {B}), **Jet Medallion** (each black spell costs {1} less; generic part only), **Grim Monolith** ({2}, taps for {C}{C}{C}
 and doesn't untap; {4}: untap it), plus **Lotus Petal** and **Dark Ritual** (one-shot bursts: Sheoldred a turn early, or the
-last mana of the kill turn) and the Treasure from Black Market Connections. **Crypt Ghast** ({3}{B}, extort; whenever you tap a
+last mana of the kill turn) and the Treasure from Black Market Connections. **Priest of Yawgmoth** ({1}{B}, 1/2; {T}, sacrifice an artifact: add {B} equal to
+its mana value) turns a spare rock into a burst on the kill turn: Mind Stone and Grim Monolith can tap for their own mana first, then be sacrificed
+(Mind Stone or Grim Monolith adds {B}{B}, The One Ring {B}{B}{B}{B}, Memory Jar {B}{B}{B}{B}{B}, but a Jar sacrificed this way is
+not drawn from). Its ability taps, so it needs a turn on the battlefield first. Do not sacrifice a nontoken artifact while an
+opponent controls Tergrid: it takes the card. **Crypt Ghast** ({3}{B}, extort; whenever you tap a
 Swamp for mana, add an extra {B}) doubles the Swamps; **Cabal Coffers** is the late-game ramp; **Urborg, Tomb of Yawgmoth**
 makes every land a Swamp, so Coffers and Ghast count every land and Snuff Out is always cheap. **Ancient Tomb** ({T}: {C}{C},
 2 damage to you) is fast mana for a Mastery or Peer turn. **K'rrik** turns life into mana. The kill turn needs 7 to 8 mana,
@@ -360,7 +360,6 @@ and the draw spells.
 - **Tergrid or Liliana of the Veil out:** cast the found card the same turn, so it is not discarded or taken in hand.
 - **Life 15 or less:** the tutors that cost no life (Demonic, Diabolic, Beseech, Intent, Profane); skip Grim Tutor, Seal,
   Cruel Tutor, Vampiric and K'rrik's life.
-- **Sheoldred in the graveyard (you left her there):** Yawgmoth's Will (7 mana in all).
 
 **K'rrik.** Find it on turn 4 to 6 with 5 to 6 mana sources, a hand of two or more black spells with three or more {B} pips,
 life 25 or more and Sheoldred out or a lifelinker available: it turns the hand into mana. Not when you already have the kill
@@ -441,21 +440,21 @@ The list below covers three of those ten commanders: the cards and plans against
 
 | Opponent | Their threat | Your plan | Cards that matter |
 |---|---|---|---|
-| Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total, so your life gain doesn't help. Farewell exiles creatures, enchantments, artifacts and graveyards (a Mastery loop would lose you the game); Oko turns Sheoldred into an Elk; their Narset caps you at one draw a turn | Kill the poison creatures on sight and race. Orcish Bowmasters pings the 1/1 poison creatures. With Sheoldred out, don't pay Rhystic Study: their draw costs them 2. Keep a creature in hand and a second line for after Farewell (it exiles the graveyard too, so a Sheoldred left there and Yawgmoth's Will are gone). Do not go for Mastery into open white mana | Infernal Grasp, Go for the Throat, Overkill, Swiftfoot Boots (against Swords, Path, Assassin's Trophy), Mithril Coat, Defense Grid, Orcish Bowmasters |
-| Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | They draw less than most, so Sheoldred's drain is slower: lean on the kill lines (Necrologia, Mastery, Peer on yourself). Kill Opposition Agent on sight and don't tutor under it. Kill Prosper and the Treasure drainers (Marionette Master). Dauthi Voidwalker and Bojuka Bog shut off Yawgmoth's Will | Infernal Grasp, Overkill, Feign Death, Undying Malice, Mithril Coat, Lich's Mastery |
+| Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers) | Poison: Blighted Agent (unblockable), Plague Stinger and Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total, so your life gain doesn't help. Farewell exiles creatures, enchantments, artifacts and graveyards (a Mastery loop would lose you the game); Oko turns Sheoldred into an Elk; their Narset caps you at one draw a turn | Kill the poison creatures on sight and race. Orcish Bowmasters pings the 1/1 poison creatures. With Sheoldred out, don't pay Rhystic Study: their draw costs them 2. Keep a creature in hand and a second line for after Farewell (it exiles the graveyard too, so a Sheoldred left there is gone). Do not go for Mastery into open white mana | Infernal Grasp, Go for the Throat, Overkill, Swiftfoot Boots (against Swords, Path, Assassin's Trophy), Mithril Coat, Defense Grid, Orcish Bowmasters |
+| Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Blasphemous Act, Delayed Blast Fireball | They draw less than most, so Sheoldred's drain is slower: lean on the kill lines (Necrologia, Mastery, Peer on yourself). Kill Opposition Agent on sight and don't tutor under it. Kill Prosper and the Treasure drainers (Marionette Master). Dauthi Voidwalker exiles your dead cards and Bojuka Bog your graveyard, so leave Sheoldred for the command zone | Infernal Grasp, Overkill, Feign Death, Undying Malice, Mithril Coat, Lich's Mastery |
 | Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value (Shadow of Mortality 15, Temporal Trespass 11). Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Keep blockers back: their evasive creatures are small, and Cover of Darkness gives fear, which black creatures like yours can block. Orcish Bowmasters kills a 1/1 flier such as Faerie Seer or Spectral Sailor. They draw a lot (Brainstorm, Rhystic Study, Top), so Sheoldred hits hard. Cast the kill into Defense Grid, with a creature (Crawler, Cleric) as the last piece. Pay for Rhystic Study only on the spell that matters | Sheoldred and South Wind Avatar as blockers, Defense Grid, Orcish Bowmasters, Infernal Grasp, Necrologia with the Crawler out |
 
 ### After a stopped attempt
 
 | What happened | Rebuild |
 |---|---|
-| Sheoldred destroyed | If she is in the graveyard: Yawgmoth's Will (a return card already on her returns her by itself). Otherwise recast her from the command zone for {2} more per previous cast |
+| Sheoldred destroyed | A return card already on her returns her by itself (leave her in the graveyard). Otherwise put her in the command zone and recast her for {2} more per previous cast |
 | Sheoldred exiled or bounced, or a wipe | Recast her from the command zone (or from hand). Meanwhile Arena, Torment, Polluted Bonds and the Blood pair carry the damage; hold the symmetric draw cards |
 | A Blood half, a Bond half or Enduring Tenacity answered | Tutor for the missing piece. Vito and Marauding Blight-Priest are the cheapest Bond halves (3 mana); Tenacity is the cheapest that creature removal only delays (4 mana; it returns as an enchantment, which still counts as a piece). Cast a Blood half last, once the table is tapped |
 | A converter removed | Play another: the Crawler or a 1-point converter first, since each one lets the same draw source kill |
 | Peer into the Abyss or Necrologia countered | You paid the life (Necrologia: X, Peer: half). Rebuild with the second line and keep Defense Grid on the table for the next try. Peer is a sorcery: wait until the table is tapped out |
 | Board wiped | Mastery, Wound Reflection, Arena, Bonds, Exquisite Blood and Sanguine Bond survive a creature wipe. Rebuild with Vito, Blight-Priest, Orcish Bowmasters, then recast Sheoldred |
-| Graveyard hate (Bojuka Bog, Voidwalker, Farewell) | Switch to hard casting: tutors; Yawgmoth's Will and a Sheoldred in the graveyard are off |
+| Graveyard hate (Bojuka Bog, Voidwalker, Farewell) | Switch to hard casting: tutors, and recast Sheoldred from the command zone rather than counting on a return card |
 | K'rrik answered | Costs already paid stay paid. Count your mana again before the next black spell: the {B} pips are back to mana. Recast it for {4} and 6 life if your life allows |
 | Life too low to run the engines | Stop The One Ring, Phyrexian Arena, Damnable Pact aimed at you (unless Sheoldred is out) and the tutors that cost life. Draw with Sheoldred first |
 
@@ -519,8 +518,7 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 7. Tutoring while an opponent controls Opposition Agent.
 8. Sacrificing or discarding a nontoken permanent while Tergrid is out (Mind Stone, Memory Jar, the Sanitarium), or ending the
    turn with 8 cards.
-9. Putting Sheoldred in the command zone when you hold Yawgmoth's Will with the mana for it, or when a return card is already
-   on her (they bring her back without the tax); and the reverse, leaving her in the graveyard with only a return card in hand,
+9. Putting Sheoldred in the command zone when a return card is already on her (it brings her back without the tax); and the reverse, leaving her in the graveyard with only a return card in hand,
    which cannot return a card that is already there.
 10. Casting Toxic Deluge for an X that also kills Sheoldred (5 or more) or the creatures the plan needs.
 11. Paying life with K'rrik at low life, against a burn or aggro table, or for a spell that gets countered. The life does not
@@ -533,9 +531,9 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 Mikokoro, Center of the Sea and Geier Reach Sanitarium) and Malakir Rebirth // Malakir Mire (an instant that returns a
 creature, or a land that enters tapped and taps for {B}; the by-type list below counts it with the instants). 30 lands tap directly for {B} (27 Swamps, Urborg, The Black Gate and Malakir Mire; 31 counting Coffers once it has {2}). With
 Urborg out every land is a Swamp, so Coffers and Crypt Ghast count all of them. Ancient Tomb and the three utility lands make {C}.
-Twelve ramp cards support the mana plan (Sol Ring, Arcane Signet, Mind Stone, Thought Vessel, Charcoal Diamond, Jet
-Medallion, Grim Monolith, Lotus Petal, Dark Ritual, Crypt Ghast, Black Market Connections, K'rrik), three of them one-shot
-bursts for the kill turn (Grim Monolith, Lotus Petal, Dark Ritual). Seven Game Changers: Demonic Tutor, Vampiric Tutor,
+Thirteen ramp cards support the mana plan (Sol Ring, Arcane Signet, Mind Stone, Thought Vessel, Charcoal Diamond, Jet
+Medallion, Grim Monolith, Lotus Petal, Dark Ritual, Priest of Yawgmoth, Crypt Ghast, Black Market Connections, K'rrik), four of them
+bursts for the kill turn (Grim Monolith, Lotus Petal, Dark Ritual, Priest of Yawgmoth). Seven Game Changers: Demonic Tutor, Vampiric Tutor,
 Imperial Seal, Orcish Bowmasters, The One Ring, Grim Monolith and Ancient Tomb.
 
 ### Land utility
@@ -551,13 +549,13 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 
 **Lands (34).** Ancient Tomb, Bonders' Enclave, Cabal Coffers, Geier Reach Sanitarium, Mikokoro Center of the Sea, The Black Gate, Urborg Tomb of Yawgmoth, 27 Swamp
 
-**Creatures (15).** Bloodletter of Aclazotz, Bloodthirsty Conqueror, Crypt Ghast, Diamond Mare, Enduring Tenacity, Gix Yawgmoth Praetor, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Ob Nixilis the Fallen, Orcish Bowmasters, Psychosis Crawler, South Wind Avatar, Starscape Cleric, Vito Thorn of the Dusk Rose
+**Creatures (16).** Bloodletter of Aclazotz, Bloodthirsty Conqueror, Crypt Ghast, Diamond Mare, Enduring Tenacity, Gix Yawgmoth Praetor, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Ob Nixilis the Fallen, Orcish Bowmasters, Priest of Yawgmoth, Psychosis Crawler, South Wind Avatar, Starscape Cleric, Vito Thorn of the Dusk Rose
 
 **Enchantments (8).** Black Market Connections, Exquisite Blood, Kaya's Ghostform, Lich's Mastery, Phyrexian Arena, Polluted Bonds, Sanguine Bond, Wound Reflection
 
 **Artifacts (15).** Arcane Signet, Charcoal Diamond, Defense Grid, Grim Monolith, Jet Medallion, Lotus Petal, Memory Jar, Mind Stone, Mithril Coat, Sol Ring, Swiftfoot Boots, Temple Bell, The One Ring, Thought Vessel, Wishclaw Talisman
 
-**Sorceries (15).** Beseech the Mirror, Cruel Tutor, Damnable Pact, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Night's Whisper, Peer into the Abyss, Profane Tutor, Torment of Hailfire, Toxic Deluge, Yawgmoth's Will
+**Sorceries (14).** Beseech the Mirror, Cruel Tutor, Damnable Pact, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Night's Whisper, Peer into the Abyss, Profane Tutor, Torment of Hailfire, Toxic Deluge
 
 **Instants (12).** Bitter Triumph, Dark Ritual, Deadly Rollick, Feign Death, Go for the Throat, Infernal Grasp, Malakir Rebirth // Malakir Mire, Necrologia, Overkill, Snuff Out, Undying Malice, Vampiric Tutor
 
@@ -615,6 +613,7 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Peer into the Abyss
 1 Phyrexian Arena
 1 Polluted Bonds
+1 Priest of Yawgmoth
 1 Profane Tutor
 1 Psychosis Crawler
 1 Sanguine Bond
@@ -636,6 +635,5 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Vito, Thorn of the Dusk Rose
 1 Wishclaw Talisman
 1 Wound Reflection
-1 Yawgmoth's Will
 27 Swamp
 ```

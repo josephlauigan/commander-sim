@@ -10263,6 +10263,9 @@ paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_en
 ["Underground Mortuary"]
 paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
+["Leechridden Swamp"]
+paths_ok = "compiled: the {B},{T} activated drain; card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
 ["Alesha, Who Laughs at Fate"]
 paths_ok = "compiled: the +1/+1 counter when she attacks; card code: the raid end-step return from the graveyard (t12_isshin.rs)"
 

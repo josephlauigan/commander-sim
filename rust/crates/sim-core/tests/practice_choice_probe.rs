@@ -261,6 +261,9 @@ fn every_choice_of_the_owned_decks_is_asked_of_a_person() {
 const TO_FIX: &[&str] = &[
     "sheoldred: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
     "sheoldred: Undying Malice", // Unmodeled: its return-on-death effect and target choice are unparsed.
+    "emet_selch: Donate", // Unmodeled: the control-change effect and its target choice are unparsed.
+    "emet_selch: Thought Scour", // Full-auto: the compiled "target player mills two cards" picks the player for the person; found 2026-12-06 (new in the list), ticket.
+    "urdragon: Temple of the Dragon Queen", // the reveal-a-Dragon choice as it enters is made for the person (found 2026-12-06, not touched by the Emet list change).
 ];
 
 /// listed by the probe but not a gap, each with why

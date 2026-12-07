@@ -7,6 +7,10 @@
 # the battlefield, otherwise for Bone Miser or Tergrid.
 # 2026-12-03 (JD's list change, not measured): the rows follow the current list. Urborg Syphon-Mage (a repeatable outlet that costs three mana, like Bog Witch) is in the cheap group and the outlets, and
 # Dark Deal is not in the keep-rule outlets below: the AI never casts it in this deck, so a hand holding it has no outlet. Tergrid, God of Fright // Tergrid's Lantern (back in the list, in place of Sangromancer) has its old rows again: an engine for the tutors, a late payoff and a tutor wish. Gonti, Lord of Luxury and Reassembling Skeleton have no row.
+# 2026-12-06 (JD's list change, not measured): the sacrifice package came over from the Emet-Selch deck and the loot, madness and mass-discard
+# cards left. The rows follow the current list: Viscera Seer and Carrion Feeder are in the cheap group; Yawgmoth, Thran Physician and Priest of
+# Forgotten Gods count as outlets for the keep rule; Blood Artist and Zulaport Cutthroat are payoffs. No wish row sends the tutors for
+# Yawgmoth, Thran Physician: that is a ticket.
 # PROVISIONAL: every priority, wish and the keep rule below is NOT MEASURED (no sim has run on this list; the baseline goes in
 # audit/gix/FINDINGS.md). There is no [[line]]: the deck has no combo line. Card behaviour (the discard payoffs, the outlets,
 # Gix's draw trigger and his {4}{B}{B}{B} ability) is CARD CODE, not a plan row.
@@ -26,20 +30,20 @@ value = 88
 
 # The cheap outlets and payoffs, before the late ones (not measured).
 [[prio]]
-cards = ["Bog Witch", "Urborg Syphon-Mage", "Zombie Infestation", "Mask of Memory", "Smuggler's Copter", "Liliana of the Veil",
+cards = ["Bog Witch", "Urborg Syphon-Mage", "Zombie Infestation", "Viscera Seer", "Carrion Feeder", "Liliana of the Veil",
     "Containment Construct", "Faith of the Devoted"]
 value = 70
 
 # The late payoffs (not measured).
 [[prio]]
-cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern", "Cryptcaller Chariot", "Feast of Sanity",
-    "Moonstone, Harsh Mistress"]
+cards = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern", "Cryptcaller Chariot", "Blood Artist",
+    "Zulaport Cutthroat"]
 value = 55
 
-# What the tutors fetch (not measured): Archfiend of Ifnir once two or more outlets are on hand or in play, else Bone Miser or Tergrid.
+# What the tutors fetch (not measured): Archfiend of Ifnir once two or more discard outlets are on hand or in play, else Bone Miser or Tergrid.
 [[wish]]
 cards = ["Archfiend of Ifnir"]
-when = ["hand:outlets+bf:outlets>=2"]
+when = ["hand:discard+bf:discard>=2"]
 score = 90
 
 [[wish]]
@@ -48,11 +52,11 @@ score = 80
 
 # The keep rule (not measured): two to five lands and an outlet or a payoff.
 [sets]
-# Dark Deal is left out of the outlets: the AI never casts it in this deck (audit/gix/FINDINGS.md), so it is no outlet for the keep rule.
-outlets = ["Bog Witch", "Zombie Infestation", "Mask of Memory", "Zephyr Boots", "Smuggler's Copter", "Liliana of the Veil",
-    "Urborg Syphon-Mage", "Delirium Skeins", "Bone Shards"]
+discard = ["Bog Witch", "Zombie Infestation", "Liliana of the Veil", "Urborg Syphon-Mage", "Yawgmoth, Thran Physician"]
+outlets = ["Bog Witch", "Zombie Infestation", "Viscera Seer", "Carrion Feeder", "Yawgmoth, Thran Physician", "Liliana of the Veil",
+    "Urborg Syphon-Mage", "Priest of Forgotten Gods", "Bone Shards"]
 payoffs = ["Archfiend of Ifnir", "Bone Miser", "Containment Construct", "Cryptcaller Chariot", "Faith of the Devoted",
-    "Feast of Sanity", "Moonstone, Harsh Mistress"]
+    "Blood Artist", "Zulaport Cutthroat"]
 
 [mulligan]
 otherwise = false

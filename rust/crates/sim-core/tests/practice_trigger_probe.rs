@@ -1011,7 +1011,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))", // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)",          // engine4-mill: person draw-trigger target is pending.
-    "emet_selch: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "gix: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -1037,7 +1037,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "emet_selch: Mirkwood Bats (Token)",
+        "gix: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
@@ -1114,7 +1114,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "gix: Varragoth, Bloodsky Sire",
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),
-    ("karn_gilded: Nicol Bolas, Dragon-God", "engine4-walkers: no choice fired in the driven moments"),
+    ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: a stub record, its loyalty abilities are unparsed, so the driven moments never offer them (CM-obnixilis)"),
+    ("emet_selch: Volrath's Stronghold", "Partial: its {1}{B},{T} ability is not offered in the driven moments (ticket)"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("urdragon: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

@@ -5,6 +5,38 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
+## 2026-12-06 (latest): the deck becomes a spells engine; the sacrifice package moves to the Gix deck (JD's choices; list change only, not simulated)
+
+A three-deck reallocation (Emet-Selch, Gix, Sheoldred) with JD's rules: one new strategy package across the three (this one), any package that leaves a deck moves to another
+deck, and a card with no slot becomes a named limit. Opus (2026-12-06, three consults) designed it and JD accepted the result. No command, seed, game count or noise band: nothing
+was simulated, and the paired sim cannot measure this deck's engine (Emet-Selch is Partial: body only), so there are no numbers.
+
+- **Why:** JD's report was that the deck played as a creature pile and got little from its commander. The trigger needs an opponent to lose life and a good instant or sorcery in
+  the graveyard; the old list had 19 instants and sorceries and drained mostly through sacrifice, which needs a board. 39 instants and sorceries (21 instants, 18 sorceries) are
+  the ammo now, and the enablers cause life loss on any turn (Underworld Dreams, Ob Nixilis, the Hate-Twisted, Leechridden Swamp, Rona, Vohar, Ebony Charm, Misery Charm, Dissection
+  Practice, Hazel's Nocturne, Exsanguinate, Torment of Hailfire). Emet-Selch is in the command zone, so the bottleneck is ammo and life-loss events, not finding him.
+- **Package out, to the Gix deck (25 cards left; 22 of them moved there):** Tombstone Stairwell, Eldrazi Monument, Mirkwood Bats, Pawn of Ulamog, Blood Artist, Sorin, Zulaport Cutthroat,
+  Bastion of Remembrance, Grave Pact, Fleshbag Marauder, Grim Servant, Phyrexian Altar, Mikaeus, Yawgmoth, Syr Konrad, Viscera Seer, Carrion Feeder, Priest of Forgotten Gods, Grave Titan,
+  Susurian Voidborn, Ashnod's Altar, Phyrexian Tower. Kept: a small fodder kit (Ophiomancer, Carrier Thrall, Woe Strider, Altar of Dementia, Skullclamp), JD accepted it.
+- **Cards with no home (JD accepted this limit list 2026-12-06; kept as tickets):** Arnim Zola, Bio-Fanatic (Villain tokens), Plaguecrafter (an edict that can take a planeswalker; Fleshbag
+  Marauder went to Gix instead) and Gonti, Lord of Luxury (card theft; both of JD's copies now leave every deck).
+- **In (25):** Underworld Dreams, Ob Nixilis, the Hate-Twisted, Rona, Sheoldred's Faithful, Vohar, Vodalian Desecrator, Ebony Charm, Hazel's Nocturne, Dissection Practice, Misery Charm, Drown in the Loch,
+  Leechridden Swamp, and as ammo Sign in Blood, Baleful Mastery, Dismember, Yawgmoth's Will, Damnation, Infernal Grasp, Fact or Fiction, Intuition, Feed the Swarm, Torment of Hailfire,
+  Night's Whisper, Thought Scour, Brainstorm, Go for the Throat, Dark Ritual. (Intuition is the new Game Changer: 2 now.)
+- **Counts after (before), commander not counted:** creatures 14 (29), instants 21 (7), sorceries 18 (12), artifacts 7 (10), enchantments 4 (6), planeswalkers 1 (1), lands 34 (34);
+  average mana value 2.63 (2.97); Game Changers 2 (1). Bracket 3 still holds; the guide drops the infinite-loop text.
+- **Open choices not made for JD:** Brainstorm and Thought Scour against Mystic Sanctuary; Intuition (a Game Changer) against Night's Whisper.
+- **Ownership:** Sign in Blood, Baleful Mastery, Dismember and Yawgmoth's Will (JD's copy, from Sheoldred) keep their status; every other incoming card is `proxy`, PROVISIONAL (JD will send
+  the details later). Printing lines for those wait for JD.
+- **Plan file:** the old priority rows named the sacrifice cards that left, so `data/plans/emet_selch.toml` now keeps the commander and Woe Strider only; priorities for the new enablers and
+  the ammo are a ticket (unmeasured).
+- **Engine facts (after the verdict; not part of it):** Emet-Selch of the Third Seat is Partial (body only: no {2} discount, no recast trigger). New cards below Full: Dissection Practice,
+  Drown in the Loch, Ebony Charm, Leechridden Swamp (the audit labels it Partial; its compiled {B},{T} drain is offered, use unmeasured), Ob Nixilis, the Hate-Twisted, Rona and Vohar (all Partial). A paired run measures only the cards at Full and
+  cannot measure the engine until the commander is built. The tickets are in `documents/engine-limits.md`.
+
+- **KB:** `scripts/cardgen find --name NAME --full` for every card named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen export`, `validate`,
+  `ownership --check` and `audit --mine` in the worktree; Opus's queries are in `/tmp/handoff/opus-gix-sacrifice.md`.
+
 ## 2026-12-06 (later): six swaps: Ritual of the Machine, Volrath's Stronghold, Barrin, Donate, Illusions of Grandeur and Cabal Coffers in (JD's choice, not simulated)
 
 JD chose the six pairs himself on 2026-12-06. An Opus consult the same day (`/tmp/handoff/opus-emet-ral.md`, written for a different set of seven pairs) had advised cutting Lethal Throwdown for Ritual of the Machine and Bloodchief's Thirst for Donate, and these are the cuts JD made. Not simulated: no command, seed, game count or noise band, and no paired test, so no numbers beyond the counts below. The deck stays 65 nonland cards and 34 lands, 100 cards, singleton except basics. Cabal Coffers is a catch-up: JD's real list already has it.

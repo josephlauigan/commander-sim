@@ -4,6 +4,24 @@ What the simulator has taught us about this deck: strengths, weaknesses, and wha
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs Sheoldred's matched
 tiers (t3, t4) unless noted. Older tests: README.md in this folder.
 
+## 2026-12-06 (latest): Yawgmoth's Will => Priest of Yawgmoth (JD's choice, not simulated)
+
+JD's choice, made as part of the Emet-Selch, Gix and Sheoldred reallocation (his real Yawgmoth's Will goes to the Emet-Selch deck; his Priest of Yawgmoth comes from the Gix deck). No command,
+seed, game count or noise band: nothing was simulated.
+
+- **Job lost:** Will's replay of a spent Peer into the Abyss, Memory Jar or Lich's Mastery (or a countered Mastery) and the cast of Sheoldred from the graveyard. Kaya's Ghostform, Feign Death,
+  Undying Malice, Malakir Rebirth and a command-zone recast remain; the guide no longer tells you to leave her in the graveyard for Will. Recursion is not one of the deck's seven packages.
+- **Job gained:** a {1}{B} 1/2 whose {T}, sacrifice an artifact adds {B} equal to the artifact's mana value: a burst for the kill turn (7 to 8 mana) from any of 15 artifacts. Tap the artifact for
+  its own mana first (Mind Stone or Grim Monolith nets {B}{B} on top), never sacrifice a nontoken artifact while an opponent controls Tergrid, and give it a turn on the battlefield first.
+- **Counts after (before):** creatures 16 (15), sorceries 14 (15), artifacts 15 (15); one card from mana value 3 to 2; average 2.91 (2.92); Game Changers 7 (7).
+- **Considered and not chosen:** Lightning Greaves (a second protection equipment beside Swiftfoot Boots: shroud also stops your own targeting, and it does nothing against a counterspell, the
+  deck's weak spot), Reanimate and Necromancy. JD chose Priest of Yawgmoth for the burst mana.
+- **Ownership:** Priest of Yawgmoth keeps its status (JD's copy moves from the Gix deck); Yawgmoth's Will leaves this deck's records (its copy moves to the Emet-Selch deck).
+- **Engine facts (after the verdict; not part of it):** Priest of Yawgmoth is Approximate (regex-tagged "dork"), so a paired run would not measure its burst. Ticket in `documents/engine-limits.md`.
+
+- **KB:** `scripts/cardgen find --name NAME --full` for Priest of Yawgmoth, Yawgmoth's Will, Lightning Greaves, Swiftfoot Boots, Peer into the Abyss, Memory Jar, Lich's Mastery, Mind Stone, Grim Monolith
+  (catalog data 2026-11-22, roles rules-only).
+
 ## 2026-12-05: Sheoldred combo rebuild, 22 pairs (JD's choice, not simulated)
 
 **Verdict (JD's choice; no sim evidence either way).** The deck stops being a draw-and-drain list and becomes a Sheoldred combo list: every Sheoldred kill is a draw source times a converter, sometimes times a doubler, and the deck now has several of each. The Exquisite Blood / Bond loop stays as the backup that needs no Sheoldred. JD approved the plan after five Opus consults (rebuild, kill lines, the kept-card option, combo and protection; Oracle-checked; the access numbers are Opus's Monte Carlo models, not win rates). Lists, ownership, printings and documents only: no engine, AI or test code changed. Generated or data files that moved: `tests/fixtures/my_decks_parsed.json` (the deck guard), `data/cards.json` (8 auto-compiled records from `cardgen export`: Cruel Tutor, Feign Death, Lich's Mastery, Necrologia, South Wind Avatar, Starscape Cleric, Undying Malice, Wound Reflection; these change how the engine plays those cards, so they are a data change JD should confirm) and the plan-file rows below.

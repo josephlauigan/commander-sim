@@ -1,4 +1,7 @@
-# Generic policy with priorities for the sacrifice and recursion list.
+# Generic policy for the spells-engine list. 2026-12-06 (JD's list change, not measured): the sacrifice package (its outlets, payoffs and
+# Mikaeus, Eldrazi Monument, Tombstone Stairwell) moved to the Gix deck, so the old priority rows for those cards are gone and only the commander and
+# Woe Strider (the fodder kit) keep a row. PROVISIONAL: the priorities for the new enablers and the instants and sorceries, and a wish row for the
+# life-loss pieces, are a ticket (no sim has run on this list).
 deck = "emet_selch"
 default = "plan"
 
@@ -6,9 +9,5 @@ default = "plan"
 prio = 90
 
 [[prio]]
-cards = ["Viscera Seer", "Carrion Feeder", "Woe Strider", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician"]
-value = 60
-
-[[prio]]
-cards = ["Blood Artist", "Zulaport Cutthroat", "Bastion of Remembrance", "Syr Konrad, the Grim", "Grave Pact"]
+cards = ["Woe Strider"]
 value = 60
