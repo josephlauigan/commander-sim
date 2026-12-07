@@ -31,12 +31,26 @@ pub struct Probe {
     pub wins: Vec<(u8, String, f64)>,
     /// the probe stopped at a question to a person (`human::choices::choose`), not at a window: "it triggers"
     pub prompt: bool,
+    /// the probe stopped at a `stack::target_window` (the hook chooses targets or modes: `CardImpl::push_choice`)
+    pub chooses: bool,
+    /// a choose pass's result: what the controller chose as the trigger went on the stack (`stack::choose_on`)
+    pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
 }
 
 impl Probe {
     /// the probe of an ordinary `trigger_window`
     pub fn at(controller: PlayerId, src: Option<PermId>, name: &str, imp: f64) -> Probe {
-        Probe { controller, src, name: name.into(), imp, abs: 0, wins: vec![], prompt: false }
+        Probe {
+            controller,
+            src,
+            name: name.into(),
+            imp,
+            abs: 0,
+            wins: vec![],
+            prompt: false,
+            chooses: false,
+            choice: None,
+        }
     }
 }
 

@@ -37,12 +37,13 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::choice::{Modes, Spec, Tgt, TrigChoice};
 use crate::engine::combat::has_haste;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, etgh, has, indestructible, no_sac, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy,
@@ -54,7 +55,6 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{WalkerAb, death_value, sac_food, walker};
 use crate::impls::partials::{at_once, eot_kw};
 use crate::impls::sephfs_cards::steal_value;
-use crate::impls::t3::best_target_any;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
@@ -294,17 +294,45 @@ fn juri_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     Ok(())
 }
 
-/// When Juri dies, it deals damage equal to its power (as it last existed) to any target.
+/// When Juri dies, it deals damage equal to its power (as it last existed) to any target. The target is chosen as the
+/// trigger goes on the stack and checked again as it resolves (CR 601.2c, 608.2b).
 fn juri_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if m != src {
         return Ok(());
     }
     let n = epow(g, m);
-    let o = owner(g, src);
-    if n > 0 && trigger_window(g, o, Some(src), &format!("{n} damage to any target"), None)? {
-        best_target_any(g, o, n)?;
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if n <= 0 {
+        return Ok(());
     }
-    Ok(())
+    let name = format!("{n} damage to any target");
+    let Some(ch) = crate::impls::t2::any_target_window(
+        g,
+        o,
+        Some(src),
+        Some(src),
+        &name,
+        None,
+        "Juri, Master of the Revue: damage to which target?",
+        &|_| n,
+        false,
+    )?
+    else {
+        return Ok(());
+    };
+    if crate::human::is_human(g, o) {
+        let t = match ch.slot(0).next() {
+            Some(Tgt::Perm(x)) => crate::human::Target::Perm(x),
+            Some(Tgt::Player(q)) => crate::human::Target::Player(q),
+            _ => return Ok(()),
+        };
+        return crate::human::choices::apply_damage_by(g, o, t, n, "Damage", "triggers", None).map(|_| ());
+    }
+    match ch.slot(0).next() {
+        Some(Tgt::Perm(x)) => crate::engine::removal::apply_removal(g, Some(o), x, &format!("dmg{n}"), None),
+        Some(Tgt::Player(q)) => lose_life(g, q, n, Some(o), "triggers", None),
+        _ => Ok(()),
+    }
 }
 
 // ================================================================== Marionette Apprentice
@@ -1015,18 +1043,32 @@ fn rankle_modes(g: &Game, p: PlayerId, rankle: PermId) -> (bool, bool, bool) {
 }
 
 /// Whenever Rankle deals combat damage to a player, choose any number: each player discards a card; each player loses
-/// 1 life and draws a card; each player sacrifices a creature.
+/// 1 life and draws a card; each player sacrifices a creature. The modes are chosen as the trigger goes on the stack
+/// (CR 603.3c): a person picks any number, none included; the AI takes the ones that cost the opponents more than it. With
+/// no mode chosen the trigger is removed from the stack.
 fn rankle_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32) -> Res {
-    if a != src || p != owner(g, src) {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if a != src || p != o {
         return Ok(());
     }
-    // practice mode: a person chooses the modes themselves ("any number", none included) as the trigger resolves
-    let human = crate::human::is_human(g, p);
-    let (dis, drw, sac) = rankle_modes(g, p, src);
-    if !(human || dis || drw || sac) || !trigger_window(g, p, Some(src), "Rankle's pranks", None)? {
-        return Ok(());
-    }
-    let (dis, drw, sac) = if human { crate::human::gix::rankle_modes(g, p)? } else { rankle_modes(g, p, src) };
+    let modes = Modes {
+        labels: &[
+            "each player discards a card",
+            "each player loses 1 life and draws a card",
+            "each player sacrifices a creature of their choice",
+        ],
+        min: 0,
+        max: 3,
+        each: "Rankle, Master of Pranks",
+    };
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let (dis, drw, sac) = rankle_modes(g, o, src);
+        Some(TrigChoice::with_modes(u32::from(dis) | u32::from(drw) << 1 | u32::from(sac) << 2))
+    };
+    let spec = Spec::modal(modes, &[]);
+    let Some(ch) = target_window(g, o, Some(src), "Rankle's pranks", None, &spec, &ai)? else { return Ok(()) };
+    let (dis, drw, sac) = (ch.mode(0), ch.mode(1), ch.mode(2));
+    let p = o;
     let order = apnap(g, p);
     if dis {
         for &q in &order {

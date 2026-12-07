@@ -573,7 +573,6 @@ impl Human for InspectTarget {
 }
 
 #[test]
-#[ignore = "BUG: Reaper King's selected target is absent from its stack context, hiding it from responses and redirects"]
 fn destroy_trigger_exposes_its_target_before_opponents_respond() {
     let mut g = game("karn_gilded");
     perm(&mut g, P0, KING);

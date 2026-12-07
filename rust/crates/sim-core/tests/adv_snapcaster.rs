@@ -145,6 +145,7 @@ fn consecutive_extra_turn_expires_the_grant_even_when_the_stamp_repeats() {
 fn trigger_target_is_chosen_before_the_response_window() {
     let mut g = game();
     grave(&mut g, P0, "Dark Ritual");
+    grave(&mut g, P0, "Swords to Plowshares"); // two candidates: a slot with one is not asked
     hand(&mut g, P0, &["Brainstorm"]); // give the person an instant to hold priority with
     pool(&mut g, P0, &[('U', 1)]);
     let h = person(&mut g, P0, |_| None);

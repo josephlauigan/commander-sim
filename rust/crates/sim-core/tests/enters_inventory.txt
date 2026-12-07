@@ -167,7 +167,7 @@ Flickerform | Etb | S
 Flickering Ward | Etb | S
 Flickerwisp | Etb | T
 Forerunner of the Legion | Etb | T
-Forerunner of the Legion | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
+Forerunner of the Legion | TokensEnter | T |  | enter_queues: runs once; queues each token's real triggers
 Forge Anew | Etb | T
 Formidable Speaker | Etb | T
 Freestrider Commando | Etb | S |  | enters with counters: a replacement
@@ -428,7 +428,7 @@ Tannuk, Memorial Ensign | Landfall | T
 Tataru Taru | Etb | T
 Tenured Concocter | Etb | S |  | a state registration (size rule)
 Terror of the Peaks | Etb | T
-Terror of the Peaks | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
+Terror of the Peaks | TokensEnter | T |  | enter_queues: runs once; queues each token's real triggers
 Tezzeret, Cruel Captain | Etb | T
 Thassa's Oracle | Etb | T |  | a trigger that runs at once (marked enter_trigger)
 The Binding of the Titans | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply

@@ -22,10 +22,11 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::chars::colors;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{check_state, gain, lose_life_dealt};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::{ability_run, ability_run_w, trigger_window};
+use crate::engine::stack::{ability_run, ability_run_w, target_window, trigger_window};
 use crate::engine::values::{
     colors_of, epow, etgh, protected_from, ptypes, pval, untargetable, untargetable_by_its_controller,
 };
@@ -279,7 +280,8 @@ fn breya_fodder(g: &Game, p: PlayerId, src: PermId) -> Option<[PermId; 2]> {
 /// can `src`'s ability or trigger target `m`: not hexproof or shroud against an opponent, and no protection from one of
 /// the source's colours (Breya is white, blue, black and red; The Reaper black, red and green)
 fn targetable_by(g: &Game, src: PermId, m: PermId) -> bool {
-    if owner(g, m) == owner(g, src) {
+    // "ours" is the controller of the ability as it triggered (CR 603.3a), not whoever controls its source now
+    if owner(g, m) == crate::engine::hooks::trigger_controller(g, src) {
         // our own creature: hexproof lets us target it, shroud (the keyword, Lightning Greaves, Whispersilk Cloak) and
         // protection from a colour of the source do not
         return !untargetable_by_its_controller(g, m, colors_of(g, src));
@@ -480,38 +482,28 @@ fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = crate::engine::hooks::trigger_controller(g, src);
-    let targets: Vec<PermId> = if human(g, o) {
-        let mut left: Vec<PermId> =
-            crate::human::cards::creatures(g, o, false).into_iter().filter(|&m| targetable_by(g, src, m)).collect();
-        if g.trig_probe {
-            // only whether the trigger goes on the stack: the targets are chosen (and a person asked) once, as it does
-            if left.is_empty() {
-                return Ok(());
-            }
-            return trigger_window(g, o, Some(src), "a -1/-1 counter on up to two creatures", Some(5.0)).map(|_| ());
-        }
-        let mut picked = vec![];
-        for i in 0..2 {
-            if left.is_empty() {
-                break;
-            }
-            let prompt = format!("The Reaper: put a -1/-1 counter on which creature? ({} of up to 2)", i + 1);
-            match crate::human::cards::pick_perm(g, o, "target", &prompt, &left, Some("no more targets"))? {
-                Some(t) => {
-                    left.retain(|&x| x != t);
-                    picked.push(t);
-                }
-                None => break,
-            }
-        }
-        picked
-    } else {
-        reaper_targets(g, o, src)
+    // up to two target creatures, chosen as the trigger goes on the stack: zero is a legal choice (it goes on the stack and
+    // resolves), and with one of two gone as it resolves the other still gets its counter (CR 608.2b)
+    const NAME: &str = "a -1/-1 counter on up to two creatures";
+    let cands = |g: &Game| -> Vec<Tgt> {
+        crate::human::cards::creatures(g, o, false)
+            .into_iter()
+            .filter(|&m| targetable_by(g, src, m))
+            .map(Tgt::Perm)
+            .collect()
     };
-    if targets.is_empty() || !trigger_window(g, o, Some(src), "a -1/-1 counter on up to two creatures", Some(5.0))? {
-        return Ok(());
-    }
-    for t in targets {
+    let legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if live(g, x) && g.is_creature(x) && targetable_by(g, src, x));
+    let slot = Slot::up_to(2, "The Reaper: put a -1/-1 counter on which creature?", &cands, &legal);
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let mut ch = TrigChoice::none();
+        for t in reaper_targets(g, o, src) {
+            ch = ch.and(0, Tgt::Perm(t));
+        }
+        Some(ch)
+    };
+    let Some(ch) = target_window(g, o, Some(src), NAME, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    for t in ch.perms(0) {
         if !live(g, t) || !targetable_by(g, src, t) || (owner(g, t) != o && !crate::engine::ward::pay_ward(g, o, t)?) {
             continue;
         }
@@ -659,27 +651,18 @@ fn tiller_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = crate::engine::hooks::trigger_controller(g, src);
-    let cands = tiller_targets(g, src);
-    if cands.is_empty() {
-        return Ok(());
-    }
     const NAME: &str = "a -1/-1 counter on target creature";
-    if g.trig_probe {
-        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
-        return trigger_window(g, o, Some(src), NAME, Some(5.0)).map(|_| ());
-    }
-    let target = if human(g, o) {
-        let prompt = "Dread Tiller: put a -1/-1 counter on which creature?";
-        crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)?.unwrap_or(cands[0])
-    } else {
-        max_by(&cands, |t| tiller_worth(g, o, src, t)).unwrap_or(cands[0])
+    // any creature on the battlefield, chosen as the trigger goes on the stack; a person cannot decline
+    let cands = |g: &Game| tiller_targets(g, src).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if live(g, x) && g.is_creature(x) && targetable_by(g, src, x));
+    let slot = Slot::one("Dread Tiller: put a -1/-1 counter on which creature?", &cands, &legal);
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let cs = tiller_targets(g, src);
+        max_by(&cs, |t| tiller_worth(g, o, src, t)).or(cs.first().copied()).map(TrigChoice::of_perm)
     };
-    if !trigger_window(g, o, Some(src), NAME, Some(5.0))? {
-        return Ok(());
-    }
-    if !live(g, target) || !targetable_by(g, src, target) {
-        return Ok(());
-    }
+    let Some(ch) = target_window(g, o, Some(src), NAME, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(target) = ch.perm(0) else { return Ok(()) };
     if owner(g, target) != o && !crate::engine::ward::pay_ward(g, o, target)? {
         return Ok(());
     }
@@ -1088,30 +1071,24 @@ fn reaper_king_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if owner(g, m) != o {
         return Ok(());
     }
-    let all = rk_all_targets(g, o, src);
-    if all.is_empty() {
-        return Ok(());
-    }
     const NAME: &str = "destroy target permanent";
-    if g.trig_probe {
-        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
-        return trigger_window(g, o, Some(src), NAME, Some(7.0)).map(|_| ());
-    }
-    let target = if human(g, o) {
-        let prompt = "Reaper King: destroy which permanent?";
-        crate::human::cards::pick_perm(g, o, "target", prompt, &all, None)?.unwrap_or(all[0])
-    } else {
-        match rk_opp_pick(g, o, src) {
+    // the target is chosen as the trigger goes on the stack (CR 601.2c), and checked again as it resolves (CR 608.2b); a
+    // person is asked for any legal permanent and has no way to decline, the AI takes an opposing permanent, else its own
+    let cands = |g: &Game| rk_all_targets(g, o, src).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if rk_legal(g, o, src, x));
+    let slot = Slot::one("Reaper King: destroy which permanent?", &cands, &legal);
+    let ai = |g: &Game| -> Option<TrigChoice> {
+        let all = rk_all_targets(g, o, src);
+        let t = match rk_opp_pick(g, o, src) {
             Some((t, _)) => t,
-            None => rk_own_pick(g, o, src, &all).unwrap_or(all[0]),
-        }
+            None => rk_own_pick(g, o, src, &all).or(all.first().copied())?,
+        };
+        Some(TrigChoice::of_perm(t))
     };
-    if !trigger_window(g, o, Some(src), NAME, Some(7.0))? {
-        return Ok(());
-    }
-    if !rk_legal(g, o, src, target) {
-        return Ok(()); // the target is gone or no longer legal: the ability does nothing
-    }
+    let Some(ch) = target_window(g, o, Some(src), NAME, Some(7.0), &Spec::single(&slot), &ai)? else {
+        return Ok(()); // no legal target, countered, or its target is gone or no longer legal: it does nothing
+    };
+    let Some(target) = ch.perm(0) else { return Ok(()) };
     let q = owner(g, target);
     let cd = g.perm(src).cd;
     crate::glog!(g, "    {}: destroy {} ({})", REAPER_KING, g.perm(target).name, pname(g, q));

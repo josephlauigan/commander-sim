@@ -9,6 +9,7 @@
 use crate::ai::plan_data::plays;
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     can_pay, can_pay_spell, cost_of, cost_of_x, pay, pay_spell, phyrexian_life, total_mana_spell,
@@ -16,7 +17,7 @@ use crate::engine::mana::{
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_run, may_window, may_window_ask, trigger_window};
+use crate::engine::stack::{ability_run, may_window, may_window_ask, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, player_hexproof_from, pval, untargetable};
 use crate::engine::zones::{
@@ -1424,39 +1425,45 @@ fn moseo_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 // ------------------------------------------------------------------ Witch of the Moors
 /// At the beginning of your end step, if you gained life this turn, each opponent sacrifices a creature of their
-/// choice and you return up to one target creature card from your graveyard to your hand. The target is chosen as
-/// the trigger goes on the stack (before the opponents sacrifice); the AI takes its best creature card, a person
-/// picks one or none ("up to one"). The opponents' sacrifices are `edict` (each picks its least valuable creature).
+/// choice and you return up to one target creature card from your graveyard to your hand. The target is chosen as the
+/// trigger goes on the stack (before the opponents sacrifice) and checked again as it resolves: the AI takes its best
+/// creature card, a person picks one or none ("up to one"). With the chosen card gone from the graveyard the whole
+/// ability does nothing, the sacrifices too (CR 608.2b); with none chosen the sacrifices happen. The opponents'
+/// sacrifices are `edict` (each picks its least valuable creature).
 fn witch_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != owner(g, src) || !on_bf(g, src) || !gained_life(g, p) {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p != o || !gained_life(g, p) {
         return Ok(());
     }
-    let cs = gy_creatures(g, p);
-    let target = if human(g, p) && !cs.is_empty() {
-        let mut labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-        labels.push("No card".to_string());
-        let k = crate::human::choices::choose_one(
-            g,
-            p,
-            "target",
-            "Witch of the Moors: return which creature card from your graveyard to your hand?",
-            &labels,
-        )?;
-        cs.get(k).copied()
-    } else {
-        max_by(&cs, |c| cv(g, c))
-    };
+    let cands = |g: &Game| gy_creatures(g, o).into_iter().map(|c| Tgt::Card(c, o)).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Card(c, q) if q == o && gy_creatures(g, o).contains(&c));
+    let slot = Slot::up_to(
+        1,
+        "Witch of the Moors: return which creature card from your graveyard to your hand?",
+        &cands,
+        &legal,
+    );
+    let ai_card = |g: &Game| max_by(&gy_creatures(g, o), |c| cv(g, c));
+    let ai = |g: &Game| Some(ai_card(g).map_or_else(TrigChoice::none, |c| TrigChoice::of(Tgt::Card(c, o))));
     let opp_creatures = g.opps(p).any(|q| g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased));
-    let imp = if opp_creatures { 5.0 } else { 0.0 } + target.map_or(0.0, |c| cv(g, c).max(0.0));
-    if !trigger_window(g, p, Some(src), "each opponent sacrifices a creature; a creature card back to hand", Some(imp))?
-    {
+    let imp = if opp_creatures { 5.0 } else { 0.0 } + ai_card(g).map_or(0.0, |c| cv(g, c).max(0.0));
+    let Some(ch) = target_window(
+        g,
+        o,
+        Some(src),
+        "each opponent sacrifices a creature; a creature card back to hand",
+        Some(imp),
+        &Spec::single(&slot),
+        &ai,
+    )?
+    else {
         return Ok(());
-    }
+    };
     let qs: Vec<PlayerId> = g.opps(p).collect();
     for q in qs {
         crate::engine::zones::edict(g, q, false)?;
     }
-    if let Some(c) = target
+    if let Some(c) = ch.card(0)
         && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
     {
         let pl = g.player_mut(p);

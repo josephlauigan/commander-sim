@@ -7,13 +7,14 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, discard_worst};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -1320,43 +1321,42 @@ fn scepter_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Sanguine Bond: your life gain drains the most threatening opponent; with Exquisite Blood a combo
 fn bond(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
-    if p == owner(g, src)
-        && g.opps(p).next().is_some()
-        && g.bond_depth < 3
-        && trigger_window(g, p, Some(src), &format!("an opponent loses {n} life"), Some(5.0))?
-    {
-        if g.opps(p).next().is_none() {
-            return Ok(());
-        }
-        g.bond_depth += 1;
-        let q = bond_target(g, p, n)?;
-        let r = lose_life(g, q, n, Some(p), "drain", None);
-        g.bond_depth -= 1;
-        r?;
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
+        bond_drain(g, o, src, n, "Sanguine Bond", &format!("an opponent loses {n} life"))?;
     }
     Ok(())
 }
 
-/// t4.bond_target: the opponent who loses the life: one it kills, else the most threatening
-pub fn bond_target(g: &Game, p: PlayerId, n: i32) -> Res<PlayerId> {
-    bond_target_for(g, p, n, "Sanguine Bond")
+/// "target opponent loses N life" (Sanguine Bond, Vito, Enduring Tenacity): the target is chosen as the trigger goes on the
+/// stack (CR 601.2c; a person is asked when there is more than one opponent) and must still be a legal target as it
+/// resolves (CR 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens)
+pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, name: &str) -> Res {
+    let label = format!("{card}: which opponent loses {n} life?");
+    let cands = |g: &Game| choice::players_where(g, p, &|_, q| q != p);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && choice::player_legal(g, p, q, &|_, _| true));
+    let slot = Slot::one(&label, &cands, &legal);
+    let ai = |g: &Game| bond_pick(g, p, n).map(TrigChoice::of_player);
+    let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(q) = ch.player(0) else { return Ok(()) };
+    g.bond_depth += 1;
+    let r = lose_life(g, q, n, Some(p), "drain", None);
+    g.bond_depth -= 1;
+    r
 }
 
-/// `bond_target` with the asking card's name (Vito, Thorn of the Dusk Rose shares it)
-pub fn bond_target_for(g: &Game, p: PlayerId, n: i32, card: &str) -> Res<PlayerId> {
-    let os = opps(g, p);
-    if human_of(g, p).is_some() && os.len() > 1 {
-        let labels: Vec<String> =
-            os.iter().map(|&q| format!("{} ({} life)", g.player(q).name, g.player(q).life)).collect();
-        let k = choices::choose_one(g, p, "target", &format!("{card}: which opponent loses {n} life?"), &labels)?;
-        return Ok(os[k]);
-    }
+/// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target. Pure.
+pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
+    let os: Vec<PlayerId> = choice::players_where(g, p, &|_, q| q != p)
+        .into_iter()
+        .filter_map(|t| if let Tgt::Player(q) = t { Some(q) } else { None })
+        .collect();
     let dead: Vec<PlayerId> =
         os.iter().copied().filter(|&q| g.player(q).life <= n && !g.player(q).life_locked).collect();
     if !dead.is_empty() {
-        return Ok(max_by(&dead, |q| threat(g, p, q)).unwrap());
+        return max_by(&dead, |q| threat(g, p, q));
     }
-    Ok(max_by(&os, |q| threat(g, p, q)).unwrap())
+    max_by(&os, |q| threat(g, p, q))
 }
 
 /// Exquisite Blood: opponents' life loss gains you life; with Sanguine Bond a combo

@@ -417,6 +417,7 @@ fn a_person_is_not_offered_a_hexproof_or_protected_creature() {
     let c = perm(&mut g, P1, CARYATID);
     let p = perm(&mut g, P1, BEARS);
     g.perm_mut(p).eot_kw.push("pro_B"); // protection from black
+    perm(&mut g, P1, DRAGON); // a legal target besides the Tiller itself: a slot with one candidate is not asked
     let h = person(&mut g, DRAGON, None);
     perm(&mut g, P0, TILLER);
     let q = &h.asked_kind("target")[0];

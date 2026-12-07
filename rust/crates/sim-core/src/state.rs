@@ -1494,6 +1494,19 @@ pub struct Game {
     /// tests only: every batch of triggers takes the stack path (a priority round on each), as if an ability answer or a
     /// person were at the table (`stack::abilities_answered`)
     pub force_stack_path: bool,
+    /// the choice the hook trigger being resolved made as it went on the stack (`Trigger::choice`), set by `stack::call`
+    /// and taken by the hook's `stack::target_window`
+    pub trig_choice: Option<Box<crate::engine::choice::TrigChoice>>,
+    /// the engine's choose pass is running a hook (`stack::choose_on`): a probe that may ask a person and must choose
+    pub trig_choosing: bool,
+    /// a probe reached a `stack::target_window` (the audit checks the hook is in `impls::push_choice`)
+    pub probe_chooses: bool,
+    /// the choices already made in the choose pass being run, for an AI that spreads its targets
+    /// (`choice::pending_choices`)
+    pub trig_pending: Vec<crate::engine::choice::TrigChoice>,
+    /// the production flag of T-tgt: false (until its flip PR) keeps the no-response path's old timing (each hook chooses
+    /// as its trigger resolves) and the AI's legacy "skip a bad mandatory target"; the stack path chooses at push either way
+    pub ttgt_full: bool,
     /// the number of discard events so far (`zones::discard_held` numbers each one; an entry of `discard_pending` carries it)
     pub discard_events: u32,
     /// the discard event of the `Event::Discard` trigger being probed or resolved (0: none), set by the hook dispatch
@@ -1756,6 +1769,11 @@ impl Game {
             trig_abs: 0,
             probe_wins: vec![],
             force_stack_path: false,
+            trig_choice: None,
+            trig_choosing: false,
+            probe_chooses: false,
+            trig_pending: vec![],
+            ttgt_full: false,
             discard_events: 0,
             discard_ev: 0,
             draw_ord: 0,
