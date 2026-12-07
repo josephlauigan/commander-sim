@@ -473,7 +473,6 @@ fn bowmasters_target_gone_keeps_amass_under_the_approved_etb_once_design() {
     clean(&g);
 }
 #[test]
-#[ignore = "BUG: Bowmasters unconditionally destroys its stored creature target after one damage (Oracle)"]
 fn bowmasters_one_damage_cannot_kill_a_target_that_grew_in_response() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Orcish Bowmasters");

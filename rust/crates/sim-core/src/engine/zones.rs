@@ -2050,7 +2050,14 @@ fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::ch
         Tgt::Perm(b) => {
             if crate::engine::ward::pay_ward(g, p, b)? {
                 dealt = crate::engine::life::creature_damage(g, p, Some(m), b, 1);
-                die(g, b, "destroy")?;
+                // one damage: it dies only if that is lethal as the trigger resolves (the target was chosen earlier and
+                // may have grown), counting damage already marked on it (CR 120.3, 704.5g)
+                if etgh(g, b) <= dealt + crate::human::combos::marked(g, b) {
+                    die(g, b, "destroy")?;
+                } else {
+                    crate::human::combos::mark(g, b, dealt);
+                    crate::glog!(g, "    {} survives the damage", g.perm(b).name);
+                }
             }
         }
         Tgt::Player(q) => {
