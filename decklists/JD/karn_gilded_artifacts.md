@@ -151,7 +151,8 @@ The list has 66 noncommander spells and 33 lands. The packages, with the cards t
   countered and each of your other creatures (Karn, Bruvac, Elesh Norn, Gandalf, Laboratory Maniac) has ward (pay 2 life).
   It is a creature, so a sweeper or a removal spell that pays the life answers it.
 - **Removal (9).** Swords to Plowshares, Path to Exile, Skyclave Apparition, Anguished Unmaking, Wrath of God,
-  Orcish Bowmasters, The Reaper, Dread Tiller and Breya.
+  Orcish Bowmasters, The Reaper, Dread Tiller and Breya. Reaper King also destroys a permanent whenever another Scarecrow
+  enters (see the packages above).
 - **Disruption and value on opponents' turns (3).** Rhystic Study, Esper Sentinel and Lotho, Corrupt Shirriff.
 - **Artifact mana (8).** Sol Ring, Arcane Signet, Coalition Relic, Thought Vessel, Lotus Petal, The Mind Stone, The
   Soul Stone and Cursed Mirror. Thought Vessel and Reliquary Tower remove your maximum hand size, which matters when a
