@@ -440,7 +440,7 @@ four mana by turn 4 can cast him, and a hand with an outlet and a drain payoff i
 
 | Hand | Keep when |
 |---|---|
-| 7 cards | 2-5 lands (a mana rock counts as half a land) including a source of {B}, with {U} in reach by turn 4 (the dual lands, fetchlands and Command Tower give it); a play on turns 1-3; and a reason to go: an outlet with fodder, a payoff, a tutor, a token maker (Ophiomancer) with an outlet. 0-1 lands, and 6+ lands, go back |
+| 7 cards | 2-5 lands (a mana rock counts as half a land) including a source of {B}, with {U} in reach by turn 4 (the Dimir lands, fetchlands and Command Tower give it); a play on turns 1-3; and a reason to go: an outlet with fodder, a payoff, a tutor, a token maker (Ophiomancer) with an outlet. 0-1 lands, and 6+ lands, go back |
 | 6 or 5 cards | 2-4 lands including a {B} source, and two plays that cost 3 or less |
 | 4 cards | Keep |
 
@@ -451,12 +451,12 @@ four mana by turn 4 can cast him, and a hand with an outlet and a drain payoff i
 
 | # | Hand | Call | Why |
 |---|---|---|---|
-| 1 | Swamp, Watery Grave, Island, Sol Ring, Viscera Seer, Blood Artist, Ophiomancer | Keep | Both colours in the lands, Sol Ring on turn 1, Seer and Blood Artist for the first drain, Ophiomancer for a Snake to feed the Seer every upkeep |
+| 1 | Swamp, Drowned Catacomb, Island, Sol Ring, Viscera Seer, Blood Artist, Ophiomancer | Keep | Both colours in the lands (the Catacomb enters untapped next to the Swamp or the Island), Sol Ring on turn 1, Seer and Blood Artist for the first drain, Ophiomancer for a Snake to feed the Seer every upkeep |
 | 2 | Command Tower, Swamp, Talisman of Dominance, Carrion Feeder, Blood Artist, Zulaport Cutthroat, Diabolic Intent | Keep | Two lands and a Talisman, three cheap engine pieces (Feeder as the outlet, Blood Artist and Zulaport as payoffs), and a tutor to find the next; Diabolic Intent sacrifices one of the bodies, a death that drains |
-| 3 | Swamp, Swamp, Underground Sea, Priest of Forgotten Gods, Marionette Apprentice, Ophiomancer, Fleshbag Marauder | Keep | Three lands and four plays that cost 3 or less: Ophiomancer's Snake is the fodder (and the creature Fleshbag's edict takes from you), Priest is the outlet (it needs two other creatures and a turn out of summoning sickness) and Marionette Apprentice drains on each death. Hold Fleshbag until a Snake or another spare body is out |
+| 3 | Swamp, Swamp, Sunken Hollow, Priest of Forgotten Gods, Marionette Apprentice, Ophiomancer, Fleshbag Marauder | Keep | Three lands (Sunken Hollow is the third, so it enters untapped next to two Swamps) and four plays that cost 3 or less: Ophiomancer's Snake is the fodder (and the creature Fleshbag's edict takes from you), Priest is the outlet (it needs two other creatures and a turn out of summoning sickness) and Marionette Apprentice drains on each death. Hold Fleshbag until a Snake or another spare body is out |
 | 4 | Swamp, Swamp, Swamp, Mikaeus, Grave Titan, Bolas's Citadel, Grim Servant | Ship | Three lands, no rock, and every spell costs 4 to 6 |
-| 5 | Underground Sea, Swamp, Swamp, Sol Ring, Viscera Seer, Marionette Apprentice, Mikaeus | Keep | Three lands on colour ({B}{B}{B} for Mikaeus) and Sol Ring on turn 1: Marionette Apprentice on turn 2, and Mikaeus on turn 4 with a fourth land (three lands and Sol Ring make five mana on turn 3, one short of six). Seer is castable next to the Apprentice on turn 2 and is the free outlet; the Apprentice's Servo (fabricate) is its first fodder and the Apprentice drains on each death. There is no other payoff yet, so keep it only against a table that will not punish a creature wipe |
-| 6 | Swamp, Swamp, Watery Grave, Stitcher's Supplier, Liliana the Repentant, Viscera Seer, Blood Artist | Keep | Three lands on colour and four cheap plays: Supplier on turn 1 (three cards milled), Liliana on turn 2 so each creature after her mills two, then Blood Artist and Viscera Seer, which sacrifices the Supplier (it mills three more as it dies, a death that drains with Blood Artist) and is the free outlet that switches Liliana off later |
+| 5 | Sunken Hollow, Swamp, Swamp, Sol Ring, Viscera Seer, Marionette Apprentice, Mikaeus | Keep | Three lands on colour ({B}{B}{B} for Mikaeus; Sunken Hollow is played third, untapped next to the two Swamps) and Sol Ring on turn 1: Marionette Apprentice on turn 2, and Mikaeus on turn 4 with a fourth land (three lands and Sol Ring make five mana on turn 3, one short of six). Seer is castable next to the Apprentice on turn 2 and is the free outlet; the Apprentice's Servo (fabricate) is its first fodder and the Apprentice drains on each death. There is no other payoff yet, so keep it only against a table that will not punish a creature wipe |
+| 6 | Swamp, Swamp, Underground River, Stitcher's Supplier, Liliana the Repentant, Viscera Seer, Blood Artist | Keep | Three lands on colour and four cheap plays: Supplier on turn 1 (three cards milled), Liliana on turn 2 so each creature after her mills two, then Blood Artist and Viscera Seer, which sacrifices the Supplier (it mills three more as it dies, a death that drains with Blood Artist) and is the free outlet that switches Liliana off later |
 
 ### What to tutor for
 
@@ -518,7 +518,7 @@ Bloodchief's Thirst) takes the commander.
 | Korvold, Fae-Cursed King (t3, Jund sacrifice) | Korvold draws and grows off every sacrifice; Blood Artist, Zulaport Cutthroat, Mayhem Devil, Goblin Bombardment, Impact Tremors; Chatterfang and Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal | A mirror: your outlets and payoffs are faster and returning. Kill Korvold (Extinguish the Light). Hold a counter for Toxic Deluge or Terror of the Peaks. Edicts are weak against their tokens | Extinguish the Light, Counterspell, Grave Pact, Mindbreak Trap |
 | Marwyn, the Nurturer (t3, mono-green elves) | A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the elves are out (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation find it). Killing Craterhoof after it enters doesn't stop its trigger | Kill the mana elves early and sweep before the swing: Toxic Deluge (X as small as the elves' toughness) or Sephiroth's -2/-2. Propaganda taxes the swing. Counter Craterhoof or its tutors (Natural Order, Green Sun's Zenith, Chord of Calling, Finale of Devastation) with Counterspell or Mindbreak Trap, and rebuy the counter with Snapcaster Mage | Toxic Deluge, Sephiroth, Propaganda, Counterspell, Mindbreak Trap, Snapcaster Mage |
 | Tergrid, God of Fright (t3, mono-black discard and edicts) | Tergrid takes every nontoken permanent you sacrifice or discard. Edicts (Sheoldred's Edict, Plaguecrafter, Fleshbag Marauder, Innocent Blood), Liliana of the Veil, Waste Not, Painful Quandary. Their deck has its own Sheoldred and Gray Merchant. Dauthi Voidwalker and Bojuka Bog hate the graveyard | The deck's own plan is the problem: every nontoken creature you sacrifice goes to Tergrid's controller. Kill Tergrid first (Extinguish the Light, Bitter Triumph), sacrifice tokens only while she is out (Snake, Zombies, Goat, Soldier): Priest of Forgotten Gods's cost and Altar of Dementia can run on tokens alone. Keep cheap tokens for their edicts: Tombspawn and other tokens are what their edicts take from you, and she takes none of them. Against her start Braids's Frightful Return on chapter II: a token sacrificed to chapter I is safe itself, but the discards it causes (the other opponents' permanent cards), a nontoken creature sacrificed to chapter I and chapter III's sacrifice all go to her controller. Do not bin permanent cards to Alpharael's discard while she is out (artifacts included): discard instants and sorceries only, or hold Alpharael. Dralnu's damage clause sacrifices permanents and she takes the nontoken ones: keep him out of combat and away from damage while she is out | Extinguish the Light, Bitter Triumph, Ophiomancer, Altar of Dementia, Grave Titan, Counterspell |
-| Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Propaganda and Toxic Deluge hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you lose it: Grim Servant, Bitter Triumph, Yawgmoth, Bolas's Citadel (the mana value of each card cast off the top), Talisman of Dominance, Read the Bones, Toxic Deluge, Watery Grave and the fetchlands start their loop, so don't pay life when their pieces are out | Propaganda, Toxic Deluge, Grave Pact, Extinguish the Light, Counterspell |
+| Edgar Markov (t4, Mardu Vampires) | Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt, Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection | Propaganda and Toxic Deluge hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you lose it: Grim Servant, Bitter Triumph, Yawgmoth, Bolas's Citadel (the mana value of each card cast off the top), Talisman of Dominance, Read the Bones, Toxic Deluge, Underground River and the fetchlands start their loop, so don't pay life when their pieces are out | Propaganda, Toxic Deluge, Grave Pact, Extinguish the Light, Counterspell |
 | Prosper, Tome-Bound (t4, Rakdos exile and Treasure) | Exiles cards to play them and makes a Treasure each time; Opposition Agent (steals your tutors); Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir; Underworld Breach; Toxic Deluge, Delayed Blast Fireball | A wipe is weak against undying (the non-Humans come back once). Kill Opposition Agent on sight and don't tutor under it. Counter the Citadel or Breach (Counterspell or Mindbreak Trap) | Extinguish the Light, Counterspell, Mindbreak Trap, Fatal Push |
 | Yuriko, the Tiger's Shadow (t4, Dimir ninjas) | Cheap evasive attackers (Ornithopter, Faerie Seer, Spectral Sailor), then ninjutsu Yuriko or another Ninja: each Ninja hit reveals a card and you lose life equal to its mana value. Counterspell, Force of Will, Fierce Guardianship, Flare of Denial, Misdirection; Cyclonic Rift; Rhystic Study | Propaganda taxes the attackers they need. Keep blockers back: Grave Titan's Zombies and the Goat are blockers. Kill the ninjas (Push, Lash of the Balrog). Cast the creature pieces into their counters, and keep life high against the reveal | Propaganda, Fatal Push, Lash of the Balrog, Extinguish the Light, Counterspell |
 
@@ -548,10 +548,11 @@ Bloodchief's Thirst) takes the commander.
 ## Mana
 
 34 lands: Barad-dûr, Bloodstained Mire, Bojuka Bog, Command Tower, Drowned Catacomb, Marsh Flats, Morphic Pool, Path of
-Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Treno, Dark City, Underground River, Underground Sea, Urborg,
-Tomb of Yawgmoth, Watery Grave, 7 Island and 11 Swamp. There is no red source and no red card. Twenty-six lands make {B}
-(27 counting Phyrexian Tower's {B}{B} when you sacrifice a creature) and 19 make {U}, counting each fetchland by the lands it
-can find (Underground Sea and Watery Grave are Island Swamps). Four mana rocks, three of which add colour (Sol Ring makes {C}{C}):
+Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma, Abandoned Mire, Treno, Dark City,
+Underground River, Urborg, Tomb of Yawgmoth, 8 Island and 10 Swamp. There is no red source and no red card. Twenty-five
+lands make {B} (26 counting Phyrexian Tower's {B}{B} when you sacrifice a creature) and 19 make {U}, counting each
+fetchland by the lands it can find (Sunken Hollow is an Island Swamp, so all four fetchlands can find it and Scalding Tarn
+counts for {B}). Four mana rocks, three of which add colour (Sol Ring makes {C}{C}):
 Arcane Signet and Talisman of Dominance each make {U} or {B}, and Dimir Signet makes {U}{B} together; the Signet
 costs {1} to use and Talisman of Dominance deals 1 damage to you for coloured mana, and so does Underground River ({U} or {B}).
 
@@ -559,11 +560,15 @@ costs {1} to use and Talisman of Dominance deals 1 damage to you for coloured ma
 
 - **Blue is the thin colour.** Emet-Selch ({2}{U}{B}), Alpharael ({1}{U}{B}), Dralnu ({3}{U}{B}) and Sephiroth ({4}{U}{B}) need a {U} with the {B}, Snapcaster Mage ({1}{U}) and Forbidden Alchemy ({2}{U}) need one, and Counterspell ({U}{U}) and Mindbreak Trap ({2}{U}{U}) need two: count the sources before you cast Emet-Selch.
 
+- **Fetchland targets:** Bloodstained Mire finds 11 lands (10 Swamp and Sunken Hollow), Marsh Flats 11 (the same, as the deck has no Plains), Polluted Delta 19 (8 Island, 10 Swamp and Sunken Hollow) and Scalding Tarn 9 (8 Island and Sunken Hollow). No fetchland finds Takenuma, which has no basic land type. A fetched Island or Swamp is a basic land and counts toward Sunken Hollow's two, but the Hollow is untapped only if you already control two basics as it enters.
+
+- **Takenuma, Abandoned Mire** taps for {B} and is a legendary land with a second use from hand: channel ({3}{B}, discard it) mills three cards, then returns a creature or planeswalker card from the graveyard to your hand, and the cost is {1} less for each legendary creature you control (the deck has 11, Emet-Selch among them, so with two or three out it costs {1}{B} or {B}). It is the graveyard plan in a land slot: the three milled cards feed Emet-Selch's graveyard casts, and it brings back a milled Mikaeus, Yawgmoth or a creature that a wipe killed. Barad-dûr and Takenuma are both legendary lands with different names, so both can be on the battlefield.
+
 - **Urborg, Tomb of Yawgmoth** makes each land a Swamp in addition to its other types, so every land you control taps for {B} and the Islands fix black for the {B}{B}{B} costs above. It does the same for the opponents' lands.
 
 - **Bojuka Bog** exiles target player's graveyard: always aim it at an opponent's, never at yours (the graveyard is the deck's fuel and Emet-Selch's ammunition). It empties an opponent's graveyard before a Tombstone Stairwell round, so they make fewer Tombspawn.
 
-- **Lands that enter tapped:** Bojuka Bog, Treno, Dark City and Path of Ancestry always do. Barad-dûr enters tapped unless you control a legendary creature (Emet-Selch, Mikaeus, Yawgmoth, Sauron, Syr Konrad, Gonti, Arnim Zola, Liliana the Repentant, Sephiroth, Alpharael, Dralnu), Drowned Catacomb unless you control an Island or a Swamp, Watery Grave unless you pay 2 life, and Morphic Pool unless you have two or more opponents. Plan the turn-4 Emet-Selch around them.
+- **Lands that enter tapped:** Bojuka Bog, Treno, Dark City and Path of Ancestry always do. Barad-dûr enters tapped unless you control a legendary creature (Emet-Selch, Mikaeus, Yawgmoth, Sauron, Syr Konrad, Gonti, Arnim Zola, Liliana the Repentant, Sephiroth, Alpharael, Dralnu), Drowned Catacomb unless you control an Island or a Swamp, Sunken Hollow unless you control two or more basic lands (it needs two basics already on the battlefield: play it third, after two basics, a fetched Island or Swamp counting as one), and Morphic Pool unless you have two or more opponents. Plan the turn-4 Emet-Selch around them.
 
 ## Bracket and Rule 0
 
@@ -634,7 +639,7 @@ you draw), starting on the chapter that is worth most; chapter II is a regrowth 
 
 **Instants (8).** Arcane Denial, Bitter Triumph, Counterspell, Deadly Dispute, Extinguish the Light, Fatal Push, Forbidden Alchemy, Mindbreak Trap
 
-**Lands (34).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Command Tower, Drowned Catacomb, Marsh Flats, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Treno Dark City, Underground River, Underground Sea, Urborg Tomb of Yawgmoth, Watery Grave, 7 Island, 11 Swamp
+**Lands (34).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Command Tower, Drowned Catacomb, Marsh Flats, Morphic Pool, Path of Ancestry, Phyrexian Tower, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, Urborg Tomb of Yawgmoth, 8 Island, 10 Swamp
 
 **Planeswalkers (1).** Sorin Imperious Bloodlord
 
@@ -708,23 +713,23 @@ you draw), starting on the chapter that is worth most; chapter II is a regrowth 
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Stitcher's Supplier
+1 Sunken Hollow
 1 Susurian Voidborn
 1 Syr Konrad, the Grim
+1 Takenuma, Abandoned Mire
 1 Talisman of Dominance
 1 Tombstone Stairwell
 1 Toxic Deluge
 1 Treno, Dark City
 1 Underground River
-1 Underground Sea
 1 Unearth
 1 Unmarked Grave
 1 Urborg, Tomb of Yawgmoth
 1 Victimize
 1 Viscera Seer
-1 Watery Grave
 1 Woe Strider
 1 Yawgmoth, Thran Physician
 1 Zulaport Cutthroat
-7 Island
-11 Swamp
+8 Island
+10 Swamp
 ```

@@ -3,15 +3,11 @@
 1 Anguished Unmaking (soc) 293
 1 Arcane Signet (lcc) 104
 1 Arid Mesa (spg) 109
-1 Badlands (3ed) 282
 1 Baleful Strix (blc) 86
 1 Battlefield Forge (ori) 244
-1 Bayou (3ed) 283
 1 Birthing Pod (nph) 104
-1 Blood Crypt (trk) 278
 1 Brain Freeze (soa) 78
 1 Brainstorm (slz) 255
-1 Breeding Pool (unf) 286
 1 Breya, Etherium Shaper (sld) 454
 1 Bruvac the Grandiloquent (sds) 8
 1 Caves of Koilos (dmu) 378
@@ -34,9 +30,7 @@
 1 Force of Will (all) 28
 1 Gandalf the White (ltr) 442
 1 Gleaming Splendor (hob) 239
-1 Godless Shrine (rvr) 294
 1 Gold-Forged Thopteryx (mat) 31
-1 Hallowed Fountain (rvr) 295
 1 Hexing Squelcher (ecl) 317
 1 Imperial Seal (2x2) 354
 1 Infinite Guideline Station (eoe) 219
@@ -53,12 +47,9 @@
 1 Marsh Flats (spg) 110
 1 Mistrise Village (tdm) 397
 1 Mystical Tutor (dmr) 421
-1 Nicol Bolas, Dragon-God (sld) 1246
 1 Orcish Bowmasters (hoc) 19
-1 Overgrown Tomb (rvr) 296
 1 Path of Ancestry (brc) 192
 1 Path to Exile (cmm) 626
-1 Plateau (3ed) 284
 1 Polluted Delta (mh3) 356
 1 Psychic Corrosion (plst) M19-68
 1 Ranger-Captain of Eos (fca) 2
@@ -67,34 +58,23 @@
 1 Restoration Angel (2x2) 421
 1 Rhystic Study (wot) 71
 1 Ringsight (ltr) 220
-1 Sacred Foundry (trk) 295
-1 Savannah (3ed) 285
-1 Scrubland (3ed) 286
 1 Skyclave Apparition (blc) 154
 1 Sol Ring (fic) 357
 1 Sphinx's Tutelage (plst) ORI-76
-1 Steam Vents (trk) 298
 1 Stroke of Genius (soc) 203
 1 Swords to Plowshares (ice) 54
-1 Taiga (3ed) 287
 1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (sta) 74
 1 Teferi's Tutelage (m21) 78
 1 Teleportation Circle (afr) 39
-1 Temple Garden (rvr) 300
 1 The Fire Crystal (fin) 337
 1 The Mind Stone (msh) 21
 1 The Reaper, King No More (ecc) 4
 1 The Soul Stone (spm) 66
 1 Thought Vessel (sld) 2561
-1 Tropical Island (3ed) 288
-1 Tundra (3ed) 289
-1 Underground Sea (3ed) 290
 1 Underworld Breach (pza) 10
 1 Vampiric Tutor (dmr) 430
 1 Visions of Beyond (uma) 81
-1 Volcanic Island (3ed) 291
-1 Watery Grave (rvr) 301
 1 Wooded Foothills (mh3) 236
 1 Wrath of God (dmr) 416
 1 Yoshimaru, Ever Faithful (pf25) 5

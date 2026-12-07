@@ -222,7 +222,6 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
     "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
     "gix: Varragoth, Bloodsky Sire", // not modelled yet: a body-only record with its Boast ({1}{B}: target player searches, puts the card on top) unparsed, so practice mode offers a person no activation until its engine work.
-    "karn_gilded: Nicol Bolas, Dragon-God", // engine4-walkers: no person activation in the driven state.
 ];
 
 /// listed by the probe but not a gap, each with why

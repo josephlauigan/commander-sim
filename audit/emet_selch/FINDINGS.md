@@ -5,6 +5,19 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
+## 2026-12-06: Underground Sea and Watery Grave out; Sunken Hollow and Takenuma, Abandoned Mire in (JD's choice; list change only, not simulated)
+
+JD's audit of 2026-12-06 took every original dual and Ravnica shock land out of the decks. Here that is two lands; lands stay 34 and spells 65. Not simulated: no command, seed, game count or noise band, and no paired test.
+
+- **Underground Sea => Sunken Hollow** (land for land: an Island Swamp dual for a Dimir land that is also an Island Swamp). It taps for {U} or {B} and enters tapped unless you control two or more basic lands, so it never enters untapped on turn 2 and can enter untapped from turn 3, once two basics are out. All four fetchlands can find it.
+- **Watery Grave => Island** (land for land: a {U}/{B} shock land for a basic). Basic Islands 7 to 8.
+- **Swamp => Takenuma, Abandoned Mire** (JD's second copy; a basic for a legendary {B} land with a graveyard use). Basic Swamps 11 to 10. Channel ({3}{B}, discard it): mill three cards, then return a creature or planeswalker card from your graveyard to your hand, {1} less for each legendary creature you control (11 in the list, the commander among them). It fits the graveyard plan. It has no basic land type, so no fetchland finds it, and under Blood Moon it is a Mountain (a basic Swamp keeps its {B}; Takenuma and Sunken Hollow are nonbasic, so each turns into a Mountain). Barad-dûr and Takenuma are legendary lands with different names, so there is no legend-rule clash.
+- **Land colour sources, the guide's method (a land counts if it taps for the colour; Command Tower and Path of Ancestry count; Phyrexian Tower for black only; fetchlands by the lands they can find):** blue 19 (15 directly, 17 with Polluted Delta and Scalding Tarn, 19 with all four fetchlands), black 25 (26 counting Phyrexian Tower), against black 26 and blue 19 on the earlier list. Blue, the thin colour, is unchanged; black loses one source.
+- **Fetchland targets:** Bloodstained Mire 11 (10 Swamp and Sunken Hollow), Marsh Flats 11, Polluted Delta 19 (8 Island, 10 Swamp and Sunken Hollow), Scalding Tarn 9 (8 Island and Sunken Hollow).
+- **Tapped lands and life:** conditional-tapped lands 3 to 4 (Barad-dûr, Drowned Catacomb, Morphic Pool, now Sunken Hollow); Watery Grave's 2-life payment is gone. Always-tapped lands stay at 3 (Bojuka Bog, Treno, Dark City, Path of Ancestry).
+- **Guide:** the example hands, the Mana section and the keep rule were rewritten for the new lands. Earlier entries below describe the earlier lists and are left as written.
+- **KB:** `scripts/cardgen find --name NAME --full` for Sunken Hollow, Takenuma, Abandoned Mire, Bloodstained Mire, Marsh Flats, Polluted Delta, Scalding Tarn, Underground River, Drowned Catacomb, Morphic Pool, Phyrexian Tower, Barad-dûr and the legendary creatures counted (catalog data 2026-11-22, roles rules-only; no role tag used).
+
 ## 2026-12-05 (latest): Scuttlemutt => Unearth (JD's choice; not simulated)
 
 JD chose the swap on 2026-12-05 after a review (Opus, 2026-12-05) and said engine work can wait ("I only want list and document changes for now"). Not simulated: no

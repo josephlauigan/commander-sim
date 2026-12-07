@@ -137,13 +137,11 @@
     "deck": "emet_selch",
     "partner": null,
     "replay": {
-      "events": 59,
-      "game_hash": "587fd2cf5e569b29",
-      "hash": "96e615043ab842af",
-      "live_answers": 2,
-      "live_by_seat": {
-        "emet_selch": 2
-      },
+      "events": 54,
+      "game_hash": "4fd892e9c04626f9",
+      "hash": "41d3f9f46d8d270d",
+      "live_answers": 0,
+      "live_by_seat": {},
       "over": {
         "how": "timeout",
         "winner": "aurelia-boros-extra-combats"
@@ -154,7 +152,7 @@
       "answers": [
         0,
         {
-          "card": 1,
+          "card": 3,
           "do": "land"
         },
         {
@@ -185,10 +183,6 @@
           "source": 0
         },
         {
-          "do": "tap",
-          "source": 0
-        },
-        {
           "do": "pass"
         },
         {
@@ -213,7 +207,7 @@
           "do": "pass"
         },
         {
-          "card": 7,
+          "card": 4,
           "do": "land"
         },
         {
@@ -248,6 +242,9 @@
         },
         {
           "do": "pass"
+        },
+        {
+          "do": "pass"
         }
       ],
       "autopass": {
@@ -255,7 +252,7 @@
       },
       "autopass_log": [],
       "deck": "emet_selch",
-      "finished": false,
+      "finished": true,
       "max_rounds": 3,
       "profile": "loose",
       "round": 3,
@@ -279,12 +276,12 @@
     "deck": "emet_selch",
     "partner": "gix",
     "replay": {
-      "events": 91,
-      "game_hash": "2a0202b120303961",
-      "hash": "c96513759500c870",
-      "live_answers": 30,
+      "events": 89,
+      "game_hash": "91fbfd75daa4228f",
+      "hash": "9932f5221ae47a03",
+      "live_answers": 29,
       "live_by_seat": {
-        "emet_selch": 15,
+        "emet_selch": 14,
         "gix": 15
       },
       "over": {
@@ -353,7 +350,7 @@
           "do": "pass"
         },
         {
-          "card": 1,
+          "card": 3,
           "do": "land"
         },
         {
@@ -417,8 +414,7 @@
           "source": 0
         },
         {
-          "do": "tap",
-          "source": 0
+          "do": "pass"
         },
         {
           "do": "pass"
@@ -8173,14 +8169,14 @@
   },
   "sessions": [
     {
-      "answers": 29,
+      "answers": 28,
       "answers_by_seat": {
-        "emet_selch": 29
+        "emet_selch": 28
       },
       "deck": "emet_selch",
-      "events": 79,
-      "game_hash": "109374a6e19b039f",
-      "hash": "e31abef6a11d8324",
+      "events": 77,
+      "game_hash": "48d94f93411e8abc",
+      "hash": "7d540688174efeea",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8197,14 +8193,14 @@
       "tier": "t3"
     },
     {
-      "answers": 28,
+      "answers": 27,
       "answers_by_seat": {
-        "emet_selch": 28
+        "emet_selch": 27
       },
       "deck": "emet_selch",
-      "events": 79,
-      "game_hash": "ddcfa4833584d6e2",
-      "hash": "1fd5c6f2b06ecfa1",
+      "events": 77,
+      "game_hash": "8f91b5203ac4c57f",
+      "hash": "9231ec442550d074",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8269,14 +8265,14 @@
       "tier": "t5"
     },
     {
-      "answers": 30,
+      "answers": 31,
       "answers_by_seat": {
-        "karn_gilded": 30
+        "karn_gilded": 31
       },
       "deck": "karn_gilded",
-      "events": 79,
-      "game_hash": "7a2fed4b3533e3f9",
-      "hash": "7b562de61d744386",
+      "events": 83,
+      "game_hash": "ed60643b3abe4abf",
+      "hash": "9b3bcc944b401656",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8293,14 +8289,14 @@
       "tier": "t4"
     },
     {
-      "answers": 38,
+      "answers": 34,
       "answers_by_seat": {
-        "karn_gilded": 38
+        "karn_gilded": 34
       },
       "deck": "karn_gilded",
-      "events": 100,
-      "game_hash": "64cb20ae62fa5274",
-      "hash": "649ac5c02830aa92",
+      "events": 91,
+      "game_hash": "80ed671c3fab1b80",
+      "hash": "344c493bbbdf6149",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8514,9 +8510,9 @@
         "urdragon": 35
       },
       "deck": "urdragon",
-      "events": 91,
-      "game_hash": "bae252002f01701e",
-      "hash": "670a5fb9f8a2ffbe",
+      "events": 92,
+      "game_hash": "d933c16c11caadf4",
+      "hash": "f16560442af1e7b5",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8533,14 +8529,14 @@
       "tier": "t5"
     },
     {
-      "answers": 36,
+      "answers": 35,
       "answers_by_seat": {
-        "urdragon": 36
+        "urdragon": 35
       },
       "deck": "urdragon",
-      "events": 96,
-      "game_hash": "c2b3911d3f1de29e",
-      "hash": "3c7dbf136283c034",
+      "events": 94,
+      "game_hash": "24bcab48c0405610",
+      "hash": "3945734284b076d2",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8560,8 @@
       },
       "deck": "emet_selch",
       "events": 120,
-      "game_hash": "1e536c839cf2bc0b",
-      "hash": "969eb1901aedc9b7",
+      "game_hash": "289752d1d20a45df",
+      "hash": "5adcab4140884118",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8588,8 +8584,8 @@
       },
       "deck": "emet_selch",
       "events": 135,
-      "game_hash": "bf87cd127e65bd6d",
-      "hash": "674035920f87ee03",
+      "game_hash": "d91f685161989dff",
+      "hash": "ac64708bdd0a1f97",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8606,14 +8602,14 @@
       "tier": "t6"
     },
     {
-      "answers": 126,
+      "answers": 184,
       "answers_by_seat": {
-        "emet_selch": 126
+        "emet_selch": 184
       },
       "deck": "emet_selch",
-      "events": 347,
-      "game_hash": "6d5a4374a4057571",
-      "hash": "57d11b09dd5d5c63",
+      "events": 499,
+      "game_hash": "228cc1bea4f812a0",
+      "hash": "cff95f3d1427b901",
       "max_rounds": 30,
       "over": {
         "how": "damage",
