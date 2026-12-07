@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn tbl() -> Game {
-    let mut g = table(&["scion", "sauron"]);
+    let mut g = table(&["scion_retired", "sauron"]);
     g.log = Some(vec![]);
     g
 }

@@ -33,7 +33,7 @@ fn person(g: &mut Game, p: PlayerId) {
 
 #[test]
 fn granted_cavern_pays_generic_without_the_riders_uncounterable() {
-    let mut g = table(&["urdragon", "sheoldred", "gix"]);
+    let mut g = table(&["scion", "sheoldred", "gix"]);
     let cavern = lands(&mut g, P0, "Cavern of Souls", 1, false)[0];
     g.perm_mut(cavern).data.set(DataKey::Ctype, Val::Str(sim_core::sym::intern("dragon")));
     grant(&mut g, P0, cavern);
@@ -46,7 +46,7 @@ fn granted_cavern_pays_generic_without_the_riders_uncounterable() {
 
 #[test]
 fn ungranted_cavern_coloured_mana_still_makes_the_spell_uncounterable() {
-    let mut g = table(&["urdragon", "sheoldred", "gix"]);
+    let mut g = table(&["scion", "sheoldred", "gix"]);
     let cavern = lands(&mut g, P0, "Cavern of Souls", 1, false)[0];
     g.perm_mut(cavern).data.set(DataKey::Ctype, Val::Str(sim_core::sym::intern("dragon")));
     let dragon = card(&g, "Goldspan Dragon");
@@ -56,7 +56,7 @@ fn ungranted_cavern_coloured_mana_still_makes_the_spell_uncounterable() {
 
 #[test]
 fn granted_mana_confluence_at_one_life_pays_colourless_only_and_costs_no_life() {
-    let mut g = table(&["urdragon", "sheoldred", "gix"]);
+    let mut g = table(&["scion", "sheoldred", "gix"]);
     let land = lands(&mut g, P0, "Mana Confluence", 1, false)[0];
     grant(&mut g, P0, land);
     g.player_mut(P0).life = 1;
@@ -129,7 +129,7 @@ fn control_granted_forest_paying_g_is_coloured_and_not_countered() {
 #[test]
 #[ignore = "BUG: LX-D05a"]
 fn granted_lotus_field_pays_a_colourless_pip_with_the_grant() {
-    let mut g = table(&["urdragon", "sheoldred", "gix"]); // a coloured deck: Lotus Field makes {R}{R}{R}, not {C}{C}{C}
+    let mut g = table(&["scion", "sheoldred", "gix"]); // a coloured deck: Lotus Field makes {R}{R}{R}, not {C}{C}{C}
     let lotus = lands(&mut g, P0, "Lotus Field", 1, false)[0];
     assert!(!mana::can_pay(&g, P0, 0, "C", false), "ungranted: three coloured mana, no {{C}}");
     grant(&mut g, P0, lotus);

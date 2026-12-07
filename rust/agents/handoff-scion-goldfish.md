@@ -20,7 +20,7 @@
   alela.rs set_face pub(crate), zones.rs phys commander, turn.rs copy_revert, removal.rs ward, t45_urdragon.rs key
   gate, combos.rs chain, impls/mod.rs. data/audit.toml notes for Scion and Prismari.
 
-- Measured: audit/scion/FINDINGS.md, raw in audit/scion/2026-10-26-baseline/ (goldfish look-ahead scion + t6,
+- Measured: audit/scion_retired/FINDINGS.md, raw in audit/scion_retired/2026-10-26-baseline/ (goldfish look-ahead scion + t6,
   goldfish adaptive scion, scion vs t6 loose look-ahead).
 
 ## Next

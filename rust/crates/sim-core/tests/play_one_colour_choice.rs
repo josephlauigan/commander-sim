@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 /// a five-colour person at P0 against a Sauron seat; `answer` picks the colour named in a colour question
 fn five_colour_person(colour: &'static str) -> (Game, Arc<ScriptHuman>) {
-    let mut g = table(&["scion", "kraum-tymna-blue-breach-midrange"]);
+    let mut g = table(&["scion_retired", "kraum-tymna-blue-breach-midrange"]);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     let h =

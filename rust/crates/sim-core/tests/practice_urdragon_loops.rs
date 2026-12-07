@@ -49,7 +49,7 @@ fn seat_script(g: &mut Game, rules: Vec<Rule>) -> Arc<Mutex<Vec<String>>> {
 }
 
 fn table_for(seed: u64) -> Game {
-    let mut g = table_with(&["urdragon", "seph"], seed, 40);
+    let mut g = table_with(&["scion", "seph"], seed, 40);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     // the Ur-Dragon out of the command zone: its eminence would take {1} off Astral Dragon

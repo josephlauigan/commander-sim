@@ -308,11 +308,11 @@ class OpusReviewFixes(Base):
                     self.assertEqual(r.returncode, 0, h["command"])
 
     def test_card_fact_questions_are_flagged(self):
-        decks = ["sheoldred", "arzakon", "urdragon"]
+        decks = ["sheoldred", "arzakon", "scion"]
         for q in ["can planeswalkers be commanders?", "which planeswalkers can be your commander",
                   "can Karn be my commander", "what colorless commanders are there", "rank the sheoldred removal",
                   "explain the arzakon game plan", "tell me about Arzakon", "does sheoldred punish fetch lands",
-                  "list the cards in the urdragon deck", "send me the ban list again"]:
+                  "list the cards in the scion deck", "send me the ban list again"]:
             self.assertIn(kb_guard.classify(q, decks)[0], ("strong", "weak"), q)
         for q in ["run the rust tests", "fix the borrow error in sim-core", "git status", "how do I run the tests"]:
             self.assertEqual(kb_guard.classify(q, decks)[0], "none", q)

@@ -342,7 +342,7 @@ fn the_plan_picks_the_vault_with_doom_before_gifts() {
 /// labels and statistics
 #[test]
 fn oracle_seats_take_the_old_path() {
-    for k in ["thrasios", "sheoldred", "gix", "karn_gilded", "urdragon"] {
+    for k in ["thrasios", "sheoldred", "gix", "karn_gilded", "scion"] {
         let g = table(&[k, "yshtola"]);
         assert!(!g.player(P0).novel_outlets, "{k}");
     }

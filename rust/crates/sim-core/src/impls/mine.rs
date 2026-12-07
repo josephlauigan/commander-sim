@@ -39,7 +39,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::t45_urdragon_combos::{garth_line_alive, ready_garth, urdragon_seat};
+use crate::impls::t45_urdragon_combos::{garth_line_alive, ready_garth, scion_seat};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
@@ -3460,7 +3460,7 @@ pub(crate) fn twinflame(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     // A release that the engine proved by an attack carries that opponent in the option's `arg` (bits 40 and up, seat
     // index + 1; bit 32 is `post`), so the cast, if it is chosen, knows whom the proof attacked.
     let mut target = 0i64;
-    if urdragon_seat(g, p) {
+    if scion_seat(g, p) {
         if ready_garth(g, p).0 {
             return Ok(vec![]);
         }
@@ -3929,8 +3929,7 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     // The release's proof was an all-out attack at `proven`: this turn's first combat takes it (`release_plan`). Only
     // the real game's AI seat commits, after copies entered and p is still in the game; a look-ahead copy keeps the
     // heuristic attack (FINDINGS L9).
-    if urdragon_seat(g, p) && made > 0 && !g.in_search && !crate::human::is_human(g, p) && g.player(p).alive && !g.over
-    {
+    if scion_seat(g, p) && made > 0 && !g.in_search && !crate::human::is_human(g, p) && g.player(p).alive && !g.over {
         if let Some(q) = proven {
             // the estimate's margin on what is out now (Terror's triggers already dealt, the copies counted as ready
             // fliers); `i64::MAX` when it does not count q, or when a target left during the cast: the re-check then
@@ -3960,7 +3959,7 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// below lethal) are played in the check, so the uncaught cases concern a person's seat in practice mode. If it is
 /// dropped, the combat chooses as it always did.
 pub(crate) fn release_plan(g: &mut Game, p: PlayerId) -> Option<(PlayerId, Sym)> {
-    if !urdragon_seat(g, p) {
+    if !scion_seat(g, p) {
         return None;
     }
     let (a, turns, q, m0) = g.release_attack.take()?;

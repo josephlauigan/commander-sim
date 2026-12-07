@@ -1,4 +1,4 @@
-//! Scion of the Ur-Dragon's dragon line for JD's `scion` deck (rust/agents/scion-goldfish.md, Part 3), and Prismari,
+//! Scion of the Ur-Dragon's dragon line for JD's `scion_retired` deck (rust/agents/scion-goldfish.md, Part 3), and Prismari,
 //! the Inspiration. Oracle text (data/scryfall_cache.json):
 //!
 //! - **Scion of the Ur-Dragon**: "{2}: Search your library for a Dragon permanent card and put it into your graveyard.
@@ -19,7 +19,7 @@
 //! casts is copied once per spell cast before it this turn. A storm card (Brain Freeze) gets this as a second storm
 //! trigger: its copies mill 3 each, on the targets after the ones its own storm uses.
 //!
-//! The Scion AI (`scion_options`, deck `scion`; the pool's Ur-Dragon decks keep their Rivaz use, and JD's `urdragon`
+//! The Scion AI (`scion_options`, deck `scion_retired`; the pool's Ur-Dragon decks keep their Rivaz use, and JD's `scion`
 //! seat, where Scion is the commander, has `urdragon_options` below):
 //! before combat on its own turn, with {2} spare and Scion able to attack, become Ancient Copper Dragon (a d20 of Treasures when it
 //! connects); with Copper gone and a Treasure to feed it, Korvold. Prismari is fetched only as a step of the storm line
@@ -49,10 +49,10 @@ pub const GNAWBONE: &str = "Old Gnawbone";
 /// the Dragons the AI fetches, by option argument
 const FETCH: [&str; 3] = [COPPER, KORVOLD, PRISMARI];
 
-/// the Dragons the `urdragon` seat copies to attack, in the order they are compared (a tie goes to the earlier name)
+/// the Dragons the `scion` seat copies to attack, in the order they are compared (a tie goes to the earlier name)
 const URD_COPY: [&str; 3] = [super::t45_urdragon::UR_DRAGON, GNAWBONE, super::t45_urdragon::BRASS];
 
-/// the `Tag::Rean` kinds `ai/pool.rs` casts (the reanimation spells the `urdragon` seat bins a target for)
+/// the `Tag::Rean` kinds `ai/pool.rs` casts (the reanimation spells the `scion` seat bins a target for)
 const REAN_KINDS: [&str; 4] = ["animate", "reanimate", "evil", "zombify"];
 
 fn live(g: &Game, m: PermId) -> bool {
@@ -148,7 +148,7 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     Ok(true)
 }
 
-/// the AI's Scion activation (deck `scion`): precombat on its own turn, Scion untapped and able to attack, {2}
+/// the AI's Scion activation (deck `scion_retired`): precombat on its own turn, Scion untapped and able to attack, {2}
 /// spare: Ancient Copper Dragon (its combat damage makes a d20 of Treasures); with Copper gone and a Treasure for
 /// Korvold's attack trigger to sacrifice, Korvold (a card per sacrifice). Prismari only as a step of the storm line.
 pub fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -185,7 +185,7 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     activate(g, src, p, &[name])
 }
 
-// ------------------------------------------------------------------ the `urdragon` seat (Scion is its commander)
+// ------------------------------------------------------------------ the `scion` seat (Scion is its commander)
 // Scion copies a Dragon on its own turn before combat, and bins a reanimation target: at the end step before its turn
 // (a legendary one too: the copy has ended by then) or, for a nonlegendary one only, in its own main phase (a legendary
 // card put onto the battlefield while Scion is a copy of it would meet the legend rule and send Scion to the command zone).
@@ -258,10 +258,10 @@ fn gy_best(g: &Game, p: PlayerId, kind: &str) -> f64 {
     crate::ai::decks::rean_targets(g, p, kind).first().map_or(0.0, |x| x.0)
 }
 
-/// the `urdragon` seat's Scion is a copy of this legendary card now: putting the card itself onto the battlefield would
+/// the `scion` seat's Scion is a copy of this legendary card now: putting the card itself onto the battlefield would
 /// meet the legend rule
 pub fn copy_clash(g: &Game, p: PlayerId, c: CardId) -> bool {
-    super::t45_urdragon_combos::urdragon_seat(g, p)
+    super::t45_urdragon_combos::scion_seat(g, p)
         && g.db.get(c).tag(Tag::Leg)
         && g.player(p)
             .perms
@@ -269,7 +269,7 @@ pub fn copy_clash(g: &Game, p: PlayerId, c: CardId) -> bool {
             .any(|&m| live(g, m) && is_copy(g, m) && g.perm(m).cd.is_some_and(|x| cname(g, x) == cname(g, c)))
 }
 
-/// The `urdragon` seat's Scion (JD's commander), for the hook on its card (`t45_urdragon::scion_options`).
+/// The `scion` seat's Scion (JD's commander), for the hook on its card (`t45_urdragon::scion_options`).
 /// - Main 1 or 2 of its own turn, {2} spare: (a) before combat with Scion able to attack, the best copy of The Ur-Dragon,
 ///   Old Gnawbone or Ancient Brass Dragon (Brass only while a graveyard holds a creature card); (b) with a reanimation spell in hand and its {2} more, a nonlegendary
 ///   target into the graveyard. The better of the two; (a) on a tie.

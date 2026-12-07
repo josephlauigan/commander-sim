@@ -245,7 +245,7 @@ fn redirect_lightning_is_kept_when_the_counter_has_no_other_spell_to_hit() {
 const CAMERA: &str = "Peter Parker's Camera";
 
 fn urdragon_table() -> Game {
-    let mut g = table(&["urdragon", "zur-esper-enchantment-control", "miirym-temur-dragons"]);
+    let mut g = table(&["scion", "zur-esper-enchantment-control", "miirym-temur-dragons"]);
     g.active = Some(P0);
     g
 }

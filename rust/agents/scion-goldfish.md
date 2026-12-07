@@ -108,8 +108,8 @@ Do:
 
 ## Measure
 
-Record everything in a new `audit/scion/FINDINGS.md` (the deck's living findings file, like the others) with raw
-output in `audit/scion/<date>-baseline/`:
+Record everything in a new `audit/scion_retired/FINDINGS.md` (the deck's living findings file, like the others) with raw
+output in `audit/scion_retired/<date>-baseline/`:
 
 1. Goldfish, 2,000 games, seed 500000, look-ahead AI: `scion` and the six Tier 6 pool decks (their kill turns are
    the reference for the clock to beat).

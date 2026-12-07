@@ -213,7 +213,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
     "emet_selch: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
-    "urdragon: Sarkhan, Dragonsoul", // engine4-walkers: no person activation in the driven state.
+    "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.

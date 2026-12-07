@@ -96,7 +96,7 @@ fn garth_person(
 
 #[test]
 fn garths_braingeyser_draws_for_the_player_the_person_names() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let i = g.player(P0).perms.iter().position(|&m| m == garth).unwrap();
     pool(&mut g, P0, &[('U', 2), ('C', 2)]); // {U}{U} and X = 2
@@ -120,7 +120,7 @@ fn garths_braingeyser_draws_for_the_player_the_person_names() {
 
 #[test]
 fn garths_regrowth_copy_returns_the_card_the_person_picks() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     let i = g.player(P0).perms.iter().position(|&m| m == garth).unwrap();
     for n in ["Grave Titan", "Sol Ring"] {
@@ -162,7 +162,7 @@ fn giver_of_runes_protection_from_colorless_stops_colorless_sources() {
 // ------------------------------------------------------------------ Cavern of Souls: any creature type
 #[test]
 fn a_person_can_name_any_creature_type_not_only_the_decks_twelve() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let h = person(
         vec![],
         vec![("choose a creature type", "another creature type"), ("choose any creature type", "Goblin")],
@@ -345,7 +345,7 @@ fn mystic_confluence_two_counter_modes_need_six_and_a_draw() {
 // ------------------------------------------------------------------ Spark Double
 #[test]
 fn spark_double_of_a_legend_is_not_legendary_and_the_person_picks_it() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let garth = perm(&mut g, P0, "Garth One-Eye");
     perm(&mut g, P0, "Llanowar Elves");
     // the person casts it from the hand, as in a game

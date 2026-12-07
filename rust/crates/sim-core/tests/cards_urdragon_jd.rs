@@ -1,4 +1,4 @@
-//! JD's `urdragon` deck: the cards modeled for it (Kindred Dominance in impls/sweepers.rs, Kaldra Compleat's living
+//! JD's `scion` deck: the cards modeled for it (Kindred Dominance in impls/sweepers.rs, Kaldra Compleat's living
 //! weapon in impls/karn_engines.rs and its compiled bonus), and the seat's plan file.
 
 use sim_core::engine::removal::apply_wipe;
@@ -11,7 +11,7 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
+    table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"])
 }
 
 fn live(g: &Game, m: PermId) -> bool {

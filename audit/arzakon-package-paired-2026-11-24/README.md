@@ -3,7 +3,7 @@
 Raw outputs of three paired runs on main 654db2060917380d2fc068d1a8e5c146ed20568d (the merge of PR #394; `commit.txt`),
 loose profile, each deck's own tiers, 1,500 games per list per tier, seed 500000, same opponents and draws in both
 lists. `status.txt` has the start and end times (its first line is the disk check). The findings are written up in
-`audit/urdragon/FINDINGS.md`, `audit/yoshimaru/FINDINGS.md` and `audit/yshtola/FINDINGS.md`
+`audit/scion/FINDINGS.md`, `audit/yoshimaru/FINDINGS.md` and `audit/yshtola/FINDINGS.md`
 (entries "2026-11-24: paired test of the PR #394 package").
 
 ## What was run

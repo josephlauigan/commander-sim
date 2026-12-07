@@ -15,7 +15,7 @@ use sim_core::state::{Game, Step};
 /// seat 0 is `deck` at its main phase on round 3, with these lands on the battlefield and exactly this hand
 fn game_with(deck: &str, lands: &[&str], hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["sheoldred", "urdragon", "tymna_thrasios", "karn_gilded"];
+    let others = ["sheoldred", "scion", "tymna_thrasios", "karn_gilded"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let (mut g, _) =
@@ -72,7 +72,7 @@ fn the_hint_plays_the_ais_land_first_and_says_why() {
     // The Ur-Dragon with a Sokenzan out (the list has had no basic land since 2026-11-24): Sulfurous Springs (black and red, untapped)
     // against Path of Ancestry (four new colours, tapped)
     let (mut g, p) = game_with(
-        "urdragon",
+        "scion",
         &["Sokenzan, Crucible of Defiance"],
         &["Sulfurous Springs", "Path of Ancestry", "Sol Ring", "Swords to Plowshares"],
     );
@@ -115,7 +115,7 @@ fn a_new_colour_beats_a_basic_of_a_colour_you_have() {
 #[test]
 fn no_land_once_the_land_drop_is_used() {
     let (mut g, p) = game_with(
-        "urdragon",
+        "scion",
         &["Sokenzan, Crucible of Defiance"],
         &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"],
     );

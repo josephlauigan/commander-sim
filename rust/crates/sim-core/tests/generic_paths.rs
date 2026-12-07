@@ -304,7 +304,7 @@ fn equipment_with_a_card_code_equip_is_equipped_by_the_generic_policy() {
             .any(|o| matches!(o.act, Some(Action::Equip { src, .. }) if src == e))
     };
     for (key, eq, mana) in [
-        ("urdragon", "Sword of Feast and Famine", 2),
+        ("scion", "Sword of Feast and Famine", 2),
         ("thrasios", "Conqueror's Flail", 2),
         ("aurelia-boros-extra-combats", "Sword of the Animist", 2),
         ("sheoldred", "Nim Deathmantle", 4),

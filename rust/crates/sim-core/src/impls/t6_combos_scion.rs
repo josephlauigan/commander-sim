@@ -1,4 +1,4 @@
-//! The Scion line for JD's `scion` deck (rust/agents/scion-goldfish.md, Part 3): Prismari's storm with Underworld
+//! The Scion line for JD's `scion_retired` deck (rust/agents/scion-goldfish.md, Part 3): Prismari's storm with Underworld
 //! Breach. Framework: `combos::Combo` / `combos::Step` (each step answerable as the real play is).
 //!
 //! **Scion as Prismari + Underworld Breach + Manamorphose + Brain Freeze (at the table).** Scion's {2} puts Prismari,

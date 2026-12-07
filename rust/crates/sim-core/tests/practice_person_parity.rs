@@ -142,8 +142,7 @@ fn trap_a_person_naming_the_ais_spells_gets_the_ais_result() {
 
 // ------------------------------------------------------------------ Relic of Sauron
 fn relic_game() -> Game {
-    let mut g =
-        table(&["urdragon", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
+    let mut g = table(&["scion", "miirym-temur-dragons", "urza-mono-blue-artifacts", "zur-esper-enchantment-control"]);
     g.active = Some(P0);
     perm(&mut g, P0, "Relic of Sauron");
     lands(&mut g, P0, "Mountain", 3, false);

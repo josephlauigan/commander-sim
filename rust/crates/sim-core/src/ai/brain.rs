@@ -357,7 +357,7 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     let d = g.db.get(c);
     // The Ur-Dragon seat holds Spark Double while its Garth line is near and Garth is still to come (the seat check
     // first: no other seat reaches the rest)
-    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p)
+    if crate::impls::t45_urdragon_combos::scion_seat(g, p)
         && &*d.name == "Spark Double"
         && s.danger < crate::impls::t45_urdragon_combos::SPARK_HOLD_DANGER
         && crate::impls::t45_urdragon_combos::spark_hold_shape(g, p)

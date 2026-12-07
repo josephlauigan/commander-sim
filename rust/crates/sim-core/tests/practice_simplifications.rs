@@ -63,7 +63,7 @@ fn urza_top(
     answers: Vec<Value>,
     rule: impl Fn(&Request) -> Option<usize> + Send + Sync + 'static,
 ) -> (Game, Vec<CardId>) {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let u = perm(&mut g, P0, "Urza, Lord High Artificer");
     let cs = library(&mut g, P0, lib);
     g.humans.add(P0, person(answers, rule));
@@ -117,7 +117,7 @@ fn urzas_aura_like_animate_dead_is_cast_in_the_main_phase_and_not_lost() {
 #[test]
 fn urzas_counterspell_is_held_for_a_spell_and_the_permission_ends_with_the_turn() {
     // the person answers the opponent's Grave Titan with the free Counterspell from exile
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let u = perm(&mut g, P0, "Urza, Lord High Artificer");
     let ctr = library(&mut g, P0, &["Counterspell"])[0];
     let acts = vec![json!({"do": "cast", "zone": "ex", "card": ctr.0})];
@@ -258,7 +258,7 @@ fn count_asked(h: &ScriptHuman, text: &str) -> usize {
 
 #[test]
 fn terror_of_the_peaks_asks_once_for_a_batch_of_tokens_when_the_target_is_the_same() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Terror of the Peaks");
     let h = person(vec![], |r| {
         if r.prompt.contains("which target for all") || r.prompt.contains("damage to which target") {
@@ -277,7 +277,7 @@ fn terror_of_the_peaks_asks_once_for_a_batch_of_tokens_when_the_target_is_the_sa
 
 #[test]
 fn terror_of_the_peaks_still_asks_per_token_when_the_person_wants_each_target() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Terror of the Peaks");
     let h = person(vec![], |r| {
         if r.prompt.contains("Aim all of them") {
@@ -296,7 +296,7 @@ fn terror_of_the_peaks_still_asks_per_token_when_the_person_wants_each_target() 
 
 #[test]
 fn a_single_token_is_not_asked_whether_to_use_the_same_target() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P0, "Terror of the Peaks");
     let h = person(vec![], |r| r.prompt.contains("damage to which target").then(|| with(r, "Seph")).flatten());
     g.humans.add(P0, h.clone());
@@ -307,7 +307,7 @@ fn a_single_token_is_not_asked_whether_to_use_the_same_target() {
 
 #[test]
 fn the_mirror_loop_asks_once_for_the_terror_of_the_peaks_target() {
-    let mut g = table_with(&["urdragon", "seph"], 1, 40);
+    let mut g = table_with(&["scion", "seph"], 1, 40);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     let ur = card(&g, "The Ur-Dragon");
@@ -342,7 +342,7 @@ fn the_mirror_loop_asks_once_for_the_terror_of_the_peaks_target() {
 // ------------------------------------------------------------------ 4b. The Garth loop: Black Lotus and Braingeyser
 fn garth_table() -> (Game, PermId) {
     use sim_core::engine::zones::{self, Enter};
-    let mut g = table_with(&["urdragon", "seph"], 1, 40);
+    let mut g = table_with(&["scion", "seph"], 1, 40);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     let ur = card(&g, "The Ur-Dragon");
@@ -472,7 +472,7 @@ fn a_hand_without_exiled_cards_counts_as_before() {
 // ------------------------------------------------------------------ 6. Goldspan Dragon: a copy of a spell is a spell
 #[test]
 fn goldspan_dragon_makes_a_treasure_when_a_copy_of_a_spell_targets_it() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let gold = perm(&mut g, P1, "Goldspan Dragon");
     let swords = card(&g, "Swords to Plowshares");
     let before = g.player(P1).treasures;
@@ -485,7 +485,7 @@ fn goldspan_dragon_makes_a_treasure_when_a_copy_of_a_spell_targets_it() {
 #[test]
 fn goldspan_dragon_ignores_a_spell_with_no_permanent_target() {
     // Oracle: "becomes the target of a spell": nothing targets it here, and abilities never count
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     perm(&mut g, P1, "Goldspan Dragon");
     let before = g.player(P1).treasures;
     sim_core::impls::card_models3::spell_targeted(&mut g, &Ctx::default()).unwrap();

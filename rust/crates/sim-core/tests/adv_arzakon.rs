@@ -38,7 +38,7 @@ fn colour_lands(g: &mut Game, p: PlayerId) {
 fn inspect_what_the_lotus_token_is_spent_on() {
     use sim_core::format::Rules;
     let rules = Rules { life: 30, first_player_draws: false };
-    let opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
+    let opp: Vec<&str> = vec!["yshtola", "scion", "yoshimaru", "sheoldred"];
     let (mut shown, mut tokens_made, mut tokens_spent_same_round, mut tokens_never_spent) = (0, 0, 0, 0);
     let mut cast_games = 0;
     for seed in 7000u64..7060 {
@@ -175,7 +175,7 @@ fn siege_gang_commander_does_not_start_aiming_its_pings_at_a_battle() {
 fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
     use sim_core::format::Rules;
     let rules = Rules { life: 30, first_player_draws: false };
-    let opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
+    let opp: Vec<&str> = vec!["yshtola", "scion", "yoshimaru", "sheoldred"];
     let (mut games, mut cast_games, mut plus, mut minus3, mut minus7, mut tokens) = (0, 0, 0, 0, 0, 0);
     let mut casts_total = 0;
     let mut own_cast_games = 0;
@@ -213,7 +213,7 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
 
 // ---------------------------------------------------------------- urdragon package: Courser and Incubator
 fn ur_table(seed: u64) -> Game {
-    let mut g = table_with(&["urdragon", "yshtola", "sheoldred"], seed, 40);
+    let mut g = table_with(&["scion", "yshtola", "sheoldred"], seed, 40);
     // the urdragon list is commanded by Scion of the Ur-Dragon now; these tests are about The Ur-Dragon (a card of the 99)
     set_commander(&mut g, P0, "The Ur-Dragon");
     for p in &mut g.players {
@@ -274,7 +274,7 @@ fn a_whole_ai_turn_with_hellkite_courser_puts_the_ur_dragon_in_attacks_and_retur
 fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
     use sim_core::format::Rules;
     let rules = Rules { life: 30, first_player_draws: false };
-    let mut opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
+    let mut opp: Vec<&str> = vec!["yshtola", "scion", "yoshimaru", "sheoldred"];
     opp.extend(tier("t5"));
     opp.extend(tier("t6"));
     let (mut games, mut cast_games, mut selfhit, mut m7, mut m3, mut p2, mut wins, mut first_rounds) =
@@ -363,15 +363,15 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
     // a Cali deck at a Cali table is not re-checked by `admits` (cardgen's validate owns its legality); the list ban
     // applies to a Commander deck sat at a Cali table
     let e = engine_with("lotus", |_| {}).unwrap();
-    assert!(e.admits("urdragon", "cali").is_ok(), "Garth's Black Lotus is a token, not a card in the list");
+    assert!(e.admits("scion", "cali").is_ok(), "Garth's Black Lotus is a token, not a card in the list");
     let e = engine_with("lotus2", |v| {
-        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "urdragon").unwrap();
+        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "scion").unwrap();
         let cards = d["cards"].as_array_mut().unwrap();
         let i = cards.iter().position(|c| c == "Sol Ring").unwrap();
         cards[i] = json!("Black Lotus");
     })
     .unwrap();
-    assert!(e.admits("urdragon", "cali").is_err(), "Black Lotus the card is banned in Cali");
+    assert!(e.admits("scion", "cali").is_err(), "Black Lotus the card is banned in Cali");
 }
 
 #[test]
@@ -383,7 +383,7 @@ fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     assert_eq!(d.commander2.as_deref(), Some("Thrasios, Triton Hero"));
     assert_eq!(d.format, None);
     assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the partner list");
-    assert!(deck("urdragon").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai remains in urdragon");
+    assert!(deck("scion").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai remains in scion");
     assert_eq!(d.cards.len(), 100);
     for name in [&d.commander, d.commander2.as_ref().unwrap()] {
         assert_eq!(d.cards.iter().filter(|c| *c == name).count(), 1);
@@ -425,7 +425,7 @@ fn oath_of_teferi_lets_arzakon_use_two_abilities_and_the_second_is_still_legal()
 fn lookahead_ai_cali_games_still_cast_arzakon() {
     use sim_core::format::Rules;
     let rules = Rules { life: 30, first_player_draws: false };
-    let opp: Vec<&str> = vec!["yshtola", "urdragon", "yoshimaru", "sheoldred"];
+    let opp: Vec<&str> = vec!["yshtola", "scion", "yoshimaru", "sheoldred"];
     let (mut games, mut cast_games) = (0, 0);
     for seed in 5000u64..5024 {
         let o = opp[(seed as usize) % opp.len()];

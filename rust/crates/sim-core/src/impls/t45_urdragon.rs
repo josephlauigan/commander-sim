@@ -40,7 +40,7 @@
 //!   hexproof (blue), lifelink (black), first strike (red) and trample (green).
 //! - Scion of the Ur-Dragon: {2} at an opponent's end of turn with Rivaz out and no Dragon in the graveyard: the best
 //!   Dragon creature card from the library into the graveyard (Rivaz casts it next turn), and Scion becomes a copy of it
-//!   until end of turn. JD's `urdragon` seat (Scion is its commander) uses `t6_scion::urdragon_options` instead.
+//!   until end of turn. JD's `scion` seat (Scion is its commander) uses `t6_scion::urdragon_options` instead.
 //! - Twinflame Tyrant: damage from your sources to opponents and their permanents is doubled (combat::fiery).
 //! - Ureni of the Unwritten: enters or attacks: the top eight; the best Dragon creature card among them onto the
 //!   battlefield, the rest to the bottom in a random order.
@@ -317,7 +317,7 @@ pub(crate) fn free_worth(g: &Game, c: CardId) -> f64 {
 /// search is "if you cast it", so put onto the battlefield it would do nothing (it stays in hand to be cast).
 pub fn ur_pick(g: &Game, p: PlayerId, cs: &[CardId]) -> Option<CardId> {
     let (lands, mut rest): (Vec<CardId>, Vec<CardId>) = cs.iter().partition(|&&c| g.db.get(c).land);
-    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+    if crate::impls::t45_urdragon_combos::scion_seat(g, p) {
         rest.retain(|&c| &*g.db.get(c).name != TIAMAT);
         // Spark Double put onto the battlefield now would copy something else (see `spark_hold`)
         if rest.iter().any(|&c| &*g.db.get(c).name == "Spark Double")
@@ -1020,13 +1020,13 @@ fn draco_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// {2}: the best Dragon creature card from the library into the graveyard, at the end-of-turn window, when Rivaz can
 /// cast it on your next turn
 fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if &*g.player(p).key == "scion" {
+    if &*g.player(p).key == "scion_retired" {
         // --- scion: the retired Scion deck (a test seat) copies the Dragon
         return crate::impls::t6_scion::scion_options(g, src, p, post);
     }
     // --- urdragon: Scion of the Ur-Dragon is JD's commander (2026-11-30): copies on its own turn, a reanimation target
     // at the end of the turn before its own; the Rivaz branch below is unchanged
-    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+    if crate::impls::t45_urdragon_combos::scion_seat(g, p) {
         let o = crate::impls::t6_scion::urdragon_options(g, src, p, post)?;
         if post.is_some() || !o.is_empty() {
             return Ok(o);
@@ -1247,7 +1247,7 @@ fn cube_wants(g: &Game, p: PlayerId, c: CardId, cap: i32) -> bool {
     if (d.instant || d.sorcery) && crate::impls::t0_stella::free_worth(g, p, c).is_none() {
         return false;
     }
-    if crate::impls::t45_urdragon_combos::urdragon_seat(g, p) {
+    if crate::impls::t45_urdragon_combos::scion_seat(g, p) {
         if &*d.name == "Spark Double" && crate::impls::t45_urdragon_combos::spark_hold(g, p) {
             return false;
         }

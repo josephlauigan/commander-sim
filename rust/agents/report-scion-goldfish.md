@@ -16,7 +16,7 @@ look-ahead win cap) and the corrected baseline.
   because the hold bonus lifted a line that also won every playout above 100. Fixed in d10bbb05 (scores capped at a
   sure win). After the fix the goldfish is 1-4 turns faster (scion median 13 -> 10, Rograkh/Silas 14 -> 10), the table
   is unchanged (`--realism` t0-t4, t6), and what remains (medians 7-10) is the Tier 6 heuristic's pace: the hold bonus
-  off changes nothing, and the adaptive AI is at 11. Details: `audit/scion/FINDINGS.md` (2026-10-27 section).
+  off changes nothing, and the adaptive AI is at 11. Details: `audit/scion_retired/FINDINGS.md` (2026-10-27 section).
 
 ## Part 1: goldfish mode
 
@@ -145,7 +145,7 @@ ward; the Prismari line wins; the Prismari line needs Scion; the scion seat find
 
 ## Measurements
 
-See `audit/scion/FINDINGS.md`: the 2026-10-27 section (after the win cap) supersedes the v1 baseline's goldfish
+See `audit/scion_retired/FINDINGS.md`: the 2026-10-27 section (after the win cap) supersedes the v1 baseline's goldfish
 numbers. Corrected goldfish, look-ahead, 2,000 games, seed 500000:
 
 | deck | median | mean | by T2 | by T3 | no kill | protection |

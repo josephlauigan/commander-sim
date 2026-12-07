@@ -27,7 +27,7 @@ const OTHER: PlayerId = P2; // the opponent the heuristic prefers
 /// seat 0 = urdragon with the Garth line alive (the three pieces in the library), Twinflame in hand, three Mountains
 /// and the big flier; seats 1 and 2 at 16 life, seat 2 the heuristic's favourite
 fn base(seed: u64) -> Game {
-    let mut g = table_with(&["urdragon", "seph", "aragorn"], seed, 40);
+    let mut g = table_with(&["scion", "seph", "aragorn"], seed, 40);
     for p in &mut g.players {
         p.hand.clear();
         p.gy.clear();
@@ -165,9 +165,9 @@ fn an_extra_turn_in_the_same_round_does_not_inherit_the_plan() {
 
 /// another seat of the same deck never takes a plan that is not its own (it could kill the same opponent)
 #[test]
-fn a_second_urdragon_seat_does_not_take_the_first_seats_plan() {
+fn a_second_scion_seat_does_not_take_the_first_seats_plan() {
     let mut g = base(1);
-    g.player_mut(P2).key = "urdragon";
+    g.player_mut(P2).key = "scion";
     cast_release(&mut g);
     for _ in 0..2 {
         perm(&mut g, P2, BIG); // seat 2 could kill seat 1 itself
@@ -325,7 +325,7 @@ fn a_copy_made_after_the_cast_inherits_the_plan_and_the_real_game_keeps_its_own(
 /// profile, adaptive AI (no look-ahead).
 fn rel_board(n: usize, p: PlayerId, q: PlayerId) -> Game {
     let mut keys = vec!["seph"; n];
-    keys[p.index()] = "urdragon";
+    keys[p.index()] = "scion";
     let mut g = table(&keys);
     g.settings = Arc::new(Settings::new(Profile::Loose, AiMode::Adaptive, 1.0));
     g.active = Some(p);

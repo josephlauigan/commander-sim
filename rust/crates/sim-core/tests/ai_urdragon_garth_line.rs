@@ -1,4 +1,4 @@
-//! The Ur-Dragon deck's card-code fixes, guarded to the `urdragon` seat: The Ur-Dragon's free drop never puts Tiamat
+//! The Ur-Dragon deck's card-code fixes, guarded to the `scion` seat: The Ur-Dragon's free drop never puts Tiamat
 //! onto the battlefield (its "if you cast it" search would be lost), Twinflame is held while the Garth line is alive,
 //! and Spark Double copies Garth when the rest of the line is near. Every other seat plays as before.
 mod deck_fixture;
@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 // ------------------------------------------------------------------ the free drop: never Tiamat
 fn permanent_cards(g: &Game) -> Vec<CardId> {
-    deck("urdragon")
+    deck("scion")
         .cards
         .iter()
         .map(|n| card(g, n))
@@ -39,7 +39,7 @@ fn ur_pick_never_returns_tiamat_over_500_seeded_states() {
     let mut rng = Rng::from_u64(20261115);
     let mut seen = 0;
     for i in 0..500 {
-        let mut g = table(&["urdragon", "seph"]);
+        let mut g = table(&["scion", "seph"]);
         let tiamat = card(&g, "Tiamat");
         let pool: Vec<CardId> = permanent_cards(&g).into_iter().filter(|&c| c != tiamat).collect();
         let mut hand_cards = vec![tiamat];
@@ -69,7 +69,7 @@ fn names(g: &Game, cs: &[CardId]) -> Vec<String> {
 
 #[test]
 fn ur_pick_with_only_tiamat_picks_nothing_and_with_a_land_picks_the_land() {
-    let g = table(&["urdragon", "seph"]);
+    let g = table(&["scion", "seph"]);
     let tiamat = card(&g, "Tiamat");
     assert_eq!(ur_pick(&g, P0, &[tiamat]), None);
     let land = card(&g, "Plains");
@@ -252,7 +252,7 @@ fn row17(key: &str) -> Game {
 
 #[test]
 fn twinflame_row_01_all_pieces_in_the_library_is_held() {
-    let mut g = row01("urdragon");
+    let mut g = row01("scion");
     held(&mut g, false);
     let mut c = row01("aragorn");
     fair(&mut c, false); // the same board for another seat offers it
@@ -260,7 +260,7 @@ fn twinflame_row_01_all_pieces_in_the_library_is_held() {
 
 #[test]
 fn twinflame_row_02_ready_line_offers_no_fair_option_but_the_combo() {
-    let mut g = row02("urdragon");
+    let mut g = row02("scion");
     held(&mut g, false);
     let tw = card(&g, TWIN);
     let lines = sim_core::impls::combos::ready_lines(&g, P0);
@@ -277,7 +277,7 @@ fn twinflame_row_02_ready_line_offers_no_fair_option_but_the_combo() {
 
 #[test]
 fn twinflame_row_03_ready_board_in_the_second_main_phase_is_held() {
-    let mut g = row03("urdragon");
+    let mut g = row03("scion");
     held(&mut g, true);
     let mut c = row03("aragorn");
     fair(&mut c, true);
@@ -285,7 +285,7 @@ fn twinflame_row_03_ready_board_in_the_second_main_phase_is_held() {
 
 #[test]
 fn twinflame_row_04_ready_board_with_four_mana_is_held() {
-    let mut g = row04("urdragon");
+    let mut g = row04("scion");
     held(&mut g, false);
     let mut c = row04("aragorn");
     fair(&mut c, false);
@@ -302,7 +302,7 @@ fn twinflame_rows_05_to_10_a_dead_piece_releases_it() {
         (GARTH, Z::Gone),   // (a piece in no zone)
     ];
     for (n, z) in dead {
-        let mut g = base("urdragon");
+        let mut g = base("scion");
         put(&mut g, P0, n, z);
         glory(&mut g);
         let o = twin_opts(&mut g, false);
@@ -312,7 +312,7 @@ fn twinflame_rows_05_to_10_a_dead_piece_releases_it() {
 
 #[test]
 fn twinflame_row_07_spark_double_copying_something_else_is_dead() {
-    let mut g = row07("urdragon");
+    let mut g = row07("scion");
     let spark = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(card(&g, SPARK))).unwrap();
     assert_eq!(&*g.perm(spark).name, BIG, "Spark Double is a copy of the big flier, not of Garth");
     fair(&mut g, false);
@@ -320,7 +320,7 @@ fn twinflame_row_07_spark_double_copying_something_else_is_dead() {
 
 #[test]
 fn twinflame_row_11_garth_and_spark_in_hand_is_alive_and_held() {
-    let mut g = row11("urdragon");
+    let mut g = row11("scion");
     held(&mut g, false);
     let mut c = row11("aragorn");
     fair(&mut c, false);
@@ -328,7 +328,7 @@ fn twinflame_row_11_garth_and_spark_in_hand_is_alive_and_held() {
 
 #[test]
 fn twinflame_row_12_garth_and_spark_out_season_in_library_is_held() {
-    let mut g = row12("urdragon");
+    let mut g = row12("scion");
     held(&mut g, false);
     let mut c = row12("aragorn");
     fair(&mut c, false);
@@ -336,13 +336,13 @@ fn twinflame_row_12_garth_and_spark_out_season_in_library_is_held() {
 
 #[test]
 fn twinflame_row_13_lethal_on_one_opponent_releases_the_hold() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     fair(&mut g, false);
 }
 
 #[test]
 fn twinflame_row_14_lethal_numbers_in_the_second_main_phase_are_held() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     main2(&mut g);
     held(&mut g, true);
     let mut c = row13("aragorn");
@@ -352,7 +352,7 @@ fn twinflame_row_14_lethal_numbers_in_the_second_main_phase_are_held() {
 
 #[test]
 fn twinflame_row_15_lethal_numbers_but_an_untapped_flier_blocks_are_held() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     perm(&mut g, P1, "Shivan Dragon");
     held(&mut g, false);
     let mut c = row13("aragorn");
@@ -362,7 +362,7 @@ fn twinflame_row_15_lethal_numbers_but_an_untapped_flier_blocks_are_held() {
 
 #[test]
 fn twinflame_row_16_one_short_of_lethal_is_held() {
-    let mut g = row01("urdragon");
+    let mut g = row01("scion");
     opp_life(&mut g, 2 * BIG_POW + 1);
     held(&mut g, false);
     let mut c = row01("aragorn");
@@ -372,16 +372,16 @@ fn twinflame_row_16_one_short_of_lethal_is_held() {
 
 #[test]
 fn twinflame_row_17_doubling_season_out_doubles_the_copies_for_lethal() {
-    let mut g = row17("urdragon");
+    let mut g = row17("scion");
     fair(&mut g, false);
-    let mut c = row17("urdragon");
+    let mut c = row17("scion");
     opp_life(&mut c, 3 * BIG_POW + 1);
     held(&mut c, false);
 }
 
 #[test]
 fn twinflame_row_18_a_table_that_can_kill_p_releases_the_hold() {
-    let mut g = row01("urdragon");
+    let mut g = row01("scion");
     g.player_mut(P0).life = 4;
     perm(&mut g, P1, "Shivan Dragon");
     assert!(sim_core::ai::brain::Situation::new(&g, P0).danger >= 1.0);
@@ -397,7 +397,7 @@ fn twinflame_row_19_a_much_better_fair_target_does_not_release_the_hold() {
         }
         g
     };
-    let mut g = build("urdragon");
+    let mut g = build("scion");
     held(&mut g, false);
     let mut c = build("aragorn");
     fair(&mut c, false);
@@ -405,18 +405,18 @@ fn twinflame_row_19_a_much_better_fair_target_does_not_release_the_hold() {
 
 #[test]
 fn twinflame_row_20_ready_overrides_lethal() {
-    let mut g = row02("urdragon");
+    let mut g = row02("scion");
     opp_life(&mut g, 2 * BIG_POW);
     held(&mut g, false);
     // twins: at that life total the attack is lethal, so the fair option is offered when the line is dead, and when
     // it is alive but not ready (one land fewer: no RR and G); only readiness holds it back
-    let mut dead = row02("urdragon");
+    let mut dead = row02("scion");
     let season = dead.player(P0).perms.iter().copied().find(|&m| dead.perm(m).name == SEASON).unwrap();
     zones::leave(&mut dead, season).unwrap();
     put(&mut dead, P0, SEASON, Z::Gone); // Doubling Season is gone for good: the line is dead
     opp_life(&mut dead, 2 * BIG_POW);
     fair(&mut dead, false);
-    let mut unready = row04("urdragon");
+    let mut unready = row04("scion");
     opp_life(&mut unready, 2 * BIG_POW);
     assert!(!sim_core::impls::t45_urdragon_combos::ready_garth(&unready, P0).0);
     fair(&mut unready, false);
@@ -432,7 +432,7 @@ fn twinflame_row_21_other_seats_are_unchanged() {
 
 #[test]
 fn twinflame_row_22_a_test_that_placed_only_twinflame_is_dead() {
-    let mut g = base("urdragon");
+    let mut g = base("scion");
     for n in [GARTH, SPARK, SEASON] {
         put(&mut g, P0, n, Z::Gone);
     }
@@ -442,7 +442,7 @@ fn twinflame_row_22_a_test_that_placed_only_twinflame_is_dead() {
 
 #[test]
 fn twinflame_row_23_a_stolen_garth_is_dead() {
-    let mut g = base("urdragon");
+    let mut g = base("scion");
     put(&mut g, P0, GARTH, Z::Gone);
     perm(&mut g, P1, GARTH);
     glory(&mut g);
@@ -489,7 +489,7 @@ fn garths_on_bf(g: &Game) -> usize {
 
 #[test]
 fn spark_s01_season_out_twinflame_in_hand_copies_garth() {
-    let (g, name) = spark_case("urdragon", Z::Bf, Z::Hand, &[]);
+    let (g, name) = spark_case("scion", Z::Bf, Z::Hand, &[]);
     assert_eq!(name, GARTH);
     assert_eq!(garths_on_bf(&g), 2, "the legend rule removed nothing: both Garths stay");
     let copy = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(card(&g, SPARK))).unwrap();
@@ -498,44 +498,44 @@ fn spark_s01_season_out_twinflame_in_hand_copies_garth() {
 
 #[test]
 fn spark_s02_season_and_twinflame_in_hand_copies_garth() {
-    assert_eq!(spark_case("urdragon", Z::Hand, Z::Hand, &[]).1, GARTH);
+    assert_eq!(spark_case("scion", Z::Hand, Z::Hand, &[]).1, GARTH);
 }
 
 #[test]
 fn spark_s03_season_out_twinflame_in_library_with_demonic_tutor_copies_garth() {
-    assert_eq!(spark_case("urdragon", Z::Bf, Z::Library, &["Demonic Tutor"]).1, GARTH);
+    assert_eq!(spark_case("scion", Z::Bf, Z::Library, &["Demonic Tutor"]).1, GARTH);
 }
 
 #[test]
 fn spark_s04_season_in_library_twinflame_in_hand_with_vampiric_tutor_copies_garth() {
-    assert_eq!(spark_case("urdragon", Z::Library, Z::Hand, &["Vampiric Tutor"]).1, GARTH);
+    assert_eq!(spark_case("scion", Z::Library, Z::Hand, &["Vampiric Tutor"]).1, GARTH);
 }
 
 #[test]
 fn spark_s05_twinflame_in_library_without_a_tutor_copies_the_best_creature() {
-    assert_eq!(spark_case("urdragon", Z::Bf, Z::Library, &[]).1, TERROR);
+    assert_eq!(spark_case("scion", Z::Bf, Z::Library, &[]).1, TERROR);
     // Worldly Tutor finds only creatures
-    assert_eq!(spark_case("urdragon", Z::Bf, Z::Library, &["Worldly Tutor"]).1, TERROR);
+    assert_eq!(spark_case("scion", Z::Bf, Z::Library, &["Worldly Tutor"]).1, TERROR);
 }
 
 #[test]
 fn spark_s06_both_pieces_in_the_library_with_a_tutor_copies_the_best_creature() {
-    assert_eq!(spark_case("urdragon", Z::Library, Z::Library, &["Demonic Tutor"]).1, TERROR);
+    assert_eq!(spark_case("scion", Z::Library, Z::Library, &["Demonic Tutor"]).1, TERROR);
 }
 
 #[test]
 fn spark_s07_season_in_the_graveyard_copies_the_best_creature() {
-    assert_eq!(spark_case("urdragon", Z::Gy, Z::Hand, &[]).1, TERROR);
+    assert_eq!(spark_case("scion", Z::Gy, Z::Hand, &[]).1, TERROR);
 }
 
 #[test]
 fn spark_s08_twinflame_in_the_graveyard_copies_the_best_creature() {
-    assert_eq!(spark_case("urdragon", Z::Bf, Z::Gy, &[]).1, TERROR);
+    assert_eq!(spark_case("scion", Z::Bf, Z::Gy, &[]).1, TERROR);
 }
 
 #[test]
 fn spark_s09_garth_in_hand_is_not_a_candidate() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.player_mut(P0).hand.clear();
     put(&mut g, P0, GARTH, Z::Hand);
     put(&mut g, P0, TERROR, Z::Bf);
@@ -546,7 +546,7 @@ fn spark_s09_garth_in_hand_is_not_a_candidate() {
 
 #[test]
 fn spark_s10_garth_phased_out_is_not_a_candidate() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.player_mut(P0).hand.clear();
     let garth = perm(&mut g, P0, GARTH);
     put(&mut g, P0, TERROR, Z::Bf);
@@ -564,8 +564,8 @@ fn spark_s11_other_seats_keep_the_best_creature() {
 }
 
 #[test]
-fn spark_s12_a_person_in_the_urdragon_seat_is_asked() {
-    let mut g = table(&["urdragon", "seph"]);
+fn spark_s12_a_person_in_the_scion_seat_is_asked() {
+    let mut g = table(&["scion", "seph"]);
     g.player_mut(P0).hand.clear();
     put(&mut g, P0, GARTH, Z::Bf);
     put(&mut g, P0, TERROR, Z::Bf);
@@ -585,7 +585,7 @@ fn spark_s12_a_person_in_the_urdragon_seat_is_asked() {
 
 #[test]
 fn spark_s13_the_free_drop_copies_garth_too() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.player_mut(P0).hand.clear();
     put(&mut g, P0, GARTH, Z::Bf);
     put(&mut g, P0, TERROR, Z::Bf);
@@ -598,7 +598,7 @@ fn spark_s13_the_free_drop_copies_garth_too() {
 
 #[test]
 fn spark_s14_a_token_garth_is_not_a_candidate_the_card_is() {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     g.player_mut(P0).hand.clear();
     let garth = perm(&mut g, P0, GARTH);
     put(&mut g, P0, TERROR, Z::Bf);
@@ -613,7 +613,7 @@ fn spark_s14_a_token_garth_is_not_a_candidate_the_card_is() {
 
 #[test]
 fn twinflame_doubling_season_under_another_players_control_is_dead() {
-    let mut g = base("urdragon");
+    let mut g = base("scion");
     put(&mut g, P0, SEASON, Z::Gone);
     perm(&mut g, P1, SEASON);
     glory(&mut g);
@@ -640,7 +640,7 @@ fn tokens_of_p0(g: &Game) -> usize {
 // R1: Doubling Season doubles the copies the fair resolution makes
 #[test]
 fn twinflame_r1_fair_resolution_makes_the_doubled_copies() {
-    let mut g = row17("urdragon");
+    let mut g = row17("scion");
     cast_fair(&mut g);
     assert_eq!(big_tokens(&g), 2, "Doubling Season: two hasty copies of the one target");
 }
@@ -672,7 +672,7 @@ fn twinflame_r1_the_copies_stop_at_the_token_cap() {
 // R2: The One Ring's protection prevents the combat damage and Terror's trigger
 #[test]
 fn twinflame_r2_a_protected_opponent_is_not_lethal() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     g.player_mut(P1).ring_prot = true;
     assert!(sim_core::engine::life::prevents_damage(&g, P1, Some(P0)));
     held(&mut g, false);
@@ -683,7 +683,7 @@ fn twinflame_r2_a_protected_opponent_is_not_lethal() {
 // R3: Terror's trigger targets; a hexproof player can't be hit by it, combat damage still counts
 #[test]
 fn twinflame_r3_terror_damage_is_not_counted_against_a_hexproof_player() {
-    let mut g = row01("urdragon");
+    let mut g = row01("scion");
     perm(&mut g, P0, TERROR);
     let shalai = perm(&mut g, P1, "Shalai, Voice of Plenty");
     g.perm_mut(shalai).tapped = true; // it can't block
@@ -704,7 +704,7 @@ fn red_protected_big(g: &mut Game) {
 
 #[test]
 fn twinflame_r4_a_protected_target_supplies_no_copy_to_the_lethal_estimate() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     red_protected_big(&mut g);
     held(&mut g, false);
 }
@@ -719,7 +719,7 @@ fn twinflame_r4_the_fair_option_skips_a_target_with_protection_from_red() {
 // R5: the copies the estimate counts must fit under the token cap
 #[test]
 fn twinflame_r5_no_copy_at_the_token_cap_means_no_lethal_release() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     zones::make_tokens(&mut g, P0, zones::Tokens { tgh: Some(1), ..zones::Tokens::new(250, 0) }).unwrap();
     assert_eq!(tokens_of_p0(&g), 250);
     held(&mut g, false);
@@ -728,7 +728,7 @@ fn twinflame_r5_no_copy_at_the_token_cap_means_no_lethal_release() {
 // Q1: Terror's trigger is not combat damage: every copy's power counts, flying or not
 #[test]
 fn twinflame_q1_terror_damage_counts_a_ground_copy() {
-    let mut g = base("urdragon");
+    let mut g = base("scion");
     lands(&mut g, P0, "Mountain", 3, false);
     perm(&mut g, P0, "Massacre Wurm");
     perm(&mut g, P0, TERROR);
@@ -741,7 +741,7 @@ fn twinflame_q1_terror_damage_counts_a_ground_copy() {
 
 #[test]
 fn twinflame_q1_terror_damage_ignores_a_flying_blocker() {
-    let mut g = base("urdragon");
+    let mut g = base("scion");
     lands(&mut g, P0, "Mountain", 3, false);
     perm(&mut g, P0, "Massacre Wurm");
     perm(&mut g, P0, TERROR);
@@ -757,7 +757,7 @@ fn twinflame_q1_terror_damage_ignores_a_flying_blocker() {
 #[test]
 fn twinflame_q2_a_token_only_garth_is_dead_and_ready_and_readiness_wins() {
     use sim_core::impls::t45_urdragon_combos::{garth_line_alive, ready_garth};
-    let mut g = row02("urdragon");
+    let mut g = row02("scion");
     let original = g
         .player(P0)
         .perms
@@ -777,7 +777,7 @@ fn twinflame_q2_a_token_only_garth_is_dead_and_ready_and_readiness_wins() {
 // it; that is the current policy, not a claim that it is right.
 #[test]
 fn twinflame_q3_a_locked_line_still_holds_under_the_zone_only_policy() {
-    let mut g = row01("urdragon");
+    let mut g = row01("scion");
     perm(&mut g, P1, "Rule of Law");
     held(&mut g, false);
 }
@@ -788,7 +788,7 @@ fn twinflame_q3_a_locked_line_still_holds_under_the_zone_only_policy() {
 /// copy: 23 if every point reached the opponent.
 const TERROR_POW: i32 = 5;
 fn row13_terror() -> Game {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     perm(&mut g, P0, TERROR);
     g
 }
@@ -834,7 +834,7 @@ fn twinflame_c1_one_trigger_that_kills_the_opponent_alone_counts_even_with_a_cre
 #[test]
 fn twinflame_c1_terror_damage_is_aimed_at_the_most_threatening_opponent() {
     // three seats: the engine sends the trigger to the opponent with the highest threat, not to the one under test
-    let mut g = table(&["urdragon", "seph", "aragorn"]);
+    let mut g = table(&["scion", "seph", "aragorn"]);
     for q in &mut g.players {
         q.hand.clear();
         q.gy.clear();
@@ -855,7 +855,7 @@ fn twinflame_c1_terror_damage_is_aimed_at_the_most_threatening_opponent() {
 // ------------------------------------------------------------------ round 3: attack restrictions
 #[test]
 fn twinflame_c2_a_propaganda_the_mana_cannot_pay_holds_the_line() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     perm(&mut g, P1, "Propaganda"); // {2} per attacker; 3 mana, 2 for Twinflame: nothing attacks
     assert_eq!(sim_core::engine::combat::attack_restrictions(&g, P0, P1).0, 2);
     held(&mut g, false);
@@ -865,11 +865,11 @@ fn twinflame_c2_a_propaganda_the_mana_cannot_pay_holds_the_line() {
 fn twinflame_c2_a_propaganda_holds_even_when_the_mana_could_pay() {
     // 6 mana: 2 for Twinflame and {2} each for the flier and its copy would pay. The estimate no longer models taxes (the
     // AI keeps no mana back for one, and the leftover mana may be restricted or wasted), so a taxed opponent is held.
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     lands(&mut g, P0, "Mountain", 3, false);
     perm(&mut g, P1, "Propaganda");
     held(&mut g, false);
-    let mut h = row13("urdragon");
+    let mut h = row13("scion");
     lands(&mut h, P0, "Mountain", 2, false); // 5 mana: one attacker is paid for
     perm(&mut h, P1, "Propaganda");
     held(&mut h, false);
@@ -878,7 +878,7 @@ fn twinflame_c2_a_propaganda_holds_even_when_the_mana_could_pay() {
 #[test]
 fn twinflame_c2_an_attack_cap_holds_the_line_even_for_one_attacker() {
     // an attack cap in play: the estimate counts no combat damage at all (a cap can also turn on only after the cast)
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     perm(&mut g, P1, "Silent Arbiter"); // one attacker per combat
     assert_eq!(sim_core::engine::combat::attack_restrictions(&g, P0, P1).1, Some(1));
     held(&mut g, false);
@@ -888,7 +888,7 @@ fn twinflame_c2_an_attack_cap_holds_the_line_even_for_one_attacker() {
 
 #[test]
 fn twinflame_c2_a_pacified_flier_is_not_counted() {
-    let mut g = row13("urdragon");
+    let mut g = row13("scion");
     let dragon = perm(&mut g, P0, "Shivan Dragon"); // a ready 5/5 flier
     g.skip_etb = true; // the Aura without its enters effect; the test attaches it
     let arrest = perm(&mut g, P1, "Arrest");
@@ -909,7 +909,7 @@ use sim_core::hooks::Opt;
 /// seat 0 = urdragon with the line alive, Twinflame in hand, three Mountains, an untapped Ancient Silver Dragon; the
 /// other seats are `seph`, `aragorn`, `cloud`
 fn adv_base(seats: usize) -> Game {
-    let keys = ["urdragon", "seph", "aragorn", "cloud"];
+    let keys = ["scion", "seph", "aragorn", "cloud"];
     let mut g = table(&keys[..seats]);
     for p in &mut g.players {
         p.hand.clear();
@@ -1061,7 +1061,7 @@ fn twinflame_d1_spell_only_mana_does_not_pay_an_attack_tax() {
 #[test]
 fn twinflame_d1_mana_that_empties_before_combat_does_not_pay_an_attack_tax() {
     // Mountain + Sol Ring: Twinflame pays R and the generic from Sol Ring, whose second mana empties at the end of main 1
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     for p in &mut g.players {
         p.hand.clear();
         p.gy.clear();
@@ -1687,7 +1687,7 @@ fn hook_purity_raw_guard_and_odd_state_matrix() {
             a.player_mut(P0).key = key;
             assert!(!adv_hook(&mut a).is_empty(), "raw key {key}");
         }
-        a.player_mut(P0).key = "urdragon";
+        a.player_mut(P0).key = "scion";
         a.player_mut(P0).alive = false;
         let _ = adv_hook(&mut a);
         a.player_mut(P0).alive = true;
@@ -1858,8 +1858,8 @@ fn held_spark(g: &mut Game) {
 }
 
 #[test]
-fn hold_a_garth_season_and_twinflame_in_hand_holds_spark_for_urdragon_only() {
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Hand, &[]);
+fn hold_a_garth_season_and_twinflame_in_hand_holds_spark_for_scion_only() {
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Hand, &[]);
     assert!(spark_hold(&g, P0));
     held_spark(&mut g);
     // the control: another seat on the same board is offered it (h)
@@ -1870,40 +1870,40 @@ fn hold_a_garth_season_and_twinflame_in_hand_holds_spark_for_urdragon_only() {
 
 #[test]
 fn hold_b_a_tutor_in_hand_holds_for_the_piece_in_the_library() {
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Library, &["Vampiric Tutor"]);
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Library, &["Vampiric Tutor"]);
     held_spark(&mut g);
-    let mut g = hold_row("urdragon", Z::Hand, Z::Library, Z::Hand, &["Demonic Tutor"]);
+    let mut g = hold_row("scion", Z::Hand, Z::Library, Z::Hand, &["Demonic Tutor"]);
     held_spark(&mut g);
     // no tutor: the line is not near, Spark Double copies the best creature
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Library, &[]);
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Library, &[]);
     assert!(!spark_hold(&g, P0));
     offered_spark(&mut g);
     // Worldly Tutor finds only Garth: it does not fetch Twinflame
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Library, &["Worldly Tutor"]);
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Library, &["Worldly Tutor"]);
     offered_spark(&mut g);
 }
 
 #[test]
 fn hold_b_garth_in_the_library_needs_a_tutor_of_its_own() {
     // Worldly Tutor fetches Garth; Doubling Season is out and Twinflame is in hand
-    let mut g = hold_row("urdragon", Z::Library, Z::Bf, Z::Hand, &["Worldly Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Bf, Z::Hand, &["Worldly Tutor"]);
     held_spark(&mut g);
-    let mut g = hold_row("urdragon", Z::Library, Z::Bf, Z::Hand, &[]);
+    let mut g = hold_row("scion", Z::Library, Z::Bf, Z::Hand, &[]);
     offered_spark(&mut g);
     // one Vampiric Tutor cannot fetch both Garth and Twinflame
-    let mut g = hold_row("urdragon", Z::Library, Z::Bf, Z::Library, &["Vampiric Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Bf, Z::Library, &["Vampiric Tutor"]);
     offered_spark(&mut g);
     // with a second tutor it can (the line's piece and Garth)
-    let mut g = hold_row("urdragon", Z::Library, Z::Bf, Z::Library, &["Vampiric Tutor", "Worldly Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Bf, Z::Library, &["Vampiric Tutor", "Worldly Tutor"]);
     held_spark(&mut g);
     // Season, Twinflame and Garth all in the library: the line is not near (Spark Double's own test), no hold
-    let mut g = hold_row("urdragon", Z::Library, Z::Library, Z::Library, &["Vampiric Tutor", "Demonic Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Library, Z::Library, &["Vampiric Tutor", "Demonic Tutor"]);
     offered_spark(&mut g);
 }
 
 #[test]
 fn hold_c_garth_out_offers_spark_and_it_copies_garth() {
-    let mut g = hold_row("urdragon", Z::Bf, Z::Hand, Z::Hand, &[]);
+    let mut g = hold_row("scion", Z::Bf, Z::Hand, Z::Hand, &[]);
     assert!(!spark_hold(&g, P0));
     offered_spark(&mut g);
     assert!(spark_garth_target(&g, P0).is_some());
@@ -1913,17 +1913,17 @@ fn hold_c_garth_out_offers_spark_and_it_copies_garth() {
 #[test]
 fn hold_d_garth_dead_offers_spark() {
     for z in [Z::Gy, Z::Exile, Z::Gone] {
-        let mut g = hold_row("urdragon", z, Z::Hand, Z::Hand, &[]);
+        let mut g = hold_row("scion", z, Z::Hand, Z::Hand, &[]);
         assert!(!spark_hold(&g, P0), "Garth in {z:?}");
         offered_spark(&mut g);
     }
     // Season or Twinflame dead
     for (s, t) in [(Z::Gy, Z::Hand), (Z::Hand, Z::Gy), (Z::Exile, Z::Hand)] {
-        let mut g = hold_row("urdragon", Z::Hand, s, t, &[]);
+        let mut g = hold_row("scion", Z::Hand, s, t, &[]);
         offered_spark(&mut g);
     }
     // a phased-out Garth is not coming
-    let mut g = hold_row("urdragon", Z::Bf, Z::Hand, Z::Hand, &[]);
+    let mut g = hold_row("scion", Z::Bf, Z::Hand, Z::Hand, &[]);
     let garth = *g.player(P0).perms.iter().find(|&&m| &*g.perm(m).name == GARTH).unwrap();
     g.perm_mut(garth).phased = true;
     assert!(!spark_hold(&g, P0));
@@ -1932,7 +1932,7 @@ fn hold_d_garth_dead_offers_spark() {
 
 #[test]
 fn hold_e_danger_releases_the_hold() {
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Hand, &[]);
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Hand, &[]);
     held_spark(&mut g);
     // an opposing 8/8 flier against 4 life
     perm(&mut g, P1, BIG);
@@ -1945,7 +1945,7 @@ fn hold_e_danger_releases_the_hold() {
 #[test]
 fn hold_f_garth_not_castable_by_next_turn_releases_the_hold() {
     // four lands and no land to play: next turn four mana, Garth costs five
-    let mut g = hold_row_n("urdragon", Z::Hand, Z::Hand, Z::Hand, &[], 4);
+    let mut g = hold_row_n("scion", Z::Hand, Z::Hand, Z::Hand, &[], 4);
     assert_eq!(sim_core::engine::mana::next_turn_mana(&g, P0), 4);
     assert!(!spark_hold(&g, P0));
     offered_spark(&mut g);
@@ -1958,13 +1958,13 @@ fn hold_f_garth_not_castable_by_next_turn_releases_the_hold() {
 
 #[test]
 fn hold_g_ur_pick_skips_spark_when_held_and_takes_it_when_released() {
-    let g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Hand, &[]);
+    let g = hold_row("scion", Z::Hand, Z::Hand, Z::Hand, &[]);
     let spark = card(&g, SPARK);
     assert_eq!(ur_pick(&g, P0, &[spark]), None);
     let terror = card(&g, TERROR);
     assert_eq!(ur_pick(&g, P0, &[spark, terror]), Some(terror));
     for garth in [Z::Bf, Z::Gy] {
-        let g = hold_row("urdragon", garth, Z::Hand, Z::Hand, &[]);
+        let g = hold_row("scion", garth, Z::Hand, Z::Hand, &[]);
         let spark = card(&g, SPARK);
         assert_eq!(ur_pick(&g, P0, &[spark]), Some(spark), "Garth {garth:?}");
     }
@@ -1997,7 +1997,7 @@ fn hold_property_the_hold_and_the_copy_agree_over_500_seeded_states() {
             ["Demonic Tutor", "Vampiric Tutor", "Worldly Tutor"].into_iter().filter(|_| rng.below(2) == 0).collect();
         let n = 3 + rng.below(6) as usize;
         let desc = format!("state {i}: garth {garth:?} season {season:?} twin {twin:?} tutors {tutors:?} lands {n}");
-        let mut g = hold_row_n("urdragon", garth, season, twin, &tutors, n);
+        let mut g = hold_row_n("scion", garth, season, twin, &tutors, n);
         let hold = spark_hold(&g, P0);
         if garth == Z::Bf {
             assert!(!hold, "{desc}: held with Garth out");
@@ -2008,7 +2008,7 @@ fn hold_property_the_hold_and_the_copy_agree_over_500_seeded_states() {
         } else if hold {
             held += 1;
             // the hold must release into a Garth copy: Garth arrives with the same cards
-            let mut a = hold_row_n("urdragon", Z::Bf, season, twin, &tutors, n);
+            let mut a = hold_row_n("scion", Z::Bf, season, twin, &tutors, n);
             assert!(spark_garth_target(&a, P0).is_some(), "{desc}: held, but Garth's arrival is not near");
             assert_eq!(enter_spark(&mut a), GARTH, "{desc}");
         }
@@ -2019,20 +2019,20 @@ fn hold_property_the_hold_and_the_copy_agree_over_500_seeded_states() {
 #[test]
 fn hold_s2_garth_in_the_library_is_held_only_with_doubling_season_on_the_battlefield() {
     // the plan's wish rows send a tutor to Garth only once Doubling Season is out: with Season in hand it fetches a Dragon
-    let mut g = hold_row("urdragon", Z::Library, Z::Hand, Z::Hand, &["Worldly Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Hand, Z::Hand, &["Worldly Tutor"]);
     assert!(!spark_hold(&g, P0));
     offered_spark(&mut g);
-    let mut g = hold_row("urdragon", Z::Library, Z::Bf, Z::Hand, &["Worldly Tutor"]);
+    let mut g = hold_row("scion", Z::Library, Z::Bf, Z::Hand, &["Worldly Tutor"]);
     assert!(spark_hold(&g, P0));
     held_spark(&mut g);
     // Garth in hand: Season in hand is enough
-    let g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Hand, &[]);
+    let g = hold_row("scion", Z::Hand, Z::Hand, Z::Hand, &[]);
     assert!(spark_hold(&g, P0));
 }
 
 #[test]
 fn hold_r2_tapped_lands_still_pay_for_garth_next_turn() {
-    let mut g = hold_row("urdragon", Z::Hand, Z::Hand, Z::Hand, &[]);
+    let mut g = hold_row("scion", Z::Hand, Z::Hand, Z::Hand, &[]);
     for l in g.player(P0).lands.clone() {
         g.perm_mut(l).tapped = true;
     }
@@ -2041,7 +2041,7 @@ fn hold_r2_tapped_lands_still_pay_for_garth_next_turn() {
 
 /// seven lands of four colours (no green) and a mana permanent that supplies {G}: `extra` names it
 fn no_green_row(source: &str, tapped: bool, sick: bool) -> Game {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     for q in &mut g.players {
         q.hand.clear();
         q.gy.clear();
@@ -2065,7 +2065,7 @@ fn hold_r2_a_tapped_arcane_signet_supplies_the_missing_colour() {
     let g = no_green_row("Arcane Signet", true, false);
     assert!(spark_hold(&g, P0), "the Signet untaps: {{G}} next turn");
     // the control: no source of green at all releases the hold (seven lands of four colours)
-    let mut c = table(&["urdragon", "seph"]);
+    let mut c = table(&["scion", "seph"]);
     for q in &mut c.players {
         q.hand.clear();
         q.gy.clear();
@@ -2095,7 +2095,7 @@ fn hold_r2_a_summoning_sick_dork_supplies_the_missing_colour() {
 fn hold_c1_a_tapped_mana_vault_does_not_untap_so_it_does_not_pay_for_the_tutor() {
     // Garth in the library, Season out, Twinflame in hand, Demonic Tutor ({1}{B}) the only tutor: one Swamp and a Vault
     let row = |vault_tapped: bool| {
-        let mut g = table(&["urdragon", "seph"]);
+        let mut g = table(&["scion", "seph"]);
         for q in &mut g.players {
             q.hand.clear();
             q.gy.clear();

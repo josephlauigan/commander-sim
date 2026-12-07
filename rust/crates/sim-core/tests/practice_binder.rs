@@ -92,7 +92,7 @@ fn triple_triad_gives_a_permission_for_each_playable_card_and_the_person_plays_t
 
 // ------------------------------------------------------------------ Urza, Lord High Artificer
 fn urza_with_top() -> (Game, CardId) {
-    let mut g = table(&["urdragon", "seph"]);
+    let mut g = table(&["scion", "seph"]);
     let u = perm(&mut g, P0, "Urza, Lord High Artificer");
     let sol = library(&mut g, P0, &["Sol Ring"])[0]; // one card: the shuffle can't move it
     g.humans.add(P0, person(|_| None));

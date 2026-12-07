@@ -164,7 +164,7 @@ expect "verdict: a missing file fails" 1 "${gc[@]}" verdict "$tmp/none.md" "$H"
 
 expect "audit-mine: all Full passes" 0 "${gc[@]}" audit-mine "$l/ok.audit-mine"
 expect "audit-mine: a card below Full fails" 1 "${gc[@]}" audit-mine "$l/bad.audit-mine"
-has "audit-mine: names the deck" "urdragon: 2 not Full"
+has "audit-mine: names the deck" "scion: 2 not Full"
 expect "audit-paths: no doubles passes (declared paths_ok splits are fine)" 0 "${gc[@]}" audit-paths "$l/ok.audit-paths"
 expect "audit-paths: a double fails" 1 "${gc[@]}" audit-paths "$l/bad.audit-paths"
 has "audit-paths: names it" "double: competing = 1"
@@ -399,7 +399,7 @@ cali_toml="$decks_toml"'
 tiers = ["t5", "t6"]
 format = "cali"
 
-[urdragon]
+[scion]
 tiers = ["t5"]
 format = "commander"
 '
@@ -408,7 +408,7 @@ for m in l2 l3; do
   expect "record $m: a default recording with a non-Commander deck in my_decks.toml" 0 tr_rec --mode $m --tree "$tmp/rcali" --out "$tmp/rec/cali-$m" --seeds 1 -P 2
   dt=$(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["deck_tiers"]))' "$tmp/rec/cali-$m/meta.json")
   hasnt "record $m: the default deck list leaves out kyodai" "kyodai" <(echo "$dt")
-  has "record $m: it keeps the other decks (explicit commander format too)" "aragorn/t4 aragorn/t5 yshtola/t5 urdragon/t5" <(echo "$dt")
+  has "record $m: it keeps the other decks (explicit commander format too)" "aragorn/t4 aragorn/t5 yshtola/t5 scion/t5" <(echo "$dt")
   hasnt "record $m: no record names kyodai" '"deck": "kyodai"' "$tmp/rec/cali-$m/records.jsonl"
 done
 dt=$(python3 -I -c 'import json,sys;print(" ".join(json.load(open(sys.argv[1]))["deck_tiers"]))' "$tmp/rec/cali-l2/meta.json")
@@ -563,7 +563,7 @@ expect "compare: an l3 and an l2 recording are not compared" 1 "${tc[@]}" "$L" "
 
 # goldfish
 mktree "$tmp/g-base" base
-expect "record goldfish: base" 0 tr_rec --mode goldfish --tree "$tmp/g-base" --out "$tmp/rec/gf-base" --decks urdragon
+expect "record goldfish: base" 0 tr_rec --mode goldfish --tree "$tmp/g-base" --out "$tmp/rec/gf-base" --decks scion
 has "record goldfish: the mean" '"mean": "4.3"' "$tmp/rec/gf-base/goldfish.json"
 has "record goldfish: route shares" '"Garth loop": 61.2' "$tmp/rec/gf-base/goldfish.json"
 has "record goldfish: the median" '"median": "4.0"' "$tmp/rec/gf-base/goldfish.json"

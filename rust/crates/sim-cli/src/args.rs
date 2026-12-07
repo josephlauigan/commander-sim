@@ -364,6 +364,11 @@ pub fn parse(argv: &[String]) -> Result<Args, Exit> {
         } else {
             return Err(usage_err(format!("argument {}: expected one argument", o.name)));
         };
+        if o.name == "--deck"
+            && let Some(message) = crate::decks::refused_key(&val)
+        {
+            return Err(usage_err(message.into()));
+        }
         if !o.choices.is_empty() && !o.choices.contains(&val.as_str()) {
             let choices = o.choices.iter().map(|c| format!("'{c}'")).collect::<Vec<_>>().join(", ");
             return Err(usage_err(format!("argument {}: invalid choice: '{val}' (choose from {choices})", o.name)));

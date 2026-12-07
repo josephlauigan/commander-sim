@@ -102,7 +102,7 @@ fn a_card_without_scryfall_data_is_an_error_offline() {
 fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let p = scratch("update");
     let inp = Inputs::load(&p).unwrap();
-    let deck = inp.my.iter().find(|d| d.key == "urdragon").unwrap().clone();
+    let deck = inp.my.iter().find(|d| d.key == "scion").unwrap().clone();
     let path = cardgen::decks::deck_path(&p, &deck);
     let mut list = cardgen::decks::load(&path).unwrap();
     let out = list.iter().position(|c| c == "Arcane Signet").unwrap();
@@ -110,13 +110,13 @@ fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let text = list.join("\n");
     // dry run: reports, writes nothing
     let before = std::fs::read_to_string(&path).unwrap();
-    let o = run(&p, "urdragon", &text, &Options { dry: true, log: None, offline: true }).unwrap();
+    let o = run(&p, "scion", &text, &Options { dry: true, log: None, offline: true }).unwrap();
     assert!(o.ok);
     assert!(o.text.contains("1 out, 1 in"), "{}", o.text);
     assert!(o.text.contains("out: Arcane Signet") && o.text.contains("in:  Prismatic Lens"), "{}", o.text);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
     // for real, with a log line
-    let o = run(&p, "urdragon", &text, &Options { dry: false, log: Some("Test.".into()), offline: true }).unwrap();
+    let o = run(&p, "scion", &text, &Options { dry: false, log: Some("Test.".into()), offline: true }).unwrap();
     assert!(o.ok, "{}", o.text);
     let after = std::fs::read_to_string(&path).unwrap();
     assert!(after.contains("1 Prismatic Lens\n") && !after.contains("1 Arcane Signet\n"));
@@ -137,9 +137,8 @@ fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let fixture = std::fs::read_to_string(p.root.join("tests/fixtures/my_decks_parsed.json")).unwrap();
     assert!(fixture.contains("\"Prismatic Lens\""));
     // a bad list stops before any file is touched
-    let o =
-        run(&p, "urdragon", &format!("{text}\n1 Prismatic Lens"), &Options { dry: false, log: None, offline: true })
-            .unwrap();
+    let o = run(&p, "scion", &format!("{text}\n1 Prismatic Lens"), &Options { dry: false, log: None, offline: true })
+        .unwrap();
     assert!(!o.ok);
     assert!(
         o.text.contains("101 cards, expected 100") && o.text.contains("not singleton: Prismatic Lens"),
@@ -216,7 +215,7 @@ fn audit_never_overwrites_a_decklist() {
     assert!(std::fs::read_to_string(&table).unwrap().starts_with("| Tier | Deck |"));
     assert!(run(&["--md", table.to_str().unwrap()]).status.success(), "an old table can be rewritten");
     // --deck and --mine print to stdout and touch no file
-    let key = "urdragon";
+    let key = "scion";
     assert!(run(&["--deck", key]).status.success());
     assert!(run(&["--mine"]).status.success());
     assert_eq!(std::fs::read_to_string(&doc).unwrap(), before);
@@ -273,12 +272,12 @@ fn cardgen_deck_checks_a_deck_under_its_own_format() {
 #[test]
 fn a_commander_deck_with_mana_crypt_swapped_in_is_refused() {
     let p = scratch("deck_commander_ban");
-    let (_, mut cards) = list_of(&p, "urdragon");
-    let o = dry(&p, "urdragon", &cards);
+    let (_, mut cards) = list_of(&p, "scion");
+    let o = dry(&p, "scion", &cards);
     assert!(o.ok, "{}", o.text);
     let i = cards.iter().position(|c| c == "Sol Ring").expect("Sol Ring in the list");
     cards[i] = "Mana Crypt".into();
-    let o = dry(&p, "urdragon", &cards);
+    let o = dry(&p, "scion", &cards);
     assert!(!o.ok);
     assert!(o.text.contains("banned in Commander: Mana Crypt"), "{}", o.text);
 }
@@ -301,10 +300,10 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("gix", "commander"),
             ("karn_gilded", "commander"),
             ("karn_reforged", "commander"),
+            ("scion", "commander"),
             ("sheoldred", "commander"),
             ("trostani", "commander"),
-            ("tymna_thrasios", "commander"),
-            ("urdragon", "commander")
+            ("tymna_thrasios", "commander")
         ]
     );
 }
@@ -322,7 +321,7 @@ fn a_typo_or_an_unknown_format_in_my_decks_is_an_error() {
     std::fs::write(p.data("my_decks.toml"), &toml).unwrap();
     let decks = cardgen::data::load_my_decks(&p).unwrap();
     let fmt: Vec<(&str, &str)> = decks.iter().map(|d| (d.key.as_str(), d.format.as_str())).collect();
-    assert!(fmt.contains(&("tymna_thrasios", "commander")) && fmt.contains(&("urdragon", "commander")), "{fmt:?}");
+    assert!(fmt.contains(&("tymna_thrasios", "commander")) && fmt.contains(&("scion", "commander")), "{fmt:?}");
 }
 
 #[test]
@@ -348,9 +347,9 @@ fn export_writes_the_formats_and_owned_decks_default_to_commander() {
 fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colours() {
     let p = scratch("ban_waivers");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
-    let (ur_path, ur_cards) = list_of(&p, "urdragon");
+    let (ur_path, ur_cards) = list_of(&p, "scion");
     let (tt_path, tt_cards) = list_of(&p, "tymna_thrasios");
-    for (key, path, cards) in [("urdragon", ur_path, ur_cards), ("tymna_thrasios", tt_path, tt_cards.clone())] {
+    for (key, path, cards) in [("scion", ur_path, ur_cards), ("tymna_thrasios", tt_path, tt_cards.clone())] {
         assert!(dry(&p, key, &cards).ok);
         assert!(dry(&p, path.to_str().unwrap(), &cards).ok);
     }
@@ -362,7 +361,7 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
     for (key, expected) in [
-        ("urdragon", "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn"),
+        ("scion", "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn"),
         ("tymna_thrasios", "banned in Commander: Mana Crypt, Tinker"),
     ] {
         let (_, cards) = list_of(&p, key);
@@ -397,7 +396,7 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
-    let ur = report.iter().find(|(d, ..)| d.key == "urdragon").unwrap();
+    let ur = report.iter().find(|(d, ..)| d.key == "scion").unwrap();
     assert!(
         ur.1.contains(&"allow_banned names a card that is not in the deck: Dockside Extortionst".to_string()),
         "{:?}",
