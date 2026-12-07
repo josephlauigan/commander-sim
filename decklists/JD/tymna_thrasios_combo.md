@@ -49,7 +49,7 @@ creature or enchantment while drawing a card. Fierce Guardianship counters a non
 while either commander is controlled. Farewell ({4}{W}{W}, a sorcery) exiles any mix of all artifacts, all creatures,
 all enchantments and all graveyards: choose only the modes that leave your own board standing, since the deck's
 artifacts and creatures are exposed to the first two. It answers a board that has already been built, not a combo
-that wins the turn it is set up, and white has the fewest land sources (15, level with green, against 17 and 18 for black and blue), so check for two white sources first.
+that wins the turn it is set up, and white has the fewest land sources (18, level with green, against 19 and 20 for black and blue), so check for two white sources first.
 
 ### The commanders
 
@@ -66,7 +66,7 @@ Both commanders have partner and start in the command zone. Each one costs {2} m
 
 - **Her draw is a bonus, not the plan.** One opponent dealt combat damage is one card for one life. Attack with her when no untapped creature can block and kill a 2/2, or when Lightning Greaves is on her (haste and shroud for {0} to equip). Lifelink gains you life equal to the damage she deals.
 - **She is the attacker for Fblthp.** Any creature of yours that deals combat damage to an opponent turns Fblthp on; Tymna with Greaves is the usual one.
-- **White is the scarce colour.** Fifteen lands make {W}, level with green and against 17 for black and 18 for blue. Count your white sources before you plan around her, Grand Abolisher ({W}{W}), Silence, Farewell ({4}{W}{W}) or Near-Death Experience ({2}{W}{W}{W}).
+- **White is the scarce colour.** Eighteen lands make {W}, level with green and against 19 for black and 20 for blue. Count your white sources before you plan around her, Grand Abolisher ({W}{W}), Silence, Farewell ({4}{W}{W}) or Near-Death Experience ({2}{W}{W}{W}).
 - **Cast her second.** Cast Thrasios first. Cast Tymna when a second commander on the battlefield matters (Fierce Guardianship stays free if Thrasios is removed) or when the table is slow enough to let her attack.
 
 ### The packages
@@ -116,7 +116,7 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 
 #### Line 2: Doomsday
 
-**Doomsday** ({B}{B}{B}, sorcery): *Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up.* At 40 life you drop to 20. Life you pay before it is halved too; life you pay after it (Probe's 2, Mana Crypt's 3, a painland's 1) is not, so count both against what the table can deal you.
+**Doomsday** ({B}{B}{B}, sorcery): *Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up.* At 40 life you drop to 20. Life you pay before it is halved too; life you pay after it (Probe's 2, Mana Crypt's 3, a shockland) is not, so count both against what the table can deal you.
 
 **The Vault (Necropotence on the battlefield).** With Necropotence out, the five cards are never drawn and the empty library cannot kill you.
 
@@ -186,7 +186,7 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 - **The risk is the gap.** From the moment you pass priority at 1 life until Teferi's Protection resolves, a counterspell on it or any damage or life loss at instant speed kills you. That is why Silence, Grand Abolisher or Voice of Victory must cover the end step; Force of Will and Fierce Guardianship back up Teferi's Protection.
 - **Responses before you pay.** If Near-Death Experience or Necropotence is removed before you start paying, do not pay: keep your life.
 - **Your upkeep.** Grand Abolisher phases in with the rest and covers it, and so does Voice of Victory (spells only); Silence does not carry over, but you can recast it with the trigger on the stack. Any life gain in your upkeep, such as an opponent's Swords to Plowshares on your creature, makes the check fail when the trigger resolves. An opponent's "each upkeep" damage trigger resolves before yours and kills you at 1 life.
-- **At 1 life, pay no life.** Do not tap Mana Confluence, City of Brass, Spire of Industry for colour, a painland (Adarkar Wastes, Underground River, Caves of Koilos, Llanowar Wastes, Brushland) for colour, Ancient Tomb or a Talisman for colour, and do not pitch Force of Will for 1 life. Staff of Domination's {2}, {T} gains 1 life: do not use it.
+- **At 1 life, pay no life.** Do not tap Mana Confluence, City of Brass, Adarkar Wastes for colour, Ancient Tomb, a Talisman for colour or a shockland, do not crack a fetchland, and do not pitch Force of Will for 1 life. Staff of Domination's {2}, {T} gains 1 life: do not use it.
 
 #### Line 7: Triskaidekaphile
 
@@ -210,8 +210,8 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 - **An emptied library.** Under Necropotence the skipped draw step keeps you alive until the next window. Without it, Tainted Pact lets you stop on any card; Consultation does not.
 - **Yawgmoth's Will** ({2}{B} sorcery): *until end of turn you may play lands and cast spells from your graveyard, and a card that would be put into your graveyard from anywhere this turn is exiled instead.* It is the go turn after a stopped attempt, or the turn the graveyard already holds a win.
   - **When to cast it.** In your main phase, when the graveyard holds a win: a countered Consultation or Pact, a finisher on the battlefield or in the graveyard, and enough tutors, rituals and fast mana to pay for the recasts. Count the mana before you cast it: Will costs {2}{B}, then each recast costs its normal price. Cast it behind Silence, Grand Abolisher or Teferi, Time Raveler, or with a counter up. If Silence is in the graveyard, Will plus Silence from the graveyard protects the rest of the turn.
-  - **What it replays.** Demonic Consultation and Tainted Pact; the tutors (Demonic Tutor, Grim Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Worldly Tutor); Dark Ritual, Gitaxian Probe, Silence, Swords to Plowshares and Tinker; Fblthp or Doctor Doom if they died (recast this turn, Doom needs Lightning Greaves to tap); fast mana that left the battlefield (Mana Crypt sacrificed to Tinker, a destroyed Sol Ring, Chrome Mox); Necropotence ({B}{B}{B}) if it was destroyed; and one land from the graveyard (a Boseiju or Otawara that was channelled, or an Urza's Saga that was sacrificed) as your land drop. A land play is not a cast, so a restriction on casting does not stop it. With the library empty, do not replay Gitaxian Probe or tap Thrasios: the draw loses the game.
-  - **What it cannot do.** Every card that would go to your graveyard this turn is exiled, Will included, so each card gets one more turn of use and no more. A spell countered under Will is gone for good. Lotus Petal, a channelled Boseiju or Otawara and a sacrificed Urza's Saga used under Will are exiled. Tinker before Will sends the sacrificed artifact to the graveyard to be replayed; Tinker after Will exiles it. Will is a sorcery: it cannot be cast with Fblthp's trigger on the stack or in response to a counterspell, so cast it before combat.
+  - **What it replays.** Demonic Consultation and Tainted Pact; the tutors (Demonic Tutor, Grim Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Worldly Tutor); Dark Ritual, Gitaxian Probe, Silence, Swords to Plowshares and Tinker; Fblthp or Doctor Doom if they died (recast this turn, Doom needs Lightning Greaves to tap); fast mana that left the battlefield (Mana Crypt sacrificed to Tinker, a destroyed Sol Ring, Chrome Mox); Necropotence ({B}{B}{B}) if it was destroyed; and one land from the graveyard (a fetchland) as your land drop. A land play is not a cast, so a restriction on casting does not stop it. With the library empty, do not replay Gitaxian Probe or tap Thrasios: the draw loses the game.
+  - **What it cannot do.** Every card that would go to your graveyard this turn is exiled, Will included, so each card gets one more turn of use and no more. A spell countered under Will is gone for good. Lotus Petal and fetchlands used under Will are exiled. Tinker before Will sends the sacrificed artifact to the graveyard to be replayed; Tinker after Will exiles it. Will is a sorcery: it cannot be cast with Fblthp's trigger on the stack or in response to a counterspell, so cast it before combat.
   - **Order with Line 1.** Will first, in a main phase. With Doom able to tap, cast Consultation or Pact from the graveyard (or hand), then tap Doom. With Fblthp, cast him from hand or graveyard, attack as in Line 1 (cast this turn, he cannot attack himself: another creature must connect), and when combat damage is dealt cast Consultation or Pact with the trigger on the stack. If the first exile spell is countered, cast the other: with both in the graveyard or hand that is two tries in one turn.
   - **Order with Doomsday.** Use the graveyard first and Doomsday last: Doomsday exiles the graveyard except the five cards it picks, so a Will cast after it has almost nothing to play. A countered or earlier Doomsday in the graveyard can itself be cast again through Will, and Doomsday still searches the graveyard for pile cards under Will. Do not build a Doomsday pile around Will.
   - **Necropotence.** Its cards arrive at the beginning of your end step, too late for the Will turn's main phase, so life spent on Necropotence that turn buys next turn's cards (your cleanup discards are exiled either way). A destroyed Necropotence in the graveyard can be cast again through Will ({B}{B}{B}). For cards now, use Thrasios's {4}, Gitaxian Probe from the graveyard or the tutors.
@@ -219,7 +219,7 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 
 ### Game plan
 
-**Turns 1-3.** Play a land and the cheapest mana, and get coloured sources for the colours in hand. Mana Vault ({1}) taps for {C}{C}{C} the turn it enters, so with a land it pays for a three-mana artifact on turn 1 (Basalt Monolith, Rings of Brighthearth, Chromatic Lantern). Hold Lotus Petal and Dark Ritual for the turn you go. Cast Thrasios on turn 2 if you can (Birds of Paradise or a Mox on turn 1), which also turns on free Fierce Guardianship. Mystic Remora is a turn-1 play when the table will cast noncreature spells: its upkeep is {1}, then {2}, then {3}, so let it go when it stops drawing. Rhystic Study ({2}{U}) is a turn-3 play when the table casts spells; its draw is a "may", so decline it when the draw would hurt (an emptied library under Necropotence, or a hand you are tuning to exactly thirteen for Triskaidekaphile). Play the five fast lands (Seachrome Coast, Darkslick Shores, Blooming Marsh, Botanical Sanctum, Concealed Courtyard) on turns 1-3, while they enter untapped, and keep Elvenking's Halls, which always enters tapped, for a turn with nothing to spend. Never shuffle after a tutor that put a card on top (Tinker, Gifts Ungiven, Urza's Saga's chapter III and every other search shuffle, the other tutors included).
+**Turns 1-3.** Play a land and the cheapest mana, and get coloured sources for the colours in hand. Mana Vault ({1}) taps for {C}{C}{C} the turn it enters, so with a land it pays for a three-mana artifact on turn 1 (Basalt Monolith, Rings of Brighthearth, Chromatic Lantern). Hold Lotus Petal and Dark Ritual for the turn you go. Cast Thrasios on turn 2 if you can (Birds of Paradise or a Mox on turn 1), which also turns on free Fierce Guardianship. Mystic Remora is a turn-1 play when the table will cast noncreature spells: its upkeep is {1}, then {2}, then {3}, so let it go when it stops drawing. Rhystic Study ({2}{U}) is a turn-3 play when the table casts spells; its draw is a "may", so decline it when the draw would hurt (an emptied library under Necropotence, or a hand you are tuning to exactly thirteen for Triskaidekaphile). Crack fetchlands at an opponent's end step or when you need the colour; never after a tutor that put a card on top (a fetchland shuffles).
 
 **Turns 4-6.** Choose the line your hand supports and the protection it needs. Land Teferi, Time Raveler or Grand Abolisher on a turn when you can afford to lose them, so that the turn you go, opponents cannot respond. Put Doctor Doom on the battlefield a turn before you need it, or hold Lightning Greaves. Use tutors at the end of an opponent's turn: Vampiric Tutor or Mystical Tutor in their end step, then draw the card with Thrasios's {4} or on your draw step. Use Tezzeret, Cruel Captain to untap Basalt Monolith or Mana Vault each turn (0), or to find an artifact with mana value 1 or less (-3: Walking Ballista, any Mox, Lotus Petal, Sol Ring, Mana Vault, Mana Crypt, Voltaic Key).
 
@@ -227,9 +227,9 @@ Seven lines: Fblthp or Doctor Doom with an exile spell, Doomsday, unbounded mana
 
 **Go or hold.** Go when you hold the finishing pieces and either Silence with {W} open, Grand Abolisher, Voice of Victory or Teferi on the battlefield, or two counterspells you can pay for (Force of Will with another blue card in hand, Fierce Guardianship with a commander out, Counterspell, Dovin's Veto). Otherwise spend the turn on mana and cards. Hold counters on an opponent's turn when the table has a combo deck: see "Matchups".
 
-**Life is a resource.** Ancient Tomb (2), City of Brass, Mana Confluence, Spire of Industry, the painlands (Adarkar Wastes, Underground River, Caves of Koilos, Llanowar Wastes, Brushland) and the Talismans (1 each time you tap them for colour), Vampiric Tutor and Imperial Seal (2), Grim Tutor (3), Force of Will (1), Tymna's draw, Doctor Doom (1 a tap), Necropotence, Mana Crypt (3 on a lost flip) and Doomsday (half) all cost life. Count it before Doomsday, and do not spend it on Tymna's draw when the table can attack you back.
+**Life is a resource.** Fetchlands (1), shocklands (2), Ancient Tomb (2), City of Brass, Mana Confluence, Adarkar Wastes, Underground River and the Talismans (1 each time you tap them for colour), Vampiric Tutor and Imperial Seal (2), Grim Tutor (3), Force of Will (1), Tymna's draw, Doctor Doom (1 a tap), Necropotence, Mana Crypt (3 on a lost flip) and Doomsday (half) all cost life. Count it before Doomsday, and do not spend it on Tymna's draw when the table can attack you back.
 
-**Sequencing rules.** Mana before spells. Bait before the piece: cast the spell you can afford to lose first. With Fblthp, the exile spell goes on the stack on top of his trigger; with Doom, tap it as soon as the exile spell resolves. Tutor at an opponent's end step, draw before you cast Tinker or Gifts Ungiven or let Urza's Saga's chapter III resolve. Tinker after tapping the artifact you sacrifice. Mana Crypt is Tinker fodder: sacrifice it to Tinker when its flips start to hurt.
+**Sequencing rules.** Mana before spells. Bait before the piece: cast the spell you can afford to lose first. With Fblthp, the exile spell goes on the stack on top of his trigger; with Doom, tap it as soon as the exile spell resolves. Tutor at an opponent's end step, draw before you crack a fetchland. Tinker after tapping the artifact you sacrifice. Mana Crypt is Tinker fodder: sacrifice it to Tinker when its flips start to hurt.
 
 ### Mulligans
 
@@ -240,21 +240,21 @@ The first mulligan is free (you see two 7-card hands). After that it is a London
 - **A hand of expensive cards is a ship.** Blightsteel Colossus ({12}) and Meteor Golem ({7}) are Tinker targets and Karn Liberated ({7}) is a late answer (Tinker cannot find it, because it is a planeswalker): none is a turn-5 play.
 - **Chrome Mox costs a card.** Keep it only when the hand has a spare nonartifact, nonland card to imprint, and let it make a colour you lack.
 - **Force of Will needs a second blue card in hand.** There are 19 blue cards in the 98, Force of Will and Force of Negation included.
-- **Count white.** With 15 white land sources, a hand that needs Silence, Abolisher or Farewell wants a white source, and Near-Death Experience ({2}{W}{W}{W}) wants three.
+- **Count white.** With 18 white land sources, a hand that needs Silence, Abolisher or Farewell wants a white source, and Near-Death Experience ({2}{W}{W}{W}) wants three.
 - **Best opening plays.** Mana Vault into a three-mana artifact on turn 1; Birds of Paradise or a Mox into Thrasios on turn 2; Mystic Remora on turn 1 when the table casts noncreature spells.
 
 Example hands:
 
-- **Keep.** Darkslick Shores, Concealed Courtyard, Sol Ring, Fblthp, Demonic Consultation, Silence, Vampiric Tutor. Two lands and a Sol Ring, both halves of Line 1 and Silence behind them, and a tutor to find the missing piece, Lightning Greaves or an attacker. Fblthp can be his own attacker a turn after he is cast.
-- **Keep.** Botanical Sanctum, Darkslick Shores, Birds of Paradise, Fierce Guardianship, Counterspell, Mystical Tutor, Lotus Petal. Sanctum makes {G} for Birds on turn 1; Darkslick Shores comes in untapped on turn 2 and Thrasios follows ({G}{U}), then Guardianship is free and Counterspell is {U}{U}; Mystical Tutor finds Consultation or Silence.
-- **Keep.** Seachrome Coast, Darkslick Shores, Mana Vault, Basalt Monolith, Power Artifact, Enlightened Tutor, Swords to Plowshares. Seachrome Coast pays for Mana Vault on turn 1 and the Vault pays for the Monolith; Darkslick Shores comes in untapped on turn 2, and with Seachrome Coast it makes the {U}{U} for Power Artifact. The hand still needs an outlet.
-- **Keep.** Darkslick Shores, Concealed Courtyard, Mana Vault, Doctor Doom, Tainted Pact, Lightning Greaves, Silence. Two black sources and the Vault cast Doom on turn 2; on turn 3 Tainted Pact ({1}{B}) and the tap win the game, with Silence added if a third land arrives, and Pact's soft fail if Doom is answered.
-- **Ship.** Seachrome Coast, Blightsteel Colossus, Karn Liberated, Meteor Golem, Tinker, Rings of Brighthearth, Basalt Monolith. One land, and three cards that cost {7} or more.
-- **Ship.** Darkslick Shores, Doomsday, Demonic Consultation, Tainted Pact, Fblthp, Necropotence, Dark Ritual. One land and every spell is a payoff with no mana to cast it.
+- **Keep.** Underground Sea, Scrubland, Sol Ring, Fblthp, Demonic Consultation, Silence, Vampiric Tutor. Two lands and a Sol Ring, both halves of Line 1 and Silence behind them, and a tutor to find the missing piece, Lightning Greaves or an attacker. Fblthp can be his own attacker a turn after he is cast.
+- **Keep.** Tropical Island, Watery Grave, Birds of Paradise, Fierce Guardianship, Counterspell, Mystical Tutor, Lotus Petal. Birds into Thrasios on turn 2, then Guardianship is free and Counterspell is {U}{U}; Mystical Tutor finds Consultation or Silence.
+- **Keep.** Polluted Delta, Hallowed Fountain, Mana Vault, Basalt Monolith, Power Artifact, Enlightened Tutor, Swords to Plowshares. Mana Vault pays for the Monolith on turn 1; Power Artifact ({U}{U}) on turn 2 with the Fountain and a fetched blue source. The hand still needs an outlet.
+- **Keep.** Watery Grave, Godless Shrine, Mana Vault, Doctor Doom, Tainted Pact, Lightning Greaves, Silence. Two black sources and the Vault cast Doom on turn 2; on turn 3 Tainted Pact ({1}{B}) and the tap win the game, with Silence added if a third land arrives, and Pact's soft fail if Doom is answered.
+- **Ship.** Tundra, Blightsteel Colossus, Karn Liberated, Meteor Golem, Tinker, Rings of Brighthearth, Basalt Monolith. One land, and three cards that cost {7} or more.
+- **Ship.** Underground Sea, Doomsday, Demonic Consultation, Tainted Pact, Fblthp, Necropotence, Dark Ritual. One land and every spell is a payoff with no mana to cast it.
 
 ### What to tutor for
 
-Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). Tinker, Gifts Ungiven, Urza's Saga's chapter III or any other shuffle between the tutor and the draw loses the card.
+Find the piece you are missing, not the best card in the deck. Demonic Tutor, Grim Tutor and Diabolic Intent put the card in your hand; the others put it on top of the library and you must draw it (Thrasios's {4}, Gitaxian Probe, or your draw step). A fetchland or any other shuffle between the tutor and the draw loses the card.
 
 - **Fblthp or Doctor Doom in hand or on the battlefield, no exile spell.** Demonic Consultation ({B}) is the cheapest; Vampiric Tutor, Demonic Tutor or Mystical Tutor ({U}, an instant or sorcery) find it. Tainted Pact ({1}{B}) if Consultation is gone, and it is the one to want with Doom.
 - **An exile spell in hand, no finisher.** Worldly Tutor ({G}, a creature, to the top) finds Fblthp or Doctor Doom; Demonic Tutor, Vampiric Tutor or Grim Tutor find either. The finishers are creatures, so Fierce Guardianship, Force of Negation and Dovin's Veto cannot counter them; the exile spell is the card they can stop. Add Lightning Greaves for Doom.
@@ -270,7 +270,7 @@ Find the piece you are missing, not the best card in the deck. Demonic Tutor, Gr
 - **You need a second turn of protection.** Enlightened Tutor for The One Ring (protection from everything until your next turn when cast), Mystical Tutor for Teferi's Protection.
 - **Gifts Ungiven ({3}{U}, instant).** Name four cards where any two in hand do the job, or where the binned ones still work: the opponent chooses which two go to your graveyard, so with Yawgmoth's Will in the pile Demonic Consultation and Tainted Pact come back from the graveyard, and Doomsday searches the graveyard. Under Rest in Peace the two chosen cards are exiled instead.
   - **The Will pile (Doctor Doom on the battlefield and able to tap):** name Demonic Consultation, Tainted Pact, Yawgmoth's Will and a fourth card (Silence or Dark Ritual). Every split leaves a win in one turn: if the opponent bins two exile spells, Yawgmoth's Will in hand casts one of them from the graveyard; otherwise an exile spell is in hand. It costs at most eight mana ({3}{U} for Gifts, {2}{B} for Will, {B} for Consultation from the graveyard). With Fblthp as the finisher, cast Gifts and Will before combat; a Gifts cast with Fblthp's trigger already on the stack leaves only the exile spell that reaches your hand, because Will is a sorcery.
-- **Under Opposition Agent: do not search.** While you search, its controller controls you, and you exile each card you find for them to play. That covers every tutor, Tinker, Gifts Ungiven and Urza's Saga. Kill the Agent first (Swords to Plowshares, Reality Shift, Assassin's Trophy).
+- **Under Opposition Agent: do not search.** While you search, its controller controls you, and you exile each card you find for them to play. That covers every tutor, Tinker, Gifts Ungiven, Urza's Saga and your fetchlands. Kill the Agent first (Swords to Plowshares, Reality Shift, Assassin's Trophy).
 
 ### Protecting the engine
 
@@ -282,7 +282,7 @@ Find the piece you are missing, not the best card in the deck. Demonic Tutor, Gr
 - **Opposition Agent.** It takes the tutor results and the Doomsday pile. Demonic Consultation and Tainted Pact are not searches, so Line 1 still works. Kill the Agent before you search.
 - **Drannith Magistrate.** You cannot cast spells from anywhere but your hand: the commanders cannot be cast (so Fierce Guardianship is not free) and Yawgmoth's Will casts nothing, only its land half works. Kill it (Swords to Plowshares, Reality Shift, Assassin's Trophy, Karn Liberated) or bounce it (Teferi's -3, Otawara).
 - **Your commanders get removed.** Tymna and Thrasios cost {2} more each time. The deck's lines do not need them; they turn on free Fierce Guardianship and are not the plan.
-- **Life.** Mana Crypt, Doomsday, the painlands, Mana Confluence and City of Brass all cost life; against a table with a combat clock (Miirym's Dragons) count your life before you commit to Doomsday. Near-Death Experience puts you at 1: see Line 6.
+- **Life.** Mana Crypt, Doomsday, shocklands and fetchlands all cost life; against a table with a combat clock (Miirym's Dragons) count your life before you commit to Doomsday. Near-Death Experience puts you at 1: see Line 6.
 
 ### Interaction on opponents' turns
 
@@ -325,7 +325,7 @@ Your tiers are t5 (Kinnan, Urza, Miirym, Yawgmoth, Zur the Enchanter) and t6 (Da
 ### Common mistakes
 
 1. Casting Demonic Consultation or Tainted Pact before Fblthp's trigger is on the stack. Wait for the combat damage, then cast the exile spell with the trigger above it.
-2. Casting Tinker or Gifts Ungiven, or letting Urza's Saga's chapter III resolve, between a tutor and the draw. The shuffle loses the tutored card.
+2. Cracking a fetchland between a tutor and the draw. The shuffle loses the tutored card.
 3. Drawing, or activating Thrasios or Triskaidekaphile's draw, with an empty library. Doctor Doom's tap is the one draw that still wins.
 4. Tapping Doctor Doom with no haste: it needs Lightning Greaves or a turn on the battlefield. Casting the exile spell first in that case leaves you with an empty library and no win.
 5. Attacking with a creature while Fblthp is out and no exile spell is ready: you draw two and he is shuffled into the library.
@@ -336,7 +336,7 @@ Your tiers are t5 (Kinnan, Urza, Miirym, Yawgmoth, Zur the Enchanter) and t6 (Da
 10. Relying on Force of Negation on your own turn: it is free only when it is not your turn.
 11. Walking into an unanswered counterspell with the final piece. Bait first, protect with Silence, Abolisher or Teferi.
 12. Searching under Opposition Agent, or casting Doomsday under it.
-13. Paying life without counting it: Doomsday takes half, and Mana Crypt and the painlands add up.
+13. Paying life without counting it: Doomsday takes half, and Mana Crypt, shocklands and fetchlands add up.
 14. Paying Necropotence after Teferi's Protection has resolved: your life total can't change, so the payment is impossible. Pay it down to 1 with Teferi's Protection on the stack.
 15. Going to 1 life for Near-Death Experience with no Silence, Grand Abolisher or Voice of Victory, or paying life (a pain land, Force of Will) at 1.
 16. Casting Teferi's Protection when your permanents are the plan: your Monolith and Elder phase out until your next turn. Teferi's Protection with Triskaidekaphile is the same mistake: it phases out, and you discard to seven.
@@ -346,22 +346,10 @@ Your tiers are t5 (Kinnan, Urza, Miirym, Yawgmoth, Zur the Enchanter) and t6 (Da
 
 ## Mana
 
-The list below is authoritative for land and spell counts. The deck has no basic land and no fetchland. Urborg makes
-every land a Swamp, including opposing lands. The mana rocks and creatures support early engines. Keep hands with early
-coloured mana and a tutor, engine or interaction, rather than a hand of expensive artifacts with no way to deploy them.
-
-- **Land sources by colour.** White 15, blue 18, black 17, green 15. Each land counts for every colour it can make: a
-  Pathway for both faces, Command Tower for the four colours, Spire of Industry only with an artifact out, Exotic
-  Orchard only in colours the opponents' lands make.
-- **Untapped early.** Seachrome Coast, Darkslick Shores, Blooming Marsh, Botanical Sanctum and Concealed Courtyard
-  enter untapped while you control two or fewer other lands. Sea of Clouds, Morphic Pool, Undergrowth Stadium, Bountiful
-  Promenade, Rejuvenating Springs and Vault of Champions enter untapped when you have two or more opponents, which is
-  every turn while two or more opponents remain; they enter tapped once the game is heads-up. Elvenking's Halls always enters tapped.
-- **Lands that cost life.** Adarkar Wastes, Underground River, Caves of Koilos, Llanowar Wastes and Brushland tap for
-  {C} free, or for a colour at 1 damage to you. Mana Confluence costs 1 life for any colour, City of Brass deals 1 damage each
-  time it becomes tapped, and Spire of Industry costs 1 life per coloured mana.
-- **Any colour.** Forbidden Orchard gives a target opponent a 1/1 Spirit each time you tap it for mana. Exotic Orchard makes any
-  colour an opponent's land could make.
+The list below is authoritative for land and spell counts. Fetchlands find the WUBG duals and shocks; the mana rocks
+and creatures support early engines. Urborg makes every land a Swamp, including opposing lands. Adarkar Wastes always
+enters untapped and taps for {C}, or for {W} or {U} at 1 damage to you. Keep hands with early coloured mana and a tutor, engine or interaction, rather than a hand
+of expensive artifacts with no way to deploy them.
 
 ## Format and Rule 0
 
@@ -387,7 +375,7 @@ your upkeep) and that Fblthp and Doctor Doom win on an empty library.
 
 **Sorceries (9).** Demonic Tutor, Diabolic Intent, Doomsday, Farewell, Gitaxian Probe, Grim Tutor, Imperial Seal, Tinker, Yawgmoth's Will
 
-**Lands (30).** Adarkar Wastes, Ancient Tomb, Blooming Marsh, Boseiju, Who Endures, Botanical Sanctum, Bountiful Promenade, Brushland, Caves of Koilos, City of Brass, Clearwater Pathway // Murkwater Pathway, Command Tower, Concealed Courtyard, Darkslick Shores, Elvenking's Halls, Exotic Orchard, Forbidden Orchard, Hengegate Pathway // Mistgate Pathway, Llanowar Wastes, Mana Confluence, Morphic Pool, Otawara, Soaring City, Rejuvenating Springs, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River, Undergrowth Stadium, Urborg, Tomb of Yawgmoth, Urza's Saga, Vault of Champions
+**Lands (30).** Adarkar Wastes, Ancient Tomb, Bayou, Bloodstained Mire, Boseiju, Who Endures, Breeding Pool, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hallowed Fountain, Mana Confluence, Marsh Flats, Misty Rainforest, Otawara, Soaring City, Overgrown Tomb, Polluted Delta, Savannah, Scalding Tarn, Scrubland, Temple Garden, Tropical Island, Tundra, Underground River, Underground Sea, Urborg, Tomb of Yawgmoth, Urza's Saga, Verdant Catacombs, Watery Grave, Windswept Heath
 
 ## Import list (100)
 
@@ -397,59 +385,53 @@ your upkeep) and that Fblthp and Doctor Doom win on an empty library.
 1 Arcane Signet
 1 Assassin's Trophy
 1 Basalt Monolith
+1 Bayou
 1 Birds of Paradise
 1 Blightsteel Colossus
-1 Blooming Marsh
+1 Bloodstained Mire
 1 Boseiju, Who Endures
-1 Botanical Sanctum
-1 Bountiful Promenade
-1 Brushland
-1 Caves of Koilos
+1 Breeding Pool
 1 Chromatic Lantern
 1 Chrome Mox
 1 City of Brass
-1 Clearwater Pathway // Murkwater Pathway
 1 Command Tower
-1 Concealed Courtyard
 1 Counterspell
 1 Cyclonic Rift
 1 Dark Ritual
-1 Darkslick Shores
 1 Demonic Consultation
 1 Demonic Tutor
 1 Diabolic Intent
 1 Doctor Doom, Unrivaled
 1 Doomsday
 1 Dovin's Veto
-1 Elvenking's Halls
 1 Enlightened Tutor
 1 Ephemerate
-1 Exotic Orchard
 1 Faeburrow Elder
 1 Farewell
 1 Fblthp, Impossibly Lost
 1 Fellwar Stone
 1 Fierce Guardianship
+1 Flooded Strand
 1 Flusterstorm
-1 Forbidden Orchard
 1 Force of Negation
 1 Force of Will
 1 Gifts Ungiven
 1 Gitaxian Probe
+1 Godless Shrine
 1 Grand Abolisher
 1 Grim Tutor
-1 Hengegate Pathway // Mistgate Pathway
+1 Hallowed Fountain
 1 Imperial Seal
 1 Karn Liberated
 1 Karn, Scion of Urza
 1 Lightning Greaves
-1 Llanowar Wastes
 1 Lotus Petal
 1 Mana Confluence
 1 Mana Crypt
 1 Mana Vault
+1 Marsh Flats
 1 Meteor Golem
-1 Morphic Pool
+1 Misty Rainforest
 1 Mox Opal
 1 Mystic Confluence
 1 Mystic Remora
@@ -457,17 +439,18 @@ your upkeep) and that Fblthp and Doctor Doom win on an empty library.
 1 Near-Death Experience
 1 Necropotence
 1 Otawara, Soaring City
+1 Overgrown Tomb
 1 Paradise Druid
+1 Polluted Delta
 1 Power Artifact
 1 Reality Shift
-1 Rejuvenating Springs
 1 Rhystic Study
 1 Rings of Brighthearth
-1 Sea of Clouds
-1 Seachrome Coast
+1 Savannah
+1 Scalding Tarn
+1 Scrubland
 1 Silence
 1 Sol Ring
-1 Spire of Industry
 1 Staff of Domination
 1 Swords to Plowshares
 1 Tainted Pact
@@ -475,21 +458,26 @@ your upkeep) and that Fblthp and Doctor Doom win on an empty library.
 1 Talisman of Progress
 1 Teferi's Protection
 1 Teferi, Time Raveler
+1 Temple Garden
 1 Tezzeret, Cruel Captain
 1 The One Ring
 1 Thrasios, Triton Hero
 1 Tinker
 1 Triskaidekaphile
+1 Tropical Island
+1 Tundra
 1 Tymna the Weaver
 1 Underground River
-1 Undergrowth Stadium
+1 Underground Sea
 1 Urborg, Tomb of Yawgmoth
 1 Urza's Saga
 1 Vampiric Tutor
-1 Vault of Champions
+1 Verdant Catacombs
 1 Voice of Victory
 1 Voltaic Key
 1 Walking Ballista
+1 Watery Grave
+1 Windswept Heath
 1 Worldly Tutor
 1 Yawgmoth's Will
 ```

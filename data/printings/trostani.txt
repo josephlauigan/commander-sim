@@ -32,7 +32,7 @@
 1 Felidar Sovereign (sld) 1827
 1 Flawless Maneuver (frc) 25
 1 Follow the Lumarets (sos) 148
-13 Forest (3ed) 305
+12 Forest (3ed) 305
 1 Gavony Township (moc) 406
 1 Generous Gift (cmr) 620
 1 Genesis Hydra (otc) 193
@@ -65,6 +65,7 @@
 1 Swords to Plowshares (sld) 1627
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
+1 Temple Garden (trk) 301
 1 Thalia, the Survivor (fra) 205
 1 The Doctor, EMH (trk) 234
 1 Tireless Tracker (inr) 318

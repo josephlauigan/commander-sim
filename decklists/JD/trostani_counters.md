@@ -237,7 +237,7 @@ Your tiers are t3 (Atraxa, Aurelia, Korvold, Marwyn, Tergrid) and t4 (Chulane, E
   - Cards that matter: Boseiju, Prayer of Binding, Generous Gift, Heroic Intervention, Swords to Plowshares, Path to Exile.
 - **Krenko, Mob Boss (t4, mono-red goblins)**
   - Their plan: Krenko (3/3; {T}: create X 1/1 Goblins, X is the Goblins they control) doubles his Goblins each turn from the turn after he lands. Kiki-Jiki copies a creature. Goblin Bombardment, Impact Tremors and Purphoros (2 damage to you for each creature that enters) drain. Blood Moon (nonbasic lands are Mountains). Blasphemous Act and Vandalblast (overloaded, artifacts).
-  - Your plan: exile Krenko before his first activation: at the end of the turn he lands or on your own turn (Swords, Path, or Prayer of Binding). In their upkeep he can activate in response, and if they equip Lightning Greaves or Swiftfoot Boots answer him in response to the equip. After that, the board swings at you: Archon of Absolution and Sphere of Safety charge for every Goblin, Mirri tapped lets one attack, and Sunblast Angel on your turn kills every attacker still tapped. Blood Moon turns your nine nonbasic lands and the land side of Witch Enchanter into Mountains: keep Boseiju in hand to destroy it ({1}{G}, from the hand, at instant speed), or cast Witch Enchanter or Prayer of Binding on it, and keep basics for {G} and {W}. Heroic Intervention or Flawless Maneuver beats Blasphemous Act (13 damage does not destroy an indestructible creature).
+  - Your plan: exile Krenko before his first activation: at the end of the turn he lands or on your own turn (Swords, Path, or Prayer of Binding). In their upkeep he can activate in response, and if they equip Lightning Greaves or Swiftfoot Boots answer him in response to the equip. After that, the board swings at you: Archon of Absolution and Sphere of Safety charge for every Goblin, Mirri tapped lets one attack, and Sunblast Angel on your turn kills every attacker still tapped. Blood Moon turns your ten nonbasic lands and the land side of Witch Enchanter into Mountains: keep Boseiju in hand to destroy it ({1}{G}, from the hand, at instant speed), or cast Witch Enchanter or Prayer of Binding on it, and keep basics for {G} and {W}. Heroic Intervention or Flawless Maneuver beats Blasphemous Act (13 damage does not destroy an indestructible creature).
   - Cards that matter: Swords to Plowshares, Path to Exile, Prayer of Binding, Boseiju, Sunblast Angel, Archon of Absolution, Sphere of Safety.
 - **Prosper, Tome-Bound (t4, Rakdos exile and Treasure)**
   - Their plan: Prosper (1/4 deathtouch) exiles a card at their end step to play, and each card played from exile makes a Treasure. Torment of Hailfire (X times: you lose 3 life unless you sacrifice a nonland permanent or discard a card), Delayed Blast Fireball (2 damage to you and each of your creatures, 5 if cast from exile), Blasphemous Act, Toxic Deluge, Bedevil. Dauthi Voidwalker (shadow, so only a shadow creature can block it; your cards that would go to your graveyard are exiled, and they can play one of them free). Opposition Agent (flash: they control you while you search, exile what you find and play it). Aetherflux Reservoir, Bolas's Citadel.
@@ -268,24 +268,23 @@ Your tiers are t3 (Atraxa, Aurelia, Korvold, Marwyn, Tergrid) and t4 (Chulane, E
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Sunpetal Grove, Fabled Passage, Evolving Wilds,
-Gavony Township, Boseiju Who Endures, Castle Ardenvale, Witch Enchanter // Witch-Blessed Meadow, 13 Forest and 12 Plains. Twenty lands make {W} and twenty make
-{G} (counting Command Tower, Path of Ancestry, Exotic Orchard, Sunpetal Grove, Fabled Passage and Evolving
+35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds,
+Gavony Township, Boseiju Who Endures, Castle Ardenvale, Witch Enchanter // Witch-Blessed Meadow, 12 Forest and 12 Plains. Twenty-one lands make {W} and twenty make
+{G} (counting Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage and Evolving
 Wilds for both). Eleven ramp cards on top: five mana creatures (Elvish Mystic, Llanowar Elves, Birds of Paradise, which
 also makes {W}, Topiary Lecturer and Hardbristle Bandit), four rocks (Sol Ring, Arcane Signet, Moss Diamond, which enters
 tapped and makes {G} only, and Talisman of Unity, {G} or {W} for 1 damage to you), Cultivate and Cartographer's Survey.
 
 - **Trostani needs {G}{G}{W}{W}** and Craterhoof {5}{G}{G}{G}: count both colours before you cast either.
-- **Tapped lands:** Path of Ancestry always, Sunpetal Grove unless you control a Forest or a Plains, Castle Ardenvale unless
-  you control a Plains (the 12 Plains, or a Plains that Fabled Passage or Evolving Wilds fetched), Fabled Passage and
-  Evolving Wilds (they fetch a tapped land).
+- **Tapped lands:** Path of Ancestry always, Sunpetal Grove and Castle Ardenvale unless you control the right land, Fabled
+  Passage and Evolving Wilds (they fetch a tapped land), Temple Garden for 2 life or tapped.
 - **Exotic Orchard** makes only colours an opponent's land could make; with one-colour opposition it may make none.
 - **Castle Ardenvale** ({2}{W}{W}, {T}: a 1/1 Human) and **Gavony Township** ({2}{G}{W}, {T}) are the deck's lands that
   work late; Gavony makes {C} for itself.
 - **Witch Enchanter // Witch-Blessed Meadow** is the 35th land slot. Played as a land it taps for {W} and enters tapped unless you
   pay 3 life; cast as a creature ({3}{W}, 2/2 Human Warlock) it destroys an artifact or enchantment an opponent controls as it
   enters, and Trostani and Emiel reward it like any creature. Either way it triggers Felidar Retreat if you play it as a land.
-- **Fixing:** Cultivate finds either basic and Cartographer's Survey any two lands from the top seven (Gavony Township, Boseiju and Sunpetal Grove included); Hardbristle Bandit and Birds of Paradise make any colour.
+- **Fixing:** Cultivate finds either basic and Cartographer's Survey any two lands from the top seven (Gavony Township, Boseiju and the duals included); Hardbristle Bandit and Birds of Paradise make any colour.
 
 ## Bracket and Rule 0
 
@@ -297,7 +296,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 ## Decklist by type (100)
 **Commander (1).** Trostani, Selesnya's Voice
 
-**Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, 13 Forest, 12 Plains
+**Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
 **Creatures (32).** Archangel of Thune, Archon of Absolution, Birds of Paradise, Black Panther Wakandan King, Conclave Mentor, Craterhoof Behemoth, Elder Gargaroth, Elvish Mystic, Emiel the Blessed, Ennis Debate Moderator, Felidar Sovereign, Genesis Hydra, Guiding Hydra, Hardbristle Bandit, Heliod Sun-Crowned, Kalonian Hydra, Llanowar Elves, Mirri Weatherlight Duelist, Restoration Angel, Rhox Faithmender, Satyr Wayfinder, Serra Angel, Sunblast Angel, Sunpearl Kirin, Thalia the Survivor, The Doctor EMH, Tireless Tracker, Topiary Lecturer, Vinelasher Adept, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
@@ -379,6 +378,7 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Swords to Plowshares
 1 Sylvan Library
 1 Talisman of Unity
+1 Temple Garden
 1 Thalia, the Survivor
 1 The Doctor, EMH
 1 Tireless Tracker
@@ -389,6 +389,6 @@ Absolution and Sphere of Safety make attacking you cost mana.
 1 Wall of Omens
 1 Wildwood Scourge
 1 Witch Enchanter // Witch-Blessed Meadow
-13 Forest
+12 Forest
 12 Plains
 ```
