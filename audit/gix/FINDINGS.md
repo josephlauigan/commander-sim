@@ -40,7 +40,8 @@ Gix's own hook has no target or mode choice, so it is not converted and is not i
 discard engine's own payoffs: Feast of Sanity's "1 damage to any target" now names its target when the trigger goes on the
 stack and checks it again as it resolves (CR 601.2c, 608.2b); with the target gone, neither the damage nor the life gain
 happens. Feast's pick is the one it made before, taken earlier, and a pick that would have been an illegal target (an opponent
-under Leyline of Sanctity or Shalai) goes to a legal one. The `Game::ttgt_full` flag stays off until the flip PR, but sims on
+under Leyline of Sanctity or Shalai) goes to a legal opposing target, or, when none can be named, the trigger is skipped until
+the flip PR. The `Game::ttgt_full` flag stays off until the flip PR, but sims on
 the no-response path are not unchanged: the engine-wide changes listed in `documents/engine-limits.md` (T-tgt) apply to
 them (state-based actions between the enters triggers of one source, token triggers queued one per token, corrected
 source-presence guards, damage marked on a survivor, the controller's own shroud, the trigger controller's targetability).

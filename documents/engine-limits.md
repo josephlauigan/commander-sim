@@ -188,8 +188,11 @@ Trigger order and timing:
   zero-Treasure guard (no intervening if, CR 603.4); (4) Smaug and Orcish Bowmasters mark damage on a survivor, where the old
   code expected the target to die; (5) `human::choices::damage_targets` leaves out the controller's own shrouded creature (the
   helper is shared with callers that are not converted); (6) the shared `targetable_by` reads the controller of the trigger
-  (Reaper King, The Reaper, Dread Tiller); (7) an AI pick that is not a legal target (Leyline of Sanctity, Shalai, protection
-  from the source's colour) now goes to a legal one; before it was dealt to the illegal target. The same-seed and speed checks of
+  (Reaper King, The Reaper, Dread Tiller); (7) an AI pick that is not a legal target (Leyline of Sanctity, Shalai, shroud, protection
+  from the source's colour; the two the 60-seed census found, Clavileño's and Forerunner's, were the controller's own creatures)
+  now goes to a legal opposing target, or, when the picker finds none, the trigger is skipped (the AI's legacy skip until the
+  flip, where `force_legal` takes over; Orcish Bowmasters and Smaug name only an opponent's creature or planeswalker, never
+  their controller's own permanent); before it was dealt to the illegal target. The same-seed and speed checks of
   the design (`/tmp/handoff/pr4/inert.sh`; all-decks CPU ratio at most 1.03, gix t4 look-ahead at most 1.05) are to be run
   and their differences attributed to this list. The state-based-action rule, as of the last commit of the core
   (e05ae470): `resolve_batch` runs `check_state` between two enters triggers of one source and controller for different entering
