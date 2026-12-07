@@ -13,7 +13,7 @@ use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
 use crate::engine::hooks::run_hook;
-use crate::engine::life::{gain, lose_life};
+use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
@@ -693,7 +693,6 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
     if !real.iter().any(|t| chooses_on_push(g, t) || matches!(t.act, TrigAct::EtbOnce { .. })) {
         return Ok(real);
     }
-    let mut out = Vec::with_capacity(real.len());
     g.trig_pending.clear();
     let mut scope: Option<((PlayerId, Option<PermId>), bool)> = None; // the (person, source) whose damage batch is open
     // a person's "the same target for all of them?" question is for several triggers of one source (Terror of the Peaks
@@ -702,14 +701,26 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
         .iter()
         .map(|t| real.iter().filter(|u| u.controller == t.controller && u.src == t.src && u.src.is_some()).count())
         .collect();
-    let mut at = 0;
-    for mut t in real {
+    // a person chooses in the order the triggers go on the stack; an AI's triggers of one controller go on the stack in this
+    // order and resolve the other way round, so it chooses for the one that resolves first first: a kill goes to it, and
+    // the state-based actions after it (CR 704.3) are seen by the ones that follow
+    let mut order: Vec<usize> = (0..real.len()).collect();
+    let mut i = 0;
+    while i < real.len() {
+        let j = (i..real.len()).find(|&k| real[k].controller != real[i].controller).unwrap_or(real.len());
+        if !crate::human::is_human(g, real[i].controller) {
+            order[i..j].reverse();
+        }
+        i = j;
+    }
+    let mut slots: Vec<Option<Trigger>> = real.into_iter().map(Some).collect();
+    for at in order {
+        let mut t = slots[at].take().expect("each trigger is chosen for once");
         let many = same_source[at] > 1;
-        at += 1;
         let hook = chooses_on_push(g, &t);
         let etb = matches!(t.act, TrigAct::EtbOnce { .. });
         if !hook && !etb {
-            out.push(t);
+            slots[at] = Some(t);
             continue;
         }
         let key = (t.controller, t.src);
@@ -763,7 +774,7 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
             if let Some(c) = t.choice.as_deref() {
                 g.trig_pending.push(c.clone());
             }
-            out.push(t);
+            slots[at] = Some(t);
         } else if g.probe_audit.is_some() {
             crate::glog!(g, "    {}: no legal choice, it is not put on the stack", audit_label(g, &t));
         }
@@ -772,7 +783,7 @@ fn choose_pass(g: &mut Game, real: Vec<Trigger>) -> Res<Vec<Trigger>> {
         crate::human::choices::batch_end(g, opened);
     }
     g.trig_pending.clear();
-    Ok(out)
+    Ok(slots.into_iter().flatten().collect())
 }
 
 fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
@@ -797,6 +808,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                 None => audit_drop(g, t)?,
                 Some(0) => call(g, t)?,
                 Some(abs) => call(g, &Trigger { abs, ..t.clone() })?,
+            }
+            if i + 1 < order.len() {
+                check_state(g)?; // each trigger resolves on its own: state-based actions come before the next one (CR 704.3)
             }
         }
         return Ok(());
@@ -895,7 +909,7 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         items.push(Slot::Item(t, id));
     }
     items.extend(ghosts.map(|(_, gt)| Slot::Ghost(gt)));
-    for slot in items.into_iter().rev() {
+    for (n, slot) in items.into_iter().enumerate().rev() {
         // the top of the stack resolves first
         if g.over {
             break;
@@ -934,6 +948,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
                     _ => call(g, &t)?,
                 }
             }
+            if n > 0 {
+                check_state(g)?; // as after a hook's trigger below (CR 704.3)
+            }
             continue;
         }
         let prev = g.trig_current.replace(id);
@@ -943,6 +960,9 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         g.trig_current = prev;
         remove_item(g, id); // (if its guard failed this time, it no longer triggers)
         r?;
+        if n > 0 {
+            check_state(g)?; // each trigger resolves on its own: state-based actions come before the next one (CR 704.3)
+        }
     }
     Ok(())
 }

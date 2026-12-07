@@ -506,7 +506,6 @@ fn changed_player_mirror_is_written_back_to_the_trigger_choice() {
 // CR 704.3: separate token triggers need state-based actions between resolutions. The first ping eliminates the
 // controller of an opposing -2/-2 anthem; subsequent entrants' power is five, not three (Terror, CR 608.2h).
 #[test]
-#[ignore = "BUG: queued Terror token triggers omit state-based actions between resolutions (CR 704.3)"]
 fn terror_token_triggers_eliminate_a_dead_player_before_the_next_damage() {
     let mut outcomes = vec![];
     for stack in [false, true] {
