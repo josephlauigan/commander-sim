@@ -516,7 +516,6 @@ fn terror_token_triggers_eliminate_a_dead_player_before_the_next_damage() {
 }
 
 #[test]
-#[ignore = "BUG: targetability uses source current controller instead of trigger controller (CR 603.3a; 702.11b)"]
 fn tiller_trigger_uses_its_controller_for_own_hexproof_after_source_is_stolen() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Dread Tiller");

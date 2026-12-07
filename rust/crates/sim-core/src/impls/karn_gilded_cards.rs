@@ -280,7 +280,8 @@ fn breya_fodder(g: &Game, p: PlayerId, src: PermId) -> Option<[PermId; 2]> {
 /// can `src`'s ability or trigger target `m`: not hexproof or shroud against an opponent, and no protection from one of
 /// the source's colours (Breya is white, blue, black and red; The Reaper black, red and green)
 fn targetable_by(g: &Game, src: PermId, m: PermId) -> bool {
-    if owner(g, m) == owner(g, src) {
+    // "ours" is the controller of the ability as it triggered (CR 603.3a), not whoever controls its source now
+    if owner(g, m) == crate::engine::hooks::trigger_controller(g, src) {
         // our own creature: hexproof lets us target it, shroud (the keyword, Lightning Greaves, Whispersilk Cloak) and
         // protection from a colour of the source do not
         return !untargetable_by_its_controller(g, m, colors_of(g, src));
