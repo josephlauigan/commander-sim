@@ -1020,7 +1020,7 @@ fn draco_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// {2}: the best Dragon creature card from the library into the graveyard, at the end-of-turn window, when Rivaz can
 /// cast it on your next turn
 fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if &*g.player(p).key == "scion" {
+    if &*g.player(p).key == "scion_retired" {
         // --- scion: the retired Scion deck (a test seat) copies the Dragon
         return crate::impls::t6_scion::scion_options(g, src, p, post);
     }

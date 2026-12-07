@@ -5,7 +5,7 @@ they are always on in goldfish games: `commander-sim --goldfish KEYS` prints a "
 `--trace N` prints it turn by turn after the play-by-play. Two checks show the counters change no play. The 300-game
 goldfish report for scion, Kinnan and Sisay is the same line for line before and after the change. The test
 `the_loss_accounting_changes_no_play` compares traced games with the counters on and off. The 2,000-game summaries
-below match the 2026-10-27 baseline in `audit/scion/FINDINGS.md` exactly.
+below match the 2026-10-27 baseline in `audit/scion_retired/FINDINGS.md` exactly.
 
 Runs: `--goldfish t6,scion --games 2000 --seed 500000 --jobs 12`, once with the look-ahead (the default) and once with
 `--ai adaptive`. Then 30 traced games (`TRACE_HAND=1 --trace 0..9`) for scion, Kinnan and Sisay. Raw output is in
@@ -212,7 +212,7 @@ The cap changed the look-ahead's pick in this many games:
 | Rograkh/Thrasios | 77.8% | 5,055 |
 
 A changed pick is a decision where a held line that also wins every playout would have beaten a sure win. The kill
-turns before and after the fix are in `audit/scion/FINDINGS.md`. Scion's median went from 13 to 10, Kinnan's from 9
+turns before and after the fix are in `audit/scion_retired/FINDINGS.md`. Scion's median went from 13 to 10, Kinnan's from 9
 to 8, Kraum/Tymna's from 11 to 9 and Rograkh/Silas's from 14 to 10.
 
 ## The crude best case (look-ahead runs)

@@ -16,7 +16,7 @@ look-ahead win cap) and the corrected baseline.
   because the hold bonus lifted a line that also won every playout above 100. Fixed in d10bbb05 (scores capped at a
   sure win). After the fix the goldfish is 1-4 turns faster (scion median 13 -> 10, Rograkh/Silas 14 -> 10), the table
   is unchanged (`--realism` t0-t4, t6), and what remains (medians 7-10) is the Tier 6 heuristic's pace: the hold bonus
-  off changes nothing, and the adaptive AI is at 11. Details: `audit/scion/FINDINGS.md` (2026-10-27 section).
+  off changes nothing, and the adaptive AI is at 11. Details: `audit/scion_retired/FINDINGS.md` (2026-10-27 section).
 
 ## Part 1: goldfish mode
 
@@ -54,7 +54,7 @@ Tests:
 
 Docs: README main commands and `--help`.
 
-## Part 2: the `scion` key
+## Part 2: the `scion_retired` key
 
 The deck:
 - `decklists/JD/scion-ur-dragon-turbo.md` uses the pool-file layout: Commander line, Game Changers (20), a short v1
@@ -102,7 +102,7 @@ the documents/how-it-works.md Tier 6 plan paragraph.
   uses.
 - Ward—Pay 5 life applies to opponents' removal spells. At 5 life or less the removal is countered.
 
-**The Scion AI** (deck `scion` only):
+**The Scion AI** (deck `scion_retired` only):
 - Before combat, if Scion is untapped and not summoning sick and {2} is spare, it becomes Ancient Copper Dragon.
 - If Copper is gone and there is a Treasure to sacrifice, it becomes Korvold.
 - Prismari is fetched only as the first step of the storm line.
@@ -136,7 +136,7 @@ ward; the Prismari line wins; the Prismari line needs Scion; the scion seat find
 - state.rs: `DataKey::ScionCopy`.
 - t6stats.rs: `goldfish::mark_go`, and scion in T6_KEYS.
 - combos.rs: the new line is chained at the end of `all()`.
-- t45_urdragon.rs: the gate on deck key `scion`.
+- t45_urdragon.rs: the gate on deck key `scion_retired`.
 - alela.rs: `set_face` is now `pub(crate)`.
 - ai/mod.rs: `T6_JD_STYLES`.
 - impls/t6_plans.rs, impls/mod.rs and lib.rs: module wiring and the dispatch.
@@ -145,7 +145,7 @@ ward; the Prismari line wins; the Prismari line needs Scion; the scion seat find
 
 ## Measurements
 
-See `audit/scion/FINDINGS.md`: the 2026-10-27 section (after the win cap) supersedes the v1 baseline's goldfish
+See `audit/scion_retired/FINDINGS.md`: the 2026-10-27 section (after the win cap) supersedes the v1 baseline's goldfish
 numbers. Corrected goldfish, look-ahead, 2,000 games, seed 500000:
 
 | deck | median | mean | by T2 | by T3 | no kill | protection |
@@ -195,7 +195,7 @@ By the agent:
    switches off the Veil of Summer response, and MAIN_STYLES and jd_deck would switch off the combo lines.
 7. **The copy ends at the start of the next turn**, as Mirage Mirror's does, rather than literally at cleanup.
 8. **zones.rs: a copied commander goes to the command zone.** Rules-correct and needed for Scion.
-9. **The Scion AI is gated on deck key `scion`.** The Ur-Dragon pool deck is unchanged.
+9. **The Scion AI is gated on deck key `scion_retired`.** The Ur-Dragon pool deck is unchanged.
 10. **The catalogued line uses Manamorphose, not a ritual.** Only Manamorphose makes blue.
 11. **Prismari's Brain Freeze copies target after the original's own storm copies**, so they don't mill the same
     players twice.

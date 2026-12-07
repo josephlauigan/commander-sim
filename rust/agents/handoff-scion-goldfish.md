@@ -7,7 +7,7 @@
   end-of-turn window, and never block. Gates marked `// --- scion` in engine/turn.rs, engine/combat.rs, t6stats.rs.
   Tests: sim-cli goldfish::tests (inert seats never act, same seed same report, keys, summary maths), args test.
 
-- Part 2, the `scion` key: decklists/JD/scion-ur-dragon-turbo.md (v1, 20 Game Changers), my_decks.toml (t6),
+- Part 2, the `scion_retired` key: decklists/JD/scion-ur-dragon-turbo.md (v1, 20 Game Changers), my_decks.toml (t6),
   cardgen deck + export (Prismari and Tinder Wall fetched), key lists 12 -> 13 (sim-cli decks.rs / args.rs / poolmode
   test / report plan text, practice catalog + setup + 4 tests, game.rs 91), T6_KEYS 7 -> 8 (t6_plans dispatch,
   t6stats, ai_t6_table test), ai/mod.rs `T6_JD_STYLES` (scion 1.0 / 0.6 / 0.35), impls/t6_plan_scion.rs (keep only).
@@ -20,7 +20,7 @@
   alela.rs set_face pub(crate), zones.rs phys commander, turn.rs copy_revert, removal.rs ward, t45_urdragon.rs key
   gate, combos.rs chain, impls/mod.rs. data/audit.toml notes for Scion and Prismari.
 
-- Measured: audit/scion/FINDINGS.md, raw in audit/scion/2026-10-26-baseline/ (goldfish look-ahead scion + t6,
+- Measured: audit/scion_retired/FINDINGS.md, raw in audit/scion_retired/2026-10-26-baseline/ (goldfish look-ahead scion + t6,
   goldfish adaptive scion, scion vs t6 loose look-ahead).
 
 ## Next

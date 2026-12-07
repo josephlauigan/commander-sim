@@ -1,6 +1,6 @@
 # Report: Phase 2, PR 2, the hard doubles (branch `phase2-doubles`)
 
-Brief: `rust/agents/phase2-doubles.md`. Handoff: `audit/phase2/doubles-handoff.md`. Measured 2026-10-29, after merging `origin/main` (f6cb3ebc: AI foundations, goldfish, `scion`, Sephiroth FS retired, list swaps, #153).
+Brief: `rust/agents/phase2-doubles.md`. Handoff: `audit/phase2/doubles-handoff.md`. Measured 2026-10-29, after merging `origin/main` (f6cb3ebc: AI foundations, goldfish, `scion_retired`, Sephiroth FS retired, list swaps, #153).
 
 ## Merge and checks
 - `git merge origin/main` (merge commit d9430727): no conflicts. The Treasure and floating-mana memory fix is on both sides as the same change. `git diff origin/main` shows nothing in the mana code, so one copy remains.

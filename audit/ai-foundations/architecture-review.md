@@ -169,7 +169,7 @@ when the difference shows in `evaluate` by the horizon.
 For comparison, typical cast utilities: Sol Ring and Mana Vault 8.8; other rocks 8.5 up to turn 5, then 3.8 less
 0.35 per turn; Scion 7.5-8.5; tutors 7.2; Rhystic Study 6.6 early; engines 6.4; creatures 4.2+; draw 4.6-5.2; Dark
 Ritual 1.5. The held value beats rituals and late creatures, and takes 1.7-2.3 off any play that spends the counter's
-mana. With `SEARCH_HOLD_W=0` the goldfish median was unchanged (audit/scion/FINDINGS.md, 2026-10-27), so holding is a
+mana. With `SEARCH_HOLD_W=0` the goldfish median was unchanged (audit/scion_retired/FINDINGS.md, 2026-10-27), so holding is a
 secondary cost.
 
 ## 5. Utilities
@@ -245,7 +245,7 @@ do Spirit Guides from hand (`engine/mana.rs:239, 307`). There is no turn plan.
 - The look-ahead can't fix a slow policy: it is one root step better than the policy, over a horizon that ends before
   mana and first tutors pay off.
 - The evidence agrees: the adaptive AI (no search) has a median of 11, the look-ahead 10, and the line is ready at a
-  median of turn 10 (`audit/scion/2026-10-27-win-cap/goldfish-lookahead.txt`).
+  median of turn 10 (`audit/scion_retired/2026-10-27-win-cap/goldfish-lookahead.txt`).
 
 **A sound core: a goal-directed line planner first, the utility AI second.**
 

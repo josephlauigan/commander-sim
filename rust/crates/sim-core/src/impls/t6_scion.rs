@@ -1,4 +1,4 @@
-//! Scion of the Ur-Dragon's dragon line for JD's `scion` deck (rust/agents/scion-goldfish.md, Part 3), and Prismari,
+//! Scion of the Ur-Dragon's dragon line for JD's `scion_retired` deck (rust/agents/scion-goldfish.md, Part 3), and Prismari,
 //! the Inspiration. Oracle text (data/scryfall_cache.json):
 //!
 //! - **Scion of the Ur-Dragon**: "{2}: Search your library for a Dragon permanent card and put it into your graveyard.
@@ -19,7 +19,7 @@
 //! casts is copied once per spell cast before it this turn. A storm card (Brain Freeze) gets this as a second storm
 //! trigger: its copies mill 3 each, on the targets after the ones its own storm uses.
 //!
-//! The Scion AI (`scion_options`, deck `scion`; the pool's Ur-Dragon decks keep their Rivaz use, and JD's `urdragon`
+//! The Scion AI (`scion_options`, deck `scion_retired`; the pool's Ur-Dragon decks keep their Rivaz use, and JD's `urdragon`
 //! seat, where Scion is the commander, has `urdragon_options` below):
 //! before combat on its own turn, with {2} spare and Scion able to attack, become Ancient Copper Dragon (a d20 of Treasures when it
 //! connects); with Copper gone and a Treasure to feed it, Korvold. Prismari is fetched only as a step of the storm line
@@ -148,7 +148,7 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     Ok(true)
 }
 
-/// the AI's Scion activation (deck `scion`): precombat on its own turn, Scion untapped and able to attack, {2}
+/// the AI's Scion activation (deck `scion_retired`): precombat on its own turn, Scion untapped and able to attack, {2}
 /// spare: Ancient Copper Dragon (its combat damage makes a d20 of Treasures); with Copper gone and a Treasure for
 /// Korvold's attack trigger to sacrifice, Korvold (a card per sacrifice). Prismari only as a step of the storm line.
 pub fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {

@@ -1,4 +1,4 @@
-# Scion of the Ur-Dragon (key scion): findings
+# Scion of the Ur-Dragon (key scion_retired): findings
 
 The deck's living list of strengths, weaknesses and what was tested. Scion plays Tier 6 (cEDH) only. List v1 (the
 EDHTop16 consensus list, `rust/agents/scion-v1-list.txt`) is the baseline every later version is measured against.

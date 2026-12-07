@@ -118,7 +118,7 @@ pub fn style(g: &Game, key: &str) -> Style {
 /// deck: the default temperature and aggression (its attacks are Scion's own, for
 /// Copper Dragon's Treasures), and less caution than the pool's 0.5, so it spends its mana on its plan instead of
 /// passing with a counterspell up.
-pub const T6_JD_STYLES: [(&str, Style); 1] = [("scion", st(1.0, 0.6, 0.35))];
+pub const T6_JD_STYLES: [(&str, Style); 1] = [("scion_retired", st(1.0, 0.6, 0.35))];
 
 /// the built-in style: your deck's, or the outside deck's configured one, or the pool default
 pub fn base_style(key: &str) -> Style {

@@ -13,7 +13,7 @@ approved a planner as the real fix. The Tier 6 table's calibration is step 3, no
 
 ## What to build
 
-A new module, `sim-core/src/ai/planner.rs`. It is used only for decks in `t6_plans::T6_KEYS`, which includes `scion`,
+A new module, `sim-core/src/ai/planner.rs`. It is used only for decks in `t6_plans::T6_KEYS`, which includes `scion_retired`,
 and can be switched off with a settings knob (env `PLANNER=0` and `[ai] planner = false` in a knobs file).
 
 1. **The goals** are the catalogued lines (`impls/combos.rs`): their pieces, `ready_lines`, `audit_ready`,

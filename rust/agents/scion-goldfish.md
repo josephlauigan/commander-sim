@@ -1,4 +1,4 @@
-# Brief: the `scion` deck key, a goldfish mode, and Scion of the Ur-Dragon's dragon line
+# Brief: the `scion_retired` deck key, a goldfish mode, and Scion of the Ur-Dragon's dragon line
 
 Work in a git worktree of this repository on a new branch `scion-goldfish` from `scion-goldfish-brief`, the branch
 that holds this brief and the v1 list
@@ -18,7 +18,7 @@ speed target the simulator must measure:
 The simulator can't measure any of this today:
 
 1. There is no goldfish mode: every run seats three pool decks.
-2. There is no `scion` deck key.
+2. There is no `scion_retired` deck key.
 3. Scion's own ability isn't modeled. `impls/t45_urdragon.rs` models only its Rivaz use (a Dragon into the graveyard;
    "Left out: Scion becoming a copy"). Prismari, the Inspiration is not in `data/cards.json`. Ancient Copper Dragon's
    Treasures are card code (`copper_damage`) that fires only when the attacker is the Copper Dragon permanent itself.
@@ -48,7 +48,7 @@ This task adds all three and measures the baseline. It does not design the deck:
 5. **Tests:** the inert seats never act (no action by seats 2-4 in a goldfish game's log); the same seed gives the
    same output.
 
-## Part 2: the `scion` deck key
+## Part 2: the `scion_retired` deck key
 
 1. **The list:** `rust/agents/scion-v1-list.txt` (lines starting `//` are comments). It is v1, the consensus list
    built from EDHTop16 data, and the baseline every later version is measured against. Write
@@ -101,19 +101,19 @@ Do:
    Add each real kill to the combo catalogue in the existing style (`impls/t6_combos_*.rs`), with a test. A line the
    cards don't support stays out, and an activation that only makes mana or cards is an engine, not a combo. The
    existing Breach + Lion's Eye Diamond + Brain Freeze and Thassa's Oracle lines are already catalogued; check that
-   the `scion` seat finds them.
+   the `scion_retired` seat finds them.
 5. **Tests**, one per behaviour: the copy and its end at cleanup; the lost ability; stacked activations; Prismari's
    storm on a ritual; Brain Freeze's two storm triggers; Copper Dragon's Treasures when Scion is the copy; Korvold's
    draws when Scion is the copy; the ward on Prismari.
 
 ## Measure
 
-Record everything in a new `audit/scion/FINDINGS.md` (the deck's living findings file, like the others) with raw
-output in `audit/scion/<date>-baseline/`:
+Record everything in a new `audit/scion_retired/FINDINGS.md` (the deck's living findings file, like the others) with raw
+output in `audit/scion_retired/<date>-baseline/`:
 
-1. Goldfish, 2,000 games, seed 500000, look-ahead AI: `scion` and the six Tier 6 pool decks (their kill turns are
+1. Goldfish, 2,000 games, seed 500000, look-ahead AI: `scion_retired` and the six Tier 6 pool decks (their kill turns are
    the reference for the clock to beat).
-2. The same for `scion` with `--ai adaptive`, so later quick reads can be compared.
+2. The same for `scion_retired` with `--ai adaptive`, so later quick reads can be compared.
 3. `commander-sim --deck scion --pool t6 --games 2000` (loose, look-ahead). Label it comparative only, as
    `audit/godo/FINDINGS.md` does: the Tier 6 table wins at a median round of 9 against about 7 in real games, so it
    flatters fast decks.
@@ -142,7 +142,7 @@ output in `audit/scion/<date>-baseline/`:
 - **Before you finish:** `cargo test --release --no-fail-fast` passes, `cargo build --release --all-targets` has no
   warnings, and `cardgen export` leaves `data/` unchanged.
 - **Report** in your final reply, 15 lines or fewer, with details in `rust/agents/report-scion-goldfish.md`:
-  - the goldfish numbers for `scion` and the six Tier 6 decks (median kill turn, % by turns 2 and 3, protection share);
+  - the goldfish numbers for `scion_retired` and the six Tier 6 decks (median kill turn, % by turns 2 and 3, protection share);
   - each Scion line found, with its sequence and whether it is catalogued;
   - the cards that are not Full, and the shared-file changes;
   - anything JD must decide.

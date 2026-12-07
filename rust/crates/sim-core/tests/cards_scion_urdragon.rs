@@ -207,7 +207,10 @@ fn brass_copy_returns_creatures_when_it_connects() {
     sim_core::engine::combat::resolve_combat(&mut g, P0, &[s], P1, &[]).unwrap();
     assert_eq!(g.player(P1).life, l1 - 7);
     assert!(!g.player(P1).gy.contains(&elves), "the Elves left the graveyard");
-    assert!(g.player(P0).perms.iter().any(|&m| &*g.perm(m).name == "Llanowar Elves"), "and came back under Scion's controller");
+    assert!(
+        g.player(P0).perms.iter().any(|&m| &*g.perm(m).name == "Llanowar Elves"),
+        "and came back under Scion's controller"
+    );
 }
 
 #[test]
@@ -395,9 +398,13 @@ fn a_legendary_card_scion_copies_is_not_reanimated_or_rivaz_cast_that_turn() {
 
 // ------------------------------------------------------------------ other decks unchanged
 #[test]
-fn the_scion_seat_is_unchanged() {
-    let mut g =
-        table(&["scion", "kraum-tymna-blue-breach-midrange", "dack-fayden-white-stax", "kinnan-bonder-mana-combo"]);
+fn the_scion_retired_seat_is_unchanged() {
+    let mut g = table(&[
+        "scion_retired",
+        "kraum-tymna-blue-breach-midrange",
+        "dack-fayden-white-stax",
+        "kinnan-bonder-mana-combo",
+    ]);
     lands(&mut g, P0, "Badlands", 2, false);
     let s = perm(&mut g, P0, SCION);
     g.perm_mut(s).is_cmd = true;

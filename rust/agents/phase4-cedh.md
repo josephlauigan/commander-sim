@@ -32,7 +32,7 @@ PR 1 moved chulane, yawgmoth, kaalia and light-paws to plan files (hand code del
 4. **The cEDH decks, one at a time** (`impls/t6_plan_*.rs` + `t6_plans.rs`: scion, dack, kinnan, kraum,
    rograkh_silas, rograkh_thrasios, sisay; skip godo, which isn't seated): plan file, paired test on t6 (2000 games
    per arm, same seeds), delete the hand plan code where level or better, keep it where worse with the reason.
-   Start with scion (only a `keep` rule). Note: `scion` is JD's deck; its pair is against its own tier t6 only.
+   Start with scion (only a `keep` rule). Note: `scion_retired` is JD's deck; its pair is against its own tier t6 only.
 5. Commit after each deck; update `audit/phase4/plans-handoff.md`'s deck table each time.
 
 ## Checks

@@ -6,7 +6,7 @@ the cEDH decks kill at a median own turn of 7-10?
 Sources:
 - `architecture-review.md`: code reading, file:line evidence.
 - `loss-accounting.md`: goldfish counters, 2,000 games for each of the seven Tier 6 decks, plus 30 traced games.
-- `audit/scion/FINDINGS.md`: the two bugs found on 2026-10-27.
+- `audit/scion_retired/FINDINGS.md`: the two bugs found on 2026-10-27.
 
 The main session checked the review's key claims against the code: ritual priorities, `must_option`, `strength`, and
 the cleanup discard.
