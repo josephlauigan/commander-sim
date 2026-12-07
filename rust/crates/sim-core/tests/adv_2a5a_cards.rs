@@ -487,7 +487,6 @@ fn bowmasters_one_damage_cannot_kill_a_target_that_grew_in_response() {
 
 // Accepted L4 defers the UI for retargeting, but promises to honor changed stack mirrors.
 #[test]
-#[ignore = "BUG: changed ctx.face is ignored at resolution (T-tgt mirror contract; CR 608.2b)"]
 fn changed_player_mirror_is_written_back_to_the_trigger_choice() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Sanguine Bond");
@@ -609,7 +608,6 @@ fn a_new_ward_is_paid_at_resolution_under_accepted_limit_l3() {
     clean(&g);
 }
 #[test]
-#[ignore = "BUG: EtbOnce ignores its changed target mirror (T-tgt mirror contract; CR 608.2b)"]
 fn etb_once_honors_a_changed_permanent_target_mirror() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Shriekmaw");

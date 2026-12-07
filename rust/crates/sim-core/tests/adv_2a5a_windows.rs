@@ -123,7 +123,6 @@ fn permanent_mirror_retarget_is_honored_on_the_original() {
     assert_eq!(HITS.with(|x| x.borrow().clone()), vec![new]);
 }
 #[test]
-#[ignore = "BUG: copy uses stale Trigger.choice after the original stack mirror is retargeted (CR 707.10)"]
 fn copy_after_permanent_mirror_retarget_keeps_the_changed_target() {
     let mut g = setup(true, false);
     let src = put(&mut g, P0, "Sol Ring");

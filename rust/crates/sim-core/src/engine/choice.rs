@@ -105,6 +105,38 @@ impl TrigChoice {
     pub fn first_player(&self) -> Option<PlayerId> {
         self.targets.iter().find_map(|&(_, t)| if let Tgt::Player(q) = t { Some(q) } else { None })
     }
+    /// A target a responder changed while the item waited (`StackItem::ctx.target` and `ctx.face` are the choice's first
+    /// permanent and first player, as the item went on the stack) is the choice now (CR 608.2b). A changed permanent
+    /// replaces the first permanent target, a changed player the first player target; where the choice named only the
+    /// other kind, the target changes kind.
+    pub fn sync_mirror(&mut self, perm: Option<PermId>, face: Option<PlayerId>) {
+        let (was_perm, was_face) = (self.first_perm(), self.first_player());
+        let first = |ts: &mut Vec<(u8, Tgt)>, perm: bool| -> Option<usize> {
+            ts.iter().position(|(_, t)| matches!(t, Tgt::Perm(_)) == perm && matches!(t, Tgt::Perm(_) | Tgt::Player(_)))
+        };
+        if perm != was_perm
+            && let Some(m) = perm
+        {
+            if let Some(i) = first(&mut self.targets, true) {
+                self.targets[i].1 = Tgt::Perm(m);
+            } else if face != was_face && face.is_none()
+                && let Some(i) = first(&mut self.targets, false)
+            {
+                self.targets[i].1 = Tgt::Perm(m); // the player it named became a permanent
+            }
+        }
+        if face != was_face
+            && let Some(q) = face
+        {
+            if let Some(i) = first(&mut self.targets, false) {
+                self.targets[i].1 = Tgt::Player(q);
+            } else if perm.is_none()
+                && let Some(i) = first(&mut self.targets, true)
+            {
+                self.targets[i].1 = Tgt::Player(q); // the permanent it named became a player
+            }
+        }
+    }
     /// the target at the end of a name: " -> Sol Ring (P2)"
     pub fn describe(&self, g: &Game, viewer: PlayerId) -> String {
         let v: Vec<String> = self.targets.iter().map(|&(_, t)| describe(g, viewer, t)).collect();

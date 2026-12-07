@@ -945,6 +945,10 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
             let copies = take_copies(g, id);
             let countered = item(g, id).is_some_and(|it| it.countered);
             let aimed = item(g, id).and_then(|it| it.ctx.target);
+            let mut t = t;
+            if let (Some(c), Some(it)) = (t.choice.as_mut(), item(g, id)) {
+                c.sync_mirror(it.ctx.target, it.ctx.face); // an enters trigger's changed target (before its copies read it)
+            }
             remove_item(g, id);
             for _ in 0..copies {
                 run_copy(g, &t)?; // Camera copies resolve before the original (choosing targets anew)
@@ -1016,13 +1020,17 @@ fn trigger_window_out(
             }
             let first = g.active.unwrap_or(p);
             priority(g, cur, first)?;
-            if let Some(t) = item(g, cur).and_then(|it| it.ctx.trigger.clone()) {
+            let mirror = item(g, cur).map(|it| (it.ctx.target, it.ctx.face));
+            if let Some(mut t) = item(g, cur).and_then(|it| it.ctx.trigger.clone()) {
+                // a copy has the original's targets as they are now, a changed one included (CR 707.10)
+                if let (Some(c), Some((perm, face))) = (t.choice.as_mut(), mirror) {
+                    c.sync_mirror(perm, face);
+                }
                 for _ in 0..take_copies(g, cur) {
                     run_copy(g, &t)?; // each copy resolves before the original
                 }
             }
             let countered = item(g, cur).is_some_and(|it| it.countered);
-            let mirror = item(g, cur).map(|it| (it.ctx.target, it.ctx.face));
             remove_item(g, cur);
             return Ok((!countered, mirror));
         }
@@ -1175,13 +1183,10 @@ fn window_choosing(
     if !ok {
         return Ok(None);
     }
-    // a target a responder changed while the item waited (Redirect Lightning, Deflecting Swat) is the choice now
-    if let Some((Some(m), _)) = mirror
-        && ch.first_perm().is_some_and(|f| f != m)
-        && spec.slots.first().is_some_and(|s| (s.legal)(g, crate::engine::choice::Tgt::Perm(m)))
-        && let Some(e) = ch.targets.iter_mut().find(|(_, t)| matches!(t, crate::engine::choice::Tgt::Perm(_)))
-    {
-        e.1 = crate::engine::choice::Tgt::Perm(m);
+    // a target a responder changed while the item waited (Redirect Lightning, Deflecting Swat) is the choice now; the
+    // recheck below drops it if it is not legal
+    if let Some((perm, face)) = mirror {
+        ch.sync_mirror(perm, face);
     }
     let before = ch.targets.len();
     if !spec.recheck(g, &mut ch) {
