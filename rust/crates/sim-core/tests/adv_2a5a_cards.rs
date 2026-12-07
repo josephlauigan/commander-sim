@@ -320,7 +320,6 @@ fn rankle_asks_three_yes_no_questions_only_at_push() {
 
 // The any-target helper must apply shroud to a controller's own creatures too (CR 702.18a).
 #[test]
-#[ignore = "BUG: any_target permits its controller to target a shrouded creature (CR 702.18a)"]
 fn any_target_does_not_allow_own_shrouded_creature() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Feast of Sanity");
