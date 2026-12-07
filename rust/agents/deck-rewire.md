@@ -22,14 +22,14 @@ your own judgement. Anything you can't do: stop that part, commit, and list it a
 ## Items (JD approved each)
 1. `data/my_decks.toml`: `thrasios` -> `file = "JD/tymna-thrasios-doomsday.md"`, `tiers = ["t6"]` (name, commanders, ident:
    check against the new list). `thanos` -> `file = "JD/thanos-artifacts-and-dragons.md"`, `tiers = ["t5"]`. Remove the
-   `karn` and `scion` keys. Then `./rust/target/release/cardgen export --offline` (decks.json, cards.json), and
+   `karn` and `urdragon` keys. Then `./rust/target/release/cardgen export --offline` (decks.json, cards.json), and
    regenerate `tests/fixtures/my_decks_parsed.json` the way the deck guard expects (find its generator / test).
 2. Move the four old lists to `decklists/pool/retired/` (git mv), fix paths in their notes, `decklists/CHANGELOG.md`, and
    `decklists/pool/README.md` (add a retirement line as for the others), `documents/testing-decks.md`, READMEs.
 3. Printings: `git mv` the two new files to `data/printings/thrasios.txt` and `data/printings/thanos.txt` (replacing the
    old ones); remove `karn.txt` and `urdragon.txt`. Check practice mode reads them (catalog / printings loader + its tests).
 4. Plans and Spellbook:
-   - Remove `data/plans/karn.toml`, `data/plans/scion.toml`, `data/spellbook/karn.json`, `data/spellbook/scion.json`.
+   - Remove `data/plans/karn.toml`, `data/plans/urdragon.toml`, `data/spellbook/karn.json`, `data/spellbook/urdragon.json`.
    - Rewrite `data/plans/thanos.toml` for the new list at t5. Its lines: Basalt Monolith + Rings of Brighthearth into
      Walking Ballista / Mystic Forge / Thrasios-style mana sinks in the list; Astral Dragon + Cursed Mirror with Terror of
      the Peaks; Thanos's power-up wipes. Read the pilot guide for the lines, and the existing plan-file format and
@@ -44,10 +44,10 @@ your own judgement. Anything you can't do: stop that part, commit, and list it a
    "retired 2026-11-05" line at the top of each FINDINGS. For thrasios and thanos: `git mv` the old FINDINGS.md to
    `FINDINGS-old-list.md` in the same folder and start a new `FINDINGS.md` (header: which list, tiers, "no sims yet").
    Fix any references to the moved paths.
-6. Code: remove code that only runs for the retired deck keys (`karn`, `scion`), as Ghave's was (JD's choice). Keep every
+6. Code: remove code that only runs for the retired deck keys (`karn`, `urdragon`), as Ghave's was (JD's choice). Keep every
    card model (the new Thanos and pool decks use many of these cards). Settings/knobs/CLI/report/practice catalog
-   references to the old keys go. `grep -rn '"karn"\|"scion"' rust/` lists ~45 files.
-7. Tests: about 45 test files seat `karn` / `scion` (and the old `thanos` / `thrasios` lists). Re-seat each so it still
+   references to the old keys go. `grep -rn '"karn"\|"urdragon"' rust/` lists ~45 files.
+7. Tests: about 45 test files seat `karn` / `urdragon` (and the old `thanos` / `thrasios` lists). Re-seat each so it still
    tests the same card or engine behaviour: on the new `thanos` (it has 27 Karn and 67 Ur-Dragon cards) or the new
    `thrasios` where the cards are there, else on a pool deck with them, else a `testkit::retired_decks` entry (it builds
    commander + basics only; extend it if a test needs a fuller list). No test may be deleted or weakened without a

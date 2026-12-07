@@ -1,12 +1,12 @@
 //! `--swap-commander "OLD=>NEW"` through the real binary: the refusals before any game, and one very small paired run
-//! (urdragon, Scion of the Ur-Dragon -> Karn, Gilded Guardian, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
+//! (scion, Scion of the Ur-Dragon -> Karn, Gilded Guardian, 8 games on t5) whose baseline must equal a plain run on the same seeds. The
 //! only game-playing here; the checks of the pairs themselves are unit tests in src/swapcmd.rs.
 
 use std::process::Command;
 
 const ARZAKON: &str = "Scion of the Ur-Dragon"; // the deck's commander
 const GOLEM: &str = "Relic of Sauron"; // a card of the 99
-const URDRAGON: &str = "Karn, Gilded Guardian"; // five colours, a legendary creature, Commander-legal, in no urdragon list
+const URDRAGON: &str = "Karn, Gilded Guardian"; // five colours, a legendary creature, Commander-legal, in no scion list
 
 fn sim(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_commander-sim")).args(args).output().expect("run commander-sim");

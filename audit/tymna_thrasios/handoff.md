@@ -4,10 +4,10 @@
 - Rename: deck key `thanos` (my_decks.toml, sim-cli decks/args/poolmode/report/goldfish tests, practice catalog/setup
   and tests, T6_KEYS in t6_plans.rs and t6stats.rs). Plan file data/plans/thanos.toml (now kyodai.toml; Scion's, with its style moved
   from ai::T6_JD_STYLES into `[style]`). data/spellbook/thanos.json (now kyodai.json) refetched (scripts/spellbook-fetch.sh).
-- Scion retired: list in decklists/pool/retired/, testkit seats `scion_retired` (its card tests: cards_scion.rs, goldfish
-  card code), "scion_retired" stays in T6_KEYS and T6_JD_STYLES as a test seat (like godo).
+- Scion retired: list in decklists/pool/retired/, testkit seats `scion` (its card tests: cards_scion.rs, goldfish
+  card code), "scion" stays in T6_KEYS and T6_JD_STYLES as a test seat (like godo).
 - Ur-Dragon: key `urdragon` (not `ur-dragon`: cardgen `--deck` matches by prefix, and the retired pool deck is
-  `ur-dragon-five-color-dragons`), tiers t5, plan file data/plans/scion.toml. Not in ai::MAIN_STYLES/jd_deck:
+  `ur-dragon-five-color-dragons`), tiers t5, plan file data/plans/urdragon.toml. Not in ai::MAIN_STYLES/jd_deck:
   it plays through the generic policy + plan file, and `combo_options` offers the catalogue Godo/Celebrant/Dualcaster
   lines.
 - Cards: Thanos power-up (impls/t6_thanos.rs; {C} pip support in mana::plan_pay), Kindred Dominance (sweepers.rs

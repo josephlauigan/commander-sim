@@ -8,7 +8,7 @@ cargo, one sim of yours at a time, in the background; check rc=0 on every run yo
 
 ## JD's decisions (2026-10-30)
 
-- **Rename the `scion_retired` deck key to `thanos`.** Thanos, the Mad Titan becomes JD's cEDH deck at **t6**, taking over
+- **Rename the `scion` deck key to `thanos`.** Thanos, the Mad Titan becomes JD's cEDH deck at **t6**, taking over
   Scion's seat, its plan file, its tests and its wiring. The list is `decklists/JD/thanos-five-colour-turbo.md`
   (Scion v1 minus Scion, Ancient Copper Dragon, Korvold and Prismari; plus Fierce Guardianship, Deflecting Swat and
   Deadly Rollick). Move the Scion list doc (`decklists/JD/scion-ur-dragon-turbo.md`) to `decklists/pool/retired/`. Keep
@@ -20,7 +20,7 @@ cargo, one sim of yours at a time, in the background; check rc=0 on every run yo
 
 ## Work
 
-1. **Survey:** every place `scion_retired` is wired, including catalog.rs, setup.rs, sim-cli (decks.rs, args.rs,
+1. **Survey:** every place `scion` is wired, including catalog.rs, setup.rs, sim-cli (decks.rs, args.rs,
    goldfish.rs, poolmode.rs, report.rs), ai/mod.rs, t6stats.rs, impls/t6_scion.rs, impls/t6_combos_scion.rs,
    impls/t6_plans.rs, data/plans/scion.toml, data/spellbook/scion.json, data/my_decks.toml and the tests. The
    precedent for retiring a deck is commits 79d92e6f, 74fbc0f5 and 2c2a08e9 (Sephiroth FS).

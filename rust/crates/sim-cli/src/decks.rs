@@ -210,6 +210,14 @@ pub fn structural_problems(cards: &[String], commander: &str, size: usize) -> Ve
     probs
 }
 
+/// Retired spelling of JD's current deck key.
+pub fn refused_key(key: &str) -> Option<&'static str> {
+    match key {
+        "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -244,13 +252,5 @@ mod tests {
         for d in &pool {
             assert!(structural_problems(&d.cards, &d.commander, 100).is_empty(), "{}", d.key);
         }
-    }
-}
-
-/// Retired spelling of JD's current deck key.
-pub fn refused_key(key: &str) -> Option<&'static str> {
-    match key {
-        "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
-        _ => None,
     }
 }

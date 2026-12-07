@@ -20,7 +20,7 @@ asking.
 - **Stay in your area.** Another agent is editing `decklists/` on another branch, so don't touch it.
 
 ## The combos
-Commander Spellbook finds these three in the rebuilt deck (`data/spellbook/scion.json`, `included`; read each
+Commander Spellbook finds these three in the rebuilt deck (`data/spellbook/urdragon.json`, `included`; read each
 variant's `cards`, `results`, `prerequisites` and `requires` there). Work out each loop's exact sequence from the
 cards' Oracle text (`data/scryfall_cache.json`) and check it against the Spellbook entry:
 
@@ -45,7 +45,7 @@ cards' Oracle text (`data/scryfall_cache.json`) and check it against the Spellbo
    
    Put the three entries in a new file `rust/crates/sim-core/src/impls/t45_urdragon_combos.rs`, registered with
    `.chain(...)` in `combos.rs` and in `impls/mod.rs`.
-2. **The plan file.** Add three `[[line]]` entries to `data/plans/scion.toml`, one per combo, with
+2. **The plan file.** Add three `[[line]]` entries to `data/plans/urdragon.toml`, one per combo, with
    `combo = "<exact catalogue name>"`, so the tutors hunt the first missing piece. Put them ahead of the value lines,
    best first. Add `[[wish]]` or `[[prio]]` rules only where a piece needs them (e.g. hold Cursed Mirror until Astral
    Dragon can follow). Also update the comment in that file that names the deck document: it is being renamed

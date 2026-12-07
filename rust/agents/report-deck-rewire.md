@@ -50,7 +50,7 @@ Practice reads `data/printings/<key>.txt`; its tests pass.
 - sim-core: `ai/mod.rs` (MAIN_STYLES, jd_deck, HAND_DELETED), `settings.rs` cthresh, `engine/cast.rs` commander
   importance, `impls/rules.rs` CTHRESH, `impls/combos.rs` (two `key != "karn"` gates), Karn's `search_bonus` and its
   three uses in `ai/search.rs` (`deck_extras` kept as a zero stub: `adapt_rollouts` and `pick_with` take a slice),
-  `milestone("karn")` in `impls/karn.rs`, `t45_urdragon.rs` `scion_options` gate now `"scion_retired"` only.
+  `milestone("karn")` in `impls/karn.rs`, `t45_urdragon.rs` `scion_options` gate now `"scion"` only.
 - `data/card_overrides.toml`: Ephemerate's tag `ephemerate` dropped (no such engine tag; the override began applying
   once no JD deck hand-tags Ephemerate); its cards.json entry is unchanged except the source field.
 - Tests removed with the code: the `milestone("karn")` assertion in `cards_karn::karn_adds_one_colourless_per_artifact_at_upkeep`;
@@ -65,7 +65,7 @@ Practice reads `data/printings/<key>.txt`; its tests pass.
   `practice_trigger_probe`, practice `http_catalog`, `app_entry`, `http_server`, `server_fake`, sim-cli `decks.rs`,
   `realism.rs` (`--deck karn` -> `thanos`).
 - practice `play_bot_games` Bot answers "mode" requests (The Mightstone and Weakstone) with Pick(0) (fixture limit).
-- `testkit::retired_decks` gained "karn" and "scion" seats built from the real retired lists (`listed(...)`, as
+- `testkit::retired_decks` gained "karn" and "urdragon" seats built from the real retired lists (`listed(...)`, as
   omnath, godo, scion); a dead shadowed "thrasios" commander-plus-basics entry dropped. The other karn/urdragon tests
   are unchanged (NEEDS JD 1).
 

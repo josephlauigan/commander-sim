@@ -54,7 +54,7 @@ Tests:
 
 Docs: README main commands and `--help`.
 
-## Part 2: the `scion_retired` key
+## Part 2: the `scion` key
 
 The deck:
 - `decklists/JD/scion-ur-dragon-turbo.md` uses the pool-file layout: Commander line, Game Changers (20), a short v1
@@ -102,7 +102,7 @@ the documents/how-it-works.md Tier 6 plan paragraph.
   uses.
 - Ward—Pay 5 life applies to opponents' removal spells. At 5 life or less the removal is countered.
 
-**The Scion AI** (deck `scion_retired` only):
+**The Scion AI** (deck `scion` only):
 - Before combat, if Scion is untapped and not summoning sick and {2} is spare, it becomes Ancient Copper Dragon.
 - If Copper is gone and there is a Treasure to sacrifice, it becomes Korvold.
 - Prismari is fetched only as the first step of the storm line.
@@ -136,7 +136,7 @@ ward; the Prismari line wins; the Prismari line needs Scion; the scion seat find
 - state.rs: `DataKey::ScionCopy`.
 - t6stats.rs: `goldfish::mark_go`, and scion in T6_KEYS.
 - combos.rs: the new line is chained at the end of `all()`.
-- t45_urdragon.rs: the gate on deck key `scion_retired`.
+- t45_urdragon.rs: the gate on deck key `scion`.
 - alela.rs: `set_face` is now `pub(crate)`.
 - ai/mod.rs: `T6_JD_STYLES`.
 - impls/t6_plans.rs, impls/mod.rs and lib.rs: module wiring and the dispatch.
@@ -195,7 +195,7 @@ By the agent:
    switches off the Veil of Summer response, and MAIN_STYLES and jd_deck would switch off the combo lines.
 7. **The copy ends at the start of the next turn**, as Mirage Mirror's does, rather than literally at cleanup.
 8. **zones.rs: a copied commander goes to the command zone.** Rules-correct and needed for Scion.
-9. **The Scion AI is gated on deck key `scion_retired`.** The Ur-Dragon pool deck is unchanged.
+9. **The Scion AI is gated on deck key `scion`.** The Ur-Dragon pool deck is unchanged.
 10. **The catalogued line uses Manamorphose, not a ritual.** Only Manamorphose makes blue.
 11. **Prismari's Brain Freeze copies target after the original's own storm copies**, so they don't mill the same
     players twice.

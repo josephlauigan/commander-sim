@@ -101,6 +101,8 @@ fn retired_decks() -> Vec<RawDeck> {
         // JD's Karn and Ur-Dragon decks, retired 2026-11-05 (their cards went to the new Thanos deck and the binder): the
         // tests of their card code still seat them with their real lists (decklists/pool/retired/); no deck AI or plan
         // keys on these keys any more
+        // (the `scion` entry below is shadowed by the live deck: decks() puts JD's decks first and deck() takes the first
+        // match, so it is never seated)
         listed(
             "karn",
             "Karn",

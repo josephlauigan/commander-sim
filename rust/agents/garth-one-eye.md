@@ -50,7 +50,7 @@ generated JSON committed.
 2. Implement Garth's ability in a **new file** `rust/crates/sim-core/src/impls/garth.rs`, registered in
    `impls/mod.rs`. Track chosen names per Garth permanent. Reuse existing machinery (`impls/common.rs`, copy and
    cast paths) rather than copying it.
-3. **AI.** JD's `scion` seat plays the generic policy plus `data/plans/scion.toml`, which another branch is
+3. **AI.** JD's `urdragon` seat plays the generic policy plus `data/plans/urdragon.toml`, which another branch is
    rewriting; don't edit plan files. Give Garth an options hook that picks sensibly:
    - Black Lotus when the extra three mana enables a better play this turn, or there's nothing better.
    - Braingeyser when X is at least 3 with spare mana.
@@ -68,7 +68,7 @@ generated JSON committed.
 
 ## Finish
 - **Checks:** `cargo test --release` (from `rust/`, under the cap) passes, except the known
-  `every_plan_file_fits_its_deck` failure for `scion` (fixed on another branch). `cargo build --release
+  `every_plan_file_fits_its_deck` failure for `urdragon` (fixed on another branch). `cargo build --release
   --all-targets` has no warnings.
 - **Commits:** everything committed, with `rust/agents/handoff-garth-one-eye.md` kept current while you work.
 - **Full report** in `rust/agents/report-garth-one-eye.md`: cards, engine changes and every shared file touched, and

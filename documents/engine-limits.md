@@ -232,7 +232,7 @@ Trigger order and timing:
   `git show urdragon-ur-attack-fix:audit/urdragon/FINDINGS.md` (2026-11-26 entry).
 - UD-L1 - the attack narrowing is made when the attack trigger is dispatched, not at the declaration, so attack payloads written as
   inline code or compiled DSL triggers (`combat.rs:687-709`) can act before it; rare in this deck. Decks: scion. Status: accepted
-  by JD 2026-11-26 (on the unmerged branch `urdragon-ur-attack-fix`, audit/scion/FINDINGS.md:160). Source: that branch's FINDINGS.
+  by JD 2026-11-26 (on the unmerged branch `urdragon-ur-attack-fix`, audit/urdragon/FINDINGS.md:160). Source: that branch's FINDINGS.
 - UD-L2 - a Firebender Ascension copy of the trigger recomputes the narrowing when the Ascension's own trigger resolves, instead of
   copying the original trigger's list (two ignored tests). Decks: scion. Status: accepted by JD 2026-11-26 (same source). Source: that
   branch's FINDINGS:160; commit 8489d74b.

@@ -63,7 +63,7 @@ Frequency rank (1 = every TP resolution, 4 = unreachable with today's lists). "R
 
 No deck that reads these is seated against a TP deck, or no current list plays the card.
 - Land Tax, Gift of Estates and friends: `impls/bulk_white.rs:1167-1170`, `impls/t1.rs:1303-1306`, `impls/rules2.rs:336-345`. Aurelia's Land Tax only counts its own opponents.
-- Land targeting: `impls/lands.rs:465-491` (Ghost Quarter, Tectonic Edge: `best_key_land`, `ld_land_options`), `impls/fixes.rs:49-60` (`best_opp_land`), `impls/fixes.rs:365-370` (Decimate: scion, never seated with arzakon).
+- Land targeting: `impls/lands.rs:465-491` (Ghost Quarter, Tectonic Edge: `best_key_land`, `ld_land_options`), `impls/fixes.rs:49-60` (`best_opp_land`), `impls/fixes.rs:365-370` (Decimate: urdragon, never seated with arzakon).
 - `impls/t3_korvold.rs:638-662`: Pox is implemented but no list plays it.
 - Retired or other-tier cards: `impls/mine.rs:944-1005` (Kefka's ruin, a retired deck), `engine/turn.rs:720-724` (Tabernacle: only dack has it, and dack has no TP), `impls/t45_chulane_kinnan.rs:219`, `impls/t6_legends2.rs:283`, `impls/t6_redirects.rs:203`, `impls/partials.rs:1559-1607`, `impls/t45_winota.rs:646-650`, `impls/t6_lands.rs:412`, `impls/t3_aurelia.rs:351`.
 - Landwalk and evasion checks against a defender: `impls/bulk_blue.rs:57`, `impls/t6_counters.rs:62`, `impls/t45_krenko.rs:240`, `impls/cloud.rs:243`, `impls/tymna_cards.rs:1273`, `engine/combat.rs:142-148`. Combat damage to a TP player is prevented anyway.
