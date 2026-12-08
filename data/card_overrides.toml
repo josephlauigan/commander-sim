@@ -10793,3 +10793,18 @@ note = "returns up to two creature cards from your graveyard to your hand (two r
 tags = ""
 dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [[{ do = "destroy", what = { sel = "target", filter = { type = "creature", subtype = "cleric" }, upto = false } }], [{ do = "regrow", filter = { subtype = "cleric" }, from = "yours" }], [{ do = "lose_life", n = 2, who = "target_player" }]] }] }]
 note = "destroy target Cleric, return a Cleric card from your graveyard to your hand, or target player loses 2 life (the compiler had left both Cleric modes without their filter)"
+
+["Village Bell-Ringer"]
+paths_ok = "compiled: the enters trigger (untap all creatures you control); card code: the AI's cast timing for the flash creature (hand_options, impls/emiel_cards.rs), not the effect"
+status = "Full"
+note = "1/4 flash Human Scout. When it enters, untap all creatures you control (compiled enters trigger: a stack trigger, so the table may respond, Elesh Norn and Hushbringer blank it, Panharmonicon doubles it; the creatures are those you control as it resolves, a phased-out one is left alone, an opponent's never untap; untapping does not end summoning sickness, so a creature that came under your control this turn still cannot pay {T}). A blink with Emiel the Blessed, or a copy, triggers it again. The AI casts it in its own main phase when its tapped mana creatures would refund the {3} (their mana at least {3}) and, after combat, when two or more of its creatures are tapped; otherwise the generic end-of-turn flash window casts it (impls/emiel_cards.rs). Practice mode: no choice on the trigger (it is not a may)"
+
+["Eyeless Watcher"]
+paths_ok = "compiled: the two Scion tokens; devoid: cards.rs (CardDef.colors empty in every zone)"
+status = "Full"
+note = "1/1 devoid Eldrazi Drone ({3}{G}). Devoid makes it colourless in every zone (CR 702.114a): Natural Order, Green Sun's Zenith and the GSZ planner never find it, it cannot be sacrificed to Natural Order, and it adds no colour to Bloom Tender or Faeburrow Elder; its colour identity stays G. When it enters, create two 1/1 colourless Eldrazi Scion tokens with 'Sacrifice this token: Add {C}' (compiled enters trigger; doublers apply: Doubling Season or Parallel Lives 4, both 8; one creature entering per token for Emiel the Blessed, Trostani and Aura Shards). A Scion can be sacrificed for {C} while summoning sick (no {T}); the mana is colourless, so it pays generic costs such as Emiel's {3} but never {G/W}, {G}{G}{G} or Gavony Township"
+
+["Kozilek's Predator"]
+paths_ok = "compiled: the two Spawn tokens"
+status = "Full"
+note = "3/3 green Eldrazi Drone ({3}{G}, not devoid). When it enters, create two 0/1 colourless Eldrazi Spawn tokens with 'Sacrifice this token: Add {C}' (compiled enters trigger; doublers apply: Doubling Season or Parallel Lives 4, both 8; one creature entering per token for Emiel the Blessed, Trostani and Aura Shards). A Spawn can be sacrificed for {C} while summoning sick; the mana is colourless, so it pays generic costs but never {G/W} or {G}{G}{G}. Natural Order and Green Sun's Zenith can find it (X = 4)"
