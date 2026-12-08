@@ -791,3 +791,36 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
   Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_thrasios, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
   `spellbook.rs`). Source: audit/emet_selch/FINDINGS.md:479; audit/karn_reforged/FINDINGS.md:64.
+
+## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
+
+Found while modelling Village Bell-Ringer, Eyeless Watcher and Kozilek's Predator for the Emiel Bracket 4 list (key `trostani` until the
+rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_cards.rs`, `adv_emiel_interactions.rs`, `adv_emiel_loops.rs`.
+
+- EM-L1 - Emiel's blink loops end because the AI's use of any compiled mana-cost ability is capped at three a round for each source
+  (`dsl::activated_utility`, `act_uses`), not by a rule of their own: Emiel + Bell-Ringer, Watcher or Predator blinks at most three times a
+  turn, so a loop that is infinite on paper makes finitely many tokens, life, counters or mana in the sim, and with Guardian Project three
+  draws a turn at most (no deck-out in the test). The brief's "no cap" reading was wrong; no lower cap was added. A person is uncapped.
+  Decks: Emiel list. Status: proposed (JD picks: keep 3, or a smaller Emiel-only cap, or combo lines). Source: `adv_emiel_loops.rs`.
+- EM-L2 - Emiel's AI pays {G/W} for every creature and token that enters (JD decided 2026-12-07 to record it, not change it). With
+  Craterhoof Behemoth in hand and exactly {G}{G}{G} + {5}, Predator and its two Spawn take all three Forests and Craterhoof cannot be cast.
+  Decks: Emiel list. Status: proposed. Source: `adv_emiel_interactions.rs` (`emiel_policy_spends_the_green_a_finisher_needs`).
+- EM-L3 - the AI's Aura Shards destroys only an opposing permanent it values at 1 or more (`pval`): it picks the highest-valued target and stops when that is
+  below 1 (in a scratch run with Sol Ring, Mind Stone and Arcane Signet against three Aura Shards triggers it destroyed only Mind Stone),
+  so the AI can leave useful rocks, and an opposing Treasure is a counter on the player, not a permanent, so it is never
+  hit. A person chooses any artifact or enchantment, and may decline. Decks: Emiel list. Status: proposed. Source:
+  `adv_emiel_interactions.rs` (`aura_shards_cannot_hit_an_opposing_treasure`).
+- EM-L4 - in practice mode, declining the first Aura Shards trigger of a batch of tokens ends the rest of that batch (the rules ask for each
+  trigger on its own). Decks: Emiel list, a person's seat only. Status: proposed. Source: `engine/zones.rs` `shards_trigger`.
+- EM-L5 - Dionus's once-a-turn untap is kept per Elf (`once_per_turn("dionus_{elf}")`), so blinking Dionus with Emiel gives no second untap.
+  Whether the rules reset it is JD's open ruling; the line "Emiel + Dionus + Elves" is therefore not playable by the sim. The AI also never
+  blinks Dionus (no enters value). Decks: Emiel list. Status: open (ruling pending). Source: `blinking_dionus_does_not_give_an_elf_a_second_untap`.
+- EM-L6 - no combo lines exist for Emiel + Bell-Ringer, Emiel + Watcher or Predator + a doubler, so the sim measures the fair game only; the
+  AI blinks the creature with the best enters value, three times at most, and never plans the loop as a win. Decks: Emiel list. Status:
+  proposed (JD's decision 2026-12-07: records and a cap, not combo lines). Source: `adv_emiel_loops.rs`.
+- EM-L7 - the AI casts Village Bell-Ringer in its main phase only when its tapped mana creatures would refund {3} or more (either main
+  phase) or, after combat, when two or more of its creatures are tapped; otherwise the generic end-of-turn flash window casts it. It does
+  not hold the Ringer for a loop or to answer a combat trick. Decks: Emiel list. Status: proposed. Source: `cards_emiel_cards.rs`.
+- EM-L8 - the devoid fix (colourless in every zone) also changes every other devoid card: see the handoff's "Engine drift". JD accepted the
+  Sowing Mycospawn change (Green Sun's Zenith can no longer find it) as a rules correction 2026-12-07. Status: accepted for that card; the
+  rest listed for JD.
