@@ -21,7 +21,7 @@ sacrifice (Victimize, Diabolic Intent, Lash of the Balrog, Ritual of the Machine
 Liliana the Repentant's mill, and to give the Skullclamp its draws.
 It is weak to graveyard hate and exile effects (Emet-Selch casts from the graveyard too), to counterspells aimed at the
 enablers before the engine runs, to a table that kills Emet-Selch and the creature enablers faster than they can be
-replaced, to decks that punish the life the deck pays (Night's Whisper, Sign in Blood, Read the Bones, Infernal Grasp,
+replaced, to decks that punish the life the deck pays (Night's Whisper, Sign in Blood, Read the Bones,
 Toxic Deluge, Bolas's Citadel, the fetchlands), and, because Liliana mills every time a creature or planeswalker enters, to a
 long game in which she stays out (see "Liliana the Repentant and the library").
 
@@ -46,12 +46,12 @@ long game in which she stays out (see "Liliana the Repentant and the library").
   The reliable ones on an opponent's turn are Underworld Dreams or Ob Nixilis at their draw step, Leechridden Swamp at
   their end step, and an instant drain with {B} open. Keep one of them ready before you pass the turn.
 - **The {2} discount takes generic mana off the total cost, and nothing else.** From the graveyard Damnation costs
-  {B}{B}, Toxic Deluge {B}, Extinguish the Light {B}{B}, Infernal Grasp, Go for the Throat, Feed the Swarm, Night's Whisper,
+  {B}{B}, Toxic Deluge {B}, Extinguish the Light {B}{B}, Go for the Throat, Feed the Swarm, Night's Whisper,
   Read the Bones, Bitter Triumph, Unmarked Grave and Victimize {B} each, Yawgmoth's Will {B}, Intuition {U}, Fact or Fiction
   {1}{U}, Forbidden Alchemy {U}, Donate {U}, Arcane Denial {U}, Mindbreak Trap {U}{U}, Rewrite Regrets {1}{B}, Hazel's
   Nocturne {1}{B} and Dismember {B/P}{B/P}. Baleful Mastery costs {B} through its alternative cost (the opponent draws a
   card) and {1}{B} at full price. X counts as generic mana: Exsanguinate cast for X costs {X-2} plus {B}{B}, and never less
-  than {B}{B}; Torment of Hailfire the same. A spell with no generic mana in its cost (Dark Ritual, Fatal Push, Unearth,
+  than {B}{B}; Torment of Hailfire the same. A spell with no generic mana in its cost (Dark Ritual, Cut Down, Fatal Push, Unearth,
   the one-mana drains, Sign in Blood, Drown in the Loch) costs what it did. The discount is on casting only, and it applies
   to every way of casting from the graveyard: his trigger, Snapcaster Mage, Dralnu, Vohar, Yawgmoth's Will, flashback and
   escape. It reduces creature spells too: Rona cast from the graveyard (by discarding two cards) costs {U}{B}{B}, and Woe
@@ -61,7 +61,7 @@ long game in which she stays out (see "Liliana the Repentant and the library").
   spell from hand when it does its job there; the graveyard holds it afterwards for his recast. Intuition, Fact or
   Fiction, Forbidden Alchemy and Unmarked Grave put ammunition there without casting it, so his recast is
   a free extra copy. The best recasts are the cheap ones that do a job again: Toxic Deluge ({B}), Damnation ({B}{B}),
-  Infernal Grasp ({B}), Yawgmoth's Will ({B}), Night's Whisper ({B}), Intuition ({U}) and a big Exsanguinate.
+  Yawgmoth's Will ({B}), Night's Whisper ({B}), Intuition ({U}) and a big Exsanguinate.
 - **Each recast is exiled, so each card gets one graveyard cast.** Every route (his trigger, Snapcaster Mage, Dralnu,
   Vohar, Yawgmoth's Will, flashback) exiles the card, so cast it from the route that suits its timing, not from several.
 - **He is a creature, and the deck's sweepers kill him.** Damnation destroys him with the rest; Toxic Deluge for X of 3 or
@@ -152,10 +152,11 @@ and 35 lands. Its mana values are 12 at 1, 21 at 2, 15 at 3, 11 at 4, 3 at 5 and
     unless you discard an artifact card; deathtouch on your turn. The filler that selects: discard the instants and
     sorceries you want recast, or a spent artifact (the deck has 7 artifact cards) when the hand is good. Misery Charm
     returns it to hand for another draw two.
-- **Removal and answers (14): Infernal Grasp, Go for the Throat, Baleful Mastery, Dismember, Feed the Swarm, Fatal Push,
+- **Removal and answers (14): Cut Down, Go for the Throat, Baleful Mastery, Dismember, Feed the Swarm, Fatal Push,
   Extinguish the Light, Bitter Triumph, Lash of the Balrog, Ritual of the Machine, Drown in the Loch, Arcane Denial,
   Mindbreak Trap, Deadly Dispute.** Every one is ammunition: cheap removal costs {B} or less from the graveyard.
-  - **Infernal Grasp** ({1}{B}): destroy target creature, you lose 2 life. **Go for the Throat** ({1}{B}): destroy target
+  - **Cut Down** ({B} instant): destroy target creature with total power and toughness 5 or less (mana creatures, tokens and small
+    engines or commanders; not a big body). **Go for the Throat** ({1}{B}): destroy target
     nonartifact creature. **Baleful Mastery** ({3}{B} instant): exile target creature or planeswalker; you may pay {1}{B} and let
     an opponent draw a card instead (a point of damage with Underworld Dreams or Ob Nixilis, and a recast). **Dismember**
     ({1}{B/P}{B/P}): target creature gets -5/-5; pay life for the Phyrexian mana when the mana is short.
@@ -241,7 +242,7 @@ that drive the engine.
   graveyard when the route starts (the trigger's target is chosen as it goes on the stack, Snapcaster Mage's as its trigger
   goes on the stack, Dralnu's and Vohar's as the ability is activated), so a card milled by the same effect is too late.
 - **Snapcaster Mage** ({1}{U}, flash, 2/1 Human Wizard): keep it for instant speed, in response, with Arcane Denial ({U}),
-  Extinguish the Light, Infernal Grasp or Fatal Push in the graveyard. In your main phase it rebuys a sorcery (Toxic Deluge
+  Extinguish the Light, Cut Down or Fatal Push in the graveyard. In your main phase it rebuys a sorcery (Toxic Deluge
   {B}, Damnation {B}{B}, Exsanguinate X-2 generic). The target must already be in the graveyard. Sauron's copy gives one more flashback.
 - **Dralnu, Lich Lord** ({3}{U}{B}, 3/3 Zombie Wizard). *If damage would be dealt to Dralnu, sacrifice that many permanents
   instead. {T}: Target instant or sorcery card in your graveyard gains flashback until end of turn; the flashback cost is its
@@ -373,7 +374,7 @@ first drain after he lands is a recast. Then Rona, Ob Nixilis, the draw spells, 
 Trap mana on the turn that matters, and Snapcaster Mage for the turn the graveyard holds a counter.
 
 **Turn 7 and later.** Keep feeding Emet-Selch: every drain, on any player's turn, is a recast of the best instant or sorcery
-in the graveyard (Toxic Deluge for {B} when the table is wide, Extinguish the Light for {B}{B} on a threat, Infernal Grasp for {B},
+in the graveyard (Toxic Deluge for {B} when the table is wide, Extinguish the Light for {B}{B} on a threat, Cut Down for {B} on a small one,
 Night's Whisper for {B} when the hand is empty). Yawgmoth's Will is the big turn; Exsanguinate is the late finisher: cast it for a big
 X, and the trigger it makes casts it again for X-2 generic.
 
@@ -416,8 +417,8 @@ Sample hands:
 - **Keep:** Swamp, Island, Sol Ring, Vohar, Brainstorm, Dissection Practice, Night's Whisper. Sol Ring on turn 1, Vohar on turn 2
   (the loot every turn, and a drain once an instant is discarded), Brainstorm to find the third land, Dissection Practice as the
   cheap drain for Emet-Selch.
-- **Keep:** Command Tower, Swamp, Swamp, Underworld Dreams, Infernal Grasp, Brainstorm, Stitcher's Supplier. Three black sources
-  for Underworld Dreams on turn 3 (Command Tower makes {B}), Supplier on turn 1 for ammunition, Infernal Grasp for the first threat.
+- **Keep:** Command Tower, Swamp, Swamp, Underworld Dreams, Cut Down, Brainstorm, Stitcher's Supplier. Three black sources
+  for Underworld Dreams on turn 3 (Command Tower makes {B}), Supplier on turn 1 for ammunition, Cut Down for a small early threat.
 - **Keep:** Swamp, Island, Dimir Signet, Rona, Misery Charm, Fatal Push, Liliana the Repentant. Two lands and a Signet is half a
   third land: Liliana on turn 2, Misery Charm and Fatal Push as cheap plays, Rona on the first extra land.
 - **Keep:** Swamp, Swamp, Underground River, Stitcher's Supplier, Liliana the Repentant, Woe Strider, Dissection Practice. Three
@@ -432,7 +433,7 @@ Sample hands:
 - **Emet-Selch out, no drain ready:** Underworld Dreams, Rona or Vohar (a source that works every turn), or any one-mana drain. The
   first drain after he lands is the recast.
 - **Emet-Selch out, no instant or sorcery worth recasting in the graveyard:** Unmarked Grave for Toxic Deluge, Damnation,
-  Infernal Grasp or Yawgmoth's Will; Intuition for three of them. It bins the card without casting it, so his recast is a free
+  Cut Down or Yawgmoth's Will; Intuition for three of them. It bins the card without casting it, so his recast is a free
   extra copy, and he can cast Unmarked Grave itself from the graveyard for {B} to bin the next. Diabolic Intent and
   Diabolic Tutor find the spell to cast, which then waits in the graveyard for the next drain.
 - **Five or more instants and sorceries in the graveyard, Emet-Selch and the mana:** Yawgmoth's Will, the big turn. Cast it only
@@ -440,12 +441,12 @@ Sample hands:
 - **A big X to spend:** Exsanguinate or Torment of Hailfire; Dark Ritual and Cabal Coffers add the mana.
 - **A wipe on the board is the plan:** Damnation or Toxic Deluge, with Emet-Selch not out or able to come back.
 - **The table has a wipe or counters:** Mindbreak Trap, Arcane Denial or Drown in the Loch, kept up.
-- **A threat on their side:** Infernal Grasp, Go for the Throat, Baleful Mastery or Extinguish the Light.
+- **A threat on their side:** Cut Down (a small one), Go for the Throat, Baleful Mastery or Extinguish the Light.
 - **Rona, Dralnu or Emet-Selch dead after a wipe:** Rewrite Regrets, Victimize or Hazel's Nocturne (up to two creatures to hand and a
   drain), or Rona's own graveyard cast (discard two ammunition cards). Alpharael, Dreaming Acolyte draws two and bins the discards.
 - **An opponent has Opposition Agent:** nothing, kill the Agent. It takes whatever you search for, from Intuition, Unmarked Grave,
   Diabolic Intent and Diabolic Tutor alike.
-- **Tergrid out:** Extinguish the Light, Infernal Grasp, Go for the Throat or Bitter Triumph for Tergrid (not Ritual of the Machine,
+- **Tergrid out:** Extinguish the Light, Go for the Throat or Bitter Triumph for Tergrid (not Ritual of the Machine,
   she is black); see "Matchups".
 
 ### Protecting the engine
@@ -478,13 +479,13 @@ Sample hands:
   number of spells.
 - **Drown in the Loch** ({U}{B} instant): counter a spell or destroy a creature with mana value up to the number of cards in its
   controller's graveyard.
-- **Infernal Grasp, Go for the Throat, Fatal Push, Bitter Triumph, Extinguish the Light, Baleful Mastery, Dismember, Dissection
+- **Cut Down, Go for the Throat, Fatal Push, Bitter Triumph, Extinguish the Light, Baleful Mastery, Dismember, Dissection
   Practice:** creature removal at instant speed (Bitter Triumph, Extinguish the Light and Baleful Mastery take a planeswalker too);
   Push kills a creature of mana value 2 or less (4 or less if a permanent left the battlefield under your control this turn: a
   sacrifice turns it on).
 - **Deadly Dispute** ({1}{B} instant): in response to removal or an edict on a creature, sacrifice it, draw two and make a Treasure.
 - **Snapcaster Mage** ({1}{U} creature, flash): in response, or at an opponent's end step: flashback for an instant in the graveyard
-  (Arcane Denial {U} with Emet-Selch out, Infernal Grasp, Extinguish the Light, Fatal Push). In your main phase it rebuys a sorcery.
+  (Arcane Denial {U} with Emet-Selch out, Cut Down, Extinguish the Light, Fatal Push). In your main phase it rebuys a sorcery.
 - **Barrin, Master Wizard** ({2}, sacrifice a permanent, instant speed once Barrin is out): in response to exile, a tuck or a steal
   aimed at Emet-Selch, return him to your hand; or return an opponent's creature to its owner's hand.
 - **Forbidden Alchemy** ({2}{U} instant): an opponent's end step, or in response to a removal spell: look at four, one to hand, three
@@ -507,21 +508,21 @@ The list below is the cards and plans against each commander.
 **Against combat decks** (Aurelia, Krenko, Edgar Markov, Marwyn's Craterhoof, Atraxa's poison). **Propaganda** ({2}{U}:
 creatures can't attack you unless their controller pays {2} for each attacking creature) is the first answer; **Damnation** and
 **Toxic Deluge** ({2}{B}, pay X life: -X/-X to every creature; each can be cast again from the graveyard) clear the board;
-Sephiroth's -2/-2 clears the small ones; cheap removal (Infernal Grasp, Go for the Throat, Lash of the Balrog, Fatal Push,
+Sephiroth's -2/-2 clears the small ones; cheap removal (Cut Down, Go for the Throat, Lash of the Balrog, Fatal Push,
 Bitter Triumph) takes the commander, and Ritual of the Machine steals Aurelia, Krenko or Marwyn.
 
 - **Atraxa, Praetors' Voice (t3, WUBG infect and planeswalkers).** Poison: Blighted Agent (unblockable), Plague Stinger and
   Skithiryx (fliers), then a proliferate every turn. Ten poison kills at any life total. Farewell exiles creatures,
   enchantments, artifacts and graveyards.
-  - **Plan:** kill the poison creatures on sight (Fatal Push, Lash of the Balrog, Infernal Grasp), win the race with the drain
+  - **Plan:** kill the poison creatures on sight (Fatal Push, Lash of the Balrog, Cut Down), win the race with the drain
     and the big X, and counter Farewell (a sorcery: Arcane Denial or Mindbreak Trap). In response to it, drain so Emet-Selch
     casts the best spell first.
-  - **Cards that matter:** Fatal Push, Infernal Grasp, Lash of the Balrog, Extinguish the Light, Arcane Denial, Mindbreak Trap,
+  - **Cards that matter:** Fatal Push, Cut Down, Lash of the Balrog, Extinguish the Light, Arcane Denial, Mindbreak Trap,
     Leechridden Swamp.
 - **Korvold, Fae-Cursed King (t3, Jund sacrifice).** Korvold draws and grows off every sacrifice; drain creatures, Mayhem Devil,
   Goblin Bombardment, Impact Tremors; Chatterfang and Pitiless Plunderer; Terror of the Peaks; Toxic Deluge and cheap removal.
   - **Plan:** Korvold's cards are your damage: every card he draws is 1 damage under Underworld Dreams or Ob Nixilis, and a
-    recast. Kill Korvold (Extinguish the Light, Infernal Grasp, Baleful Mastery exiles him). Hold a counter for Toxic Deluge or
+    recast. Kill Korvold (Extinguish the Light; Baleful Mastery exiles him). Hold a counter for Toxic Deluge or
     Terror of the Peaks. Edicts are weak against their tokens.
   - **Cards that matter:** Underworld Dreams, Ob Nixilis, Extinguish the Light, Baleful Mastery, Arcane Denial, Mindbreak Trap.
 - **Marwyn, the Nurturer (t3, mono-green elves).** A board of mana elves, then Craterhoof Behemoth once Gaea's Cradle and the
@@ -540,17 +541,17 @@ Bitter Triumph) takes the commander, and Ritual of the Machine steals Aurelia, K
     Vohar's loot and Bitter Triumph can all discard ammunition safely. Discard only instants and sorceries while she is out
     (two to Alpharael, never the artifact option). Sacrifice tokens only (Snake, Scion, Goat): pay Victimize, Diabolic Intent,
     Ritual of the Machine and Barrin with a token. Kill Tergrid first (Extinguish the
-    Light, Infernal Grasp, Go for the Throat, Baleful Mastery, Bitter Triumph); Ritual of the Machine cannot take her (she is
+    Light, Go for the Throat, Baleful Mastery, Bitter Triumph); Ritual of the Machine cannot take her (she is
     black). Keep cheap tokens for their edicts. Braids's Frightful Return feeds her three ways (a nontoken creature sacrificed
     to chapter I, the permanent cards the other opponents discard to chapter I, and a nontoken permanent another opponent
     sacrifices to chapter III), so start it on chapter II. Dralnu's damage clause sacrifices permanents and she takes the nontoken
     ones: keep him out of combat. Liliana is a nontoken permanent too.
-  - **Cards that matter:** Extinguish the Light, Infernal Grasp, Bitter Triumph, Ophiomancer, Woe Strider, Arcane Denial.
+  - **Cards that matter:** Extinguish the Light, Bitter Triumph, Ophiomancer, Woe Strider, Arcane Denial.
 - **Edgar Markov (t4, Mardu Vampires).** Eminence makes a 1/1 Vampire for every Vampire spell cast, from the command zone. Wide
   first-strike attacks (Edgar, Drana). Their Sanguine Bond, Vito and Exquisite Blood loops. Cheap removal (Swords, Path, Bolt,
   Fatal Push, Anguished Unmaking), Damn, New Blood, Teferi's Protection.
   - **Plan:** Propaganda and Damnation or Toxic Deluge hold the board. Their Exquisite Blood and Bloodthirsty Conqueror gain life when you
-    lose it: Infernal Grasp, Night's Whisper, Sign in Blood, Read the Bones, Feed the Swarm, Bitter Triumph, Dismember paid with
+    lose it: Night's Whisper, Sign in Blood, Read the Bones, Feed the Swarm, Bitter Triumph, Dismember paid with
     life, Toxic Deluge, Bolas's Citadel, Talisman of Dominance, Underground River and the fetchlands start their loop, so
     don't pay life when their pieces are out; use the mana forms (Dismember with {B}, Bitter Triumph with a discard).
   - **Cards that matter:** Propaganda, Damnation, Toxic Deluge, Extinguish the Light, Arcane Denial.
@@ -594,7 +595,7 @@ Bitter Triumph) takes the commander, and Ritual of the Machine steals Aurelia, K
 13. Drawing into an empty library: Night's Whisper, Sign in Blood, Read the Bones, Fact or Fiction and Bolas's Citadel
     all take cards; count them against the library.
 14. Discarding or sacrificing a permanent to Tergrid's table: discard instants and sorceries, sacrifice tokens.
-15. Paying life carelessly: the deck pays 2 for Night's Whisper, Sign in Blood, Read the Bones and Infernal Grasp, X for Toxic Deluge
+15. Paying life carelessly: the deck pays 2 for Night's Whisper, Sign in Blood and Read the Bones, X for Toxic Deluge
     and the mana value of each Bolas's Citadel cast; against Exquisite Blood and Sanguine Bond, or at a low life total, use the
     mana forms.
 16. Aiming Ritual of the Machine at a black or artifact creature (it cannot): six of the ten commanders at the deck's tiers are black.
@@ -705,7 +706,7 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 
 **Sorceries (18).** Damnation, Diabolic Intent, Diabolic Tutor, Donate, Exsanguinate, Feed the Swarm, Lash of the Balrog, Night's Whisper, Read the Bones, Rewrite Regrets, Ritual of the Machine, Sign in Blood, Torment of Hailfire, Toxic Deluge, Unearth, Unmarked Grave, Victimize, Yawgmoth's Will
 
-**Instants (20).** Arcane Denial, Baleful Mastery, Bitter Triumph, Brainstorm, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Drown in the Loch, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Infernal Grasp, Intuition, Mindbreak Trap, Misery Charm
+**Instants (20).** Arcane Denial, Baleful Mastery, Bitter Triumph, Brainstorm, Cut Down, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Drown in the Loch, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Intuition, Mindbreak Trap, Misery Charm
 
 **Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
 
@@ -732,6 +733,7 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 1 Cabal Coffers
 1 Carrier Thrall
 1 Command Tower
+1 Cut Down
 1 Damnation
 1 Dark Matter Manipulator
 1 Dark Ritual
@@ -756,7 +758,6 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 1 Go for the Throat
 1 Hazel's Nocturne
 1 Illusions of Grandeur
-1 Infernal Grasp
 1 Intuition
 1 Lash of the Balrog
 1 Leechridden Swamp

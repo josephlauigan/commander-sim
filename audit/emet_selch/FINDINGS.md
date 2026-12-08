@@ -5,7 +5,17 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
-## 2026-12-07 (latest): Volrath's Stronghold => Swamp (JD's choice; the Stronghold moves to the Gix deck; list change only, not simulated)
+## 2026-12-07 (latest): Infernal Grasp => Cut Down (JD's choice; list change only, not simulated)
+
+- **Pair:** Out: Infernal Grasp ({1}{B} instant, destroy target creature, you lose 2 life; `proxy`; it stays in the Gix and Sheoldred decks). In: Cut Down ({B} instant, destroy target creature with total power and toughness 5 or less; JD's copy, `have`). Slot for slot: removal for removal, mana value 2 to 1, instants and sorceries 38 (38), no count the plan relies on changes.
+- **Counts after (before):** average mana value 2.64 (2.66), one-drops 13 (12), black sources and Game Changers unchanged.
+- **Job lost:** an answer to a creature of any size at instant speed. The unconditional instant answers left are Go for the Throat (not artifacts), Baleful Mastery, Extinguish the Light, Bitter Triumph and Dismember. **Job gained:** a one-mana instant that kills mana creatures, tokens and small engines or commanders, with no life paid (Edgar Markov's Exquisite Blood and similar punishers of life loss do not get a point).
+- **Recast:** both are instants, so Emet-Selch can recast either from the graveyard; the {2} discount has no generic mana to take off Cut Down ({B} stays {B}), and it took Grasp from {1}{B} to {B}.
+- **Ownership:** Cut Down is `have`; its printing line waits for JD. Infernal Grasp leaves `[deck.emet_selch]` proxy.
+- **Engine facts (after the verdict; not part of it).** Cut Down is Full-auto (compiled, not hand-verified), so it counts below Full; Infernal Grasp was Full. A paired run can measure it, but hand-verifying the record first is advisable.
+- **KB:** `scripts/cardgen find --name NAME --full` for Cut Down, Infernal Grasp, Force of Despair, Fatal Push, Extinguish the Light, Bitter Triumph (data 2026-11-22, roles rules-only).
+
+## 2026-12-07: Volrath's Stronghold => Swamp (JD's choice; the Stronghold moves to the Gix deck; list change only, not simulated)
 
 - **Pair:** Out: Volrath's Stronghold. In: Swamp. Land for land: the Stronghold is a colourless legendary land that puts a creature card on top of the library for {1}{B}, {T}; the Swamp is a basic black source. Same job family (land), mana value 0, no count the plan relies on changes except black sources.
 - **Counts after (before):** black sources 26 (25), Swamps 10 (9), colourless lands 0 (1). Bloodstained Mire and Marsh Flats now find 12 lands (11), Polluted Delta 21 (20), Scalding Tarn 10 (10); Cabal Coffers counts ten basic Swamps.

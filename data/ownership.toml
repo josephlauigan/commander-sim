@@ -84,6 +84,7 @@
 # 2026-12-07 (JD): Emet-Selch: Thought Scour out for Mystic Sanctuary (`proxy`, PROVISIONAL: JD will send the details later); Volrath's Stronghold (`have`, his single copy, printing sth 143) moves from the Emet-Selch deck to the Gix deck, and Emet-Selch takes a basic Swamp for it (basics are never listed); Gix gives a basic Swamp. Printing lines move with it.
 # 2026-12-07 (JD): Ur-Dragon (`scion`): Tiamat (`proxy`, out) for Thraximundar (his copy, `have`, printing sld 142; it left the Emet-Selch deck's records on 2026-12-04 and leaves no spare record); his choice on Opus's recommendation, not simulated.
 # 2026-12-07 (JD): "I own Night's Whisper. I don't have Underworld Dreams anymore." Night's Whisper in the Emet-Selch deck is `have` (the copy that left the Gix deck on 2026-12-05 and is now in use), so it carries `copies = 2` with the Sheoldred deck's copy. Underworld Dreams stays `proxy` in the Emet-Selch deck: JD no longer owns a copy, so it is not recorded as owned anywhere.
+# 2026-12-07 (JD): Emet-Selch: Infernal Grasp (`proxy`, out; it stays in the Gix and Sheoldred decks) for Cut Down (his copy, `have`; no printing given yet, so its printing line waits for JD); his choice, not simulated.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
@@ -190,6 +191,7 @@ have = [
   "Braids's Frightful Return",
   "Carrier Thrall",
   { card = "Command Tower", copies = 5 },
+  "Cut Down",
   "Dark Matter Manipulator",
   "Deadly Dispute",
   "Diabolic Intent",
@@ -245,7 +247,6 @@ proxy = [
   "Feed the Swarm",
   "Go for the Throat",
   "Hazel's Nocturne",
-  "Infernal Grasp",
   "Intuition",
   "Leechridden Swamp",
   "Marsh Flats",

@@ -8179,8 +8179,8 @@
       },
       "deck": "emet_selch",
       "events": 81,
-      "game_hash": "8ab1434832e1e9c5",
-      "hash": "c7b05aa956e4234e",
+      "game_hash": "066c53d18448aefb",
+      "hash": "153840eb84678fed",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8203,8 +8203,8 @@
       },
       "deck": "emet_selch",
       "events": 77,
-      "game_hash": "6bb1587f3a9757aa",
-      "hash": "7c12d1e04eabf495",
+      "game_hash": "824fa7ce3e97ddbd",
+      "hash": "88ada99b584a917e",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8564,8 @@
       },
       "deck": "emet_selch",
       "events": 120,
-      "game_hash": "af126b6ce6c886be",
-      "hash": "fd27bdc8267858e6",
+      "game_hash": "c458dcc9e0613dd3",
+      "hash": "6b0941645bd3aef1",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8588,8 +8588,8 @@
       },
       "deck": "emet_selch",
       "events": 133,
-      "game_hash": "92e8efd482c8ccb6",
-      "hash": "0ad56d85ec9c6499",
+      "game_hash": "5d2e0d248296ff73",
+      "hash": "54a16e994de15cc2",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8606,14 +8606,14 @@
       "tier": "t6"
     },
     {
-      "answers": 147,
+      "answers": 155,
       "answers_by_seat": {
-        "emet_selch": 147
+        "emet_selch": 155
       },
       "deck": "emet_selch",
-      "events": 391,
-      "game_hash": "aba7626798c14b76",
-      "hash": "214a5451f842a443",
+      "events": 408,
+      "game_hash": "4fedfcb1073883c9",
+      "hash": "40cacda399a791d7",
       "max_rounds": 30,
       "over": {
         "how": "damage",
