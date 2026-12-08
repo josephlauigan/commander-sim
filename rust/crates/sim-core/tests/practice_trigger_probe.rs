@@ -1120,6 +1120,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
+    ("sheoldred: Dread Presence", "not modelled yet: its Swamp-enters trigger (draw and lose 1, or 2 damage and 2 life) is unparsed (Partial, body only; CM-dread in documents/engine-limits.md), so no choice fires in the driven moments"),
     ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

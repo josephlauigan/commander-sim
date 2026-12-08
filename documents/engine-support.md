@@ -186,6 +186,11 @@ Deck document: `decklists/JD/sheoldred_drain.md`.
 
 The list below is the cards and plans against each commander; it is not a simulated result.
 
+### Cards added 2026-12-07 (engine facts, after the verdict)
+
+- **Dread Presence is Partial** (body only): the Swamp trigger is not modelled, so the sim plays a vanilla 3/3 and a paired run can't measure the card's job. Ticket CM-dread in `documents/engine-limits.md`.
+- **Boseiju, Who Shelters All is Full (mana only)**: the record gives {C} and "enters tapped", but not the 2 life paid per tap or the can't-be-countered clause, so the sim taps it for free. A paired run overstates the land slightly; practice play is the same.
+
 ## Trostani
 
 Deck document: `decklists/JD/trostani_counters.md`.

@@ -209,7 +209,7 @@ Two kinds of card make a loop that needs no Sheoldred.
 2. Any life gain or opponent life loss starts the loop: the Blood half gains you N, the Bond half takes N from an opponent,
    the Blood half gains N again. It repeats until every opponent is dead.
 3. Cheap starters: Sheoldred's trigger in anyone's draw step, Polluted Bonds, a 1-point converter, Leech Collector, a draw
-   off Mind Stone with Sheoldred out, Ob Nixilis's landfall with Exquisite Blood out.
+   off Mind Stone with Sheoldred out, Dread Presence's Swamp trigger (2 damage to an opponent and 2 life for you) with either half out.
 
 Mana: Blood 5, Bond 5, Tenacity 4, Vito or Blight-Priest 3, Starscape Cleric 2. The cheapest pair is a Blood half and Starscape
 Cleric (7 mana). Cast a cheap Bond half early, and the Blood half last, when the table is tapped low. Pick the Blood half by what the
@@ -266,9 +266,10 @@ to tutor for"). K'rrik fits once Sheoldred is out and your life is high.
 - **Polluted Bonds** ({3}{B}{B}): every land an opponent plays costs that player 2 life and gains you 2. A starter for both loops
   (it fires every 1-point converter); it works only on their turns, where Grid gives no cover and Bloodletter does not
   double. With Wound Reflection each land drop costs that player 4.
-- **Ob Nixilis, the Fallen** ({3}{B}{B}, 3/3): landfall, target player loses 3 and Ob Nixilis grows by three counters. With
-  Exquisite Blood out it starts the Blood loop from your land drop; with Bloodletter one land is 6 to an opponent. Never aim
-  it at yourself.
+- **Dread Presence** ({3}{B}, 3/3): whenever a Swamp enters under your control, choose one: draw a card and lose 1 life, or
+  2 damage to any target and you gain 2 life. Aimed at an opponent, the damage mode is life loss for a Blood half and life
+  gain for a Bond half, so either half starts the loop from a land drop; the draw mode is a Sheoldred draw (you gain 2). 26 Swamps, and
+  every land once Urborg is out, trigger it. Never aim the damage at yourself.
 - **Gix, Yawgmoth Praetor** ({1}{B}{B}): when one of your creatures deals combat damage to an opponent you may pay 1 life and
   draw (a starter). The deck rarely attacks (Starscape Cleric, Bloodletter and Bloodthirsty Conqueror fly, and The Black
   Gate makes one creature unblockable), and the trigger is symmetric, so treat it as a 3-mana body.
@@ -527,10 +528,10 @@ Edgar's loop pieces, do not pay life at all. With K'rrik out, add up the life fo
 
 ## Mana
 
-35 land slots: 34 lands (27 Swamps, Urborg, Tomb of Yawgmoth, The Black Gate, Cabal Coffers, Ancient Tomb, Bonders' Enclave,
+35 land slots: 34 lands (26 Swamps, Urborg, Tomb of Yawgmoth, The Black Gate, Cabal Coffers, Ancient Tomb, Boseiju, Who Shelters All, Bonders' Enclave,
 Mikokoro, Center of the Sea and Geier Reach Sanitarium) and Malakir Rebirth // Malakir Mire (an instant that returns a
-creature, or a land that enters tapped and taps for {B}; the by-type list below counts it with the instants). 30 lands tap directly for {B} (27 Swamps, Urborg, The Black Gate and Malakir Mire; 31 counting Coffers once it has {2}). With
-Urborg out every land is a Swamp, so Coffers and Crypt Ghast count all of them. Ancient Tomb and the three utility lands make {C}.
+creature, or a land that enters tapped and taps for {B}; the by-type list below counts it with the instants). 29 lands tap directly for {B} (26 Swamps, Urborg, The Black Gate and Malakir Mire; 30 counting Coffers once it has {2}). With
+Urborg out every land is a Swamp, so Coffers and Crypt Ghast count all of them. Ancient Tomb, Boseiju and the three utility lands make {C}.
 Thirteen ramp cards support the mana plan (Sol Ring, Arcane Signet, Mind Stone, Thought Vessel, Charcoal Diamond, Jet
 Medallion, Grim Monolith, Lotus Petal, Dark Ritual, Priest of Yawgmoth, Crypt Ghast, Black Market Connections, K'rrik), four of them
 bursts for the kill turn (Grim Monolith, Lotus Petal, Dark Ritual, Priest of Yawgmoth). Seven Game Changers: Demonic Tutor, Vampiric Tutor,
@@ -541,15 +542,17 @@ Imperial Seal, Orcish Bowmasters, The One Ring, Grim Monolith and Ancient Tomb.
 Snuff Out destroys a nonblack creature for {3}{B}, or for 4 life instead of mana while you control a Swamp (every land with
 Urborg out), so it answers a threat on a turn you tapped out. It can't target a black creature or a planeswalker. The
 Black Gate taps for {B}, enters tapped unless you pay 3 life, and can make a creature unblockable by the chosen player with
-the most life or tied for most life. Ancient Tomb deals 2 damage to you each time you tap it.
+the most life or tied for most life. Ancient Tomb deals 2 damage to you each time you tap it. Boseiju, Who Shelters All enters
+tapped and costs 2 life each time you tap it for {C}; an instant or sorcery cast with that mana can't be countered, so it protects a
+tutor or a Toxic Deluge.
 
 ## Decklist by type (100)
 
 **Commander (1).** Sheoldred, the Apocalypse
 
-**Lands (34).** Ancient Tomb, Bonders' Enclave, Cabal Coffers, Geier Reach Sanitarium, Mikokoro Center of the Sea, The Black Gate, Urborg Tomb of Yawgmoth, 27 Swamp
+**Lands (34).** Ancient Tomb, Bonders' Enclave, Boseiju Who Shelters All, Cabal Coffers, Geier Reach Sanitarium, Mikokoro Center of the Sea, The Black Gate, Urborg Tomb of Yawgmoth, 26 Swamp
 
-**Creatures (16).** Bloodletter of Aclazotz, Bloodthirsty Conqueror, Crypt Ghast, Diamond Mare, Enduring Tenacity, Gix Yawgmoth Praetor, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Ob Nixilis the Fallen, Orcish Bowmasters, Priest of Yawgmoth, Psychosis Crawler, South Wind Avatar, Starscape Cleric, Vito Thorn of the Dusk Rose
+**Creatures (16).** Bloodletter of Aclazotz, Bloodthirsty Conqueror, Crypt Ghast, Diamond Mare, Dread Presence, Enduring Tenacity, Gix Yawgmoth Praetor, K'rrik Son of Yawgmoth, Leech Collector // Bloodletting, Marauding Blight-Priest, Orcish Bowmasters, Priest of Yawgmoth, Psychosis Crawler, South Wind Avatar, Starscape Cleric, Vito Thorn of the Dusk Rose
 
 **Enchantments (8).** Black Market Connections, Exquisite Blood, Kaya's Ghostform, Lich's Mastery, Phyrexian Arena, Polluted Bonds, Sanguine Bond, Wound Reflection
 
@@ -570,6 +573,7 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Bloodletter of Aclazotz
 1 Bloodthirsty Conqueror
 1 Bonders' Enclave
+1 Boseiju, Who Shelters All
 1 Cabal Coffers
 1 Charcoal Diamond
 1 Cruel Tutor
@@ -582,6 +586,7 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Diabolic Intent
 1 Diabolic Tutor
 1 Diamond Mare
+1 Dread Presence
 1 Enduring Tenacity
 1 Exquisite Blood
 1 Feed the Swarm
@@ -607,7 +612,6 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Mithril Coat
 1 Necrologia
 1 Night's Whisper
-1 Ob Nixilis, the Fallen
 1 Orcish Bowmasters
 1 Overkill
 1 Peer into the Abyss
@@ -635,5 +639,5 @@ the most life or tied for most life. Ancient Tomb deals 2 damage to you each tim
 1 Vito, Thorn of the Dusk Rose
 1 Wishclaw Talisman
 1 Wound Reflection
-27 Swamp
+26 Swamp
 ```

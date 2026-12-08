@@ -1,33 +1,50 @@
+1 Ancient Tomb (plst) TMP-315
 1 Arcane Signet (soc) 127
+1 Beseech the Mirror (woe) 82
 1 Bitter Triumph (sch) 42
 1 Black Market Connections (acr) 87
+1 Bloodletter of Aclazotz (lci) 92
 1 Bloodthirsty Conqueror (fdn) 426
 1 Bonders' Enclave (fic) 376
+1 Boseiju, Who Shelters All (chk) 273
 1 Cabal Coffers (mh2) 325
 1 Charcoal Diamond (plst) MIR-296
+1 Cruel Tutor (plst) POR-87
+1 Crypt Ghast (rvr) 322
 1 Damnable Pact (ncc) 245
 1 Dark Ritual (itp) 19
 1 Deadly Rollick (cmm) 695
+1 Defense Grid (ulg) 125
 1 Demonic Tutor (cmm) 696
+1 Diabolic Intent (mp2) 22
 1 Diabolic Tutor (sld) 1592
 1 Diamond Mare (fdn) 672
+1 Dread Presence (j22) 403
 1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
 1 Feed the Swarm (mar) 16
+1 Feign Death (afr) 103
 1 Geier Reach Sanitarium (emn) 203
 1 Gix, Yawgmoth Praetor (fca) 35
 1 Go for the Throat (j25) 447
+1 Grim Monolith (ulg) 126
 1 Grim Tutor (m21) 315
+1 Imperial Seal (2x2) 354
 1 Infernal Grasp (mar) 18
 1 Jet Medallion (mh3) 346
 1 K'rrik, Son of Yawgmoth (sld) 1204
+1 Kaya's Ghostform (plst) WAR-94
 1 Leech Collector // Bloodletting (sos) 88
+1 Lich's Mastery (dom) 98
+1 Lotus Petal (plst) TMP-294
+1 Malakir Rebirth // Malakir Mire (znr) 111
 1 Marauding Blight-Priest (znr) 112
 1 Memory Jar (ulg) 129
 1 Mikokoro, Center of the Sea (dmc) 217
 1 Mind Stone (dmr) 385
+1 Mithril Coat (ltr) 245
+1 Necrologia (plst) 7ED-149
 1 Night's Whisper (plst) EMA-100
-1 Ob Nixilis, the Fallen (slc) 15
 1 Orcish Bowmasters (hoc) 19
 1 Overkill (fin) 109
 1 Peer into the Abyss (plst) M21-117
@@ -40,7 +57,9 @@
 1 Sheoldred, the Apocalypse (dmu) 436
 1 Snuff Out (mb2) 187
 1 Sol Ring (fdc) 286
-27 Swamp (mdd) 296
+1 South Wind Avatar (tmt) 78
+1 Starscape Cleric (blb) 116
+26 Swamp (mdd) 296
 1 Swiftfoot Boots (brr) 58
 1 Temple Bell (c13) 265
 1 The Black Gate (hoc) 47
@@ -48,5 +67,9 @@
 1 Thought Vessel (sld) 2561
 1 Torment of Hailfire (sld) 9992
 1 Toxic Deluge (mh3) 412
+1 Undying Malice (fdn) 528
+1 Urborg, Tomb of Yawgmoth (tsr) 287
 1 Vampiric Tutor (soa) 100
 1 Vito, Thorn of the Dusk Rose (j25) 71
+1 Wishclaw Talisman (fdn) 617
+1 Wound Reflection (who) 223

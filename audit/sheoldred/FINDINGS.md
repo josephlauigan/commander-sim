@@ -4,7 +4,17 @@ What the simulator has taught us about this deck: strengths, weaknesses, and wha
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs Sheoldred's matched
 tiers (t3, t4) unless noted. Older tests: README.md in this folder.
 
-## 2026-12-06 (latest): Yawgmoth's Will => Priest of Yawgmoth (JD's choice, not simulated)
+## 2026-12-07 (latest): Ob Nixilis, the Fallen => Dread Presence; Swamp => Boseiju, Who Shelters All (JD's choices, not simulated)
+
+JD's own list change (his list of 2026-12-07 differs from the 2026-12-06 list by these two pairs). No command, seed, game count or noise band: nothing was simulated.
+
+- **Ob Nixilis, the Fallen => Dread Presence:** slot for slot (creature for creature, mana value 5 to 4, same job: a loop starter from land drops). **Job lost:** 3 life loss to one player and three counters on each land drop. **Job gained:** on each Swamp (26, and every land with Urborg out), a card with 1 life paid (Sheoldred's draw gains 2), or 2 damage to any target and 2 life for you, which starts the Blood or Bond half of the Sanguine Bond and Exquisite Blood loop from a land drop. Aim the damage at an opponent.
+- **Swamp => Boseiju, Who Shelters All:** land for land. It enters tapped and makes {C} for 2 life; an instant or sorcery cast with that mana can't be countered (a tutor or a Toxic Deluge). **Cost:** one fewer {B} source (29 of 34 lands tap for {B}, 30 counting Coffers once it has {2}, from 30 and 31) and one fewer Swamp for Dread Presence (26).
+- **Counts:** lands 34, creatures 16, Game Changers 7 and ramp 13 unchanged; both incoming cards are `proxy`.
+- **Engine facts (after the verdict; not part of it).** Dread Presence is Partial (body only, ticket CM-dread), so the sim plays a vanilla 3/3. Boseiju is Full (mana only): the sim taps it for free {C} and ignores the uncounterable clause. Ob Nixilis, the Fallen was Full-auto. A paired run can measure neither card's job today.
+- **KB:** `scripts/cardgen find --name NAME --full` for Boseiju, Who Shelters All, Dread Presence and Ob Nixilis, the Fallen (data 2026-11-22, roles rules-only). Legality and colour identity: Dread Presence B, Boseiju colourless, both legal; the cut is in the current list.
+
+## 2026-12-06: Yawgmoth's Will => Priest of Yawgmoth (JD's choice, not simulated)
 
 JD's choice, made as part of the Emet-Selch, Gix and Sheoldred reallocation (his real Yawgmoth's Will goes to the Emet-Selch deck; his Priest of Yawgmoth comes from the Gix deck). No command,
 seed, game count or noise band: nothing was simulated.

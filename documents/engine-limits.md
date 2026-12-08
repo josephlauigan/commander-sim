@@ -558,10 +558,10 @@ Sheoldred engine facts:
 
 ## Card-model limits (below Full)
 
-Counts from `scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swap; Mystic Sanctuary for Thought Scour is Full and adds no entry): 49 entries, 48 unique cards. Every one goes to JD in one list
+Counts from `scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swaps; Mystic Sanctuary for Thought Scour is Full and adds no entry): 50 entries, 49 unique cards. Every one goes to JD in one list
 before it is accepted.
 
-sheoldred (8):
+sheoldred (9):
 - CM-feign - Feign Death (Unmodeled): the return-on-death effect and target are unparsed. Decks: sheoldred. Status: open; plan item 3a.
   Source: `practice_choice_probe.rs:262`.
 - CM-malice - Undying Malice (Unmodeled): same as Feign Death. Decks: sheoldred. Status: open; plan item 3a. Source:
@@ -576,6 +576,7 @@ sheoldred (8):
   `cardgen audit --mine`.
 - CM-blackgate - The Black Gate (Partial): the land utility ability is ignored. Decks: sheoldred. Status: open; plan items 2c and 3b.
   Source: `cardgen audit --mine`.
+- CM-dread - Dread Presence (Partial): body only; the Swamp trigger (draw and lose 1, or 2 damage and 2 life) is unparsed, so the sim plays a vanilla 3/3. Decks: sheoldred (in for Ob Nixilis, the Fallen 2026-12-07). Status: open; ticket (not yet accepted: goes to JD in the below-Full list). Source: `cardgen audit --mine`.
 - CM-priest - Priest of Yawgmoth (Approximate): regex-tagged "dork". Decks: sheoldred (moved from gix 2026-12-06). Status: open; plan item 3b. Source:
   `cardgen audit --mine`.
 
