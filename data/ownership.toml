@@ -83,6 +83,7 @@
 # 2026-12-06 (JD): the Emet spells-engine reallocation across the Emet-Selch, Gix and Sheoldred decks (one new package; 24 cards leave every deck; list change only, not simulated). Cards that moved between these decks carry their recorded status with them: Gix took 22 cards from Emet-Selch (the sacrifice outlets and payoffs, Mikaeus, Eldrazi Monument, Tombstone Stairwell, Grave Titan, Pawn of Ulamog, Sorin, Phyrexian Tower and Grim Servant), Emet-Selch took Sign in Blood, Baleful Mastery and Dismember from Gix and Yawgmoth's Will from Sheoldred, and Priest of Yawgmoth moved from Gix to Sheoldred (Lightning Greaves stays in Gix). Every other incoming card is `proxy`, PROVISIONAL: JD will send the ownership details later. Cards with no home leave the records and no spare record is made (both Gonti copies, Aclazotz, Hero's Downfall, Kitchen Imp and the rest of the 24: see decklists/CHANGELOG.md).
 # 2026-12-07 (JD): Emet-Selch: Thought Scour out for Mystic Sanctuary (`proxy`, PROVISIONAL: JD will send the details later); Volrath's Stronghold (`have`, his single copy, printing sth 143) moves from the Emet-Selch deck to the Gix deck, and Emet-Selch takes a basic Swamp for it (basics are never listed); Gix gives a basic Swamp. Printing lines move with it.
 # 2026-12-07 (JD): Ur-Dragon (`scion`): Tiamat (`proxy`, out) for Thraximundar (his copy, `have`, printing sld 142; it left the Emet-Selch deck's records on 2026-12-04 and leaves no spare record); his choice on Opus's recommendation, not simulated.
+# 2026-12-07 (JD): "I own Night's Whisper. I don't have Underworld Dreams anymore." Night's Whisper in the Emet-Selch deck is `have` (the copy that left the Gix deck on 2026-12-05 and is now in use), so it carries `copies = 2` with the Sheoldred deck's copy. Underworld Dreams stays `proxy` in the Emet-Selch deck: JD no longer owns a copy, so it is not recorded as owned anywhere.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
@@ -115,7 +116,7 @@ have = [
   "Marauding Blight-Priest",
   "Mikokoro, Center of the Sea",
   "Mind Stone",
-  "Night's Whisper",
+  { card = "Night's Whisper", copies = 2 },
   "Ob Nixilis, the Fallen",
   "Overkill",
   "Peer into the Abyss",
@@ -206,6 +207,7 @@ have = [
   "Lash of the Balrog",
   "Liliana the Repentant",
   "Mindbreak Trap",
+  { card = "Night's Whisper", copies = 2 },
   "Ophiomancer",
   { card = "Path of Ancestry", copies = 4 },
   "Propaganda",
@@ -250,7 +252,6 @@ proxy = [
   "Misery Charm",
   "Morphic Pool",
   "Mystic Sanctuary",
-  "Night's Whisper",
   "Ob Nixilis, the Hate-Twisted",
   "Polluted Delta",
   "Rona, Sheoldred's Faithful",
