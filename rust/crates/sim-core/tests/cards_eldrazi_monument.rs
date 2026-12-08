@@ -23,11 +23,11 @@ const CREATURES: [&str; 6] =
 
 /// a table that seats the Marchesa deck, so `g.monument_deck` is true
 fn four() -> Game {
-    table(&["emet_selch", "sheoldred", "korvold-jund-sacrifice", "edgar-markov-mardu-vampires"])
+    table(&["gix", "sheoldred", "korvold-jund-sacrifice", "edgar-markov-mardu-vampires"])
 }
 
 fn two() -> Game {
-    table(&["emet_selch", "sheoldred"])
+    table(&["gix", "sheoldred"])
 }
 
 fn gy(g: &mut Game, p: PlayerId, names: &[&str]) {

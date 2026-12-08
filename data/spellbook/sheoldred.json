@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-06",
+  "fetched": "2026-12-07",
   "deck": "sheoldred",
   "commanders": [
     "Sheoldred, the Apocalypse"
   ],
-  "request_sha256": "2986393234bcd0b34d506d2a8416a98f378dd190275035daed20609d729659ca",
+  "request_sha256": "e109eba94ba700cacd6bd8fe9e8ec726577914df36c16c7402099f0dcd2aba50",
   "identity": "B",
   "included": [
     {
@@ -35,7 +35,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 154325
+      "popularity": 154492
     },
     {
       "id": "314-3966",
@@ -63,7 +63,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 129640
+      "popularity": 129759
     },
     {
       "id": "314-6191",
@@ -91,7 +91,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 98840
+      "popularity": 98927
     },
     {
       "id": "690-6191",
@@ -119,7 +119,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 82750
+      "popularity": 82830
     },
     {
       "id": "3966-5755",
@@ -147,7 +147,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 78181
+      "popularity": 78266
     },
     {
       "id": "5755-6191",
@@ -175,7 +175,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 66155
+      "popularity": 66221
     },
     {
       "id": "110-3966",
@@ -203,7 +203,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 62935
+      "popularity": 62987
     },
     {
       "id": "1561-2498",
@@ -231,7 +231,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 53524
+      "popularity": 53611
     },
     {
       "id": "110-6191",
@@ -259,7 +259,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 51327
+      "popularity": 51384
     },
     {
       "id": "1561-3862",
@@ -288,7 +288,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47820
+      "popularity": 47879
     },
     {
       "id": "1561-2384",
@@ -315,7 +315,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 32368
+      "popularity": 32421
     },
     {
       "id": "3966-5867",
@@ -343,7 +343,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29067
+      "popularity": 29097
     },
     {
       "id": "5867-6191",
@@ -371,7 +371,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24035
+      "popularity": 24054
     },
     {
       "id": "1561-5342",
@@ -397,7 +397,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 16682
+      "popularity": 16705
     },
     {
       "id": "679-2498",
@@ -425,7 +425,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5746
+      "popularity": 5766
     },
     {
       "id": "3966-7286",
@@ -453,7 +453,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5633
+      "popularity": 5646
     },
     {
       "id": "6191-7286",
@@ -481,7 +481,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4857
+      "popularity": 4871
     }
   ],
   "included_by_changing_commanders": [],
@@ -511,7 +511,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 58338,
+      "popularity": 58387,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -541,7 +541,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39400,
+      "popularity": 39442,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -570,7 +570,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 37625,
+      "popularity": 37699,
       "missing": [
         "Underworld Dreams"
       ]
@@ -607,7 +607,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 23344,
+      "popularity": 23371,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -636,7 +636,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 17397,
+      "popularity": 17421,
       "missing": [
         "Ob Nixilis, the Hate-Twisted"
       ]
@@ -665,7 +665,7 @@
       "mana": "{4}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17291,
+      "popularity": 17296,
       "missing": [
         "Blood Tribute"
       ]
@@ -694,7 +694,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15284,
+      "popularity": 15293,
       "missing": [
         "Unstoppable Slasher"
       ]
@@ -725,7 +725,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11751,
+      "popularity": 11758,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -754,7 +754,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 11734,
+      "popularity": 11747,
       "missing": [
         "Alhammarret's Archive"
       ]
@@ -783,7 +783,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10927,
+      "popularity": 10938,
       "missing": [
         "Tree of Perdition"
       ]
@@ -813,7 +813,7 @@
       "mana": "{4}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 10707,
+      "popularity": 10711,
       "missing": [
         "Blood Tribute"
       ]
@@ -842,7 +842,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9514,
+      "popularity": 9527,
       "missing": [
         "Unstoppable Slasher"
       ]
@@ -873,7 +873,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8807,
+      "popularity": 8811,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -902,7 +902,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8535,
+      "popularity": 8534,
       "missing": [
         "Grievous Wound"
       ]
@@ -933,7 +933,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8402,
+      "popularity": 8407,
       "missing": [
         "Epicure of Blood"
       ]
@@ -962,7 +962,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8127,
+      "popularity": 8135,
       "missing": [
         "Grievous Wound"
       ]
@@ -991,7 +991,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7853,
+      "popularity": 7851,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -1020,7 +1020,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7622,
+      "popularity": 7635,
       "missing": [
         "Tree of Perdition"
       ]
@@ -1049,7 +1049,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7490,
+      "popularity": 7492,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -1079,7 +1079,7 @@
       "mana": "{2}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 6769,
+      "popularity": 6781,
       "missing": [
         "Jaws of Defeat"
       ]
@@ -1108,7 +1108,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6624,
+      "popularity": 6627,
       "missing": [
         "Rush of Dread"
       ]
@@ -1138,7 +1138,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 6424,
+      "popularity": 6423,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -1169,7 +1169,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5971,
+      "popularity": 5975,
       "missing": [
         "Epicure of Blood"
       ]
@@ -1198,7 +1198,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 5876,
+      "popularity": 5874,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -1227,7 +1227,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5131,
+      "popularity": 5135,
       "missing": [
         "Quietus Spike"
       ]
@@ -1257,7 +1257,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5070,
+      "popularity": 5076,
       "missing": [
         "Quietus Spike"
       ]
@@ -1287,7 +1287,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3565,
+      "popularity": 3568,
       "missing": [
         "Fraying Omnipotence"
       ]
@@ -1317,7 +1317,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3552,
+      "popularity": 3558,
       "missing": [
         "Shredder, Shadow Master"
       ]
@@ -1347,7 +1347,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 3462,
+      "popularity": 3466,
       "missing": [
         "Fraying Omnipotence"
       ]
@@ -1377,7 +1377,7 @@
       "mana": "{5}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3291,
+      "popularity": 3296,
       "missing": [
         "Scourge of the Skyclaves"
       ]
@@ -1465,7 +1465,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3033,
+      "popularity": 3043,
       "missing": [
         "Shredder, Shadow Master"
       ]
@@ -1494,7 +1494,7 @@
       "mana": "{B}{B}{B}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2845,
+      "popularity": 2855,
       "missing": [
         "Pox Plague"
       ]
@@ -1552,38 +1552,9 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1972,
+      "popularity": 1976,
       "missing": [
         "Black Vise"
-      ]
-    },
-    {
-      "id": "5342-6765",
-      "cards": [
-        {
-          "name": "Alpharael, Stonechosen",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodletter of Aclazotz",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 1955,
-      "missing": [
-        "Alpharael, Stonechosen"
       ]
     },
     {
@@ -1611,9 +1582,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1951,
+      "popularity": 1959,
       "missing": [
         "Requiem Monolith"
+      ]
+    },
+    {
+      "id": "5342-6765",
+      "cards": [
+        {
+          "name": "Alpharael, Stonechosen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "A nonland permanent has left the battlefield this turn, or a spell has been warped this turn.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1956,
+      "missing": [
+        "Alpharael, Stonechosen"
       ]
     },
     {
@@ -1643,7 +1643,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 1869,
+      "popularity": 1871,
       "missing": [
         "Feast of Sanity"
       ]
@@ -1672,7 +1672,7 @@
       "mana": "{5}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1681,
+      "popularity": 1684,
       "missing": [
         "Scourge of the Skyclaves"
       ]
@@ -1731,7 +1731,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1503,
+      "popularity": 1504,
       "missing": [
         "Scytheclaw"
       ]
@@ -1760,7 +1760,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1368,
+      "popularity": 1370,
       "missing": [
         "Scytheclaw"
       ]
@@ -1791,7 +1791,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1278,
+      "popularity": 1281,
       "missing": [
         "Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant"
       ]
@@ -1820,7 +1820,7 @@
       "mana": "{B}{B}{B}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 968,
+      "popularity": 970,
       "missing": [
         "Pox Plague"
       ]
@@ -1850,7 +1850,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 968,
+      "popularity": 969,
       "missing": [
         "Raving Dead"
       ]
@@ -1880,7 +1880,7 @@
       "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
       "bracket": "O",
       "legal": true,
-      "popularity": 774,
+      "popularity": 775,
       "missing": [
         "Torgaar, Famine Incarnate"
       ]
@@ -1910,7 +1910,7 @@
       "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
       "bracket": "O",
       "legal": true,
-      "popularity": 711,
+      "popularity": 710,
       "missing": [
         "Torgaar, Famine Incarnate"
       ]
@@ -1939,7 +1939,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 431,
+      "popularity": 433,
       "missing": [
         "Lich"
       ]
@@ -1968,7 +1968,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 359,
+      "popularity": 361,
       "missing": [
         "Nefarious Lich"
       ]
@@ -1995,7 +1995,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 324,
+      "popularity": 325,
       "missing": [
         "Umbilicus"
       ]
@@ -2027,7 +2027,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 316,
+      "popularity": 318,
       "missing": [
         "Feast of Sanity"
       ]
@@ -2054,7 +2054,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 306,
+      "popularity": 308,
       "missing": [
         "Blood Clock"
       ]

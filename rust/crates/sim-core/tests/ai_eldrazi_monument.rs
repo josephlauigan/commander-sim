@@ -22,7 +22,7 @@ const CREATURES: [&str; 6] =
     ["Llanowar Elves", "Burglar Rat", "Stinkweed Imp", "Festering Goblin", "Guttersnipe", "Hellkite Tyrant"];
 
 fn two() -> Game {
-    table(&["emet_selch", "sheoldred"])
+    table(&["gix", "sheoldred"])
 }
 
 fn gy(g: &mut Game, p: PlayerId, names: &[&str]) {
@@ -71,7 +71,7 @@ fn live(g: &Game, p: PlayerId, name: &str) -> bool {
 // ------------------------------------------------------------------ A1
 /// the creature the upkeep sacrificed, on a fresh table seeded `seed`
 fn a1_first(seed: u64) -> String {
-    let mut g = table_with(&["emet_selch", "sheoldred"], seed, 40);
+    let mut g = table_with(&["gix", "sheoldred"], seed, 40);
     perm(&mut g, P0, MONUMENT);
     let marchesa = perm(&mut g, P0, "Marchesa, the Black Rose");
     g.perm_mut(marchesa).is_cmd = true;
@@ -192,7 +192,7 @@ fn a2_cast_rule() {
 // ------------------------------------------------------------------ A3
 /// a table where P0 faces plenty of untapped power: its danger reading is high
 fn dangerous(seed: u64) -> Game {
-    let mut g = table_with(&["emet_selch", "sheoldred"], seed, 40);
+    let mut g = table_with(&["gix", "sheoldred"], seed, 40);
     g.player_mut(P0).life = 6;
     for _ in 0..3 {
         perm(&mut g, P1, "Grave Titan");
@@ -267,7 +267,7 @@ fn a4_an_indestructible_flier_is_not_held_back_by_a_blocker() {
 
 // ------------------------------------------------------------------ A5 (D4: the safe block)
 fn a5_board(monument: bool, seed: u64) -> (Game, PermId, PermId) {
-    let mut g = table_with(&["emet_selch", "sheoldred"], seed, 40);
+    let mut g = table_with(&["gix", "sheoldred"], seed, 40);
     let atk = token(&mut g, P1, 5);
     if monument {
         perm(&mut g, P0, MONUMENT);
@@ -614,7 +614,7 @@ fn a12_skullclamp_is_not_offered_on_a_creature_the_monument_made_a_2_2() {
 // ------------------------------------------------------------------ A13
 #[test]
 fn a13_line_1_does_not_fire_without_an_outlet_in_play() {
-    let mut g = table_with(&["emet_selch", "sheoldred"], 7, 40);
+    let mut g = table_with(&["gix", "sheoldred"], 7, 40);
     perm(&mut g, P0, "Mikaeus, the Unhallowed");
     let t = perm(&mut g, P0, "Triskelion");
     g.perm_mut(t).plus = 0;
@@ -647,8 +647,10 @@ fn a14_an_opposing_toxic_deluge_kills_the_shielded_board() {
 // ------------------------------------------------------------------ A15
 #[test]
 fn a15_three_rounds_on_the_deck_table() {
-    let keys = ["emet_selch", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
-    let mut g = table_with(&keys, 7, 40);
+    let keys = ["gix", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
+    // seed 8, not 7: with seed 7 the Gix list draws Viscera Seer (a free outlet since 2026-12-06) and the AI sacrifices
+    // the Tombspawn to it before the end step this test watches
+    let mut g = table_with(&keys, 8, 40);
     g.log = Some(vec![]);
     gy(&mut g, P0, &CREATURES[0..4]);
     perm(&mut g, P0, "Blood Artist");

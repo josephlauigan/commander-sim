@@ -48,43 +48,38 @@ Deck document: `decklists/JD/gix_discard.md`.
 - **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 74 unique cards (Swamp included), two are below
-  Full: Drana, Liberator of Malakir (Approximate) and Varragoth, Bloodsky Sire (Partial); Liliana, the Last Hope is Full since PR #456.
+- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
+  Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Syr Konrad and Tombstone Stairwell (Approximate); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
 - **Varragoth, Bloodsky Sire is Partial (body only).** His record in `data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
 - **Liliana, the Last Hope is Full (PR #456):** her +1 (-2/-1
   until your next turn), -2 (mill two, return a creature card) and -7 emblem are card code, for the AI and for a person.
-- **Drana, Liberator of Malakir.** Combat damage is one step in the simulator, so her +1/+1 counters arrive after this
-  combat's regular damage: each other attacker deals 1 less than it would with a first-strike damage step, in the combat
-  she connects. The counters themselves, on every attacking creature of yours, are right.
-- **Dark Deal.** The AI never casts it in this deck: its only AI play is written for the Sheoldred deck and needs Sheoldred, the
-  Apocalypse on the battlefield, and the general cast path skips it. A person can cast it.
 - **Tergrid, God of Fright // Tergrid's Lantern.** The AI casts the creature and never the Lantern back face; a person
   can cast and use the Lantern.
-- **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet, and this
-  list has none, so the AI never returns it and never plays the Skullclamp line above. In practice a person is offered the return ({1}{B})
+- **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
+- **Eldrazi Monument's AI numbers are provisional too,** and so are the Stairwell's with it: when to cast the Monument, which creature it sacrifices and when to let the Stairwell go have not been tuned by a paired run.
+- **Rest in Peace and Hushbringer** blank every card that triggers on a sacrifice (Mirkwood Bats, Susurian Voidborn's death drain for a sacrificed creature): the engine skips the sacrifice event on that death path.
+- **Mikaeus's undying on a commander.** The simulator returns Gix through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
+- **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
+  loop, as the rules do.
+- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled, discarded or surveilled, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
+- **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet; this list has
+  Viscera Seer, Carrion Feeder, the Altars and Yawgmoth, and whether the AI uses them for the return is unmeasured. In practice a person is offered the return ({1}{B})
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
 - **Gix's draw, in practice.** When an AI controls Gix and your creature deals combat damage to one of that AI's opponents,
   you are asked whether to pay 1 life and draw, but you get no chance to respond to the trigger first.
-- **Madness** (Kitchen Imp, Asylum Visitor, Dark Withering) is cast from exile when the card is discarded, for the
-  madness cost plus whatever paid for the discard. The AI casts a creature whenever it can pay, and Dark Withering at an
-  opposing nonblack creature worth killing.
-- **Vehicles crew only on your own turn, to attack.** Smuggler's Copter never loots when it blocks, and Cryptcaller
-  Chariot never blocks.
+- **Vehicles crew only on your own turn, to attack.** Cryptcaller Chariot never blocks.
 - **Bitter Triumph's 3 life is paid as it resolves,** so a Triumph that is countered costs no life.
-- **A discarded Gix always goes to the command zone.** The simulator never leaves him in the graveyard, where Moonstone
-  could have exiled him to cast.
+- **A discarded Gix always goes to the command zone.** The simulator never leaves him in the graveyard, where a graveyard-exile
+  card could have cast him.
 - **"That card" triggers find the card by name.** If the discarded card leaves the graveyard and comes back before
-  Necropotence's, Moonstone's or Containment Construct's trigger resolves, the trigger can find it again.
+  Necropotence's or Containment Construct's trigger resolves, the trigger can find it again.
 - **Tergrid's steal always comes first.** It beats an opponent's Necropotence trigger even where turn order would let
   Necropotence resolve first.
-- **Copies of one card are the same card.** With 27 Swamps, a Swamp that was exiled with permission to play and a real
+- **Copies of one card are the same card.** With 25 Swamps, a Swamp that was exiled with permission to play and a real
   Swamp in your hand cannot be told apart.
 - **A card Containment Construct exiles during the cleanup step can't be cast in that step,** so an instant or a flash
   card exiled there is lost.
-- **Asylum Visitor's "if that player has no cards in hand" is checked only when the trigger resolves,** and in a
-  simulation the active player's upkeep triggers resolve before the Visitor's. So the Visitor can miss its draw when an
-  opponent's upkeep trigger (Herald's Horn, Padeem) puts a card in their empty hand first.
 - **Hypnotic Specter's discard triggers on combat damage only,** not on other damage to an opponent. Nothing in the
   decks it plays against deals that damage today.
 
@@ -160,25 +155,19 @@ Deck document: `decklists/JD/emet_selch_sacrifice.md`.
 
 ### Section "What the simulator cannot do yet"
 
-- **Tombstone Stairwell's AI numbers are provisional.** The engine plays the card (tokens at every upkeep, the batch destroy, the upkeep payment, Altar mana for the payment, Skullclamp on a doomed token), but when to cast it and when to pay are guesses that a paired run has not tuned.
-- **Eldrazi Monument's AI numbers are provisional too,** and so are the Stairwell's with it: when to cast the Monument, which creature it sacrifices and when to let the Stairwell go have not been tuned by a paired run.
 - **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `data/plans/emet_selch.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
-- **Rest in Peace and Hushbringer** blank every card that triggers on a sacrifice (Mirkwood Bats, Susurian Voidborn's death drain for a sacrificed creature): the engine skips the sacrifice event on that death path.
-- **Mikaeus's undying on a commander.** The simulator returns Emet-Selch through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
-- **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
-  loop, as the rules do.
-- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled, discarded or surveilled, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
-- **Liliana's mill is not applied for each iteration of a catalogued loop.** The loop Yawgmoth with undying creatures resolves in the simulator as one result, so the simulator cannot deck the pilot inside a loop and never tests the "sacrifice her before a loop" rule.
-- **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two (the AI then also holds the Stairwell).
-- **Other self-mill and draws ignore the library size.** Apart from Liliana's own rule, the AI's Stitcher's Supplier death mill, the fillers' enter mills once cast, Skullclamp, Priest of Forgotten Gods and single Yawgmoth activations do not read it: only casting Liliana, the Supplier, the Manipulator and Unmarked Grave stops at 30 cards in the library (Syr Konrad's own mill keeps an 8-card floor).
-- **A new Orc Army fires no enters event for any other card.** Barad-dûr's amass wires only Liliana's trigger to it (Mirkwood Bats has its own call).
+- **Seven new cards are Partial** (2026-12-06; each has a ticket in `documents/engine-limits.md`): Dissection Practice, Drown in the Loch (Unmodeled since the 2026-12-07 override: it has no effect, because the counter and destroy modes are not built and the invented graveyard-exile mode was removed), Ebony Charm (only its drain mode is built, after the same override), Leechridden Swamp (its compiled drain is offered, without its two-black-permanents condition; use unmeasured), Ob Nixilis, the Hate-Twisted, Rona, Sheoldred's Faithful and Vohar, Vodalian Desecrator. A paired sim of this deck measures only the cards at Full, and not the spells engine until the commander is built.
+- **Five more cards are Full-auto, which counts as below Full** (compiled, not hand-verified): Cut Down, Dark Ritual, Damnation, Read the Bones and Barrin. Misery Charm and Hazel's Nocturne are Approximate after the 2026-12-07 overrides (Misery Charm's destroy and regrow modes now carry the Cleric filter; Hazel's Nocturne returns up to two creature cards; tickets CM-misery, CM-hazel).
+- **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two.
+- **Other self-mill and draws ignore the library size.** Apart from Liliana's own rule, the AI's Stitcher's Supplier death mill, the fillers' enter mills once cast and Skullclamp do not read it: only casting Liliana, the Supplier, the Manipulator and Unmarked Grave stops at 30 cards in the library.
+- **A new Orc Army fires no enters event for any other card.** Barad-dûr's amass wires only Liliana's trigger to it.
 - **Tishana's Tidebinder silences other permanents' enters triggers.** When its trigger counters the entering creature's own ability, the simulator also skips every other permanent's enters trigger, Liliana's mill among them (no deck plays Tidebinder).
-- **Mill ignores Rest in Peace.** The simulator's mill (Liliana's, Stitcher's Supplier's, Syr Konrad's, the turn-based mills) puts cards into the graveyard under it; Dark Matter Manipulator's enter mill exiles them. The AI sacrifices Liliana under Rest in Peace, so only the triggers before that are affected.
+- **Mill ignores Rest in Peace.** The simulator's mill (Liliana's, Stitcher's Supplier's, the turn-based mills) puts cards into the graveyard under it; Dark Matter Manipulator's enter mill exiles them. The AI sacrifices Liliana under Rest in Peace, so only the triggers before that are affected.
 - **A creature token that dies at once to 0 toughness gives no Liliana trigger** (no token this deck makes has toughness 0).
 - **A person's Unmarked Grave ignores an opponent's Opposition Agent** in practice games; the AI's search honours it.
-- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Mikaeus, Yawgmoth or Emet-Selch and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Emet-Selch in hand, rule 903.9b).
-- **Braids's Frightful Return gets its lore counters at your upkeep, not after your draw step.** The chapter you start on happens when it enters, and each later chapter comes one step earlier in the same turn than at the table. It matters only with a Tombstone Stairwell or an Eldrazi Monument out at that upkeep: a creature card that chapter II returns is already in your hand when the Stairwell counts your graveyard, so it can make no Tombspawn that upkeep (whether it does depends on the order of the two upkeep triggers; at the table it would), and a creature the Monument sacrifices cannot be chapter II's target (at the table it could).
-- **The AI's proliferate never adds a lore counter to Braids's Frightful Return; a person's does.** The simulated Yawgmoth never pays {B}{B} and a discard to bring chapter II early, so the simulator slightly undervalues Braids with Yawgmoth out.
+- **Unsummon is played only as removal.** The AI casts it on the opponent's most valuable creature, as if it were a destroy spell; it never casts it to protect Emet-Selch and never bounces its own enters-the-battlefield creatures. An engine commander bounced by its owner always goes to the command zone (a person may leave Emet-Selch in hand, rule 903.9b).
+- **Braids's Frightful Return gets its lore counters at your upkeep, not after your draw step.** The chapter you start on happens when it enters, and each later chapter comes one step earlier in the same turn than at the table. It matters only with a Tombstone Stairwell or an Eldrazi Monument out at that upkeep, and no card of this deck does that.
+- **The AI's proliferate never adds a lore counter to Braids's Frightful Return; a person's does.**
 - **At chapter III the AI opponent gives up only a permanent of mana value 0 or 1.** Any other opponent loses 2 life and you draw a card; at the table an opponent usually sacrifices a spent permanent of any cost instead. The simulator therefore gives chapter III more cards and fewer creature sacrifices than the table would. In a practice game a person who is the target is made to sacrifice whenever any eligible permanent exists: the "lose 2 life and you draw" choice is not offered.
 
 ### Clause removed from "Matchups"
@@ -196,6 +185,11 @@ Deck document: `decklists/JD/sheoldred_drain.md`.
 ### Clause removed from "Matchups"
 
 The list below is the cards and plans against each commander; it is not a simulated result.
+
+### Cards added 2026-12-07 (engine facts, after the verdict)
+
+- **Dread Presence is Partial** (body only): the Swamp trigger is not modelled, so the sim plays a vanilla 3/3 and a paired run can't measure the card's job. Ticket CM-dread in `documents/engine-limits.md`.
+- **Boseiju, Who Shelters All is Full (mana only)**: the record gives {C} and "enters tapped", but not the 2 life paid per tap or the can't-be-countered clause, so the sim taps it for free. A paired run overstates the land slightly; practice play is the same.
 
 ## Trostani
 
@@ -258,6 +252,7 @@ Deck document: `decklists/JD/scion_dragons.md`.
 
 ### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
 
+- **Thraximundar is Full (card code in `impls/thraximundar.rs`)** and Tiamat left the list on 2026-12-07. The plan file names Thraximundar in `bigs` and in no reanimation row, so what the AI bins or returns follows the engine's bomb-tag rule; limits L1 to L6 (accepted 2026-12-02) apply, among them that the AI's sacrifice valuation ignores the counter it gains.
 - **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
   triggers and hooks). The enters trigger of a token that enters attacking is not doubled, which matches the card.
 - **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of

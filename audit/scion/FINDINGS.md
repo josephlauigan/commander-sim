@@ -6,7 +6,20 @@ The deck's living list of strengths and weaknesses and what was tested.
 proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (22 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them; seven fetches, seven basics, four triomes, no original duals or shock lands). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
 
-## 2026-12-06 (latest): the original duals and shock lands out, fetch targets, basics, check lands and triomes in (JD's audit; list change only, not simulated)
+## 2026-12-07 (latest): Tiamat => Thraximundar (JD's choice on Opus's recommendation; list change only, not simulated)
+
+- **Pair:** Out: Tiamat (`proxy`, {2}{W}{U}{B}{R}{G}, mana value 7). In: Thraximundar (JD's own copy, `have`, {4}{U}{B}{R}, mana value 7). Same mana value; a package change, not slot for slot, because the job changes (a Dragon search that needs a cast becomes a hasty edict threat).
+- **Why this cut:** Tiamat is the only seven-drop the cheat lines cannot use (her search is "if you cast it"), her job sits in "Fair wins and backups", and she is a proxy. Morophon is a pillar of the speed package and Ancient Brass Dragon is the reanimation payoff and Scion's best copy target, so both stay.
+- **Job lost:** the only card that refills the hand with up to five Dragons (the rebuild after a wipe, and Rivaz casting a binned Tiamat), a 7/7 flier, one Dragon body.
+- **Job gained:** a 6/6 haste that attacks the turn it arrives by any of six routes (hard cast, Reanimate and the other returners, Ancient Brass Dragon's d20 on 7 or more, Sneak Attack, The Ur-Dragon's free drop, Cosmic Cube); each attack makes the defender sacrifice a creature (two with Isshin) and any sacrifice at the table can grow it; removal against a commander on a thin board.
+- **How it fails:** no evasion (a defender with a spare creature absorbs the edict), the deck's own Crux of Fate non-Dragon mode, creature sweepers, and graveyard exile that stops the reanimation lines. It is not a Dragon: Scion's {2}, Eminence, Miirym, Lathliss, Ganax and the cost reducers do not count it.
+- **Counts after (before):** creatures 35 (35); Dragons 21 (22); legendary creatures 18 (18); pips W 11 (12), U 12, B 18, R 41, G 12 (13); Game Changers 7 (7); tutors 3 (3). No land moves.
+- **Checks:** Thraximundar is `legal`, UBR inside WUBRG; Tiamat is in the current `scion` list. Ownership: Tiamat leaves `[deck.scion]` proxy; Thraximundar joins its `have` (the copy left the Emet-Selch deck on 2026-12-04; no spare record). Printing sld 142.
+- **Plan file:** `data/plans/scion.toml` names Thraximundar in `bigs` where Tiamat was; `rean_targets` is unchanged (no AI change was made or measured).
+- **Engine facts (after the verdict; not part of it).** Thraximundar and Tiamat are both Full, so a paired t5 run can measure the swap. Thraximundar is in no plan row for reanimation, so the AI's binning and returning of it follows the engine's own bomb-tag rule, and JD has judged the AI too flawed on Scion's cheat-in lines for a sim to be a verdict there. A paired run would mostly measure hard-cast and Sneak Attack play.
+- **KB:** `scripts/cardgen find --name NAME --full` for Thraximundar, Tiamat, Ancient Brass Dragon, Morophon, the Boundless, Crux of Fate, Isshin, Two Heavens as One (data 2026-11-22, roles rules-only).
+
+## 2026-12-06: the original duals and shock lands out, fetch targets, basics, check lands and triomes in (JD's audit; list change only, not simulated)
 
 JD's audit removed the original duals and the Ravnica shock lands from every deck. List change only, not simulated: no command, seed, game count or noise band, so no sim numbers. The land count stays 33 (32 lands plus the modal Bloodsoaked Insight // Sanguine Morass).
 

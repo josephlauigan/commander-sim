@@ -1,7 +1,7 @@
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
-# Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds Spark Double and
-# Tiamat but neither Twinflame nor Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
-# (they run only for the raw key `scion`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat fix still applies.
+# Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds Spark Double but
+# neither Tiamat (out 2026-12-07 for Thraximundar), Twinflame nor Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
+# (they run only for the raw key `scion`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat card-code fix still applies to any list that holds her.
 # Card-code fixes (the Garth branches run only for the raw key `scion`, so no other deck's choices change): The
 # Ur-Dragon's free drop never puts Tiamat onto the battlefield (`ur_pick`: her search is "if you cast it"); Twinflame is
 # held while the Garth line is alive (Garth, Spark Double and Doubling Season each in hand, library or on the
@@ -163,7 +163,7 @@ fastmana = ["Sol Ring"]
 visits = []
 tomb = ["Ancient Tomb"]
 dorks = ["Llanowar Elves", "Avacyn's Pilgrim", "Delighted Halfling"]
-bigs = ["Tiamat", "Morophon, the Boundless", "Smaug the Impenetrable",
+bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
 # Dragons worth returning, binning or copying (the guide's list; Tiamat is left out, her search needs a cast).

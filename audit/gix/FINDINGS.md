@@ -303,6 +303,66 @@ guard fixture and the changelog were updated together; the plan file `data/plans
 
 - **KB:** `scripts/cardgen find --name NAME --full` for Dark Confidant, Night's Whisper, Sign in Blood, Skullclamp, Necropotence, Narset, Parter of Veils, Consecrated Sphinx, Ob Nixilis, Captive Kingpin and the reveals named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen validate`, `ownership --check`, `audit --mine` and `export --offline` in the worktree.
 
+### 2026-12-07: Swamp => Volrath's Stronghold (JD's choice; from the Emet-Selch deck; list change only, not simulated)
+
+- **Pair:** Out: Swamp. In: Volrath's Stronghold. Land for land: a basic black source becomes a colourless legendary land that puts a creature card from the graveyard on top of the library for {1}{B}, {T}.
+- **What it does here:** the next draw takes the creature (Gix's own combat-damage draw, Yawgmoth's ability), so Grave Titan, Syr Konrad or a creature a sweeper or discard binned comes back; a creature card leaving the graveyard is also a Syr Konrad ping for each opponent. A mill can bury it before the draw, and in response to graveyard exile it saves one creature card.
+- **Cost:** one black source: Swamps 25 (26), land slots that tap for {B} on their own 32 (33), black sources 33 (34) before Cabal Coffers and Phyrexian Tower. Blood Moon turns it off like the Tower.
+- **Ownership:** JD's single copy (`have`, printing sth 143) moves here from the Emet-Selch deck.
+- **Engine facts (after the verdict; not part of it).** Volrath's Stronghold is Partial (its {1}{B}, {T} ability is not modelled), so this deck gains one below-Full card (six now, not counting Full-auto cards); a paired run cannot measure the ability.
+
+### 2026-12-06: the sacrifice package comes over from the Emet-Selch deck; Yawgmoth, Thran Physician is the tutored second engine (JD's choices, not simulated)
+
+A three-deck reallocation (Emet-Selch, Gix, Sheoldred) with JD's rules: one new strategy package across the three (the Emet-Selch spells engine), any package that
+leaves a deck moves to another deck, and a card with no slot becomes a named limit. Opus (2026-12-06, three consults) designed it; JD changed six of its choices
+and accepted the result. No command, seed, game count or noise band: nothing was simulated, so there are no numbers. The guide, `data/decks.json`, ownership,
+printings, the guard fixture, the plan file, the changelog and the engine-limits ledger were updated together.
+
+- **What the deck is now:** Gix stays the declared commander, and Yawgmoth, Thran Physician is the second engine the tutors dig for. The discard engine is unchanged;
+  the sacrifice strategy (outlets, altars, death payoffs, Mikaeus, Eldrazi Monument, Tombstone Stairwell, Grave Titan, Pawn of Ulamog, Sorin) now runs on the
+  fodder the discard engine and the token makers make. 26 pairs.
+  - **Outlets in:** Yawgmoth, Thran Physician; Viscera Seer; Carrion Feeder; Ashnod's Altar; Phyrexian Altar; Priest of Forgotten Gods; Phyrexian Tower (for a Swamp);
+    Fleshbag Marauder (an edict body that undying returns). Out for them: Mask of Memory, Zephyr Boots, Smuggler's Copter, Sword of Feast and Famine, Beast of Burden,
+    Asylum Visitor, Terror.
+  - **Payoffs in:** Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Mirkwood Bats, Susurian Voidborn, Syr Konrad, Grave Pact. Out: Changeling Outcast, Priest of
+    Yawgmoth, Feast of Sanity, Drana, Vampire Nighthawk, Moonstone, Delirium Skeins.
+  - **Loop and finishers in:** Sorin, Imperious Bloodlord; Mikaeus, the Unhallowed; Eldrazi Monument; Tombstone Stairwell; Grave Titan; Pawn of Ulamog; Jadar, Ghoulcaller of
+    Nephalia (JD's token maker; for Kitchen Imp). Out: Hero's Downfall, Aclazotz, Doom Whisperer, Dark Withering, Noxious Gearhulk, Gonti.
+  - **Tutors in:** Grim Tutor, Grim Servant, Diabolic Intent, Beseech the Mirror (for Sign in Blood, Dark Deal, Baleful Mastery, Dismember).
+- **JD's choices against the first design:** Hypnotic Specter, Bitterbloom Bearer, Dark Confidant, Necropotence and Lightning Greaves stay; Sorin and Pawn of Ulamog are in;
+  Beseech the Mirror replaces Emeritus of Woe // Demonic Tutor; Jadar replaces Kitchen Imp ("more token makers in a sac deck is very useful").
+- **Cards with no home (JD accepted this limit list 2026-12-06; kept as tickets):** 21 from this deck, with the job each did.
+  - Combat loot and value: Mask of Memory (loot on a hit), Zephyr Boots (flying, loot), Smuggler's Copter (loot vehicle), Sword of Feast and Famine (protection, discard, untap).
+  - Bodies and fliers: Beast of Burden, Asylum Visitor (madness draw), Changeling Outcast (unblockable 1-drop), Drana, Vampire Nighthawk, Aclazotz, Doom Whisperer.
+  - Discard and value: Feast of Sanity (a ping per discard), Moonstone (replays discards), Delirium Skeins (mass discard of three), Dark Deal (mass discard and refill), Gonti (card theft; both of JD's copies now leave every deck), Kitchen Imp (the last madness body).
+  - Removal: Terror, Hero's Downfall, Dark Withering, Noxious Gearhulk.
+  - Moved to other decks instead: Sign in Blood, Baleful Mastery and Dismember (to Emet-Selch as ammo) and Priest of Yawgmoth (to Sheoldred).
+- **Tutor odds for Yawgmoth (hypergeometric, 99 cards):** nine ways to reach him (Yawgmoth, Demonic Tutor, Vampiric Tutor, Imperial Seal, Varragoth, Diabolic Intent,
+  Grim Tutor, Beseech the Mirror, Grim Servant): 63% within 10 cards seen, 70% within 12, 76% within 14. Dark Confidant adds a card each upkeep; a bargained Beseech puts him
+  onto the battlefield the turn it is cast. Varragoth needs an attack and Grim Servant needs devotion 4.
+- **Rule 0 (the guide's "no infinite combo" is gone):** Yawgmoth + Mikaeus + two non-Human bodies (Gix is always one; with Pawn of Ulamog out it also makes unlimited Spawn
+  mana, and with Fleshbag Marauder as a body it edicts every opponent each cycle), and Reassembling Skeleton + Phyrexian Altar + Pawn of Ulamog + any death payoff.
+  Also named: Grave Pact with Eldrazi Monument, Tergrid with the edicts, the Stairwell army.
+- **Risks the guide now names:**
+  - Necropotence exiles each discard, so the Stairwell count and Liliana, the Last Hope's -2 lose those cards (order its trigger last); Syr Konrad is not hurt, since it pings as the card enters the graveyard and again as it is exiled.
+  - Nine Humans (Yawgmoth, Priest of Forgotten Gods, Zulaport Cutthroat, Syr Konrad, Jadar, Dark Confidant, Bog Witch, Urborg Syphon-Mage, Priest of Gix) get no undying and are never loop bodies.
+  - Sorin's first +1 puts a +1/+1 counter on a Vampire, which switches off that body's undying under Mikaeus.
+  - Life: Dark Confidant (about 2 a turn), Bitterblossom and Bitterbloom Bearer, Yawgmoth, Grim Tutor, Grim Servant, Vampiric Tutor, Imperial Seal, Infernal Grasp, Necropotence.
+  - Instant-speed removal is thin: Infernal Grasp, Bitter Triumph and Fell the Profane, plus Priest of Forgotten Gods, Yawgmoth's counters and Bowmasters' flash.
+  - Lightning Greaves is Yawgmoth's only protection from targeted removal.
+- **Counts after (before), commander not counted, Fell the Profane counted as a spell:** creatures 34 (31), instants 4 (9), sorceries 7 (7), artifacts 10 (11), enchantments 7 (5),
+  planeswalkers 3 (2), lands 34 (34); curve 0: 1, 1: 8, 2: 17, 3: 17, 4: 13, 5: 6, 6 or more: 3 (before 1, 8, 18, 16, 12, 6, 4); total mana value 193 (194), average 2.97 (2.98);
+  Humans 9 (6); Game Changers 9 (9). The guide counts Fell the Profane with the lands, so its average is 2.95.
+- **Ownership:** the 22 cards that came from Emet-Selch and Priest of Yawgmoth's move keep their recorded status; Beseech the Mirror, Diabolic Intent, Grim Tutor and Jadar are `proxy`,
+  PROVISIONAL (JD will send ownership details later). Printing lines for those four wait for JD.
+- **Plan file:** `data/plans/gix.toml` rows follow the new list (Viscera Seer and Carrion Feeder in the cheap group; Yawgmoth, Priest of Forgotten Gods in the outlets; Blood Artist and
+  Zulaport Cutthroat in the payoffs); no wish row sends the tutors for Yawgmoth (ticket). Everything in it is unmeasured.
+- **Engine facts (after the verdict; not part of it):** Eldrazi Monument, Tombstone Stairwell, Syr Konrad and Jadar are Approximate; Varragoth is Partial; the rest are Full or Full-auto.
+  The tickets are in `documents/engine-limits.md`. A paired run could measure the cards at Full; none has been made.
+
+- **KB:** `scripts/cardgen find --name NAME --full` for every card named above (catalog data 2026-11-22, roles rules-only; no role tag used); `cardgen export`, `validate`,
+  `ownership --check` and `audit --mine` in the worktree; Opus's queries are listed in `/tmp/handoff/opus-gix-sacrifice.md` and `/tmp/handoff/opus-gix-followup.md`.
+
 ## Engine tickets that touch this deck
 
 - **PR3 (engine correctness): done.** The dies look-back, surveil heard in the graveyard (`zones::surveil_bin`,

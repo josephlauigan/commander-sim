@@ -68,7 +68,7 @@ fn test_cards_tokens_and_progress() {
     // your deck's own printings (data/printings/sheoldred.txt): every copy by set and collector number
     let own = img["printed"]["sheoldred"].as_object().expect("Sheoldred's printings");
     let swamps = own["Swamp"].as_array().expect("Swamp copies");
-    assert_eq!(swamps.len(), 27); // 27 Swamp (mdd 296) after the combo rebuild
+    assert_eq!(swamps.len(), 26); // 26 Swamp (mdd 296) since Boseiju, Who Shelters All took a slot (2026-12-07)
     assert!(swamps[0][0].as_str().unwrap().starts_with("print-mdd-"), "{swamps:?}");
     let f = own["Arcane Signet"][0][0].as_str().unwrap();
     assert_eq!(c.get(&format!("/images/{f}")).status, 200);

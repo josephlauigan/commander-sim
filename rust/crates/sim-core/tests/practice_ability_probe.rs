@@ -211,7 +211,8 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "emet_selch: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "gix: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
@@ -221,7 +222,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
     "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
-    "emet_selch: Volrath's Stronghold", // not modelled yet: a Partial record with only {T}: Add {C}; its {1}{B}, {T} graveyard-to-library ability is unparsed, so practice mode offers a person no activation until its engine work.
+    "gix: Volrath's Stronghold", // not modelled yet: a Partial record with only {T}: Add {C}; its {1}{B}, {T} graveyard-to-library ability is unparsed, so practice mode offers a person no activation until its engine work.
     "gix: Varragoth, Bloodsky Sire", // not modelled yet: a body-only record with its Boast ({1}{B}: target player searches, puts the card on top) unparsed, so practice mode offers a person no activation until its engine work.
 ];
 
@@ -246,10 +247,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "gix: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
-    ),
-    (
-        "emet_selch: Arnim Zola, Bio-Fanatic",
-        "the ability needs two creature cards in a graveyard and the probe's driven moments never have them, so nothing is offered in its state",
     ),
 ];
 

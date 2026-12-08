@@ -89,6 +89,7 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                         "Sarkhan Unbroken" | "Sarkhan, Dragonsoul" => {
                             d.creature && (d.has_subtype("dragon") || d.has_kw("changeling"))
                         }
+                        "Misery Charm" => d.has_subtype("cleric") || d.has_kw("changeling"),
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
                         _ => panic!("unexpected changed filter: {name} {path}, candidate {}", d.name),
                     };
@@ -110,10 +111,11 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Liliana, the Last Hope (the emet_selch deck) adds one compiled creature search: her -2 returns a creature card from the graveyard
     // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
     // Liliana, the Last Hope is card code now (override dsl = []): her compiled creature search above is gone again (106 to 105).
-    assert_eq!(count, 105);
+    // The Emet-Selch spells engine (2026-12-06) adds two: Hazel's Nocturne (a compiled creature search from the graveyard) and Misery Charm (one mode). The 2026-12-07 overrides give Misery Charm's regrow its Cleric filter (a changeling counts as a Cleric, so it is in the changed list below) and Hazel's Nocturne a second regrow (up to two cards): 108.
+    assert_eq!(count, 108);
     assert_eq!(
         changed,
-        ["Maelstrom of the Spirit Dragon", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
+        ["Maelstrom of the Spirit Dragon", "Misery Charm", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
     );
     eprintln!("Compared {count} effects against all {} card definitions", g.db.len());
 }

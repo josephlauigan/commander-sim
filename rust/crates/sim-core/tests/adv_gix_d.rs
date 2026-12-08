@@ -1260,14 +1260,20 @@ fn person_scry_answering_zero_keeps_the_old_order() {
 }
 
 #[test]
-fn adv_the_engine_document_says_drana_is_approximate_with_the_l4_wording_and_lists_no_full_auto_cards() {
+fn adv_the_engine_document_names_the_below_full_cards_and_the_two_full_auto_cards() {
     // Engine statuses live in documents/engine-support.md, not in the deck guide (JD, 2026-12-03).
+    // Drana left the list on 2026-12-06; the section names the six cards below Full (Volrath's Stronghold joined 2026-12-07) and the two Full-auto cards.
     let root = sim_core::testkit::data_dir().parent().unwrap().to_path_buf();
     let doc = std::fs::read_to_string(root.join("documents/engine-support.md")).unwrap();
     let text = doc.split("\n## Gix\n").nth(1).unwrap().split("\n## ").next().unwrap();
-    assert!(text.contains("Drana, Liberator of Malakir (Approximate)"), "the status line");
-    assert!(text.contains("arrive after this") && text.contains("regular damage"), "L4 wording");
-    assert!(!text.contains("Full-auto"), "no Full-auto cards are left in the Gix list");
+    assert!(text.contains("Varragoth, Bloodsky Sire (Partial)"), "the status line");
+    assert!(text.contains("Volrath's Stronghold (Partial"), "the Stronghold line");
+    assert!(
+        text.contains("Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Syr Konrad and Tombstone Stairwell (Approximate)"),
+        "the Approximate cards"
+    );
+    assert!(!text.contains("Drana"), "Drana is not in the list any more");
+    assert!(text.contains("Grave Pact and Fleshbag Marauder"), "the two Full-auto cards are named");
     let guide = std::fs::read_to_string(root.join("decklists/JD/gix_discard.md")).unwrap();
     assert!(!guide.contains("Approximate") && !guide.contains("Full-auto"), "the deck guide carries no engine status");
 }
