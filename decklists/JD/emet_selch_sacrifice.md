@@ -26,6 +26,9 @@ Toxic Deluge, Bolas's Citadel, the fetchlands), and, because Liliana mills every
 long game in which she stays out (see "Liliana the Repentant and the library").
 
 - **Commander:** Emet-Selch of the Third Seat ({2}{U}{B}, 3/4 Elder Wizard)
+- **Bracket:** 3: two Game Changers (Bolas's Citadel and Intuition), no infinite combo (see "Bracket and Rule 0")
+
+## Strategy
 
 ### The commander
 
@@ -700,19 +703,19 @@ nontoken permanent or loses 2 life and you draw), starting on the chapter that i
 ## Decklist by type (100)
 **Commander (1).** Emet-Selch of the Third Seat
 
+**Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
+
 **Creatures (14).** Alpharael Dreaming Acolyte, Barrin Master Wizard, Carrier Thrall, Dark Matter Manipulator, Dralnu Lich Lord, Liliana the Repentant, Ophiomancer, Rona Sheoldred's Faithful, Sauron the Necromancer, Sephiroth Planet's Heir, Snapcaster Mage, Stitcher's Supplier, Vohar Vodalian Desecrator, Woe Strider
 
+**Planeswalkers (1).** Ob Nixilis the Hate-Twisted
+
 **Enchantments (4).** Braids's Frightful Return, Illusions of Grandeur, Propaganda, Underworld Dreams
+
+**Artifacts (7).** Altar of Dementia, Arcane Signet, Bolas's Citadel, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
 
 **Sorceries (18).** Damnation, Diabolic Intent, Diabolic Tutor, Donate, Exsanguinate, Feed the Swarm, Lash of the Balrog, Night's Whisper, Read the Bones, Rewrite Regrets, Ritual of the Machine, Sign in Blood, Torment of Hailfire, Toxic Deluge, Unearth, Unmarked Grave, Victimize, Yawgmoth's Will
 
 **Instants (20).** Arcane Denial, Baleful Mastery, Bitter Triumph, Brainstorm, Cut Down, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Drown in the Loch, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Intuition, Mindbreak Trap, Misery Charm
-
-**Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
-
-**Planeswalkers (1).** Ob Nixilis the Hate-Twisted
-
-**Artifacts (7).** Altar of Dementia, Arcane Signet, Bolas's Citadel, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
 
 ## Import list (100)
 
