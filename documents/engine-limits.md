@@ -738,7 +738,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   untap is inline. Decks: none (t0 pool deck only). Status: fixed in PR3 (#452, open, e88cf0d3); had been ticketed, not accepted. Source:
   /tmp/handoff/engine-plan-opus.md:53-56.
 - THRAX - Thraximundar's counter choice, sacrifice event and undying edges (L1-L6 and 13 ignored tests): the commander left the list
-  on 2026-12-04, so these reach gix only through MIK-CMD and RIP-SAC (Mikaeus and Mirkwood Bats moved there from emet_selch 2026-12-06). Decks: none directly. Status: accepted by JD 2026-12-02.
+  on 2026-12-04, so these reach gix only through MIK-CMD and RIP-SAC (Mikaeus and Mirkwood Bats moved there from emet_selch 2026-12-06). Decks: scion (Thraximundar joined its list 2026-12-07; the edges apply to its attack edict and counters). Status: accepted by JD 2026-12-02.
   Source: audit/emet_selch/FINDINGS.md:238-246; `adv_thraximundar.rs`.
 - TIDEBINDER - Tishana's Tidebinder's response skips every enters hook (LIL-F F1). Decks: none (no Tidebinder in any deck). Status:
   accepted by JD 2026-12-02. Source: audit/emet_selch/FINDINGS.md:206.

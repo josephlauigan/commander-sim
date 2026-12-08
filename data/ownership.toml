@@ -82,6 +82,7 @@
 # 2026-12-06 (JD): Karn, Gilded Guardian: Nicol Bolas, Dragon-God (`have`; it leaves no spare record and no deck) out for Jace, the Mind Sculptor (`proxy`, PROVISIONAL: JD did not say whether he owns it; "i can proxy any card"). His choice, not simulated.
 # 2026-12-06 (JD): the Emet spells-engine reallocation across the Emet-Selch, Gix and Sheoldred decks (one new package; 24 cards leave every deck; list change only, not simulated). Cards that moved between these decks carry their recorded status with them: Gix took 22 cards from Emet-Selch (the sacrifice outlets and payoffs, Mikaeus, Eldrazi Monument, Tombstone Stairwell, Grave Titan, Pawn of Ulamog, Sorin, Phyrexian Tower and Grim Servant), Emet-Selch took Sign in Blood, Baleful Mastery and Dismember from Gix and Yawgmoth's Will from Sheoldred, and Priest of Yawgmoth moved from Gix to Sheoldred (Lightning Greaves stays in Gix). Every other incoming card is `proxy`, PROVISIONAL: JD will send the ownership details later. Cards with no home leave the records and no spare record is made (both Gonti copies, Aclazotz, Hero's Downfall, Kitchen Imp and the rest of the 24: see decklists/CHANGELOG.md).
 # 2026-12-07 (JD): Emet-Selch: Thought Scour out for Mystic Sanctuary (`proxy`, PROVISIONAL: JD will send the details later); Volrath's Stronghold (`have`, his single copy, printing sth 143) moves from the Emet-Selch deck to the Gix deck, and Emet-Selch takes a basic Swamp for it (basics are never listed); Gix gives a basic Swamp. Printing lines move with it.
+# 2026-12-07 (JD): Ur-Dragon (`scion`): Tiamat (`proxy`, out) for Thraximundar (his copy, `have`, printing sld 142; it left the Emet-Selch deck's records on 2026-12-04 and leaves no spare record); his choice on Opus's recommendation, not simulated.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
@@ -438,6 +439,7 @@ have = [
   "Talisman of Hierarchy",
   "The Theorist, Jace Beleren",
   "The Ur-Dragon",
+  "Thraximundar",
   "Thundermaw Hellkite",
   { card = "Urza's Incubator", copies = 2 },
 ]
@@ -466,7 +468,6 @@ proxy = [
   "Swords to Plowshares",
   "Temple of the Dragon Queen",
   "Terror of the Peaks",
-  "Tiamat",
   "Vampiric Tutor",
   "Windswept Heath",
   "Wooded Foothills",

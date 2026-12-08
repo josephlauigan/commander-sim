@@ -247,6 +247,7 @@ Deck document: `decklists/JD/scion_dragons.md`.
 
 ### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
 
+- **Thraximundar is Full (card code in `impls/thraximundar.rs`)** and Tiamat left the list on 2026-12-07. The plan file names Thraximundar in `bigs` and in no reanimation row, so what the AI bins or returns follows the engine's bomb-tag rule; limits L1 to L6 (accepted 2026-12-02) apply, among them that the AI's sacrifice valuation ignores the counter it gains.
 - **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
   triggers and hooks). The enters trigger of a token that enters attacking is not doubled, which matches the card.
 - **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of

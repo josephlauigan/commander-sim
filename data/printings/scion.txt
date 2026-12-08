@@ -89,8 +89,8 @@
 1 Terror of the Peaks (pspl) 1
 1 The Theorist, Jace Beleren (fra) 363
 1 The Ur-Dragon (sld) 11
+1 Thraximundar (sld) 142
 1 Thundermaw Hellkite (scd) 164
-1 Tiamat (afr) 298
 1 Urza's Incubator (dmr) 453
 1 Vampiric Tutor (dmr) 108
 1 Windswept Heath (mh3) 360
