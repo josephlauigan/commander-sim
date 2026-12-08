@@ -89,7 +89,7 @@ Keep a hand with two or three lands (or a land and a mana creature), a way to re
 
 - **Doubling Season, Parallel Lives, Cathars' Crusade, Aura Shards, Awakening Zone** and the other enchantments are exposed to Boseiju-style effects, Austere Command and Nevinyrral's Disk: Heroic Intervention (hexproof and indestructible) is the one that protects them. Flawless Maneuver and Akroma's Will cover creatures only.
 - **Against a destroy or damage sweeper:** Heroic Intervention, Flawless Maneuver (indestructible, free with Emiel out), Akroma's Will (indestructible and protection from each colour, both modes with Emiel out) and Teferi's Protection (everything phases out).
-- **Against an exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): Teferi's Protection phases your permanents out for the turn cycle. Nothing else in the deck answers them; Cultivate and the Eldrazi tokens are the part of the mana a sweeper does not take.
+- **Against an exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): Teferi's Protection phases your permanents out for the turn cycle. Nothing else in the deck answers them, and the Eldrazi Scions and Spawn are creatures, so those sweepers take them too (sacrifice them for {C} in response, but that mana does not last).
 - **Against targeted removal on Emiel or a loop piece:** Ephemerate, Heroic Intervention, Restoration Angel and Sunpearl Kirin, or Emiel's own {3} blink for any creature but himself.
 - **Boseiju, Who Endures** answers a problem artifact, enchantment or nonbasic land from the hand for {1}{G} (an ability, so a counterspell cannot stop it).
 

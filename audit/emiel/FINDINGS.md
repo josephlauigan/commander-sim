@@ -7,7 +7,7 @@ slots (34 lands and one modal double-faced card) and 64 spells; six Game Changer
 only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed and the 19 cards added on 2026-12-08 are provisional `proxy` entries.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** mana (nine mana creatures, eight of them Elves, and the rocks) first, then Emiel the Blessed from the command zone, then the token doublers (Doubling Season, Parallel Lives) and the token makers (Awakening Zone, Call of the Conclave, Felidar Retreat, Elspeth, Sun's Champion). Emiel adds a +1/+1 counter to each creature entering under your control for {G/W} and blinks another creature for {3}; Trostani, Selesnya's Voice is in the 99 and gains life equal to the toughness of each creature that enters.
+- **Engine:** mana (nine mana creatures, six of them Elves (the list has eight Elves; Quirion Ranger and Dionus do not tap for mana), and the rocks) first, then Emiel the Blessed from the command zone, then the token doublers (Doubling Season, Parallel Lives) and the token makers (Awakening Zone, Call of the Conclave, Felidar Retreat, Elspeth, Sun's Champion). Emiel adds a +1/+1 counter to each creature entering under your control for {G/W} and blinks another creature for {3}; Trostani, Selesnya's Voice is in the 99 and gains life equal to the toughness of each creature that enters.
 - **Wins:** the three infinite lines with Emiel (Village Bell-Ringer, Eyeless Watcher or Kozilek's Predator with a doubler, Dionus), finished by Craterhoof Behemoth, Overwhelming Stampede or Cathars' Crusade counters in combat, and the same finishers on a wide board without a loop. Five tutors find the pieces. Bracket 4 per the guide.
 
 ## Strengths and weaknesses

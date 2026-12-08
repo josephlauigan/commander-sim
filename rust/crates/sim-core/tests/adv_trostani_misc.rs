@@ -472,14 +472,15 @@ fn cloudshift_scope_requires_the_exact_seat_key() {
 #[test]
 fn cloudshift_saves_a_commander_and_preserves_commander_identity() {
     // the Cloudshift rule is keyed to the live deck's key (`emiel`, impls/trostani_misc.rs `DECK`), not to the retired seat
+    // the live deck's commander is Emiel the Blessed: the saved card is the commander the seat really has
     let mut g = with_keys(&["emiel", "seph"]);
-    let t = perm(&mut g, P0, "Trostani, Selesnya's Voice");
+    let t = perm(&mut g, P0, "Emiel the Blessed");
     g.perm_mut(t).is_cmd = true;
     lands(&mut g, P0, "Plains", 1, false);
     hand(&mut g, P0, &["Cloudshift"]);
     assert!(protection(&mut g, t));
     assert!(!g.perm(t).on_bf);
-    let returned = perms_named(&g, P0, "Trostani, Selesnya's Voice");
+    let returned = perms_named(&g, P0, "Emiel the Blessed");
     assert_eq!(returned.len(), 1);
     assert!(g.perm(returned[0]).is_cmd);
 }
