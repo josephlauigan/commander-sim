@@ -92,3 +92,12 @@ In `documents/engine-limits.md` (EM-L1 to EM-L8):
 KB: `scripts/cardgen find --name "Village Bell-Ringer" --full`, `--name "Eyeless Watcher" --full`, `--name "Kozilek's Predator" --full` (engine
 status Full for all three after the overrides); `scripts/cardgen audit`; `scripts/cardgen audit --paths`; `scripts/cardgen export` (once online, then
 `--offline`). No card was chosen or ranked; this PR models cards. (data 2026-11-22 catalog, roles not used.)
+
+## Update 2026-12-08 (after Sol and Opus)
+
+- Sol's adversarial review (/tmp/handoff/emiel-engine-adv.md) found one real defect: the Bell-Ringer's AI refund option ignored an opposing Elesh
+  Norn or Hushbringer. Fixed in `impls/emiel_cards.rs` (no untap option while either blanks the trigger); own-Norn keeps it (test added).
+- Sol's two test files are in (`adv_emiel_sol_rules.rs`, `adv_emiel_sol_loops.rs`); its bad exact-three assertion was removed; four tests that show
+  pre-existing limits are `#[ignore]`d with the reason (EM-L9 small-library decking, EM-L10 face-down entry).
+- Opus final review (/tmp/handoff/opus-emiel-engine-review.md): merge after ledger wording fixes (done: EM-L1 "a round", EM-L6, EM-L8, EM-L10).
+- Full `cargo test --release --workspace --no-fail-fast` before the doc commit: 592 binaries, 10999 passed, 0 failed, 200 ignored.

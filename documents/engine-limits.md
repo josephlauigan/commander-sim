@@ -795,12 +795,13 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
 
 Found while modelling Village Bell-Ringer, Eyeless Watcher and Kozilek's Predator for the Emiel Bracket 4 list (key `trostani` until the
-rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_cards.rs`, `adv_emiel_interactions.rs`, `adv_emiel_loops.rs`.
+rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_cards.rs`, `adv_emiel_interactions.rs`, `adv_emiel_loops.rs`,
+`adv_emiel_sol_rules.rs`, `adv_emiel_sol_loops.rs`.
 
 - EM-L1 - Emiel's blink loops end because the AI's use of any compiled mana-cost ability is capped at three a round for each source
   (`dsl::activated_utility`, `act_uses`), not by a rule of their own: Emiel + Bell-Ringer, Watcher or Predator blinks at most three times a
-  turn, so a loop that is infinite on paper makes finitely many tokens, life, counters or mana in the sim, and with Guardian Project three
-  draws a turn at most (no deck-out in the test). The brief's "no cap" reading was wrong; no lower cap was added. A person is uncapped.
+  round (the AI's own turn, the end-step window before it, and response windows on opponents' turns), so a loop that is infinite on paper makes finitely many tokens, life, counters or mana in the sim, and with Guardian Project three
+  draws a round at most (no deck-out in the test). The brief's "no cap" reading was wrong; no lower cap was added. A person is uncapped.
   Decks: Emiel list. Status: proposed (JD picks: keep 3, or a smaller Emiel-only cap, or combo lines). Source: `adv_emiel_loops.rs`.
 - EM-L2 - Emiel's AI pays {G/W} for every creature and token that enters (JD decided 2026-12-07 to record it, not change it). With
   Craterhoof Behemoth in hand and exactly {G}{G}{G} + {5}, Predator and its two Spawn take all three Forests and Craterhoof cannot be cast.
@@ -816,18 +817,24 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
   Whether the rules reset it is JD's open ruling; the line "Emiel + Dionus + Elves" is therefore not playable by the sim. The AI also never
   blinks Dionus (no enters value). Decks: Emiel list. Status: open (ruling pending). Source: `blinking_dionus_does_not_give_an_elf_a_second_untap`.
 - EM-L6 - no combo lines exist for Emiel + Bell-Ringer, Emiel + Watcher or Predator + a doubler, so the sim measures the fair game only; the
-  AI blinks the creature with the best enters value, three times at most, and never plans the loop as a win. Decks: Emiel list. Status:
+  AI blinks the creature with the best enters value, three times at most, and never plans the loop as a win. The blink target is picked again at resolution by the static enters score (`dsl::etb_value`: all three new cards
+  score 3, ties go to play order), not by the target aimed at activation and not by whether the Ringer would untap anything now (a person also
+  picks at resolution); this holds for every compiled blink. Decks: Emiel list. Status:
   proposed (JD's decision 2026-12-07: records and a cap, not combo lines). Source: `adv_emiel_loops.rs`.
 - EM-L7 - the AI casts Village Bell-Ringer in its main phase only when its tapped mana creatures would refund {3} or more (either main
   phase) or, after combat, when two or more of its creatures are tapped; otherwise the generic end-of-turn flash window casts it. It does
   not hold the Ringer for a loop or to answer a combat trick. Decks: Emiel list. Status: proposed. Source: `cards_emiel_cards.rs`.
 - EM-L8 - the devoid fix (colourless in every zone) also changes every other devoid card: see the handoff's "Engine drift". JD accepted the
   Sowing Mycospawn change (Green Sun's Zenith can no longer find it) as a rules correction 2026-12-07. Status: accepted for that card; the
-  rest listed for JD.
+  rest listed for JD. Also: a devoid card needs no colour where `colors` stands in for castability (keep logic `t6_keep.rs`
+  116/320/347/354 and the practice advisor's "hand-castable" `mulligan.rs:215`: only plans that ask for it, none holds a devoid card), and sites
+  that read cost pips as colour still treat a devoid card as coloured (`stack.rs` `blue_card` pitch, `t3.rs` `ugin_hit`, `ai/pool.rs:169,402` Chrome
+  Mox spare count, which now disagrees with the imprint in `tutors.rs:546`: Chrome Mox + Sowing Mycospawn in `rograkh-thrasios-creature-combo`).
+  Sifter of Skulls gets no K'rrik counter in `yawgmoth-mono-black-aristocrats`.
 - EM-L9 - the AI's 3-uses-a-round cap on mana-cost abilities does not look at mandatory draws left in the library: Eyeless Watcher + Doubling
   Season + Guardian Project with three cards in the library lets Emiel blink three times and deck its own player (Wall of Omens does the same
   on main). Not a cap bypass; it needs a tiny library. Decks: Emiel list. Status: proposed (pre-existing). Source: ignored tests
   `guardian_project_loop_does_not_deck_its_ai_with_a_small_library` and its control in `adv_emiel_sol_loops.rs`.
-- EM-L10 - a creature put onto the battlefield face down (`galadriel::enter_face_down`) runs its printed enters abilities (Eyeless Watcher makes
-  its two Scions; Wall of Omens draws). Unchanged from main; Watcher newly exercises it. Decks: any list with a face-down effect and an enters
-  creature. Status: proposed (pre-existing). Source: ignored tests `face_down_watcher_has_no_enters_trigger` and its control in `adv_emiel_sol_rules.rs`.
+- EM-L10 - a morph or disguise creature cast face down (`galadriel::enter_face_down`) runs its printed enters abilities (Wall of Omens draws;
+  a forced test shows Eyeless Watcher making its two Scions, but the engine has no manifest or cloak path, so Watcher cannot enter face down in
+  a game). Unchanged from main. Decks: no list known to be affected. Status: proposed (pre-existing). Source: ignored tests `face_down_watcher_has_no_enters_trigger` and its control in `adv_emiel_sol_rules.rs`.

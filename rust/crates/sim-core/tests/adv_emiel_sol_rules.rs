@@ -318,3 +318,12 @@ fn ringer_main_options_are_executable_only_once() {
     }
     assert_eq!(successes, 1);
 }
+
+#[test]
+fn ringer_ai_keeps_its_refund_option_under_its_own_elesh_norn() {
+    // only an OPPONENT's Elesh Norn blanks the Ringer's trigger (Opus review of the engine PR, F5)
+    let (mut g, c, _dorks) = refund_board();
+    perm(&mut g, P0, "Elesh Norn, Mother of Machines");
+    let opts = ringer_options(&mut g, c);
+    assert!(!opts.is_empty(), "the controller's own Elesh Norn does not stop the Ringer's untap");
+}
