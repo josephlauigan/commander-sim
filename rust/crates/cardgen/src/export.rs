@@ -99,6 +99,9 @@ impl Inputs {
         extra.insert("Snapcaster Mage".to_string());
         // Diamond Mare: modelled before a deck lists it (2026-11-27), so the card data exists whichever deck lists it
         extra.insert("Diamond Mare".to_string());
+        // Village Bell-Ringer, Eyeless Watcher and Kozilek's Predator: modelled before a deck lists them (2026-12-07), so the
+        // card data exists whichever deck lists them
+        extra.extend(["Village Bell-Ringer", "Eyeless Watcher", "Kozilek's Predator"].map(String::from));
         // Wasteland and Umezawa's Jitte: modelled before the karn_reforged deck lists them (2026-11-26), so the card data
         // exists whichever deck lists them
         extra.extend(["Wasteland", "Umezawa's Jitte"].map(String::from));

@@ -28,6 +28,7 @@ pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
+pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
 pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
 pub mod fixes;
 pub mod galadriel;
@@ -213,6 +214,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     garland_cards::register(&mut r, db)?;
     garland_cards::register_more(&mut r, db)?;
     karn_cards::register(&mut r, db)?;
+    emiel_cards::register(&mut r, db)?; // --- emiel (2026-12-07)
     sephfs_cards::register(&mut r, db)?;
     sephfs::register(&mut r, db)?;
     t6_counters::register(&mut r, db)?;

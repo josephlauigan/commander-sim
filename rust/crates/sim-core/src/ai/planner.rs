@@ -204,7 +204,7 @@ pub fn xtutor_rule(g: &Game, c: CardId) -> Option<Box<dyn Fn(CardId) -> bool + '
     let creature = |x: CardId| g.db.get(x).creature;
     match &*d.name {
         "Finale of Devastation" | "Chord of Calling" | "Nature's Rhythm" => Some(Box::new(creature)),
-        "Green Sun's Zenith" => Some(Box::new(move |x| creature(x) && g.db.get(x).pips.contains('G'))),
+        "Green Sun's Zenith" => Some(Box::new(move |x| creature(x) && g.db.get(x).colors.has('G'))),
         "Invasion of Ikoria // Zilortha, Apex of Ikoria" => {
             Some(Box::new(move |x| creature(x) && !g.db.get(x).has_subtype("human")))
         }
