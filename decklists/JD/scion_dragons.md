@@ -52,7 +52,7 @@ Protection from the deck:
 - **Scion of Draco** gives every creature of a colour vigilance, hexproof, lifelink, first strike or trample, and Scion of
   the Ur-Dragon is all five (while it is a copy of a one-colour Dragon, only that colour's).
 - **Dragonlord Ojutai** has hexproof while it is untapped. **Fierce Guardianship** is free while you control a commander.
-  **Giver of Runes** gives one creature protection from a colour (below). **Delighted Halfling** (legendary spells) and
+  **Delighted Halfling** (legendary spells) and
   **Rhythm of the Wild** (every creature spell) keep spells from being countered.
 
 #### Getting Scion out and making Dragons cheaper
@@ -70,8 +70,10 @@ never reduced except by Morophon.
   not a Dragon, so it triggers no Dragon payoff.
 - **Morophon, the Boundless** ({7}, a changeling, so it is a Dragon): naming Dragon, Dragon spells cost
   {W}{U}{B}{R}{G} less, which makes Scion cost only its tax and The Ur-Dragon cost {4}. It costs seven itself.
-- **Talisman of Hierarchy** ({2} artifact): taps for {C}, or for {W} or {B} and deals 1 damage to you. **Talisman of Curiosity** ({2} artifact): taps for {C}, or for {G} or {U} and deals 1
-  damage to you. A turn-2 rock that pays for a turn-3 four-drop and makes white, black, green or blue, the thinner colours in the list.
+- **Talisman of Curiosity** ({2} artifact): taps for {C}, or for {G} or {U} and deals 1
+  damage to you. A turn-2 rock that pays for a turn-3 four-drop and makes green or blue.
+- **Mana Crypt** ({0} artifact, banned in Commander and played here as JD's house rule): taps for {C}{C}. At the beginning of your upkeep flip a coin;
+  on a loss it deals 3 damage to you (about 1.5 life a turn). On turn 1 it pays for Urza's Incubator with a land.
 
 #### The reanimation package
 
@@ -118,8 +120,8 @@ Life budget (a Dragon's mana value is the life Reanimate costs):
   life; **seven-drops** (Smaug the Impenetrable, Morophon, Ancient Brass Dragon) cost 7; **The Ur-Dragon and Summon: Bahamut** cost 9.
 - **Phyrexian Delver costs the same life as Reanimate** (the returned card's mana value). Ancient Brass Dragon's return costs none.
 - **Use Animate Dead on the nine-drops when your life is under about 20.** It costs no life.
-- The mana base also costs life: fetchlands (1), Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs
-  and the Talismans (1 when they make colour). Count it before you cast Reanimate.
+- The mana base also costs life: fetchlands (1), Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs,
+  Talisman of Curiosity (1 when it makes colour) and Mana Crypt (3 on each lost flip, about 1.5 life a turn). Count it before you cast Reanimate.
 
 Graveyard hate:
 - An effect that exiles cards instead of letting them go to the graveyard turns the bin step off: the Dragon is
@@ -130,8 +132,6 @@ Graveyard hate:
 
 #### Protecting and refilling
 
-- **Giver of Runes** ({W}, a 1/2): {T}: another target creature you control gains protection from colorless or from a colour of your choice until end of turn. It needs a turn without summoning
-  sickness first. It stops targeted removal and damage of one colour (and blockers of that colour) on the key Dragon, but not a wipe that does not target.
 - **The Theorist, Jace Beleren** ({2}{U}{U} planeswalker, loyalty 3): at the beginning of each opponent's draw step you draw a card (about three extra cards a round at a four-player table, and each is a
   Niv-Mizzet ping). +1 makes a 1/1 Illusion to defend him; -2 returns up to one artifact or creature from each opponent to its owner's hand (a tempo play before an attack or against a combo piece); -6 draws three and grows the creatures. Opponents will attack him: keep a blocker.
 
@@ -179,6 +179,11 @@ The loop was worked by hand from the Oracle text.
 - **Summon: Bahamut** ({9}, a flying Saga Dragon) destroys up to one nonland permanent in each of its first two
   chapters, draws two cards in the third, and in its last chapter deals damage to each opponent equal to the total mana
   value of your other permanents, then it is sacrificed. It is a reanimation target: the nine mana is the cost it saves.
+- **Tinker** ({2}{U}, sorcery; banned in Commander and played here as JD's house rule) and **Blightsteel Colossus** ({12}, 11/11 trample, infect, indestructible): a backup route that needs neither all five colours nor
+  the graveyard. Tap an artifact for mana (Sol Ring, Mana Crypt, a Mox), sacrifice it to Tinker and put Blightsteel onto the battlefield. It has no haste: Rhythm of the Wild (riot), Sneak Attack or a Kiki-Jiki copy gives it haste, and
+  each hit gives an opponent 11 poison counters (10 lose the game), so it removes one opponent per hit; Terror of the Peaks deals 11 damage to any target as it enters. a Blightsteel drawn naturally costs the full {12} (the Dragon
+  discounts don't apply), and it can't be binned or reanimated (it is shuffled into the library instead of going to a graveyard, Entomb, Buried Alive and Gamble's discard included): it comes in through Tinker, Sneak Attack or The Ur-Dragon's attack trigger. Nothing gives it
+  lasting shroud: a Blightsteel that waits a turn survives exile or bounce only through Heroic Intervention (hexproof, in response) or Fierce Guardianship. Tinker also finds Urza's Incubator, Cosmic Cube, Scion of Draco and Meteor Golem.
 - **Thraximundar** ({4}{U}{B}{R}, a 6/6 with haste, a legendary Zombie Assassin and not a Dragon) is a ground threat that makes the defending player sacrifice a creature each time it attacks, and gets a +1/+1 counter whenever any player sacrifices one. Cast it, return it (Reanimate, Animate Dead, Phyrexian Delver, Ancient Brass Dragon's d20 on 7 or more), put it in with Sneak Attack ({R}) or with The Ur-Dragon's attack trigger, or cast it free with Cosmic Cube when an attacker has power 7 or more. Because it has haste, each of those lines attacks the same turn. Isshin doubles its trigger; Terror of the Peaks deals 6 as it enters; Scion of Draco gives it hexproof, lifelink and first strike. It is removal for a commander on a thin board and pressure beside the fliers, but it has no evasion, so a defender with a spare creature absorbs the edict, and it dies to the deck's own Crux of Fate in its non-Dragon mode. Scion's {2}, Eminence, Miirym, Lathliss, Ganax and the cost reducers (Morophon, Urza's Incubator, Dragonspeaker Shaman, Rivaz) treat it as a non-Dragon.
 
 ### The Dragons
@@ -206,14 +211,13 @@ The loop was worked by hand from the Oracle text.
   - **It hits your own other creatures too.** Toughness against the source's power decides what you keep. A power-4 source
     (Scion, Goldspan Dragon, Glorybringer) kills every other creature of toughness 4 or less: the mana creatures,
     Dragonspeaker Shaman, Kiki-Jiki, Isshin and the Dragons Terror of the Peaks, Goldspan Dragon, Glorybringer, Dragonlord
-    Ojutai, Kura, Smaug the Magnificent, Kyodai, Ganax, Niv-Mizzet and Scion of Draco. It leaves the creatures of
+    Ojutai, Kura, Smaug the Magnificent, Kyodai, Ganax, Niv-Mizzet, Scion of Draco and Meteor Golem. It leaves the creatures of
     toughness 5 or more: Thundermaw Hellkite, Draconic Visitor, Hellkite Tyrant, Lathliss, Miirym, Morophon, Dragonlord
-    Dromoka, Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon and Emrakul. Scion as a copy of The Ur-Dragon is a
+    Dromoka, Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Emrakul and Blightsteel Colossus. Scion as a copy of The Ur-Dragon is a
     10-power source.
   - **Protection that matters here.** Smaug the Impenetrable is indestructible and turns the damage it is dealt into that
     many Treasures. Heroic Intervention (your permanents become hexproof and indestructible) cast in response keeps every one
-    of your creatures through the damage. Giver of Runes gives one other creature protection from one of the source's colours, which
-    prevents the damage dealt to it.
+    of your creatures through the damage.
 - **Gamble** ({R}, sorcery, a Game Changer): search your library for any card, put it into your hand, discard a card at
   random, then shuffle. It finds Reanimate, Animate Dead, Sneak Attack, Entomb, Fierce Guardianship or Urza's Incubator as well as a Dragon, and the card is in your hand
   at once.
@@ -221,7 +225,7 @@ The loop was worked by hand from the Oracle text.
     with other cards in hand: with none, it discards the card it found. The cards to give up are an extra land or a Dragon
     that Reanimate, Animate Dead, Phyrexian Delver or Rivaz of the Claw can use. The cards you cannot spare are Emrakul
     (discarding it shuffles your graveyard into your library) and Fierce Guardianship. A discarded Thraximundar is a reanimation target, not a loss.
-- **Dragonspeaker Shaman, Giver of Runes, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting Scion out and making Dragons cheaper and Protecting and refilling).
+- **Dragonspeaker Shaman, Rhythm of the Wild:** the bodies and tools of the speed and protection packages (see Getting Scion out and making Dragons cheaper and Protecting and refilling).
 
 ### Game plan
 
@@ -276,7 +280,6 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 - **Free spells:** Fierce Guardianship (counter a noncreature spell) costs nothing while you control a commander, which
   is any turn after Scion of the Ur-Dragon lands.
-- **Giver of Runes** ({T}) gives another creature protection from a colour until end of turn: held up on an opponent's turn it answers a targeted removal spell or a block. A wipe that does not target goes through it.
 - **Dragonlord Ojutai** has hexproof while it is untapped (itself only). **Scion of Draco** gives your blue creatures
   hexproof, and Scion of the Ur-Dragon is all five colours.
 
@@ -284,7 +287,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 
 ### Interaction
 
-- **Removal:** Swords to Plowshares, Path to Exile, Chaos Warp (any permanent, random replacement), Return to Dust (exile an artifact or enchantment, two when cast in your main phase).
+- **Removal:** Swords to Plowshares, Path to Exile, Chaos Warp (any permanent, random replacement), Meteor Golem ({7}, a 3/3 artifact creature: when it enters, destroy target nonland permanent an opponent controls; Tinker, Sneak Attack, a Kiki-Jiki copy and the reanimation spells put it in cheaply).
 - **Sweepers:** Crux of Fate (its non-Dragon mode destroys every creature that is not a Dragon) and Nibelheim Aflame (a creature you control deals damage equal to its power to each other creature, yours included).
 
 ### Matchups (Tier 5)
@@ -296,7 +299,7 @@ The matchup notes are expectations, not measured.
 | Fast combo (Kinnan, Yawgmoth, Zur) | Hold Fierce Guardianship; kill the commander with Swords or Path; go over the top with a hasty Dragon on turn 5 |
 | Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz rebuilds; Reanimate and Animate Dead return the Dragons that died |
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours; Nibelheim Aflame from a big Dragon clears the small creatures, yours too |
-| Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Return to Dust answers the key one (Return to Dust takes two in your main phase) |
+| Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Meteor Golem answers the key one |
 | Stax / Blood Moon | Under Blood Moon every nonbasic land makes only {R}; the seven basics (2 Forest, 2 Mountain, Island, Plains, Swamp) keep their colours, so crack a fetchland for a basic in response and lean on them, the rocks and the dorks for the other colours; cast Dromoka to dodge counterspells |
 | Graveyard hate | Keep Entomb, Buried Alive, Reanimate, Animate Dead and Phyrexian Delver in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
 
@@ -339,13 +342,13 @@ The matchup notes are expectations, not measured.
   suspend it on turn 2 and it is mana from turn 5, with no Dragon needed, so it can supply the missing colour for Scion. Mox Jasper makes
   mana only while you control a Dragon, so it cannot cast the first Dragon.
 - **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
-  Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Talisman of Hierarchy and Relic of Sauron.
-- **Life costs:** fetchlands, Ancient Tomb, City of Brass and Sulfurous Springs cost life (see the life budget).
+  Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Arcane Signet, Relic of Sauron, Mox Tantalite (from turn 4) and Mox Jasper (with a Dragon).
+- **Life costs:** fetchlands, Ancient Tomb, City of Brass, Sulfurous Springs, Talisman of Curiosity and Mana Crypt (3 on a lost flip) cost life (see the life budget).
 
 ## Bracket and Rule 0
 
 Seven Game Changers: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study
-and Vampiric Tutor. Disclose the Dockside and Emrakul ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
+and Vampiric Tutor. Disclose the Dockside, Emrakul, Mana Crypt and Tinker ban waivers (a cast Emrakul, the Aeons Torn takes an extra turn; Sneak Attack puts it in without casting it) and the mandatory Dragon-token loop.
 33 land cards, seven of them basics; the list below gives the current mana sources.
 
 ### Deployment, copies and token engines
@@ -370,15 +373,15 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (35).** Ancient Brass Dragon, Avacyn's Pilgrim, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Emrakul, the Aeons Torn, Ganax, Astral Hunter, Giver of Runes, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
+**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Emrakul, the Aeons Torn, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
 
-**Artifacts (9).** Arcane Signet, Cosmic Cube, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Talisman of Hierarchy, Urza's Incubator
+**Artifacts (9).** Arcane Signet, Cosmic Cube, Mana Crypt, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Urza's Incubator
 
 **Enchantments (5).** Animate Dead, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
-**Instants (8).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Return to Dust, Swords to Plowshares, Vampiric Tutor
+**Instants (7).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares, Vampiric Tutor
 
-**Sorceries (7).** Bloodsoaked Insight // Sanguine Morass, Buried Alive, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate
+**Sorceries (8).** Bloodsoaked Insight // Sanguine Morass, Buried Alive, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate, Tinker
 
 **Lands (32).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Reflecting Pool, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
 
@@ -393,7 +396,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Arcane Signet
 1 Arid Mesa
 1 Arzakon
-1 Avacyn's Pilgrim
+1 Blightsteel Colossus
 1 Bloodsoaked Insight // Sanguine Morass
 1 Buried Alive
 1 Chaos Warp
@@ -417,7 +420,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Flooded Strand
 1 Gamble
 1 Ganax, Astral Hunter
-1 Giver of Runes
 1 Glorybringer
 1 Goldspan Dragon
 1 Hellkite Tyrant
@@ -431,7 +433,9 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Lathliss, Dragon Queen
 1 Llanowar Elves
 1 Maelstrom of the Spirit Dragon
+1 Mana Crypt
 1 Marsh Flats
+1 Meteor Golem
 1 Miirym, Sentinel Wyrm
 1 Minas Tirith
 1 Morophon, the Boundless
@@ -447,7 +451,6 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Reanimate
 1 Reflecting Pool
 1 Relic of Sauron
-1 Return to Dust
 1 Rhystic Study
 1 Rhythm of the Wild
 1 Rivaz of the Claw
@@ -468,13 +471,13 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Summon: Bahamut
 1 Swords to Plowshares
 1 Talisman of Curiosity
-1 Talisman of Hierarchy
 1 Temple of the Dragon Queen
 1 Terror of the Peaks
 1 The Theorist, Jace Beleren
 1 The Ur-Dragon
 1 Thraximundar
 1 Thundermaw Hellkite
+1 Tinker
 1 Urza's Incubator
 1 Vampiric Tutor
 1 Windswept Heath

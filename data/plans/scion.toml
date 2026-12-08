@@ -159,10 +159,10 @@ else = 40
 
 # Existing keep sets and rules (the rows for Phyrexian Delver, Buried Alive and Ancient Brass Dragon are the PROVISIONAL ones above).
 [sets]
-fastmana = ["Sol Ring"]
+fastmana = ["Sol Ring", "Mana Crypt"]
 visits = []
 tomb = ["Ancient Tomb"]
-dorks = ["Llanowar Elves", "Avacyn's Pilgrim", "Delighted Halfling"]
+dorks = ["Llanowar Elves", "Delighted Halfling"]
 bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
@@ -170,7 +170,7 @@ bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
 returners = ["Reanimate", "Animate Dead", "Phyrexian Delver", "Rivaz of the Claw"]
 rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
-plays = ["Sol Ring", "Arcane Signet", "Talisman of Hierarchy", "Talisman of Curiosity", "Llanowar Elves", "Avacyn's Pilgrim",
+plays = ["Sol Ring", "Mana Crypt", "Arcane Signet", "Talisman of Curiosity", "Llanowar Elves",
     "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Rhystic Study",
     "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Smaug the Magnificent",
