@@ -380,6 +380,8 @@ impl CardDef {
             bomb: r.bomb,
             colors: if crate::engine::chars::named_fx(&r.name) == Some(crate::engine::chars::NamedFx::SelfAllColors) {
                 Colors::from_letters("WUBRG") // Transguild Courier: "is all colors" (a CDA: every zone)
+            } else if r.kws.iter().any(|k| k == "devoid") {
+                Colors::NONE // devoid (CR 702.114a): colourless in every zone, whatever the cost shows (identity is unchanged)
             } else {
                 Colors::from_letters(&r.pips).union(Colors::from_letters(&r.hybrid.concat()))
             },
