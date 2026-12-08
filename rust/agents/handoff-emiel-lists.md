@@ -1,6 +1,6 @@
 # Emiel list PR: handoff
 
-Worktree `/home/joseph/projects/commander-sim-wt-emiel-lists`, branch `lists-emiel-tokens-2026-12-07`, base origin/main 7824f7a8. Four commits, not pushed.
+Worktree `/home/joseph/projects/commander-sim-wt-emiel-lists`, branch `lists-emiel-tokens-2026-12-07`, base origin/main 7824f7a8. Four commits by the worker, then a Sol tests commit and review fixes (see the PR), not pushed.
 
 ## Summary
 
