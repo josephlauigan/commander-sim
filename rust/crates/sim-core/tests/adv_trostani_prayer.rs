@@ -14,7 +14,7 @@ const NIV: &str = "Niv-Mizzet, Parun";
 const UGIN: &str = "Ugin, the Ineffable";
 
 fn position() -> Game {
-    let mut g = table(&["trostani", "seph", "seph"]);
+    let mut g = table(&["trostani_retired", "seph", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);
@@ -345,8 +345,8 @@ fn heroic_intervention_saves_prayer_but_flawless_maneuver_does_not() {
 
 #[test]
 fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
-    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
-    let d = deck("trostani");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let d = deck("emiel");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -360,7 +360,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(imported, exported);
     let fixture: Value = serde_json::from_str(include_str!("../../../../tests/fixtures/my_decks_parsed.json")).unwrap();
     let mut cards: Vec<_> =
-        fixture["trostani"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     cards.sort();
     assert_eq!(cards, exported);
     assert!(exported.iter().any(|n| n == PRAYER));
@@ -417,15 +417,15 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     normalized.sort();
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
-    assert!(ownership["deck"]["trostani"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
+    assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
     assert!(
-        !ownership["deck"]["trostani"]["proxy"]
+        !ownership["deck"]["emiel"]["proxy"]
             .as_array()
             .unwrap()
             .iter()
             .any(|v| v.as_str() == Some("Teferi's Protection"))
     );
-    assert!(!include_str!("../../../../data/plans/trostani.toml").contains("Teferi's Protection"));
+    assert!(!include_str!("../../../../data/plans/emiel.toml").contains("Teferi's Protection"));
 }
 
 #[test]

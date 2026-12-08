@@ -16,7 +16,7 @@ const P1: PlayerId = PlayerId(1);
 const PANTHER: &str = "Black Panther, Wakandan King";
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     g.active = Some(P0);
     g
 }

@@ -25,7 +25,7 @@ const ARDENVALE: &str = "Castle Ardenvale";
 const RETREAT: &str = "Felidar Retreat";
 
 /// the deck key these AI rules belong to
-const DECK: &str = "trostani";
+const DECK: &str = "emiel";
 
 fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner

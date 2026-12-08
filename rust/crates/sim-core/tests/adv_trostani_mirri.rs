@@ -16,7 +16,16 @@ const UGIN: &str = "Ugin, the Ineffable";
 const TROSTANI: &str = "Trostani, Selesnya's Voice";
 
 fn position() -> Game {
-    let mut g = table(&["trostani", "seph", "seph"]);
+    seated("trostani_retired")
+}
+
+/// the live deck's seat (the key its plan file `data/plans/emiel.toml` is read for)
+fn live_position() -> Game {
+    seated("emiel")
+}
+
+fn seated(key: &str) -> Game {
+    let mut g = table(&[key, "seph", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);
@@ -347,10 +356,10 @@ fn legend_rule_leaves_one_mirri_and_one_ugin() {
 
 #[test]
 fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
-    let loaded = plan_data::load("trostani", include_str!("../../../../data/plans/trostani.toml")).unwrap();
+    let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
     assert!(loaded.lines.is_empty() && loaded.groups.is_empty());
     assert_eq!(loaded.plan.key_cards["Heliod, Sun-Crowned"], 60);
-    let mut g = position();
+    let mut g = live_position();
     lands(&mut g, P0, "Forest", 4, false);
     let wish = plans::wish_raw(&g, P0);
     assert!(!wish.is_empty());
@@ -412,11 +421,11 @@ fn retained_engines_do_not_activate_the_removed_combo_lines() {
 #[test]
 fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones() {
     for tier in ["t3", "t4"] {
-        assert!(deck("trostani").tiers.iter().any(|t| t == tier));
+        assert!(deck("emiel").tiers.iter().any(|t| t == tier));
         let opponents: Vec<_> = decks().iter().filter(|d| d.tier.as_deref() == Some(tier)).take(3).collect();
         assert_eq!(opponents.len(), 3);
         for seed in [17, 83, 241] {
-            let keys = ["trostani", &opponents[0].key, &opponents[1].key, &opponents[2].key];
+            let keys = ["emiel", &opponents[0].key, &opponents[1].key, &opponents[2].key];
             let mut g = table_with(&keys, seed, 40);
             let mut settings = (*g.settings).clone();
             settings.profile = Profile::Loose;
@@ -467,7 +476,7 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
 
 #[test]
 fn guide_import_types_packages_fixture_and_export_agree() {
-    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -476,12 +485,12 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     }
     imported.sort();
     assert_eq!(imported.len(), 100);
-    let mut exported = deck("trostani").cards.clone();
+    let mut exported = deck("emiel").cards.clone();
     exported.sort();
     assert_eq!(imported, exported);
     let fixture: Value = serde_json::from_str(include_str!("../../../../tests/fixtures/my_decks_parsed.json")).unwrap();
     let mut fixture_cards: Vec<_> =
-        fixture["trostani"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     fixture_cards.sort();
     assert_eq!(imported, fixture_cards);
     for old in ["Walking Ballista", "Hangarback Walker"] {

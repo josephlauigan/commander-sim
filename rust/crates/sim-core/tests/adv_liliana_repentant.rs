@@ -750,7 +750,7 @@ fn a_held_amass_trigger_is_not_lost_when_liliana_dies_before_the_next_stack_wind
 #[test]
 fn amass_leaves_the_other_tokens_enter_hooks_alone() {
     // Trostani's life, Kindred Discovery and Wildwood Scourge hear the Army exactly as before the change
-    let mut g = table(&["trostani", "emet_selch"]);
+    let mut g = table(&["trostani_retired", "emet_selch"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     perm(&mut g, P0, "Kindred Discovery");

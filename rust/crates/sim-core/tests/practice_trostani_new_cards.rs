@@ -20,7 +20,7 @@ const WALL: &str = "Wall of Omens";
 const ELVES: &str = "Llanowar Elves";
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

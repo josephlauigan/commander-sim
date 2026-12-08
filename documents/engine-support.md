@@ -193,15 +193,15 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Trostani
 
-Deck document: `decklists/JD/trostani_counters.md`.
+Deck document: `decklists/JD/emiel_tokens.md`.
 
 ### Header row
 
-- deck key `trostani` (tiers t3 and t4); plan file `data/plans/trostani.toml`; findings in `audit/trostani/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- deck key `emiel` (tiers t3 and t4); plan file `data/plans/emiel.toml`; findings in `audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/trostani.toml` holds the
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/emiel.toml` holds the
   priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
   Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
   Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)

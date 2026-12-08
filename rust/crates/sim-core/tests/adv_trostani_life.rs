@@ -25,7 +25,7 @@ const TEST: &str = "Test of Endurance";
 const FEL: &str = "Felidar Sovereign";
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph", "sauron"]);
+    let mut g = table(&["trostani_retired", "seph", "sauron"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);

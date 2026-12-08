@@ -17,7 +17,7 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    table(&["trostani", "seph"])
+    table(&["trostani_retired", "seph"])
 }
 
 /// a 2/2 token of p's, not summoning sick

@@ -16,13 +16,13 @@ pub const FILES: [(&str, &str, &str); 8] = [
     ("scion", "JD", "scion_dragons.md"),
     ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
-    ("trostani", "JD", "trostani_counters.md"),
+    ("emiel", "JD", "emiel_tokens.md"),
     ("gix", "JD", "gix_discard.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["sheoldred", "emet_selch", "tymna_thrasios", "scion", "karn_gilded", "karn_reforged", "trostani", "gix"];
+    ["sheoldred", "emet_selch", "tymna_thrasios", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 

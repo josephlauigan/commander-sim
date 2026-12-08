@@ -23,7 +23,7 @@ fn with_keys(keys: &[&str]) -> Game {
 }
 
 fn tbl() -> Game {
-    with_keys(&["trostani", "seph"])
+    with_keys(&["trostani_retired", "seph"])
 }
 
 fn fixed() -> Game {
@@ -308,7 +308,7 @@ fn reservoir_option_rechecks_protection_before_paying() {
 #[test]
 fn reservoir_two_copies_do_not_allow_a_second_payment_from_51() {
     // Keep a third player alive so the first shot doesn't finish the game.
-    let mut g = with_keys(&["trostani", "seph", "sheoldred"]);
+    let mut g = with_keys(&["trostani_retired", "seph", "sheoldred"]);
     g.player_mut(P0).life = 51;
     perm(&mut g, P0, "Aetherflux Reservoir");
     perm(&mut g, P0, "Aetherflux Reservoir");
@@ -330,7 +330,7 @@ fn reservoir_karn_reforged_can_take_a_winning_shot() {
 // Felidar wins at upkeep with >=40 life. The design explicitly says hold the Reservoir shot when that win is certain.
 #[test]
 fn reservoir_holds_life_for_felidar_with_no_opponent_turn_left() {
-    let mut g = with_keys(&["trostani", "seph", "sheoldred"]);
+    let mut g = with_keys(&["trostani_retired", "seph", "sheoldred"]);
     perm(&mut g, P0, "Aetherflux Reservoir");
     perm(&mut g, P0, "Felidar Sovereign");
     g.player_mut(P0).life = 51;
@@ -343,7 +343,7 @@ fn reservoir_holds_life_for_felidar_with_no_opponent_turn_left() {
 // Test of Endurance has the same upkeep win condition at 50 life; preserve that threshold.
 #[test]
 fn reservoir_holds_life_for_test_of_endurance() {
-    let mut g = with_keys(&["trostani", "seph", "sheoldred"]);
+    let mut g = with_keys(&["trostani_retired", "seph", "sheoldred"]);
     perm(&mut g, P0, "Aetherflux Reservoir");
     perm(&mut g, P0, "Test of Endurance");
     g.player_mut(P0).life = 51;
@@ -471,7 +471,8 @@ fn cloudshift_scope_requires_the_exact_seat_key() {
 
 #[test]
 fn cloudshift_saves_a_commander_and_preserves_commander_identity() {
-    let mut g = tbl();
+    // the Cloudshift rule is keyed to the live deck's key (`emiel`, impls/trostani_misc.rs `DECK`), not to the retired seat
+    let mut g = with_keys(&["emiel", "seph"]);
     let t = perm(&mut g, P0, "Trostani, Selesnya's Voice");
     g.perm_mut(t).is_cmd = true;
     lands(&mut g, P0, "Plains", 1, false);

@@ -17,7 +17,7 @@ const CALL: &str = "Call of the Conclave";
 const TROSTANI: &str = "Trostani, Selesnya's Voice";
 
 fn position(seed: u64) -> Game {
-    let mut g = table_with(&["trostani", "seph"], seed, 40);
+    let mut g = table_with(&["trostani_retired", "seph"], seed, 40);
     // testkit defaults to conservative; review the requested loose profile.
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
@@ -569,7 +569,7 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
         let key = deck["key"].as_str().unwrap();
         assert_eq!(deck["cards"], fixture[key], "{key}");
     }
-    let trostani = data["mine"].as_array().unwrap().iter().find(|d| d["key"] == "trostani").unwrap();
+    let trostani = data["mine"].as_array().unwrap().iter().find(|d| d["key"] == "emiel").unwrap();
     let cards = trostani["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 100);
     assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 1);

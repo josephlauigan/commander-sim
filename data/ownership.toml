@@ -93,6 +93,7 @@
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
+# 2026-12-08 (JD): the deck key `trostani` is now `emiel` (a rename: the table `[deck.trostani]` is `[deck.emiel]`; no card or status changes).
 
 # 2026-11-30 (JD, his final Marchesa list): five for five. Falkenrath Noble, Mayhem Devil, Reassembling Skeleton, Slip Out the Back and Vampire Socialite (all recorded `proxy`) out for Syr Konrad, the Grim, Altar of Dementia, Cabal Ritual and Talisman of Creativity (`proxy` in his tags) and Chaos Warp (`Have`: his spare copy, so it leaves the spare list; the Ur-Dragon deck keeps its own). Gamble and Hexing Squelcher stay (`Have`). His new tags also changed five cards he did not swap: Mikaeus, the Unhallowed and Steam Vents `Have` => `proxy`, Nicol Bolas, Dragon-God and Sorin, Imperious Bloodlord `proxy` => `Have`, and Zulaport Cutthroat `Have` => `Getting` (recorded `missing`). The two cards that left `Have` are not added to the spare list: his paste does not say he still owns them.
 # 2026-11-29 (JD final lists): Have = real; all other tags = proxy. Incoming unconfirmed cards remain provisional.
@@ -680,7 +681,7 @@ proxy = [
 ]
 missing = []
 
-[deck.trostani]
+[deck.emiel]
 confirmed = "2026-12-06"
 have = [
   "Archon of Absolution",

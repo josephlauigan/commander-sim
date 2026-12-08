@@ -891,7 +891,7 @@ fn marvin_lists_cryptbreakers_and_bog_witchs_person_abilities() {
 #[test]
 fn a_game_with_no_gix_card_in_it_is_unchanged_by_channelling_a_land() {
     // a deck that plays Boseiju and none of the payoffs: the channel discards the land to the graveyard
-    let mut g = table_probe(&["trostani", "sheoldred"], 7);
+    let mut g = table_probe(&["trostani_retired", "sheoldred"], 7);
     g.active = Some(P0);
     g.player_mut(P0).hand.clear();
     lands(&mut g, P0, "Forest", 2, false);

@@ -18,7 +18,7 @@ const FOLLOW: &str = "Follow the Lumarets";
 const FOUR: [&str; 4] = ["Cultivate", "Plains", "Forest", "Serra Angel"];
 
 fn fixture(effect: &str, library: &[&str]) -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     // The resolving card is already out of the library. Replacing the library
     // deliberately permits two instances sharing a CardId (ids identify definitions).
     let c = card(&g, effect);

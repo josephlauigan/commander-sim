@@ -19,7 +19,7 @@ use std::sync::{Arc, Mutex};
 const PANTHER: &str = "Black Panther, Wakandan King";
 
 fn tbl(responses: bool) -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     if responses {
         perm(&mut g, P1, "Azorius Guildmage");
         assert!(abilities_answered(&g, None));

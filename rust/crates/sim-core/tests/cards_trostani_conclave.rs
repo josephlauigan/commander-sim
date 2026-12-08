@@ -12,7 +12,7 @@ const CALL: &str = "Call of the Conclave";
 const TROSTANI: &str = "Trostani, Selesnya's Voice";
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     lands(&mut g, P0, "Forest", 1, false);
@@ -64,7 +64,7 @@ fn the_ai_casts_it_with_a_forest_and_a_plains() {
 /// two Forests have no white mana: the AI is offered nothing
 #[test]
 fn it_needs_white_mana_as_well_as_green() {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     lands(&mut g, P0, "Forest", 2, false);

@@ -205,6 +205,16 @@ fn retired_decks() -> Vec<RawDeck> {
                 include_str!("../../../../decklists/pool/retired/yoshimaru-tymna-blink.md"),
             )
         },
+        // JD's Trostani, Selesnya's Voice counters list, retired 2026-12-08 (the deck became the Emiel the Blessed tokens
+        // deck, key `emiel`) and out of the simulator the same day: the tests of its card code (impls/trostani_*.rs,
+        // guiding_hydra.rs, the cut cards) still seat it with its real list. No deck AI or plan keys on this key
+        listed(
+            "trostani_retired",
+            "Trostani",
+            "Trostani, Selesnya's Voice",
+            "WG",
+            include_str!("../../../../decklists/pool/retired/trostani-counters.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

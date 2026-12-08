@@ -20,7 +20,7 @@ use std::sync::Arc;
 const HYDRA: &str = "Guiding Hydra";
 
 fn tbl(responses: bool) -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

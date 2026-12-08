@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/trostani_counters.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
+**List:** `decklists/JD/emiel_tokens.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
 slots (34 lands and one modal double-faced card) and 64 spells; no Game Changers). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
 only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
 
@@ -57,7 +57,7 @@ against Anointed Procession, t3 and t4, loose, explain on) is still to run and n
   one or two counters at a time, which works against the guide's "pile them up" advice). It never mines in its own turn (to make a
   bigger attacker or to reach a Felidar Sovereign or Aetherflux Reservoir total) and never holds the pile on the land because the
   table has a sweeper, though the counters are safe there and lost on a creature.
-- **Data not refreshed:** `data/spellbook/trostani.json` still lists four Commander Spellbook near-combos that use Anointed Procession
+- **Data not refreshed:** `data/spellbook/emiel.json` still lists four Commander Spellbook near-combos that use Anointed Procession
   (refreshing needs the network and JD's OK). Black Panther's cast priority is the generic `eng` default, unmeasured.
 
 ### Call of the Conclave for Sterling Grove (2026-11-28): modelled, not simulated
@@ -126,7 +126,7 @@ loose, explain on) is not run and needs JD's approval.
 - **Tickets from Sol's review:** T21 (flash timing), T22 (Detention Sphere and Kirin), T23 (the shared helper's animated-land and human-choice defects for the other cards of its family), T24 (a combo-response cast does not aim Prayer's trigger): see the list below. The human target list for Prayer now applies the hexproof-from and colour checks the AI path uses.
 - **Limits (put to JD, not accepted):** the AI's value for Prayer ignores the card it holds, and pool opponents rarely try to free the card by destroying or bouncing Prayer (Opus's read of the
   code; not measured), which may flatter the deck; the AI's own Austere Command can pick "destroy all enchantments" and free the card (the existing mode-choice gap).
-- **Spellbook:** two near-combos in `data/spellbook/trostani.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
+- **Spellbook:** two near-combos in `data/spellbook/emiel.json` name Teferi's Protection; the file is a fetched snapshot and stays stale until the refresh JD has not yet approved.
 
 ### Ennis, Debate Moderator for Flickerwisp (2026-11-29): modelled, not simulated
 JD's choice. A slot-for-slot swap in the Emiel and blink package (mana value 3 to 2, one white pip instead of two). The paired test (Ennis against
@@ -157,7 +157,7 @@ JD's approval.
 - **What the deck loses (JD's choice; put to JD for the record):** both two-card infinites (Heliod, Sun-Crowned + Walking Ballista and Archangel of
   Thune + Walking Ballista with Heliod's lifelink, from the Commander Spellbook export of 2026-11-28), its repeatable damage outlet (Aetherflux Reservoir's 50 damage for 50 life
   stays), and both cheap X mana sinks (Genesis Hydra, Guiding Hydra and Wildwood Scourge remain, from two mana up). The Thopters Hangarback Walker left behind (one for each counter,
-  doubled by Doubling Season) also go. The plan file `data/plans/trostani.toml` loses the Heliod + Ballista line and its two tutor
+  doubled by Doubling Season) also go. The plan file `data/plans/emiel.toml` loses the Heliod + Ballista line and its two tutor
   wishes; Heliod stays as a key card.
 - **What it gains:** Mirri (3/2 first strike) taxes the attack: each opponent blocks with at most one creature when she attacks, and while she is
   tapped only one creature can attack you, which fits a plan that wins on the life total. Ugin ({6}): a 2/2 Spirit and, when the Spirit leaves, the exiled card in your hand for
@@ -180,7 +180,7 @@ JD's approval.
   attacker (`impls/legends.rs`), and the AI's Ugin spent its last loyalty on -3 against an indestructible permanent (`impls/karn_cards.rs`). Three stay
   ignored and are tickets T18-T20 (put to JD, not accepted). No same-turn infinite was found among the 100 cards; a repeatable value loop across end
   steps exists (Restoration Angel and Ennis: the Angel blinks Ennis, Ennis exiles the Angel until the next end step, where it returns and blinks Ennis again), once per end step and not infinite.
-- **Spellbook data is stale:** `data/spellbook/trostani.json` (fetched 2026-11-28) still lists the two Walking Ballista combos. Refreshing it
+- **Spellbook data is stale:** `data/spellbook/emiel.json` (fetched 2026-11-28) still lists the two Walking Ballista combos. Refreshing it
   needs the network and JD's approval; until then do not read it as the deck's current combos.
 - **Engine limits (not accepted):**
   - *Ugin's exiled card is tied to the first Spirit only.* With Doubling Season one +1 makes two Spirits; the engine ties the card to the
