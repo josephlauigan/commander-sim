@@ -1,15 +1,10 @@
-1 Aetherflux Reservoir (plst) KLD-192
 1 Akroma's Will (soa) 1
 1 Arcane Signet (slz) 336
-1 Archangel of Thune (sld) 2430
-1 Archon of Absolution (eld) 3
 1 Austere Command (spg) 160
 1 Birds of Paradise (slz) 313
 1 Black Panther, Wakandan King (mar) 87
 1 Boseiju, Who Endures (neo) 412
-1 Branching Evolution (mh3) 285
 1 Call of the Conclave (mm3) 154
-1 Cartographer's Survey (dbl) 457
 1 Castle Ardenvale (eld) 238
 1 Cathars' Crusade (inr) 17
 1 Command Tower (tdc) 107
@@ -23,43 +18,32 @@
 1 Elspeth, Sun's Champion (blc) 97
 1 Elvish Mystic (cmm) 648
 1 Emiel the Blessed (2x2) 338
-1 Ennis, Debate Moderator (sos) 14
 1 Ephemerate (h1r) 1
 1 Evolving Wilds (dbl) 530
 1 Exotic Orchard (frc) 70
 1 Fabled Passage (soc) 130
 1 Felidar Retreat (znr) 292
-1 Felidar Sovereign (sld) 1827
 1 Flawless Maneuver (frc) 25
-1 Follow the Lumarets (sos) 148
 12 Forest (3ed) 305
 1 Gavony Township (moc) 406
 1 Generous Gift (cmr) 620
 1 Genesis Hydra (otc) 193
 1 Green Sun's Zenith (2x2) 150
 1 Guardian Project (rvr) 433
-1 Guiding Hydra (fra) 11
 1 Hardbristle Bandit (otj) 168
-1 Heliod, Sun-Crowned (sld) 214
 1 Heroic Intervention (sld) 1872
-1 Innkeeper's Talent (blb) 180
-1 Kalonian Hydra (blc) 226
 1 Llanowar Elves (slz) 323
 1 Malevolent Rumble (mh3) 161
-1 Mirri, Weatherlight Duelist (sld) 26
 1 Moss Diamond (6ed) 301
 1 Path of Ancestry (brc) 192
 1 Path to Exile (mar) 47
 12 Plains (3ed) 293
 1 Prayer of Binding (dmu) 28
 1 Restoration Angel (j22) 233
-1 Rhox Faithmender (tdc) 128
 1 Satyr Wayfinder (c15) 201
 1 Serra Angel (3ed) 40
 1 Sol Ring (fdc) 286
-1 Something Worth Saving (fra) 114
 1 Sphere of Safety (sld) 588
-1 Sunblast Angel (ddi) 21
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
 1 Swords to Plowshares (sld) 1627
@@ -67,12 +51,9 @@
 1 Talisman of Unity (mrd) 257
 1 Temple Garden (trk) 301
 1 Thalia, the Survivor (fra) 205
-1 The Doctor, EMH (trk) 234
 1 Tireless Tracker (inr) 318
 1 Topiary Lecturer (sos) 165
 1 Trostani, Selesnya's Voice (sld) 2429
-1 Ugin, the Ineffable (sld) 1243
-1 Vinelasher Adept (fra) 119
 1 Wall of Omens (2x2) 344
 1 Wildwood Scourge (fdn) 236
 1 Witch Enchanter // Witch-Blessed Meadow (mh3) 239

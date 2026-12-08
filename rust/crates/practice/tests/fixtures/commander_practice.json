@@ -280,8 +280,8 @@
     "partner": "emiel",
     "replay": {
       "events": 91,
-      "game_hash": "e4c0e9ddfa78e87b",
-      "hash": "8d52b727f476ba28",
+      "game_hash": "3723fba8cfee4ad9",
+      "hash": "6d7dfda262d78de7",
       "live_answers": 30,
       "live_by_seat": {
         "emet_selch": 15,
@@ -388,7 +388,7 @@
           "do": "pass"
         },
         {
-          "card": 0,
+          "card": 2,
           "do": "land"
         },
         {
@@ -8221,52 +8221,52 @@
       "tier": "t4"
     },
     {
-      "answers": 31,
+      "answers": 34,
       "answers_by_seat": {
-        "emiel": 31
+        "emiel": 34
       },
       "deck": "emiel",
-      "events": 83,
-      "game_hash": "9c1f75437a10f78e",
-      "hash": "c6c0ede27a227e1e",
+      "events": 89,
+      "game_hash": "51878f0624caf19d",
+      "hash": "332d606f8f695827",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
-        "winner": "atraxa-infect"
+        "winner": "krenko-mono-red-goblins"
       },
       "partner": null,
       "seats": [
-        "marwyn-mono-green-elves",
+        "prosper-rakdos-exile-treasure",
         "emiel",
-        "korvold-jund-sacrifice",
-        "atraxa-infect"
+        "krenko-mono-red-goblins",
+        "chulane-bant-value-combo"
       ],
       "seed": 1,
-      "tier": "t3"
+      "tier": "t4"
     },
     {
-      "answers": 28,
+      "answers": 36,
       "answers_by_seat": {
-        "emiel": 28
+        "emiel": 36
       },
       "deck": "emiel",
-      "events": 79,
-      "game_hash": "1c7b0e5d1dcd4d66",
-      "hash": "11e0ad0a8e6db67b",
+      "events": 96,
+      "game_hash": "c9d3678a91a7270d",
+      "hash": "f75c76ca9cc741ab",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
-        "winner": "edgar-markov-mardu-vampires"
+        "winner": "miirym-temur-dragons"
       },
       "partner": null,
       "seats": [
-        "edgar-markov-mardu-vampires",
-        "krenko-mono-red-goblins",
+        "miirym-temur-dragons",
+        "urza-mono-blue-artifacts",
         "emiel",
-        "prosper-rakdos-exile-treasure"
+        "yawgmoth-mono-black-aristocrats"
       ],
       "seed": 2,
-      "tier": "t4"
+      "tier": "t5"
     },
     {
       "answers": 32,
@@ -8557,15 +8557,15 @@
       "tier": "t6"
     },
     {
-      "answers": 59,
+      "answers": 61,
       "answers_by_seat": {
         "emet_selch": 30,
-        "emiel": 29
+        "emiel": 31
       },
       "deck": "emet_selch",
-      "events": 116,
-      "game_hash": "da8025fde8e4348c",
-      "hash": "7c87d06ff5c11d5d",
+      "events": 120,
+      "game_hash": "3496076760b36b26",
+      "hash": "e651e61c941a27a0",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

@@ -100,8 +100,8 @@ the same opponents and draws.
 | --- | --- |
 | scion | t5 |
 | tymna_thrasios | t5-t6 |
-| sheoldred, emet_selch, emiel | t3-t4 |
-| karn_gilded, karn_reforged, gix | t4-t5 |
+| sheoldred, emet_selch | t3-t4 |
+| karn_gilded, karn_reforged, emiel, gix | t4-t5 |
 
 ## The realism loop
 

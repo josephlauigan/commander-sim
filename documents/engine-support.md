@@ -191,31 +191,28 @@ The list below is the cards and plans against each commander; it is not a simula
 - **Dread Presence is Partial** (body only): the Swamp trigger is not modelled, so the sim plays a vanilla 3/3 and a paired run can't measure the card's job. Ticket CM-dread in `documents/engine-limits.md`.
 - **Boseiju, Who Shelters All is Full (mana only)**: the record gives {C} and "enters tapped", but not the 2 life paid per tap or the can't-be-countered clause, so the sim taps it for free. A paired run overstates the land slightly; practice play is the same.
 
-## Trostani
+## Emiel the Blessed
 
 Deck document: `decklists/JD/emiel_tokens.md`.
 
 ### Header row
 
-- deck key `emiel` (tiers t3 and t4); plan file `data/plans/emiel.toml`; findings in `audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- deck key `emiel` (tiers t4 and t5, Bracket 4; key `trostani` until 2026-12-08); plan file `data/plans/emiel.toml`; findings in `audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/emiel.toml` holds the
-  priorities for the engine cards and Trostani. Card code decides when to use Gavony Township and Castle
-  Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take, when
-  Aetherflux Reservoir shoots (only a kill, never while Felidar Sovereign would win at the next upkeep)
-  and when Sunblast Angel is cast (whenever none of its own creatures would die, so also as a plain 4/5 flier). Emiel pays his
-  {G/W} whenever it can, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare.
-- **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
-  Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
-  (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
-- **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
-  her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
-  Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
-- **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step
-  or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing
-  what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
+- **The three infinite lines are not played.** Emiel + Village Bell-Ringer, Emiel + Eyeless Watcher or Kozilek's Predator + Doubling Season or Parallel Lives, and Emiel + Dionus have no combo lines (EM-L6), the AI blinks at most three times a round for each source (EM-L1), and whether blinking Dionus resets his once-a-turn untap is an open ruling (EM-L5), so a paired run measures the fair game. A person can play the loops (a person's blink is uncapped). The limits are in `documents/engine-limits.md`.
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/emiel.toml` holds the priorities for the engine cards and Emiel and the tutors' wish rows (no `[[line]]`). Card code decides when to use Gavony Township and Castle Ardenvale (an opponent's end step with the spare mana), when to populate, which Elder Gargaroth mode to take and when Village Bell-Ringer is cast (EM-L7). Emiel pays his {G/W} whenever it can (EM-L2), which can take the green a finisher needs, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare. The AI's Aura Shards destroys only a target worth a point or more (EM-L3).
+- **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
+- **Quirion Ranger in practice mode:** its activation is not offered to a person (listed as a known gap in `practice_ability_probe.rs`); the AI uses it.
+- **Teferi's Protection is Approximate** (JD's standing waiver) and Parallel Lives and Enlightened Tutor are Full-auto (compiled, not hand-verified).
+- **Cards that left the list on 2026-12-08** (their card code and tests stay, seated by the retired `trostani_retired` seat): the notes below describe them as they were.
+  - **Guiding Hydra's AI:** the AI moves a counter at the beginning of combat when the other creatures get at least two counters in all and the
+    Hydra keeps its life; it weighs counter totals only (not who attacks), never uses a Hydra kept at one counter, and a protective blink
+    (Ephemerate, Restoration Angel) of a Hydra or a Wildwood Scourge is not checked: it returns with no counters and dies.
+  - **Mirri, Ugin and Ennis:** the AI does not weigh Mirri's block cap or her staying tapped when it chooses attackers, and opponents' blocks do not account for her;
+    her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
+    Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
 
 ## Tymna/Thrasios
 

@@ -1,22 +1,46 @@
-# Trostani, Selesnya's Voice (key `trostani`): findings
+# Emiel the Blessed (key `emiel`; `trostani` until 2026-12-08): findings
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/emiel_tokens.md`, registered 2026-11-27 (WG counters, Emiel blink and lifegain; the commander, 35 land
-slots (34 lands and one modal double-faced card) and 64 spells; no Game Changers). **Tiers:** t3 and t4 (`data/my_decks.toml`). **Ownership:**
-only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed.
+**List:** `decklists/JD/emiel_tokens.md`, registered 2026-11-27 as the Trostani, Selesnya's Voice list and changed on 2026-12-08 to the Bracket 4 Emiel the Blessed list (the commander, 35 land
+slots (34 lands and one modal double-faced card) and 64 spells; six Game Changers). **Tiers:** t4 and t5 (`data/my_decks.toml`). **Ownership:**
+only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed and the 19 cards added on 2026-12-08 are provisional `proxy` entries.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** mana first, then Trostani or Emiel, then the counter multipliers (Doubling Season, Branching Evolution,
-  Innkeeper's Talent), then creatures that enter with counters. Trostani gains life equal to the toughness of each creature
-  that enters; Emiel adds a counter to each entering creature and blinks another for {3}.
-- **Wins:** the life total is the clock (Felidar Sovereign, Aetherflux Reservoir), Craterhoof Behemoth for a wide board, and the
-  no two-card infinite (Bracket 2 per the guide).
+- **Engine:** mana (nine mana creatures, eight of them Elves, and the rocks) first, then Emiel the Blessed from the command zone, then the token doublers (Doubling Season, Parallel Lives) and the token makers (Awakening Zone, Call of the Conclave, Felidar Retreat, Elspeth, Sun's Champion). Emiel adds a +1/+1 counter to each creature entering under your control for {G/W} and blinks another creature for {3}; Trostani, Selesnya's Voice is in the 99 and gains life equal to the toughness of each creature that enters.
+- **Wins:** the three infinite lines with Emiel (Village Bell-Ringer, Eyeless Watcher or Kozilek's Predator with a doubler, Dionus), finished by Craterhoof Behemoth, Overwhelming Stampede or Cathars' Crusade counters in combat, and the same finishers on a wide board without a loop. Five tutors find the pieces. Bracket 4 per the guide.
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
 
 ## Tested
+
+### The Emiel the Blessed list (2026-12-08): NOT simulated
+JD's list: the commander is Emiel the Blessed (Trostani, Selesnya's Voice moved into the 99), Bracket 4, tiers t4 and t5, 19 cards changed (`decklists/CHANGELOG.md` has each pair, the package-level change and the ownership). The engine support for Village Bell-Ringer, Eyeless Watcher and Kozilek's Predator was a separate PR (merged first). **No game of this list has been simulated**, so nothing below is a result: it is the swap breakdown, the list's counts and what a paired run could and could not measure. The paired run of the new list against the old Trostani list needs JD's approval and runs under the coordinator, on the deck's own tiers (t4 and t5).
+
+**Old baseline, labelled as the retired list's.** JD's session of 2026-12-06 recorded a baseline for the old Trostani, Selesnya's Voice list (adaptive AI, loose profile, 1,500 games, seed 500000): t3 22.1%, t4 30.6%, Trostani resolved by turn 4 in 53-55% of games, 76-83% of wins in combat. That is a Trostani deck against t3 and t4, not a baseline for this list (a different commander and different tiers); its output files (`/tmp/handoff/trostani-b3-baseline-t3.txt` and `-t4.txt`) are not in this repository and `/tmp/handoff` is cleared from time to time, so re-run before quoting. The table below (14.7% and 18.6%) is the older 2026-11-27 baseline of the same retired list.
+
+**What the swap does, by package** (job in, job out, Out => In):
+- **Tutors (two cards become five).** In: Natural Order, Worldly Tutor, Enlightened Tutor. Job in: find the loop pieces, the doublers and Craterhoof Behemoth. Job out: a walker and two selection spells. Ugin, the Ineffable => Natural Order; Something Worth Saving => Worldly Tutor; Follow the Lumarets => Enlightened Tutor. Natural Order and Green Sun's Zenith never fetch Genesis Hydra or Wildwood Scourge (they enter with X = 0 and die); Eyeless Watcher is devoid and neither tutor can find it.
+- **Loop pieces (five cards, with Emiel).** In: Eyeless Watcher, Kozilek's Predator, Village Bell-Ringer, Quirion Ranger, Dionus. Job in: the three infinite lines with Emiel. Job out: the life package and a counter body. Rhox Faithmender => Eyeless Watcher; Felidar Sovereign => Kozilek's Predator; Aetherflux Reservoir => Village Bell-Ringer; Innkeeper's Talent => Quirion Ranger; Guiding Hydra => Dionus, Elvish Archdruid. The deck has no non-combat kill any more: every line ends in combat (Craterhoof Behemoth, Overwhelming Stampede, Cathars' Crusade counters), with Aura Shards clearing the opposing artifacts and enchantments first.
+- **Token engines (six cards).** In: Awakening Zone, Parallel Lives. Job in: a Spawn each upkeep ({C} when sacrificed, a creature entering for Emiel, Trostani and Aura Shards) and a second doubler for the Watcher and Predator loop. Job out: the lifegain engine. Heliod, Sun-Crowned => Awakening Zone; Archangel of Thune => Parallel Lives.
+- **Ramp (fourteen cards).** In: Faeburrow Elder, Bloom Tender, Elvish Archdruid, Priest of Titania. Job in: mana creatures that are Elves or tap for many colours, the fuel of the Bell-Ringer and Dionus lines. Job out: a first striker (Mirri), a counter multiplier (Branching Evolution), a hydra (Kalonian) and a six-drop (Vinelasher Adept). Mirri, Weatherlight Duelist => Faeburrow Elder; Branching Evolution => Bloom Tender; Kalonian Hydra => Elvish Archdruid; Vinelasher Adept => Priest of Titania. Mana creatures go from five to nine; Elves from three to eight.
+- **Finishers (five cards).** In: Overwhelming Stampede. Job in: trample and +X/+X for a wide board. Job out: Sunblast Angel, a sweeper that kills your own tapped creatures. Sunblast Angel => Overwhelming Stampede.
+- **Removal, protection and tax.** In: Aura Shards, Teferi's Protection, Grand Abolisher; Seedborn Muse joins value and bodies. Job in: repeatable artifact and enchantment removal, protection from a sweeper that is not a destroy effect, the one card that interacts with a counterspell (on your turn), and an untap engine. Job out: a pillowfort creature, ramp, a counter spreader and a blink body. Archon of Absolution => Aura Shards; Cartographer's Survey => Teferi's Protection; The Doctor, EMH => Grand Abolisher; Ennis, Debate Moderator => Seedborn Muse.
+
+**Counts of the list** (from the Scryfall cache and `data/decks.json`, 2026-12-08):
+- 34 lands plus Witch Enchanter // Witch-Blessed Meadow (35 land slots); 64 spells besides Emiel; green sources 20, white sources 21 (counting the modal card as a white source); Forest 12, Plains 12, unchanged.
+- Curve of the 66 nonland cards (Emiel and Witch Enchanter counted), mana value 1 to 6 and up: 12, 19, 11, 14, 7, 3; average mana value 2.94.
+- 32 creature cards; 22 green creature cards (Natural Order fodder; Eyeless Watcher is devoid and not among them); 8 Elves; coloured pips G 47 and W 37 (hybrid and X ignored).
+- Game Changers: six (Aura Shards, Enlightened Tutor, Natural Order, Seedborn Muse, Teferi's Protection, Worldly Tutor); no mass land destruction, no extra turns.
+- Ownership is provisional: every incoming card is `proxy` in `[deck.emiel]` until JD confirms; Worldly Tutor and Grand Abolisher are certainly proxies (his copies are in the Tymna/Thrasios deck).
+
+**What a paired run can and cannot measure** (engine facts, not a reason for or against any card):
+- It can measure the fair game: Emiel cast by turn 3-4 (the old list's Trostani resolved by turn 4 in 53-55% of games), games with no {W}{W} on turn 4, a green source on turn 1, mana after a sweeper, how the tutors use the wish rows, and the win rate against t4 and t5.
+- It cannot measure the three infinite lines: no combo lines exist for them (EM-L6) and the AI blinks at most three times a round for each source (EM-L1), so a line that is infinite on paper makes finitely many tokens, life or mana. Dionus's reset is not simulated (EM-L5; the ruling is open). The AI pays Emiel's {G/W} for every token (EM-L2). Eyeless Watcher, Kozilek's Predator and Village Bell-Ringer are modelled Full; Parallel Lives and Enlightened Tutor are Full-auto; Teferi's Protection is Approximate (JD accepted). The limits are in `documents/engine-limits.md` (EM-L1 to EM-L10); none is accepted here.
+- Open items found in the rename and list PR (none accepted; put to JD): Quirion Ranger's activation is not offered to a person in practice mode (listed as a known gap in the two practice probes); the AI's Cloudshift rule is still keyed to this deck (`impls/trostani_misc.rs`) although no Cloudshift is in the list.
+
+KB: `cardgen find --name NAME --full` for each of the 19 incoming cards, Emiel the Blessed, Thalia, the Survivor, Topiary Lecturer, Hardbristle Bandit, Black Panther, Genesis Hydra, Wildwood Scourge, Cathars' Crusade, Sphere of Safety, Restoration Angel, Sunpearl Kirin, Ephemerate, Guardian Project, Austere Command, Heroic Intervention and Craterhoof Behemoth; list counts from `data/scryfall_cache.json` (data 2026-11-22, roles rules-only; role tags not used for any judgement here).
 
 ### Baseline, registered list before the 2026-11-27 swaps (loose profile, the deck's own tiers)
 | | t3 | t4 |

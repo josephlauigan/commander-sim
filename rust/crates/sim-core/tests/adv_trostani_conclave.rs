@@ -569,9 +569,12 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
         let key = deck["key"].as_str().unwrap();
         assert_eq!(deck["cards"], fixture[key], "{key}");
     }
-    let trostani = data["mine"].as_array().unwrap().iter().find(|d| d["key"] == "emiel").unwrap();
-    let cards = trostani["cards"].as_array().unwrap();
+    let emiel = data["mine"].as_array().unwrap().iter().find(|d| d["key"] == "emiel").unwrap();
+    assert_eq!(emiel["commander"], "Emiel the Blessed");
+    let cards = emiel["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 100);
+    // Trostani moved into the 99 and Emiel is the commander (both are in the 100)
+    assert!(cards.iter().any(|c| c == "Trostani, Selesnya's Voice") && cards.iter().any(|c| c == "Emiel the Blessed"));
     assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 1);
     assert!(!cards.iter().any(|c| c == "Sterling Grove"));
 }

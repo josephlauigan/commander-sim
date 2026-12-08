@@ -26,8 +26,8 @@ Each deck plays only the opponent tiers listed for it in `data/my_decks.toml` (`
 | --- | --- |
 | scion | t5 |
 | tymna_thrasios | t5-t6 |
-| sheoldred, emet_selch, emiel | t3-t4 |
-| karn_gilded, karn_reforged, gix | t4-t5 |
+| sheoldred, emet_selch | t3-t4 |
+| karn_gilded, karn_reforged, emiel, gix | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside
 them is refused. Report averages over the deck's own tiers and label them ("over t3-t4"). `--any-tier` lifts the

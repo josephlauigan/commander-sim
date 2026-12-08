@@ -364,19 +364,30 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     cards.sort();
     assert_eq!(cards, exported);
     assert!(exported.iter().any(|n| n == PRAYER));
-    assert!(!exported.iter().any(|n| n == "Teferi's Protection"));
-    // the deck's own text; the matchups name opposing cards, Edgar Markov's list among them
-    assert!(!guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
-    assert!(guide.contains("Bracket 2: no Game Changers"));
+    // Teferi's Protection came back with the Bracket 4 list: in the deck and in the guide's own text (before the matchups)
+    assert!(exported.iter().any(|n| n == "Teferi's Protection"));
+    assert!(guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
+    assert!(guide.contains("**Bracket:** 4"));
+    assert!(!guide.contains("Bracket 2"));
     let packages: usize = guide
+        .split("### The packages")
+        .nth(1)
+        .unwrap()
+        .split("### How the deck wins")
+        .next()
+        .unwrap()
         .lines()
-        .filter(|l| l.starts_with("| ") && l.split('|').nth(1).unwrap().trim_end().ends_with(')'))
-        .map(|l| l.split('(').nth(1).unwrap().split(')').next().unwrap().parse::<usize>().unwrap())
+        .filter_map(|l| l.strip_prefix("- **"))
+        .map(|l| l.split_once(" (").unwrap().1.split(')').next().unwrap().parse::<usize>().unwrap())
         .sum();
     assert_eq!(packages, 64);
+    // the six Game Changers
+    for gc in ["Aura Shards", "Enlightened Tutor", "Natural Order", "Seedborn Muse", "Teferi's Protection", "Worldly Tutor"] {
+        assert!(exported.iter().any(|n| n == gc), "{gc}");
+    }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 10), ("Instants", "Instant", 9)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 11)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -418,14 +429,11 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
     assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
-    assert!(
-        !ownership["deck"]["emiel"]["proxy"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|v| v.as_str() == Some("Teferi's Protection"))
-    );
-    assert!(!include_str!("../../../../data/plans/emiel.toml").contains("Teferi's Protection"));
+    // every incoming card is a provisional proxy (JD has not confirmed ownership, 2026-12-08)
+    let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
+    for incoming in ["Teferi's Protection", "Worldly Tutor", "Grand Abolisher", "Village Bell-Ringer", "Natural Order"] {
+        assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
+    }
 }
 
 #[test]
