@@ -61,6 +61,11 @@ fn ringer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if !can_pay_spell(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
+    // Elesh Norn (an opponent's) or Hushbringer stops the Ringer's enters trigger: no refund, so no untap option
+    // (casting it for its body stays the generic path's choice)
+    if crate::engine::hooks::enter_silenced(g, p, None) || crate::engine::repl::hushed(g) {
+        return Ok(vec![]);
+    }
     let tapped = tapped_creatures(g, p);
     if tapped.is_empty() {
         return Ok(vec![]);

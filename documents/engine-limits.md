@@ -824,3 +824,10 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
 - EM-L8 - the devoid fix (colourless in every zone) also changes every other devoid card: see the handoff's "Engine drift". JD accepted the
   Sowing Mycospawn change (Green Sun's Zenith can no longer find it) as a rules correction 2026-12-07. Status: accepted for that card; the
   rest listed for JD.
+- EM-L9 - the AI's 3-uses-a-round cap on mana-cost abilities does not look at mandatory draws left in the library: Eyeless Watcher + Doubling
+  Season + Guardian Project with three cards in the library lets Emiel blink three times and deck its own player (Wall of Omens does the same
+  on main). Not a cap bypass; it needs a tiny library. Decks: Emiel list. Status: proposed (pre-existing). Source: ignored tests
+  `guardian_project_loop_does_not_deck_its_ai_with_a_small_library` and its control in `adv_emiel_sol_loops.rs`.
+- EM-L10 - a creature put onto the battlefield face down (`galadriel::enter_face_down`) runs its printed enters abilities (Eyeless Watcher makes
+  its two Scions; Wall of Omens draws). Unchanged from main; Watcher newly exercises it. Decks: any list with a face-down effect and an enters
+  creature. Status: proposed (pre-existing). Source: ignored tests `face_down_watcher_has_no_enters_trigger` and its control in `adv_emiel_sol_rules.rs`.
