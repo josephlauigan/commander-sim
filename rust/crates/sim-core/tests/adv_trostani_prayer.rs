@@ -387,7 +387,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 11)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 12), ("Instants", "Instant", 10)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -437,6 +437,15 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     // JD owns Badgermole Cub (2026-12-08): `have`, not a proxy
     assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Badgermole Cub")));
     assert!(!proxy.iter().any(|v| v.as_str() == Some("Badgermole Cub")));
+    // JD owns Song of the Dryads and Ultima (2026-12-08): `have`, not proxies; Path to Exile and Elder Gargaroth left
+    let have = ownership["deck"]["emiel"]["have"].as_array().unwrap();
+    for owned in ["Song of the Dryads", "Ultima"] {
+        assert!(have.iter().any(|v| v.as_str() == Some(owned)), "{owned}");
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned}");
+    }
+    for gone in ["Path to Exile", "Elder Gargaroth"] {
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(gone)), "{gone}");
+    }
 }
 
 #[test]

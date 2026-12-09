@@ -15,7 +15,6 @@
 1 Darksteel Mutation (cmm) 623
 1 Doubling Season (wot) 81
 1 Eladamri's Call (a25) 203
-1 Elder Gargaroth (drc) 111
 1 Elspeth, Sun's Champion (blc) 97
 1 Elvish Mystic (cmm) 648
 1 Emiel the Blessed (2x2) 338
@@ -37,7 +36,6 @@
 1 Malevolent Rumble (mh3) 161
 1 Moss Diamond (6ed) 301
 1 Path of Ancestry (brc) 192
-1 Path to Exile (mar) 47
 12 Plains (3ed) 293
 1 Prayer of Binding (dmu) 28
 1 Restoration Angel (j22) 233

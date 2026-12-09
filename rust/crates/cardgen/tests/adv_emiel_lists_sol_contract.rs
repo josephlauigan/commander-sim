@@ -24,6 +24,8 @@ const PAIRS: &[(&str, &str)] = &[
     ("Guiding Hydra", "Dionus, Elvish Archdruid"),
     ("The Doctor, EMH", "Grand Abolisher"),
     ("Vinelasher Adept", "Priest of Titania"),
+    ("Path to Exile", "Song of the Dryads"),
+    ("Elder Gargaroth", "Ultima"),
 ];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
@@ -149,7 +151,7 @@ fn retired_seat_preserves_the_original_commander_and_card_multiset() {
 }
 
 #[test]
-fn live_list_is_exactly_the_nineteen_approved_pairs_and_commander_change() {
+fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
     let d = deck("emiel");
     let mut expected = counts(BASELINE.lines());
     for &(out, incoming) in PAIRS {
@@ -238,9 +240,10 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert!(recorded.insert(name, flag).is_none(), "duplicate ownership {name}");
         }
     }
-    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167): `have`; the other 18 incoming cards are proxy
+    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167), Song of the Dryads and Ultima: `have`; the
+    // other 18 incoming cards are proxy
     for &(_, n) in PAIRS {
-        let want = if n == "Badgermole Cub" { "have" } else { "proxy" };
+        let want = if matches!(n, "Badgermole Cub" | "Song of the Dryads" | "Ultima") { "have" } else { "proxy" };
         assert_eq!(recorded.get(n), Some(&want), "{n}");
     }
     assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));
@@ -319,6 +322,40 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seve
     let loops = bullet("- **Loop pieces (4):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
+}
+
+#[test]
+fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
+    let d = deck("emiel");
+    for n in ["Song of the Dryads", "Ultima"] {
+        assert_eq!(d.cards.iter().filter(|x| x.as_str() == n).count(), 1, "{n}");
+    }
+    for n in ["Elder Gargaroth", "Path to Exile"] {
+        assert!(!d.cards.iter().any(|x| x == n), "{n} left the list");
+    }
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
+    let removal = bullet("- **Removal (8):**");
+    assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima"));
+    assert!(!removal.contains("Path to Exile"));
+    let value = bullet("- **Value and bodies (11):**");
+    assert!(!value.contains("Elder Gargaroth"));
+    assert!(
+        guide.contains("**Creatures (30).**")
+            && guide.contains("**Sorceries (8).**")
+            && guide.contains("**Instants (10).**")
+    );
+    assert!(guide.contains("**Enchantments (12).**"));
+    assert!(!guide.contains("Elder Gargaroth") && !guide.contains("Path to Exile"));
+    // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
+    let cards: Value = serde_json::from_str(&std::fs::read_to_string(data_dir().join("cards.json")).unwrap()).unwrap();
+    let rows = cards.as_array().unwrap_or_else(|| cards["cards"].as_array().unwrap());
+    let ultima = rows.iter().find(|r| r["name"] == "Ultima").expect("Ultima has a record");
+    assert!(ultima["dsl"].is_null() || ultima["dsl"].as_array().is_some_and(Vec::is_empty));
+    assert!(ultima["tags"].as_object().is_some_and(|t| t.is_empty()));
+    let overrides = include_str!("../../../../data/card_overrides.toml");
+    let tail = overrides.split("[\"Ultima\"]").nth(1).expect("Ultima override");
+    assert!(tail.lines().take(5).any(|l| l.trim() == "status = \"Unmodeled\""));
 }
 
 #[test]
