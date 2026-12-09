@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/karn_reforged_ramp.md`, registered 2026-11-26 (Karn, Legacy Reforged, colourless; since 2026-11-27 28 lands, 71 spells; six
+**List:** `decklists/JD/karn_reforged_ramp.md`, registered 2026-11-26 (Karn, Legacy Reforged, colourless; since 2026-12-09 29 lands, 70 spells; six
 Game Changers, Bracket 4). **Tiers:** t4 and t5 (`data/my_decks.toml`, JD: Commander Bracket 4). Baseline and a re-run after the stax cut are under Tested.
 
 ## Plan (what the deck is meant to do)
@@ -12,6 +12,7 @@ Game Changers, Bracket 4). **Tiers:** t4 and t5 (`data/my_decks.toml`, JD: Comma
   Swiftfoot Boots); Wurmcoil Engine, Blightsteel Colossus and the Ugins behind him; Basalt Monolith + Rings of Brighthearth
   into Walking Ballista.
   *Note 2026-11-27 (later): the Basalt Monolith + Rings of Brighthearth line left the list with Walking Ballista, Rings and Basalt Monolith; see the last entry.*
+  *Note 2026-12-09: Basalt Monolith and Rings of Brighthearth are back in the list (see the 2026-12-09 entries).*
 - **Cut from the first draft (list review, 2026-11-26):** Mana Crypt, Jeweled Lotus, Sundering Titan (banned in Commander);
   Isochron Scepter (no instants), Academy Manufactor (no Treasure, Food or Clue makers), Ratchet Bomb (destroys our own
   cheap artifacts), Panharmonicon, Colossus Hammer and Hall of the Bandit Lord (the haste rider is not modelled); Gilded Lotus,
@@ -315,7 +316,7 @@ JD asked which proxies could go for the three cards (they left the Tymna/Esior d
 - **Counts after (before), commander not counted:** nonland spells 71 (71); lands 28 (28); mana artifacts 14 (14); artifact spells 55 (56) and nonartifact spells 16 (15); cards at mana value 6 or more 19 (19); creatures 18 (19); total mana value 279 (277), average 3.93 (3.90); Game Changers 6 (6). From the Opus consult; not re-counted by a script.
 - **Ownership (`data/ownership.toml`):** JD owns all three, but his copies are recorded `have` in the Tymna/Esior deck until PR #472 merges, so here they are `proxy`, PROVISIONAL: flip them to `have` when it merges. The cuts (Coalition Relic, Duplicant, Scroll Rack) leave the proxy list.
 - **Model status and named limits (engine facts, not a reason for or against):** all six cards are Full. Karn Liberated is Full through an override; the engine reads -14 as a win, so a sim overstates it against a real table. Rings is a combo piece: the AI copies abilities only inside the Monolith loop (limit accepted 2026-11-23), so a sim does not measure its sink job. `data/plans/karn_reforged.toml` lost the Monolith + Rings line on 11-27 and still lists Duplicant under `golem_followups`; neither is changed here (list-only PR), so the AI would not run the line. `data/spellbook/karn_reforged.json` is stale.
-- **Tests:** the choice and ability probes drop `karn_reforged: Scroll Rack` from their gap list; the full suite and the practice fixture are run at merge time.
+- **Tests:** the ability probe drops `karn_reforged: Scroll Rack` from their gap list; the full suite and the practice fixture are run at merge time.
 
 ## 2026-12-09 (later): Cavern of Souls and Helm of the Host for Crucible of Worlds and Hangarback Walker (JD's choice of cards, Opus's check; not simulated)
 JD asked what could replace Crucible of Worlds and Hangarback Walker, then chose "cavern of souls and helm of the host" and asked for them in this PR. No simulation was run: no command, seed, game count or noise band. Opus consults: `/tmp/handoff/opus-karn-crucible-hangarback-swaps.md` (the first answer: Commander's Plate for Hangarback, Brittle Effigy, Cavern or Thought Vessel for Crucible) and `/tmp/handoff/opus-karn-cavern-helm.md` (the check of JD's pair; the counts below are its). Both incoming cards are Commander-legal, colourless (identity `-`, the deck's `C`), not Game Changers and not owned by JD (`proxy`); both cuts were in the list. **One package of two pairs, because neither pair is slot for slot.**

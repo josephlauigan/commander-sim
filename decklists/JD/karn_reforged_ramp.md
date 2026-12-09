@@ -7,7 +7,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 ## At a glance
 
 > - **Commander:** Karn, Legacy Reforged ({5}, legendary artifact creature, colourless).
-> - **Bracket:** 4. Six Game Changers, one lock, one one-sided sweeper, two infinite colourless-mana lines through Rings of Brighthearth that end the game with Walking Ballista or Dark Depths. Played against Tiers 4 and 5. No buys: every card not owned is proxied.
+> - **Bracket:** 4. Six Game Changers, one lock, one one-sided sweeper, infinite colourless-mana lines through Rings of Brighthearth that end the game with Walking Ballista. Played against Tiers 4 and 5. No buys: every card not owned is proxied.
 > - **The engine:** Karn is as big as your biggest artifact and adds {C} per artifact at each upkeep. That mana pays for
 >   artifact spells and every ability cost (equip, Mystic Forge, Skullclamp, land abilities), never for nonartifact spells.
 >   A Sword or a Clamp ramps like a rock.
@@ -33,7 +33,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 
 - He is an artifact and counts himself, so he is at least 5/5. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge (9) makes him 9/9.
 - The mana lasts the turn: with six artifacts, {C}{C}{C}{C}{C}{C} on top of your lands.
-- ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the six planeswalkers, All Is Dust, Molecule Man, Kozilek's Command, the four titans, Void Winnower and Zhulodok. Mishra's Workshop pays for artifact spells only.
+- ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the seven planeswalkers, All Is Dust, Molecule Man, Kozilek's Command, the four titans, Void Winnower and Zhulodok. Mishra's Workshop pays for artifact spells only.
 - **Turn-2 Karn needs {5}:** Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or Mishra's Workshop; or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts, so it is not a turn-2 piece.
 - **If he is removed:** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud, haste) and Mithril Coat (indestructible) keep him alive.
 - **Darksteel Forge** ({9}): every artifact you control, Karn included, is indestructible against destroy effects and lethal damage. Karn's upkeep mana pays for it. It does not stop exile or bounce.
@@ -61,7 +61,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
     - +1: a tapped Powerstone token (taps for {C}, for artifact spells and abilities only). Each is one more artifact for Karn's mana and Tezzeret's loyalty trigger.
     - -1: pay any amount, look at that many cards from the top, one to hand, the rest on the bottom at random. Karn's upkeep mana and Powerstones pay the {X}: with eight artifacts, a dig eight deep.
     - -7: an emblem, "tap an untapped artifact you control: 1 damage to any target". With Unwinding Clock it fires again in each opponent's untap step; with Mycosynth Lattice every permanent you control can tap for it.
-    - She has her own name, so the legend rule ignores her beside the other two Karns; Karn's Bastion proliferates her.
+    - She has her own name, so the legend rule ignores her beside the other Karn planeswalkers; Karn's Bastion proliferates her.
     - ⚠️ **She dies to a table that attacks her:** at loyalty 5 after the first +1, a token board (Krenko's, Edgar's) or any power-5 creature kills her, and Powerstones don't block. Play her when the table is not attacking her.
 - **Interaction (5):** Pithing Needle, All Is Dust, The Mightstone and Weakstone (-5/-5 or draw two; an artifact, so Karn's mana pays), Kozilek's Command and Nevinyrral's Disk.
   - **Kozilek's Command** ({X}{C}{C}, instant; choose two): exile a creature with mana value X or less, scry X then draw, X 0/1 Spawn tokens, or exile X cards from graveyards. Lands and rocks pay, not Karn's mana.
@@ -73,7 +73,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
   - **Quicksilver Amulet** ({4}, {T}; Karn's mana pays): put a creature card from your hand onto the battlefield at instant speed without casting it, so no counterspell and no cast trigger.
     - Targets: Blightsteel Colossus, Mycosynth Golem, Void Winnower, Kozilek, Ulamog, the Defiler, Ulamog, the Infinite Gyre or Emrakul, the Exigent Doom (which skips its cast trigger).
     - It works only from the hand, not the command zone: after Command Beacon returns Karn to hand it can put him in.
-    - ⚠️ **With only 18 other creatures it can have nothing to put in:** keep it for a hand with a seven-drop or bigger. Zhulodok's cascade never sees a creature put in this way.
+    - ⚠️ **With few other creatures it can have nothing to put in:** keep it for a hand with a seven-drop or bigger. Zhulodok's cascade never sees a creature put in this way.
 - **The pump (3):** Thran Weaponry, Voltaic Key and Galvanic Key. Karn's mana pays for all of it.
   - **Thran Weaponry** ({4}, echo {4}; you may choose not to untap it; {2}, {T}: all creatures get +2/+2 while it stays tapped). **Voltaic Key** ({1}, {T}: untap target artifact). **Galvanic Key** (flash; {3}, {T}: untap target artifact).
   - On the rules as written (no official ruling was found), each activation gives its own +2/+2 while Weaponry stays tapped. With all activations on the stack, untapping Weaponry in response to each, the pumps stack: the two Keys untap it twice, so three activations (+6/+6) for about {10}. A Key untapping the other Key only restores the untap it spent.
@@ -112,7 +112,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
     - Pay with the cheapest artifacts (Powerstone tokens, Ornithopter, Construct and Assembly-Worker tokens), never Karn.
     - It reaches Blightsteel Colossus, Darksteel Forge, Mycosynth Lattice, Platinum Angel, a Sword, Batterskull or Planar Bridge, not the titans.
   - **Void Winnower** ({9}, 11/9 colourless Eldrazi creature; lands and rocks pay): opponents can't cast spells with even mana values (zero is even) or block with even-mana-value creatures. A token that is not a copy of a card has mana value 0, so it can't block. Counterspell and Mana Drain are mana value 2 and cannot be cast. Eye of Ugin, Urza's Incubator and Ugin, the Ineffable make it cheaper.
-  - **Zhulodok, Void Gorger** ({5}{C}, 7/4 legendary Eldrazi; the {C} must be colourless, as all the mana here is): colourless spells you cast from hand with mana value 7 or more have cascade, cascade. In this list: Blightsteel Colossus, Mycosynth Golem, Emrakul, Kozilek, both Ulamogs, Void Winnower, Darksteel Forge, Ugin, the Spirit Dragon, Platinum Angel and All Is Dust. Each cascade casts a free nonland card of lower mana value, so a titan arrives with two free spells.
+  - **Zhulodok, Void Gorger** ({5}{C}, 7/4 legendary Eldrazi; the {C} must be colourless mana): colourless spells you cast from hand with mana value 7 or more have cascade, cascade. In this list: Blightsteel Colossus, Mycosynth Golem, Karn Liberated, Emrakul, Kozilek, both Ulamogs, Void Winnower, Darksteel Forge, Ugin, the Spirit Dragon, Platinum Angel and All Is Dust. Each cascade casts a free nonland card of lower mana value, so a titan arrives with two free spells.
     - Only a spell cast from your hand counts: not the commander, not a card cast from exile or the top of the library (Mystic Forge), not a creature put onto the battlefield (Quicksilver Amulet, Planar Bridge, Forgemaster).
     - Eye of Ugin, Urza's Incubator and Ugin, the Ineffable each take {2} off its {5}: with all three out it costs {C} alone.
 
@@ -223,7 +223,7 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 ## Known limits of the list
 
 - The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card.
-- Basalt Monolith + Rings of Brighthearth, and Voltaic Key + Rings + Everflowing Chalice with enough charge counters, make infinite colourless mana: kill with Walking Ballista or Dark Depths and Marit Lage. Rings copies only abilities that aren't mana abilities, and each copy costs {2}.
+- Basalt Monolith + Rings of Brighthearth, and Voltaic Key + Rings + Everflowing Chalice with enough charge counters, make infinite colourless mana (also with Sculpting Steel copying Rings): kill with Walking Ballista; Dark Depths then makes one Marit Lage at once. Rings copies only abilities that aren't mana abilities, and each copy costs {2}.
 - Helm of the Host needs {9} of Karn's mana before the first token and does nothing in a game where Karn never sticks.
 - Karn Liberated needs lands and rocks, not Karn's mana, and sits at loyalty 3 after a -3, so any attack kills him; his -14 restarts the game and is not a win at a real table.
 - Nevinyrral's Disk is a liability without Darksteel Forge: activate it only when the opponents lose clearly more than you (indestructible permanents counted).
@@ -251,7 +251,7 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 
 - **Mana sources:** the three Urza lands make {C}{C}{C} together; with the fourteen mana artifacts that is 41 sources before Karn. Eye of Ugin (a reducer and tutor) and Dark Depths make no mana.
 - **Urza's Saga** fetches an artifact with mana cost {0} or {1} (list under What to tutor for).
-- **Karn's Bastion** ({T}: {C}; {4}, {T}: proliferate; Karn's mana pays): a loyalty counter on every planeswalker (Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge counter on Everflowing Chalice, a lore counter on Urza's Saga.
+- **Karn's Bastion** ({T}: {C}; {4}, {T}: proliferate; Karn's mana pays): a loyalty counter on every planeswalker (Karn Liberated, Karn, the Great Creator, Karn, Scion of Urza, Karn, Living Legacy, Tezzeret and both Ugins), a charge counter on Everflowing Chalice, a lore counter on Urza's Saga.
 - **War Room** draws for {3} and no life, because Karn has no colours.
 - **Dark Depths and Thespian's Stage** make Marit Lage (see the mana sinks); Thespian's Stage taps for {C} until then.
 - **Cavern of Souls** ({T}: {C}): name Golem. Its coloured mana, spent on a creature spell of the chosen type, makes that spell uncounterable. Karn is a Golem, so pay at least one mana of his cost from Cavern; it also covers Solemn Simulacrum, Mycosynth Golem and Blightsteel Colossus. It protects one type a game, and as a nonbasic land it is open to Wasteland and Blood Moon.
@@ -268,7 +268,8 @@ Disclose before the game:
 
 - **Lock:** Karn, the Great Creator with Mycosynth Lattice (the opponents' lands can't be activated).
 - **Infinite card draw, no kill:** Sensei's Divining Top with Mystic Forge and Foundry Inspector (or Ugin, the Ineffable) draws the library; no card turns it into damage.
-- **Infinite colourless mana, kills with Walking Ballista or Dark Depths:** Basalt Monolith with Rings of Brighthearth (tap for {C}{C}{C}, pay {3} to untap, pay {2} to copy the untap) and Voltaic Key with Rings and Everflowing Chalice (four or more charge counters). The mana is colourless: it pays Walking Ballista's {4} counters and Dark Depths' {3} counters, then Marit Lage. Say so before the game.
+- **Infinite colourless mana, kill with Walking Ballista:** Basalt Monolith with Rings of Brighthearth (tap for {C}{C}{C}, pay {3} to untap, pay {2} to copy the untap; the first pass needs {2} from elsewhere, Karn's mana will do), Voltaic Key with Rings and Everflowing Chalice (four or more charge counters; point the copy at the Key), and variants with Sculpting Steel copying Rings. The mana is colourless: it pays Walking Ballista's {4} counters, and Dark Depths' {3} counters make one Marit Lage at once (one 20/20, no haste). Say so before the game.
+- **Restart:** Karn Liberated's -14 restarts the game with the cards he exiled. Say so before the game.
 - **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while ours are indestructible.
 - **Two-card combo:** Dark Depths with Thespian's Stage makes Marit Lage, a 20/20 flying indestructible token (no haste, no trample). Not infinite, not a lock; Dark Depths alone makes it for {30}.
 - **Repeatable damage:** Walking Ballista ({4} per point) and Karn, Living Legacy's -7 emblem (1 per untapped artifact). Without the Rings lines neither is infinite or a lock, but they can kill a table with a large artifact board.
