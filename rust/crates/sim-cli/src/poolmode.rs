@@ -977,7 +977,7 @@ mod tier_tests {
             ("scion", &["t5"], None),
             ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
             ("karn_reforged", &["t4", "t5"], None),
-            ("trostani", &["t3", "t4"], None),
+            ("emiel", &["t4", "t5"], None),
             ("gix", &["t4", "t5"], None),
         ];
         assert_eq!(f.mine.len(), want.len());
@@ -1053,7 +1053,7 @@ mod tier_tests {
             ("scion".to_string(), v(&["t5"])),
             ("karn_gilded".to_string(), v(&["t4", "t5"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
-            ("trostani".to_string(), v(&["t3", "t4"])),
+            ("emiel".to_string(), v(&["t4", "t5"])),
             ("gix".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
@@ -1066,14 +1066,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["scion", "karn_gilded", "karn_reforged", "gix"]
+            ["scion", "karn_gilded", "karn_reforged", "emiel", "gix"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["sheoldred", "emet_selch", "scion", "karn_gilded", "karn_reforged", "trostani", "gix"]
+            ["sheoldred", "emet_selch", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

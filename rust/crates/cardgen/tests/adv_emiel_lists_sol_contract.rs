@@ -1,0 +1,407 @@
+//! Independent list-contract checks against the approved pairs and the frozen pre-PR list.
+use serde_json::Value;
+use sim_core::ai::plan_data;
+use sim_core::testkit::{data_dir, deck};
+use std::collections::{BTreeMap, BTreeSet};
+
+const PAIRS: &[(&str, &str)] = &[
+    ("Ennis, Debate Moderator", "Seedborn Muse"),
+    ("Ugin, the Ineffable", "Natural Order"),
+    ("Something Worth Saving", "Worldly Tutor"),
+    ("Archon of Absolution", "Aura Shards"),
+    ("Follow the Lumarets", "Enlightened Tutor"),
+    ("Cartographer's Survey", "Teferi's Protection"),
+    ("Heliod, Sun-Crowned", "Awakening Zone"),
+    ("Archangel of Thune", "Parallel Lives"),
+    ("Rhox Faithmender", "Eyeless Watcher"),
+    ("Felidar Sovereign", "Kozilek's Predator"),
+    ("Aetherflux Reservoir", "Village Bell-Ringer"),
+    ("Mirri, Weatherlight Duelist", "Faeburrow Elder"),
+    ("Branching Evolution", "Bloom Tender"),
+    ("Kalonian Hydra", "Elvish Archdruid"),
+    ("Innkeeper's Talent", "Badgermole Cub"),
+    ("Sunblast Angel", "Overwhelming Stampede"),
+    ("Guiding Hydra", "Dionus, Elvish Archdruid"),
+    ("The Doctor, EMH", "Grand Abolisher"),
+    ("Vinelasher Adept", "Priest of Titania"),
+    ("Path to Exile", "Song of the Dryads"),
+    ("Elder Gargaroth", "Ultima"),
+];
+
+// The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
+const BASELINE: &str = r#"Aetherflux Reservoir
+Akroma's Will
+Arcane Signet
+Archangel of Thune
+Archon of Absolution
+Austere Command
+Birds of Paradise
+Black Panther, Wakandan King
+Boseiju, Who Endures
+Branching Evolution
+Call of the Conclave
+Cartographer's Survey
+Castle Ardenvale
+Cathars' Crusade
+Command Tower
+Conclave Mentor
+Craterhoof Behemoth
+Cultivate
+Darksteel Mutation
+Doubling Season
+Eladamri's Call
+Elder Gargaroth
+Elspeth, Sun's Champion
+Elvish Mystic
+Emiel the Blessed
+Ennis, Debate Moderator
+Ephemerate
+Evolving Wilds
+Exotic Orchard
+Fabled Passage
+Felidar Retreat
+Felidar Sovereign
+Flawless Maneuver
+Follow the Lumarets
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Forest
+Gavony Township
+Generous Gift
+Genesis Hydra
+Green Sun's Zenith
+Guardian Project
+Guiding Hydra
+Hardbristle Bandit
+Heliod, Sun-Crowned
+Heroic Intervention
+Innkeeper's Talent
+Kalonian Hydra
+Llanowar Elves
+Malevolent Rumble
+Mirri, Weatherlight Duelist
+Moss Diamond
+Path of Ancestry
+Path to Exile
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Plains
+Prayer of Binding
+Restoration Angel
+Rhox Faithmender
+Satyr Wayfinder
+Serra Angel
+Sol Ring
+Something Worth Saving
+Sphere of Safety
+Sunblast Angel
+Sunpearl Kirin
+Sunpetal Grove
+Swords to Plowshares
+Sylvan Library
+Talisman of Unity
+Temple Garden
+Thalia, the Survivor
+The Doctor, EMH
+Tireless Tracker
+Topiary Lecturer
+Trostani, Selesnya's Voice
+Ugin, the Ineffable
+Vinelasher Adept
+Wall of Omens
+Wildwood Scourge
+Witch Enchanter // Witch-Blessed Meadow"#;
+
+fn counts<'a>(names: impl IntoIterator<Item = &'a str>) -> BTreeMap<&'a str, usize> {
+    let mut out = BTreeMap::new();
+    for name in names {
+        *out.entry(name).or_default() += 1;
+    }
+    out
+}
+
+fn cache() -> Value {
+    serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn retired_seat_preserves_the_original_commander_and_card_multiset() {
+    let d = deck("trostani_retired");
+    assert_eq!(d.commander, "Trostani, Selesnya's Voice");
+    assert_eq!(d.ident.as_deref(), Some("WG"));
+    assert_eq!(counts(d.cards.iter().map(String::as_str)), counts(BASELINE.lines()));
+}
+
+#[test]
+fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
+    let d = deck("emiel");
+    let mut expected = counts(BASELINE.lines());
+    for &(out, incoming) in PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "approved cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "new card {incoming}");
+    }
+    assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
+    assert_eq!(d.cards.len(), 100);
+    assert_eq!(d.commander, "Emiel the Blessed");
+    assert_eq!(d.tiers, ["t4", "t5"]);
+}
+
+#[test]
+fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
+    let c = cache();
+    for &(_, name) in PAIRS {
+        let r = &c[name.to_lowercase()];
+        assert_eq!(r["legalities"]["commander"], "legal", "{name}");
+        assert!(
+            r["color_identity"].as_array().unwrap().iter().all(|v| matches!(v.as_str(), Some("W" | "G"))),
+            "{name}"
+        );
+    }
+    for (name, n) in counts(deck("emiel").cards.iter().map(String::as_str)) {
+        assert!(n == 1 || matches!(name, "Forest" | "Plains"), "duplicate {name}");
+    }
+}
+
+#[test]
+fn list_has_exactly_six_game_changers_and_34_lands_plus_one_mdfc() {
+    let c = cache();
+    let d = deck("emiel");
+    let gcs: BTreeSet<_> =
+        d.cards.iter().filter(|n| c[n.to_lowercase()]["game_changer"] == true).map(String::as_str).collect();
+    assert_eq!(
+        gcs,
+        BTreeSet::from([
+            "Aura Shards",
+            "Enlightened Tutor",
+            "Natural Order",
+            "Seedborn Muse",
+            "Teferi's Protection",
+            "Worldly Tutor"
+        ])
+    );
+    let lands = d
+        .cards
+        .iter()
+        .filter(|n| c[n.to_lowercase()]["type_line"].as_str().unwrap().split(" // ").next().unwrap().contains("Land"))
+        .count();
+    assert_eq!(lands, 34);
+    assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Witch Enchanter // Witch-Blessed Meadow").count(), 1);
+}
+
+#[test]
+fn every_plan_reference_is_in_the_live_list_and_no_x_creature_is_wished_for() {
+    let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    assert!(loaded.lines.is_empty());
+    let d = deck("emiel");
+    let text: toml::Value = toml::from_str(include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    for kind in ["wish", "prio"] {
+        for row in text[kind].as_array().unwrap() {
+            for name in row["cards"].as_array().unwrap() {
+                assert!(d.cards.iter().any(|n| n == name.as_str().unwrap()), "{kind}: {name}");
+            }
+        }
+    }
+    for row in &loaded.plan.wish {
+        for n in &row.cards {
+            assert!(!matches!(n.as_str(), "Genesis Hydra" | "Wildwood Scourge"));
+        }
+    }
+}
+
+#[test]
+fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards() {
+    let d = deck("emiel");
+    let text = include_str!("../../../../data/ownership.toml");
+    let own: toml::Value = toml::from_str(text).unwrap();
+    let table = &own["deck"]["emiel"];
+    let mut recorded = BTreeMap::new();
+    for flag in ["have", "proxy", "missing"] {
+        for row in table[flag].as_array().unwrap() {
+            let name = row.as_str().unwrap_or_else(|| row["card"].as_str().unwrap());
+            assert!(d.cards.iter().any(|n| n == name), "stale ownership {name}");
+            assert!(recorded.insert(name, flag).is_none(), "duplicate ownership {name}");
+        }
+    }
+    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167), Song of the Dryads and Ultima: `have`; the
+    // other 18 incoming cards are proxy
+    for &(_, n) in PAIRS {
+        let want = if matches!(n, "Badgermole Cub" | "Song of the Dryads" | "Ultima") { "have" } else { "proxy" };
+        assert_eq!(recorded.get(n), Some(&want), "{n}");
+    }
+    assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));
+    assert!(text.contains("PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08)"));
+    for line in
+        include_str!("../../../../data/printings/emiel.txt").lines().filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
+        let (_, rest) = line.split_once(' ').unwrap();
+        let (name, _) = rest.rsplit_once(" (").unwrap();
+        assert!(d.cards.iter().any(|n| n == name), "stale printing {name}");
+    }
+}
+
+#[test]
+fn guide_package_member_totals_match_the_declared_counts() {
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let section = guide.split("### The packages").nth(1).unwrap().split("### How the deck wins").next().unwrap();
+    let mut total = 0;
+    for line in section.lines().filter(|l| l.starts_with("- **")) {
+        let (head, rest) = line.split_once(":** ").unwrap();
+        let expected: usize = head.split_once('(').unwrap().1.trim_end_matches(')').parse().unwrap();
+        let members = rest.split(". ").next().unwrap().split(", ").count();
+        // Commas within full legendary names are not member separators.
+        let embedded =
+            usize::from(rest.starts_with("Doubling Season")) + usize::from(rest.starts_with("Heroic Intervention"));
+        assert_eq!(members - embedded, expected, "{head}");
+        total += expected;
+    }
+    assert_eq!(total, 64);
+}
+
+#[test]
+fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
+    let c = cache();
+    let d = deck("emiel");
+    let mana_names = [
+        "Elvish Mystic",
+        "Llanowar Elves",
+        "Birds of Paradise",
+        "Hardbristle Bandit",
+        "Topiary Lecturer",
+        "Bloom Tender",
+        "Faeburrow Elder",
+        "Priest of Titania",
+        "Elvish Archdruid",
+    ];
+    assert!(mana_names.iter().all(|n| d.cards.iter().any(|x| x == n)));
+    let elves =
+        mana_names.iter().filter(|n| c[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Elf")).count();
+    assert_eq!(elves, 6);
+    let findings = include_str!("../../../../audit/emiel/FINDINGS.md");
+    assert!(
+        !findings.contains("nine mana creatures, eight of them Elves"),
+        "FINDINGS claims eight of nine mana creatures are Elves; cache and ramp package show six"
+    );
+}
+
+#[test]
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seven() {
+    let c = cache();
+    let d = deck("emiel");
+    assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
+    let elves: Vec<_> = d
+        .cards
+        .iter()
+        .filter(|n| {
+            let t = c[n.to_lowercase()]["type_line"].as_str().unwrap();
+            t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
+        })
+        .collect();
+    assert_eq!(elves.len(), 7, "{elves:?}");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
+    let ramp = bullet("- **Ramp (15):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
+    let loops = bullet("- **Loop pieces (4):**");
+    assert!(!loops.contains("Badgermole Cub"));
+    assert!(!guide.contains("Quirion Ranger"));
+}
+
+#[test]
+fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
+    let d = deck("emiel");
+    for n in ["Song of the Dryads", "Ultima"] {
+        assert_eq!(d.cards.iter().filter(|x| x.as_str() == n).count(), 1, "{n}");
+    }
+    for n in ["Elder Gargaroth", "Path to Exile"] {
+        assert!(!d.cards.iter().any(|x| x == n), "{n} left the list");
+    }
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
+    let removal = bullet("- **Removal (8):**");
+    assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima"));
+    assert!(!removal.contains("Path to Exile"));
+    let value = bullet("- **Value and bodies (11):**");
+    assert!(!value.contains("Elder Gargaroth"));
+    assert!(
+        guide.contains("**Creatures (30).**")
+            && guide.contains("**Sorceries (8).**")
+            && guide.contains("**Instants (10).**")
+    );
+    assert!(guide.contains("**Enchantments (12).**"));
+    assert!(!guide.contains("Elder Gargaroth") && !guide.contains("Path to Exile"));
+    // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
+    let cards: Value = serde_json::from_str(&std::fs::read_to_string(data_dir().join("cards.json")).unwrap()).unwrap();
+    let rows = cards.as_array().unwrap_or_else(|| cards["cards"].as_array().unwrap());
+    let ultima = rows.iter().find(|r| r["name"] == "Ultima").expect("Ultima has a record");
+    assert!(ultima["dsl"].is_null() || ultima["dsl"].as_array().is_some_and(Vec::is_empty));
+    assert!(ultima["tags"].as_object().is_some_and(|t| t.is_empty()));
+    let overrides = include_str!("../../../../data/card_overrides.toml");
+    let tail = overrides.split("[\"Ultima\"]").nth(1).expect("Ultima override");
+    assert!(tail.lines().take(5).any(|l| l.trim() == "status = \"Unmodeled\""));
+}
+
+#[test]
+fn guide_does_not_treat_eldrazi_token_mana_as_sweeper_proof() {
+    use sim_core::engine::{cast, stack::flush_triggers};
+    use sim_core::ids::PlayerId;
+    use sim_core::state::Ctx;
+    use sim_core::testkit::{card, perm, table};
+    let p0 = PlayerId(0);
+    let p1 = PlayerId(1);
+    let mut g = table(&["emiel", "seph"]);
+    perm(&mut g, p0, "Eyeless Watcher");
+    flush_triggers(&mut g).unwrap();
+    assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 2);
+    let deluge = card(&g, "Toxic Deluge");
+    cast::resolve(&mut g, p1, deluge, &Ctx { x: 1, ..Ctx::default() }, "hand").unwrap();
+    flush_triggers(&mut g).unwrap();
+    assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 0);
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    assert!(
+        !guide.contains("Cultivate and the Eldrazi tokens are the part of the mana a sweeper does not take"),
+        "guide line 92 promises token mana survives exile/-X/-X/bounce sweepers; Toxic Deluge X=1 removes both Scions"
+    );
+}
+
+#[test]
+fn cloudshift_preserves_the_actual_live_commander_card_and_flag() {
+    use sim_core::ai;
+    use sim_core::ids::PlayerId;
+    use sim_core::testkit::{card, hand, lands, perm, table};
+    let p0 = PlayerId(0);
+    let p1 = PlayerId(1);
+    let mut g = table(&["emiel", "seph"]);
+    let cmd = g.player(p0).cmd;
+    let m = perm(&mut g, p0, "Emiel the Blessed");
+    g.perm_mut(m).is_cmd = true;
+    g.player_mut(p0).cmd_in_zone = false;
+    assert_eq!(g.perm(m).cd, Some(cmd));
+    assert!(g.player(p0).is_commander(g.perm(m).card()));
+    lands(&mut g, p0, "Plains", 1, false);
+    hand(&mut g, p0, &["Cloudshift"]);
+    let swords = card(&g, "Swords to Plowshares");
+    assert!(ai::protect_response(&mut g, p0, m, "exile", Some(p1), Some(swords)).unwrap());
+    assert!(!g.perm(m).on_bf);
+    let returned: Vec<_> = g.player(p0).perms.iter().copied().filter(|&p| g.perm(p).cd == Some(cmd)).collect();
+    assert_eq!(returned.len(), 1);
+    assert!(g.perm(returned[0]).is_cmd);
+    assert_eq!(g.player(p0).cmd, cmd);
+}

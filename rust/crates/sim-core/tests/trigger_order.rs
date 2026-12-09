@@ -130,7 +130,7 @@ fn strs(v: &[&str]) -> Vec<String> {
 
 /// a table of `n` seats; the stack path gets a Guildmage on the last seat (no mana: nobody can respond)
 fn table_n(n: usize, stack: bool) -> Game {
-    let keys = ["gix", "sheoldred", "emet_selch", "trostani"];
+    let keys = ["gix", "sheoldred", "emet_selch", "trostani_retired"];
     let mut g = table(&keys[..n]);
     if stack {
         perm(&mut g, PlayerId((n - 1) as u8), "Azorius Guildmage");

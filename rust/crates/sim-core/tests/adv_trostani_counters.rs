@@ -11,7 +11,7 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn game() -> Game {
-    table(&["trostani", "seph"])
+    table(&["trostani_retired", "seph"])
 }
 
 fn scourge(g: &mut Game) -> PermId {

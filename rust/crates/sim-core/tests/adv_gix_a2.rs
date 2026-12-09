@@ -132,7 +132,7 @@ fn count_in(v: &[CardId], c: CardId) -> usize {
 // ======================================================== 1. cycling
 #[test]
 fn cycling_fires_one_discard_event_so_archfiend_and_faith_trigger_once() {
-    let mut g = table4(&["gix", "sheoldred", "karn_reforged", "trostani"]);
+    let mut g = table4(&["gix", "sheoldred", "karn_reforged", "trostani_retired"]);
     g.active = Some(P0);
     perm(&mut g, P0, ARCH);
     perm(&mut g, P0, FAITH);
@@ -626,7 +626,7 @@ fn tergrid_takes_a_discard_even_when_an_entry_was_used_by_a_cleanup_loop() {
 // ======================================================== 5. Faith of the Devoted
 #[test]
 fn faith_drains_every_opponent_of_three() {
-    let mut g = table4(&["gix", "sheoldred", "karn_reforged", "trostani"]);
+    let mut g = table4(&["gix", "sheoldred", "karn_reforged", "trostani_retired"]);
     g.active = Some(P0);
     perm(&mut g, P0, FAITH);
     lands(&mut g, P0, "Swamp", 2, false);

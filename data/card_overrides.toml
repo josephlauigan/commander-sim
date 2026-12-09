@@ -10808,3 +10808,9 @@ note = "1/1 devoid Eldrazi Drone ({3}{G}). Devoid makes it colourless in every z
 paths_ok = "compiled: the two Spawn tokens"
 status = "Full"
 note = "3/3 green Eldrazi Drone ({3}{G}, not devoid). When it enters, create two 0/1 colourless Eldrazi Spawn tokens with 'Sacrifice this token: Add {C}' (compiled enters trigger; doublers apply: Doubling Season or Parallel Lives 4, both 8; one creature entering per token for Emiel the Blessed, Trostani and Aura Shards). A Spawn can be sacrificed for {C} while summoning sick; the mana is colourless, so it pays generic costs but never {G/W} or {G}{G}{G}. Natural Order and Green Sun's Zenith can find it (X = 4)"
+
+["Ultima"]
+tags = ""
+dsl = [] # the compiler read only "destroy all creatures"; destroying artifacts and ending the turn (exiling the stack, skipping combat and the end step, cleanup) are not in the language
+status = "Unmodeled"
+note = "no effect: destroy all artifacts and creatures is not modelled and \"End the turn\" is not modelled in the engine (no end-the-turn effect exists), so the sim AI never casts it; engine work on hold (JD 2026-12-08). The card is in the Emiel list on strategy; a paired sim cannot measure it"

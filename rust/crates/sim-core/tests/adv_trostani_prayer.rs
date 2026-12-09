@@ -14,7 +14,7 @@ const NIV: &str = "Niv-Mizzet, Parun";
 const UGIN: &str = "Ugin, the Ineffable";
 
 fn position() -> Game {
-    let mut g = table(&["trostani", "seph", "seph"]);
+    let mut g = table(&["trostani_retired", "seph", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);
@@ -345,8 +345,8 @@ fn heroic_intervention_saves_prayer_but_flawless_maneuver_does_not() {
 
 #[test]
 fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
-    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
-    let d = deck("trostani");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let d = deck("emiel");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -360,23 +360,34 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(imported, exported);
     let fixture: Value = serde_json::from_str(include_str!("../../../../tests/fixtures/my_decks_parsed.json")).unwrap();
     let mut cards: Vec<_> =
-        fixture["trostani"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     cards.sort();
     assert_eq!(cards, exported);
     assert!(exported.iter().any(|n| n == PRAYER));
-    assert!(!exported.iter().any(|n| n == "Teferi's Protection"));
-    // the deck's own text; the matchups name opposing cards, Edgar Markov's list among them
-    assert!(!guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
-    assert!(guide.contains("Bracket 2: no Game Changers"));
+    // Teferi's Protection came back with the Bracket 4 list: in the deck and in the guide's own text (before the matchups)
+    assert!(exported.iter().any(|n| n == "Teferi's Protection"));
+    assert!(guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
+    assert!(guide.contains("**Bracket:** 4"));
+    assert!(!guide.contains("Bracket 2"));
     let packages: usize = guide
+        .split("### The packages")
+        .nth(1)
+        .unwrap()
+        .split("### How the deck wins")
+        .next()
+        .unwrap()
         .lines()
-        .filter(|l| l.starts_with("| ") && l.split('|').nth(1).unwrap().trim_end().ends_with(')'))
-        .map(|l| l.split('(').nth(1).unwrap().split(')').next().unwrap().parse::<usize>().unwrap())
+        .filter_map(|l| l.strip_prefix("- **"))
+        .map(|l| l.split_once(" (").unwrap().1.split(')').next().unwrap().parse::<usize>().unwrap())
         .sum();
     assert_eq!(packages, 64);
+    // the six Game Changers
+    for gc in ["Aura Shards", "Enlightened Tutor", "Natural Order", "Seedborn Muse", "Teferi's Protection", "Worldly Tutor"] {
+        assert!(exported.iter().any(|n| n == gc), "{gc}");
+    }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 10), ("Instants", "Instant", 9)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 12), ("Instants", "Instant", 10)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -417,15 +428,24 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     normalized.sort();
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
-    assert!(ownership["deck"]["trostani"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
-    assert!(
-        !ownership["deck"]["trostani"]["proxy"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|v| v.as_str() == Some("Teferi's Protection"))
-    );
-    assert!(!include_str!("../../../../data/plans/trostani.toml").contains("Teferi's Protection"));
+    assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
+    // every incoming card is a provisional proxy (JD has not confirmed ownership, 2026-12-08)
+    let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
+    for incoming in ["Teferi's Protection", "Worldly Tutor", "Grand Abolisher", "Village Bell-Ringer", "Natural Order"] {
+        assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
+    }
+    // JD owns Badgermole Cub (2026-12-08): `have`, not a proxy
+    assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Badgermole Cub")));
+    assert!(!proxy.iter().any(|v| v.as_str() == Some("Badgermole Cub")));
+    // JD owns Song of the Dryads and Ultima (2026-12-08): `have`, not proxies; Path to Exile and Elder Gargaroth left
+    let have = ownership["deck"]["emiel"]["have"].as_array().unwrap();
+    for owned in ["Song of the Dryads", "Ultima"] {
+        assert!(have.iter().any(|v| v.as_str() == Some(owned)), "{owned}");
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned}");
+    }
+    for gone in ["Path to Exile", "Elder Gargaroth"] {
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(gone)), "{gone}");
+    }
 }
 
 #[test]

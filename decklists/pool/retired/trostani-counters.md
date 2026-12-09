@@ -1,5 +1,11 @@
 # Trostani, Selesnya's Voice — Selesnya Counters, Blink and Lifegain
 
+**Retired 2026-12-08 (JD).** This is the Trostani, Selesnya's Voice counters, blink and lifegain list as it stood when the
+deck became the Emiel the Blessed tokens deck (key `emiel`, `decklists/JD/emiel_tokens.md`). The `trostani` key left the
+simulator and practice catalog the same day and stays only as a testkit seat of its card code (`testkit::retired_decks`,
+key `trostani_retired`), seated with this guide's Import list, so that list is frozen: the tests read it (`include_str!`),
+and editing or moving this file changes or breaks them. Findings of the deck's history: `audit/emiel/FINDINGS.md`.
+
 A Selesnya (green-white) deck that turns every creature entering the battlefield into life, counters or both. Doubling
 Season, Branching Evolution and level 3 of Innkeeper's Talent multiply the +1/+1 counters, and Emiel the Blessed adds one
 to each creature that enters and blinks creatures to replay their enters triggers. Trostani gains life equal to the

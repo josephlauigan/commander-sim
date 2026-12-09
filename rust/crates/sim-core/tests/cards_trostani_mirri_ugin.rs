@@ -16,7 +16,7 @@ const UGIN: &str = "Ugin, the Ineffable";
 const TROSTANI: &str = "Trostani, Selesnya's Voice";
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph"]);
+    let mut g = table(&["trostani_retired", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

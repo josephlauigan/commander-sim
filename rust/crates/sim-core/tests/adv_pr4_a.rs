@@ -21,7 +21,7 @@ thread_local! {
 }
 
 fn game(n: usize, stack: bool) -> Game {
-    let mut g = table(&["gix", "sheoldred", "emet_selch", "trostani"][..n]);
+    let mut g = table(&["gix", "sheoldred", "emet_selch", "trostani_retired"][..n]);
     if stack {
         let human = Arc::new(ScriptHuman::from_fn(|r| {
             if r.kind == "priority" {

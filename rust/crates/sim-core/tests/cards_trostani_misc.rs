@@ -14,12 +14,21 @@ use sim_core::engine::mana::cost_of;
 use sim_core::engine::repl;
 use sim_core::state::{Ctx, Step};
 
-const DECK: &str = "trostani";
+const DECK: &str = "trostani_retired";
 const OPP: &str = "seph";
 
 /// P0 plays the trostani deck, P1 a pool deck; both hands empty, P0's first main phase, 40 life each
 fn tbl() -> Game {
     let mut g = table(&[DECK, OPP]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g
+}
+
+/// the same table with the seat the Cloudshift rule belongs to: `ai/pool.rs` asks `trostani_misc::cloudshift_protects`, which
+/// is keyed to the live deck's key (`emiel`); the retired seat above is not that deck
+fn tbl_cloudshift() -> Game {
+    let mut g = table(&["emiel", OPP]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g
@@ -305,7 +314,7 @@ fn swords_at(g: &mut Game, victim: PermId) -> bool {
 fn cloudshift_saves_a_trostani_creature_and_the_removal_fizzles() {
     // Swords to Plowshares would exile the Gargaroth and give its controller 6 life; the AI blinks it in response, so the
     // spell's target is gone: nothing is exiled and no life is gained
-    let mut g = tbl();
+    let mut g = tbl_cloudshift();
     let a = gargaroth(&mut g);
     lands(&mut g, P0, "Plains", 1, false);
     let c = hand(&mut g, P0, &["Cloudshift"])[0];
@@ -320,7 +329,7 @@ fn cloudshift_saves_a_trostani_creature_and_the_removal_fizzles() {
 #[test]
 fn cloudshift_blink_runs_the_enters_trigger_again() {
     // the blinked Sunblast Angel is a new object that enters again: "destroy all tapped creatures" happens a second time
-    let mut g = tbl();
+    let mut g = tbl_cloudshift();
     let angel = perm(&mut g, P0, "Sunblast Angel");
     repl::put_plus(&mut g, angel, 3); // worth saving to the AI (a value of 4 or more)
     lands(&mut g, P0, "Plains", 1, false);
@@ -350,7 +359,7 @@ fn cloudshift_protects_only_in_the_trostani_deck() {
 #[test]
 fn cloudshift_does_not_blink_a_token_away() {
     // a token that leaves the battlefield ceases to exist: blinking it saves nothing
-    let mut g = tbl();
+    let mut g = tbl_cloudshift();
     let t = token(&mut g, P0, 3);
     lands(&mut g, P0, "Plains", 1, false);
     let c = hand(&mut g, P0, &["Cloudshift"])[0];

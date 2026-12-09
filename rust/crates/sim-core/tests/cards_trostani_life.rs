@@ -16,7 +16,7 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 fn tbl() -> Game {
-    let mut g = table(&["trostani", "seph", "sauron"]);
+    let mut g = table(&["trostani_retired", "seph", "sauron"]);
     g.active = Some(P0);
     g
 }

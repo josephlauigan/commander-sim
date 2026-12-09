@@ -69,7 +69,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -84,7 +84,7 @@
     "data/printings/karn_reforged.txt",
     "data/printings/seph.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/printings/veyran.txt",
@@ -138,7 +138,7 @@
     "data/spellbook/tatyova-simic-landfall.json",
     "data/spellbook/tergrid-mono-black-disruption.json",
     "data/spellbook/teysa-orzhov-aristocrats.json",
-    "data/spellbook/trostani.json",
+    "data/spellbook/emiel.json",
     "data/spellbook/tymna_thrasios.json",
     "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
@@ -156,7 +156,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool",
@@ -263,7 +263,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -352,7 +352,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -432,7 +432,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -565,7 +565,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -580,7 +580,7 @@
     "data/printings/karn_reforged.txt",
     "data/printings/seph.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/printings/veyran.txt",
@@ -634,7 +634,7 @@
     "data/spellbook/tatyova-simic-landfall.json",
     "data/spellbook/tergrid-mono-black-disruption.json",
     "data/spellbook/teysa-orzhov-aristocrats.json",
-    "data/spellbook/trostani.json",
+    "data/spellbook/emiel.json",
     "data/spellbook/tymna_thrasios.json",
     "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
@@ -652,7 +652,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool",
@@ -810,7 +810,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -882,7 +882,7 @@
     "audit/karn_gilded/FINDINGS.md",
     "audit/karn_reforged/FINDINGS.md",
     "audit/sheoldred/FINDINGS.md",
-    "audit/trostani/FINDINGS.md",
+    "audit/emiel/FINDINGS.md",
     "audit/tymna_thrasios/FINDINGS.md",
     "audit/scion/FINDINGS.md",
     "data/audit.toml",
@@ -899,7 +899,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -1045,7 +1045,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -4549,9 +4549,9 @@
     "audit/titania/titania-t3.txt",
     "audit/titania/titania-t4.txt",
     "audit/titania/titania-t5.txt",
-    "audit/trostani",
-    "audit/trostani/",
-    "audit/trostani/FINDINGS.md",
+    "audit/emiel",
+    "audit/emiel/",
+    "audit/emiel/FINDINGS.md",
     "audit/tymna",
     "audit/tymna/",
     "audit/tymna/.gitignore",
@@ -4670,7 +4670,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -4685,7 +4685,7 @@
     "data/printings/karn_reforged.txt",
     "data/printings/seph.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/printings/veyran.txt",
@@ -4739,7 +4739,7 @@
     "data/spellbook/tatyova-simic-landfall.json",
     "data/spellbook/tergrid-mono-black-disruption.json",
     "data/spellbook/teysa-orzhov-aristocrats.json",
-    "data/spellbook/trostani.json",
+    "data/spellbook/emiel.json",
     "data/spellbook/tymna_thrasios.json",
     "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
@@ -4758,7 +4758,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool",
@@ -5660,7 +5660,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -5675,7 +5675,7 @@
     "data/printings/karn_reforged.txt",
     "data/printings/seph.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/printings/veyran.txt",
@@ -5729,7 +5729,7 @@
     "data/spellbook/tatyova-simic-landfall.json",
     "data/spellbook/tergrid-mono-black-disruption.json",
     "data/spellbook/teysa-orzhov-aristocrats.json",
-    "data/spellbook/trostani.json",
+    "data/spellbook/emiel.json",
     "data/spellbook/tymna_thrasios.json",
     "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
@@ -5747,7 +5747,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool",
@@ -5840,15 +5840,15 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
     "kraum-tymna-blue-breach-midrange",
+    "scion",
     "sheoldred",
     "sisay-legends-toolbox",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "practice/--bin commander-practice": {
@@ -5874,7 +5874,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -5883,7 +5883,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -5929,13 +5929,13 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "practice/adv_cali5a_seats": {
@@ -5947,13 +5947,13 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
-    "sheoldred",
-    "trostani",
-    "tymna_thrasios",
     "scion",
+    "sheoldred",
+    "tymna_thrasios",
     "yoshimaru",
     "yshtola"
    ]
@@ -5981,7 +5981,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -5990,7 +5990,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6050,7 +6050,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6059,7 +6059,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6143,7 +6143,7 @@
     "data/printings/karn_reforged.txt",
     "data/printings/seph.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/printings/veyran.txt",
@@ -6157,7 +6157,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool",
@@ -6262,7 +6262,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6271,7 +6271,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6382,7 +6382,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6391,7 +6391,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6437,16 +6437,16 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
     "kraum-tymna-blue-breach-midrange",
     "rograkh-silas-turbo-breach",
     "rograkh-thrasios-creature-combo",
+    "scion",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "practice/http_images": {
@@ -6463,7 +6463,7 @@
     "data/printings/lord-windgrace-jund-lands.txt",
     "data/printings/meren-golgari-recursion.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6472,7 +6472,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6532,7 +6532,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6541,7 +6541,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6602,7 +6602,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6611,7 +6611,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6670,7 +6670,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6679,7 +6679,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6740,7 +6740,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6749,7 +6749,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6795,13 +6795,13 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "practice/jasper_adversarial": {
@@ -6905,7 +6905,7 @@
     "data/printings/karn_gilded.txt",
     "data/printings/karn_reforged.txt",
     "data/printings/sheoldred.txt",
-    "data/printings/trostani.txt",
+    "data/printings/emiel.txt",
     "data/printings/tymna_thrasios.txt",
     "data/printings/scion.txt",
     "data/scryfall_cache.json",
@@ -6914,7 +6914,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -6960,13 +6960,13 @@
    "scans_decks": true,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "practice/session_basic": {
@@ -7034,7 +7034,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7119,7 +7119,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7201,7 +7201,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7285,7 +7285,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7366,7 +7366,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7451,7 +7451,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7538,7 +7538,7 @@
     "decklists/JD/karn_gilded_artifacts.md",
     "decklists/JD/karn_reforged_ramp.md",
     "decklists/JD/sheoldred_drain.md",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "decklists/JD/tymna_thrasios_combo.md",
     "decklists/JD/scion_dragons.md",
     "decklists/pool/",
@@ -7631,7 +7631,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -7788,7 +7788,7 @@
     "data/plans/sheoldred.toml",
     "data/plans/sisay-legends-toolbox.toml",
     "data/plans/thrasios.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/plans/tymna_thrasios.toml",
     "data/plans/scion.toml",
     "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -7939,7 +7939,7 @@
     "kraum-tymna-blue-breach-midrange",
     "rograkh-silas-turbo-breach",
     "sheoldred",
-    "trostani",
+    "trostani_retired",
     "tymna_thrasios",
     "yawgmoth-mono-black-aristocrats",
     "zur-esper-enchantment-control"
@@ -7956,7 +7956,7 @@
     "emet_selch",
     "gix",
     "sheoldred",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_gix_c": {
@@ -7968,9 +7968,9 @@
    "scans_decks": false,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
-    "sheoldred",
-    "trostani"
+    "sheoldred"
    ]
   },
   "sim-core/adv_gix_d": {
@@ -8083,9 +8083,9 @@
    "scans_decks": false,
    "uses": [
     "emet_selch",
+    "scion",
     "sheoldred",
-    "trostani",
-    "scion"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_molecule_man": {
@@ -8254,7 +8254,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_conclave": {
@@ -8266,8 +8266,9 @@
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
+    "emiel",
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_counters": {
@@ -8279,7 +8280,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_guiding": {
@@ -8292,7 +8293,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_life": {
@@ -8304,23 +8305,24 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_mirri": {
    "reads": [
     "data/cards.json",
     "data/decks.json",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/scryfall_cache.json",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "tests/fixtures/my_decks_parsed.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
+    "emiel",
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_misc": {
@@ -8334,7 +8336,7 @@
     "karn_reforged",
     "seph",
     "sheoldred",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_panther": {
@@ -8347,7 +8349,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_trostani_prayer": {
@@ -8355,17 +8357,18 @@
     "data/cards.json",
     "data/decks.json",
     "data/ownership.toml",
-    "data/plans/trostani.toml",
+    "data/plans/emiel.toml",
     "data/scryfall_cache.json",
-    "decklists/JD/trostani_counters.md",
+    "decklists/JD/emiel_tokens.md",
     "tests/fixtures/my_decks_parsed.json"
    ],
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
+    "emiel",
     "seph",
     "sheoldred",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/adv_tymna_ac": {
@@ -11307,7 +11310,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_counters": {
@@ -11319,7 +11322,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_ennis": {
@@ -11331,7 +11334,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_guiding": {
@@ -11343,7 +11346,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_life": {
@@ -11355,7 +11358,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_mirri_ugin": {
@@ -11367,7 +11370,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_misc": {
@@ -11379,9 +11382,10 @@
    "scans_decks": false,
    "uses": [
     "cloud",
+    "emiel",
     "seph",
     "sheoldred",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_panther": {
@@ -11393,7 +11397,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_prayer": {
@@ -11405,7 +11409,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_trostani_retreat": {
@@ -11417,7 +11421,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/cards_tymna": {
@@ -12523,10 +12527,10 @@
    "scans_cards": false,
    "scans_decks": true,
    "uses": [
+    "emiel",
     "gix",
     "karn_reforged",
-    "seph",
-    "trostani"
+    "seph"
    ]
   },
   "sim-core/generic_paths": {
@@ -13917,14 +13921,14 @@
    "scans_decks": false,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "seph",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "sim-core/practice_altcost_cards": {
@@ -14312,14 +14316,14 @@
    "scans_decks": false,
    "uses": [
     "emet_selch",
+    "emiel",
     "gix",
     "karn_gilded",
     "karn_reforged",
+    "scion",
     "seph",
     "sheoldred",
-    "trostani",
-    "tymna_thrasios",
-    "scion"
+    "tymna_thrasios"
    ]
   },
   "sim-core/practice_triggers_t1": {
@@ -14359,7 +14363,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/practice_trostani_new_cards": {
@@ -14371,7 +14375,7 @@
    "scans_decks": false,
    "uses": [
     "seph",
-    "trostani"
+    "trostani_retired"
    ]
   },
   "sim-core/practice_tymna_cast": {
@@ -14611,7 +14615,7 @@
     "data/spellbook/tatyova-simic-landfall.json",
     "data/spellbook/tergrid-mono-black-disruption.json",
     "data/spellbook/teysa-orzhov-aristocrats.json",
-    "data/spellbook/trostani.json",
+    "data/spellbook/emiel.json",
     "data/spellbook/tymna_thrasios.json",
     "data/spellbook/scion.json",
     "data/spellbook/urza-mono-blue-artifacts.json",
@@ -15212,7 +15216,7 @@
   "tergrid-mono-black-disruption",
   "teysa-orzhov-aristocrats",
   "thrasios",
-  "trostani",
+  "emiel",
   "tymna_thrasios",
   "scion",
   "urza-mono-blue-artifacts",
@@ -15260,7 +15264,7 @@
    "data/plans/sheoldred.toml",
    "data/plans/sisay-legends-toolbox.toml",
    "data/plans/thrasios.toml",
-   "data/plans/trostani.toml",
+   "data/plans/emiel.toml",
    "data/plans/tymna_thrasios.toml",
    "data/plans/scion.toml",
    "data/plans/yawgmoth-mono-black-aristocrats.toml",
@@ -15308,7 +15312,7 @@
    "data/plans/sheoldred.toml",
    "data/plans/sisay-legends-toolbox.toml",
    "data/plans/thrasios.toml",
-   "data/plans/trostani.toml",
+   "data/plans/emiel.toml",
    "data/plans/tymna_thrasios.toml",
    "data/plans/scion.toml",
    "data/plans/yawgmoth-mono-black-aristocrats.toml",

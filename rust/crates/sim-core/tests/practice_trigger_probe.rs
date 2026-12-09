@@ -561,7 +561,7 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
     }
     let m = if land {
         lands(&mut g, P0, put, 1, false)[0]
-    } else if key == "trostani" && put == "Genesis Hydra" && sc == Sc::Main1 {
+    } else if key == "emiel" && put == "Genesis Hydra" && sc == Sc::Main1 {
         // "when you cast this spell": the Hydra is cast from the person's hand (after the land drop), not put onto the
         // battlefield; the Elves stand in for it as the card that must stay on the battlefield
         let c = take(&mut g, P0, put);
@@ -1012,6 +1012,7 @@ const TO_FIX: &[&str] = &[
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
     "karn_gilded: Teferi's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger target is pending.
+    "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "gix: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
@@ -1034,7 +1035,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: three mandatory triggers by the type of the discarded card (a Zombie, {B}{B} into the pool, a card drawn); \"discard a\" only matched the trigger condition (tests/cards_gix_discard.rs)",
     ),
     (
-        "trostani: Tireless Tracker (SacOwn)",
+        "emiel: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (

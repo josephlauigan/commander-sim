@@ -15,7 +15,7 @@ use sim_core::engine::zones::landfall;
 use sim_core::state::Step;
 use std::sync::Arc;
 
-const DECK: &str = "trostani";
+const DECK: &str = "trostani_retired";
 const RETREAT: &str = "Felidar Retreat";
 
 fn tbl() -> Game {

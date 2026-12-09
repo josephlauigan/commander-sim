@@ -105,7 +105,7 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
         } else {
             perm(&mut g, P0, name)
         };
-        if key == "trostani" {
+        if key == "emiel" {
             // the deck's activations that a person pays from their pool: Level 2 {G}, populate (Sterling Grove {1} for the decks that play it)
             // {1}{G}{W} (which also needs a creature token to copy)
             for c in ['W', 'G', 'C'] {

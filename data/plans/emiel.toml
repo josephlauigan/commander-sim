@@ -1,0 +1,52 @@
+# Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
+# policy (ai/plans.rs `config`). JD's Emiel the Blessed deck (key `emiel`, tiers t4-t5, Bracket 4:
+# decklists/JD/emiel_tokens.md, Selesnya tokens, creature mana and loops). The plan: mana creatures first, then Emiel,
+# then the doublers (Doubling Season, Parallel Lives) and the loop pieces, with Craterhoof Behemoth or Overwhelming
+# Stampede for a wide board. The deck has three infinite lines with Emiel (Village Bell-Ringer; Eyeless Watcher or
+# Kozilek's Predator with a doubler; Dionus), but this file has NO `[[line]]` for them: the simulator plays the fair
+# game only (documents/engine-limits.md EM-L5, EM-L6), and the wish rows below only say what the tutors fetch.
+# Natural Order and Green Sun's Zenith must never fetch Genesis Hydra or Wildwood Scourge (put onto the battlefield they
+# enter with X = 0 and die), so neither is named in any row; Eyeless Watcher is devoid (colourless), so those two tutors
+# cannot find it either, and only Worldly Tutor and Eladamri's Call can.
+# PROVISIONAL: the priorities and wishes below have not been measured (the old Trostani baseline in
+# audit/emiel/FINDINGS.md belongs to the retired list). The keep rule and the tutor order are the generic ones plus the
+# rows below. Emiel's, Trostani's and the doublers' behaviour is CARD CODE (impls/t6_legends1.rs, impls/trostani_*.rs,
+# engine/repl.rs), not a plan row.
+deck = "emiel"
+default = "plan"
+# card engines the tutors want once no line wants a card: the doublers, the commander's payoffs and the untap engine
+engines = ["Doubling Season", "Parallel Lives", "Cathars' Crusade", "Seedborn Muse"]
+
+[commander]
+prio = 90
+
+[[prio]]
+cards = ["Doubling Season", "Parallel Lives", "Emiel the Blessed", "Cathars' Crusade", "Aura Shards"]
+value = 60
+
+# What the tutors fetch. The doublers first (they make the Watcher and Predator loop pay), then the loop pieces once Emiel
+# is out, then the finisher once the board is wide.
+[[wish]]
+cards = ["Doubling Season", "Parallel Lives"]
+when = ["lands+rocks>=4"]
+score = 85
+
+[[wish]]
+cards = ["Village Bell-Ringer"]
+when = ["commander-out"]
+score = 90
+
+[[wish]]
+cards = ["Kozilek's Predator", "Eyeless Watcher"]
+when = ["commander-out & (out:Doubling Season | out:Parallel Lives)"]
+score = 88
+
+[[wish]]
+cards = ["Dionus, Elvish Archdruid"]
+when = ["commander-out"]
+score = 80
+
+[[wish]]
+cards = ["Craterhoof Behemoth"]
+when = ["creatures>=5"]
+score = 85

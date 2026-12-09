@@ -46,12 +46,12 @@ commander = "Karn, Legacy Reforged"
 ident = "C"
 tiers = ["t4", "t5"]
 
-[trostani]
-file = "JD/trostani_counters.md"
-name = "Trostani"
-commander = "Trostani, Selesnya's Voice"
+[emiel]
+file = "JD/emiel_tokens.md"
+name = "Emiel"
+commander = "Emiel the Blessed"
 ident = "WG"
-tiers = ["t3", "t4"]
+tiers = ["t4", "t5"]
 
 [gix]
 file = "JD/gix_discard.md"

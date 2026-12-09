@@ -151,7 +151,7 @@ fn adv_cali3_unknown_format_names() {
 /// `--deck` is limited to JD's decks: a pool deck key is a usage error even with `--format cali`
 #[test]
 fn adv_cali3_a_pool_deck_is_not_a_deck_argument() {
-    for k in ["dack-fayden-white-stax", "krenko-mono-red-goblins", "Arzakon", "kyodai", "thanos"] {
+    for k in ["dack-fayden-white-stax", "krenko-mono-red-goblins", "Arzakon", "kyodai", "thanos", "trostani"] {
         rejected(&["--deck", k, "--pool", "t6", "--format", "cali", "--quiet", "--games", "1"]);
     }
 }

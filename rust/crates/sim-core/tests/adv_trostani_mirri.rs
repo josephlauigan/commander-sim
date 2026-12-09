@@ -16,7 +16,16 @@ const UGIN: &str = "Ugin, the Ineffable";
 const TROSTANI: &str = "Trostani, Selesnya's Voice";
 
 fn position() -> Game {
-    let mut g = table(&["trostani", "seph", "seph"]);
+    seated("trostani_retired")
+}
+
+/// the live deck's seat (the key its plan file `data/plans/emiel.toml` is read for)
+fn live_position() -> Game {
+    seated("emiel")
+}
+
+fn seated(key: &str) -> Game {
+    let mut g = table(&[key, "seph", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);
@@ -347,15 +356,34 @@ fn legend_rule_leaves_one_mirri_and_one_ugin() {
 
 #[test]
 fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
-    let loaded = plan_data::load("trostani", include_str!("../../../../data/plans/trostani.toml")).unwrap();
+    let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
+    // no `[[line]]`: the three infinite lines with Emiel have no combo lines in the engine (documents/engine-limits.md EM-L6)
     assert!(loaded.lines.is_empty() && loaded.groups.is_empty());
-    assert_eq!(loaded.plan.key_cards["Heliod, Sun-Crowned"], 60);
-    let mut g = position();
+    assert!(loaded.plan.key_cards.is_empty(), "Heliod, Sun-Crowned left the deck: no key card row");
+    // the wish rows name the loop pieces, the doublers and the finisher, and never an X creature a tutor would put onto the
+    // battlefield with X = 0 (Genesis Hydra, Wildwood Scourge die as 0/0)
+    let named: BTreeSet<&str> = loaded.plan.wish.iter().flat_map(|w| w.cards.iter().map(|c| c.as_str())).collect();
+    for want in [
+        "Village Bell-Ringer",
+        "Eyeless Watcher",
+        "Kozilek's Predator",
+        "Doubling Season",
+        "Parallel Lives",
+        "Dionus, Elvish Archdruid",
+        "Craterhoof Behemoth",
+    ] {
+        assert!(named.contains(want), "a wish row names {want}");
+    }
+    for never in ["Genesis Hydra", "Wildwood Scourge"] {
+        assert!(!named.contains(never), "{never} is no tutor target");
+    }
+    let mut g = live_position();
     lands(&mut g, P0, "Forest", 4, false);
     let wish = plans::wish_raw(&g, P0);
     assert!(!wish.is_empty());
     assert!(wish.iter().all(|c| g.player(P0).library.contains(c)));
-    assert!(wish.iter().all(|&c| !["Walking Ballista", "Hangarback Walker"].contains(&g.db.get(c).name.as_ref())));
+    let banned = ["Walking Ballista", "Hangarback Walker", "Genesis Hydra", "Wildwood Scourge"];
+    assert!(wish.iter().all(|&c| !banned.contains(&g.db.get(c).name.as_ref())));
 }
 
 #[test]
@@ -398,6 +426,18 @@ fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     assert!(!g.player(P0).gy.contains(&c));
 }
 
+/// the live deck has no combo lines for its three infinite lines (EM-L6): when the engine gets them this test is replaced
+#[test]
+fn emiel_loop_pieces_have_no_combo_lines_yet() {
+    let mut g = live_position();
+    for name in ["Emiel the Blessed", "Village Bell-Ringer", "Eyeless Watcher", "Doubling Season", "Dionus, Elvish Archdruid"] {
+        perm(&mut g, P0, name);
+    }
+    assert!(sim_core::impls::combos::deck_combos(&g, P0).is_empty());
+    assert!(!sim_core::impls::combos::combo_ready(&g, P0));
+    assert!(sim_core::impls::combos::missing_pieces(&g, P0).is_empty());
+}
+
 #[test]
 fn retained_engines_do_not_activate_the_removed_combo_lines() {
     let mut g = position();
@@ -411,12 +451,12 @@ fn retained_engines_do_not_activate_the_removed_combo_lines() {
 
 #[test]
 fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones() {
-    for tier in ["t3", "t4"] {
-        assert!(deck("trostani").tiers.iter().any(|t| t == tier));
+    for tier in ["t4", "t5"] {
+        assert!(deck("emiel").tiers.iter().any(|t| t == tier));
         let opponents: Vec<_> = decks().iter().filter(|d| d.tier.as_deref() == Some(tier)).take(3).collect();
         assert_eq!(opponents.len(), 3);
         for seed in [17, 83, 241] {
-            let keys = ["trostani", &opponents[0].key, &opponents[1].key, &opponents[2].key];
+            let keys = ["emiel", &opponents[0].key, &opponents[1].key, &opponents[2].key];
             let mut g = table_with(&keys, seed, 40);
             let mut settings = (*g.settings).clone();
             settings.profile = Profile::Loose;
@@ -448,8 +488,9 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
                             *actual.entry(c).or_insert(0usize) += 1;
                         }
                         for &m in pl.perms.iter().chain(&pl.lands) {
+                            // a copy (Phyrexian Metamorph, Mirage Mirror) has the copied card's `cd`: count the physical card
                             if !g.perm(m).token
-                                && let Some(c) = g.perm(m).cd
+                                && let Some(c) = g.perm(m).phys.or(g.perm(m).cd)
                             {
                                 *actual.entry(c).or_insert(0) += 1;
                             }
@@ -467,7 +508,7 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
 
 #[test]
 fn guide_import_types_packages_fixture_and_export_agree() {
-    let guide = include_str!("../../../../decklists/JD/trostani_counters.md");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -476,27 +517,55 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     }
     imported.sort();
     assert_eq!(imported.len(), 100);
-    let mut exported = deck("trostani").cards.clone();
+    let mut exported = deck("emiel").cards.clone();
     exported.sort();
     assert_eq!(imported, exported);
     let fixture: Value = serde_json::from_str(include_str!("../../../../tests/fixtures/my_decks_parsed.json")).unwrap();
     let mut fixture_cards: Vec<_> =
-        fixture["trostani"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     fixture_cards.sort();
     assert_eq!(imported, fixture_cards);
     for old in ["Walking Ballista", "Hangarback Walker"] {
         assert!(!exported.iter().any(|n| n == old));
-        assert!(!guide.contains(old));
+        // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
+        assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    for (heading, count) in [("Bodies", 12), ("Tokens and populate", 4)] {
-        assert!(guide.contains(&format!("| {heading} ({count}) |")));
-    }
-    let package_sum: usize = guide
+    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
+    let packages: Vec<(&str, usize)> = guide
+        .split("### The packages")
+        .nth(1)
+        .unwrap()
+        .split("### How the deck wins")
+        .next()
+        .unwrap()
         .lines()
-        .filter(|l| l.starts_with("| ") && l.split('|').nth(1).unwrap().trim_end().ends_with(')'))
-        .map(|l| l.split('(').nth(1).unwrap().split(')').next().unwrap().parse::<usize>().unwrap())
-        .sum();
-    assert_eq!(package_sum, 64);
+        .filter_map(|l| l.strip_prefix("- **"))
+        .map(|l| {
+            let (head, _) = l.split_once(":**").unwrap();
+            let (name, n) = head.split_once(" (").unwrap();
+            (name, n.trim_end_matches(')').parse::<usize>().unwrap())
+        })
+        .collect();
+    for (heading, count) in [
+        ("Ramp", 15),
+        ("Loop pieces", 4),
+        ("Token engines", 6),
+        ("Finishers", 5),
+        ("Tutors", 5),
+        ("Value and bodies", 11),
+        ("Removal", 8),
+    ] {
+        assert!(packages.contains(&(heading, count)), "{heading} ({count})");
+    }
+    assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
+    // the pieces of the three infinite lines are in the 99 and the guide says Bracket 4
+    for piece in ["Village Bell-Ringer", "Eyeless Watcher", "Kozilek's Predator", "Dionus, Elvish Archdruid"] {
+        assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
+    }
+    assert!(guide.contains("Bracket 4"));
+    for stale in ["Bracket 2", "35 lands", "Hardened Scales"] {
+        assert!(!guide.contains(stale), "stale text: {stale}");
+    }
     let db = db();
     // The engine represents the modal creature/land as a land; count printed front-face types from the cache.
     let cache: Value =
@@ -504,7 +573,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (33, 2), "32 creatures plus commander");
+    assert_eq!((creatures, walkers), (31, 1), "31 creature cards (Emiel and Trostani among them) and Elspeth");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();
