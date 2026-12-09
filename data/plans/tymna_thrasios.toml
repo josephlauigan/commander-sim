@@ -7,14 +7,14 @@ deck = "tymna_thrasios"
 default = "plan"
 engines = ["The One Ring", "Mystic Remora"]
 
-# Value, not a goldfish combo: pool defaults for temperature, a little above the pool's attack, less caution than the pool's 0.5
-# only while ahead on mana.
+# Value, not a goldfish combo: pool defaults for temperature and caution, a little above the pool's attack.
 [style]
 temp = 1.0
 aggression = 0.6
 caution = 0.5
 
-# PROVISIONAL: prio 74, turn 3 (carried over from the old list), not tuned by any sim.
+# PROVISIONAL: prio 74, turn 3 (carried over from the old list), not tuned by any sim. The guide casts Esior on turn 2 and Tymna on
+# turn 3; the plan has one commander timing and does not distinguish them.
 [commander]
 prio = 74
 turn = 3
@@ -81,19 +81,9 @@ else = 62
 cards = ["Chromatic Lantern"]
 value = 74
 
-# Replenish is held until it returns three enchantments (the sorcery is cast only once the graveyard holds them); Resurgent Belief
-# is suspended for {1}{W} earlier.
-[[prio]]
-cards = ["Replenish"]
-when = ["gy:enchantments>=3"]
-value = 90
-else = 0
-
-[[prio]]
-cards = ["Resurgent Belief"]
-when = ["gy:enchantments>=2"]
-value = 82
-else = 20
+# No [[prio]] rows for Replenish and Resurgent Belief: the cards are tagged as reanimation (`rean`), which the generic casting path
+# skips (ai/brain.rs SPECIAL); the AI casts them only through its reanimation logic (ai/pool.rs), which wants a creature worth four
+# or more in the graveyard. The wish rows above only choose what a tutor fetches. Recorded as an engine ticket in the FINDINGS entry.
 
 # The independent midrange package: cast on curve, the plan needs no graveyard for it.
 [[prio]]
@@ -108,8 +98,10 @@ value = 68
 card = "Teferi's Protection"
 protects = ["commander", "The One Ring"]
 
-# The guide's keep rule: 2-5 lands (a lone land only with three fast pieces), mana by turn 2-3, and something to do: a tutor, an
-# engine, or a piece of either plan (the enchantment plan or the midrange package).
+# The AI's keep rule is looser than the guide's (the guide keeps three or four lands, or two with a rock, and a white source): 2-5 lands
+# (a lone land only with three fast pieces), mana by turn 2-3, and something to do: a tutor, an engine, or a piece that plays without
+# the graveyard (a Saga, a board enchantment or a midrange card). Replenish, Resurgent Belief, Starfield of Nyx and the finish pieces
+# need a graveyard or a board, so they are not `pieces`.
 [sets]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
 engines = ["The One Ring", "Mystic Remora", "Rhystic Study"]
@@ -119,8 +111,7 @@ enchantments = ["Cemetery Tampering", "Court of Cunning", "Court of Grace", "Doo
     "Rhystic Study", "Ripples of Undeath", "Smothering Tithe", "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
     "Tymaret Calls the Dead", "Underworld Coinsmith"]
-pieces = ["Replenish", "Resurgent Belief", "Starfield of Nyx", "Test of Endurance", "Illusions of Grandeur", "Donate",
-    "Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
+pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
     "Bloodthirsty Conqueror", "Teferi, Hero of Dominaria", "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
     "Felidar Retreat", "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
