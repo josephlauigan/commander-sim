@@ -112,7 +112,10 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Cruel Tutor (the Sheoldred combo rebuild) adds one compiled library search.
     // Liliana, the Last Hope is card code now (override dsl = []): her compiled creature search above is gone again (106 to 105).
     // The Emet-Selch spells engine (2026-12-06) adds two: Hazel's Nocturne (a compiled creature search from the graveyard) and Misery Charm (one mode). The 2026-12-07 overrides give Misery Charm's regrow its Cleric filter (a changeling counts as a Cleric, so it is in the changed list below) and Hazel's Nocturne a second regrow (up to two cards): 108.
-    assert_eq!(count, 108);
+    // Tymna/Esior (2026-12-09) adds Replenish's enchantment reanimation and Overlord of the Balemurk's two creature regrows.
+    // Overlord's filters omit Oracle's non-Avatar restriction and planeswalker alternative: found 2026-12-09 (JD put it in
+    // the Tymna/Esior list); cause not investigated, open for JD (not accepted).
+    assert_eq!(count, 111);
     assert_eq!(
         changed,
         ["Maelstrom of the Spirit Dragon", "Misery Charm", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]

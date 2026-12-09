@@ -1,4 +1,4 @@
-//! Regression tests for the review fixes to the novel Doomsday piles (tymna_thrasios, `impls/doomsday.rs`): Doomsday keeps
+//! Regression tests for the review fixes to the novel Doomsday piles (tymna_thrasios_retired, `impls/doomsday.rs`): Doomsday keeps
 //! five cards, not five names; the Gifts intent of a look-ahead copy expires with the inherited spell; the one-spell limits of
 //! the controller's own permanents; the dispatch to the novel options after an earlier Doomsday. Expected results come from the
 //! Oracle text (Doomsday: "five cards"; Gifts Ungiven: "up to four cards with different names"; Rule of Law: "Each player
@@ -21,7 +21,7 @@ const TP: &str = "Teferi's Protection";
 const GIFTS: &str = "Gifts Ungiven";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

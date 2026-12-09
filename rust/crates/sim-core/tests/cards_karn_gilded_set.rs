@@ -25,7 +25,7 @@ const COURIER: &str = "Transguild Courier";
 
 /// P0 is a five-colour deck (any colour = any of the five), P1 an opponent
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola"]);
+    let mut g = table(&["tymna_thrasios_retired", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

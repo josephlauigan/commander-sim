@@ -380,7 +380,7 @@ fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     let d = deck("tymna_thrasios");
     assert!(!decks().iter().any(|d| d.key == "arzakon"));
     assert_eq!(d.commander, "Tymna the Weaver");
-    assert_eq!(d.commander2.as_deref(), Some("Thrasios, Triton Hero"));
+    assert_eq!(d.commander2.as_deref(), Some("Esior, Wardwing Familiar"));
     assert_eq!(d.format, None);
     assert!(!d.cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai is no longer in the partner list");
     assert!(deck("scion").cards.iter().any(|c| c == "Kyodai, Soul of Kamigawa"), "Kyodai remains in scion");
