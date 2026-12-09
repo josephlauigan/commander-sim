@@ -434,6 +434,9 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     for incoming in ["Teferi's Protection", "Worldly Tutor", "Grand Abolisher", "Village Bell-Ringer", "Natural Order"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
+    // JD owns Badgermole Cub (2026-12-08): `have`, not a proxy
+    assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Badgermole Cub")));
+    assert!(!proxy.iter().any(|v| v.as_str() == Some("Badgermole Cub")));
 }
 
 #[test]

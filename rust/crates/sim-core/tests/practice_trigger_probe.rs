@@ -1084,10 +1084,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
-        "emiel: Quirion Ranger",
-        "found 2026-12-08 (JD put it in the Emiel list): its untap ability is an ability the driven moments never offer; the same gap is on TO_FIX in practice_ability_probe.rs, cause not investigated and not accepted (open for JD)",
-    ),
-    (
         "karn_reforged: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),

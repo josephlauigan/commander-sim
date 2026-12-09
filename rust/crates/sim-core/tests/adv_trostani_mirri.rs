@@ -530,7 +530,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
         assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    // the packages are bullets ("- **Ramp (14):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
+    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
     let packages: Vec<(&str, usize)> = guide
         .split("### The packages")
         .nth(1)
@@ -546,7 +546,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
             (name, n.trim_end_matches(')').parse::<usize>().unwrap())
         })
         .collect();
-    for (heading, count) in [("Ramp", 14), ("Loop pieces", 5), ("Token engines", 6), ("Finishers", 5), ("Tutors", 5)] {
+    for (heading, count) in [("Ramp", 15), ("Loop pieces", 4), ("Token engines", 6), ("Finishers", 5), ("Tutors", 5)] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);

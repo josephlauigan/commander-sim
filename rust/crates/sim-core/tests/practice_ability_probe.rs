@@ -213,7 +213,6 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
     "gix: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
-    "emiel: Quirion Ranger", // found 2026-12-08 (JD put it in the Emiel list): the driven state offers a person no activation of its untap; cause not investigated, open for JD (not accepted).
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.

@@ -281,7 +281,7 @@
     "replay": {
       "events": 91,
       "game_hash": "3723fba8cfee4ad9",
-      "hash": "6d7dfda262d78de7",
+      "hash": "0e5c98564ee4ccd7",
       "live_answers": 30,
       "live_by_seat": {
         "emet_selch": 15,
@@ -8221,14 +8221,14 @@
       "tier": "t4"
     },
     {
-      "answers": 34,
+      "answers": 33,
       "answers_by_seat": {
-        "emiel": 34
+        "emiel": 33
       },
       "deck": "emiel",
-      "events": 89,
-      "game_hash": "51878f0624caf19d",
-      "hash": "332d606f8f695827",
+      "events": 87,
+      "game_hash": "fc7eb5ea93e72b6d",
+      "hash": "e62a1f02e3454a53",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8251,8 +8251,8 @@
       },
       "deck": "emiel",
       "events": 96,
-      "game_hash": "c9d3678a91a7270d",
-      "hash": "f75c76ca9cc741ab",
+      "game_hash": "3254f1be3b437ab8",
+      "hash": "0f91924275d1f893",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8564,8 @@
       },
       "deck": "emet_selch",
       "events": 120,
-      "game_hash": "3496076760b36b26",
-      "hash": "e651e61c941a27a0",
+      "game_hash": "413dd7e06443ef0d",
+      "hash": "288fe6eb8cfddc8e",
       "max_rounds": 3,
       "over": {
         "how": "timeout",

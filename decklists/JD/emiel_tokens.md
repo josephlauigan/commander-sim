@@ -22,8 +22,8 @@ A Selesnya (green-white) Bracket 4 deck that wins by making more creatures and m
 
 Each package has a job. The 64 spells split as follows (Emiel is the 100th card, 34 lands and the Witch Enchanter land slot the rest).
 
-- **Ramp (14):** Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Cultivate, Llanowar Elves, Elvish Mystic, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid. Turn 2-3 mana for Emiel and the loops, and the mana creatures are the fuel of loops 1 and 3: Priest of Titania and Elvish Archdruid tap for one {G} per Elf (the deck has eight Elves: Llanowar Elves, Elvish Mystic, Bloom Tender, Topiary Lecturer, Priest of Titania, Elvish Archdruid, Quirion Ranger and Dionus), Bloom Tender and Faeburrow Elder tap for a mana of each colour among your permanents (Bloom Tender makes {W} only once a white permanent is out, Faeburrow Elder is green and white by herself). Cultivate is the one piece of ramp a creature sweeper does not reach.
-- **Loop pieces (5):** Village Bell-Ringer, Eyeless Watcher, Kozilek's Predator, Dionus, Quirion Ranger. With Emiel out they are the three infinite lines (see "How the deck wins"). Bell-Ringer, the Watcher and the Predator are the pieces of loops 1 and 2, Dionus of loop 3, and Quirion Ranger is a second untap for a mana creature each turn (it returns a Forest, so it costs a land drop).
+- **Ramp (15):** Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Cultivate, Llanowar Elves, Elvish Mystic, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Turn 2-3 mana for Emiel and the loops, and the mana creatures are the fuel of loops 1 and 3: Priest of Titania and Elvish Archdruid tap for one {G} per Elf (the deck has seven Elves: Llanowar Elves, Elvish Mystic, Bloom Tender, Topiary Lecturer, Priest of Titania, Elvish Archdruid and Dionus), Bloom Tender and Faeburrow Elder tap for a mana of each colour among your permanents (Bloom Tender makes {W} only once a white permanent is out, Faeburrow Elder is green and white by herself). Cultivate is the one piece of ramp a creature sweeper does not reach. Badgermole Cub ({1}{G}, 2/2) is the amplifier and not a mana source by itself: whenever you tap a creature for mana it adds an extra {G}, and its earthbend 1 turns a land you control into a 0/0 haste creature with a +1/+1 counter, a mana creature that taps the turn it is made (it returns tapped if it dies or is exiled). Emiel's {3} blink re-triggers the earthbend. It needs mana creatures, so it is not a turn-1 or turn-2 play by itself, and it adds only {G}, so it does not fix Emiel's {W}{W}.
+- **Loop pieces (4):** Village Bell-Ringer, Eyeless Watcher, Kozilek's Predator, Dionus. With Emiel out they are the three infinite lines (see "How the deck wins"). Bell-Ringer, the Watcher and the Predator are the pieces of loops 1 and 2, Dionus of loop 3.
 - **Token engines (6):** Doubling Season, Parallel Lives, Awakening Zone, Call of the Conclave, Felidar Retreat, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive, and Awakening Zone makes a 0/1 Eldrazi Spawn each upkeep (a body for Trostani and Aura Shards triggers, {C} when sacrificed).
 - **Finishers (5):** Craterhoof Behemoth, Overwhelming Stampede, Cathars' Crusade, Genesis Hydra, Wildwood Scourge. Craterhoof and Overwhelming Stampede end a wide board, Cathars' Crusade turns every creature that enters into a counter on each creature, and Genesis Hydra, cast for a large {X}, reveals the top X cards when you cast it and puts a nonland permanent of mana value X or less onto the battlefield (with infinite mana it reveals the whole library and Craterhoof Behemoth comes out). Wildwood Scourge grows with every counter placed on a non-Hydra creature.
 - **Tutors (5):** Worldly Tutor, Enlightened Tutor, Natural Order, Green Sun's Zenith, Eladamri's Call (see "What to tutor for").
@@ -65,7 +65,7 @@ Overwhelming Stampede gives each creature +X/+X and trample, where X is the grea
 
 ### Game plan
 
-1. **Turns 1-2: mana creatures.** A green dork on turn 1 (Llanowar Elves or Elvish Mystic; Quirion Ranger later as an untapper), Bloom Tender, Hardbristle Bandit, Priest of Titania or Topiary Lecturer on turn 2.
+1. **Turns 1-2: mana creatures.** A green dork on turn 1 (Llanowar Elves or Elvish Mystic), Bloom Tender, Hardbristle Bandit, Priest of Titania or Topiary Lecturer on turn 2; Badgermole Cub once mana creatures are out, so each tap adds an extra {G}.
 2. **Turn 3: Emiel** ({2}{W}{W}) off two dorks and a land, or Faeburrow Elder, Birds or a rock. Keep Flawless Maneuver (free while Emiel is out) or Heroic Intervention up.
 3. **Turns 3-5: assemble the loop.** The cheapest are Emiel with Bell-Ringer and creature mana of {3} (turn 4) and Dionus with three Elves. Cast creature spells into blue mana before enchantments: Fierce Guardianship and Force of Negation cannot counter a creature spell, and a blink or a token is not a spell at all.
 4. **Tutor with intent** (see "What to tutor for"). Worldly Tutor at instant speed puts the missing loop piece on top for your next draw; Eladamri's Call at an opponent's end step finds Bell-Ringer, and its flash lets the loop start on their turn.
@@ -74,13 +74,13 @@ Overwhelming Stampede gives each creature +X/+X and trample, where X is the grea
 
 ### Mulligans
 
-Keep a hand with two or three lands (or a land and a mana creature), a way to reach Emiel by turn 3-4 (two mana creatures and a white source) and a loop piece, a tutor or protection. A hand of only finishers (Craterhoof Behemoth, Overwhelming Stampede) or only loop pieces with no mana is a mulligan. {W}{W} for Emiel is the common problem: the green dorks make only {G} (Birds, Hardbristle Bandit, Faeburrow Elder, Arcane Signet and Talisman of Unity make {W}), so keep a white source with a green dork. Sylvan Library costs 4 life for each extra card it draws, and the deck gains life only from Trostani, Elder Gargaroth, Black Panther, Thalia, the Survivor (lifelink) and Prayer of Binding, so use it carefully.
+Keep a hand with two or three lands (or a land and a mana creature), a way to reach Emiel by turn 3-4 (two mana creatures and a white source) and a loop piece, a tutor or protection. A hand of only finishers (Craterhoof Behemoth, Overwhelming Stampede) or only loop pieces with no mana is a mulligan. {W}{W} for Emiel is the common problem: the green dorks make only {G}, and Badgermole Cub adds only {G} (Birds, Hardbristle Bandit, Faeburrow Elder, Arcane Signet and Talisman of Unity make {W}), so keep a white source with a green dork. Sylvan Library costs 4 life for each extra card it draws, and the deck gains life only from Trostani, Elder Gargaroth, Black Panther, Thalia, the Survivor (lifelink) and Prayer of Binding, so use it carefully.
 
 ### What to tutor for
 
 - **Worldly Tutor** (any creature, to the top of your library): line 1 Village Bell-Ringer; line 2 Kozilek's Predator or Eyeless Watcher; line 3 Dionus or Elvish Archdruid; the finisher Craterhoof Behemoth; Grand Abolisher against a counterspell deck; Genesis Hydra, to cast with infinite mana.
 - **Enlightened Tutor** (an artifact or enchantment, to the top): Doubling Season or Parallel Lives for line 2; Cathars' Crusade (infinite counters off any loop); Aura Shards against Propaganda, Ghostly Prison or a Winter Orb. It helps the fewest lines.
-- **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator (not Eyeless Watcher: it is devoid, so colourless, and it is not a green creature to sacrifice either), Dionus, Elvish Archdruid, Seedborn Muse, Elder Gargaroth, or Craterhoof Behemoth on a wide board. Sacrifice a green creature you can spare: a Quirion Ranger, Elvish Mystic or a green token (Elder Gargaroth's Beast, Call of the Conclave's Centaur); Eldrazi tokens and the Watcher are colourless and Soldiers, Humans and Cats are white, so none of them is fodder. It cannot find Village Bell-Ringer (white). **It never fetches Genesis Hydra or Wildwood Scourge:** put onto the battlefield they enter with X = 0 and die.
+- **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator (not Eyeless Watcher: it is devoid, so colourless, and it is not a green creature to sacrifice either), Dionus, Elvish Archdruid, Seedborn Muse, Elder Gargaroth, or Craterhoof Behemoth on a wide board. Sacrifice a green creature you can spare: an Elvish Mystic or a green token (Elder Gargaroth's Beast, Call of the Conclave's Centaur); Eldrazi tokens and the Watcher are colourless and Soldiers, Humans and Cats are white, so none of them is fodder. It cannot find Village Bell-Ringer (white). **It never fetches Genesis Hydra or Wildwood Scourge:** put onto the battlefield they enter with X = 0 and die.
 - **Green Sun's Zenith** ({X}{G}): Kozilek's Predator (X=4), Dionus (X=4), Elvish Archdruid (X=3), Priest of Titania (X=2), Seedborn Muse (X=5), Craterhoof Behemoth (X=8). It cannot find Village Bell-Ringer or Eyeless Watcher (devoid), and **never Genesis Hydra or Wildwood Scourge** (X = 0 and they die).
 - **Eladamri's Call** ({G}{W}, instant, any creature to hand): every creature piece. Cast it at an opponent's end step and flash in Village Bell-Ringer to start line 1 on their turn.
 - **No tutor finds Overwhelming Stampede.**
@@ -211,7 +211,7 @@ Bracket 4: six Game Changers (Aura Shards, Enlightened Tutor, Natural Order, See
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 12 Forest, 12 Plains
 
-**Creatures (31).** Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elder Gargaroth, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Kozilek's Predator, Llanowar Elves, Priest of Titania, Quirion Ranger, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Serra Angel, Sunpearl Kirin, Thalia the Survivor, Tireless Tracker, Topiary Lecturer, Trostani Selesnya's Voice, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (31).** Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elder Gargaroth, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Kozilek's Predator, Llanowar Elves, Priest of Titania, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Serra Angel, Sunpearl Kirin, Thalia the Survivor, Tireless Tracker, Topiary Lecturer, Trostani Selesnya's Voice, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
@@ -231,6 +231,7 @@ Bracket 4: six Game Changers (Aura Shards, Enlightened Tutor, Natural Order, See
 1 Aura Shards
 1 Austere Command
 1 Awakening Zone
+1 Badgermole Cub
 1 Birds of Paradise
 1 Black Panther, Wakandan King
 1 Bloom Tender
@@ -279,7 +280,6 @@ Bracket 4: six Game Changers (Aura Shards, Enlightened Tutor, Natural Order, See
 1 Path to Exile
 1 Prayer of Binding
 1 Priest of Titania
-1 Quirion Ranger
 1 Restoration Angel
 1 Satyr Wayfinder
 1 Seedborn Muse

@@ -19,7 +19,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("Mirri, Weatherlight Duelist", "Faeburrow Elder"),
     ("Branching Evolution", "Bloom Tender"),
     ("Kalonian Hydra", "Elvish Archdruid"),
-    ("Innkeeper's Talent", "Quirion Ranger"),
+    ("Innkeeper's Talent", "Badgermole Cub"),
     ("Sunblast Angel", "Overwhelming Stampede"),
     ("Guiding Hydra", "Dionus, Elvish Archdruid"),
     ("The Doctor, EMH", "Grand Abolisher"),
@@ -238,9 +238,12 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert!(recorded.insert(name, flag).is_none(), "duplicate ownership {name}");
         }
     }
+    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167): `have`; the other 18 incoming cards are proxy
     for &(_, n) in PAIRS {
-        assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
+        let want = if n == "Badgermole Cub" { "have" } else { "proxy" };
+        assert_eq!(recorded.get(n), Some(&want), "{n}");
     }
+    assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));
     assert!(text.contains("PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08)"));
     for line in
         include_str!("../../../../data/printings/emiel.txt").lines().filter(|l| !l.is_empty() && !l.starts_with('#'))
@@ -293,6 +296,29 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
         !findings.contains("nine mana creatures, eight of them Elves"),
         "FINDINGS claims eight of nine mana creatures are Elves; cache and ramp package show six"
     );
+}
+
+#[test]
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seven() {
+    let c = cache();
+    let d = deck("emiel");
+    assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
+    let elves: Vec<_> = d
+        .cards
+        .iter()
+        .filter(|n| {
+            let t = c[n.to_lowercase()]["type_line"].as_str().unwrap();
+            t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
+        })
+        .collect();
+    assert_eq!(elves.len(), 7, "{elves:?}");
+    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
+    let ramp = bullet("- **Ramp (15):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
+    let loops = bullet("- **Loop pieces (4):**");
+    assert!(!loops.contains("Badgermole Cub"));
+    assert!(!guide.contains("Quirion Ranger"));
 }
 
 #[test]

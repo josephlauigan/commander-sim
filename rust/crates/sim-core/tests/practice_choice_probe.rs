@@ -294,6 +294,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
     (
+        "emiel: Satyr Wayfinder",
+        "found 2026-12-08 with the Badgermole Cub list: the probe's seeded library (`testkit::seat`, seed 1) now has no land among its top four cards (Dionus, Prayer of Binding, Ephemerate, Eyeless Watcher), so the person is asked nothing; with a land there the person is asked (`zones.rs`, wayfinder fill). A list-dependent probe artifact, not an engine gap; not accepted, put to JD",
+    ),
+    (
         "scion: Maelstrom of the Spirit Dragon",
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
