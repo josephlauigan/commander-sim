@@ -230,6 +230,20 @@ fn list_of(p: &Project, key: &str) -> (PathBuf, Vec<String>) {
     (path, cards)
 }
 
+/// The deck-wide waiver (`ignore_bans`) is a supported feature that none of JD's decks uses since 2026-12-08 (every banned card sits
+/// in the scion deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
+/// swap Mana Crypt and Tinker into the Tymna list; this returns that list.
+fn tymna_with_waiver(p: &Project) -> Vec<String> {
+    let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    std::fs::write(p.data("my_decks.toml"), toml.replace("[tymna_thrasios]\n", "[tymna_thrasios]\nignore_bans = true\n")).unwrap();
+    let (_, mut cards) = list_of(p, "tymna_thrasios");
+    for (out, new) in [("Avacyn's Pilgrim", "Mana Crypt"), ("Talisman of Hierarchy", "Tinker")] {
+        let i = cards.iter().position(|c| c == out).unwrap();
+        cards[i] = new.into();
+    }
+    cards
+}
+
 fn dry(p: &Project, which: &str, cards: &[String]) -> cardgen::update_deck::Outcome {
     run(p, which, &cards.join("\n"), &Options { dry: true, log: None, offline: true }).unwrap()
 }
@@ -237,8 +251,9 @@ fn dry(p: &Project, which: &str, cards: &[String]) -> cardgen::update_deck::Outc
 #[test]
 fn cardgen_deck_checks_a_deck_under_its_own_format() {
     let p = scratch("deck_format");
-    // The WUBG partner deck plays Commander with JD's deck-wide ban waiver.
-    let (path, cards) = list_of(&p, "tymna_thrasios");
+    // The WUBG partner deck, given a deck-wide ban waiver (no deck of JD's has one now), plays Commander with it.
+    let cards = tymna_with_waiver(&p);
+    let (path, _) = list_of(&p, "tymna_thrasios");
     for c in ["Mana Crypt", "Tinker"] {
         assert!(cards.iter().any(|x| x == c), "{c}");
     }
@@ -272,12 +287,13 @@ fn cardgen_deck_checks_a_deck_under_its_own_format() {
 #[test]
 fn a_commander_deck_with_mana_crypt_swapped_in_is_refused() {
     let p = scratch("deck_commander_ban");
-    let (_, mut cards) = list_of(&p, "scion");
-    let o = dry(&p, "scion", &cards);
+    // no deck of JD's is waived for Mana Crypt except scion, so the plain Commander deck is the Tymna one
+    let (_, mut cards) = list_of(&p, "tymna_thrasios");
+    let o = dry(&p, "tymna_thrasios", &cards);
     assert!(o.ok, "{}", o.text);
     let i = cards.iter().position(|c| c == "Sol Ring").expect("Sol Ring in the list");
     cards[i] = "Mana Crypt".into();
-    let o = dry(&p, "scion", &cards);
+    let o = dry(&p, "tymna_thrasios", &cards);
     assert!(!o.ok);
     assert!(o.text.contains("banned in Commander: Mana Crypt"), "{}", o.text);
 }
@@ -311,7 +327,9 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
 #[test]
 fn a_typo_or_an_unknown_format_in_my_decks_is_an_error() {
     let p = scratch("my_decks_format");
-    let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    let toml = std::fs::read_to_string(p.data("my_decks.toml"))
+        .unwrap()
+        .replace("[tymna_thrasios]\n", "[tymna_thrasios]\nignore_bans = true\n");
     std::fs::write(p.data("my_decks.toml"), toml.replace("ignore_bans = true", "fromat = \"cali\"")).unwrap();
     let e = cardgen::data::load_my_decks(&p).unwrap_err();
     assert!(e.contains("[tymna_thrasios]") && e.contains("unknown key \"fromat\""), "{e}");
@@ -348,7 +366,8 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     let p = scratch("ban_waivers");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let (ur_path, ur_cards) = list_of(&p, "scion");
-    let (tt_path, tt_cards) = list_of(&p, "tymna_thrasios");
+    let tt_cards = tymna_with_waiver(&p);
+    let (tt_path, _) = list_of(&p, "tymna_thrasios");
     for (key, path, cards) in [("scion", ur_path, ur_cards), ("tymna_thrasios", tt_path, tt_cards.clone())] {
         assert!(dry(&p, key, &cards).ok);
         assert!(dry(&p, path.to_str().unwrap(), &cards).ok);
@@ -357,19 +376,28 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     assert!(report.iter().all(|(_, probs, _)| probs.is_empty()));
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let strict = original
-        .replace("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]\n", "")
+        .replace("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
-    for (key, expected) in [
-        ("scion", "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn"),
-        ("tymna_thrasios", "banned in Commander: Mana Crypt, Tinker"),
-    ] {
+    for (key, expected) in [(
+        "scion",
+        "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn, Mana Crypt, Tinker",
+    )] {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
         assert!(!result.ok && result.text.contains(expected), "{}", result.text);
         let report = cardgen::decks::validate_all(&p, &cache).unwrap();
         assert_eq!(report.iter().find(|(d, ..)| d.key == key).unwrap().1, [expected]);
     }
+    // the deck-wide waiver of the scratch Tymna deck is gone too: its Mana Crypt and Tinker are refused, by `cardgen deck` and by validate
+    let result = dry(&p, "tymna_thrasios", &tt_cards);
+    assert!(!result.ok && result.text.contains("banned in Commander: Mana Crypt, Tinker"), "{}", result.text);
+    let (tt_path, _) = list_of(&p, "tymna_thrasios");
+    let block: Vec<String> = tt_cards.iter().map(|c| format!("1 {c}")).collect();
+    std::fs::write(&tt_path, format!("## Import list\n\n```\n{}\n```\n", block.join("\n"))).unwrap();
+    let report = cardgen::decks::validate_all(&p, &cache).unwrap();
+    let tt = report.iter().find(|(d, ..)| d.key == "tymna_thrasios").unwrap();
+    assert!(tt.1.iter().any(|x| x == "banned in Commander: Mana Crypt, Tinker"), "{:?}", tt.1);
     std::fs::write(p.data("my_decks.toml"), original).unwrap();
     let mut bad = tt_cards;
     let i = bad.iter().position(|c| c == "Flusterstorm").unwrap();
@@ -390,8 +418,8 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let typo = original.replace(
-        "allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]",
-        "allow_banned = [\"Dockside Extortionst\", \"Emrakul, the Aeons Torn\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]",
+        "allow_banned = [\"Dockside Extortionst\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]",
     );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
@@ -409,12 +437,14 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
 #[test]
 fn ban_waiver_fields_reject_wrong_types() {
     let p = scratch("ban_waiver_types");
-    let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    let original = std::fs::read_to_string(p.data("my_decks.toml"))
+        .unwrap()
+        .replace("[tymna_thrasios]\n", "[tymna_thrasios]\nignore_bans = true\n");
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = true"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = [1]"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\"]", "allow_banned = [\"\"]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = true"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
     ] {
         std::fs::write(p.data("my_decks.toml"), original.replace(from, to)).unwrap();
         assert!(cardgen::data::load_my_decks(&p).is_err(), "{to}");

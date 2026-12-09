@@ -19,3 +19,13 @@ commander_sim/rust_sim.so
 # Claude Code: share .claude/settings.json, not the agent worktrees
 .claude/worktrees/
 .claude/settings.local.json
+
+# run output stays local (AGENTS.md, "Commit results, not run output"); `git add -f` for the rare file that is an input
+audit/**/*.rc
+audit/**/*.err
+audit/**/*.log
+audit/**/nohup*.txt
+audit/**/analyze-*.txt
+audit/**/pkg-*.txt
+audit/**/*.tsv.gz
+audit/**/*.jsonl

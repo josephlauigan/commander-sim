@@ -123,21 +123,12 @@ value = 66
 cards = ["Kyodai, Soul of Kamigawa"]
 value = 60
 
-# PROVISIONAL (2026-11-30, JD's choice, not simulated): the three cards of the Phyrexian Delver, Buried Alive and Ancient Brass Dragon package.
-# Buried Alive ({2}{B}, up to three creature cards from the library into the graveyard) is cast, as a plain 66, when a card that brings a
-# creature back is in hand (or Rivaz of the Claw is out) and no Dragon worth returning is in the graveyard yet: the engine's own cast rule for the
-# outside decks does not apply to a plan deck, and with no row it rates 0 ("may never cast it"). What it bins is the engine's own
-# choice (`ai::reanimate::fill_targets`: creatures with a bomb tag of 5 or more: Terror, Goldspan, Thundermaw, Smaug the Impenetrable, Bahamut, The Ur-Dragon,
-# Ancient Brass Dragon, Morophon and Tiamat, which the guide says not to return; Glorybringer and Ganax carry no bomb tag and are not binned). Phyrexian Delver ({3}{B}{B}, returns one creature card from your own graveyard and
-# costs life equal to its mana value) is rated 64 once such a Dragon is in the graveyard and 20 before (a 3/2 body, held back but not dead).
+# PROVISIONAL (2026-11-30, JD's choice, not simulated): the Phyrexian Delver and Ancient Brass Dragon rows of the package that also held Buried Alive
+# (out 2026-12-08 for Call the Spirit Dragons; its cast row went with it). Phyrexian Delver ({3}{B}{B}, returns one creature card from your own graveyard and
+# costs life equal to its mana value) is rated 64 once a Dragon worth returning is in the graveyard (`rean_targets`) and 20 before (a 3/2 body, held back but not dead).
 # Ancient Brass Dragon (a seven-drop with a bomb tag) has no row: it is in `bigs` (a hand of only seven-drops goes back), the generic rating casts it, its
 # combat-damage return is card code (`impls/t45_urdragon.rs`), and Scion's {2} can bin it. Not done (needs the engine): Entomb, Reanimate and Animate Dead
 # still have no row (the 2026-11-30 regression run cast Entomb in 14.3% of the games it was drawn); no atom reads "Scion is out and a Dragon is in the library".
-[[prio]]
-cards = ["Buried Alive"]
-when = ["hand:returners>=1 & gy:rean_targets=0", "out:Rivaz of the Claw & gy:rean_targets=0"]
-value = 66
-
 [[prio]]
 cards = ["Phyrexian Delver"]
 when = ["gy:rean_targets>=1"]
@@ -157,12 +148,12 @@ when = ["turn<=6"]
 value = 72
 else = 40
 
-# Existing keep sets and rules (the rows for Phyrexian Delver, Buried Alive and Ancient Brass Dragon are the PROVISIONAL ones above).
+# Existing keep sets and rules (the rows for Phyrexian Delver and Ancient Brass Dragon are the PROVISIONAL ones above).
 [sets]
-fastmana = ["Sol Ring"]
+fastmana = ["Sol Ring", "Mana Crypt"]
 visits = []
 tomb = ["Ancient Tomb"]
-dorks = ["Llanowar Elves", "Avacyn's Pilgrim", "Delighted Halfling"]
+dorks = ["Llanowar Elves", "Delighted Halfling"]
 bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
@@ -170,7 +161,7 @@ bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
 returners = ["Reanimate", "Animate Dead", "Phyrexian Delver", "Rivaz of the Claw"]
 rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
-plays = ["Sol Ring", "Arcane Signet", "Talisman of Hierarchy", "Talisman of Curiosity", "Llanowar Elves", "Avacyn's Pilgrim",
+plays = ["Sol Ring", "Mana Crypt", "Arcane Signet", "Talisman of Curiosity", "Llanowar Elves",
     "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Rhystic Study",
     "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Smaug the Magnificent",

@@ -104,7 +104,7 @@ Other practice gaps:
   tymna_thrasios, Chorus in scion). Status: open, low priority. Source: `practice_rings_probe.rs:439`.
 - PX-agent - a person's search (tutor, land ramp, land to hand, Unmarked Grave, Entomb, Buried Alive) returns before
   `agent_for` is checked, so under an opposing Opposition Agent the person keeps the card the Agent should take; the AI path honours
-  it. Decks: emet_selch (Unmarked Grave), scion (Entomb, Buried Alive), at the t4 and t5 tables that hold the Agent. Status:
+  it. Decks: emet_selch (Unmarked Grave), scion (Entomb), at the t4 and t5 tables that hold the Agent. Status:
   accepted by JD 2026-12-02 (Liliana package, limit L9 of the Repentant note); plan item 2d proposes a fix. Source:
   `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; audit/emet_selch/FINDINGS.md:209.
 - PX-cancel - "cancel" ends the session and `yes_no` falls back to "yes" after five invalid answers, so cancel is not "no" on an

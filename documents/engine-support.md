@@ -237,8 +237,13 @@ Fblthp, Impossibly Lost; Doctor Doom, Unrivaled; Near-Death Experience; Triskaid
 
 Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI line choice); AI opponents remove permanents only at combo steps (existing engine behaviour); the engine resolves the active player's batch of simultaneous triggers before the opponents' (the reverse of the stack order), unreachable with today's pool because no card drains a player in their own upkeep; the Near-Death Experience dry run is an approximation of the opponents' upkeep triggers; `protect_before_go` is not set in the plan (it would also put Silence before the Basalt Monolith line); Teferi's Protection is not on the stack while Necropotence's ability resolves in the end-step line (the opponents' counter window follows at once, so the outcome is the same). Also: with Fblthp and first or double strike, end-of-combat cleanup runs only in the regular damage step, the blocker damage carried between the steps leaves out Trance Kuja's `flare_star`, and other combat-damage triggers of a step resolve before Fblthp's; the intervening "if" of Near-Death Experience and Triskaidekaphile is read when the queued trigger is processed (the engine convention, as for Felidar Sovereign), not at the instant the upkeep begins; outside this deck, any deck's AI Necropotence pays nothing while its life total is locked and a person's Necropotence in practice mode offers up to the whole life total, is refused under a life or ability lock and checks for a loss before exiling (all inert for every other deck's AI games).
 
+### Cards changed 2026-12-08 (engine facts, after the verdict)
+
+- **Out:** Mana Crypt, Tinker, Blightsteel Colossus and Meteor Golem moved to the Ur-Dragon deck; the plan file lost their rows (Tinker in `tutors`, Blightsteel in `pieces`, Meteor Golem in a wish and a prio row) and gained Avacyn's Pilgrim in the fast-mana priorities. **In:** Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust, all Full. Return to Dust and Giver of Runes have no plan row, so the AI rates them generically; Avacyn's Pilgrim and Talisman of Hierarchy are in the fast-mana priority row. The deck holds no banned card now, so its whole-deck waiver is removed.
+
 ### Text removed from the guide
 
+- Format and Rule 0: the ban waiver for Mana Crypt and Tinker, and Line 5 (Tinker) with the Tinker package and the Mana Crypt references (the lines after it were renumbered).
 - Strategy: "The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list."
 - Format and Rule 0: "Necropotence is Commander-legal in the local catalog" (the guide now says "Necropotence is Commander-legal.") and "The former Cali format remains available to pool decks in `data/formats.toml`; it is not this deck's format."
 
@@ -258,6 +263,10 @@ Deck document: `decklists/JD/scion_dragons.md`.
 - **Nibelheim Aflame is Full:** the creature-powered damage to each other creature, the flashback cost and the discard of
   the hand with the draw of four when it is cast from the graveyard.
 - **Gamble is Full:** it tutors any card to hand, then discards a card at random.
+
+### Cards changed 2026-12-08 (engine facts, after the verdict)
+
+- **In:** Mana Crypt (Full), Tinker (Full-auto, compiled and not hand-verified, so below Full), Blightsteel Colossus (Full) and Meteor Golem (Full). **Out:** Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust (all Full). The plan file names Mana Crypt in `fastmana` and `plays` and loses Avacyn's Pilgrim from `dorks` and `plays` and Talisman of Hierarchy from `plays`; it has no row for Tinker, Blightsteel or Meteor Golem, so the AI rates them generically and whether it casts Tinker for Blightsteel is untested. Mana Crypt, Tinker, Dockside Extortionist and Emrakul are the ban waivers in `data/my_decks.toml`.
 
 ### Clause removed from the commander section
 
