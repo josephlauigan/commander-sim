@@ -5,7 +5,6 @@
 1 Blightsteel Colossus (mbs) 99
 1 Buster Sword (fin) 351
 1 Command Beacon (sld) 470
-1 Crucible of Worlds (2x2) 393
 1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
@@ -18,7 +17,6 @@
 1 Galvanic Key (mrd) 173
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
-1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
 1 Karn Liberated (2xm) 333
 1 Karn, Legacy Reforged (mb2) 255

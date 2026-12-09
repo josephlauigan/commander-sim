@@ -390,6 +390,7 @@ missing = []
 
 # 2026-12-06: deck key urdragon renamed to scion; ownership unchanged.
 # 2026-12-09 (JD): Karn, Legacy Reforged: Coalition Relic, Duplicant and Scroll Rack (proxies here) out for Basalt Monolith, Karn Liberated and Rings of Brighthearth. JD owns all three, but the copies are recorded `have` in the Tymna/Esior deck (`tymna_thrasios`) until that list change merges, so they are `proxy` here, PROVISIONAL: flip them to `have` when it merges.
+# 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.scion]
 confirmed = "2026-12-06"
 have = [
@@ -595,7 +596,6 @@ have = [
   "Ancient Tomb",
   "Blightsteel Colossus",
   "Buster Sword",
-  "Crucible of Worlds",
   "Dark Depths",
   "Darksteel Citadel",
   "Darksteel Forge",
@@ -605,7 +605,6 @@ have = [
   "Galvanic Key",
   "Grim Monolith",
   "Hall of Echoes",
-  "Hangarback Walker",
   "Karn's Bastion",
   "Karn, Legacy Reforged",
   "Karn, Living Legacy",
@@ -658,10 +657,12 @@ proxy = [
   "All Is Dust",
   "Basalt Monolith",
   "Batterskull",
+  "Cavern of Souls",
   "Command Beacon",
   "Emrakul, the Exigent Doom",
   "Everflowing Chalice",
   "Expedition Map",
+  "Helm of the Host",
   "Inventors' Fair",
   "Karn Liberated",
   "Lightning Greaves",
