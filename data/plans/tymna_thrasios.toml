@@ -1,99 +1,64 @@
-# JD's WUBG partner artifact deck; four-player Commander, deck-wide ban waiver.
-# Existing generic rows retained only; commander timing is provisional, not simulated.
+# JD's W/U/B partner deck, Tymna the Weaver and Esior, Wardwing Familiar; four-player Commander at 40 life.
+# The plan is Replenish and enchantments: Sagas, self-mill enchantments and fillers fill the graveyard, Replenish, Resurgent Belief
+# and Starfield of Nyx return it, an independent midrange package backs it, and Test of Endurance finishes (with Illusions of
+# Grandeur, Donate and Teferi's Protection). Every number below is PROVISIONAL: JD's list of 2026-12-08, not tuned by any sim, and
+# the plan carries only the generic rows the cards allow (the old Doomsday, Monolith and Ballista rows left with their cards).
 deck = "tymna_thrasios"
 default = "plan"
 engines = ["The One Ring", "Mystic Remora"]
 
-# The deck plans to have its commander down on turn 3 and then play value, not a goldfish combo: pool defaults for temperature, a little
-# above the pool's attack, less caution than the pool's 0.5 only while ahead on mana.
+# Value, not a goldfish combo: pool defaults for temperature, a little above the pool's attack, less caution than the pool's 0.5
+# only while ahead on mana.
 [style]
 temp = 1.0
 aggression = 0.6
 caution = 0.5
 
-# PROVISIONAL: prio 74, turn 3 (Opus design consult 2026-11-23, item 10), not tuned by any sim.
+# PROVISIONAL: prio 74, turn 3 (carried over from the old list), not tuned by any sim.
 [commander]
 prio = 74
 turn = 3
 
-[key_cards]
-"Walking Ballista" = 70
+# The finish is documentation only, not a [[line]] row: Test of Endurance wins at the controller's upkeep with 50 or more life.
+# Illusions of Grandeur gives +20 on entering and Donate hands it to an opponent; Teferi's Protection, cast in the end step, holds the
+# life total and phases the board out until the untap step. Hard-cast it costs 10 mana in one turn (Illusions 4, Donate 3,
+# Protection 3, Test already out). The engine has no unit for it (Donate is Unmodeled, Illusions Partial, Protection Approximate).
 
-# Win line: Basalt Monolith + Rings (or Power Artifact on the Monolith, 2026-11-29) is two cards and then any mana sink: Walking
-# Ballista from hand (a huge X), Staff of Domination on the battlefield (draw to the Ballista) or a library-out piece.
-# Power Artifact on the Staff with Faeburrow Elder is a second loop (the Staff draws); the engine has no line for that one.
-[[line]]
-name = "Basalt Monolith + Rings of Brighthearth or Power Artifact + a mana sink"
-kind = "combo"
-pieces = [["Basalt Monolith"], ["Rings of Brighthearth", "Power Artifact"], ["Walking Ballista", "Staff of Domination"]]
-
-# The new win lines (2026-12-04; the engine units are impls/library_out.rs, near_death.rs, triskaidekaphile.rs and the novel
-# piles of impls/doomsday.rs). The first is the catalogue combo; the other three are documentation of lines whose steps are card
-# code (Fblthp's arming and combat, the Near-Death Experience end-step line, Triskaidekaphile's tuning). Every number below is
-# PROVISIONAL (Opus design consult, not tuned by any sim).
-# NOT set: `[knobs] protect_before_go = true`. It would also put Silence before the Basalt Monolith line; that is JD's decision.
-[[line]]
-name = "Doctor Doom + Demonic Consultation / Tainted Pact"
-combo = "Doctor Doom + Demonic Consultation / Tainted Pact"
-
-[[line]]
-name = "Fblthp + Demonic Consultation / Tainted Pact"
-kind = "combo"
-spellbook = "742-8266"
-pieces = [["Fblthp, Impossibly Lost"], ["Demonic Consultation", "Tainted Pact"]]
-
-[[line]]
-name = "Near-Death Experience + Necropotence + Teferi's Protection"
-kind = "combo"
-spellbook = "1624-3591"
-pieces = [["Near-Death Experience"], ["Necropotence"], ["Teferi's Protection"]]
-
-[[line]]
-name = "Triskaidekaphile + Necropotence"
-kind = "combo"
-pieces = [["Triskaidekaphile"], ["Necropotence"]]
-
-# What the tutors fetch (the guide's "What to tutor for"): the combo's missing piece first, an engine on turns 2-3 when
-# nothing is going, or the Rings when the board can't be beaten.
+# What the tutors fetch: Replenish once three enchantments are in the graveyard, the pieces of the finish in turn, an engine early.
 [[wish]]
-cards = ["Basalt Monolith"]
-when = ["lands+rocks>=3"]
-score = 90
-
-# Rings is not wished once Power Artifact is held or out: it would be a second partner and leave the sink missing.
-[[wish]]
-cards = ["Rings of Brighthearth"]
-when = ["lands+rocks>=3 & not have:Power Artifact"]
-score = 90
-
-# Power Artifact is the Monolith's second partner: a tutor takes it only once the Monolith is held or out and neither partner is
-# (a wish row's cards score alike and tie in library order, so it cannot share the row above).
-[[wish]]
-cards = ["Power Artifact"]
-when = ["have:Basalt Monolith & not have:Rings of Brighthearth & lands+rocks>=3"]
-score = 85
+cards = ["Replenish"]
+when = ["gy:enchantments>=3 & lands>=4"]
+score = 92
 
 [[wish]]
-cards = ["Staff of Domination", "Walking Ballista"]
-when = ["out:Basalt Monolith & out:Rings of Brighthearth", "out:Basalt Monolith & out:Power Artifact"]
-score = 95
-
-# The new finishers (PROVISIONAL): Doom once an exile spell is held, Near-Death Experience once Necropotence is out with Teferi's
-# Protection in hand, the Protection once both are out
-[[wish]]
-cards = ["Doctor Doom, Unrivaled"]
-when = ["have:Demonic Consultation", "have:Tainted Pact"]
-score = 88
-
-[[wish]]
-cards = ["Near-Death Experience"]
-when = ["out:Necropotence & have:Teferi's Protection"]
+cards = ["Resurgent Belief"]
+when = ["gy:enchantments>=2 & lands>=3"]
 score = 84
 
 [[wish]]
+cards = ["Test of Endurance"]
+when = ["lands>=4 & not out:Test of Endurance"]
+score = 80
+
+[[wish]]
+cards = ["Illusions of Grandeur"]
+when = ["out:Test of Endurance & lands>=4"]
+score = 86
+
+[[wish]]
+cards = ["Donate"]
+when = ["out:Test of Endurance & out:Illusions of Grandeur"]
+score = 88
+
+[[wish]]
 cards = ["Teferi's Protection"]
-when = ["out:Near-Death Experience & out:Necropotence"]
-score = 89
+when = ["out:Test of Endurance & out:Illusions of Grandeur"]
+score = 87
+
+[[wish]]
+cards = ["Starfield of Nyx"]
+when = ["gy:enchantments>=2 & lands>=5"]
+score = 76
 
 [[wish]]
 cards = ["The One Ring"]
@@ -101,15 +66,13 @@ when = ["turn<=3"]
 score = 80
 
 [[prio]]
-cards = ["Sol Ring", "Mana Vault", "Lotus Petal", "Arcane Signet", "Birds of Paradise",
-    "Avacyn's Pilgrim", "Paradise Druid", "Talisman of Progress", "Talisman of Hierarchy",
-    "Mox Opal", "Chrome Mox", "Fellwar Stone"]
+cards = ["Sol Ring", "Mana Vault", "Arcane Signet", "Chrome Mox", "Talisman of Hierarchy", "Talisman of Dominance"]
 when = ["turn<=4"]
 value = 86
 else = 46
 
 [[prio]]
-cards = ["The One Ring", "Mystic Remora"]
+cards = ["The One Ring", "Mystic Remora", "Rhystic Study"]
 when = ["turn<=6"]
 value = 78
 else = 62
@@ -118,74 +81,49 @@ else = 62
 cards = ["Chromatic Lantern"]
 value = 74
 
+# Replenish is held until it returns three enchantments (the sorcery is cast only once the graveyard holds them); Resurgent Belief
+# is suspended for {1}{W} earlier.
 [[prio]]
-cards = ["Basalt Monolith"]
-value = 82
-
-[[prio]]
-cards = ["Rings of Brighthearth"]
-when = ["have:Basalt Monolith", "out:Basalt Monolith"]
-value = 80
-else = 44
-
-# Power Artifact is an Aura for the Monolith: cast it only once the Monolith is on the battlefield (0 = hold; the Monolith, 82, is cast
-# first and the Aura follows in the same turn). The AI aims it as it casts it, at its own Basalt Monolith, else its own Grim Monolith, else
-# its own artifact with the dearest activated ability (see audit/tymna_thrasios/FINDINGS.md, 2026-11-29 (later, third)).
-[[prio]]
-cards = ["Power Artifact"]
-when = ["out:Basalt Monolith"]
-value = 80
+cards = ["Replenish"]
+when = ["gy:enchantments>=3"]
+value = 90
 else = 0
 
-# NOTE: this hold never takes effect: [key_cards] gives Walking Ballista 70, and the generic path reads that before any [[prio]] row
-# (ai/pool.rs, generic_prio_base). Left as it was; see FINDINGS 2026-11-29 (later, second).
 [[prio]]
-cards = ["Walking Ballista"]
-when = ["have:Basalt Monolith & have:Rings of Brighthearth & lands<8", "out:Basalt Monolith & have:Rings of Brighthearth & lands<8"]
-value = 0
+cards = ["Resurgent Belief"]
+when = ["gy:enchantments>=2"]
+value = 82
+else = 20
 
+# The independent midrange package: cast on curve, the plan needs no graveyard for it.
 [[prio]]
-cards = ["Walking Ballista"]
-when = ["lands>=6"]
-value = 56
-else = 40
-
-# Demonic Consultation and Tainted Pact: cast value 0, so the AI casts them only through the lines (Doctor Doom, Fblthp, the
-# novel Doomsday piles), never as a plain spell (the derived value would cast either as a tutor or a draw spell).
-[[prio]]
-cards = ["Demonic Consultation", "Tainted Pact"]
-value = 0
-
-# The new cards (PROVISIONAL). Fblthp has no row: its card code holds it at 0 and its line casts it.
-[[prio]]
-cards = ["Doctor Doom, Unrivaled"]
+cards = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude"]
 value = 72
 
 [[prio]]
-cards = ["Near-Death Experience"]
-when = ["out:Necropotence", "have:Teferi's Protection"]
-value = 70
-else = 25
-
-[[prio]]
-cards = ["Triskaidekaphile"]
-when = ["out:Necropotence"]
-value = 60
-else = 35
-
-# No row for Karn Liberated ({7}, in since 2026-11-23 for Kyodai): the plan has no row for Tezzeret or Karn, the Great Creator
-# either, so it is left to the generic rating (not checked how that rates a seven-mana planeswalker).
+cards = ["Archangel of Thune", "Bloodthirsty Conqueror", "Teferi, Hero of Dominaria"]
+value = 68
 
 [[hold]]
 card = "Teferi's Protection"
 protects = ["commander", "The One Ring"]
 
-# The guide's keep rule: 2-5 lands (a lone land only with three fast pieces), mana by turn 2-3, and something to do.
+# The guide's keep rule: 2-5 lands (a lone land only with three fast pieces), mana by turn 2-3, and something to do: a tutor, an
+# engine, or a piece of either plan (the enchantment plan or the midrange package).
 [sets]
-tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Worldly Tutor", "Grim Tutor"]
-engines = ["The One Ring", "Mystic Remora"]
-pieces = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact", "Walking Ballista", "Staff of Domination", "Fblthp, Impossibly Lost",
-    "Doctor Doom, Unrivaled", "Near-Death Experience", "Triskaidekaphile"]
+tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
+engines = ["The One Ring", "Mystic Remora", "Rhystic Study"]
+enchantments = ["Cemetery Tampering", "Court of Cunning", "Court of Grace", "Doomwake Giant", "Elspeth Conquers Death",
+    "Enduring Innocence", "Felidar Retreat", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
+    "Overlord of the Balemurk", "Overlord of the Floodpits", "Overlord of the Mistmoors", "Polluted Cistern // Dim Oubliette",
+    "Rhystic Study", "Ripples of Undeath", "Smothering Tithe", "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
+    "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
+    "Tymaret Calls the Dead", "Underworld Coinsmith"]
+pieces = ["Replenish", "Resurgent Belief", "Starfield of Nyx", "Test of Endurance", "Illusions of Grandeur", "Donate",
+    "Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
+    "Bloodthirsty Conqueror", "Teferi, Hero of Dominaria", "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
+    "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
+    "Felidar Retreat", "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
 
 [mulligan]
 fast_mana = true
@@ -202,7 +140,7 @@ keep = false
 when = ["hand-lands=1 & fast<3"]
 keep = false
 
-# nothing to do: no tutor, engine or combo piece
+# nothing to do: no tutor, engine or piece
 [[mulligan.rule]]
 when = ["hand:tutors=0 & hand:engines=0 & hand:pieces=0"]
 keep = false

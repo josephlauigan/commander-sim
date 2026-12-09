@@ -217,13 +217,17 @@ Deck document: `decklists/JD/emiel_tokens.md`.
     her restriction ends if she leaves before blockers and covers only the opponent she attacks in a split attack. Ugin's exiled card is tied to the first of two
     Spirits under Doubling Season. Ennis's counter counts only exiles from the battlefield and Ugin's +1, and the AI never exiles a token with it.
 
-## Tymna/Thrasios
+## Tymna/Esior
 
 Deck document: `decklists/JD/tymna_thrasios_combo.md`.
 
 ### Header row
 
-- Key `tymna_thrasios`; plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice
+- Key `tymna_thrasios` (the commanders are Tymna the Weaver and Esior, Wardwing Familiar since 2026-12-08); plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice
+
+### The list of 2026-12-08 (W/U/B enchantment and Replenish deck; not simulated)
+
+Of the 42 incoming cards 19 are Full, 5 Full-auto, 1 Approximate, 12 Partial and 5 Unmodeled (the lists are in `audit/tymna_thrasios/FINDINGS.md`, 2026-12-08 entry). Unmodeled: Court of Cunning, Donate, Elspeth Conquers Death, Polluted Cistern // Dim Oubliette, Ripples of Undeath. Partial includes Esior (body only), Illusions of Grandeur, Leyline of Hope, Cemetery Tampering, the three Overlords, Underworld Coinsmith and Ishgard. There is no engine line for the Test of Endurance finish. The plan file carries generic rows only (provisional). The sections below describe engine units written for the earlier Doomsday list; their cards (Fblthp, Doctor Doom, Near-Death Experience, Triskaidekaphile, the Doomsday piles) have left this deck, and the code stays in the engine for other decks and tests.
 
 ### Lines added 2026-12-04 (modelled, not simulated)
 
