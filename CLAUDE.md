@@ -156,9 +156,10 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 (JD, 2026-12-08.) Raw run output (`analyze-*.txt`, `pkg-*.txt`, `*.rc`, `*.err`, `nohup*.txt`, logs, `*.tsv.gz`,
 `*.jsonl`) stays untracked: write it under the main checkout's `data/saves/<date>-<deck>/` (outside any worktree; not
 `/tmp/handoff/`, which is cleaned when a PR merges), and put the command, summary numbers, noise band and why into
-`audit/<deck>/FINDINGS.md`. Briefs, handoffs and reports of a finished agent task are removed
-from `rust/agents/` when its PR merges (the PR text and `decklists/CHANGELOG.md` are the record). Anything removed is in
-git history (`git log --diff-filter=D -- <path>`). Full rule: `AGENTS.md`, "Commit results, not run output".
+`audit/<deck>/FINDINGS.md`. Briefs, handoffs and reports of a finished agent task are removed from `rust/agents/`
+when its PR merges, and a swap proposal or design doc under `documents/` likewise, unless data, source, a ledger or a
+rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the record). Anything removed is in git history
+(`git log --diff-filter=D -- <path>`). Full rule: `AGENTS.md`, "Commit results, not run output".
 
 ## Opponent tiers
 
