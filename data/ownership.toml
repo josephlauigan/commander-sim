@@ -100,6 +100,7 @@
 # 2026-12-08 (JD): the deck key `trostani` is now `emiel` (a rename: the table `[deck.trostani]` is `[deck.emiel]`; no card or status changes).
 # 2026-12-08 (JD): Emiel the Blessed becomes the commander of the `emiel` deck (Trostani, Selesnya's Voice moves into the 99), Bracket 4, 19 swaps; his choice, not simulated. The 19 cards out leave their `have`/`proxy` lines (Something Worth Saving, Archon of Absolution, Follow the Lumarets, Cartographer's Survey, Sunblast Angel, Guiding Hydra, The Doctor, EMH and Vinelasher Adept were `have`; the other eleven were `proxy`). PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08), so each of the 19 is recorded as `proxy` (Worldly Tutor and Grand Abolisher are certainly proxies: his copies are in the Tymna/Thrasios deck), except Badgermole Cub, which JD says he owns (Avatar: The Last Airbender #167, set tla): `have`, printing in data/printings/emiel.txt. Cards that stayed keep their flag.
 # 2026-12-08 (JD, later): two more pairs in the Emiel list: Path to Exile (`proxy`) out for Song of the Dryads and Elder Gargaroth (`proxy`) out for Ultima (the sorcery, fin); JD owns both incoming cards, so both are `have` (printings not stated: default printings, no printing line). His choice, not simulated.
+# 2026-12-09 (JD): Emet-Selch: the 2026-12-06 swaps undone: Illusions of Grandeur (`have`) out for Counterspell and Donate (`have`) out for Bloodchief's Thirst. Counterspell and Bloodchief's Thirst are `proxy`, PROVISIONAL (JD to confirm; Counterspell is recorded with two copies in each of the Karn, Gilded Guardian and Tymna/Esior decks). The Illusions of Grandeur and Donate copies have no home in another deck yet; the Tymna/Esior deck records its own as `proxy`.
 
 # 2026-11-30 (JD, his final Marchesa list): five for five. Falkenrath Noble, Mayhem Devil, Reassembling Skeleton, Slip Out the Back and Vampire Socialite (all recorded `proxy`) out for Syr Konrad, the Grim, Altar of Dementia, Cabal Ritual and Talisman of Creativity (`proxy` in his tags) and Chaos Warp (`Have`: his spare copy, so it leaves the spare list; the Ur-Dragon deck keeps its own). Gamble and Hexing Squelcher stay (`Have`). His new tags also changed five cards he did not swap: Mikaeus, the Unhallowed and Steam Vents `Have` => `proxy`, Nicol Bolas, Dragon-God and Sorin, Imperious Bloodlord `proxy` => `Have`, and Zulaport Cutthroat `Have` => `Getting` (recorded `missing`). The two cards that left `Have` are not added to the spare list: his paste does not say he still owns them.
 # 2026-11-29 (JD final lists): Have = real; all other tags = proxy. Incoming unconfirmed cards remain provisional.
@@ -214,7 +215,6 @@ have = [
   "Dimir Signet",
   "Dismember",
   "Dissection Practice",
-  "Donate",
   "Dralnu, Lich Lord",
   "Emet-Selch of the Third Seat",
   "Exsanguinate",
@@ -223,7 +223,6 @@ have = [
   { card = "Fatal Push", copies = 2 },
   { card = "Feed the Swarm", copies = 3 },
   "Forbidden Alchemy",
-  "Illusions of Grandeur",
   "Lash of the Balrog",
   "Liliana the Repentant",
   "Mindbreak Trap",
@@ -254,8 +253,10 @@ have = [
 proxy = [
   "Altar of Dementia",
   "Baleful Mastery",
+  "Bloodchief's Thirst",
   "Bloodstained Mire",
   "Cabal Coffers",
+  "Counterspell",
   "Dark Ritual",
   "Drown in the Loch",
   "Drowned Catacomb",

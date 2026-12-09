@@ -5,7 +5,20 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
-## 2026-12-07 (latest): Infernal Grasp => Cut Down (JD's choice; list change only, not simulated)
+## 2026-12-09 (latest): Illusions of Grandeur => Counterspell, Donate => Bloodchief's Thirst (JD undoes the 2026-12-06 swaps; list change only, not simulated)
+
+- **Why:** JD asked for the two 2026-12-06 swaps to be undone ("undo the swaps in emet"), after the Tymna/Esior deck was rebuilt around Illusions of Grandeur and Donate. This is the same pair of cards that left on 2026-12-06 and not a new choice of cards.
+- **Illusions of Grandeur => Counterspell** (package: the Illusions half of the Donate line becomes a counter again; mana value 4 to 2; counterspells 2 to 3: Arcane Denial, Counterspell and Mindbreak Trap). Job lost: the Illusions half of the line (gain 20 life when it enters, lose 20 when it leaves), a 20-life loan that only Donate cleanly repays. Job gained: {U}{U} counter any spell, and a graveyard recast in response (Snapcaster Mage for {U}{U}, or Emet-Selch's trigger).
+- **Donate => Bloodchief's Thirst** (package: the Donate half of the line becomes cheap removal again; mana value 3 to 1). Job lost: {2}{U} sorcery "target player gains control of target permanent you control", the Donate half of the 20-life line (from the graveyard it cost {U} through Emet-Selch's trigger). Job gained: {B} sorcery, destroy a creature or planeswalker with mana value 2 or less, or any one if kicked ({2}{B} more); from the graveyard it costs {B} or less and is more ammunition.
+- **What the deck loses as a plan:** "Big drains" goes from 4 cards to 2 (Exsanguinate and Torment of Hailfire); the finite 20-life hit on one opponent is gone, and with it the Rule 0 line about it. Counters go from 2 to 3 and removal from 14 to 16.
+- **Counts after (before), commander not counted, a count script over `data/decks.json` and `data/scryfall_cache.json`, front face, X as 0:** nonland cards 64 (64); average mana value of the nonland cards 2.58 (2.64); counters 3 (2); lands unchanged.
+- **Checks (`scripts/cardgen find --name NAME --full`, catalog data 2026-11-22):** Counterspell is `legal` in Commander, not a Game Changer, colour identity U (inside the deck's U/B); Bloodchief's Thirst `legal`, not a Game Changer, identity B. The cuts are in the current list (`data/decks.json` at origin/main).
+- **Ownership (`data/ownership.toml`, `[deck.emet_selch]`):** Illusions of Grandeur and Donate were `have` and leave the deck; both copies have no home in another deck yet (the Tymna/Esior deck records its own as `proxy`). Counterspell and Bloodchief's Thirst are recorded `proxy`, PROVISIONAL (JD to confirm; Counterspell is recorded with two copies in each of the Karn, Gilded Guardian and Tymna/Esior decks).
+- **Verdict (strategy only).** JD's choice, not simulated: it returns a counter and a cheap removal spell that is also a graveyard ammunition card, and takes out a one-target 20-life hit that needed both halves in play to work.
+- **Engine facts (after the verdict; not part of it).** Counterspell and Bloodchief's Thirst are Full in the dry run (`cardgen deck --dry-run`). A paired sim could measure this swap, but nothing was run; the deck's tiers are unchanged.
+- **Checks run:** `cardgen deck` (list, guide lists, fixture, CHANGELOG), `cardgen export` to a scratch directory then `data/decks.json` copied (only this deck changed), `cardgen ownership --check` 0 errors. The practice fixture and the test suite are not run yet (JD's rule of 2026-12-08: once, right before the merge).
+
+## 2026-12-07 (later): Infernal Grasp => Cut Down (JD's choice; list change only, not simulated)
 
 - **Pair:** Out: Infernal Grasp ({1}{B} instant, destroy target creature, you lose 2 life; `proxy`; it stays in the Gix and Sheoldred decks). In: Cut Down ({B} instant, destroy target creature with total power and toughness 5 or less; JD's copy, `have`). Slot for slot: removal for removal, mana value 2 to 1, instants and sorceries 38 (38), no count the plan relies on changes.
 - **Counts after (before):** average mana value 2.64 (2.66), one-drops 13 (12), black sources and Game Changers unchanged.
