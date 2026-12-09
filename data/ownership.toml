@@ -107,6 +107,7 @@
 # 2026-11-29 (JD final lists): Have = real; all other tags = proxy. Incoming unconfirmed cards remain provisional.
 # 2026-11-30 (JD): Scion of the Ur-Dragon replaces The Ur-Dragon as the Ur-Dragon deck's commander (The Ur-Dragon stays in the 99, his copy). Out: Combat Celebrant, Dragon Tempest and Cavern of Souls (proxies), Nature's Lore and Jeska's Will (his copies, now spares). In: Entomb and Animate Dead (his copies, from the Marchesa deck), Reanimate, Hallowed Fountain and Scion (proxies here: his Hallowed Fountain stays in the Tymna/Thrasios deck; ownership of Scion not recorded). Marchesa: Entomb, Animate Dead, Victimize, Phyrexian Delver and Reanimate out (Victimize and Delver, his copies, are spares); Priest of Forgotten Gods, Goblin Bombardment, Ophiomancer, Mirkwood Bats and Marionette Apprentice in (JD bought them: `have`).
 # 2026-11-30 (JD, Ur-Dragon): Fact or Fiction (his copy, now a spare), Doubling Season and Ancient Copper Dragon (proxies, out) for Phyrexian Delver (his copy, from the spare list, where the Marchesa change put it: `have`), Buried Alive and Ancient Brass Dragon (`proxy`, PROVISIONAL: JD can proxy any card and has not said he owns either). JD also owns Sarkhan, Dragonsoul and Elven Chorus: both move from `proxy` to `have` in this deck.
+# 2026-12-09 (JD): Karn, Gilded Guardian: Flickerwisp (`proxy` here; it leaves the deck) out for Phyrexian Metamorph (`proxy`: JD owns none). JD's choice on Opus's recommendation, not simulated.
 version = 1
 updated = "2026-12-03"
 
@@ -554,7 +555,6 @@ proxy = [
   "Demonic Tutor",
   "Enlightened Tutor",
   "Ephemerate",
-  "Flickerwisp",
   "Flooded Strand",
   "Force of Will",
   "Gold-Forged Thopteryx",
@@ -566,6 +566,7 @@ proxy = [
   "Mana Confluence",
   "Marsh Flats",
   "Mystical Tutor",
+  "Phyrexian Metamorph",
   "Polluted Delta",
   "Psychic Corrosion",
   "Raffine's Tower",

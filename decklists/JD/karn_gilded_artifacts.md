@@ -11,8 +11,8 @@ A five-colour artifact deck that turns Karn's enters-the-battlefield draws into 
 >   Tutor, Orcish Bowmasters, Rhystic Study, Teferi's Protection, Underworld Breach, Vampiric Tutor
 > - **The engine:** Karn draws a card per colour among your other artifacts. Blink and trigger doublers repeat it, and the
 >   mill enchantments turn every draw into opposing mill.
-> - **Key pieces:** 14 coloured artifacts, 6 blink effects, 2 trigger doublers, 4 mill engines, burst mill, and Laboratory
->   Maniac with Jace, Wielder of Mysteries as self-deck outlets.
+> - **Key pieces:** 14 coloured artifacts, 5 blink effects and Phyrexian Metamorph (a copy of Karn), 2 trigger doublers,
+>   4 mill engines, burst mill, and Laboratory Maniac with Jace, Wielder of Mysteries as self-deck outlets.
 > - **Wins:** empty the opposing libraries and force a draw (Lines 1 and 2), win on your own empty library (Line 3, the
 >   backup), or a storm turn with Brain Freeze (Line 4). Karn in combat is the last backup.
 > - ⚠️ **Weak to:**
@@ -51,9 +51,16 @@ enters, draw a card for each color among other artifacts you control.*
   - With Elesh Norn out, Baleful Strix draws two, Breya makes four Thopters, Skyclave Apparition exiles two permanents and
     Ranger-Captain of Eos searches twice.
   - Gandalf also gives legendary and artifact spells flash: Karn can land at an opponent's end step.
-- **Blinking him draws again.** Ephemerate (and its rebound at the next upkeep), Restoration Angel, Flickerwisp (he returns
-  at the next end step), Teleportation Circle and Conjurer's Closet (at your end step), and The Mind Stone once harnessed
-  ({5}{W}, {T}). The Fire Crystal gives your creatures haste, so he attacks the turn he lands.
+- **Blinking him draws again.** Ephemerate (and its rebound at the next upkeep), Restoration Angel, Teleportation Circle and
+  Conjurer's Closet (at your end step), and The Mind Stone once harnessed ({5}{W}, {T}). The Fire Crystal gives your creatures
+  haste, so he attacks the turn he lands.
+- **Copying him draws five.** Phyrexian Metamorph ({3}{U/P}) enters as a copy of Karn while he is on the battlefield; the copy's
+  enters trigger counts your other artifacts, and the original Karn is one of them, so it draws five whatever colours the rest
+  of the board has. The legend rule then puts one Karn into the graveyard: keep the original, and the trigger still resolves.
+  Elesh Norn and Gandalf double it (ten cards with one, fifteen with both), Gandalf gives it flash (an instant-speed draw five),
+  Enlightened Tutor finds it, Birthing Pod fetches it from a three-drop, and Underworld Breach can escape it for another five.
+  With Karn away it copies the best creature or artifact on the battlefield (your Consecrated Sphinx or Gold-Forged Thopteryx,
+  an opposing bomb).
 - **The command zone is your choice** when Karn would be exiled or put into hand, graveyard or library.
   - Blinking him yourself: say no (he has to leave and return to draw).
   - Bounced by an opponent (Cyclonic Rift): let him go to hand; a cast from hand has no tax.
@@ -77,7 +84,8 @@ enters, draw a card for each color among other artifacts you control.*
     enters (Karn counts; with Leyline every nonland permanent does).
   - Reaper King gives the other Scarecrows (Dread Tiller, The Reaper) +1/+1 and destroys a target permanent whenever another
     Scarecrow enters.
-- **Blink (6).** Ephemerate, Restoration Angel, Flickerwisp, Teleportation Circle, Conjurer's Closet and The Mind Stone.
+- **Blink (5).** Ephemerate, Restoration Angel, Teleportation Circle, Conjurer's Closet and The Mind Stone. Phyrexian Metamorph
+  adds a sixth way to enter Karn again by copying him.
 - **Trigger doublers (2).** Gandalf the White and Elesh Norn, Mother of Machines (which also stops opposing enters triggers).
 - **Draw-to-mill engines (4).** Psychic Corrosion (every opponent), Sphinx's Tutelage and Teferi's Tutelage (one target
   opponent each) mill two per draw; Bruvac the Grandiloquent doubles every opposing mill.
@@ -272,8 +280,8 @@ the board lacks, not to assemble a departed win line.
 - **Ringsight** finds any coloured card while Karn is out (any legendary creature with Leyline); otherwise a card sharing a
   colour with a legendary creature you control. It cannot find a land or a colourless artifact.
 - **Birthing Pod** ({1}{G/P}, sorcery speed) sacrifices a creature for one of mana value one higher, with no cast to counter:
-  Yoshimaru to Thopteryx, Bowmasters or Hexing Squelcher; a two-drop to Bruvac, Flickerwisp or Laboratory Maniac; Restoration
-  Angel to Elesh Norn or Gandalf.
+  Yoshimaru to Thopteryx, Bowmasters or Hexing Squelcher; a two-drop to Bruvac or Laboratory Maniac; a three-drop to
+  Phyrexian Metamorph; Restoration Angel to Elesh Norn or Gandalf.
 - ⚠️ **Opposition Agent on the table:** no searching and no fetchlands (Arid Mesa, Flooded Strand, Marsh Flats, Polluted Delta,
   Wooded Foothills): it exiles each card you find and its controller may play it. Kill it first (Swords, Path, Skyclave
   Apparition).
@@ -292,7 +300,7 @@ the board lacks, not to assemble a departed win line.
   Protection phases your permanents out. Akroma's Will stops destroy effects and damage, not -X/-X (Toxic Deluge, The Meathook
   Massacre). The mill engines (enchantments) and the rocks survive.
 - **Your own Wrath of God** destroys Karn, Elesh Norn, Gandalf, Bruvac and your outlets: cast it only when behind. To keep
-  your board, Flickerwisp Karn first, or Teferi's Protection first (tap the mana for both spells before, since phased-out
+  your board, Ephemerate Karn first, or Teferi's Protection first (tap the mana for both spells before, since phased-out
   lands cannot be tapped).
 - **Cyclonic Rift** (overloaded, {6}{U}, returns every nonland permanent you control). Counter it (Force of Will,
   Counterspell, An Offer You Can't Refuse) or answer with Teferi's Protection. Let Karn go to your hand, not the command zone.
@@ -392,7 +400,7 @@ replacements and the self-deck backup with Demonic Consultation.
 
 **Commander (1).** Karn, Gilded Guardian
 
-**Creatures (21).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Flickerwisp, Gandalf the White, Gold-Forged Thopteryx, Hexing Squelcher, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, The Reaper, King No More, Yoshimaru, Ever Faithful
+**Creatures (21).** Baleful Strix, Breya, Etherium Shaper, Bruvac the Grandiloquent, Consecrated Sphinx, Dread Tiller, Elesh Norn, Mother of Machines, Esper Sentinel, Gandalf the White, Gold-Forged Thopteryx, Hexing Squelcher, Iron Man, Armored Avenger, Laboratory Maniac, Lotho, Corrupt Shirriff, Orcish Bowmasters, Phyrexian Metamorph, Ranger-Captain of Eos, Reaper King, Restoration Angel, Skyclave Apparition, The Reaper, King No More, Yoshimaru, Ever Faithful
 
 **Enchantments (8).** Gleaming Splendor, Leyline of the Guildpact, Psychic Corrosion, Rhystic Study, Sphinx's Tutelage, Teferi's Tutelage, Teleportation Circle, Underworld Breach
 
@@ -436,7 +444,6 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Enlightened Tutor
 1 Ephemerate
 1 Esper Sentinel
-1 Flickerwisp
 1 Flooded Strand
 1 Force of Will
 1 Gandalf the White
@@ -464,6 +471,7 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Orcish Bowmasters
 1 Path of Ancestry
 1 Path to Exile
+1 Phyrexian Metamorph
 1 Polluted Delta
 1 Psychic Corrosion
 1 Raffine's Tower

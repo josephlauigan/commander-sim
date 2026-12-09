@@ -25,7 +25,6 @@
 1 Enlightened Tutor (dmr) 412
 1 Ephemerate (sta) 68
 1 Esper Sentinel (mh2) 328
-1 Flickerwisp (2x2) 339
 1 Flooded Strand (mh3) 353
 1 Force of Will (all) 28
 1 Gandalf the White (ltr) 442
