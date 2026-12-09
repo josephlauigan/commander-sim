@@ -171,7 +171,8 @@ cargo test --release -p sim-cli realism
   `.gitignore` catches it.
 - Briefs, handoffs and reports of finished agent tasks are removed from `rust/agents/` when their PR merges; the PR
   text and `decklists/CHANGELOG.md` are the record. `rust/agents/` keeps the `*RULES.md` files and the live briefs. A
-  source comment that cites a brief keeps it alive until the comment is changed.
+  source comment that cites a brief keeps it alive until the comment is changed. A swap proposal or design doc under
+  `documents/` goes the same way once its PR merges, unless data, source, a ledger or a rule file still cites it.
 - Removed files stay in git history: `git log --diff-filter=D -- <path>`, then `git show <commit>^:<path>`.
 
 ## Simulation and deck-analysis rules
