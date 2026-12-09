@@ -18,7 +18,7 @@ const TRISK: &str = "Triskaidekaphile";
 const GREAVES: &str = "Lightning Greaves";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.log = Some(vec![]);
     g
 }

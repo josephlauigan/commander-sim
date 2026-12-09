@@ -127,17 +127,17 @@ fn kraum_six_lands_fit_no_row_and_are_sent_back() {
 }
 
 #[test]
-fn thanos_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
+fn tymna_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
     let (mut g, p) = game_with(
         "tymna_thrasios",
         &[
             "Sol Ring",
             "Mana Vault",
-            "Lotus Petal",
+            "Chrome Mox",
             "Demonic Tutor",
-            "Doctor Doom, Unrivaled",
-            "Basalt Monolith",
-            "Walking Ballista",
+            "Restoration Angel",
+            "Archangel of Thune",
+            "Replenish",
         ],
     );
     let h = hint(&mut g, p);
@@ -146,7 +146,7 @@ fn thanos_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
     let rule = &lines(&h)[0];
     assert!(rule.contains("Lands: none"), "{rule}");
     assert!(has(&h, "Lands: none, 7 spells."), "{h}");
-    assert!(has(&h, "win-line pieces"), "{h}");
+    assert!(has(&h, "Restoration Angel"), "{h}");
 }
 
 #[test]
@@ -202,17 +202,17 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
 }
 
 #[test]
-fn thanos_one_lander_with_too_little_fast_mana_goes_back() {
+fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
     let (mut g, p) = game_with(
         "tymna_thrasios",
         &[
             "Command Tower",
             "Sol Ring",
-            "Fellwar Stone",
+            "Arcane Signet",
             "Vampiric Tutor",
-            "Basalt Monolith",
-            "Rings of Brighthearth",
-            "Walking Ballista",
+            "Restoration Angel",
+            "Archangel of Thune",
+            "Replenish",
         ],
     );
     let h = hint(&mut g, p);
@@ -224,8 +224,8 @@ fn thanos_one_lander_with_too_little_fast_mana_goes_back() {
         "{rule}"
     );
     assert!(rule.contains("Sol Ring"), "the counted fast-mana piece is named: {rule}");
-    assert!(has(&h, "Fellwar Stone (needs two lands to cast it)"), "{h}");
-    assert!(has(&h, "Line:") && has(&h, "Basalt Monolith"), "{h}");
+    assert!(has(&h, "Arcane Signet (needs two lands to cast it)"), "{h}");
+    assert!(!has(&h, "Line:"), "the Replenish plan has no combo line: {h}");
 }
 
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no

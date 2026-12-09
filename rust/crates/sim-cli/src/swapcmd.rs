@@ -334,7 +334,7 @@ mod tests {
     fn partner_commander_replacement_is_still_explicitly_refused() {
         let s = sim();
         let e = check(&s, "tymna_thrasios", "Tymna the Weaver", "Karn, Gilded Guardian", &[]).unwrap_err();
-        assert!(e.contains("two commanders") && e.contains("Thrasios, Triton Hero"), "{e}");
+        assert!(e.contains("two commanders") && e.contains("Esior, Wardwing Familiar"), "{e}");
     }
 
     /// A current single-commander WUBRG deck; partner replacement is checked separately.

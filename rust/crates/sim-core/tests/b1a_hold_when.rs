@@ -223,11 +223,12 @@ fn hold_problems_passes_the_real_rows_and_the_adoption_row() {
 
 // ------------------------------------------------------------------ 5: no existing plan is affected
 /// every plan file's hold rows today (plan, card): the ones this test pins
-const ROWS: [(&str, &str); 5] = [
+const ROWS: [(&str, &str); 6] = [
     ("aurelia-boros-extra-combats", "Teferi's Protection"),
     ("scion", "Draconic Visitor"),
     ("scion", "Ganax, Astral Hunter"),
     ("tymna_thrasios", "Teferi's Protection"),
+    ("tymna_thrasios_retired", "Teferi's Protection"),
     ("yoshimaru", "Eerie Interlude"),
 ];
 
