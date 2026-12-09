@@ -139,7 +139,7 @@
     "replay": {
       "events": 56,
       "game_hash": "6323657f2531d541",
-      "hash": "d1fab134a58be3ce",
+      "hash": "9f05147714bb004f",
       "live_answers": 1,
       "live_by_seat": {
         "emet_selch": 1
@@ -281,7 +281,7 @@
     "replay": {
       "events": 91,
       "game_hash": "bbf0cf3f223a1a45",
-      "hash": "4eb427e89c9e6825",
+      "hash": "dad5c6205809f798",
       "live_answers": 30,
       "live_by_seat": {
         "emet_selch": 15,
@@ -8179,8 +8179,8 @@
       },
       "deck": "emet_selch",
       "events": 81,
-      "game_hash": "066c53d18448aefb",
-      "hash": "153840eb84678fed",
+      "game_hash": "08cf775be89ae893",
+      "hash": "951abcc9ad9de73c",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8203,8 +8203,8 @@
       },
       "deck": "emet_selch",
       "events": 77,
-      "game_hash": "824fa7ce3e97ddbd",
-      "hash": "88ada99b584a917e",
+      "game_hash": "a86b6be10d54e68f",
+      "hash": "e93553c10dc6f388",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8564,8 +8564,8 @@
       },
       "deck": "emet_selch",
       "events": 116,
-      "game_hash": "49b3e05384c824e2",
-      "hash": "9bbb02205acde737",
+      "game_hash": "018050ceb3cf2e66",
+      "hash": "9c1d648c1f7f15cf",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8588,8 +8588,8 @@
       },
       "deck": "emet_selch",
       "events": 133,
-      "game_hash": "5d2e0d248296ff73",
-      "hash": "54a16e994de15cc2",
+      "game_hash": "7e565fa9d45acf6a",
+      "hash": "aac68c06890a211b",
       "max_rounds": 3,
       "over": {
         "how": "timeout",
@@ -8606,14 +8606,14 @@
       "tier": "t6"
     },
     {
-      "answers": 155,
+      "answers": 154,
       "answers_by_seat": {
-        "emet_selch": 155
+        "emet_selch": 154
       },
       "deck": "emet_selch",
       "events": 408,
-      "game_hash": "4fedfcb1073883c9",
-      "hash": "40cacda399a791d7",
+      "game_hash": "fe8eae521c8ce3c6",
+      "hash": "1afa35c4dc8659d1",
       "max_rounds": 30,
       "over": {
         "how": "damage",

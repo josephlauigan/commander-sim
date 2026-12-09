@@ -272,7 +272,6 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &["emet_selch: Hazel's Nocturne"];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "emet_selch: Donate", // not modelled yet: an Unmodeled record, so the target player and the permanent it gives are not asked of a person until its engine work.
     "emet_selch: Drown in the Loch", // Unmodeled since the 2026-12-07 override: the card has no effect, so no mode or target is asked of a person until its engine work (CM-drown).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
     "sheoldred: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
