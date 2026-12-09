@@ -90,6 +90,9 @@
 # Yawgmoth Praetor there is a proxy (the Gix deck keeps his copy, now `copies` 1); Gix: Jadar, Ghoulcaller of Nephalia is `have`. Feed the Swarm is `have` in the Sheoldred, Gix and
 # Emet-Selch decks, so `copies = 3` (the minimum his three tags imply; JD has not given his count). The Ur-Dragon list matched this file already.
 # 2026-12-07 (JD): Sheoldred deck: Boseiju, Who Shelters All and Dread Presence (both `proxy`) in for Ob Nixilis, the Fallen (a copy he had marked `have`; now out) and one Swamp.
+# 2026-12-08 (JD): Tymna/Thrasios and Ur-Dragon (Scion) swap four pairs so every banned card sits in the Ur-Dragon deck: Mana Crypt, Tinker and Meteor Golem (his copies, `have`) move to the Ur-Dragon deck
+# for Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust (his copies, `have`, now in the Tymna deck); Blightsteel Colossus (a `proxy` in the Tymna deck; his one copy stays in
+# the Karn, Legacy Reforged deck) is a `proxy` in the Ur-Dragon deck. Not simulated. Printing lines move with the cards; Blightsteel keeps the proxy printing it had.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
@@ -277,6 +280,7 @@ missing = []
 confirmed = "2026-12-06"
 have = [
   { card = "Arcane Signet", copies = 4 },
+  "Avacyn's Pilgrim",
   "Basalt Monolith",
   "Birds of Paradise",
   "Chromatic Lantern",
@@ -296,28 +300,28 @@ have = [
   "Force of Negation",
   "Force of Will",
   "Gifts Ungiven",
+  "Giver of Runes",
   "Grand Abolisher",
   "Grim Tutor",
   "Hallowed Fountain",
   "Karn Liberated",
   "Lightning Greaves",
-  "Mana Crypt",
-  "Meteor Golem",
   "Mystic Confluence",
   "Mystic Remora",
   "Mystical Tutor",
   "Near-Death Experience",
   "Paradise Druid",
   "Reality Shift",
+  "Return to Dust",
   "Rings of Brighthearth",
   "Silence",
   { card = "Sol Ring", copies = 4 },
   "Staff of Domination",
   { card = "Swords to Plowshares", copies = 2 },
   "Tainted Pact",
+  "Talisman of Hierarchy",
   "Talisman of Progress",
   "Thrasios, Triton Hero",
-  "Tinker",
   "Triskaidekaphile",
   "Tymna the Weaver",
   { card = "Underground River", copies = 3 },
@@ -331,7 +335,6 @@ proxy = [
   "Ancient Tomb",
   "Assassin's Trophy",
   "Bayou",
-  "Blightsteel Colossus",
   "Bloodstained Mire",
   "Boseiju, Who Endures",
   "Breeding Pool",
@@ -388,7 +391,6 @@ have = [
   "Animate Dead",
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
-  "Avacyn's Pilgrim",
   "Bloodsoaked Insight // Sanguine Morass",
   "Chaos Warp",
   "City of Brass",
@@ -407,7 +409,6 @@ have = [
   { card = "Exotic Orchard", copies = 2 },
   "Field of the Dead",
   "Gamble",
-  "Giver of Runes",
   "Glorybringer",
   "Hellkite Tyrant",
   "Heroic Intervention",
@@ -417,6 +418,8 @@ have = [
   "Kyodai, Soul of Kamigawa",
   "Lathliss, Dragon Queen",
   "Llanowar Elves",
+  "Mana Crypt",
+  "Meteor Golem",
   "Minas Tirith",
   "Mox Jasper",
   "Mox Tantalite",
@@ -428,7 +431,6 @@ have = [
   "Ragavan, Nimble Pilferer",
   "Reanimate",
   "Relic of Sauron",
-  "Return to Dust",
   "Rhythm of the Wild",
   "Rootbound Crag",
   "Sarkhan, Dragonsoul",
@@ -444,17 +446,18 @@ have = [
   "Sulfurous Springs",
   "Summon: Bahamut",
   "Talisman of Curiosity",
-  "Talisman of Hierarchy",
   "The Theorist, Jace Beleren",
   "The Ur-Dragon",
   "Thraximundar",
   "Thundermaw Hellkite",
+  "Tinker",
   { card = "Urza's Incubator", copies = 2 },
 ]
 proxy = [
   "Ancient Brass Dragon",
   "Ancient Tomb",
   "Arid Mesa",
+  "Blightsteel Colossus",
   "Buried Alive",
   "Demonic Tutor",
   "Fierce Guardianship",
