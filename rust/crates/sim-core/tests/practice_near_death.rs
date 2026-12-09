@@ -14,10 +14,10 @@ const NDE: &str = "Near-Death Experience";
 const NECRO: &str = "Necropotence";
 const TP: &str = "Teferi's Protection";
 
-/// P0 is a person on the tymna_thrasios deck, its end step: Near-Death Experience and Necropotence out, Teferi's Protection in
+/// P0 is a person on the tymna_thrasios_retired deck, its end step: Near-Death Experience and Necropotence out, Teferi's Protection in
 /// hand with {2}{W} in the pool, 15 life, an empty library
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::End;
     g.player_mut(P0).hand.clear();

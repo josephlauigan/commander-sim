@@ -16,7 +16,7 @@ const EXILE_LINE: &str = "combo: Doctor Doom + Demonic Consultation / Tainted Pa
 const NECRO_LINE: &str = "combo: Doctor Doom + Necropotence";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -263,7 +263,7 @@ fn fblthp_trigger_draws_two_and_shuffles_him_in() {
 }
 #[test]
 fn one_trigger_for_two_opponents_hit() {
-    let mut g = table(&["tymna_thrasios", "sheoldred", "gix", "karn_gilded"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred", "gix", "karn_gilded"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -380,7 +380,7 @@ fn armed_turn_keeps_the_exile_spell_mana() {
 }
 #[test]
 fn armed_attack_sends_a_connector() {
-    let mut g = table(&["tymna_thrasios", "sheoldred", "gix"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred", "gix"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -410,7 +410,7 @@ fn countered_consultation_trigger_still_draws_two() {
     assert!(g.player(P0).alive && !g.over);
     assert_eq!(g.player(P0).lib_win_pending, 0);
 }
-/// the plan's value-0 row (data/plans/tymna_thrasios.toml) keeps both exile spells out of the AI's plain casts: neither is
+/// the plan's value-0 row (data/plans/tymna_thrasios_retired.toml) keeps both exile spells out of the AI's plain casts: neither is
 /// cast as a tutor or a draw spell, with mana for both and no outlet in play. This deck is the only one that plays Tainted
 /// Pact, since its Karn, Gilded Guardian row left with the card (cards_karn_gilded_selfdeck.rs checks Consultation only)
 #[test]
@@ -448,7 +448,7 @@ fn no_arming_without_an_emptier_or_a_connector() {
 }
 #[test]
 fn remora_and_ring_decline_with_empty_library() {
-    for key in ["tymna_thrasios", "sheoldred"] {
+    for key in ["tymna_thrasios_retired", "sheoldred"] {
         let mut g = table(&[key, "sheoldred"]);
         g.active = Some(P1);
         g.player_mut(P0).hand.clear();
@@ -459,7 +459,7 @@ fn remora_and_ring_decline_with_empty_library() {
         pool(&mut g, P1, &[('B', 1)]);
         sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
         assert_eq!(g.player(P0).decked, key == "sheoldred");
-        if key == "tymna_thrasios" {
+        if key == "tymna_thrasios_retired" {
             assert!(g.player(P0).alive);
         }
     }

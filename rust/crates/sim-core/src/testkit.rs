@@ -215,6 +215,18 @@ fn retired_decks() -> Vec<RawDeck> {
             "WG",
             include_str!("../../../../decklists/pool/retired/trostani-counters.md"),
         ),
+        // Replaced 2026-12-09 by the Tymna/Esior Replenish list: card-code tests and the plan
+        // data/plans/tymna_thrasios_retired.toml seat the old artifact-combo list here.
+        RawDeck {
+            commander2: Some("Thrasios, Triton Hero".into()),
+            ..listed(
+                "tymna_thrasios_retired",
+                "Tymna/Thrasios",
+                "Tymna the Weaver",
+                "WUBG",
+                include_str!("../../../../decklists/pool/retired/tymna-thrasios-artifact-combo.md"),
+            )
+        },
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

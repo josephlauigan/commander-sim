@@ -18,9 +18,9 @@ const RING: &str = "The One Ring";
 const THRASIOS: &str = "Thrasios, Triton Hero";
 const GREAVES: &str = "Lightning Greaves";
 
-/// P0 plays the tymna_thrasios deck (the current list) in its first main phase, hand empty; P1 another deck, hand empty
+/// P0 plays the tymna_thrasios_retired deck (the retired list) in its first main phase, hand empty; P1 another deck, hand empty
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -350,7 +350,7 @@ fn greaves_moves_to_trisk_when_the_plan_is_live() {
 /// a deck without the card: the guards read nothing of it
 #[test]
 fn other_decks_unchanged() {
-    let mut g = table(&["sheoldred", "tymna_thrasios"]);
+    let mut g = table(&["sheoldred", "tymna_thrasios_retired"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     assert!(sim_core::impls::triskaidekaphile::trisk_live(&g, P0).is_none());

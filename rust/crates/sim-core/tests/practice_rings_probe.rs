@@ -438,10 +438,6 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 const EXCEPTIONS: &[(&str, &str)] = &[
     ("scion: Elven Chorus #0", "engine4-practice: Rings copy not offered by the person path"),
     ("scion: Kiki-Jiki, Mirror Breaker #0", "engine4-practice: probe lacks a nonlegendary copy target"),
-    (
-        "tymna_thrasios: Basalt Monolith #0",
-        "\"start the loop\": a table shortcut standing for the whole Basalt Monolith + Rings loop (each pass of it is a real activation Rings copies, see play_rings.rs); not an ability itself",
-    ),
     ("scion: Niv-Mizzet, the Firemind #0", "a setting (where its pings go), not an ability"),
     (
         "emet_selch: Bolas's Citadel #0",

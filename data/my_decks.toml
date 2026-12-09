@@ -18,10 +18,10 @@ tiers = ["t3", "t4"]
 
 [tymna_thrasios]
 file = "JD/tymna_thrasios_combo.md"
-name = "Tymna/Thrasios"
+name = "Tymna/Esior"
 commander = "Tymna the Weaver"
-commander2 = "Thrasios, Triton Hero"
-ident = "WUBG"
+commander2 = "Esior, Wardwing Familiar"
+ident = "WUB"
 tiers = ["t5", "t6"]
 
 [scion]

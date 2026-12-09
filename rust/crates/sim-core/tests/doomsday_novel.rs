@@ -1,4 +1,4 @@
-//! The novel Doomsday piles of the tymna_thrasios deck (`impls/doomsday.rs`, "the novel piles"): the Vault with Doctor Doom, Gifts
+//! The novel Doomsday piles of the tymna_thrasios_retired deck (`impls/doomsday.rs`, "the novel piles"): the Vault with Doctor Doom, Gifts
 //! Ungiven's "up to four", the Vault with Fblthp, Last Breath (Teferi's Protection brought to the end step for the Near-Death
 //! Experience line) and the Thirteen pile of Triskaidekaphile. The expected results come from the Oracle text of the cards and
 //! from the engine design (/tmp/handoff/opus-engine-design.md, unit U4), not from what the engine did before.
@@ -21,10 +21,10 @@ const TP: &str = "Teferi's Protection";
 const GIFTS: &str = "Gifts Ungiven";
 const CONSULT: &str = "Demonic Consultation";
 
-/// P0 plays the tymna_thrasios deck in its first main phase with 40 life and an empty hand, P1 another deck with an empty hand
+/// P0 plays the tymna_thrasios_retired deck in its first main phase with 40 life and an empty hand, P1 another deck with an empty hand
 /// (nobody to stop a spell); the trace log is on
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -346,7 +346,7 @@ fn oracle_seats_take_the_old_path() {
         let g = table(&[k, "yshtola"]);
         assert!(!g.player(P0).novel_outlets, "{k}");
     }
-    assert!(table(&["tymna_thrasios", "yshtola"]).player(P0).novel_outlets);
+    assert!(table(&["tymna_thrasios_retired", "yshtola"]).player(P0).novel_outlets);
     let mut g = table_with(&["thrasios", "yshtola"], 1, 40);
     g.log = Some(vec![]);
     g.active = Some(P0);

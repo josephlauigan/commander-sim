@@ -20,7 +20,7 @@ use std::sync::{Arc, Mutex};
 
 type Log = Arc<Mutex<Vec<String>>>;
 
-const TYMNA: &str = "tymna_thrasios";
+const TYMNA: &str = "tymna_thrasios_retired";
 
 /// seat 0 as a person: the first priority is `first` (an action), later priorities pass; every other request goes to
 /// `f` (None: the first choice). Everything asked is recorded as "kind: prompt [choices]".
