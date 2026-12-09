@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex};
 
 type Log = Arc<Mutex<Vec<String>>>;
 
-const TYMNA: &str = "tymna_thrasios";
+const TYMNA: &str = "tymna_thrasios_retired";
 const KARN: &str = "karn_reforged";
 
 fn table_of(key: &str) -> Game {

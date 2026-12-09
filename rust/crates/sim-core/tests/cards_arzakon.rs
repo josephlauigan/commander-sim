@@ -709,7 +709,7 @@ fn a_person_chooses_the_plus_two_target_and_cancelling_costs_nothing() {
     let choices = &asked[0].choices;
     assert!(!choices.iter().any(|c| c.starts_with("Arzakon (you")), "never Arzakon itself: {choices:?}");
     assert!(
-        choices.iter().any(|c| c.starts_with("Tymna/Thrasios (player") && c.contains("(you)")),
+        choices.iter().any(|c| c.starts_with("Tymna/Esior (player") && c.contains("(you)")),
         "the person themselves: {choices:?}"
     );
     assert!(choices.iter().any(|c| c.contains("Serra Angel")), "{choices:?}");

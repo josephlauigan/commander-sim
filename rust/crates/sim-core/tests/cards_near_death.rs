@@ -19,10 +19,10 @@ const TP: &str = "Teferi's Protection";
 const CRYPT: &str = "Mana Crypt";
 const RING: &str = "The One Ring";
 
-/// P0 plays the tymna_thrasios deck (the current list, with the four new cards) in its first main phase, hand empty; P1 plays
+/// P0 plays the tymna_thrasios_retired deck (the retired list, with the four new cards) in its first main phase, hand empty; P1 plays
 /// another deck. The trace log is on.
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
@@ -370,7 +370,7 @@ fn ai_casts_silence_first_against_a_stopper() {
     let mut found = false;
     let mut last_log = None;
     for seed in 1..=8u64 {
-        let mut g = table_with(&["tymna_thrasios", "karn_gilded"], seed, 40); // a deck with counterspells: a stopper
+        let mut g = table_with(&["tymna_thrasios_retired", "karn_gilded"], seed, 40); // a deck with counterspells: a stopper
         g.active = Some(P0);
         g.step = Step::End;
         g.log = Some(vec![]);

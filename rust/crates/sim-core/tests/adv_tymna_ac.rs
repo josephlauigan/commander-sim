@@ -17,7 +17,7 @@ const CONSULT: &str = "Demonic Consultation";
 const GIFTS: &str = "Gifts Ungiven";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred", "gix"]);
+    let mut g = table(&["tymna_thrasios_retired", "sheoldred", "gix"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -393,13 +393,13 @@ fn gifts_intent_does_not_change_intuition() {
 
 #[test]
 fn silence_static_lock_gate_and_phased_sources() {
-    for key in ["tymna_thrasios", "thrasios", "karn_gilded", "gix"] {
+    for key in ["tymna_thrasios_retired", "thrasios", "karn_gilded", "gix"] {
         for name in ["Grand Abolisher", "Teferi, Time Raveler"] {
             let mut g = table(&[key, "sheoldred"]);
             g.active = Some(P0);
             g.step = Step::Main1;
             let m = perm(&mut g, P0, name);
-            assert_eq!(doomsday::silence_up(&g, P0), key == "tymna_thrasios", "{key}: {name}");
+            assert_eq!(doomsday::silence_up(&g, P0), key == "tymna_thrasios_retired", "{key}: {name}");
             g.perm_mut(m).phased = true;
             assert!(!doomsday::silence_up(&g, P0));
             g.perm_mut(m).phased = false;
@@ -712,9 +712,9 @@ fn own_rule_of_law_stops_the_two_spell_gifts_plan() {
 
 #[test]
 fn f2_does_not_add_own_spell_windows_for_other_decks_or_other_spells() {
-    for key in ["tymna_thrasios", "thrasios", "gix", "sheoldred"] {
+    for key in ["tymna_thrasios_retired", "thrasios", "gix", "sheoldred"] {
         for spell in ["Teferi's Protection", "Dark Ritual"] {
-            if key == "tymna_thrasios" && spell == "Teferi's Protection" {
+            if key == "tymna_thrasios_retired" && spell == "Teferi's Protection" {
                 continue; // the intended positive window is covered by practice_tymna_cast
             }
             let mut g = table(&[key, "sheoldred"]);

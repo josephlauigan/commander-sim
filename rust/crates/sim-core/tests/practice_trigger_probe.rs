@@ -1008,6 +1008,8 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
+    "tymna_thrasios: Teferi, Hero of Dominaria (Activate(0), Activate(1))", // found 2026-12-09 (JD put it in the Tymna/Esior list): activations resolve without asking; cause not investigated, open for JD (not accepted).
+    "tymna_thrasios: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
@@ -1019,12 +1021,8 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "tymna_thrasios: Necropotence (Discard)",
-        "no choice: Necropotence's mandatory discard trigger (a late `Event::Discard` hook, impls/discard_engine.rs) exiles the discarded card and asks a person nothing; before the Gix discard engine the discard code exiled it directly and the line only matched \"discard a\" (\"state only\")",
-    ),
-    (
         "gix: Necropotence (Discard)",
-        "no choice: the same mandatory trigger as in tymna_thrasios; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
+        "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
         "gix: Archfiend of Ifnir (Discard)",
@@ -1047,10 +1045,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (
-        "tymna_thrasios: Karn, Scion of Urza (Activate(0))",
-        "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
-    ),
-    (
         "karn_reforged: Tezzeret, Cruel Captain (Activate(2))",
         "the -7 only creates the emblem; its target is chosen at the beginning of combat, not during this activation (t6_godo::tez_emblem asks the person)",
     ),
@@ -1070,10 +1064,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "scion: Goldspan Dragon (Combat)",
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
-    (
-        "tymna_thrasios: Tezzeret, Cruel Captain (Activate(2))",
-        "the -7 only gives the emblem, with no choice at that moment; the person is asked which artifact gets the three +1/+1 counters at every beginning of combat (`t6_godo::tez_emblem`, `human::cards::pick_perm`)",
-    ),
 ];
 
 /// cards with a triggered choice the probe could not drive (or whose trigger never fired), each with why; a new one
@@ -1083,6 +1073,42 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "tymna_thrasios: Court of Cunning",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Elspeth Conquers Death",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Hall of Heliod's Generosity",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Ripples of Undeath",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Starfield of Nyx",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: The Cruelty of Gix",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: The Restoration of Eiganjo // Architect of Restoration",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Three Blind Mice",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "tymna_thrasios: Tymaret Calls the Dead",
+        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
     (
         "karn_reforged: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",

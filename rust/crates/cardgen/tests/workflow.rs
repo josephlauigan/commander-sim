@@ -237,7 +237,7 @@ fn tymna_with_waiver(p: &Project) -> Vec<String> {
     let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     std::fs::write(p.data("my_decks.toml"), toml.replace("[tymna_thrasios]\n", "[tymna_thrasios]\nignore_bans = true\n")).unwrap();
     let (_, mut cards) = list_of(p, "tymna_thrasios");
-    for (out, new) in [("Avacyn's Pilgrim", "Mana Crypt"), ("Talisman of Hierarchy", "Tinker")] {
+    for (out, new) in [("Arcane Signet", "Mana Crypt"), ("Talisman of Hierarchy", "Tinker")] {
         let i = cards.iter().position(|c| c == out).unwrap();
         cards[i] = new.into();
     }
@@ -251,7 +251,7 @@ fn dry(p: &Project, which: &str, cards: &[String]) -> cardgen::update_deck::Outc
 #[test]
 fn cardgen_deck_checks_a_deck_under_its_own_format() {
     let p = scratch("deck_format");
-    // The WUBG partner deck, given a deck-wide ban waiver (no deck of JD's has one now), plays Commander with it.
+    // The W/U/B partner deck, given a deck-wide ban waiver (no deck of JD's has one now), plays Commander with it.
     let cards = tymna_with_waiver(&p);
     let (path, _) = list_of(&p, "tymna_thrasios");
     for c in ["Mana Crypt", "Tinker"] {
@@ -400,7 +400,7 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     assert!(tt.1.iter().any(|x| x == "banned in Commander: Mana Crypt, Tinker"), "{:?}", tt.1);
     std::fs::write(p.data("my_decks.toml"), original).unwrap();
     let mut bad = tt_cards;
-    let i = bad.iter().position(|c| c == "Flusterstorm").unwrap();
+    let i = bad.iter().position(|c| c == "Counterspell").unwrap();
     bad[i] = "Lightning Bolt".into();
     let result = dry(&p, "tymna_thrasios", &bad);
     assert!(!result.ok && result.text.contains("outside colour identity"), "{}", result.text);

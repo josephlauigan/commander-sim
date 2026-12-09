@@ -305,17 +305,12 @@ mod tests {
         crate::args::parse(&v).unwrap()
     }
 
-    /// a card whose priority is 0 for the deck on a plain board and that is no instant: Cost of Brilliance in the Arzakon deck
-    /// (no plan rule or deck rule of that deck names it, so it gets the generic 0, and it is a sorcery). The card, and the
-    /// card it replaces, are picked by name: Underworld Breach was used here until the 2026-11-23 Arzakon list; with that
-    /// list the sampled seed 500000 boards rank it 72 (a card gated on the board, as below), so it is the wrong witness. The seed matters for such cards (Kefka's list on seed 500000,
-    /// kefka_prio 56; Thanos' list with Gifts Ungiven instead of Triple Triad on seeds 500002, 500003, 500010, 500011,
-    /// 500023 and 500024). Cost of Brilliance ranked 0 on seeds 500000, 500002 and 500010 at the 2026-11-23 list (found by
-    /// ranking every card of the other decks through `ai_rules`)
+    /// Cost of Brilliance has priority 0 and no response path on the Tymna/Esior list at seed 500000.
+    /// Dovin's Veto is in the current list; the witness replaces it without changing commanders.
     #[test]
     fn a_card_the_deck_rule_ranks_zero_gets_the_warning() {
         let s = sim();
-        let (out, inn) = ("Flusterstorm", "Cost of Brilliance");
+        let (out, inn) = ("Dovin's Veto", "Cost of Brilliance");
         assert!(
             s.mine["tymna_thrasios"].iter().any(|c| c == out) && !s.mine["tymna_thrasios"].iter().any(|c| c == inn)
         );
