@@ -157,6 +157,23 @@ cargo test --release -p sim-cli realism
 - Do not hand-edit audit output or generated evidence to manufacture a passing result. Record the command, seed,
   game count, AI, tiers, and raw-output location for substantive simulation claims.
 
+## Commit results, not run output
+
+(JD, 2026-12-08: the tree held about 3,000 run dumps and finished briefs that git history already keeps.)
+
+- Raw output of a run stays untracked: `analyze-*.txt`, `pkg-*.txt`, `*.rc`, `*.err`, `nohup*.txt`, logs,
+  `progress.log`, `*.tsv.gz` and `*.jsonl` dumps. Write it under the main checkout's `data/saves/<date>-<deck>/`
+  (gitignored, and outside any worktree, so removing a worktree never deletes it). Not `/tmp/handoff/`: that is
+  cleaned when a PR merges. `audit/<deck>/FINDINGS.md` carries what is worth keeping: date, command, result and noise
+  band, the summary numbers inline, and why. Its pointer to the raw output is a local path and may go stale.
+- What may be committed under `audit/`: `FINDINGS.md`, `README.md`, `SPEC.md`, design and report `.md` files, and an
+  input that a command rereads (a fitted knobs file, a plan). Add such a file with `git add -f` if a pattern in
+  `.gitignore` catches it.
+- Briefs, handoffs and reports of finished agent tasks are removed from `rust/agents/` when their PR merges; the PR
+  text and `decklists/CHANGELOG.md` are the record. `rust/agents/` keeps the `*RULES.md` files and the live briefs. A
+  source comment that cites a brief keeps it alive until the comment is changed.
+- Removed files stay in git history: `git log --diff-filter=D -- <path>`, then `git show <commit>^:<path>`.
+
 ## Simulation and deck-analysis rules
 
 - Use the loose interaction profile, which is the CLI default. Do not use conservative or multi-profile comparisons
@@ -171,8 +188,8 @@ cargo test --release -p sim-cli realism
   decision. This includes incoming cards' model status and the paired drawn / cast / stuck-in-hand and game-shape
   breakdown. Keep preflight enabled unless diagnosing the preflight itself.
 - After every swap or package run, and every other substantive deck run, update `audit/<deck>/FINDINGS.md` with the
-  date, exact command, result and noise band, raw-output location, strengths and weaknesses, and what was tried and
-  why it helped or not. Tell JD the why along with the number.
+  date, exact command, result and noise band, the summary numbers, where the raw output is kept (a local, untracked
+  path), strengths and weaknesses, and what was tried and why it helped or not. Tell JD the why along with the number.
 - Interpret paired differences against their reported noise band. Treat an effect inside the band as no clear
   effect.
 

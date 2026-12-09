@@ -95,8 +95,8 @@ report. `--trace N` prints one game's log (the variant's with `--swap`) and exit
 ## 5. Record it
 
 After every run, update `audit/<deck>/FINDINGS.md`: the deck's living list of strengths and weaknesses and what was
-tested, with the date, the command (tiers, games, AI), the result against its noise band, where the raw output is, and
-why the swap helped or not. Tell JD the why along with the number.
+tested, with the date, the command (tiers, games, AI), the result against its noise band, the summary numbers, where the raw output is kept (the main checkout's `data/saves/`,
+untracked, see AGENTS.md "Commit results, not run output"), and why the swap helped or not. Tell JD the why along with the number.
 
 If the change is kept, write the new list with `cardgen deck <key> new-list.txt --log "Why."` (it logs the change in
 `decklists/CHANGELOG.md`), then `cardgen export`.
