@@ -93,6 +93,7 @@
 # 2026-12-08 (JD): Tymna/Thrasios and Ur-Dragon (Scion) swap four pairs so every banned card sits in the Ur-Dragon deck: Mana Crypt, Tinker and Meteor Golem (his copies, `have`) move to the Ur-Dragon deck
 # for Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust (his copies, `have`, now in the Tymna deck); Blightsteel Colossus (a `proxy` in the Tymna deck; his one copy stays in
 # the Karn, Legacy Reforged deck) is a `proxy` in the Ur-Dragon deck. Not simulated. Printing lines move with the cards; Blightsteel keeps the proxy printing it had.
+# 2026-12-08 (JD): Ur-Dragon (`scion`): Buried Alive (`proxy`, out) for Call the Spirit Dragons (his copy, `have`; no printing given yet, so its printing line waits for JD); Gix: Infernal Grasp (`proxy`, out; it stays in the Sheoldred deck) for Fatal Push (his second copy, `have`; both decks now record `copies = 2`, the first copy plays in the Emet-Selch deck; no printing given yet for this copy, so its printing line waits for JD). His choices on Opus's recommendation, not simulated.
 # A deck without `confirmed` is unconfirmed: treat its statuses as unknown.
 # Checked by `cardgen ownership --check`. Basic lands are never listed.
 # 2026-12-06 (JD): pasted the lists of the Gix, Tymna/Thrasios, Karn Legacy Reforged, Karn Gilded Guardian, Ur-Dragon, Sheoldred, Emet-Selch and Trostani decks with printings and a tag on each card. The six whose cards match the lists in `data/decks.json` (all but Sheoldred and Karn Legacy Reforged, whose pastes carry swaps not yet in the lists) have their `[deck.KEY]` sections and `data/printings/KEY.txt` rewritten from the paste (`confirmed = "2026-12-06"`; `Have`, `Getting` and no tag => `have`, `proxy` => `proxy`; `copies` is recomputed as the number of decks that have the card). The Emet-Selch proxy list of the same day is part of that paste.
@@ -216,7 +217,7 @@ have = [
   "Exsanguinate",
   "Extinguish the Light",
   "Fact or Fiction",
-  "Fatal Push",
+  { card = "Fatal Push", copies = 2 },
   { card = "Feed the Swarm", copies = 3 },
   "Forbidden Alchemy",
   "Illusions of Grandeur",
@@ -392,6 +393,7 @@ have = [
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
   "Bloodsoaked Insight // Sanguine Morass",
+  "Call the Spirit Dragons",
   "Chaos Warp",
   "City of Brass",
   { card = "Command Tower", copies = 5 },
@@ -458,7 +460,6 @@ proxy = [
   "Ancient Tomb",
   "Arid Mesa",
   "Blightsteel Colossus",
-  "Buried Alive",
   "Demonic Tutor",
   "Fierce Guardianship",
   "Flooded Strand",
@@ -789,6 +790,7 @@ have = [
   "Eldrazi Monument",
   "Faith of the Devoted",
   "Falkenrath Noble",
+  { card = "Fatal Push", copies = 2 },
   { card = "Feed the Swarm", copies = 3 },
   "Fleshbag Marauder",
   "Gix, Yawgmoth Praetor",
@@ -837,7 +839,6 @@ proxy = [
   "Fell the Profane // Fell Mire",
   "Grim Tutor",
   "Imperial Seal",
-  "Infernal Grasp",
   "Lightning Greaves",
   "Mana Vault",
   "Mox Diamond",
