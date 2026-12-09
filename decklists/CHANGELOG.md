@@ -1182,7 +1182,7 @@ Deck key `gix`, `decklists/JD/gix_discard.md`.
 - **2026-12-03 (later).** Out: Sangromancer. In: Tergrid, God of Fright // Tergrid's Lantern. JD's choice, not simulated; the registered list equals his own list again. Sangromancer => Tergrid (package pair: mana value 4 to 5): a 3/3 flier that gains 3 life for each opponent discard or creature death becomes the opponent-discard payoff (a 4/5 menace creature that puts the permanents the opponents sacrifice or discard onto your side; its back face, Tergrid's Lantern, is for a person to cast); Liliana of the Veil, Delirium Skeins, Dark Deal, Hypnotic Specter, Rankle, Aclazotz and Sword of Feast and Famine feed it. Counts: creatures 27 and 27; average mana value 2.89 to 2.91; nine cards cost 5 or more (eight before); Game Changers 8 to 9; evasive creatures 15 and 15. The incoming card is Commander-legal, mono-black and engine status Full. The Lantern policy and L9 apply to this list again (accepted 2026-12-03). Ownership: Tergrid `have` (khm 307); Bitterbloom Bearer and Liliana of the Veil (pdmu 97p) are now `have`; printings in `data/printings/gix.txt`.
 - **2026-12-01.** Out: nothing. In: nothing. Register JD's Gix, Yawgmoth Praetor discard engine with an evasive-threat backup (mono-black, Bracket 4, tiers t4-t5). Not simulated; ownership not confirmed (every card recorded as proxy; Gix himself is also in the Sheoldred deck).
 
-## Tymna the Weaver and Thrasios, Triton Hero — Artifact Combo
+## Tymna the Weaver and Esior, Wardwing Familiar — Enchantments, Replenish and the Test of Endurance
 
 Deck key `tymna_thrasios`, `decklists/JD/tymna_thrasios_combo.md`.
 
