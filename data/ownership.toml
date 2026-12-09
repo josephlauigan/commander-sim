@@ -389,6 +389,7 @@ proxy = [
 missing = []
 
 # 2026-12-06: deck key urdragon renamed to scion; ownership unchanged.
+# 2026-12-09 (JD): Karn, Legacy Reforged: Coalition Relic, Duplicant and Scroll Rack (proxies here) out for Basalt Monolith, Karn Liberated and Rings of Brighthearth. JD owns all three, but the copies are recorded `have` in the Tymna/Esior deck (`tymna_thrasios`) until that list change merges, so they are `proxy` here, PROVISIONAL: flip them to `have` when it merges.
 [deck.scion]
 confirmed = "2026-12-06"
 have = [
@@ -655,14 +656,14 @@ have = [
 ]
 proxy = [
   "All Is Dust",
+  "Basalt Monolith",
   "Batterskull",
-  "Coalition Relic",
   "Command Beacon",
-  "Duplicant",
   "Emrakul, the Exigent Doom",
   "Everflowing Chalice",
   "Expedition Map",
   "Inventors' Fair",
+  "Karn Liberated",
   "Lightning Greaves",
   "Liquimetal Torque",
   "Lotus Petal",
@@ -671,7 +672,7 @@ proxy = [
   "Mox Diamond",
   "Mystic Forge",
   "Platinum Angel",
-  "Scroll Rack",
+  "Rings of Brighthearth",
   "Sensei's Divining Top",
   "Skullclamp",
   "Solemn Simulacrum",
