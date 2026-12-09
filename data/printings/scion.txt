@@ -6,7 +6,6 @@
 1 Arzakon (mbc) 33
 1 Blightsteel Colossus (sld) 2223
 1 Bloodsoaked Insight // Sanguine Morass (mh3) 252
-1 Buried Alive (wth) 63
 1 Chaos Warp (pw24) 7
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659

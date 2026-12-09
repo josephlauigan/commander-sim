@@ -54,6 +54,23 @@ Protection from the deck:
 - **Dragonlord Ojutai** has hexproof while it is untapped. **Fierce Guardianship** is free while you control a commander.
   **Delighted Halfling** (legendary spells) and
   **Rhythm of the Wild** (every creature spell) keep spells from being countered.
+- **Call the Spirit Dragons** ({W}{U}{B}{R}{G}, enchantment): Dragons you control have indestructible, so a destroy wipe
+  (Damnation, Supreme Verdict, Wrath of God), a damage wipe (Blasphemous Act), combat damage and destroy-based removal
+  leave every Dragon you control on the battlefield. It does not stop exile, bounce (Cyclonic Rift), -X/-X (Toxic
+  Deluge), an edict or a sacrifice, and it does nothing for the non-Dragons (the mana creatures, Kiki-Jiki, Isshin,
+  Thraximundar). It is an enchantment, so enchantment removal answers it; Fierce Guardianship counters a noncreature spell that
+  would remove it, and Kyodai can make it indestructible. It is not a Dragon, so no Dragon discount
+  applies: the Incubator and the Shaman reduce Dragon spells only, and Maelstrom's mana pays only for Dragon and Omen
+  spells. Cast Scion first, then Call before the big Dragon drop.
+  - **Counters.** At your upkeep, for each colour, a +1/+1 counter on a Dragon you control of that colour. With no other
+    coloured Dragon out, all five go on Scion of the Ur-Dragon (all five colours): +5/+5 each upkeep, and the counters
+    stay when its {2} turns it into a copy. Colourless Dragons (Morophon, Scion of Draco, Summon: Bahamut) never take one.
+  - **The win.** If counters go on five different Dragons, you win. Each colour puts one counter on one Dragon, so it
+    takes five different Dragons, each able to take a different one of the five colours (one Dragon per colour). Scion of the Ur-Dragon
+    and The Ur-Dragon cover all five colours but count as one Dragon each. Black is the narrow colour: Ancient Brass
+    Dragon, Smaug the Impenetrable (black and red), Scion and The Ur-Dragon are the black Dragons. White comes from
+    Kyodai, Dragonlord Ojutai and Dragonlord Dromoka, blue from Ojutai, Niv-Mizzet and Miirym, green from Kura, Dromoka and Miirym,
+    red from most of the rest. Treat it as a late backup to the combat plan.
 
 #### Getting Scion out and making Dragons cheaper
 
@@ -78,15 +95,12 @@ never reduced except by Morophon.
 #### The reanimation package
 
 The goal is a big Dragon on the battlefield for much less than its mana cost, with the {2} on Scion as the way to put one
-in the graveyard. It is Scion's {2}, **Entomb** and **Buried Alive** (the fillers), **Reanimate**, **Animate Dead** and
+in the graveyard. It is Scion's {2} and **Entomb** (the fillers), **Reanimate**, **Animate Dead** and
 **Phyrexian Delver** (the returners), plus **Rivaz of the Claw** and **Ancient Brass Dragon**.
 
 - **Scion's {2}** puts a Dragon from the library into the graveyard (above); it needs Scion on the battlefield.
 - **Entomb** ({B}, instant): put any card from the library into the graveyard. Use it when Scion is not out, and
   at the end of an opponent's turn to leave the mana for your own turn.
-- **Buried Alive** ({2}{B}, sorcery): search your library for up to three creature cards, put them into your graveyard,
-  then shuffle. It puts up to three Dragons in the graveyard in one cast (enough for Reanimate, Animate Dead, Phyrexian
-  Delver or Rivaz to use), and the cards it bins need not be Dragons.
 - **Reanimate** ({B}, sorcery): put a creature card from a graveyard (any graveyard, including an opponent's) onto the
   battlefield under your control, and you lose life equal to its mana value.
 - **Animate Dead** ({1}{B}, Aura): returns a creature card from a graveyard under your control with -1/-0, no life
@@ -100,10 +114,10 @@ in the graveyard. It is Scion's {2}, **Entomb** and **Buried Alive** (the filler
 - **Ancient Brass Dragon** ({5}{B}{B}, a 7/6 flier): whenever it deals combat damage to a player, roll a d20; when you
   do, put any number of target creature cards with total mana value at most the result from graveyards (any of them)
   onto the battlefield under your control. It is a Dragon permanent card, so Scion's {2} can bin it: Scion becomes a
-  copy of it for the turn, and if that copy connects the d20 return happens. Buried Alive, Entomb, Reanimate and Animate
-  Dead also treat it as a target like any other Dragon.
+  copy of it for the turn, and if that copy connects the d20 return happens. Entomb, Reanimate and Animate Dead also
+  treat it as a target like any other Dragon.
 - **Rivaz of the Claw** ({1}{B}{R}) lets you cast one Dragon creature spell from your graveyard each turn, so a Dragon
-  that Scion, Entomb or Buried Alive binned can be cast instead of returned.
+  that Scion or Entomb binned can be cast instead of returned.
 
 What to bin:
 - **The Dragons that do something the turn they arrive:** Thundermaw Hellkite (1
@@ -113,7 +127,7 @@ What to bin:
   Miirym trigger on it.
 - **The Ur-Dragon** (nine mana) is the biggest swing: it puts Eminence and the attack trigger on the battlefield.
 - **Ancient Brass Dragon** (seven mana): returning it saves the seven mana, and its first hit returns more creatures.
-- **Thraximundar** ({4}{U}{B}{R}, a 6/6 haste, not a Dragon): it attacks the turn it returns and makes the defending player sacrifice a creature (two with Isshin). Entomb, Buried Alive and Gamble's discard bin it (Scion's {2} finds only Dragons), and Reanimate or Phyrexian Delver (7 life) and Animate Dead (no life) return it.
+- **Thraximundar** ({4}{U}{B}{R}, a 6/6 haste, not a Dragon): it attacks the turn it returns and makes the defending player sacrifice a creature (two with Isshin). Entomb and Gamble's discard bin it (Scion's {2} finds only Dragons), and Reanimate or Phyrexian Delver (7 life) and Animate Dead (no life) return it.
 
 Life budget (a Dragon's mana value is the life Reanimate costs):
 - **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Ganax) cost 5
@@ -126,7 +140,7 @@ Life budget (a Dragon's mana value is the life Reanimate costs):
 Graveyard hate:
 - An effect that exiles cards instead of letting them go to the graveyard turns the bin step off: the Dragon is
   exiled, so Scion does not become a copy of it either, and the return spells have nothing to return. Hold Entomb,
-  Buried Alive, Reanimate, Animate Dead and Phyrexian Delver while one is out and use the Dragons in your hand.
+  Reanimate, Animate Dead and Phyrexian Delver while one is out and use the Dragons in your hand.
 - An opponent with instant-speed graveyard exile can answer the bin in response to your return spell, and a Dragon in
   your graveyard is any player's reanimation target: bin it and return it in the same turn, not turns apart.
 
@@ -182,7 +196,7 @@ The loop was worked by hand from the Oracle text.
 - **Tinker** ({2}{U}, sorcery; banned in Commander and played here as JD's house rule) and **Blightsteel Colossus** ({12}, 11/11 trample, infect, indestructible): a backup route that needs neither all five colours nor
   the graveyard. Tap an artifact for mana (Sol Ring, Mana Crypt, a Mox), sacrifice it to Tinker and put Blightsteel onto the battlefield. It has no haste: Rhythm of the Wild (riot), Sneak Attack or a Kiki-Jiki copy gives it haste, and
   each hit gives an opponent 11 poison counters (10 lose the game), so it removes one opponent per hit; Terror of the Peaks deals 11 damage to any target as it enters. a Blightsteel drawn naturally costs the full {12} (the Dragon
-  discounts don't apply), and it can't be binned or reanimated (it is shuffled into the library instead of going to a graveyard, Entomb, Buried Alive and Gamble's discard included): it comes in through Tinker, Sneak Attack or The Ur-Dragon's attack trigger. Nothing gives it
+  discounts don't apply), and it can't be binned or reanimated (it is shuffled into the library instead of going to a graveyard, Entomb and Gamble's discard included): it comes in through Tinker, Sneak Attack or The Ur-Dragon's attack trigger. Nothing gives it
   lasting shroud: a Blightsteel that waits a turn survives exile or bounce only through Heroic Intervention (hexproof, in response) or Fierce Guardianship. Tinker also finds Urza's Incubator, Cosmic Cube, Scion of Draco and Meteor Golem.
 - **Thraximundar** ({4}{U}{B}{R}, a 6/6 with haste, a legendary Zombie Assassin and not a Dragon) is a ground threat that makes the defending player sacrifice a creature each time it attacks, and gets a +1/+1 counter whenever any player sacrifices one. Cast it, return it (Reanimate, Animate Dead, Phyrexian Delver, Ancient Brass Dragon's d20 on 7 or more), put it in with Sneak Attack ({R}) or with The Ur-Dragon's attack trigger, or cast it free with Cosmic Cube when an attacker has power 7 or more. Because it has haste, each of those lines attacks the same turn. Isshin doubles its trigger; Terror of the Peaks deals 6 as it enters; Scion of Draco gives it hexproof, lifelink and first strike. It is removal for a commander on a thin board and pressure beside the fliers, but it has no evasion, so a defender with a spare creature absorbs the edict, and it dies to the deck's own Crux of Fate in its non-Dragon mode. Scion's {2}, Eminence, Miirym, Lathliss, Ganax and the cost reducers (Morophon, Urza's Incubator, Dragonspeaker Shaman, Rivaz) treat it as a non-Dragon.
 
@@ -217,7 +231,9 @@ The loop was worked by hand from the Oracle text.
     10-power source.
   - **Protection that matters here.** Smaug the Impenetrable is indestructible and turns the damage it is dealt into that
     many Treasures. Heroic Intervention (your permanents become hexproof and indestructible) cast in response keeps every one
-    of your creatures through the damage.
+    of your creatures through the damage. With Call the Spirit Dragons out your Dragons are indestructible, so the damage
+    kills none of them; it still kills the non-Dragons you control that it covers (for example the mana creatures,
+    Dragonspeaker Shaman, Kiki-Jiki, Isshin, Meteor Golem).
 - **Gamble** ({R}, sorcery, a Game Changer): search your library for any card, put it into your hand, discard a card at
   random, then shuffle. It finds Reanimate, Animate Dead, Sneak Attack, Entomb, Fierce Guardianship or Urza's Incubator as well as a Dragon, and the card is in your hand
   at once.
@@ -234,14 +250,14 @@ and an engine (Rhystic Study, The Theorist). Keep
 mana for Fierce Guardianship or a free spell on the opponent's turn when you hold protection.
 
 **Turn 5 and after.** Scion of the Ur-Dragon as soon as you have all five colours, then its {2} before combat each turn it
-is useful: a hasty Dragon to attack, or a Dragon in the graveyard for Reanimate, Animate Dead or Phyrexian Delver. Buried
-Alive fills the graveyard when you hold a return spell and no Dragon is there yet. Cast the return spell with the budget in
+is useful: a hasty Dragon to attack, or a Dragon in the graveyard for Reanimate, Animate Dead or Phyrexian Delver. Entomb
+fills the graveyard when you hold a return spell, no Dragon is there yet and Scion is not out. Cast the return spell with the budget in
 the reanimation package in mind.
 
 **Hold up or go?** Go when the table has no sweeper in sight and you hold protection, or when an opponent is about to win.
 Hold the Dragons in hand when an opponent has shown a board wipe, and rely on Fierce Guardianship (it counters a
-noncreature wipe), Smaug the Impenetrable (indestructible, so it survives a destroy wipe) and the cheap haste
-Dragons. After a wipe, the Dragons in the graveyard are targets for Reanimate and Animate Dead.
+noncreature wipe), Call the Spirit Dragons (every Dragon you control is indestructible, so destroy and damage wipes
+miss them), Smaug the Impenetrable (indestructible, so it survives a destroy wipe) and the cheap haste Dragons. After a wipe, the Dragons in the graveyard are targets for Reanimate and Animate Dead.
 
 ### Mulligans
 
@@ -259,8 +275,8 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 - **A hand with a tutor and two mana sources is a keep:** Demonic Tutor, Vampiric Tutor and Gamble each find the
   piece you need.
 - **A hand of return spells and no way to bin a Dragon is weak.** Reanimate, Animate Dead and Phyrexian Delver need a
-  creature in a graveyard: Entomb finds one for {B}, Buried Alive finds up to three for {2}{B}, and Scion's {2} needs
-  Scion on the battlefield. Entomb, Reanimate and Animate Dead each need {B}, Buried Alive {2}{B}, Phyrexian Delver
+  creature in a graveyard: Entomb finds one for {B}, and Scion's {2} needs
+  Scion on the battlefield. Entomb, Reanimate and Animate Dead each need {B}, Phyrexian Delver
   {3}{B}{B} and Ancient Brass Dragon {5}{B}{B}, so count your black sources.
 
 | # | Hand | Call | Why |
@@ -271,8 +287,9 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 | Situation | Find | With |
 |---|---|---|
 | Seven mana and no Dragon | Terror of the Peaks or Goldspan Dragon | Demonic Tutor, Gamble or Vampiric Tutor (to the top) |
+| Dragons committed and an opponent holds a destroy or damage wipe | Call the Spirit Dragons | Demonic Tutor, Gamble or Vampiric Tutor (to the top); cast it before the wipe, as it is a sorcery-speed enchantment |
 | Opponent about to wipe | Fierce Guardianship | Vampiric Tutor (or Gamble with three or more other cards in hand), hold the mana (it is free only with a commander out) and the card |
-| Scion is out and you hold Reanimate, Animate Dead or Phyrexian Delver | The Dragon to return: Terror of the Peaks, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only), Entomb (any card, for {B}) or Buried Alive (up to three creature cards) |
+| Scion is out and you hold Reanimate, Animate Dead or Phyrexian Delver | The Dragon to return: Terror of the Peaks, Thundermaw Hellkite or Goldspan Dragon (or The Ur-Dragon with Animate Dead) | Scion's {2} (Dragons only) or Entomb (any card, for {B}) |
 | No return spell, a Dragon in hand | Reanimate or Animate Dead | Gamble or Demonic Tutor |
 | A creature with the table's best card | Swords, Path or Chaos Warp | Any tutor |
 
@@ -288,7 +305,7 @@ The first mulligan is free; after that it's a London mulligan (draw 7, bottom on
 ### Interaction
 
 - **Removal:** Swords to Plowshares, Path to Exile, Chaos Warp (any permanent, random replacement), Meteor Golem ({7}, a 3/3 artifact creature: when it enters, destroy target nonland permanent an opponent controls; Tinker, Sneak Attack, a Kiki-Jiki copy and the reanimation spells put it in cheaply).
-- **Sweepers:** Crux of Fate (its non-Dragon mode destroys every creature that is not a Dragon) and Nibelheim Aflame (a creature you control deals damage equal to its power to each other creature, yours included).
+- **Sweepers:** Crux of Fate (its non-Dragon mode destroys every creature that is not a Dragon) and Nibelheim Aflame (a creature you control deals damage equal to its power to each other creature, yours included). With Call the Spirit Dragons out, your Dragons survive both of them, and Crux's Dragon mode destroys only the opponents' Dragons.
 
 ### Matchups (Tier 5)
 
@@ -297,18 +314,18 @@ The matchup notes are expectations, not measured.
 | Opponent type | What to do |
 |---|---|
 | Fast combo (Kinnan, Yawgmoth, Zur) | Hold Fierce Guardianship; kill the commander with Swords or Path; go over the top with a hasty Dragon on turn 5 |
-| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz rebuilds; Reanimate and Animate Dead return the Dragons that died |
+| Board wipes | Keep Dragons in hand and hold Fierce Guardianship; with Call the Spirit Dragons out a destroy or damage wipe leaves your Dragons (not bounce, exile or -X/-X); Smaug the Impenetrable survives a destroy wipe, and Kyodai, flashed in, saves one other permanent from it; Rivaz rebuilds; Reanimate and Animate Dead return the Dragons that died |
 | Creature-heavy midrange | Glorybringer, Thundermaw and the Dragon-enters damage clear blockers; Crux of Fate (non-Dragon mode) clears their board but not yours; Nibelheim Aflame from a big Dragon clears the small creatures, yours too |
 | Artifact decks (Thanos, Urza, Kinnan) | Hellkite Tyrant takes their artifacts; Chaos Warp or Meteor Golem answers the key one |
 | Stax / Blood Moon | Under Blood Moon every nonbasic land makes only {R}; the seven basics (2 Forest, 2 Mountain, Island, Plains, Swamp) keep their colours, so crack a fetchland for a basic in response and lean on them, the rocks and the dorks for the other colours; cast Dromoka to dodge counterspells |
-| Graveyard hate | Keep Entomb, Buried Alive, Reanimate, Animate Dead and Phyrexian Delver in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
+| Graveyard hate | Keep Entomb, Reanimate, Animate Dead and Phyrexian Delver in hand; Scion's bin step and the return spells both depend on the graveyard, so cast the Dragons from your hand instead |
 
 ### Common mistakes
 
 - Paying nine for The Ur-Dragon when Morophon and the Incubator or the Shaman would let you cast it and the Dragons you
   hold in the same turn for less, or when Animate Dead can return it from the graveyard.
 - Casting Reanimate on a nine-drop at low life (see the life budget); use Animate Dead.
-- Casting Nibelheim Aflame with a source whose power covers your own Dragons' toughness and no Heroic Intervention or Smaug the Impenetrable to keep them: the damage kills every other creature of that toughness or less, yours included.
+- Casting Nibelheim Aflame with a source whose power covers your own Dragons' toughness and no Heroic Intervention, Call the Spirit Dragons or Smaug the Impenetrable to keep them: the damage kills every other creature of that toughness or less, yours included.
 - Casting Gamble with no other card in hand (the card it finds is the one discarded), or with Emrakul in hand to be discarded at random.
 - Casting Phyrexian Delver with no creature card in your own graveyard: its return reaches only your graveyard, so it is a 3/2.
 - Returning the Dragon that Scion is a copy of: the legend rule keeps one of the two.
@@ -341,7 +358,7 @@ The matchup notes are expectations, not measured.
 - **Mox Tantalite** ({T}: one mana of any colour; suspend 3 for {0}): suspend it on turn 1 and it is mana of any colour from turn 4,
   suspend it on turn 2 and it is mana from turn 5, with no Dragon needed, so it can supply the missing colour for Scion. Mox Jasper makes
   mana only while you control a Dragon, so it cannot cast the first Dragon.
-- **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B}, Buried Alive {2}{B},
+- **Black matters for the reanimation package** (Entomb, Reanimate, Animate Dead each need {B},
   Phyrexian Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}): 18 land sources, plus Arcane Signet, Relic of Sauron, Mox Tantalite (from turn 4) and Mox Jasper (with a Dragon).
 - **Life costs:** fetchlands, Ancient Tomb, City of Brass, Sulfurous Springs, Talisman of Curiosity and Mana Crypt (3 on a lost flip) cost life (see the life budget).
 
@@ -356,7 +373,7 @@ and Vampiric Tutor. Disclose the Dockside, Emrakul, Mana Crypt and Tinker ban wa
 Sneak Attack puts a creature from hand onto the battlefield for {R}, gives it haste, then sacrifices it at the next
 end step. Kiki-Jiki, Mirror Breaker makes a hasty temporary copy of a nonlegendary creature you control.
 
-**Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from spells that are one or more colours; banned in Commander, played here as JD's house rule) is the one non-Dragon threat, and the deck does not cast it: Sneak Attack puts it onto the battlefield for {R} with haste, so it attacks that turn, annihilator makes the defending player sacrifice six permanents (twelve with Isshin out), and with Terror of the Peaks out its entering deals 15 damage to any target. Demonic Tutor and Gamble find it to hand (cast Gamble with other cards in hand: its random discard can take Emrakul, which shuffles your graveyard into your library); Vampiric Tutor puts it on top of the library for the next draw. Hold it for Sneak Attack: 15 mana is out of reach in most games, Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life. When it is put into a graveyard from anywhere its owner shuffles their graveyard into their library, so do not bin it with Entomb or Buried Alive, and expect Sneak Attack's end-step sacrifice to shuffle your graveyard in: use Reanimate, Animate Dead and Scion's copies of binned Dragons first.
+**Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from spells that are one or more colours; banned in Commander, played here as JD's house rule) is the one non-Dragon threat, and the deck does not cast it: Sneak Attack puts it onto the battlefield for {R} with haste, so it attacks that turn, annihilator makes the defending player sacrifice six permanents (twelve with Isshin out), and with Terror of the Peaks out its entering deals 15 damage to any target. Demonic Tutor and Gamble find it to hand (cast Gamble with other cards in hand: its random discard can take Emrakul, which shuffles your graveyard into your library); Vampiric Tutor puts it on top of the library for the next draw. Hold it for Sneak Attack: 15 mana is out of reach in most games, Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life. When it is put into a graveyard from anywhere its owner shuffles their graveyard into their library, so do not bin it with Entomb, and expect Sneak Attack's end-step sacrifice to shuffle your graveyard in: use Reanimate, Animate Dead and Scion's copies of binned Dragons first.
 
 Elven Chorus
 lets you cast creatures from the library top and gives your creatures a tap-for-any-colour ability. Dockside
@@ -377,11 +394,11 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mana Crypt, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Urza's Incubator
 
-**Enchantments (5).** Animate Dead, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
+**Enchantments (6).** Animate Dead, Call the Spirit Dragons, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
 
 **Instants (7).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares, Vampiric Tutor
 
-**Sorceries (8).** Bloodsoaked Insight // Sanguine Morass, Buried Alive, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate, Tinker
+**Sorceries (7).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate, Tinker
 
 **Lands (32).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Reflecting Pool, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
 
@@ -398,7 +415,7 @@ the library onto the battlefield. Heroic Intervention gives your permanents hexp
 1 Arzakon
 1 Blightsteel Colossus
 1 Bloodsoaked Insight // Sanguine Morass
-1 Buried Alive
+1 Call the Spirit Dragons
 1 Chaos Warp
 1 City of Brass
 1 Command Tower
