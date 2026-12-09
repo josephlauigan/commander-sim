@@ -151,6 +151,15 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
    the re-run gives link or "file truncated" errors, delete that target and rebuild. Check `git status` for files the
    failed write truncated. Never report a result from a run that overlapped a full disk; tell JD which runs were lost.
 
+## Commit results, not run output
+
+(JD, 2026-12-08.) Raw run output (`analyze-*.txt`, `pkg-*.txt`, `*.rc`, `*.err`, `nohup*.txt`, logs, `*.tsv.gz`,
+`*.jsonl`) stays untracked: write it under the main checkout's `data/saves/<date>-<deck>/` (outside any worktree; not
+`/tmp/handoff/`, which is cleaned when a PR merges), and put the command, summary numbers, noise band and why into
+`audit/<deck>/FINDINGS.md`. Briefs, handoffs and reports of a finished agent task are removed
+from `rust/agents/` when its PR merges (the PR text and `decklists/CHANGELOG.md` are the record). Anything removed is in
+git history (`git log --diff-filter=D -- <path>`). Full rule: `AGENTS.md`, "Commit results, not run output".
+
 ## Opponent tiers
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
