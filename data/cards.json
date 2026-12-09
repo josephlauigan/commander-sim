@@ -36698,6 +36698,68 @@
    "spell_prio": false
   },
   {
+   "name": "Dragonlord Kolaghan",
+   "types": "C",
+   "generic": 4,
+   "pips": "BR",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "5",
+    "bomb": "6",
+    "fly": true,
+    "haste": true
+   },
+   "pow": 6,
+   "tgh": 5,
+   "bomb": 6,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "keyword",
+     "keyword": "haste",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": true
+     }
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "flying",
+    "haste"
+   ],
+   "subtypes": [
+    "dragon",
+    "elder"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BR",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Whenever an opponent casts a creature or planeswalker spell with the same name as a card in their graveyard, that player loses 10 life."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Dragonlord Ojutai",
    "types": "C",
    "generic": 3,

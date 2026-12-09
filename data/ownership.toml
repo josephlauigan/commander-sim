@@ -389,6 +389,7 @@ proxy = [
 missing = []
 
 # 2026-12-06: deck key urdragon renamed to scion; ownership unchanged.
+# 2026-12-09 (JD): Ur-Dragon (Scion): Emrakul, the Aeons Torn (his copy, `have`; it leaves the deck and has no home in any deck, and there is no spares file) out for Dragonlord Kolaghan (`proxy`: JD owns none). The Emrakul ban waiver leaves `data/my_decks.toml`.
 [deck.scion]
 confirmed = "2026-12-06"
 have = [
@@ -409,7 +410,6 @@ have = [
   "Dragonlord Ojutai",
   "Dragonspeaker Shaman",
   "Elven Chorus",
-  "Emrakul, the Aeons Torn",
   "Entomb",
   { card = "Exotic Orchard", copies = 2 },
   "Field of the Dead",
@@ -464,6 +464,7 @@ proxy = [
   "Arid Mesa",
   "Blightsteel Colossus",
   "Demonic Tutor",
+  "Dragonlord Kolaghan",
   "Fierce Guardianship",
   "Flooded Strand",
   "Ganax, Astral Hunter",
