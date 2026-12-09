@@ -117,7 +117,7 @@ Keep a hand with three or four lands (or two lands and a Sol Ring, Mana Vault or
 - **Casting Replenish too early.** Wait for at least three or four enchantment cards, or a Saga and an Overlord with a payoff on the table. Resurgent Belief and Starfield of Nyx are the second chance.
 - **Exiling enchantments with Tymaret Calls the Dead.** The exile is optional ("may exile"): leave enchantment cards in the graveyard; exile a creature card if you want the Zombie.
 - **Milling too much with Court of Cunning.** The monarch version mills ten each upkeep: stop or choose a different target when the library is short.
-- **Paying life you do not need to** (Tymna's draw, Ripples of Undeath, shocklands, fetchlands, Mana Confluence, City of Brass) on the turns before the Test of Endurance finish.
+- **Paying life you do not need to** (Tymna's draw, Ripples of Undeath, fetchlands, Mana Confluence, City of Brass) on the turns before the Test of Endurance finish.
 - **Keeping Illusions of Grandeur instead of donating it** (see above), or casting it at under 30 life.
 - **Casting Starfield of Nyx into a sweeper**, or without a protection spell, when it turns Test of Endurance and the engines into creatures.
 - **Choosing the wrong chapter of The Cruelty of Gix** (read ahead): chapter II is a tutor and costs 3 life, chapter III reanimates a creature from any graveyard.
@@ -128,14 +128,14 @@ Keep a hand with three or four lands (or two lands and a Sol Ring, Mana Vault or
 
 ## Mana
 
-28 lands: 5 basics (1 Island, 2 Plains, 2 Swamp), 8 fetchlands (Bloodstained Mire, Flooded Strand, Marsh Flats, Misty Rainforest, Polluted Delta, Scalding Tarn, Verdant Catacombs, Windswept Heath) and 15 other nonbasic lands. Seven artifacts make mana: Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance.
+28 lands: 6 basics (2 Island, 3 Plains, 1 Swamp), 3 fetchlands (Flooded Strand, Marsh Flats, Polluted Delta) and 19 other nonbasic lands. Seven artifacts make mana: Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance.
 
-- **Colour sources (lands):** white 19, blue 19, black 19. Each colour has 11 lands that make it directly plus the 8 fetchlands, which reach all three colours while the right dual lands remain in the library. Direct: white 11 (Adarkar Wastes, City of Brass, Command Tower, Godless Shrine, Hallowed Fountain, Ishgard, Mana Confluence, Scrubland, Tundra and 2 Plains), blue 11 (Adarkar Wastes, City of Brass, Command Tower, Hallowed Fountain, Mana Confluence, Otawara, Tundra, Underground River, Underground Sea, Watery Grave, Island), black 11 (City of Brass, Command Tower, Godless Shrine, Mana Confluence, Scrubland, Underground River, Underground Sea, Watery Grave, Urborg, 2 Swamp). Hall of Heliod's Generosity makes only {C}.
+- **Colour sources (lands):** white 16, blue 15, black 14 directly; with the three fetchlands, which find a basic Plains, Island or Swamp or Raffine's Tower, white 18, blue 17, black 16. Direct: white 16 (Adarkar Wastes, Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Exotic Orchard, Ishgard, Mana Confluence, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Vault of Champions and 3 Plains), blue 15 (Adarkar Wastes, City of Brass, Command Tower, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Otawara, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River and 2 Island), black 14 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Raffine's Tower, Spire of Industry, Underground River, Urborg, Vault of Champions and 1 Swamp). Spire of Industry makes a colour only while you control an artifact, and Exotic Orchard only the colours an opposing land could make. Hall of Heliod's Generosity makes only {C}.
 - **Artifact sources:** white 3 (Arcane Signet, Chromatic Lantern, Talisman of Hierarchy), blue 3 (Arcane Signet, Chromatic Lantern, Talisman of Dominance), black 4 (those two plus both Talismans); Chrome Mox makes the colours of the card it exiles. Urborg, Tomb of Yawgmoth makes every land a Swamp, so every land taps for {B}.
 - **Pips (front face, 70 nonland cards):** white 42 across 30 cards, black 23 across 19, blue 22 across 17. White is the heaviest colour: 12 cards need {W}{W} (Archangel of Thune, Archon of Sun's Grace, Court of Grace, Elspeth Conquers Death, Enduring Innocence, Grand Abolisher, Leyline of Hope, Overlord of the Mistmoors, Return to Dust, Skyclave Apparition, Solitude, Test of Endurance), against 5 with {U}{U} and 4 with {B}{B}.
-- **Scarcest:** counting lands and artifacts, white has 22 sources (19 + 3), blue 22 (19 + 3) and black 23 (19 + 4, plus Urborg), so white and blue tie for the fewest. White is the scarcest for what it has to pay (42 pips), blue the lightest in demand (22) but needed for {U}{U} on Counterspell, Court of Cunning and the Overlord of the Floodpits. Keep a white source in every hand, then a blue one.
-- **Life from lands:** fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Adarkar Wastes and Underground River (1 per coloured mana), shocklands (2, or enter tapped), the Talismans (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn.
-- **Tapped lands:** Ishgard, the Holy See always (it makes {W}; its Faith & Grief side is a late recovery spell, and you can still play the land afterwards); shocklands unless you pay 2 life. **Otawara, Soaring City** makes {U} and can be discarded ({3}{U}, {1} less for each legendary creature you control) to return an artifact, creature, enchantment or planeswalker to its owner's hand. **Hall of Heliod's Generosity** makes only {C} and returns an enchantment card to the top of your library.
+- **Scarcest:** counting lands (fetchlands included) and artifacts, white has 21 sources (18 + 3), blue 20 (17 + 3) and black 20 (16 + 4, plus Urborg), so blue and black tie for the fewest. White is the scarcest for what it has to pay (42 pips) and blue is needed for {U}{U} on Counterspell, Court of Cunning and the Overlord of the Floodpits. Double pips come later: a model of the land base (not the engine) puts {B}{B} by turn 3 at about 76% and {U}{U} by turn 3 at about 80%. Keep a white source in every hand, then a blue one.
+- **Life from lands:** the three fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Adarkar Wastes, Caves of Koilos and Underground River (1 per coloured mana), Spire of Industry (1 per coloured mana), the Talismans (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn: tap the painlands for {C} where you can and tap City of Brass and Mana Confluence last.
+- **Tapped lands:** Ishgard, the Holy See and Raffine's Tower always (Ishgard makes {W}; its Faith & Grief side is a late recovery spell, and you can still play the land afterwards). Sea of Clouds, Vault of Champions and Morphic Pool enter untapped while two or more opponents remain; Seachrome Coast, Concealed Courtyard and Darkslick Shores enter untapped while you control two or fewer other lands, so a fourth land or later can enter tapped. **Otawara, Soaring City** makes {U} and can be discarded ({3}{U}, {1} less for each legendary creature you control) to return an artifact, creature, enchantment or planeswalker to its owner's hand. **Hall of Heliod's Generosity** makes only {C} and returns an enchantment card to the top of your library.
 
 ---
 
@@ -161,7 +161,7 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 
 **Sorceries (9).** Demonic Tutor, Diabolic Intent, Donate, Grim Tutor, Idyllic Tutor, Imperial Seal, Replenish, Resurgent Belief, Unmarked Grave
 
-**Lands (28).** Adarkar Wastes, Bloodstained Mire, City of Brass, Command Tower, Flooded Strand, Godless Shrine, Hall of Heliod's Generosity, Hallowed Fountain, Ishgard, the Holy See // Faith & Grief, Mana Confluence, Marsh Flats, Misty Rainforest, Otawara, Soaring City, Polluted Delta, Scalding Tarn, Scrubland, Tundra, Underground River, Underground Sea, Urborg, Tomb of Yawgmoth, Verdant Catacombs, Watery Grave, Windswept Heath, 1 Island, 2 Plains, 2 Swamp
+**Lands (28).** Adarkar Wastes, Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Flooded Strand, Hall of Heliod's Generosity, Ishgard, the Holy See // Faith & Grief, Mana Confluence, Marsh Flats, Morphic Pool, Otawara, Soaring City, Polluted Delta, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River, Urborg, Tomb of Yawgmoth, Vault of Champions, 2 Island, 3 Plains, 1 Swamp
 
 ## Import list (100)
 
@@ -171,17 +171,19 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Archangel of Thune
 1 Archon of Sun's Grace
 1 Baleful Strix
-1 Bloodstained Mire
 1 Bloodthirsty Conqueror
+1 Caves of Koilos
 1 Cemetery Tampering
 1 Chromatic Lantern
 1 Chrome Mox
 1 City of Brass
 1 Command Tower
+1 Concealed Courtyard
 1 Counterspell
 1 Court of Cunning
 1 Court of Grace
 1 Cyclonic Rift
+1 Darkslick Shores
 1 Demonic Tutor
 1 Diabolic Intent
 1 Donate
@@ -193,17 +195,16 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Entomb
 1 Ephemerate
 1 Esior, Wardwing Familiar
+1 Exotic Orchard
 1 Felidar Retreat
 1 Fierce Guardianship
 1 Flooded Strand
 1 Force of Negation
 1 Force of Will
 1 Gifts Ungiven
-1 Godless Shrine
 1 Grand Abolisher
 1 Grim Tutor
 1 Hall of Heliod's Generosity
-1 Hallowed Fountain
 1 Idyllic Tutor
 1 Illusions of Grandeur
 1 Imperial Seal
@@ -212,7 +213,7 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Mana Confluence
 1 Mana Vault
 1 Marsh Flats
-1 Misty Rainforest
+1 Morphic Pool
 1 Mystic Remora
 1 Mystical Tutor
 1 Orcish Bowmasters
@@ -222,19 +223,21 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Overlord of the Mistmoors
 1 Polluted Cistern // Dim Oubliette
 1 Polluted Delta
+1 Raffine's Tower
 1 Replenish
 1 Restoration Angel
 1 Resurgent Belief
 1 Return to Dust
 1 Rhystic Study
 1 Ripples of Undeath
-1 Scalding Tarn
-1 Scrubland
+1 Sea of Clouds
+1 Seachrome Coast
 1 Silence
 1 Skyclave Apparition
 1 Smothering Tithe
 1 Sol Ring
 1 Solitude
+1 Spire of Industry
 1 Spirited Companion
 1 Starfield of Nyx
 1 Swords to Plowshares
@@ -249,19 +252,15 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 The One Ring
 1 The Restoration of Eiganjo // Architect of Restoration
 1 Three Blind Mice
-1 Tundra
 1 Tymaret Calls the Dead
 1 Tymna the Weaver
 1 Underground River
-1 Underground Sea
 1 Underworld Coinsmith
 1 Unmarked Grave
 1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor
-1 Verdant Catacombs
-1 Watery Grave
-1 Windswept Heath
-1 Island
-2 Plains
-2 Swamp
+1 Vault of Champions
+2 Island
+3 Plains
+1 Swamp
 ```
