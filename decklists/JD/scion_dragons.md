@@ -157,7 +157,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   opponent damage equal to your other permanents' total mana value, then it is sacrificed. Reanimation saves the nine mana.
 - **Tinker** ({2}{U}, banned in Commander, JD's house rule) into **Blightsteel Colossus** ({12}, 11/11 trample, infect,
   indestructible): needs neither five colours nor the graveyard. Tap an artifact (Sol Ring, Mana Crypt, a Mox), then sacrifice it.
-  - No haste: Dragonlord Kolaghan, Rhythm of the Wild (riot), Sneak Attack or a Kiki-Jiki copy gives it haste. Each hit gives an opponent 11 poison
+  - No haste: Rhythm of the Wild (riot), Sneak Attack or a Kiki-Jiki copy gives it haste. Each hit gives an opponent 11 poison
     counters (10 lose), so one opponent per hit. Terror of the Peaks deals 11 as it enters.
   - Drawn naturally it costs {12} (no Dragon discounts). It cannot be binned or reanimated (it is shuffled into the library,
     Entomb and Gamble's discard included): it enters via Tinker, Sneak Attack or The Ur-Dragon's attack trigger.
@@ -176,7 +176,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 
 - **Cost 4:** Smaug the Magnificent (early hasty flier, a Treasure every upkeep); Kyodai, Soul of Kamigawa.
 - **Cost 5, the core:** Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Kura, Dragonlord Ojutai.
-- **Cost 6:** Dragonlord Kolaghan ({4}{B}{R}, 6/5 flying, haste; legendary): other creatures you control have haste. Blightsteel Colossus off Tinker, a Dragon returned by Reanimate, Animate Dead or Delver, Lathliss's 5/5 tokens and Miirym's token copies all attack that turn. Scion's {2} can bin it and copy it, so the team has haste until end of turn without casting it; it then waits in the graveyard as a return target. Kiki-Jiki cannot copy it. A black Dragon for Call the Spirit Dragons' five-colour win.
+- **Cost 6:** Dragonlord Silumgar ({4}{U}{B}, 3/5 flying, deathtouch; legendary): when it enters, gain control of target creature or planeswalker for as long as you control it. It is removal and a threat in one card: it steals the opposing combo commander or best creature (Urza, Kinnan, Zur or Yawgmoth are the deck's usual losses), and Reanimate or Animate Dead brings it back for the steal again. If it leaves the battlefield the stolen permanent returns to its owner, so keep it alive or steal something you can use at once. Kiki-Jiki cannot copy it (legendary); Scion's {2} copy does not trigger the steal (nothing enters). A black Dragon for Call the Spirit Dragons' five-colour win.
 - **Cost 7:** Smaug the Impenetrable (hasty, indestructible so it survives a destroy wipe, turns noncombat damage dealt to it
   into Treasures), Morophon, Ancient Brass Dragon.
 - **Cost 9, the finishers:** Summon: Bahamut and The Ur-Dragon (10/10 flier with Eminence and the attack draw).
@@ -192,7 +192,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   - ⚠️ **It hits your own creatures.** A power-4 source (Scion, Goldspan Dragon, Glorybringer) kills every other creature of
     toughness 4 or less: the mana creatures, Shaman, Kiki-Jiki, Isshin, Meteor Golem and the other Dragons. Toughness 5 or more
     survives: Thundermaw Hellkite, Draconic Visitor, Hellkite Tyrant, Lathliss, Miirym, Morophon, Dragonlord Dromoka,
-    Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Dragonlord Kolaghan, Blightsteel Colossus. Scion copying The Ur-Dragon
+    Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Dragonlord Silumgar, Blightsteel Colossus. Scion copying The Ur-Dragon
     is a 10-power source.
   - **Protection:** Smaug the Impenetrable, Heroic Intervention in response, or Call (Dragons only) keep creatures through it.
 - **Gamble** ({R}, sorcery, Game Changer): search for any card into hand, then discard at random, then shuffle. It finds
@@ -301,7 +301,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
+**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonlord Silumgar, Dragonspeaker Shaman, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mana Crypt, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Urza's Incubator
 
@@ -337,8 +337,8 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Dockside Extortionist
 1 Draconic Visitor
 1 Dragonlord Dromoka
-1 Dragonlord Kolaghan
 1 Dragonlord Ojutai
+1 Dragonlord Silumgar
 1 Dragonspeaker Shaman
 1 Elven Chorus
 1 Entomb
