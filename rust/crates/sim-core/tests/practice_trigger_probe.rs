@@ -1008,7 +1008,6 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "tymna_esior: Teferi, Hero of Dominaria (Activate(0), Activate(1))", // found 2026-12-09 (JD put it in the Tymna/Esior list): activations resolve without asking; cause not investigated, open for JD (not accepted).
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
