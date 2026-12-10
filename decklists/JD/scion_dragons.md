@@ -12,8 +12,8 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-batt
 >   for the return spells. Every Dragon that enters can trigger Terror of the Peaks, Miirym and Lathliss.
 > - **Packages:** cost reducers (Urza's Incubator, Dragonspeaker Shaman, Morophon), reanimation (Entomb, Reanimate, Animate
 >   Dead, Phyrexian Delver), protection (Call the Spirit Dragons, Fierce Guardianship).
-> - **Wins:** hasty Dragons in combat, Dragon-enters damage. Backups: Tinker into Blightsteel Colossus, Sneak Attack into
->   Emrakul, Call's counters, Hellkite Tyrant, Thraximundar.
+> - **Wins:** hasty Dragons in combat, Dragon-enters damage. Backups: Tinker or Sneak Attack into Blightsteel Colossus,
+>   Call's counters, Hellkite Tyrant, Thraximundar.
 > - ⚠️ **Weak to:**
 >   - exile, bounce and -X/-X sweepers (Call the Spirit Dragons stops only destroy and damage);
 >   - graveyard exile, which switches off the bin step and every return spell;
@@ -134,7 +134,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   step (Terror, Glorybringer, Thundermaw Hellkite, Goldspan Dragon).
 - **Isshin, Two Heavens as One** ({R}{W}{B}, 3/4): a trigger caused by an attacking creature happens an additional time (not a
   copy; choices are made separately). Only attack triggers count, so Scion's {2} is not doubled:
-  - The Ur-Dragon, Cosmic Cube, Emrakul's annihilator, and Scion copying any of them.
+  - The Ur-Dragon, Cosmic Cube, and Scion copying either of them.
   - Goldspan Dragon makes two Treasures per attack (its becomes-the-target trigger is not doubled), each tapping for two mana.
   - Smaug the Magnificent deals Treasure-count damage twice (the count is read as each trigger resolves).
   - He is no Dragon (no extra draw) and is legendary, so Kiki-Jiki cannot copy him.
@@ -176,6 +176,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 
 - **Cost 4:** Smaug the Magnificent (early hasty flier, a Treasure every upkeep); Kyodai, Soul of Kamigawa.
 - **Cost 5, the core:** Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Kura, Dragonlord Ojutai.
+- **Cost 6:** Dragonlord Silumgar ({4}{U}{B}, 3/5 flying, deathtouch; legendary): when it enters, gain control of target creature or planeswalker for as long as you control it. It is removal and a threat in one card: it steals the opposing combo commander or best creature (Urza, Kinnan, Zur or Yawgmoth are the deck's usual losses), and Reanimate or Animate Dead brings it back for the steal again. If it leaves the battlefield the stolen permanent returns to its owner, so keep it alive or steal something you can use at once. Kiki-Jiki cannot copy it (legendary); Scion's {2} copy does not trigger the steal (nothing enters). A black Dragon for Call the Spirit Dragons' five-colour win.
 - **Cost 7:** Smaug the Impenetrable (hasty, indestructible so it survives a destroy wipe, turns noncombat damage dealt to it
   into Treasures), Morophon, Ancient Brass Dragon.
 - **Cost 9, the finishers:** Summon: Bahamut and The Ur-Dragon (10/10 flier with Eminence and the attack draw).
@@ -191,14 +192,13 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   - ⚠️ **It hits your own creatures.** A power-4 source (Scion, Goldspan Dragon, Glorybringer) kills every other creature of
     toughness 4 or less: the mana creatures, Shaman, Kiki-Jiki, Isshin, Meteor Golem and the other Dragons. Toughness 5 or more
     survives: Thundermaw Hellkite, Draconic Visitor, Hellkite Tyrant, Lathliss, Miirym, Morophon, Dragonlord Dromoka,
-    Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Emrakul, Blightsteel Colossus. Scion copying The Ur-Dragon
+    Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Dragonlord Silumgar, Blightsteel Colossus. Scion copying The Ur-Dragon
     is a 10-power source.
   - **Protection:** Smaug the Impenetrable, Heroic Intervention in response, or Call (Dragons only) keep creatures through it.
 - **Gamble** ({R}, sorcery, Game Changer): search for any card into hand, then discard at random, then shuffle. It finds
   Reanimate, Animate Dead, Sneak Attack, Entomb, Fierce Guardianship or Urza's Incubator, not only Dragons.
   - ⚠️ **The random discard is a cost.** The found card is already in hand: with no other card, it discards what it found.
-    Give up an extra land or a Dragon a return spell can use; never spare Emrakul (discarding it shuffles your graveyard into
-    your library) or Fierce Guardianship. A discarded Thraximundar is a reanimation target.
+    Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Thraximundar is a reanimation target.
 
 ### Game plan
 
@@ -278,20 +278,12 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 ## Bracket and Rule 0
 
 - **Game Changers (7):** Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study, Vampiric Tutor.
-- **Disclose:** the Dockside Extortionist, Emrakul, Mana Crypt and Tinker ban waivers, and the mandatory Dragon-token loop.
+- **Disclose:** the Dockside Extortionist, Mana Crypt and Tinker ban waivers, and the mandatory Dragon-token loop.
 - **Buys:** none; every card not owned is proxied.
 
 ### Deployment, copies and token engines
 
 - **Sneak Attack** puts a creature from hand onto the battlefield for {R} with haste, sacrificed at the next end step.
-- **Emrakul, the Aeons Torn** ({15}, 15/15 flier, annihilator 6, protection from coloured spells; banned in Commander, JD's house
-  rule) is the one non-Dragon threat, and the deck does not cast it:
-  - Sneak Attack puts it in for {R} with haste: the defender sacrifices six permanents (twelve with Isshin); with Terror of the
-    Peaks out, entering deals 15 to any target.
-  - Demonic Tutor and Gamble find it (Gamble's random discard can take it); Vampiric Tutor puts it on top. Hold it for Sneak
-    Attack: Kiki-Jiki cannot copy it (legendary) and Reanimate would cost 15 life.
-  - ⚠️ **Graveyard shuffle:** when it hits a graveyard from anywhere, its owner shuffles their graveyard into their library. Do not
-    bin it with Entomb; Sneak Attack's end-step sacrifice shuffles yours, so use Reanimate, Animate Dead and Scion's copies first.
 - **Elven Chorus** casts creatures from the library top and gives your creatures tap-for-any-colour. **Dockside Extortionist**
   makes Treasures per opposing artifacts and enchantments. **Ragavan, Nimble Pilferer** makes a Treasure and exiles an opposing
   card after connecting.
@@ -309,7 +301,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonspeaker Shaman, Emrakul, the Aeons Torn, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
+**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonlord Silumgar, Dragonspeaker Shaman, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mana Crypt, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Urza's Incubator
 
@@ -346,9 +338,9 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Draconic Visitor
 1 Dragonlord Dromoka
 1 Dragonlord Ojutai
+1 Dragonlord Silumgar
 1 Dragonspeaker Shaman
 1 Elven Chorus
-1 Emrakul, the Aeons Torn
 1 Entomb
 1 Exotic Orchard
 1 Field of the Dead
