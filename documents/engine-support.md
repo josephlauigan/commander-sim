@@ -7,18 +7,18 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## Where the engine facts live
 
-- **Model status of every card:** `scripts/cardgen audit --mine` (the authority; `m:` in the digest can lag unexported edits).
+- **Model status of every card:** `code/scripts/cardgen audit --mine` (the authority; `m:` in the digest can lag unexported edits).
   Words: Full (hand-verified), Full-auto (compiled, not hand-verified), Approximate, Partial, Unmodeled, no record.
 - **Every known engine limit, ticket and practice gap, with the decks it reaches and its status:** `documents/engine-limits.md`.
-- **Results and per-change engine facts:** `audit/<deck>/FINDINGS.md`; deck history in `decklists/CHANGELOG.md`.
-- **AI priorities:** `data/plans/<deck>.toml`.
+- **Results and per-change engine facts:** `documents/audit/<deck>/FINDINGS.md`; deck history in `decklists/CHANGELOG.md`.
+- **AI priorities:** `code/data/plans/<deck>.toml`.
 - **How the engine works:** `documents/how-it-works.md`; practice mode: `documents/practice-mode.md`.
-- **Opponent tiers and the keys:** `data/my_decks.toml`.
+- **Opponent tiers and the keys:** `code/data/my_decks.toml`.
 
 ## State on 2026-12-03
 
 - **Liliana, the Last Hope, Emrakul, the Exigent Doom and Scuttlemutt** had no engine record before the list changes
-  (`cardgen find` on `origin/main` shows NO RECORD: they are not in its `data/cards.json`). With the list changes,
+  (`cardgen find` on `origin/main` shows NO RECORD: they are not in its `code/data/cards.json`). With the list changes,
   `cardgen export` builds a record for each from its compiled Oracle text and `cardgen audit` shows it as Partial (the
   cast, ward, exile and colour-change clauses are not all modelled). A worker built engine records for all three in three commits on the branch
   `lists-liliana-exigent-2026-12-03` (`efc8aeb6`, `98e6e291`, `83e9bce0`) and claimed Full for each. JD stopped the engine
@@ -27,10 +27,10 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
   `sim-core/tests/ai_eldrazi_monument.rs::a15_three_rounds_on_the_deck_table`) and one difference from the design (the
   Liliana emblem makes 3 Zombies, then 6, by the Oracle text).
 - **Emrakul, the Aeons Torn** (Ur-Dragon deck) is Partial per `cardgen audit`: the body and "can't be countered" are modelled; annihilator 6 is a keyword not modelled, and the status line lists the extra-turn cast trigger, protection from coloured spells and the graveyard shuffle among the clauses not built. Also,
-  `data/plans/scion.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
+  `code/data/plans/scion.toml` has no Sneak Attack rule for it. JD approved modelling annihilator and an AI rule; the work did
   not start (stopped 2026-12-03).
 - **Triskelion** left the Thraximundar list on 2026-12-03; Scuttlemutt replaced it. The engine's combo catalogue still has a
-  Mikaeus + Triskelion entry (`rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
+  Mikaeus + Triskelion entry (`code/rust/crates/sim-core/src/impls/mikaeus_trisk.rs`); it was left untouched.
 - **Karn, Legacy Reforged:** Ulamog, the Defiler, Kozilek, Butcher of Truth, Eye of Ugin and Karn, Living
   Legacy are not modelled (Urza's Incubator is modelled; its AI names Golem, not Eldrazi); see that deck's section below.
 
@@ -41,16 +41,16 @@ Deck document: `decklists/JD/gix_discard.md`.
 
 ### Header row
 
-- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `data/plans/gix.toml`; findings in `audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `code/data/plans/gix.toml`; findings in `documents/audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/gix.toml` holds the
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `code/data/plans/gix.toml` holds the
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
-- **Engine status of the list (`scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
+- **Engine status of the list (`code/scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
   Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Syr Konrad and Tombstone Stairwell (Approximate); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
-- **Varragoth, Bloodsky Sire is Partial (body only).** His record in `data/cards.json` models the 2/3 deathtouch body; Boast
+- **Varragoth, Bloodsky Sire is Partial (body only).** His record in `code/data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
 - **Liliana, the Last Hope is Full (PR #456):** her +1 (-2/-1
   until your next turn), -2 (mill two, return a creature card) and -7 emblem are card code, for the AI and for a person.
@@ -89,11 +89,11 @@ Deck document: `decklists/JD/karn_gilded_artifacts.md`.
 
 ### Header row
 
-- Key `karn_gilded`, tiers t4-t5; plan `data/plans/karn_gilded.toml`; findings `audit/karn_gilded/FINDINGS.md`
+- Key `karn_gilded`, tiers t4-t5; plan `code/data/plans/karn_gilded.toml`; findings `documents/audit/karn_gilded/FINDINGS.md`
 
 ### Section "Limits"
 
-The current model coverage is reported by `scripts/cardgen audit --mine`. The mill package includes cards awaiting
+The current model coverage is reported by `code/scripts/cardgen audit --mine`. The mill package includes cards awaiting
 hand verification or implementation; the retained plan contains no new mill priorities or lines. Karn's card-code
 decking guard (the blink choosers and his own cast) treats Laboratory Maniac and Jace on the battlefield as outlets. No performance claim is made for this list.
 
@@ -120,11 +120,11 @@ Deck document: `decklists/JD/karn_reforged_ramp.md`.
 
 ### Header row
 
-- Deck key `karn_reforged`, tiers t4-t5; findings in `audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits
+- Deck key `karn_reforged`, tiers t4-t5; findings in `documents/audit/karn_reforged/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/karn_reforged.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits
 
 ### Clause removed from the strategy intro
 
-**Every number below is a count from the list or a labelled estimate; sim results are in `audit/karn_reforged/FINDINGS.md`.**
+**Every number below is a count from the list or a labelled estimate; sim results are in `documents/audit/karn_reforged/FINDINGS.md`.**
 
 ### Sentence about the AI in the Thran Weaponry package
 
@@ -132,7 +132,7 @@ The AI loops only when it kills the last opponent, or with Clock out, or with on
 
 ### Section "Limits (what the simulator and the engine do not do)", as it stood
 
-- Sim results are in `audit/karn_reforged/FINDINGS.md`; nothing here is a measured number.
+- Sim results are in `documents/audit/karn_reforged/FINDINGS.md`; nothing here is a measured number.
 - Karn's mana is modelled to cast only artifact spells and to pay ability costs.
 - The list has no infinite line that ends the game. The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card, and the simulator plays no loop.
 - Nevinyrral's Disk is a liability without Darksteel Forge: the AI activates it when the opponents lose clearly more than we do (indestructible is counted); whether it casts or holds the Disk before the Forge is out was not checked.
@@ -151,11 +151,11 @@ Deck document: `decklists/JD/emet_selch_spells.md`.
 
 ### Header row
 
-- Deck key `emet_selch` (`thraximundar` until 2026-12-05); plan `data/plans/emet_selch.toml`; model coverage from `scripts/cardgen audit --mine`
+- Deck key `emet_selch` (`thraximundar` until 2026-12-05); plan `code/data/plans/emet_selch.toml`; model coverage from `code/scripts/cardgen audit --mine`
 
 ### Section "What the simulator cannot do yet"
 
-- **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `data/plans/emet_selch.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
+- **Emet-Selch of the Third Seat is body-only.** The engine plays a vanilla 3/4 (the record is Partial): neither his {2} discount on spells cast from the graveyard nor his once-each-turn recast when an opponent loses life exists yet, so a paired sim of this deck measures a commander that does nothing; the rest of the deck is unaffected. The deck plays the generic policy plus `code/data/plans/emet_selch.toml` (priorities for the outlets and payoffs); no AI knows when to sacrifice a creature before the end step to set up a recast. Three things belong to the build ticket: a person's kicked Bloodchief's Thirst is priced in `human/legal.rs` (`target_extra_cost`) as a raw {2}{B} on top of the base cost, so it needs the total-cost treatment the AI path already has (`cost_of_with`) once his discount exists; `impls/self_mill.rs` gives Thraximundar a bonus by name when it scores Liliana's exhaust and nothing does the same for Emet-Selch; and the AI has no rating for him when it picks what to remove.
 - **Seven new cards are Partial** (2026-12-06; each has a ticket in `documents/engine-limits.md`): Dissection Practice, Drown in the Loch (Unmodeled since the 2026-12-07 override: it has no effect, because the counter and destroy modes are not built and the invented graveyard-exile mode was removed), Ebony Charm (only its drain mode is built, after the same override), Leechridden Swamp (its compiled drain is offered, without its two-black-permanents condition; use unmeasured), Ob Nixilis, the Hate-Twisted, Rona, Sheoldred's Faithful and Vohar, Vodalian Desecrator. A paired sim of this deck measures only the cards at Full, and not the spells engine until the commander is built.
 - **Five more cards are Full-auto, which counts as below Full** (compiled, not hand-verified): Cut Down, Dark Ritual, Damnation, Read the Bones and Barrin. Misery Charm and Hazel's Nocturne are Approximate after the 2026-12-07 overrides (Misery Charm's destroy and regrow modes now carry the Cleric filter; Hazel's Nocturne returns up to two creature cards; tickets CM-misery, CM-hazel).
 - **The AI switches Liliana off only through a free sacrifice outlet.** With none she stays below 25 cards in the library and every creature that enters keeps milling two.
@@ -180,7 +180,7 @@ Deck document: `decklists/JD/sheoldred_drain.md`.
 
 ### Header row
 
-- Deck key `sheoldred`; plan `data/plans/sheoldred.toml`; model coverage from `scripts/cardgen audit --mine`
+- Deck key `sheoldred`; plan `code/data/plans/sheoldred.toml`; model coverage from `code/scripts/cardgen audit --mine`
 
 ### Clause removed from "Matchups"
 
@@ -197,15 +197,15 @@ Deck document: `decklists/JD/emiel_tokens.md`.
 
 ### Header row
 
-- deck key `emiel` (tiers t4 and t5, Bracket 4; key `trostani` until 2026-12-08); plan file `data/plans/emiel.toml`; findings in `audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- deck key `emiel` (tiers t4 and t5, Bracket 4; key `trostani` until 2026-12-08); plan file `code/data/plans/emiel.toml`; findings in `documents/audit/emiel/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
 - **The three infinite lines are not played.** Emiel + Village Bell-Ringer, Emiel + Eyeless Watcher or Kozilek's Predator + Doubling Season or Parallel Lives, and Emiel + Dionus have no combo lines (EM-L6), the AI blinks at most three times a round for each source (EM-L1), and whether blinking Dionus resets his once-a-turn untap is an open ruling (EM-L5), so a paired run measures the fair game. A person can play lines 1 and 2 (a person's blink is uncapped); line 3 is finite in the engine until the Dionus ruling, because his untap is keyed per Elf. The limits are in `documents/engine-limits.md`.
-- **The AI plays the deck from card code and a small plan, not a full strategy.** `data/plans/emiel.toml` holds the priorities for the engine cards and Emiel and the tutors' wish rows (no `[[line]]`). Card code decides when to use Gavony Township and Castle Ardenvale (an opponent's end step with the spare mana), when to populate and when Village Bell-Ringer is cast (EM-L7). Emiel pays his {G/W} whenever it can (EM-L2), which can take the green a finisher needs, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare. The AI's Aura Shards destroys only a target worth a point or more (EM-L3).
+- **The AI plays the deck from card code and a small plan, not a full strategy.** `code/data/plans/emiel.toml` holds the priorities for the engine cards and Emiel and the tutors' wish rows (no `[[line]]`). Card code decides when to use Gavony Township and Castle Ardenvale (an opponent's end step with the spare mana), when to populate and when Village Bell-Ringer is cast (EM-L7). Emiel pays his {G/W} whenever it can (EM-L2), which can take the green a finisher needs, and which creature to blink is the generic rule: there is no mana reserve for Heroic Intervention, and Austere Command's mode choice is not tuned for the deck. Black Panther's {3} move is used only at an opponent's end step with the mana to spare. The AI's Aura Shards destroys only a target worth a point or more (EM-L3).
 - **Prayer of Binding's AI:** the AI casts it in its own main phase when an opposing nonland permanent is worth exiling, and holds it otherwise; it is not cast at an opponent's end step or against a lethal attacker, and cast in response to an opposing combo it may exile a different permanent from the combo piece. It does not weigh the card it holds when choosing what to protect or what to destroy, and the opposing AI rarely aims removal at it to free that card (unmeasured).
 - **Badgermole Cub is Approximate** (hand-written in `impls/t6_green1.rs`; not accepted, put to JD): the extra {G} whenever a creature of yours is tapped for mana is modelled; "when it enters, earthbend 1" is not (the engine's creature lands revert each turn), so the earthbent land, its +1/+1 counter and Emiel's blink re-triggering it are absent.
-- **Ultima is Unmodeled** (data/card_overrides.toml; below Full, put to JD, not accepted): it is in the list for strategy. The engine has no effect that ends the turn (no exile of the stack, no skipped combat, main phase 2 or end step, no cleanup), and no effect destroys all artifacts and creatures together (the compiler had read only "destroy all creatures"), so the record has no effect and the AI never casts it; a paired run cannot measure it and the sim cannot play it. Engine work is on hold (JD, 2026-12-08); a design exists and nothing is built.
+- **Ultima is Unmodeled** (code/data/card_overrides.toml; below Full, put to JD, not accepted): it is in the list for strategy. The engine has no effect that ends the turn (no exile of the stack, no skipped combat, main phase 2 or end step, no cleanup), and no effect destroys all artifacts and creatures together (the compiler had read only "destroy all creatures"), so the record has no effect and the AI never casts it; a paired run cannot measure it and the sim cannot play it. Engine work is on hold (JD, 2026-12-08); a design exists and nothing is built.
 - **Song of the Dryads is Full:** the permanent becomes a colourless Forest land (an opponent's creature included).
 - **Awakening Zone in practice mode:** its upkeep "you may create a Spawn" is chosen for the person without a question (listed as a known gap in `practice_trigger_probe.rs`); open for JD.
 - **Teferi's Protection is Approximate** (JD's standing waiver) and Parallel Lives and Enlightened Tutor are Full-auto (compiled, not hand-verified).
@@ -223,11 +223,11 @@ Deck document: `decklists/JD/tymna_esior_replenish.md`.
 
 ### Header row
 
-- Key `tymna_esior` (`tymna_thrasios` until 2026-12-09; the commanders are Tymna the Weaver and Esior, Wardwing Familiar since 2026-12-08); plan `data/plans/tymna_esior.toml`; tiers t5-t6 are placeholders pending JD's choice
+- Key `tymna_esior` (`tymna_thrasios` until 2026-12-09; the commanders are Tymna the Weaver and Esior, Wardwing Familiar since 2026-12-08); plan `code/data/plans/tymna_esior.toml`; tiers t5-t6 are placeholders pending JD's choice
 
 ### The list of 2026-12-08 (W/U/B enchantment and Replenish deck; not simulated)
 
-Of the 42 incoming cards 19 are Full, 5 Full-auto, 1 Approximate, 12 Partial and 5 Unmodeled (the lists are in `audit/tymna_esior/FINDINGS.md`, 2026-12-08 entry). Unmodeled: Court of Cunning, Donate, Elspeth Conquers Death, Polluted Cistern // Dim Oubliette, Ripples of Undeath. Partial includes Esior (body only), Illusions of Grandeur, Leyline of Hope, Cemetery Tampering, the three Overlords, Underworld Coinsmith and Ishgard. There is no engine line for the Test of Endurance finish. Replenish and Resurgent Belief are tagged as reanimation: the AI casts them only through its reanimation logic (a creature worth four or more in the graveyard), which also returns that creature with two counters; see the FINDINGS entry. The plan file carries generic rows only (provisional). The sections below describe engine units written for the earlier Doomsday list; their cards (Fblthp, Doctor Doom, Near-Death Experience, Triskaidekaphile, the Doomsday piles) have left this deck, and the code stays in the engine for other decks and tests.
+Of the 42 incoming cards 19 are Full, 5 Full-auto, 1 Approximate, 12 Partial and 5 Unmodeled (the lists are in `documents/audit/tymna_esior/FINDINGS.md`, 2026-12-08 entry). Unmodeled: Court of Cunning, Donate, Elspeth Conquers Death, Polluted Cistern // Dim Oubliette, Ripples of Undeath. Partial includes Esior (body only), Illusions of Grandeur, Leyline of Hope, Cemetery Tampering, the three Overlords, Underworld Coinsmith and Ishgard. There is no engine line for the Test of Endurance finish. Replenish and Resurgent Belief are tagged as reanimation: the AI casts them only through its reanimation logic (a creature worth four or more in the graveyard), which also returns that creature with two counters; see the FINDINGS entry. The plan file carries generic rows only (provisional). The sections below describe engine units written for the earlier Doomsday list; their cards (Fblthp, Doctor Doom, Near-Death Experience, Triskaidekaphile, the Doomsday piles) have left this deck, and the code stays in the engine for other decks and tests.
 
 ### Lines added 2026-12-04 (modelled, not simulated)
 
@@ -249,7 +249,7 @@ Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI
 
 - Format and Rule 0: the ban waiver for Mana Crypt and Tinker, and Line 5 (Tinker) with the Tinker package and the Mana Crypt references (the lines after it were renumbered).
 - Strategy: "The plan retains a provisional turn-3 commander target; it has not been tuned for this partner list."
-- Format and Rule 0: "Necropotence is Commander-legal in the local catalog" (the guide now says "Necropotence is Commander-legal.") and "The former Cali format remains available to pool decks in `data/formats.toml`; it is not this deck's format."
+- Format and Rule 0: "Necropotence is Commander-legal in the local catalog" (the guide now says "Necropotence is Commander-legal.") and "The former Cali format remains available to pool decks in `code/data/formats.toml`; it is not this deck's format."
 
 ## Ur-Dragon
 
@@ -257,9 +257,9 @@ Deck document: `decklists/JD/scion_dragons.md`.
 
 ### Header row
 
-- Deck key `scion`, tier T5; findings in `audit/scion/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `data/plans/scion.toml`
+- Deck key `scion`, tier T5; findings in `documents/audit/scion/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/scion.toml`
 
-### Engine status of the cards in the list (`scripts/cardgen find --name NAME --full`)
+### Engine status of the cards in the list (`code/scripts/cardgen find --name NAME --full`)
 
 - **Thraximundar is Full (card code in `impls/thraximundar.rs`)** and Tiamat left the list on 2026-12-07. The plan file names Thraximundar in `bigs` and in no reanimation row, so what the AI bins or returns follows the engine's bomb-tag rule; limits L1 to L6 (accepted 2026-12-02) apply, among them that the AI's sacrifice valuation ignores the counter it gains.
 - **Isshin, Two Heavens as One is Full:** attack-caused triggers of your permanents fire twice (hand tags, compiled
@@ -270,7 +270,7 @@ Deck document: `decklists/JD/scion_dragons.md`.
 
 ### Cards changed 2026-12-08 (engine facts, after the verdict)
 
-- **In:** Mana Crypt (Full), Tinker (Full-auto, compiled and not hand-verified, so below Full), Blightsteel Colossus (Full) and Meteor Golem (Full). **Out:** Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust (all Full). The plan file names Mana Crypt in `fastmana` and `plays` and loses Avacyn's Pilgrim from `dorks` and `plays` and Talisman of Hierarchy from `plays`; it has no row for Tinker, Blightsteel or Meteor Golem, so the AI rates them generically and whether it casts Tinker for Blightsteel is untested. Mana Crypt, Tinker, Dockside Extortionist and Emrakul are the ban waivers in `data/my_decks.toml`.
+- **In:** Mana Crypt (Full), Tinker (Full-auto, compiled and not hand-verified, so below Full), Blightsteel Colossus (Full) and Meteor Golem (Full). **Out:** Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes and Return to Dust (all Full). The plan file names Mana Crypt in `fastmana` and `plays` and loses Avacyn's Pilgrim from `dorks` and `plays` and Talisman of Hierarchy from `plays`; it has no row for Tinker, Blightsteel or Meteor Golem, so the AI rates them generically and whether it casts Tinker for Blightsteel is untested. Mana Crypt, Tinker, Dockside Extortionist and Emrakul are the ban waivers in `code/data/my_decks.toml`.
 
 ### Clause removed from the commander section
 

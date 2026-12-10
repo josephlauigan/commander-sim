@@ -1,8 +1,8 @@
 # Commander pod simulator: set up Rust, build, test and run the programs.
 #
 #   make            open a shell with the environment active (same as make shell; exit to leave)
-#   make setup      install Rust (rustup) if it's missing, then the pinned toolchain (rust/rust-toolchain.toml)
-#   make build      build commander-sim, commander-practice and cardgen (release) into rust/target/release/
+#   make setup      install Rust (rustup) if it's missing, then the pinned toolchain (code/rust/rust-toolchain.toml)
+#   make build      build commander-sim, commander-practice and cardgen (release) into code/rust/target/release/
 #   make test       run the full test suite
 #   make env        print the lines that "activate" the environment: eval "$(make -s env)"
 #   make shell      open a shell with the environment active (exit to leave)
@@ -10,7 +10,7 @@
 #   make practice   practice mode in the browser (extra flags: ARGS="--port 9000")
 #   make cardgen    run cardgen:  make cardgen ARGS="audit --mine"
 #   make clean      remove the build output
-#   make ios-clean  remove the iPad app's build files (ios-shell/run.sh rebuilds them)
+#   make ios-clean  remove the iPad app's build files (code/ios-shell/run.sh rebuilds them)
 #
 # Builds, tests and runs go through a memory cap (systemd-run, 24G) where systemd is available, so a runaway can't
 # take the machine down; elsewhere (macOS) they run directly.
@@ -19,7 +19,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := shell
 
 ROOT      := $(CURDIR)
-RUST      := $(ROOT)/rust
+RUST      := $(ROOT)/code/rust
 BIN       := $(RUST)/target/release
 CARGO_BIN := $(or $(CARGO_HOME),$(HOME)/.cargo)/bin
 export PATH := $(CARGO_BIN):$(PATH)
@@ -78,5 +78,5 @@ clean:
 	cd $(RUST) && cargo clean
 
 ios-clean:
-	rm -rf ios-shell/build ios-shell/AppData ios-shell/Resources ios-shell/CommanderPractice.xcodeproj
-	@echo "Removed the iPad app build files. ios-shell/run.sh rebuilds everything."
+	rm -rf code/ios-shell/build code/ios-shell/AppData code/ios-shell/Resources code/ios-shell/CommanderPractice.xcodeproj
+	@echo "Removed the iPad app build files. code/ios-shell/run.sh rebuilds everything."

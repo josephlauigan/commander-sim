@@ -1,6 +1,6 @@
 # Practice mode
 
-An interactive, graphical way to play one of your decks against the simulator's AI opponents, so you can practise a deck without setting up a physical game. It is the `commander-practice` program (`rust/crates/practice/`) with a browser page, or a terminal client.
+An interactive, graphical way to play one of your decks against the simulator's AI opponents, so you can practise a deck without setting up a physical game. It is the `commander-practice` program (`code/rust/crates/practice/`) with a browser page, or a terminal client.
 
 ## Goals
 
@@ -19,14 +19,14 @@ An interactive, graphical way to play one of your decks against the simulator's 
 ## Starting it
 
 ```
-cd rust && cargo build --release -p practice
-rust/target/release/commander-practice                     # opens http://127.0.0.1:8765 in your browser
-rust/target/release/commander-practice --port 9000 --no-browser
-rust/target/release/commander-practice --lan               # a friend on the same network can join a two-player game
-rust/target/release/commander-practice --text --deck sauron --tier t3 [--step]   # the terminal client
+cd code/rust && cargo build --release -p practice
+code/rust/target/release/commander-practice                     # opens http://127.0.0.1:8765 in your browser
+code/rust/target/release/commander-practice --port 9000 --no-browser
+code/rust/target/release/commander-practice --lan               # a friend on the same network can join a two-player game
+code/rust/target/release/commander-practice --text --deck sauron --tier t3 [--step]   # the terminal client
 ```
 
-Other options: `--data DIR` (the card data folder, default `data/`), `--static DIR` (the page, default `rust/crates/practice/static/`), and for `--text` also `--seed`, `--seat`, `--opponents A,B,C`, `--profile` and `--ai`. Saves go to `data/saves/` and card images to `data/images/` (neither is in git). Your decks' cards show the printings in `data/printings/<deck>.txt` (in git; written by `cardgen deck` from a list with set codes): each seat sees its own deck's version of a card, a stolen permanent keeps its owner's, and several printings of one basic land take turns across the copies. Other decks, and cards without a printing, show Scryfall's usual printing.
+Other options: `--data DIR` (the card data folder, default `code/data/`), `--static DIR` (the page, default `code/rust/crates/practice/static/`), and for `--text` also `--seed`, `--seat`, `--opponents A,B,C`, `--profile` and `--ai`. Saves go to `code/data/saves/` and card images to `code/data/images/` (neither is in git). Your decks' cards show the printings in `code/data/printings/<deck>.txt` (in git; written by `cardgen deck` from a list with set codes): each seat sees its own deck's version of a card, a stolen permanent keeps its owner's, and several printings of one basic land take turns across the copies. Other decks, and cards without a printing, show Scryfall's usual printing.
 
 ## Screens
 
@@ -51,7 +51,7 @@ Other options: `--data DIR` (the card data folder, default `data/`), `--static D
 4. **Opponent's turn.**
    - **Playback:** opponents' actions play out one at a time, with Pause, Next action and 1×/2×/4× speed.
    - **Voice:** with Voice on (in the header, on by default, remembered in the browser), each opponent's move and the start of their turn is read aloud by the browser's own speech ("Kefka casts Swords to Plowshares on Sheoldred"), and playback waits for each line to finish; 2× and 4× also speak faster. Beside the button, pick the voice (any your device offers, your language first) and the speaking speed; a choice says a sample line and is remembered. A response an opponent makes (a counterspell, on anyone's turn) is read out too, and a few effects you would look up for at a table: your permanents removed ("Your Sheoldred is exiled"), a board wipe in one line ("Board wipe: 9 permanents removed, 3 of yours"), an edict that makes you sacrifice, an opponent's sacrifice, what an opponent's tutor found or where it put it, and a player eliminated. Other effects (fetched lands, triggers, mana, draws) stay in the log only. Your own moves are not read, nor history replayed on load, Undo, Try it or Skip ahead. In two-player games your friend counts as an opponent. The iPad app speaks with the silent switch on and mixes with music.
-   - **Tutors:** the log says where a tutored card went ("tutors a card into their hand", "puts a card on top of their library"). A tutor whose Oracle text reveals the card (Mystical, Worldly, Enlightened Tutor, Stoneforge Mystic, landcycling ...) names it for everyone: "Brago reveals Thassa's Oracle and puts it on top of their library". The list is `REVEALS` in `rust/crates/sim-core/src/engine/tutors.rs`; `tests/reveal_tutors.rs` checks it against Scryfall and the decks.
+   - **Tutors:** the log says where a tutored card went ("tutors a card into their hand", "puts a card on top of their library"). A tutor whose Oracle text reveals the card (Mystical, Worldly, Enlightened Tutor, Stoneforge Mystic, landcycling ...) names it for everyone: "Brago reveals Thassa's Oracle and puts it on top of their library". The list is `REVEALS` in `code/rust/crates/sim-core/src/engine/tutors.rs`; `tests/reveal_tutors.rs` checks it against Scryfall and the decks.
    - **Priority:** whenever you receive priority, playback stops. That includes every spell or ability an opponent puts on the stack and every declaration of attackers.
    - **Responding:** the stack is shown in the middle, with the priority order around the table ("Prosper · passed → Chulane · passed → You → Krenko"). You can tap lands and cast instants or activate abilities, or pass.
 5. **After the game (review).**
@@ -134,7 +134,7 @@ browser (static HTML/CSS/JS)  <-- JSON + server-sent events -->  server/ (std::n
 ### Code layout
 
 ```
-rust/crates/sim-core/src/human/      the person's seat (inert in simulations)
+code/rust/crates/sim-core/src/human/      the person's seat (inert in simulations)
   human.rs       the main-phase loop: ask, apply through the engine's own functions, tell the reason if illegal
   legal.rs       the rules check and its reasons
   mana.rs        the mana pool: tapping sources, paying costs, emptying between steps
@@ -146,7 +146,7 @@ rust/crates/sim-core/src/human/      the person's seat (inert in simulations)
   specs.rs       what a person chooses when casting a spell that resolves by its own code (targets, modes, X)
   script.rs      ScriptHuman: answers from a list, for tests and the text client
 sim-core/src/control.rs   Human, Request, Answer, Humans (who sits where)
-rust/crates/practice/src/
+code/rust/crates/practice/src/
   main.rs        options, start the server, open the browser, or run the text client
   lib.rs         the library, and practice_start(), the C entry point the iPad shell calls
   session/       one game: mod.rs (the thread, events, Undo, saves), human.rs (SessionHuman), setup.rs (seating, building the game), api_impl.rs
@@ -175,7 +175,7 @@ A game is its deck, tier, seed, seat, opponents, profile, AI mode and the list o
 
 - **Undo** stops the thread, restarts from the seed and feeds the earlier answers back without asking (the page shows those events at once), then asks live. **Try it** is "undo, then a different answer to decision n".
 - **The search tape** records the look-ahead's results during the real game and plays them back in a replay, so Undo does not search again. A mismatch ("search tape out of step") panics loudly.
-- **Saved games** are JSON (settings, seed, answers, tape, AI comparison) in `data/saves/`. The game also saves itself each time it waits on you (`autosave.json`), which is what *Continue* loads.
+- **Saved games** are JSON (settings, seed, answers, tape, AI comparison) in `code/data/saves/`. The game also saves itself each time it waits on you (`autosave.json`), which is what *Continue* loads.
 
 ### Hint and the AI comparison (shadow log)
 
@@ -209,17 +209,17 @@ Two people, each on their own computer, play two different decks of your deck fo
 
 - **When:** images load on the loading screen, before the first turn, and only for the cards in this game. That's your deck, the three opponents drawn, and the tokens and emblems those decks can make. Nothing is downloaded during play.
 - **Lookup:** names go to Scryfall 75 to a request, with the pacing (at most 10 requests a second) and descriptive User-Agent its guidelines ask for. The `all_parts` field lists the tokens a card makes.
-- **Cache:** images download at the `normal` size (488x680) into `data/images/`, with an index in `data/images/index.json` (card name to files). Cached images are reused, so a game with decks you've played before starts almost at once. `data/images/` is in `.gitignore`.
+- **Cache:** images download at the `normal` size (488x680) into `code/data/images/`, with an index in `code/data/images/index.json` (card name to files). Cached images are reused, so a game with decks you've played before starts almost at once. `code/data/images/` is in `.gitignore`.
 - **Offline, or if a download fails:** the card is drawn in the page (name, cost, type, power/toughness) and the game still starts. A card that couldn't be predicted, such as one stolen from a library, is drawn the same way if it isn't cached.
 - **Terms:** Scryfall's terms allow this for personal use; the page credits Scryfall.
 
 ### The iPad
 
-`practice` also builds as a static library exporting `practice_start(bundle_dir, app_dir, port)`, `practice_stop()` and `practice_set_lan(bool)` (`src/lib.rs`). `practice_start` copies the data bundled with the app into its writable folder when the build is new (`src/bundle.rs`; saves are never touched) and starts this same server on 127.0.0.1 in app mode. The Swift app in `ios-shell/` shows that port in a web view; its README has the build steps.
+`practice` also builds as a static library exporting `practice_start(bundle_dir, app_dir, port)`, `practice_stop()` and `practice_set_lan(bool)` (`src/lib.rs`). `practice_start` copies the data bundled with the app into its writable folder when the build is new (`src/bundle.rs`; saves are never touched) and starts this same server on 127.0.0.1 in app mode. The Swift app in `code/ios-shell/` shows that port in a web view; its README has the build steps.
 
 ## Tests
 
-`cargo test --release` in `rust/` runs them all. Practice mode's are:
+`cargo test --release` in `code/rust/` runs them all. Practice mode's are:
 
 - **Rules tests**, `sim-core/tests/play_*.rs`, driven by `ScriptHuman`: hand, mana, turn and the rules check, abilities and targets, combat, responses, choices, and each deck's card-specific choices.
 - **Session tests**, `practice/tests/session_*.rs`: events, the seat's view, Undo, saves, replay determinism (a script of answers replays to the same view after Undo and after save and load, with and without the tape), the AI comparison.

@@ -1,31 +1,30 @@
 __pycache__/
 *.tmp
-data/images/
-# generated card knowledge (the tracked files in data/knowledge/ stay tracked)
-data/knowledge/oracle.json
-data/knowledge/oracle.prev.json
-data/knowledge/sync.lock
-data/knowledge/roles.json
-data/knowledge/llm_roles.pending.jsonl
-data/knowledge/reports/
-data/knowledge/map.md
-data/knowledge/digests/
-data/knowledge/*.tmp
-data/knowledge/*.lock
-data/saves/
-rust/target/
-commander_sim/rust_sim.so
+code/data/images/
+# generated card knowledge (the tracked files in code/data/knowledge/ stay tracked)
+code/data/knowledge/oracle.json
+code/data/knowledge/oracle.prev.json
+code/data/knowledge/sync.lock
+code/data/knowledge/roles.json
+code/data/knowledge/llm_roles.pending.jsonl
+code/data/knowledge/reports/
+code/data/knowledge/map.md
+code/data/knowledge/digests/
+code/data/knowledge/*.tmp
+code/data/knowledge/*.lock
+code/data/saves/
+code/rust/target/
 
 # Claude Code: share .claude/settings.json, not the agent worktrees
 .claude/worktrees/
 .claude/settings.local.json
 
 # run output stays local (AGENTS.md, "Commit results, not run output"); `git add -f` for the rare file that is an input
-audit/**/*.rc
-audit/**/*.err
-audit/**/*.log
-audit/**/nohup*.txt
-audit/**/analyze-*.txt
-audit/**/pkg-*.txt
-audit/**/*.tsv.gz
-audit/**/*.jsonl
+documents/audit/**/*.rc
+documents/audit/**/*.err
+documents/audit/**/*.log
+documents/audit/**/nohup*.txt
+documents/audit/**/analyze-*.txt
+documents/audit/**/pkg-*.txt
+documents/audit/**/*.tsv.gz
+documents/audit/**/*.jsonl

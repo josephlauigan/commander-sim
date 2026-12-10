@@ -9,8 +9,8 @@ from a parent directory too; run the commands from the repository root (or use `
 If fetching is unavailable, state that the remote rules could not be refreshed and use the available copies.
 
 Four rules must never be missed: ask JD for approval before starting work, keep swap and package explanations
-enabled for deck decisions, simulate each owned deck only against its matched tiers in `data/my_decks.toml`, and answer
-any card, commander, deck, strategy, package or buy question from the card knowledge base (`scripts/cardgen`), not
+enabled for deck decisions, simulate each owned deck only against its matched tiers in `code/data/my_decks.toml`, and answer
+any card, commander, deck, strategy, package or buy question from the card knowledge base (`code/scripts/cardgen`), not
 from memory, ending with a `KB:` line. Details follow below.
 
 ## Ask for approval before starting work
@@ -102,15 +102,15 @@ never on engine work" (below).
 A subagent's report is a claim, not a result. Before treating delegated work as done, or reporting it to the user:
 
 1. **Read the diff** the agent made (`git diff` / `git show` in its worktree or branch), not only its summary.
-2. **Re-run the checks yourself**: `cargo test --release` in `rust/` (under the memory cap below), plus any test,
+2. **Re-run the checks yourself**: `cargo test --release` in `code/rust/` (under the memory cap below), plus any test,
    difftest or sim command the task names. Don't rely on the agent's "all tests pass".
 3. **Spot-check the claims**: for card code, compare the behaviour with the card's Oracle text; for numbers, open
    the output files the agent cites.
 4. **Merge only after the checks pass.** If something is wrong, send it back with the failing output (or fix it),
    and tell the user what was found.
 
-Agents work from brief files (`rust/agents/RULES.md`, `rust/agents/<task>.md`), keep a handoff file, and report in
-15 lines or fewer with details in `rust/agents/report-<task>.md`.
+Agents work from brief files (`code/rust/agents/RULES.md`, `code/rust/agents/<task>.md`), keep a handoff file, and report in
+15 lines or fewer with details in `code/rust/agents/report-<task>.md`.
 
 ## Running heavy commands
 
@@ -125,26 +125,26 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 ## Keep the drive from filling
 
 (JD, 2026-11-23: the root volume reached 100% and halted builds, tests and agents mid-run.) Every worktree has its own
-`rust/target`, and a release build is 40-90 GB: about 25 worktrees held over 1.2 TB.
+`code/rust/target`, and a release build is 40-90 GB: about 25 worktrees held over 1.2 TB.
 
 1. **Check before you build.** Before creating a worktree, or starting a build, a test run, a sim queue or a batch of
    agents, run `df -BG --output=avail /`. Start only if free space is at least 100 GB plus 60 GB for each new
-   `rust/target` that will build at the same time (yours and any already building): about 400 GB for the usual 4-6.
+   `code/rust/target` that will build at the same time (yours and any already building): about 400 GB for the usual 4-6.
    Short of that, free space first (rules 2-4) or run fewer at once. Below 150 GB: start nothing new and tell JD;
    running jobs may finish unless a write fails. Agent briefs that build say to run this check first and to report
    instead of building when it fails.
-2. **Remove build directories when done.** Delete a worktree's `rust/target` when its PR is merged or abandoned; an
+2. **Remove build directories when done.** Delete a worktree's `code/rust/target` when its PR is merged or abandoned; an
    adversarial copy deletes its target once its review is written. Reuse the open worktree for follow-up fixes to the
    same branch. Before `git worktree remove` on a merged worktree, check `git status --short --ignored`: it must list
-   only `rust/target/` and regenerable views (no `data/saves/`, `.jsonl`, reports or logs), because ignored files are
+   only `code/rust/target/` and regenerable views (no `code/data/saves/`, `.jsonl`, reports or logs), because ignored files are
    deleted with the tree. Then run `git worktree prune`.
 3. **Scratch space belongs to its author.** A `CARGO_TARGET_DIR` or cache directory (for example
    `~/.cache/<name>-target`) that an agent or session creates is deleted by it when its work ends; briefs that set one
    say so. Trace sets, gate recordings (`/tmp/handoff/gates`) and logs under `/tmp/handoff` are removed by their author
    once the PR they support is merged and their results are logged (decisions log, FINDINGS or the PR text).
-4. **Making room.** You may delete regenerable build output: a `rust/target` or `~/.cache/*-target` that no running
+4. **Making room.** You may delete regenerable build output: a `code/rust/target` or `~/.cache/*-target` that no running
    session, agent or queue uses (check `pgrep -af 'cargo|rustc'` and the worktree's owner). Never delete source,
-   branches, unmerged work, `data/saves/`, sim or LLM outputs, the main checkout's data, or another author's logs and
+   branches, unmerged work, `code/data/saves/`, sim or LLM outputs, the main checkout's data, or another author's logs and
    recordings without JD's yes. Tell JD what was deleted and how much was freed.
 5. **A full disk is not a test result.** "No space left on device", an empty or truncated log, a missing handoff or gate
    file, or exit 101 with no test counts is an infrastructure failure: stop, free space, and re-run the failed step. If
@@ -154,17 +154,17 @@ Exit code 137 means the cap was hit: treat it as a memory bug, not a flake.
 ## Commit results, not run output
 
 (JD, 2026-12-08.) Raw run output (`analyze-*.txt`, `pkg-*.txt`, `*.rc`, `*.err`, `nohup*.txt`, logs, `*.tsv.gz`,
-`*.jsonl`) stays untracked: write it under the main checkout's `data/saves/<date>-<deck>/` (outside any worktree; not
+`*.jsonl`) stays untracked: write it under the main checkout's `code/data/saves/<date>-<deck>/` (outside any worktree; not
 `/tmp/handoff/`, which is cleaned when a PR merges), and put the command, summary numbers, noise band and why into
-`audit/<deck>/FINDINGS.md`. Briefs, handoffs and reports of a finished agent task are removed from `rust/agents/`
+`documents/audit/<deck>/FINDINGS.md`. Briefs, handoffs and reports of a finished agent task are removed from `code/rust/agents/`
 when its PR merges, and a swap proposal or design doc under `documents/` likewise, unless data, source, a ledger or a
 rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the record). Anything removed is in git history
 (`git log --diff-filter=D -- <path>`). Full rule: `AGENTS.md`, "Commit results, not run output".
 
 ## Opponent tiers
 
-Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
-also exported to `data/decks.json`). The eight live decks:
+Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
+also exported to `code/data/decks.json`). The eight live decks:
 - sheoldred t3-t4 (band 2);
 - emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
@@ -174,7 +174,7 @@ also exported to `data/decks.json`). The eight live decks:
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
 - gix t4-t5 (Gix discard engine with evasive backup, registered 12/01).
 
-Keys that are no longer in `data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
+Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
 - yshtola was t5 (band 1);
 - arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused; the key itself was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`, and `--deck arzakon` gets only the generic unknown-deck error);
@@ -204,26 +204,26 @@ off): before the run, the model status of each swapped-in card (Full ... Unmodel
 after it, the swapped cards' drawn / cast / average round / stuck-in-hand numbers for both lists, and the game
 shape (win, survival, how it wins and dies, plan timing, commander removals, mana and hand at turns 4 and 8). It
 costs no extra games and the `delta` line is unchanged. Never pass `--no-explain` for a deck decision. After every
-run, update `audit/<deck>/FINDINGS.md`, the deck's living list of strengths and weaknesses and what was tested
+run, update `documents/audit/<deck>/FINDINGS.md`, the deck's living list of strengths and weaknesses and what was tested
 (with why it helped or not), and tell JD the why along with the number.
 
 ## Check every swap before proposing it
 
 Before you propose a card for one of JD's decks (or test, model or buy-advise it), check all three, and say so:
 
-1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `data/scryfall_cache.json`, or
+1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `data/decks.json` (Yoshimaru/Tymna is W/B; Sheoldred is mono-B).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Yoshimaru/Tymna is W/B; Sheoldred is mono-B).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
-   `data/decks.json`; FINDINGS files can name cards that have since left.
+   `code/data/decks.json`; FINDINGS files can name cards that have since left.
 
 ## Recommend packages, not loose cards
 
 (JD, 2026-11-22.) Decks run their strategy through packages: cards that do one job together (an engine with its
 payoffs, enablers and tutors; a combo with its protection; an answer suite; a mana-base change). Recommend at that level.
 
-1. Start from the deck's plan (its guide in `decklists/`, its `data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
+1. Start from the deck's plan (its guide in `decklists/`, its `code/data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
    name its packages before naming any card.
 2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck,
    buy); each card out with the job lost and why it was chosen (evidence, proxy or not owned, a weaker sub-plan); the
@@ -233,7 +233,7 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    land, and no count the plan relies on changes. Say so for that pair. Any other pairing belongs to a package or plan
    change, proposed as one, with what the deck loses.
 4. Choose cuts by job first, then by evidence or ownership: cut proxy or not-owned cards first, an owned card only for a
-   true upgrade (JD, 11-06; standing rule since 11-22). Read `data/ownership.toml` when it exists and the deck is
+   true upgrade (JD, 11-06; standing rule since 11-22). Read `code/data/ownership.toml` when it exists and the deck is
    marked confirmed there; otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
@@ -260,11 +260,11 @@ the catalog tools, not memory (approach, data and limits: `documents/card-knowle
 hypothetical or new decks, decks JD does not own, and card facts (commander eligibility, legality, colour identity,
 what a card does). This adds to the rules above and overrides none of them (approval, swap checks, packages, tiers,
 explain, FINDINGS). Steps 1-4 are read-only investigation: `map` and `digest` also rewrite their own gitignored view
-file (even with `--stdout`), and nothing else is written. Below, `cardgen` means `scripts/cardgen`: it runs this
+file (even with `--stdout`), and nothing else is written. Below, `cardgen` means `code/scripts/cardgen`: it runs this
 checkout's binary, else the main checkout's, and never builds (if it exits 1, the binary is not built: that is "KB
 unavailable" in step 6, and a build needs JD's approval).
 
-Claude Code hooks (`.claude/settings.json`, `scripts/hooks/kb_guard.py`) add a reminder to card questions and, when the
+Claude Code hooks (`.claude/settings.json`, `code/scripts/hooks/kb_guard.py`) add a reminder to card questions and, when the
 turn ends, check once for a KB query and a closing `KB:` line. The check runs after the answer was shown: if it asks for
 a correction, post one that says what changed, ending with the `KB:` line. Details of the check:
 - Only queries made in this session or by Agent-tool subagents count; queries by herdr or Sol workers do not (they run
@@ -306,7 +306,7 @@ How the flags mislead if read carelessly:
 - `?` = role tags not reviewed yet (about the tags, not the card); a `rules-only` table has many. No role = no rule
   matched.
 - `k:N` counts FINDINGS lines (commander shorthand included): read `find --full` before citing one, and check
-  `data/decks.json`, because FINDINGS can name cards that have since left a list.
+  `code/data/decks.json`, because FINDINGS can name cards that have since left a list.
 - `BAN` or `NL` (section A can show them): not Commander-legal; never propose the card; tell JD.
 - An error naming `bulk-sync`, `roles` or `export` (no catalog, no or stale role table, engine status unavailable):
   stop and report it. Do not run them in a recommendation: in a worktree they can write the main checkout's data,

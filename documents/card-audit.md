@@ -372,7 +372,7 @@ scry/surveil/card selection count as nothing or as plain draws, and planeswalker
 | Wispdrinker Vampire | Modeled | tags: `pow=2 tgh=4 fly wisp` |
 | Wurmcoil Engine | Modeled | tags: `pow=6 dt lifelink wurmcoil` |
 
-## Jodah rework candidates (not in the list; audit/jodah, 10-09)
+## Jodah rework candidates (not in the list; documents/audit/jodah, 10-09)
 
 | Card | Status | Notes |
 |---|---|---|
