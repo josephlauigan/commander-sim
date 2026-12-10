@@ -70,6 +70,20 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(layout.sibling(split, "audit"), split / "documents/audit")
             self.assertEqual(self.shell("layout_sibling", split, "audit"), split / "documents/audit")
 
+    def test_a_stray_audit_folder_in_code_does_not_flip_a_split_checkout_to_flat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            split = Path(tmp) / "split"
+            (split / "code/data").mkdir(parents=True)
+            (split / "decklists").mkdir()
+            for stray in ("audit", "documents", "decklists"):
+                (split / "code" / stray).mkdir()
+            code = split / "code"
+            self.assertEqual(layout.repo_root(split), split)
+            self.assertEqual(self.shell("layout_repo_root", split), split)
+            self.assertEqual(layout.sibling(split, "audit"), split / "documents/audit")
+            self.assertEqual(self.shell("layout_sibling", split, "audit"), split / "documents/audit")
+            self.assertEqual(layout.code_root(code), code)
+
     def test_empty_path_is_refused_by_the_shell_resolver(self):
         for function in ("layout_code_root", "layout_repo_root"):
             self.assertNotEqual(subprocess.run(

@@ -74,15 +74,21 @@ pub fn find_code_root(start: &Path, accept: impl Fn(&Path) -> bool) -> Option<Pa
     None
 }
 
-/// the layout is flat when `decklists/`, `audit/` or `documents/` sits in `C`
+/// a folder named `code` with `decklists/` beside it is the split checkout's code root; a stray `code/audit`,
+/// `code/documents` or `code/decklists` (a run started from `code/`) cannot turn it flat
+fn is_split(code: &Path) -> bool {
+    code.file_name().is_some_and(|n| n == "code") && parent_of(code).join("decklists").is_dir()
+}
+
+/// the layout is flat when `decklists/`, `audit/` or `documents/` sits in `C` (and `C` is not a split code root)
 fn is_flat(code: &Path) -> bool {
-    ["decklists", "audit", "documents"].iter().any(|n| code.join(n).is_dir())
+    !is_split(code) && ["decklists", "audit", "documents"].iter().any(|n| code.join(n).is_dir())
 }
 
 /// a folder that sits beside `data/` (flat) or beside `code/` (split)
 fn sibling(code: &Path, name: &str) -> PathBuf {
     let flat = code.join(name);
-    if flat.is_dir() { flat } else { parent_of(code).join(name) }
+    if !is_split(code) && flat.is_dir() { flat } else { parent_of(code).join(name) }
 }
 
 /// the deck lists: `C/decklists` if it exists, else `parent(C)/decklists`
@@ -194,6 +200,17 @@ mod tests {
         assert_eq!(audit(&s.join("code")), s.join("documents").join("audit"));
         let _ = fs::remove_dir_all(&r);
         let _ = fs::remove_dir_all(&s);
+    }
+
+    #[test]
+    fn a_stray_folder_in_code_does_not_turn_a_split_checkout_flat() {
+        let r = scratch("split-stray");
+        dirs(&r, &["code/data", "decklists", "code/audit", "code/documents"]);
+        let c = code_root(&r);
+        assert_eq!(repo_root(&c), r);
+        assert_eq!(audit(&c), r.join("documents").join("audit"));
+        assert_eq!(documents(&c), r.join("documents"));
+        let _ = fs::remove_dir_all(&r);
     }
 
     #[test]

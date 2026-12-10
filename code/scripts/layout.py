@@ -7,7 +7,14 @@ def code_root(path):
     return root / "code" if (root / "code/data").is_dir() else root
 
 
+def is_split(root):
+    # a folder named code with decklists/ beside it is the split checkout's code root: a stray code/audit must not flip it
+    return root.name == "code" and (root.parent / "decklists").is_dir()
+
+
 def is_flat(root):
+    if is_split(root):
+        return False
     return any((root / name).is_dir() for name in ("decklists", "audit", "documents"))
 
 
@@ -18,7 +25,7 @@ def repo_root(path):
 
 def sibling(path, name):
     root = code_root(path)
-    if (root / name).is_dir() or (name == "audit" and is_flat(root)):
+    if not is_split(root) and ((root / name).is_dir() or (name == "audit" and is_flat(root))):
         return root / name
     return root.parent / ("documents/audit" if name == "audit" else name)
 
