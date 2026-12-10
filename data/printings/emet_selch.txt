@@ -24,7 +24,6 @@
 1 Dimir Signet (rav) 260
 1 Dismember (tsr) 322
 1 Dissection Practice (sos) 79
-1 Donate (uds) 31
 1 Dralnu, Lich Lord (tsp) 237
 1 Drown in the Loch (sld) 1790
 1 Drowned Catacomb (trc) 525
@@ -38,7 +37,6 @@
 1 Forbidden Alchemy (isd) 55
 1 Go for the Throat (fdc) 100
 1 Hazel's Nocturne (blb) 97
-1 Illusions of Grandeur (ice) 79
 1 Intuition (tmp) 70
 8 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
