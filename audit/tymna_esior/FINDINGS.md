@@ -1,6 +1,6 @@
-# Tymna/Esior (key `tymna_thrasios`): findings
+# Tymna/Esior (key `tymna_esior`; `tymna_thrasios` until 2026-12-09): findings
 
-Key `tymna_thrasios` since 2026-11-29: JD's Tymna/Thrasios partner list replaced the Arzakon Cali list under this key, so the entries dated before 2026-11-29 below describe the old Arzakon list. That deck had key `arzakon` since 2026-11-23; it was `kyodai` (and `thanos` until 2026-11-22). Commander Arzakon since 2026-11-23 (Kyodai, Soul of Kamigawa from 2026-11-22 to 2026-11-23, then in the 99 until 2026-11-23, when he left the list)
+Key `tymna_esior` since 2026-12-09 (it was `tymna_thrasios` from 2026-11-29; the key seeds the shuffle, so seeded results differ from earlier runs at the same seed). JD's Tymna/Thrasios partner list replaced the Arzakon Cali list under this key, so the entries dated before 2026-11-29 below describe the old Arzakon list. That deck had key `arzakon` since 2026-11-23; it was `kyodai` (and `thanos` until 2026-11-22). Commander Arzakon since 2026-11-23 (Kyodai, Soul of Kamigawa from 2026-11-22 to 2026-11-23, then in the 99 until 2026-11-23, when he left the list)
 
 The deck's living list of strengths and weaknesses and what was tested.
 

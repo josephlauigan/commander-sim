@@ -1,4 +1,4 @@
-# Gix, Yawgmoth's Bastard discard engine: findings (living file)
+# Gix, Yawgmoth Praetor (key `gix`): findings (living file)
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tested and why. No paired run or
 sim has been made for this list yet, so there are no numbers here; the sections below record what is unmeasured and what

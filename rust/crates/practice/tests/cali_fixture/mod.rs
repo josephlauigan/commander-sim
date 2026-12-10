@@ -20,7 +20,7 @@ pub fn data() -> &'static Path {
         }
         let mut doc: serde_json::Value =
             serde_json::from_slice(&std::fs::read(real.join("decks.json")).unwrap()).unwrap();
-        let deck = doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_thrasios").unwrap();
+        let deck = doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_esior").unwrap();
         deck["format"] = "cali".into();
         std::fs::write(dir.join("decks.json"), serde_json::to_vec(&doc).unwrap()).unwrap();
         dir

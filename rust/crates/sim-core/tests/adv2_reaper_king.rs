@@ -64,7 +64,7 @@ fn activate(g: &mut Game, pod: PermId) {
 }
 
 fn oracle_position(fodder: &str, rest: &[&str]) -> (Game, PermId) {
-    let mut g = game("tymna_thrasios"); // exercise the changed Pod in another deck
+    let mut g = game("tymna_esior"); // exercise the changed Pod in another deck
     let pod = perm(&mut g, P0, "Birthing Pod");
     perm(&mut g, P0, fodder);
     lands(&mut g, P0, "Forest", 2, false);

@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
 pub const FILES: [(&str, &str, &str); 8] = [
     ("sheoldred", "JD", "sheoldred_drain.md"),
-    ("emet_selch", "JD", "emet_selch_sacrifice.md"),
-    ("tymna_thrasios", "JD", "tymna_thrasios_combo.md"),
+    ("emet_selch", "JD", "emet_selch_spells.md"),
+    ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
     ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
@@ -22,7 +22,7 @@ pub const FILES: [(&str, &str, &str); 8] = [
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["sheoldred", "emet_selch", "tymna_thrasios", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"];
+    ["sheoldred", "emet_selch", "tymna_esior", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -210,10 +210,11 @@ pub fn structural_problems(cards: &[String], commander: &str, size: usize) -> Ve
     probs
 }
 
-/// Retired spelling of JD's current deck key.
+/// Retired spellings of JD's current deck keys. An exact match: `tymna_thrasios_retired` (a test seat) is not refused.
 pub fn refused_key(key: &str) -> Option<&'static str> {
     match key {
         "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
+        "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         _ => None,
     }
 }
@@ -227,6 +228,14 @@ mod tests {
         let txt =
             "# X\n\n## Import list\n\n```\n1 Sol Ring\n3 Island\n1 Counterspell\n```\n\n## Notes\n```\n1 Nope\n```";
         assert_eq!(parse_import_list(txt).unwrap(), ["Sol Ring", "Island", "Island", "Island", "Counterspell"]);
+    }
+
+    #[test]
+    fn renamed_keys_are_refused_and_the_retired_seat_is_not() {
+        assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
+        assert!(refused_key("urdragon").unwrap().contains("use --deck scion"));
+        assert_eq!(refused_key("tymna_thrasios_retired"), None);
+        assert_eq!(refused_key("tymna_esior"), None);
     }
 
     #[test]

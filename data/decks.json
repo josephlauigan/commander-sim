@@ -607,7 +607,7 @@
   },
   {
    "key": "scion",
-   "name": "Ur-Dragon",
+   "name": "Scion",
    "commander": "Scion of the Ur-Dragon",
    "ident": "WUBRG",
    "tiers": [
@@ -829,7 +829,7 @@
    ]
   },
   {
-   "key": "tymna_thrasios",
+   "key": "tymna_esior",
    "name": "Tymna/Esior",
    "commander": "Tymna the Weaver",
    "commander2": "Esior, Wardwing Familiar",

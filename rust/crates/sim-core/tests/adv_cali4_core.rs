@@ -125,9 +125,9 @@ fn adv1b_real_data_every_deck_plays_commanders_profile_except_the_cali_decks() {
     }
     assert_eq!(cali_seen, 0, "the owned decks now all default to Commander");
     // Preserve the Cali profile check with explicit test metadata.
-    e.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
-    assert_eq!(e.format_of("tymna_thrasios").key, "cali");
-    assert_eq!(e.format_of("tymna_thrasios").ai, CALI);
+    e.decks.get_mut("tymna_esior").unwrap().format = Some("cali".into());
+    assert_eq!(e.format_of("tymna_esior").key, "cali");
+    assert_eq!(e.format_of("tymna_esior").ai, CALI);
     // a key that is no deck: Commander
     assert_eq!(e.format_of("no-such-deck").ai, TableAi::COMMANDER);
     assert_eq!(Format::commander().ai, TableAi::COMMANDER);

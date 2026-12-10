@@ -147,7 +147,7 @@ The AI loops only when it kills the last opponent, or with Clock out, or with on
 
 ## Emet-Selch
 
-Deck document: `decklists/JD/emet_selch_sacrifice.md`.
+Deck document: `decklists/JD/emet_selch_spells.md`.
 
 ### Header row
 
@@ -219,15 +219,15 @@ Deck document: `decklists/JD/emiel_tokens.md`.
 
 ## Tymna/Esior
 
-Deck document: `decklists/JD/tymna_thrasios_combo.md`.
+Deck document: `decklists/JD/tymna_esior_replenish.md`.
 
 ### Header row
 
-- Key `tymna_thrasios` (the commanders are Tymna the Weaver and Esior, Wardwing Familiar since 2026-12-08); plan `data/plans/tymna_thrasios.toml`; tiers t5-t6 are placeholders pending JD's choice
+- Key `tymna_esior` (`tymna_thrasios` until 2026-12-09; the commanders are Tymna the Weaver and Esior, Wardwing Familiar since 2026-12-08); plan `data/plans/tymna_esior.toml`; tiers t5-t6 are placeholders pending JD's choice
 
 ### The list of 2026-12-08 (W/U/B enchantment and Replenish deck; not simulated)
 
-Of the 42 incoming cards 19 are Full, 5 Full-auto, 1 Approximate, 12 Partial and 5 Unmodeled (the lists are in `audit/tymna_thrasios/FINDINGS.md`, 2026-12-08 entry). Unmodeled: Court of Cunning, Donate, Elspeth Conquers Death, Polluted Cistern // Dim Oubliette, Ripples of Undeath. Partial includes Esior (body only), Illusions of Grandeur, Leyline of Hope, Cemetery Tampering, the three Overlords, Underworld Coinsmith and Ishgard. There is no engine line for the Test of Endurance finish. Replenish and Resurgent Belief are tagged as reanimation: the AI casts them only through its reanimation logic (a creature worth four or more in the graveyard), which also returns that creature with two counters; see the FINDINGS entry. The plan file carries generic rows only (provisional). The sections below describe engine units written for the earlier Doomsday list; their cards (Fblthp, Doctor Doom, Near-Death Experience, Triskaidekaphile, the Doomsday piles) have left this deck, and the code stays in the engine for other decks and tests.
+Of the 42 incoming cards 19 are Full, 5 Full-auto, 1 Approximate, 12 Partial and 5 Unmodeled (the lists are in `audit/tymna_esior/FINDINGS.md`, 2026-12-08 entry). Unmodeled: Court of Cunning, Donate, Elspeth Conquers Death, Polluted Cistern // Dim Oubliette, Ripples of Undeath. Partial includes Esior (body only), Illusions of Grandeur, Leyline of Hope, Cemetery Tampering, the three Overlords, Underworld Coinsmith and Ishgard. There is no engine line for the Test of Endurance finish. Replenish and Resurgent Belief are tagged as reanimation: the AI casts them only through its reanimation logic (a creature worth four or more in the graveyard), which also returns that creature with two counters; see the FINDINGS entry. The plan file carries generic rows only (provisional). The sections below describe engine units written for the earlier Doomsday list; their cards (Fblthp, Doctor Doom, Near-Death Experience, Triskaidekaphile, the Doomsday piles) have left this deck, and the code stays in the engine for other decks and tests.
 
 ### Lines added 2026-12-04 (modelled, not simulated)
 

@@ -24,7 +24,7 @@ pub fn cali_engine() -> Arc<Engine> {
     E.get_or_init(|| {
         let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let mut e = Engine::load(&data).expect("load the card data");
-        e.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        e.decks.get_mut("tymna_esior").unwrap().format = Some("cali".into());
         Arc::new(e)
     })
     .clone()

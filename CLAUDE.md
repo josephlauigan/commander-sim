@@ -164,14 +164,28 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 ## Opponent tiers
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
-also exported to `data/decks.json`): yshtola t5 (band 1); arzakon t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused);
-yoshimaru t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaces thrasios); emet_selch t3-t4 (UB sacrifice and recursion list, registered 11/26; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused); emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused); gix t4-t5 (Gix discard engine with evasive backup, registered 12/01); sheoldred t3-t4 (band 2;
-ghave retired 11/02); cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck, its list stays only as a
-test seat, its card code stays in the engine; veyran retired 11/01); scion t5 (new Dragons list 11/13; the old Ur-Dragon
-list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused); scion_retired retired 10/30 (test seat only); thrasios retired 11/21 (the Tymna/Thrasios Doomsday list stays only as a test seat, its card code
-stays in the engine); aragorn retired 11/15
-(Kefka and Sauron had been merged into it, both keys retired 11/06; its list stays only as a test seat, its card code
-stays in the engine); karn retired 11/05; Avery's alela and galadriel no longer tracked 11/06.
+also exported to `data/decks.json`). The eight live decks:
+- sheoldred t3-t4 (band 2);
+- emet_selch t3-t4 (UB sacrifice and recursion list, registered 11/26; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused);
+- tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
+- scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
+- karn_gilded t4-t5;
+- karn_reforged t4-t5;
+- emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
+- gix t4-t5 (Gix discard engine with evasive backup, registered 12/01).
+
+Keys that are no longer in `data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
+and the card code stays in the engine):
+- yshtola was t5 (band 1);
+- arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused);
+- yoshimaru was t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaced thrasios);
+- ghave retired 11/02;
+- cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck); veyran retired 11/01;
+- scion_retired retired 10/30 (test seat only);
+- thrasios retired 11/21 (the Tymna/Thrasios Doomsday list);
+- aragorn retired 11/15 (Kefka and Sauron had been merged into it, both keys retired 11/06);
+- karn retired 11/05; Avery's alela and galadriel no longer tracked 11/06.
+
 `--pool all`, `--all-decks`, `--analyze`,
 swap runs and `searchtest` use only those tiers; `--deck X --pool tN` outside them is refused. Report averages over
 the deck's own tiers (label them, e.g. "over t1-t3"). Use `--any-tier` only when JD asks for it. `--calibrate` is unchanged.

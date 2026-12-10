@@ -119,7 +119,7 @@ fn texts_for_a_commander_request_are_as_before() {
         (
             json!({"deck": "nope", "tier": tier}),
             "",
-            "deck: one of sheoldred, emet_selch, tymna_thrasios, scion, karn_gilded, karn_reforged, emiel, gix"
+            "deck: one of sheoldred, emet_selch, tymna_esior, scion, karn_gilded, karn_reforged, emiel, gix"
                 .into(),
         ),
         (json!({"deck": deck, "tier": "t9"}), "", "tier: one of t0, t1, t2, t3, t4, t5, t6".into()),
@@ -535,7 +535,7 @@ fn terminal_arguments() {
         vec!["--text", "--seat", ""],
         vec!["--text", "--seat"],
         vec!["--text", "--format"],
-        vec!["--text", "--deck", "tymna_thrasios", "--format"],
+        vec!["--text", "--deck", "tymna_esior", "--format"],
     ] {
         let (code, _, err) = run(&args);
         assert_eq!(code, 2, "{args:?}: {err}");
@@ -543,24 +543,24 @@ fn terminal_arguments() {
     }
     // a value that parses but the session refuses: exit 1 and the session's text, nothing played
     for (args, want) in [
-        (vec!["--text", "--deck", "tymna_thrasios", "--format", "nope"], "unknown format \"nope\": one of "),
+        (vec!["--text", "--deck", "tymna_esior", "--format", "nope"], "unknown format \"nope\": one of "),
         (
-            vec!["--text", "--deck", "tymna_thrasios", "--format", "commander"],
-            "tymna_thrasios cannot be played at a Commander table",
+            vec!["--text", "--deck", "tymna_esior", "--format", "commander"],
+            "tymna_esior cannot be played at a Commander table",
         ),
-        (vec!["--text", "--deck", "tymna_thrasios", "--format", "Cali"], "unknown format \"Cali\""),
-        (vec!["--text", "--deck", "tymna_thrasios", "--format="], "unknown format \"\""),
-        (vec!["--text", "--deck", "tymna_thrasios", "--tier", "t5", "--seat", "3"], "seat is 1 to 2"),
-        (vec!["--text", "--deck", "tymna_thrasios", "--tier", "t5", "--seat", "0"], "seat is 1 to 2"),
+        (vec!["--text", "--deck", "tymna_esior", "--format", "Cali"], "unknown format \"Cali\""),
+        (vec!["--text", "--deck", "tymna_esior", "--format="], "unknown format \"\""),
+        (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "3"], "seat is 1 to 2"),
+        (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "0"], "seat is 1 to 2"),
         (
-            vec!["--text", "--deck", "tymna_thrasios", "--tier", "t5", "--seat", "9", "--format", "cali"],
+            vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--seat", "9", "--format", "cali"],
             "seat is 1 to 2",
         ),
         (vec!["--text", "--deck", "karn_gilded", "--seat", "9"], "seat is 1 to 4"),
         (vec!["--text", "--deck", "karn_gilded", "--seat", "0"], "seat is 1 to 4"),
         (vec!["--text", "--deck", "karn_gilded", "--seat", "18446744073709551615"], "seat is 1 to 4"),
         (vec!["--text", "--deck", "karn_gilded", "--opponents", "a,b"], "pick three of: "),
-        (vec!["--text", "--deck", "tymna_thrasios", "--tier", "t5", "--opponents", "a,b,c"], "pick one of: "),
+        (vec!["--text", "--deck", "tymna_esior", "--tier", "t5", "--opponents", "a,b,c"], "pick one of: "),
     ] {
         let (code, _, err) = run(&args);
         assert_eq!(code, 1, "{args:?}: {err}");

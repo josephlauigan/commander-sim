@@ -1,4 +1,4 @@
-# The Ur-Dragon — Five-Colour Dragons (High Bracket 4)
+# Scion of the Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
 A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-battlefield damage, Treasure-to-Dragon replacement and a reanimation package that Scion feeds.
 

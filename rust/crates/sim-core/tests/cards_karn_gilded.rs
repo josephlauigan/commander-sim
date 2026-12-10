@@ -21,9 +21,9 @@ const COURIER: &str = "Transguild Courier";
 const GANDALF: &str = "Gandalf the White";
 const ELESH: &str = "Elesh Norn, Mother of Machines";
 
-/// P0 plays the tymna_thrasios deck (a 99-card library to draw from), P1..P2 have empty boards
+/// P0 plays the tymna_esior deck (a 99-card library to draw from), P1..P2 have empty boards
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
+    let mut g = table(&["tymna_esior", "yshtola", "karn"]);
     g.active = Some(P0);
     g
 }

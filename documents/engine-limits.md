@@ -1,14 +1,14 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, sheoldred,
-trostani, tymna_thrasios, karn_gilded, karn_reforged, gix, emet_selch), or is listed in the last section because it reaches
+trostani, tymna_esior, karn_gilded, karn_reforged, gix, emet_selch), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `rust/crates/sim-core/tests`, each deck's `audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed.
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`data/decks.json` `pool`) that the deck plays against at one of its own tiers (`data/my_decks.toml`; sheoldred, emet_selch and
-trostani t3-t4, karn_gilded, karn_reforged and gix t4-t5, tymna_thrasios t5-t6, scion t5). A pool deck's card reaches by the
+trostani t3-t4, karn_gilded, karn_reforged and gix t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -101,7 +101,7 @@ Choices made by the AI for the person (`practice_choice_probe.rs` TO_FIX, lines 
 
 Other practice gaps:
 - PR-chorus - Elven Chorus: the person path does not offer Rings of Brighthearth's copy. Decks: none of the eight (Rings is in
-  tymna_thrasios, Chorus in scion). Status: open, low priority. Source: `practice_rings_probe.rs:439`.
+  tymna_esior, Chorus in scion). Status: open, low priority. Source: `practice_rings_probe.rs:439`.
 - PX-agent - a person's search (tutor, land ramp, land to hand, Unmarked Grave, Entomb, Buried Alive) returns before
   `agent_for` is checked, so under an opposing Opposition Agent the person keeps the card the Agent should take; the AI path honours
   it. Decks: emet_selch (Unmarked Grave), scion (Entomb), at the t4 and t5 tables that hold the Agent. Status:
@@ -129,10 +129,10 @@ Other practice gaps:
   and engine-support; the person's other Braids choices were fixed in #434). Source: documents/engine-support.md (Emet-Selch);
   audit/emet_selch/FINDINGS.md:156.
 - PX-necro - a person's practice Necropotence offers the whole life total, is refused under a life or ability lock, and checks for a
-  loss before exiling. Decks: gix, tymna_thrasios. Status: accepted by JD 2026-12-04 ("accept all the limits", #437). Source:
-  audit/tymna_thrasios/FINDINGS.md:476 (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
+  loss before exiling. Decks: gix, tymna_esior. Status: accepted by JD 2026-12-04 ("accept all the limits", #437). Source:
+  audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 - PX-teferi-lands - a person's Teferi's Protection shows lands tapped (not phased out) and empties floating mana. Decks:
-  karn_gilded, tymna_thrasios. Status: open; the 2026-11-24 waiver is superseded, JD approved building the phasing design on 2026-12-06. Source:
+  karn_gilded, tymna_esior. Status: open; the 2026-11-24 waiver is superseded, JD approved building the phasing design on 2026-12-06. Source:
   `data/card_overrides.toml:5067-5069`; documents/design-teferis-protection-phasing.md.
 - PX-bmc - Black Market Connections asks a person for its modes after the response window. Decks: sheoldred. Status: open (named
   "practice only" in the findings, no acceptance). Source: audit/sheoldred/FINDINGS.md:122.
@@ -157,7 +157,7 @@ Trigger order and timing:
   Map, Valakut, Pestilence, Linvala, Keeper, Gleaming Splendor, The Cabbage Merchant, Marvin) is built on branch
   `engine-2a1-stack-core-2026-12-06`; the sweep of the remaining hooks (2a-2) is open. Source: `engine/stack.rs:594-597`; census in /tmp/handoff/pr4/census.txt.
 - T6 - on the no-response (fast) path, an intervening "if" (CR 603.4) is read when the trigger is processed, not when it triggers;
-  PR4 narrows the fix to hooks whose Oracle text has such an "if". Decks: trostani (Felidar Sovereign), tymna_thrasios
+  PR4 narrows the fix to hooks whose Oracle text has such an "if". Decks: trostani (Felidar Sovereign), tymna_esior
   (Near-Death Experience, Triskaidekaphile); gix left this line when Asylum Visitor left its list 2026-12-06. Status: fixed in PR4 (unmerged, in progress). Source: audit/emiel/FINDINGS.md:215;
   `adv_trostani_life.rs:453`.
 - T7 - the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key. Decks: all eight at
@@ -286,7 +286,7 @@ Trigger order and timing:
   FableGoblin, `t0_giada.rs`, `titania.rs`, `t12_isshin.rs`, `cloud.rs`. Decks: scion (Isshin, by card name) and, as an opponent, Giada (aurelia-boros-extra-combats, t3: emet_selch, sheoldred, trostani)
   and Titania (t3 and t4 pool decks); the other hooks were not looked up. Status: ticket (JD 2026-11-26; on the unmerged branch). Source: that branch's FINDINGS:161.
 - UD-4 - the guards on `hoard_etb` and `other_nontoken_dragon` read the battlefield when the trigger resolves. Decks: scion (Lathliss, Miirym) and, as an opponent at t5 (miirym-temur-dragons: Dragon's Hoard, Lathliss,
-  Miirym), gix, karn_gilded, karn_reforged, tymna_thrasios and scion. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
+  Miirym), gix, karn_gilded, karn_reforged, tymna_esior and scion. Status: ticket (JD 2026-11-26; on the unmerged branch). Source:
   that branch's FINDINGS:161.
 - HORN-AJANI - Herald's Horn looked at the top card too early, and Ajani Fells the Godsire added a lore counter in the probe. Decks:
   Herald's Horn is in edgar-markov-mardu-vampires, so it reaches emet_selch, gix, karn_gilded, karn_reforged, sheoldred and trostani as
@@ -349,7 +349,7 @@ Ward, protection, targeting:
   audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
 - PROT-RECHECK - `apply_removal` does not recheck protection from the spell's colour at resolution (Unsummon). Decks: none of the
   eight (Unsummon left the emet_selch list 2026-12-05). Status: open. Source: `cards_unsummon.rs:265`.
-- WALK-neut - walker options ignore `neutered`. Decks: scion, karn_reforged, karn_gilded, tymna_thrasios (walkers at a table with
+- WALK-neut - walker options ignore `neutered`. Decks: scion, karn_reforged, karn_gilded, tymna_esior (walkers at a table with
   an opposing effect). Status: accepted by JD 2026-11-21. Source: memory (theorist-map-bauble-swaps-2026-11-21).
 - TURNSTAMP - loyalty uses are stamped by round and seat, so a consecutive extra turn of the same seat is not a new turn and a
   planeswalker used the turn before cannot activate on it. Decks: scion (Emrakul, the Aeons Torn's extra turn), karn_reforged
@@ -371,8 +371,8 @@ Casting, costs, mana:
 - STAGE2 - colour indicators are ignored when a card has no coloured mana cost (Dryad Arbor, Pact of Negation), "other" excludes by
   CardId not by name (Morcant's Loyalist), Intuition's search does not require different names, and cancelling an opponent's pile split
   loses the pile. Decks: emet_selch (Intuition, in its own list since 2026-12-06); as an opponent: Intuition (kraum-tymna-blue-breach-midrange, t6) and Dryad Arbor (rograkh-thrasios-creature-combo,
-  t6) reach tymna_thrasios; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, karn_reforged, scion at t5 and
-  tymna_thrasios at t5 and t6; Morcant's Loyalist is in lathril-golgari-elves (t1) and reaches none. The pile tutor's other users were
+  t6) reach tymna_esior; Pact of Negation (five t5 and t6 pool decks) reaches gix, karn_gilded, karn_reforged, scion at t5 and
+  tymna_esior at t5 and t6; Morcant's Loyalist is in lathril-golgari-elves (t1) and reaches none. The pile tutor's other users were
   not checked. Status: ticket. Source: `adv_stage2_filters.rs:183,194`; `adv_stage2_piles.rs:89,95,166`.
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
@@ -416,19 +416,19 @@ Casting, costs, mana:
 Mana and payment (the shared planner):
 - MANA-LANTERN - Chromatic Lantern's granted ability: the payment planner checks life per land, not the combined cost of several
   life-cost lands (two Mana Confluences at 2 life), and Blood Moon switches off the Lantern's granted ability. Decks:
-  tymna_thrasios (Lantern, Mana Confluence), karn_gilded (Mana Confluence; Blood Moon at krenko t4). Status: accepted by JD
+  tymna_esior (Lantern, Mana Confluence), karn_gilded (Mana Confluence; Blood Moon at krenko t4). Status: accepted by JD
   2026-11-26 (a, b, c); tickets for the is_pain tiebreak and Mount Doom. Source: `adv_arzakon_mana.rs:85,196`;
-  audit/tymna_thrasios/FINDINGS.md:90.
+  audit/tymna_esior/FINDINGS.md:90.
 - MANA-LANTERN2 - further Lantern limits: Mana Confluence at 1 life or with a locked life total makes no mana even when Urborg gives a
   free {B} ability, a Lantern's one-mana alternative on a multi-mana land drops Nyxbloom Ancient's multiplier and Nissa's bonus,
   the planner's choice among several such sources depends on pip order, Damping Sphere hides the alternative, Crypt Ghast and Dryad of
-  the Ilysian Grove recolour, and City of Brass and painlands have no low-life guard. Decks: tymna_thrasios (Urborg, Mana Confluence,
+  the Ilysian Grove recolour, and City of Brass and painlands have no low-life guard. Decks: tymna_esior (Urborg, Mana Confluence,
   City of Brass, Ancient Tomb); karn_gilded (Confluence, City of Brass). Status: open (found by Sol's second review, not approved by
-  JD). Source: `adv_arzakon_mana2.rs:163,178,189,200,223,235,292,358,375`; audit/tymna_thrasios/FINDINGS.md:91.
+  JD). Source: `adv_arzakon_mana2.rs:163,178,189,200,223,235,292,358,375`; audit/tymna_esior/FINDINGS.md:91.
 - MANA-LEYLINE - Leyline of the Guildpact's gained-mana alternative: 14 ignored FAIL probes (Vibrance, Workshop restriction, Karoo,
   Cradle, Coffers, Damping Sphere, Nyxbloom, Crypt Ghast, Blood Moon timestamp, last-known colour). Decks: karn_gilded (Leyline), and
   only at tables with an opposing Blood Moon or Damping Sphere; none of the interacting cards is in the deck. Status: open. Source:
-  `adv_kyodai_leyline.rs:405-889`; audit/tymna_thrasios/FINDINGS.md:217.
+  `adv_kyodai_leyline.rs:405-889`; audit/tymna_esior/FINDINGS.md:217.
 - BRG-L8 - Planar Bridge can be tapped for Urza's mana and again for its own {T}; needs the shared mana planner to reserve the source.
   Decks: karn_reforged. Status: open (named limit, see the PR text). Source: `adv2_planar_bridge.rs:310`.
 - BRG-L10 - a Bridge-fetched fetch land ignores an opponent's nonbasic-lands-enter-tapped effect. Decks: karn_reforged (rare; the deck
@@ -436,16 +436,16 @@ Mana and payment (the shared planner):
 - KR-art-cost - Power Artifact's {2} reduction: an {X} cost is overcharged, and so is a hybrid or Phyrexian cost; a compiled ability of an
   artifact only through an effect keeps the printed check; the AI never pays Walking Ballista's {4}; ward is not paid when the Aura is
   aimed at an opponent's warded artifact; the Staff of Domination + Faeburrow Elder loop and Thrasios or the Staff as mana sinks
-  are not modelled. Decks: tymna_thrasios (Power Artifact), karn_reforged (the charge reaches its artifacts). Status: open (none
-  accepted). Source: `data/card_overrides.toml` (Power Artifact note, line 3801); audit/tymna_thrasios/FINDINGS.md:423,438.
+  are not modelled. Decks: tymna_esior (Power Artifact), karn_reforged (the charge reaches its artifacts). Status: open (none
+  accepted). Source: `data/card_overrides.toml` (Power Artifact note, line 3801); audit/tymna_esior/FINDINGS.md:423,438.
 
 Combat:
 - COMBAT-1 - combat models one blocker per attacker (`engine/combat.rs` `assign`). Decks: all eight (engine-wide). Status: open (the
   ignored test says accepted, the findings say JD to accept; no date). Source: `adv_kr_model.rs:99`.
 - COMBAT-WALKER - planeswalker attacks are assigned after blockers, opponents' generic burn never aims at planeswalkers, damage to a
   noncreature planeswalker skips prevention and ward, and opponents over-value a walker whose ultimate reads as game-ending.
-  Decks: scion (Arzakon, Sarkhan), karn_reforged and tymna_thrasios (walkers). Status: accepted by JD 2026-11-23. Source:
-  audit/tymna_thrasios/FINDINGS.md:154-157.
+  Decks: scion (Arzakon, Sarkhan), karn_reforged and tymna_esior (walkers). Status: accepted by JD 2026-11-23. Source:
+  audit/tymna_esior/FINDINGS.md:154-157.
 - KR-jitte - Umezawa's Jitte: no trigger for Pariah-redirected damage, Gisela's halving not applied, and the counters are added at once
   instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: karn_reforged. Status: open (the
   ignored tests say accepted limit; the findings say JD to accept; no date). Source: `adv_kr_model.rs:225,288,627,646`;
@@ -456,7 +456,7 @@ Combat:
   (Approximate). Status: accepted by JD (earlier; date not recorded). Source: audit/gix/FINDINGS.md:45-46.
 - TT-fblthp - Fblthp with first or double strike: end-of-combat cleanup is skipped for a defender eliminated after the first-strike
   step, blocker damage carried between the steps leaves out `flare_star`, and other combat-damage triggers resolve before Fblthp's.
-  Decks: tymna_thrasios. Status: accepted by JD 2026-12-04 (#437). Source: audit/tymna_thrasios/FINDINGS.md:474 (reads "Named limits, for
+  Decks: tymna_esior. Status: accepted by JD 2026-12-04 (#437). Source: audit/tymna_esior/FINDINGS.md:474 (reads "Named limits, for
   JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 
 Engine facts of the Gix package:
@@ -544,11 +544,11 @@ Teferi's Protection, Rings, power artifacts, spellbook (Tymna/Thrasios):
 - TT-limits - the novel-win lines: no end-step Vault under Teferi, Time Raveler's +1; the NDE and Triskaidekaphile intervening "if" read at
   trigger processing; the active player's simultaneous triggers resolve before opponents' when nobody can respond (the trigger-order ticket); the Near-Death
   Experience dry run is an approximation; `protect_before_go` is not set; Teferi's Protection is not on the stack while Necropotence's
-  ability resolves in the end-step line (ignored test). Decks: tymna_thrasios. Status: accepted by JD 2026-12-04 (#437 "accept all
-  the limits"); the gate caveats (NO_CHOICE +2, one new ignored test) were not ruled. Source: audit/tymna_thrasios/FINDINGS.md:466-476
+  ability resolves in the end-step line (ignored test). Decks: tymna_esior. Status: accepted by JD 2026-12-04 (#437 "accept all
+  the limits"); the gate caveats (NO_CHOICE +2, one new ignored test) were not ruled. Source: audit/tymna_esior/FINDINGS.md:466-476
   (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance); `adv_tymna_b.rs:468`.
-- TT-necro-lock - any deck's AI Necropotence pays nothing under a life lock. Decks: gix, tymna_thrasios. Status: accepted by JD
-  2026-12-04. Source: audit/tymna_thrasios/FINDINGS.md:476 (reads "Named limits, for JD"); memory
+- TT-necro-lock - any deck's AI Necropotence pays nothing under a life lock. Decks: gix, tymna_esior. Status: accepted by JD
+  2026-12-04. Source: audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory
   tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 
 Sheoldred engine facts:
@@ -603,12 +603,12 @@ emet_selch (15):
 - CM-ritual - Ritual of the Machine (Unmodeled): the steal is not modelled; the sacrifice cost is. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-illusions - Illusions of Grandeur (Partial): the 20-life loss when it leaves the battlefield is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 
-tymna_thrasios (2) and karn_gilded (7):
+tymna_esior (2) and karn_gilded (7):
 - CM-power - Power Artifact (Partial): see KR-art-cost; the ward and non-artifact host gaps and the unreduced {X} costs remain. Decks:
-  tymna_thrasios. Status: open. Source: `data/card_overrides.toml:3801`.
+  tymna_esior. Status: open. Source: `data/card_overrides.toml:3801`.
 - CM-teferi - Teferi's Protection (Approximate): the caster's lands are tapped, not phased out, and floating mana is emptied (PX-teferi-lands).
-  Decks: tymna_thrasios, karn_gilded. Status: open; the 2026-11-24 waiver of Full is superseded, JD approved building the phasing
-  design on 2026-12-06. Source: `data/card_overrides.toml:5067-5069`; audit/tymna_thrasios/FINDINGS.md:132.
+  Decks: tymna_esior, karn_gilded. Status: open; the 2026-11-24 waiver of Full is superseded, JD approved building the phasing
+  design on 2026-12-06. Source: `data/card_overrides.toml:5067-5069`; audit/tymna_esior/FINDINGS.md:132.
 - CM-bruvac - Bruvac the Grandiloquent (Partial): body only, the double-mill replacement is not modelled. Decks: karn_gilded. Status:
   open; plan item 3b. Source: `cardgen audit --mine`.
 - CM-jidoor - Jidoor, Aristocratic Capital // Overture (Partial): the back-face mill utility is ignored. Decks: karn_gilded. Status:
@@ -672,8 +672,8 @@ scion (3), karn_reforged (8), gix (6):
 These change what the AI opponents and the AI seats do, not what a person is offered. A person can do each of them.
 
 - AI-rings - the AI never copies a loyalty ability with Rings of Brighthearth (it copies only inside the Basalt Monolith loop). Decks:
-  tymna_thrasios. Status: accepted by JD 2026-11-23 and 2026-11-24 (design in documents/design-ai-rings-copies.md); plan item 4. Source:
-  audit/tymna_thrasios/FINDINGS.md:153.
+  tymna_esior. Status: accepted by JD 2026-11-23 and 2026-11-24 (design in documents/design-ai-rings-copies.md); plan item 4. Source:
+  audit/tymna_esior/FINDINGS.md:153.
 - T7b - the AI orders its own simultaneous triggers differently on the fast and stack paths (the fast path uses queue order). Decks:
   all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:47.
 - AI-discard - `discard_bonus` is not step-aware and the AI's cleanup chooser is a heuristic. Decks: gix, sheoldred (discard
@@ -688,10 +688,10 @@ These change what the AI opponents and the AI seats do, not what a person is off
 - AI-scry - AI scry and surveil with a tiny library: `topdeck::scry` has no library-size guard. Decks: all eight at a thin library.
   Status: ticket. Source: audit/gix/FINDINGS.md:28,308.
 - AI-opp-remove - AI opponents remove permanents only at combo steps, so a Doctor Doom or Necropotence is rarely answered outside the
-  lines' own windows. Decks: tymna_thrasios. Status: accepted by JD 2026-12-04 (existing engine behaviour). Source:
-  audit/tymna_thrasios/FINDINGS.md:471.
-- AI-necro-gate - Necropotence under a life lock: the AI pays nothing (TT-necro-lock). Decks: gix, tymna_thrasios. Status: accepted by
-  JD 2026-12-04. Source: audit/tymna_thrasios/FINDINGS.md:476.
+  lines' own windows. Decks: tymna_esior. Status: accepted by JD 2026-12-04 (existing engine behaviour). Source:
+  audit/tymna_esior/FINDINGS.md:471.
+- AI-necro-gate - Necropotence under a life lock: the AI pays nothing (TT-necro-lock). Decks: gix, tymna_esior. Status: accepted by
+  JD 2026-12-04. Source: audit/tymna_esior/FINDINGS.md:476.
 - AI-braids - the AI starts Braids's Frightful Return on a chapter chosen by its own rule, and its proliferate adds no lore counter
   (EM-braids). Decks: emet_selch. Status: accepted by JD 2026-12-03. Source: audit/emet_selch/FINDINGS.md:156.
 - AI-trostani - the AI plays Trostani from card code and a small plan: Emiel's mana reserve is not built, Austere Command's mode choice
@@ -703,10 +703,10 @@ These change what the AI opponents and the AI seats do, not what a person is off
   `adv_trostani_conclave.rs:430,448,465`.
 - AI-gix-seer - the Gix AI sacrifices Eldrazi-Monument-shielded Tombspawn (indestructible 3/3 flying haste) to Viscera Seer's scry when no Blood Artist is out; `doomed()` in `impls/marchesa.rs` excludes indestructible tokens, so the sacrifice comes from the general outlet rule. The a15 test (`ai_eldrazi_monument.rs`) uses seed 8, where the AI never draws Seer. Decks: gix. Status: open; found in the 2026-12-07 review (weigh a scry against a shielded army that is not doomed and the next Monument upkeep). Source: `ai_eldrazi_monument.rs` a15.
 - AI-sheoldred - the AI aims Sign in Blood only at itself, the AI's draw-punisher count (`draw_toll`) omits Orcish Bowmasters, the
-  rocks-first priority names only Arcane Signet and Jet Medallion, and the AI never casts Yawgmoth's Will. Decks: sheoldred, emet_selch (Sign in Blood and Yawgmoth's Will, moved from sheoldred 2026-12-06) and tymna_thrasios (Yawgmoth's Will). Status: open (for JD to accept or fix). Source: audit/sheoldred/FINDINGS.md:122.
+  rocks-first priority names only Arcane Signet and Jet Medallion, and the AI never casts Yawgmoth's Will. Decks: sheoldred, emet_selch (Sign in Blood and Yawgmoth's Will, moved from sheoldred 2026-12-06) and tymna_esior (Yawgmoth's Will). Status: open (for JD to accept or fix). Source: audit/sheoldred/FINDINGS.md:122.
 - AI-numbers - provisional untuned AI constants: Tombstone Stairwell and Eldrazi Monument (MON-M, STW-L, accepted 2026-12-01), the Fire
   Crystal (accepted 2026-11-25), the Arzakon rules (accepted 2026-11-23), the Fblthp and Doomsday lines (accepted 2026-12-04), the Gix
-  and Karn Gilded plan files (open). Decks: karn_gilded, scion, tymna_thrasios, gix (emet_selch left this line when Stairwell and Monument moved 2026-12-06). Status: as listed. Source: the
+  and Karn Gilded plan files (open). Decks: karn_gilded, scion, tymna_esior, gix (emet_selch left this line when Stairwell and Monument moved 2026-12-06). Status: as listed. Source: the
   FINDINGS lines above.
 - AI-karn-r - the AI loops Thran Weaponry only when it kills the last opponent, with Unwinding Clock out, or with one Key held back;
   the AI uses Nevinyrral's Disk when the opponents lose clearly more, and spends Jitte counters only after blocks and in its own main
@@ -722,7 +722,7 @@ Listed so the ledger is complete. By the reach rule in the header, none of these
 list, and not in a pool deck it plays against at its tiers, or only on a path no AI opponent takes); each is recorded where it was found.
 
 - KAROO - practice mode: a Karoo (bounceland) under a Chromatic Lantern gives its pair, not the single colour picked. Decks: none (no
-  Karoo in the eight; the only Lantern deck is tymna_thrasios). Status: open (named limit, JD to approve 2026-11-26). Source:
+  Karoo in the eight; the only Lantern deck is tymna_esior). Status: open (named limit, JD to approve 2026-11-26). Source:
   `adv_arzakon_mana2.rs:334`.
 - OATH - practice loyalty uses are the binary `pw_use` stamp (`human/cards.rs`, `impls/mine.rs`), not the Oath-aware count (ignored test
   `oath_allows_exactly_two_human_activations`). Decks: none of the eight hold Oath of Teferi, and a person's
@@ -789,7 +789,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - CM-beast - Beast of Burden (Partial): an amount the compiler could not name runs as 3. Decks: none (left every deck 2026-12-06: Beast of Burden left gix). Status: open. Source:
   `cardgen audit --mine`.
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
-  Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_thrasios, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
+  Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
   `spellbook.rs`). Source: audit/emet_selch/FINDINGS.md:479; audit/karn_reforged/FINDINGS.md:64.
 
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
@@ -846,5 +846,5 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
   fails it and has needed the fixture regenerated (it turned the pipeline red on the Karn Reforged list PR, #474). Rework: pin what practice
   itself does (seating, save format, request and view shapes) without hashing games that depend on deck lists and the AI, or regenerate the
   fixture automatically; keep `legacy_save` (the backward-compatibility proof) loaded either way. Until then nothing proves that Commander
-  practice is unchanged by a practice PR: run `-- --ignored` on a practice change. Status: ticket, not started (JD: "a proper rework later").
+  practice is unchanged by a practice PR: run `-- --ignored` on a practice change. The fixture predates the 2026-12-09 deck-key rename (`tymna_thrasios` => `tymna_esior`): only its key text was renamed, its hashes were not regenerated, and it is regenerated on the base commit as its header says. Status: ticket, not started (JD: "a proper rework later").
 

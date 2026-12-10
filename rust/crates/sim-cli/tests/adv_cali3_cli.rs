@@ -96,15 +96,15 @@ fn adv_cali3_every_four_seat_mode_is_refused_by_format_cali_alone() {
 #[test]
 fn adv_cali3_four_seat_modes_with_arzakon_never_reach_a_game() {
     for a in [
-        &["--deck", "tymna_thrasios", "--calibrate", "within"][..],
-        &["--deck", "tymna_thrasios", "--calibrate", "ordering", "--pool", "t5"][..],
-        &["--deck", "tymna_thrasios", "--calibrate", "all", "--pool", "t6"][..],
-        &["--mulligan-oracle", "tymna_thrasios", "--hands", "1"][..],
-        &["--mulligan-oracle", "tymna_thrasios", "--vs-tier", "--hands", "1"][..],
-        &["--mulligan-oracle", "t6, tymna_thrasios", "--vs-tier"][..],
-        &["--mulligan-oracle", " tymna_thrasios ,karn_gilded"][..],
-        &["--deck", "tymna_thrasios", "--realism", "--pool", "t5"][..],
-        &["--deck", "tymna_thrasios", "--fit", "--pool", "t5"][..],
+        &["--deck", "tymna_esior", "--calibrate", "within"][..],
+        &["--deck", "tymna_esior", "--calibrate", "ordering", "--pool", "t5"][..],
+        &["--deck", "tymna_esior", "--calibrate", "all", "--pool", "t6"][..],
+        &["--mulligan-oracle", "tymna_esior", "--hands", "1"][..],
+        &["--mulligan-oracle", "tymna_esior", "--vs-tier", "--hands", "1"][..],
+        &["--mulligan-oracle", "t6, tymna_esior", "--vs-tier"][..],
+        &["--mulligan-oracle", " tymna_esior ,karn_gilded"][..],
+        &["--deck", "tymna_esior", "--realism", "--pool", "t5"][..],
+        &["--deck", "tymna_esior", "--fit", "--pool", "t5"][..],
     ] {
         let (code, out, err) = sim(a);
         assert_eq!(code, 1, "{a:?}\n{out}\n{err}");
@@ -157,45 +157,45 @@ fn adv_cali3_a_pool_deck_is_not_a_deck_argument() {
 }
 
 /// goldfish lists at a Cali table: Dack inside `t6` or named, anywhere in the list, refused with the card named; a Cali
-/// deck inside a list at a Commander table is refused naming tymna_thrasios (and not karn_gilded)
+/// deck inside a list at a Commander table is refused naming tymna_esior (and not karn_gilded)
 #[test]
 fn adv_cali3_goldfish_lists_refuse_what_the_table_does_not_admit() {
     for spec in [
         "t6",
         "dack-fayden-white-stax",
         "karn_gilded,t6",
-        "t6,tymna_thrasios",
-        "tymna_thrasios , dack-fayden-white-stax",
+        "t6,tymna_esior",
+        "tymna_esior , dack-fayden-white-stax",
     ] {
         let err = refused(&["--goldfish", spec, "--format", "cali", "--quiet"], &["--goldfish:", "Tabernacle"]);
         assert!(err.contains("dack-fayden-white-stax"), "{spec}: {err}");
     }
-    for spec in ["karn_gilded,tymna_thrasios", "tymna_thrasios,karn_gilded", "t6,tymna_thrasios,karn_gilded"] {
+    for spec in ["karn_gilded,tymna_esior", "tymna_esior,karn_gilded", "t6,tymna_esior,karn_gilded"] {
         let err = refused(
             &["--goldfish", spec, "--format", "commander", "--quiet"],
-            &["--goldfish: tymna_thrasios", "Cali Commander"],
+            &["--goldfish: tymna_esior", "Cali Commander"],
         );
         assert!(!err.contains("karn_gilded cannot"), "{spec}: {err}");
     }
     // unknown keys are still refused with the key list
-    refused(&["--goldfish", "tymna_thrasios,nothing", "--quiet"], &["nothing"]);
+    refused(&["--goldfish", "tymna_esior,nothing", "--quiet"], &["nothing"]);
     refused(&["--goldfish", "", "--quiet"], &[]);
     refused(&["--goldfish", ",", "--quiet"], &[]);
 }
 
-/// searchtest and swaptest: the tier rule still refuses a tier outside tymna_thrasios's before any game; swaptest takes pool decks
-/// only (tymna_thrasios is not one)
+/// searchtest and swaptest: the tier rule still refuses a tier outside tymna_esior's before any game; swaptest takes pool decks
+/// only (tymna_esior is not one)
 #[test]
 fn adv_cali3_searchtest_and_swaptest_refusals_before_a_game() {
     for t in ["t1", "t2", "t3", "t4"] {
-        let (code, out, err) = sim(&["searchtest", "tymna_thrasios", t, "1"]);
-        assert_eq!(code, 1, "searchtest tymna_thrasios {t}\n{out}\n{err}");
+        let (code, out, err) = sim(&["searchtest", "tymna_esior", t, "1"]);
+        assert_eq!(code, 1, "searchtest tymna_esior {t}\n{out}\n{err}");
         assert!(!err.contains("panicked"), "{err}");
         no_game(&[], &out);
     }
-    let (code, out, err) = sim(&["searchtest", "tymna_thrasios", "t9", "1"]);
+    let (code, out, err) = sim(&["searchtest", "tymna_esior", "t9", "1"]);
     assert_eq!(code, 1, "{out}\n{err}");
-    let (code, out, err) = sim(&["swaptest", "tymna_thrasios", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
+    let (code, out, err) = sim(&["swaptest", "tymna_esior", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
     assert_eq!(code, 1, "{out}\n{err}");
     assert!(err.contains("no pool deck") && !err.contains("panicked"), "{err}");
 }
@@ -209,6 +209,6 @@ fn adv_cali3_cards_listing_is_not_affected_by_format() {
         assert_eq!(code, 0, "{f}\n{out}\n{err}");
     }
     // the coverage / model listing of a Cali deck at its own table is refused only when it would seat the deck wrongly
-    let (code, out, err) = sim(&["--deck", "tymna_thrasios", "--cards", "--format", "commander"]);
+    let (code, out, err) = sim(&["--deck", "tymna_esior", "--cards", "--format", "commander"]);
     assert!(code == 0 || code == 1, "{out}\n{err}");
 }

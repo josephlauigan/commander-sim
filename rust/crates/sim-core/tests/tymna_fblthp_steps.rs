@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 const FB: &str = "Fblthp, Impossibly Lost";
 
 fn game() -> (Game, PermId) {
-    let mut g = table(&["tymna_thrasios", "sheoldred", "gix"]);
+    let mut g = table(&["tymna_esior", "sheoldred", "gix"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {

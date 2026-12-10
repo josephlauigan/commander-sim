@@ -654,7 +654,7 @@ mod waiver_tests {
 
     fn owned(allow: &[&str]) -> MyDeck {
         let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
-        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_esior").unwrap();
         deck.ignore_bans = false;
         deck.allow_banned = allow.iter().map(|s| s.to_string()).collect();
         deck
@@ -690,7 +690,7 @@ mod waiver_tests {
     #[test]
     fn waivers_never_admit_cards_outside_the_formats_card_pool() {
         let p = Project::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
-        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_thrasios").unwrap();
+        let mut deck = data::load_my_decks(&p).unwrap().into_iter().find(|d| d.key == "tymna_esior").unwrap();
         let cards = vec!["Probe".to_string()];
         for whole in [false, true] {
             deck.ignore_bans = whole;

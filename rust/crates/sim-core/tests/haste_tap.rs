@@ -16,7 +16,7 @@ const CRYSTAL: &str = "The Fire Crystal";
 const ELVES: &str = "Llanowar Elves";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola"]);
+    let mut g = table(&["tymna_esior", "yshtola"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();
