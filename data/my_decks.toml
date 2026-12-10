@@ -25,7 +25,7 @@ ident = "WUB"
 tiers = ["t5", "t6"]
 
 [scion]
-allow_banned = ["Dockside Extortionist", "Emrakul, the Aeons Torn", "Mana Crypt", "Tinker"]
+allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker"]
 file = "JD/scion_dragons.md"
 name = "Ur-Dragon"
 commander = "Scion of the Ur-Dragon"

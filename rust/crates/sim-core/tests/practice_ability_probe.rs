@@ -217,7 +217,6 @@ const TO_FIX: &[&str] = &[
     "sheoldred: The Black Gate",     // engine4-small: no person activation in the driven state.
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
-    "karn_reforged: Scroll Rack", // topdeck::rack runs automatically at upkeep; there is no manual activation/hand selection.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.

@@ -1,15 +1,13 @@
 1 All Is Dust (sld) 268
 1 Ancient Tomb (plst) TMP-315
+1 Basalt Monolith (3ed) 235
 1 Batterskull (2xm) 356
 1 Blightsteel Colossus (mbs) 99
 1 Buster Sword (fin) 351
-1 Coalition Relic (m3c) 286
 1 Command Beacon (sld) 470
-1 Crucible of Worlds (2x2) 393
 1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
 1 Darksteel Forge (2xm) 248
-1 Duplicant (mrd) 165
 1 Emrakul, the Exigent Doom (fra) 1
 1 Everflowing Chalice (lcc) 111
 1 Expedition Map (2xm) 359
@@ -19,8 +17,8 @@
 1 Galvanic Key (mrd) 173
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
-1 Hangarback Walker (plg20) 2
 1 Inventors' Fair (plst) KLD-247
+1 Karn Liberated (2xm) 333
 1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Living Legacy (dmu) 372
 1 Karn, Scion of Urza (dom) 1
@@ -49,8 +47,8 @@
 1 Planar Bridge (2x2) 313
 1 Platinum Angel (brr) 41
 1 Quicksilver Amulet (ulg) 130
+1 Rings of Brighthearth (ltc) 352
 1 Rogue's Passage (ddm) 77
-1 Scroll Rack (tmp) 308
 1 Sculpting Steel (sld) 864
 1 Sensei's Divining Top (2x2) 398
 1 Skullclamp (sld) 1112
