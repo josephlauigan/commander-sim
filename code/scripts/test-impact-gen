@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate scripts/test-impact.json: which repository data each test binary reads.
+"""Regenerate code/scripts/test-impact.json: which repository data each test binary reads.
 
 For every test executable cargo reports (`cargo test --release --no-run --message-format=json`: each integration test
 target, each crate's --lib unit tests, each --bin unit test) this runs the executable once under strace (-y, so every
@@ -7,20 +7,20 @@ open names the file it really reached, through symlinks and directory fds), with
 CARGO_MANIFEST_DIR cargo gives it, and records the data paths inside the repository it opens, stats or lists.
 Compile-time inputs (include_str! / include_bytes! files) come from the rustc dependency files.
 
-It then measures the canaries: the binaries that read data/decks.json or data/cards.json are run again, without
+It then measures the canaries: the binaries that read code/data/decks.json or code/data/cards.json are run again, without
 rebuilding, against deliberately broken catalogs (an unknown card in a new deck, a deck whose `cards` is a number, a
 card defined twice). Binaries that fail are grouped by where they first panicked; the two smallest per site in the
-engine, and every binary that fails in its own test source, are the canaries scripts/test-select adds whenever a
-catalog file changes. Finally it records the staleness hash of the tracked tree (see scripts/test-select tree_hash).
-scripts/test-select uses the manifest to run only the tests a list-only change can affect. See
+engine, and every binary that fails in its own test source, are the canaries code/scripts/test-select adds whenever a
+catalog file changes. Finally it records the staleness hash of the tracked tree (see code/scripts/test-select tree_hash).
+code/scripts/test-select uses the manifest to run only the tests a list-only change can affect. See
 documents/test-selection.md.
 
-  scripts/test-impact-gen [--jobs N] [--timeout SECS] [--out FILE] [--build-json FILE] [--no-canaries]
-  scripts/test-impact-gen --check      # no build: is the manifest's tree hash that of the working tree?
+  code/scripts/test-impact-gen [--jobs N] [--timeout SECS] [--out FILE] [--build-json FILE] [--no-canaries]
+  code/scripts/test-impact-gen --check      # no build: is the manifest's tree hash that of the working tree?
 
 Python standard library only. Heavy: it builds the whole test suite and runs it under strace (about 40 to 90 GB of
 build output, tens of minutes), so it re-runs itself under the 24 GB memory cap (systemd-run) and refuses to start
-below 160 GB of free disk. It temporarily edits data/decks.json and data/cards.json in this checkout (restored in a
+below 160 GB of free disk. It temporarily edits code/data/decks.json and code/data/cards.json in this checkout (restored in a
 finally block and on SIGTERM/SIGINT) and refuses to start when either is modified. A test that fails, times out or needs
 something missing here (network, an environment variable) does not stop the run: the reads seen so far are kept and the
 binary goes in the "incomplete" list, which the selector always runs.
@@ -38,17 +38,20 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
-RUST = os.path.join(ROOT, "rust")
-MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from layout import repo_root
+
+ROOT = str(repo_root(os.path.dirname(os.path.realpath(__file__)) + "/.."))
+RUST = os.path.join(ROOT, "code", "rust")
+MANIFEST = os.path.join(ROOT, "code", "scripts", "test-impact.json")
 MIN_FREE_GB = 160
 CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
 STRACE_CALLS = "openat,open,openat2,stat,lstat,newfstatat,statx,access,faccessat,faccessat2,readlink,readlinkat,getdents64"
-KEEP_PREFIXES = ("data/", "decklists/", "audit/", "tests/fixtures/", "scripts/", "documents/", ".github/")
+KEEP_PREFIXES = ("code/data/", "decklists/", "documents/audit/", "code/tests/fixtures/", "code/scripts/", "documents/", ".github/")
 # recorded so the manifest can show whether a test reads the rule files; CHANGELOG.md (the repository root one) is list-allowed
-# in scripts/test-select (EXACT_ALLOWED), so a reader of it must be recorded or an edit would select nobody
+# in code/scripts/test-select (EXACT_ALLOWED), so a reader of it must be recorded or an edit would select nobody
 KEEP_EXACT = ("CLAUDE.md", "AGENTS.md", "CHANGELOG.md")
-SKIP_PREFIXES = ("rust/target/", ".git/")
+SKIP_PREFIXES = ("code/rust/target/", ".git/")
 
 
 def log(msg):
@@ -79,7 +82,7 @@ def keep(rel):
         return False  # scratch files (a test's own temporary output, named by process id) are not inputs
     if rel in KEEP_EXACT or rel.startswith(KEEP_PREFIXES):
         return True
-    m = re.match(r"rust/crates/[^/]+/tests(/.*)?$", rel)
+    m = re.match(r"code/rust/crates/[^/]+/tests(/.*)?$", rel)
     return bool(m)
 
 
@@ -131,7 +134,7 @@ def parse_strace(path, cwd, root=None):
 
     def rel(p, directory=False):
         r = rel_to_root(p, cwd, root)
-        # a directory listed is a read of everything in it: `decklists` and `data` count, as `decklists/` and `data/`
+        # a directory listed is a read of everything in it: `decklists` and `data` count, as `decklists/` and `code/data/`
         return r if r is not None and (keep(r) or (directory and keep(r + "/"))) else None
 
     def finish(call, fdtok, fdpath, p, flags, tail):
@@ -307,8 +310,8 @@ def analyse(pkg_name, kind, reads, text, vocab):
     set for every binary outside sim-core's integration tests (their library calls load whole catalogs inside), and for a
     sim-core test that calls a deck enumerator, or loads decks without seating one by name."""
     uses = sorted(k for k in vocab if re.search(r"(?<![A-Za-z0-9_-])" + re.escape(k) + r"(?![A-Za-z0-9_-])", text))
-    reads_decks = "data/decks.json" in reads
-    reads_cards = "data/cards.json" in reads or "data/scryfall_cache.json" in reads
+    reads_decks = "code/data/decks.json" in reads
+    reads_cards = "code/data/cards.json" in reads or "code/data/scryfall_cache.json" in reads
     whole = pkg_name != "sim-core" or kind != "test"
     scans_decks = reads_decks and (whole or bool(T_ENUM.search(text)) or not T_USE.search(text))
     scans_cards = reads_cards and (whole or bool(T_CARDS.search(text)))
@@ -367,7 +370,7 @@ def run_one(exe, cwd, env, timeout, tmpdir):
 
 
 # ---------------------------------------------------------------- measured canaries (whole-catalog failures)
-CATALOG_PATHS = ("data/decks.json", "data/cards.json")
+CATALOG_PATHS = ("code/data/decks.json", "code/data/cards.json")
 SENTINEL_CARD = "__Sentinel Card__"
 RE_PANIC = re.compile(r"panicked at (\S+?):(\d+):\d+")
 
@@ -399,9 +402,9 @@ def variant_cards_duplicate(doc):
 
 
 # (name, catalog file, edit): a binary is run against a variant when its baseline reads include the file
-VARIANTS = (("V1 unknown card in a new pool deck", "data/decks.json", variant_decks_unknown_card),
-            ("V2 deck whose cards is a number", "data/decks.json", variant_decks_cards_a_number),
-            ("V3 duplicated card record", "data/cards.json", variant_cards_duplicate))
+VARIANTS = (("V1 unknown card in a new pool deck", "code/data/decks.json", variant_decks_unknown_card),
+            ("V2 deck whose cards is a number", "code/data/decks.json", variant_decks_cards_a_number),
+            ("V3 duplicated card record", "code/data/cards.json", variant_cards_duplicate))
 
 
 class Perturbed:
@@ -520,10 +523,10 @@ def measure_canaries(execs, results, statuses, make_env, jobs, timeout, sizes):
 
 # ---------------------------------------------------------------- the staleness hash
 def load_select():
-    loader = importlib.machinery.SourceFileLoader("test_select_tool", os.path.join(ROOT, "scripts", "test-select"))
+    loader = importlib.machinery.SourceFileLoader("test_select_tool", os.path.join(ROOT, "code", "scripts", "test-select"))
     spec = importlib.util.spec_from_loader("test_select_tool", loader)
     mod = importlib.util.module_from_spec(spec)
-    keep_flag, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no scripts/__pycache__ file from a name-less loader
+    keep_flag, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no code/scripts/__pycache__ file from a name-less loader
     try:
         loader.exec_module(mod)
     finally:
@@ -540,7 +543,7 @@ def git(*a, stdin=None):
 
 def working_tree_hash():
     """the tree hash of what is checked out now (index plus working-tree edits of tracked files): the state the
-    binaries were built and measured from. After commit, scripts/test-select computes the same value at that commit."""
+    binaries were built and measured from. After commit, code/scripts/test-select computes the same value at that commit."""
     entries = {}
     for rec in git("ls-files", "-s", "-z").split(b"\0"):
         if rec:
@@ -564,7 +567,7 @@ def working_tree_hash():
             entries[p] = (mode, sha)
     sources = {}
     for p in entries:
-        if p.startswith("rust/") and p.endswith(".rs"):
+        if p.startswith("code/rust/") and p.endswith(".rs"):
             try:
                 with open(os.path.join(ROOT, p), errors="replace") as fh:
                     sources[p] = fh.read()
@@ -575,7 +578,7 @@ def working_tree_hash():
 
 # a binary the manifest must show reading these (the practice HTTP helper reaches them through symlinks: a manifest
 # that loses them is the strace-without--y failure mode)
-SELF_CHECKS = {"practice/http_catalog": ("data/decks.json", "decklists/")}
+SELF_CHECKS = {"practice/http_catalog": ("code/data/decks.json", "decklists/")}
 
 
 def self_check(results):
@@ -614,7 +617,7 @@ def main():
             sys.exit(f"test-impact-gen: cannot read {args.out}: {e}")
         now = working_tree_hash()
         print("fresh: the manifest matches this tree" if have == now else
-              "stale: run scripts/test-impact-gen (manifest %s, tree %s)" % (str(have)[:12], now[:12]))
+              "stale: run code/scripts/test-impact-gen (manifest %s, tree %s)" % (str(have)[:12], now[:12]))
         sys.exit(0 if have == now else 1)
 
     if not args.no_cap and not os.environ.get("TEST_IMPACT_GEN_CAPPED") and shutil.which("systemd-run"):
@@ -700,20 +703,20 @@ def main():
     for pkg_name in sorted(ws_names):
         s = set(compile_data.get(pkg_name, set())) | build_rerun_dirs(pkg_name)
         # the embedded plan files of the lib: also the directory their build script lists
-        s = {x for x in s if keep(x) or x.startswith("rust/")}
-        s = {x for x in s if not x.startswith(("rust/crates/%s/src" % pkg_name, "rust/target"))}
+        s = {x for x in s if keep(x) or x.startswith("code/rust/")}
+        s = {x for x in s if not x.startswith(("code/rust/crates/%s/src" % pkg_name, "code/rust/target"))}
         if s:
             embedded[pkg_name] = sorted(s)
 
     # the deck and plan keys a test source can name
     vocab = set()
     try:
-        dj = json.load(open(os.path.join(ROOT, "data", "decks.json")))
+        dj = json.load(open(os.path.join(ROOT, "code", "data", "decks.json")))
         vocab |= {d["key"] for sec in ("mine", "pool") for d in dj.get(sec, [])}
     except (OSError, ValueError, KeyError, TypeError):
         pass
     for sub, ext in (("plans", ".toml"), ("printings", ".txt")):
-        d = os.path.join(ROOT, "data", sub)
+        d = os.path.join(ROOT, "code", "data", sub)
         if os.path.isdir(d):
             vocab |= {f[:-len(ext)] for f in os.listdir(d) if f.endswith(ext)}
     vocab = sorted(v for v in vocab if len(v) >= 3)

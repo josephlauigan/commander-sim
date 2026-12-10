@@ -8,10 +8,10 @@ but check them against the code.
 ## The pieces
 
 ```
-rust/crates/sim-core/   the library: game state, rules, AI, card code
-rust/crates/sim-cli/    commander-sim: runs games on worker threads and reports statistics
-rust/crates/practice/   commander-practice: a person plays a seat (documents/practice-mode.md)
-rust/crates/cardgen/    cardgen: builds data/cards.json and data/decks.json, edits decks, audits cards
+code/rust/crates/sim-core/   the library: game state, rules, AI, card code
+code/rust/crates/sim-cli/    commander-sim: runs games on worker threads and reports statistics
+code/rust/crates/practice/   commander-practice: a person plays a seat (documents/practice-mode.md)
+code/rust/crates/cardgen/    cardgen: builds code/data/cards.json and code/data/decks.json, edits decks, audits cards
 ```
 
 There are four layers. **Card data** says what each card does. **The engine** holds the game and applies the rules.
@@ -45,15 +45,15 @@ and resolving), `stack.rs` (the stack, triggers, priority, counterspells), `mana
 
 ## The card model
 
-Every card the engine knows is in `data/cards.json`, and every deck in `data/decks.json`. `cardgen export` writes both.
+Every card the engine knows is in `code/data/cards.json`, and every deck in `code/data/decks.json`. `cardgen export` writes both.
 A card's definition comes from the first of these that has it:
 
-1. `data/carddb.txt`: hand-checked tags, one line per card (`Grim Tutor|S|1BB|tut=any lose=3`).
-2. Scryfall (`data/scryfall_cache.json`): the Oracle text compiled into abilities (the ability language), or, when
+1. `code/data/carddb.txt`: hand-checked tags, one line per card (`Grim Tutor|S|1BB|tut=any lose=3`).
+2. Scryfall (`code/data/scryfall_cache.json`): the Oracle text compiled into abilities (the ability language), or, when
    nothing compiles, turned into tags by regular expressions.
-3. `data/card_overrides.toml` then replaces a card's tags, types, cost or abilities and holds the audit's verdict.
+3. `code/data/card_overrides.toml` then replaces a card's tags, types, cost or abilities and holds the audit's verdict.
 
-Cards that need behaviour none of these can express get Rust card code in `rust/crates/sim-core/src/impls/`: a
+Cards that need behaviour none of these can express get Rust card code in `code/rust/crates/sim-core/src/impls/`: a
 function registered by card name and event (`hooks.rs` lists about 80 events: triggers, cost changes, cast locks,
 options for the AI, resolve). `impls/mod.rs` registers the files in a fixed order. The ability-language interpreter is
 `sim-core/src/dsl/`. Tags are listed in `sim-core/src/tag.rs`.
@@ -75,7 +75,7 @@ Every seat is played by the AI, in two modes (`--ai`):
   of the player's next turn (`horizon = 1`), and scores the result. Blocks, protection and the other responses stay
   heuristic. It is about 60 times slower than `adaptive`.
 
-**Deck plans.** JD's and Avery's decks play the generic policy with a plan file each (`data/plans/<key>.toml`, read
+**Deck plans.** JD's and Avery's decks play the generic policy with a plan file each (`code/data/plans/<key>.toml`, read
 by `ai/plan_data.rs`); Y'shtola, Sheoldred and Cloud keep hand-written priorities (`ai/decks.rs` and the deck files in
 `impls/`). Pool decks use the generic rules in `ai/pool.rs` plus per-deck entries
 in `ai/plans.rs` (key cards, tutor wish lists, custom priorities). The six Tier 6 pool decks, JD's `scion_retired` (Scion of the
@@ -91,16 +91,16 @@ interaction, keeping blockers home). JD's decks have their own; pool decks defau
 and the only one in use: a spell needs importance 6 to be countered, and instant removal is used as freely as
 sorcery-speed removal. Conservative: importance 7, and instant removal needs 2 more. Sephiroth's threshold is 6 in both.
 
-**Knobs.** The fitted knobs of t3, t5 and t6 (`data/knobs/tN.toml`, from the 2026-11-01 style fit) are the defaults since 2026-11-02: each pool deck of those tiers gets its own tier's style, and the table takes the `[table]` knobs (`cthresh_default`, `instant_extra`, `t6_moxd_lands`, `temp_scale`) of the tier most of its seats belong to (`--pool tN`, your deck against tN, a tN+1 deck tested into tN: all tN). t0, t1, t2 and t4 stay built-in, as do your decks' styles. `--knobs builtin` gives the built-in values everywhere (for paired runs against the old defaults). `--knobs FILE` replaces the defaults for that run and overrides these hand-set values (styles per deck, `temp_scale`, the counter thresholds,
+**Knobs.** The fitted knobs of t3, t5 and t6 (`code/data/knobs/tN.toml`, from the 2026-11-01 style fit) are the defaults since 2026-11-02: each pool deck of those tiers gets its own tier's style, and the table takes the `[table]` knobs (`cthresh_default`, `instant_extra`, `t6_moxd_lands`, `temp_scale`) of the tier most of its seats belong to (`--pool tN`, your deck against tN, a tN+1 deck tested into tN: all tN). t0, t1, t2 and t4 stay built-in, as do your decks' styles. `--knobs builtin` gives the built-in values everywhere (for paired runs against the old defaults). `--knobs FILE` replaces the defaults for that run and overrides these hand-set values (styles per deck, `temp_scale`, the counter thresholds,
 `instant_extra`, Tier 6's Mox Diamond land rule `t6_moxd_lands`, the look-ahead's `combo_w`, `ramp_w`, `hold_w`,
 `top_k`, `rollouts`, `horizon`) from a TOML file. The
-format is in `rust/crates/sim-cli/src/knobs.rs` and [`documents/realism.md`](realism.md). Style overrides go into
-`Settings::styles`, which is read before the built-in tables. `--fit` (`rust/crates/sim-cli/src/fit.rs`)
+format is in `code/rust/crates/sim-cli/src/knobs.rs` and [`documents/realism.md`](realism.md). Style overrides go into
+`Settings::styles`, which is read before the built-in tables. `--fit` (`code/rust/crates/sim-cli/src/fit.rs`)
 searches them against a tier's realism targets and writes the best as a knobs file.
 
 ## The run harness
 
-`commander-sim` (`rust/crates/sim-cli/`) seats one of JD's decks with three pool decks drawn from one tier, in a random
+`commander-sim` (`code/rust/crates/sim-cli/`) seats one of JD's decks with three pool decks drawn from one tier, in a random
 seat order, and plays `--games N` seeds (default 1500, starting at `--seed 500000`) on `--jobs` threads (default every
 core). Results are merged in seed order, so they don't depend on the number of threads.
 
@@ -115,7 +115,7 @@ core). Results are merged in seed order, so they don't depend on the number of t
   worst case for JD's decks. Report one number per tier.
 - **Tiers.** The pool is `decklists/pool/`, 36 decks in seven tiers: t0 Bracket 2 precons, t1 High B2 / Low B3, t2 Mid
   B3, t3 High B3, t4 Low B4, t5 High B4 (five decks each), and t6 cEDH (six decks). `decklists/pool/README.md` lists
-  them. Each of JD's decks plays only against its own tiers (`tiers = [...]` in `data/my_decks.toml`); a tier outside
+  them. Each of JD's decks plays only against its own tiers (`tiers = [...]` in `code/data/my_decks.toml`); a tier outside
   them is refused unless `--any-tier`.
 - **Pool checks.** `--calibrate within` plays a tier's decks against each other (a deck winning over 35% or under 15%
   of its games is flagged); `--calibrate ordering` plays each deck against three from the tier below. `--realism`
@@ -138,7 +138,7 @@ read the realism scorecard for how far its games are from real ones.
 
 ## Tests
 
-`cargo test --release` in `rust/` runs every test (about 3,000; about 10 minutes), under the memory cap in
+`cargo test --release` in `code/rust/` runs every test (about 3,000; about 10 minutes), under the memory cap in
 [`CLAUDE.md`](../CLAUDE.md). `-p sim-core`, `-p sim-cli`, `-p practice` or `-p cardgen` runs one crate. The card tests
 are `sim-core/tests/cards_*.rs`; rules tests are `rules.rs`, `stack.rs` and `game.rs`; practice mode's are
 `sim-core/tests/play_*.rs` and `practice/tests/`. `sim-core/src/testkit.rs` builds positions for tests. Examples are in

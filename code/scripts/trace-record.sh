@@ -12,7 +12,7 @@
 #     goldfish  `--goldfish <first deck of --decks, default scion> --games <seeds, default 500> --seed 500000`
 #     --decks   comma list of deck keys; `within` selects the within-tier pods (l2 only); default all
 #     -P N      games in parallel (default 16)
-# The tree's release binary (<tree>/rust/target/release/commander-sim, built beforehand) is copied into <out> and its
+# The tree's release binary (<tree>/code/rust/target/release/commander-sim, built beforehand) is copied into <out> and its
 # sha256 recorded; games run as `env -i PATH HOME COMMANDER_SIM_ROOT=<tree> <copy> ...`, one game per process. The tree's
 # `git status --porcelain` must be clean. Output files: see gates-lib/record.py.
 set -uo pipefail
@@ -41,9 +41,10 @@ done
 [[ -n $tree && -n $out ]] || die "--tree and --out are required"
 tree=$(check_tree "$tree")
 [[ -z $(git -C "$tree" status --porcelain) ]] || die "the tree is not clean (git status --porcelain): $tree"
-bin=$tree/rust/target/release/commander-sim
+code=$(layout_code_root "$tree")
+bin=$code/rust/target/release/commander-sim
 [[ -x $bin ]] || die "no built binary: $bin"
-[[ -f $tree/data/my_decks.toml ]] || die "no data/my_decks.toml in $tree"
+[[ -f $code/data/my_decks.toml ]] || die "no data/my_decks.toml in $tree"
 [[ ! -e $out/records.jsonl && ! -e $out/goldfish.json ]] || die "$out already holds a recording; use a fresh directory"
 if [[ -n $cards_file ]]; then
   [[ -f $cards_file ]] || die "no such cards file: $cards_file"

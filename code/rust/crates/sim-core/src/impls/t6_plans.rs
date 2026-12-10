@@ -74,7 +74,7 @@ macro_rules! dispatch {
 /// --- phase4-cedh: the Tier 6 decks that still have a hand plan file here (`AI_PLAN_DATA` picks between it and the
 /// deck's `data/plans/<key>.toml`); a deck whose hand file is deleted always plays from its plan file. Deleted after a
 /// level paired test: kinnan, kraum, rograkh-silas, rograkh-thrasios, scion, and sisay's five slots (its `fetch` stays
-/// in `t6_plan_sisay.rs`); Dack's `t6_plan_dack.rs` on 2026-11-01 (`audit/phase4/hand-off-design.md`, "Deleted").
+/// in `t6_plan_sisay.rs`); Dack's `t6_plan_dack.rs` on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted").
 pub const HAND: [&str; 1] = ["godo"];
 
 pub fn has_hand(key: &str) -> bool {

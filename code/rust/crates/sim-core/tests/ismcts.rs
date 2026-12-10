@@ -1,4 +1,4 @@
-//! phase4-search: ISMCTS on the high-stakes decisions of the generic-policy decks (`audit/phase4/search-design.md`).
+//! phase4-search: ISMCTS on the high-stakes decisions of the generic-policy decks (`documents/audit/phase4/search-design.md`).
 
 use sim_core::ai::{brain, ismcts, search};
 use sim_core::ids::PlayerId;

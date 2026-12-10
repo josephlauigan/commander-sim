@@ -1,4 +1,4 @@
-//! --- phase4-eval: the learned evaluation (`audit/phase4/eval-design.md`).
+//! --- phase4-eval: the learned evaluation (`documents/audit/phase4/eval-design.md`).
 //!
 //! `search::evaluate` scores a playout's last position. For a generic-policy deck with the learned evaluation on
 //! (`AI_EVAL`, on by default), a position short of a win or a loss is scored by a model fitted on recorded games (a
@@ -32,7 +32,7 @@ fn mode() -> &'static Mode {
 
 /// `AI_EVAL`: unset or `1` learned for every generic-policy deck, `0` today's evaluation, `a,b` learned for those keys.
 /// Stage C: the learned evaluation is the default for every generic-policy deck (the paired tests were level on t1-t5
-/// in both halves, `audit/phase4/eval-handoff.md`); `0` keeps today's for a measurement arm. JD's decks and Tier 6
+/// in both halves, `documents/audit/phase4/eval-handoff.md`); `0` keeps today's for a measurement arm. JD's decks and Tier 6
 /// always keep today's (`values::generic_deck`).
 fn parse_mode(v: Option<&str>) -> Mode {
     match v.map(str::trim) {

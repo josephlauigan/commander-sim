@@ -1,4 +1,4 @@
-//! Godo's plan slots (impls/t6_plan_godo.rs) on the decision scenarios of audit/t6/godo-bandit-warlord/SPEC.md.
+//! Godo's plan slots (impls/t6_plan_godo.rs) on the decision scenarios of documents/audit/t6/godo-bandit-warlord/SPEC.md.
 
 use sim_core::ai::decks::deck_prio_f;
 use sim_core::ids::PlayerId;

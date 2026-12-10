@@ -8,7 +8,7 @@
 //! `extend`, `remove`, `take` ... which keep the objects in step with the cards. An empty zone is two empty `Vec`s:
 //! copying a game with empty exiles allocates nothing.
 //!
-//! Design: `audit/phase3/exile-design.md`.
+//! Design: `documents/audit/phase3/exile-design.md`.
 
 use crate::ids::{CardId, PermId};
 use std::ops::Deref;

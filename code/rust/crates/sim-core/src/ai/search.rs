@@ -332,7 +332,7 @@ pub fn win_score(g: &Game, p: PlayerId) -> f64 {
 // card's. With it a permanent making one mana a turn is worth 0.6 over the window, what `strength` already gives a
 // land, so rocks, dorks and lands share one scale. Cards a turn cycle come from the card itself:
 // - `eng=N` (it draws N at upkeep), else the small table `OUTPUT_CARDS`, the rates measured while the engine was out
-//   at the Tier 6 table (audit/ai-foundations/step3-flow.md). The tax engines (Rhystic Study, Mystic Remora, Esper
+//   at the Tier 6 table (documents/audit/ai-foundations/step3-flow.md). The tax engines (Rhystic Study, Mystic Remora, Esper
 //   Sentinel, Kraum, Faerie Mastermind) draw off opponents' spells: their rate is for three opponents who cast, and
 //   scales with the live opponents who can (none in a goldfish, whose seats never cast).
 // - mana a turn: `rock=N:...` (N), a mana creature (`dork`: 1), Chrome Mox (1). A rock that doesn't untap (Mana Vault,
@@ -449,7 +449,7 @@ pub const RAMP_TURNS: u32 = 8;
 /// after that: a rock, dork or land-ramp spell cast on p's own turn t gets `ramp_w` per mana it makes per turn left
 /// before `RAMP_TURNS`, added to the option's rollout average. `ramp_w` 0: no bonus (the old search).
 /// Off by default: at `ramp_w` 1 Cloud T1 +0.1, Titania T3 -1.3, Sheoldred T4 -1.9 (1,000 games each, noise about
-/// +-2): casting ramp sooner doesn't win more in these games (audit/ramp/2026-10-15).
+/// +-2): casting ramp sooner doesn't win more in these games (documents/audit/ramp/2026-10-15).
 pub fn ramp_bonus(g: &Game, p: PlayerId, o: &Opt) -> f64 {
     let w = g.settings.search.ramp_w;
     let Some(Action::Cast { card, .. }) = &o.act else { return 0.0 };

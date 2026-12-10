@@ -1,5 +1,5 @@
 //! Tier 6 batch `dack`: Dack Fayden's white stax pile (rust/agents/archive/t6-batches.md,
-//! audit/t6/dack-fayden-white-stax).
+//! documents/audit/t6/dack-fayden-white-stax).
 //! Cards only: no engine file is touched. What needs the engine is listed in rust/agents/engine-needs-dack.md.
 //!
 //! - Fiend Hunter, All-Fates Stalker: banishers built on `common::oring_exile` / `oring_return`.
@@ -492,7 +492,7 @@ fn flip_and_donate_inner(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
 
 // ------------------------------------------------------------------ the first flip of the turn, for the combo shortcut
 /// the seven creatures of the Dack deck, in the order of the first-flip trace's notation: Abdel, Stalker, Fiend Hunter,
-/// Solar, Werefox, Preston, Felidar (`audit/t6/dack-fayden-white-stax/SPEC.md`, "First-flip trace")
+/// Solar, Werefox, Preston, Felidar (`documents/audit/t6/dack-fayden-white-stax/SPEC.md`, "First-flip trace")
 pub const SEVEN: [&str; 7] = [
     "Abdel Adrian, Gorion's Ward",
     "All-Fates Stalker",

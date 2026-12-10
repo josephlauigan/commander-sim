@@ -595,10 +595,7 @@ pub fn run(project: &Project, which: &str, list_text: &str, opts: &Options) -> R
     let file_note = if my_deck.is_some() || in_pool { None } else { note.as_deref() };
     let new_text = rewrite(&text, &commander, commander2.as_deref(), &counts, &recs, commas, &today, file_note, key)?;
 
-    let rel = path
-        .strip_prefix(&project.root)
-        .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or(path.to_string_lossy().to_string());
+    let rel = sim_core::layout::display_rel(&project.root, &path);
     say!(
         "{rel}: {} out, {} in{}",
         out_cards.len(),

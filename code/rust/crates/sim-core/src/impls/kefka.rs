@@ -10,7 +10,7 @@
 //! - Cards: see the doc comment of each function; the audit verdicts are in data/card_overrides.toml.
 //! - The cards' own choices: `discard_choice` (what a looter here bins), Decorum Dissertation's target. The deck's
 //!   hand AI (`kefka_prio`, the flip timing, the Psychosis Crawler loop guard, its discard and wheel choices, the storm
-//!   wish) was deleted on 2026-11-01 (`audit/phase4/hand-off-design.md`, "Deleted").
+//!   wish) was deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted").
 
 use super::common::{AURA, AuraSpec, aura};
 use super::lands::sac_land;

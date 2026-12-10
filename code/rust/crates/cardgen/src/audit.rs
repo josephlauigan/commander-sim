@@ -103,7 +103,7 @@ pub fn load_audit_data(p: &Project) -> Result<AuditData, String> {
 /// documents/card-audit.md: the hand-verified status of the cards your decks play (name -> status, note)
 fn main_audit(p: &Project) -> BTreeMap<String, (String, String)> {
     let mut st = BTreeMap::new();
-    if let Ok(text) = read(&p.root.join("documents").join("card-audit.md")) {
+    if let Ok(text) = read(&p.documents().join("card-audit.md")) {
         for line in text.lines() {
             if let Some(m) =
                 rmatch(r"^\| (.+?) \| (Modeled|Approximate|Partial|Not modeled|Unverified) \| (.*?) \|", line)

@@ -15,6 +15,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from layout import code_root, repo_root
+
 PRUNE_DAYS = 14
 LOGS = ("optouts.jsonl", "unresolved.jsonl")
 
@@ -70,7 +73,7 @@ NAME_RE = re.compile(r'^(?:name|commander)\s*=\s*"([^"]+)"', re.M)
 def deck_words(root):
     """JD's deck keys and the first word of each deck name, from data/my_decks.toml (empty on any problem)."""
     try:
-        with open(os.path.join(root, "data", "my_decks.toml"), encoding="utf-8") as f:
+        with open(os.path.join(code_root(root), "data", "my_decks.toml"), encoding="utf-8") as f:
             text = f.read()
     except Exception:
         return []
@@ -136,8 +139,8 @@ def classify(prompt, decks=(), names=None):
 def load_names(roots):
     """(names set, longest) from the catalog, cached as names.txt in the state dir; None when unavailable."""
     try:
-        oracle = next((os.path.join(r, "data", "knowledge", "oracle.json") for r in roots
-                       if os.path.isfile(os.path.join(r, "data", "knowledge", "oracle.json"))), None)
+        oracle = next((os.path.join(code_root(r), "data", "knowledge", "oracle.json") for r in roots
+                       if os.path.isfile(os.path.join(code_root(r), "data", "knowledge", "oracle.json"))), None)
         if not oracle:
             return None
         cache = os.path.join(state_dir(), "names.txt")
@@ -256,9 +259,9 @@ def kb_status(root):
     main = main_checkout(root)
     if main and main != root:
         roots.append(main)
-    if not any(os.path.isfile(os.path.join(r, "data", "knowledge", "oracle.json")) for r in roots):
+    if not any(os.path.isfile(os.path.join(code_root(r), "data", "knowledge", "oracle.json")) for r in roots):
         return False, "no data/knowledge/oracle.json in the project or the main checkout"
-    if not any(os.access(os.path.join(r, "rust", "target", "release", "cardgen"), os.X_OK) for r in roots):
+    if not any(os.access(os.path.join(code_root(r), "rust", "target", "release", "cardgen"), os.X_OK) for r in roots):
         return False, "cardgen is not built (rust/target/release/cardgen)"
     return True, ""
 
@@ -618,7 +621,7 @@ def stop_decision(data, events, sdir):
         return None
 
     root = project_root(data)
-    cg = os.path.join(root, "scripts", "cardgen")
+    cg = os.path.join(code_root(root), "scripts", "cardgen")
     reason = (
         "Card knowledge base check failed: this answer is missing " + " and ".join(missing) + ".\n"
         + ("Run, for example: `" + cg + " map --stdout`, then `" + cg + " digest --deck KEY --stdout` (a deck of JD's) or "
@@ -635,7 +638,7 @@ def stop_decision(data, events, sdir):
 
 
 def inject_text(root, tier, decks_note):
-    cg = os.path.join(root, "scripts", "cardgen")
+    cg = os.path.join(code_root(root), "scripts", "cardgen")
     closing = "`KB: <queries run> (data <date>, roles <rules-only|merged>)`"
     if tier == "weak":
         closing += ", or `KB: not applicable (<reason>)` only if the answer names, ranks or evaluates no card"

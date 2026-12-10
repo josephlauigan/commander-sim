@@ -1376,7 +1376,7 @@ pub(crate) fn prot_white_on_ballista(g: &Game, e: PermId, m: PermId) -> bool {
 }
 
 /// what Equipment `e` is worth on creature `m` for the yoshimaru seat: the guide-backed carrier rule, two rules and
-/// nothing else (audit/yoshimaru/FINDINGS.md, "Equipment carrier rule, paired tests 2026-11-23"). Never Walking Ballista
+/// nothing else (documents/audit/yoshimaru/FINDINGS.md, "Equipment carrier rule, paired tests 2026-11-23"). Never Walking Ballista
 /// with Equipment that gives protection from white (data-driven: Sword of Hearth and Home today; Heliod's lifelink could
 /// no longer target it, which breaks Line B), and Tymna not with +power Equipment (added power switches off Delney's
 /// doubling and evasion for her; Swiftfoot Boots and Mithril Coat add none, so they are unpenalised on her). Everything

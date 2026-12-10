@@ -801,7 +801,8 @@ fn units_verify_with_overlay_home_and_timer_is_sunday_four_am() {
     for p in ["projects", "llama.cpp/build-sycl/bin", ".config"] {
         std::fs::create_dir_all(home.join(p)).unwrap();
     }
-    std::os::unix::fs::symlink(repo(), home.join("projects/commander-sim")).unwrap();
+    // the unit's paths are `%h/projects/commander-sim/code/scripts/...`: the link names the repository root
+    std::os::unix::fs::symlink(sim_core::layout::repo_root(&repo()), home.join("projects/commander-sim")).unwrap();
     std::os::unix::fs::symlink("/bin/true", home.join("llama.cpp/build-sycl/bin/llama-server")).unwrap();
     s.write("home/.config/llama-server.env", "");
     let units = repo().join("scripts/systemd");

@@ -1,4 +1,4 @@
-//! --- phase4-eval: fit the learned evaluation from recorded positions (`audit/phase4/eval-design.md`).
+//! --- phase4-eval: fit the learned evaluation from recorded positions (`documents/audit/phase4/eval-design.md`).
 //!
 //! `cargo run --release -p sim-core --example eval_train -- DATA_DIR OUT.toml COMMIT [--gbt]`
 //!
@@ -523,7 +523,7 @@ fn main() {
     };
     learned::parse_model(&toml::to_string(&model).expect("serialise")).expect("the fitted model checks");
     let text = format!(
-        "# the learned evaluation's weights (audit/phase4/eval-design.md), written by examples/eval_train.rs\n{}",
+        "# the learned evaluation's weights (documents/audit/phase4/eval-design.md), written by examples/eval_train.rs\n{}",
         toml::to_string(&model).expect("serialise")
     );
     std::fs::write(&a[1], text).expect("write the model");

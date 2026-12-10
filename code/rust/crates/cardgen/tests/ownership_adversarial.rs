@@ -442,7 +442,7 @@ fn legal_dotted_keys_inline_tables_source_comments_bom_and_crlf_parse() {
         GOOD.replace('\n', "\r\n"),
         GOOD.replace(
             "have = [\"Sol Ring\"]",
-            "have = [\n\"Sol Ring\", # source: audit/example.md:17\n] # source: decklists/CHANGELOG.md:1",
+            "have = [\n\"Sol Ring\", # source: documents/audit/example.md:17\n] # source: decklists/CHANGELOG.md:1",
         ),
     ] {
         let r = env.check(&text, true);

@@ -1,4 +1,4 @@
-//! --- phase4-rules: the three generic rule checks (`ai/rules.rs`, `audit/phase4/rules-design.md`) on hand-built
+//! --- phase4-rules: the three generic rule checks (`ai/rules.rs`, `documents/audit/phase4/rules-design.md`) on hand-built
 //! positions, with the switch forced on this thread; each guard also keeps today's choice with the switch off. The
 //! switch is on by default since the recalibration's stage 1, so every test's baseline forces it off (`AI_RULES=0`,
 //! the old play) on its thread: `game` sets it and `with` puts it back.

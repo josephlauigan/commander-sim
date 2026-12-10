@@ -15,7 +15,7 @@
 //!
 //! The deck's own AI (cast priorities, protection and wipe answers, equip weights, attack and keep rules, the
 //! look-ahead bonuses) was deleted on 2026-11-01: it plays the generic policy and `data/plans/cloud.toml`
-//! (`audit/phase4/hand-off-design.md`, "Deleted, part 2").
+//! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
 use crate::cards::{CardDb, Types};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};

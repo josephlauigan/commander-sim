@@ -4,7 +4,9 @@
 hand, the Scryfall cache and the deck lists. It also edits deck lists (`cardgen deck`), checks the pool decks
 (`cardgen validate`) and reports how faithfully every card is modeled (`cardgen audit`).
 
-Run it from anywhere inside the repository (`--root DIR` names the repository otherwise):
+Run it from anywhere inside the repository (`--root DIR` names the repository otherwise; the checkout and its `code/`
+folder are both accepted). Paths in this file that name `data/`, `rust/`, `scripts/` and `tests/` are relative to `code/`;
+`decklists/` and `documents/` (the audit folders are `documents/audit/`) sit beside `code/`:
 
 ```
 export PATH=$HOME/.cargo/bin:$PATH
@@ -248,7 +250,7 @@ the digest and the map (so they cannot disagree):
   that match no catalog card are left out (the facts keep both lists). A project without `data/carddb.txt` has no engine records.
 - `decks`: the keys of the decks of `mine` whose list or commanders name the card (folded name or face name, basic lands
   included), in the order of `decks.json`.
-- `findings`: the lines of `audit/<key>/FINDINGS.md` of each deck of `mine` that mention the card, each `{file, line,
+- `findings`: the lines of `documents/audit/<key>/FINDINGS.md` of each deck of `mine` that mention the card, each `{file, line,
   heading, text}` (`file` relative to the repository, `line` from 1, `heading` the nearest heading line (starts with `#`)
   before the line, empty when none, `text` the line cut to 200 characters). A line mentions a card when the card's full
   name or any face name occurs word-bounded and case-sensitive, spelled as in the catalog or with accents folded and
@@ -292,7 +294,7 @@ The digest's `k:N` is the number of `findings` of a card. The engine is built on
 The knowledge directory is `--data-dir`, else `CARDGEN_KNOWLEDGE_DIR`, else `<repo>/data/knowledge`; when the default has
 no `oracle.json` (a worktree usually has the directory, because the role files in it are tracked, but never the
 generated file; the code does not need the directory to exist, since `sync.lock` is untracked) it falls back to the
-main checkout's (`<git-common-dir>/../data/knowledge`). A missing catalog is an error that names
+main checkout's (`data/knowledge` in the code root of `<git-common-dir>/..`). A missing catalog is an error that names
 `cardgen bulk-sync`. A `--data-dir` or `CARDGEN_KNOWLEDGE_DIR` without an `oracle.json` is an error too, with no fallback.
 An unknown flag, a flag without its value or a non-numeric number prints
 the usage text and exits non-zero.

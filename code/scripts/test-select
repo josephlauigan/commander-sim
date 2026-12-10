@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick the tests a change can affect: a list-only change runs a few test binaries, everything else runs them all.
 
-  scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE]
+  code/scripts/test-select [--base REF] [--head REF] [--print | --run | --dry-run] [--json] [--strict] [--manifest FILE]
                       [--no-cap] [--no-stale-check]
 
 The change is the diff from --base (default: the merge base of origin/main and HEAD, so the diff is this branch's own
@@ -12,7 +12,7 @@ helper, and cards.json / scryfall_cache.json when the same diff changes a deck l
 else (engine source, Cargo files, CI, scripts, unknown paths, any .rs file that is not a standalone test, deletions
 outside the allow-list, and every change while an include! / #[path] with a computed argument exists) is `full` mode, and
 `full` always runs the whole suite. In `list` mode the binaries chosen are those that read a changed path according to
-scripts/test-impact.json (made by scripts/test-impact-gen), those named by a changed test file, new tests missing from
+code/scripts/test-impact.json (made by code/scripts/test-impact-gen), those named by a changed test file, new tests missing from
 the manifest, the manifest's "incomplete" binaries, binaries that read nothing, and the measured "canaries" when a
 catalog file changes. A manifest older than the engine, the test sources, the file modes or the library-included data it
 was measured on (its tree hash differs from the base's) means `full`. decks.json, cards.json and scryfall_cache.json are read by nearly
@@ -36,40 +36,43 @@ try:
 except ImportError:  # python before 3.11: plan files are not syntax-checked
     tomllib = None
 
-ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
-MANIFEST = os.path.join(ROOT, "scripts", "test-impact.json")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from layout import repo_root
+
+ROOT = str(repo_root(os.path.dirname(os.path.realpath(__file__)) + "/.."))
+MANIFEST = os.path.join(ROOT, "code", "scripts", "test-impact.json")
 CAP = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=24G", "-p", "MemorySwapMax=0"]
 
 # the catalog files nearly every test loads (a path-level read says little about them): selection looks at what changed
 # inside them, see select()
-CATALOG_FILES = ("data/decks.json", "data/cards.json", "data/scryfall_cache.json")
+CATALOG_FILES = ("code/data/decks.json", "code/data/cards.json", "code/data/scryfall_cache.json")
 
 # test files other tests include: a change to one is an engine-side change
 HELPER_STEMS = {"common", "cali_fixture", "session_common", "deck_fixture", "play_common", "parity_common", "sess"}
 CODE_EXT = (".sh", ".awk", ".py", ".rs", ".js", ".pl", ".rb", ".bash", ".zsh")
-BIG_JSON = ("data/cards.json", "data/scryfall_cache.json")
-DECK_LIST_FILES = ("data/decks.json",)
-DECK_LIST_PREFIXES = ("data/printings/",)
-EXACT_ALLOWED = ("data/decks.json", "data/my_decks.toml", "data/ownership.toml", "decklists/CHANGELOG.md", "CHANGELOG.md")
-PREFIX_ALLOWED = ("data/printings/", "data/plans/", "decklists/", "audit/", "tests/fixtures/", "documents/")
-RE_TEST_RS = re.compile(r"^rust/crates/([^/]+)/tests/([^/]+)\.rs$")
-RE_TEST_ALLOWED = re.compile(r"^rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
+BIG_JSON = ("code/data/cards.json", "code/data/scryfall_cache.json")
+DECK_LIST_FILES = ("code/data/decks.json",)
+DECK_LIST_PREFIXES = ("code/data/printings/",)
+EXACT_ALLOWED = ("code/data/decks.json", "code/data/my_decks.toml", "code/data/ownership.toml", "decklists/CHANGELOG.md", "CHANGELOG.md")
+PREFIX_ALLOWED = ("code/data/printings/", "code/data/plans/", "decklists/", "documents/audit/", "code/tests/fixtures/", "documents/")
+RE_TEST_RS = re.compile(r"^code/rust/crates/([^/]+)/tests/([^/]+)\.rs$")
+RE_TEST_ALLOWED = re.compile(r"^code/rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
 # Standalone test sources that list PRs edit as data (the probe lists: which cards each probe test names). A change to
 # one is list-only and does NOT make the manifest stale; every other standalone test source is in the staleness hash,
 # because an edit can change what the test reads (the manifest's read set is a measurement of the source).
-RE_LIST_EDITED_TEST = re.compile(r"^rust/crates/sim-core/tests/practice_[a-z_]+_probe\.rs$")
+RE_LIST_EDITED_TEST = re.compile(r"^code/rust/crates/sim-core/tests/practice_[a-z_]+_probe\.rs$")
 
 MANIFEST_VERSION = 2
 # The manifest's tree hash covers every tracked path a change to which would force `full` (see tree_hash). These files
 # are left out: the manifest itself, the two card databases (list changes add to them) and the selection tooling.
-HASH_EXCLUDED = ("scripts/test-impact.json", "scripts/test-select", "scripts/test-impact-gen",
-                 "scripts/tests/test_select.py", "scripts/tests/test_impact_gen.py") + BIG_JSON
+HASH_EXCLUDED = ("code/scripts/test-impact.json", "code/scripts/test-select", "code/scripts/test-impact-gen",
+                 "code/scripts/tests/test_select.py", "code/scripts/tests/test_impact_gen.py") + BIG_JSON
 # CLAUDE.md, AGENTS.md and .github/** are NOT excluded: they force `full` for the PR that changes them, and they are in the
 # hash, because the manifest shows a binary reading them (cardgen/weekly_script copies the whole tree into a sandbox).
-# They could be excluded only while no binary reads them; scripts/tests/test_impact_gen.py checks that both ways, and
+# They could be excluded only while no binary reads them; code/scripts/tests/test_impact_gen.py checks that both ways, and
 # says what to change when a future manifest shows no reader.
 HASH_EXCLUDED_PREFIXES = ()
-STALE = "manifest stale: run scripts/test-impact-gen"
+STALE = "manifest stale: run code/scripts/test-impact-gen"
 
 
 # ---------------------------------------------------------------- the repository, as git or a test double
@@ -128,9 +131,9 @@ class GitRepo:
 
     def head_files(self):
         if self.head:
-            return self._git("ls-tree", "-r", "--name-only", "-z", self.head, "--", "rust/crates").decode().split("\0")
+            return self._git("ls-tree", "-r", "--name-only", "-z", self.head, "--", "code/rust/crates").decode().split("\0")
         out = []
-        for dp, dn, fns in os.walk(os.path.join(self.root, "rust", "crates")):
+        for dp, dn, fns in os.walk(os.path.join(self.root, "code", "rust", "crates")):
             for fn in fns:
                 out.append(os.path.relpath(os.path.join(dp, fn), self.root))
         return out
@@ -160,15 +163,15 @@ class GitRepo:
         return out
 
     def rust_sources_head(self):
-        """{path: text} of every .rs file under rust/ at the head (the working tree when there is no head)"""
+        """{path: text} of every .rs file under code/rust/ at the head (the working tree when there is no head)"""
         if "rs-head" in self._cache:
             return self._cache["rs-head"]
         if self.head:
-            wanted = {p: ms[1] for p, ms in self._tree(self.head).items() if p.startswith("rust/") and p.endswith(".rs")}
+            wanted = {p: ms[1] for p, ms in self._tree(self.head).items() if p.startswith("code/rust/") and p.endswith(".rs")}
             out = self._blobs(wanted)
         else:
             out = {}
-            for dp, dn, fns in os.walk(os.path.join(self.root, "rust")):
+            for dp, dn, fns in os.walk(os.path.join(self.root, "code", "rust")):
                 dn[:] = [d for d in dn if d != "target" and not d.startswith(".")]
                 for fn in fns:
                     if fn.endswith(".rs"):
@@ -184,7 +187,7 @@ class GitRepo:
     def tree_hash(self):
         """the staleness hash of the tree at the base (see tree_hash())"""
         entries = self._tree(self.base)
-        sources = self._blobs({p: ms[1] for p, ms in entries.items() if p.startswith("rust/") and p.endswith(".rs")})
+        sources = self._blobs({p: ms[1] for p, ms in entries.items() if p.startswith("code/rust/") and p.endswith(".rs")})
         return tree_hash(entries, sources)
 
 
@@ -293,7 +296,7 @@ def code_view(text):
 
 
 class Mentions:
-    """Does another .rs file anywhere under rust/ mention a test file? A plain substring rule, `X.rs` or `mod X`: for a
+    """Does another .rs file anywhere under code/rust/ mention a test file? A plain substring rule, `X.rs` or `mod X`: for a
     file stem made of letters, digits and underscores that is a suffix match on the name before a `.rs` and a prefix
     match on the name after `mod` (any whitespace or comments between), so it is counted once per file, not searched
     once per test file. A false positive only forces `full`. A full-line `//` comment (`//`, `///`, `//!`) is not a
@@ -347,7 +350,7 @@ def include_scan(sources):
             continue
         view = code_view(text)
         is_test = "/tests/" in path
-        crate = re.match(r"rust/crates/([^/]+)/", path)
+        crate = re.match(r"code/rust/crates/([^/]+)/", path)
         crate = crate.group(1) if crate else None
         found = [(m, True) for m in RE_INCLUDE_CALL.finditer(view)] + [(m, False) for m in RE_PATH_ATTR.finditer(view)]
         for m, is_include in sorted(found, key=lambda x: x[0].start()):
@@ -369,7 +372,7 @@ def include_scan(sources):
 
 
 def helper_checker(get_sources):
-    """-> is_helper(test file path): a named helper, or a test file another .rs file under rust/ mentions"""
+    """-> is_helper(test file path): a named helper, or a test file another .rs file under code/rust/ mentions"""
     state = {}
 
     def is_helper(path):
@@ -398,13 +401,13 @@ def entry_parts(value):
 def tree_hash(entries, sources):
     """The staleness hash: sha256 over `mode path blob id` of every tracked path a change to which is NOT list-only
     (engine source, Cargo files, CI, scripts, unlisted data, shared test helpers ...), without HASH_EXCLUDED, and also of
-      - every standalone test source (rust/crates/*/tests/*.rs) except the list-edited ones (RE_LIST_EDITED_TEST): the
+      - every standalone test source (code/rust/crates/*/tests/*.rs) except the list-edited ones (RE_LIST_EDITED_TEST): the
         manifest's read set for a test is a measurement of its source, so a PR that edits a test makes the manifest
         stale, and
       - every data file a library, binary or build-script source includes with include_str! / include_bytes!: the
         library then reads it whatever test runs, and it can name the files it reads (see IncludeScan.data).
     The git mode is part of it: making a script executable changes what a test that runs it reads. `entries` is
-    {path: (mode, blob id)} (a bare blob id means mode 100644); `sources` {path: text} of the .rs files under rust/ (to
+    {path: (mode, blob id)} (a bare blob id means mode 100644); `sources` {path: text} of the .rs files under code/rust/ (to
     tell shared test helpers from standalone tests). A manifest is fresh while this hash at the base equals the one it
     recorded."""
     is_helper = helper_checker(lambda: sources)
@@ -442,7 +445,7 @@ def additions_only(old, new):
 
 
 def deck_keys_of(doc):
-    """every deck key in a data/decks.json document, both sections, repeats kept"""
+    """every deck key in a code/data/decks.json document, both sections, repeats kept"""
     return [d["key"] for sec in ("mine", "pool") for d in doc.get(sec, [])]
 
 
@@ -451,11 +454,11 @@ def duplicates(items):
 
 
 def changed_deck_keys(repo):
-    """the deck keys whose record in data/decks.json differs between base and head (added, removed or edited), or None
+    """the deck keys whose record in code/data/decks.json differs between base and head (added, removed or edited), or None
     when anything else in the file changed (formats, version), a key occurs twice on either side (the records would
     collapse into one), or it cannot be compared: every reader then counts"""
     try:
-        a, b = repo.read_base("data/decks.json"), repo.read_head("data/decks.json")
+        a, b = repo.read_base("code/data/decks.json"), repo.read_head("code/data/decks.json")
         old, new = json.loads(a), json.loads(b)
         if duplicates(deck_keys_of(old)) or duplicates(deck_keys_of(new)):
             return None
@@ -478,9 +481,9 @@ def path_allowed(p, is_helper):
         # Rust source can be compiled into a test through #[path] or include!, from anywhere: a fixture, a data folder
         return "engine source" if "/src/" in p else "Rust source that is not a standalone test"
     if p in EXACT_ALLOWED or any(p.startswith(x) for x in PREFIX_ALLOWED):
-        if p.startswith("audit/") and p.endswith(CODE_EXT):
+        if p.startswith("documents/audit/") and p.endswith(CODE_EXT):
             return "audit script, not a document"
-        if p.startswith("documents/") and not p.endswith(".md"):
+        if p.startswith("documents/") and not p.startswith("documents/audit/") and not p.endswith(".md"):
             return "not a markdown document"
         if p.startswith("decklists/") and p.endswith(CODE_EXT):
             return "script under decklists"
@@ -494,13 +497,13 @@ def path_allowed(p, is_helper):
         if is_helper(p):
             return "shared test helper (another .rs file mentions it)"
         return None
-    if p.startswith("rust/crates/") and "/src/" in p:
+    if p.startswith("code/rust/crates/") and "/src/" in p:
         return "engine source"
-    if re.match(r"^rust/crates/[^/]+/tests/", p):
-        return "test helper module or data outside tests/fixtures"
-    if p.startswith(("rust/", ".github/", "scripts/")) or p in ("CLAUDE.md", "AGENTS.md", "Makefile") or "Cargo" in p:
+    if re.match(r"^code/rust/crates/[^/]+/tests/", p):
+        return "test helper module or data outside code/tests/fixtures"
+    if p.startswith(("code/rust/", ".github/", "code/scripts/")) or p in ("CLAUDE.md", "AGENTS.md", "Makefile") or "Cargo" in p:
         return "build, CI, tooling or rule input"
-    if p.startswith("data/"):
+    if p.startswith("code/data/"):
         return "data file that is not a deck list or list input"
     return "not on the list-only allow-list"
 
@@ -512,7 +515,7 @@ def catalog_problem(changes, repo):
     for st, p, old in changes:
         if st == "D":
             continue
-        if p == "data/decks.json" or p == "data/cards.json" or (p.startswith("data/plans/") and p.endswith(".toml")):
+        if p == "code/data/decks.json" or p == "code/data/cards.json" or (p.startswith("code/data/plans/") and p.endswith(".toml")):
             txt = repo.read_head(p)
             if txt is None:
                 return "%s: cannot be read at the head" % p
@@ -525,7 +528,7 @@ def catalog_problem(changes, repo):
                 continue
             try:
                 doc = json.loads(txt)
-                if p == "data/decks.json":
+                if p == "code/data/decks.json":
                     dup = duplicates(deck_keys_of(doc))
                     what = "deck key"
                 else:
@@ -626,7 +629,7 @@ def discover_tests(files):
         if m:
             out.add("%s/%s" % (m.group(1), m.group(2)))
             continue
-        m = re.match(r"^rust/crates/([^/]+)/tests/([^/]+)/main\.rs$", f)
+        m = re.match(r"^code/rust/crates/([^/]+)/tests/([^/]+)/main\.rs$", f)
         if m:
             out.add("%s/%s" % (m.group(1), m.group(2)))
     return out
@@ -661,7 +664,7 @@ def select(manifest, changes, repo, strict=False):
     revdeps = reverse_deps(manifest.get("deps", {}))
     universe_crates = {k.split("/", 1)[0] for k in universe}
     vocab = set(manifest.get("deck_keys", []))
-    deck_keys = changed_deck_keys(repo) if "data/decks.json" in paths and not strict else None
+    deck_keys = changed_deck_keys(repo) if "code/data/decks.json" in paths and not strict else None
     if deck_keys is not None and not deck_keys <= vocab:
         deck_keys = None  # a deck the manifest has not seen: every deck reader counts
 
@@ -682,7 +685,7 @@ def select(manifest, changes, repo, strict=False):
                 continue
             if not catalog:
                 add(k, "reads " + p)
-            elif p == "data/decks.json":
+            elif p == "code/data/decks.json":
                 if deck_reader(b, deck_keys):
                     add(k, "reads %s and names a changed deck or may scan every deck" % p)
             elif b.get("scans_cards", True):
@@ -691,7 +694,7 @@ def select(manifest, changes, repo, strict=False):
             if not any(hits(e, p) for e in emb):
                 continue
             affected = revdeps.get(crate, {crate})
-            is_plan = p.startswith("data/plans/")
+            is_plan = p.startswith("code/data/plans/")
             stem = re.sub(r"\.toml$", "", os.path.basename(p)) if is_plan else None
             if is_plan:
                 canary_why = canary_why or "a plan file changed (%s)" % p
@@ -723,7 +726,7 @@ def select(manifest, changes, repo, strict=False):
             add(k, "reads nothing in the manifest (always selected)")
     for k in manifest.get("incomplete", []):
         add(k, "incomplete in the manifest")
-    ownership = any(p in ("data/ownership.toml", "data/decks.json") for p in paths)
+    ownership = any(p in ("code/data/ownership.toml", "code/data/decks.json") for p in paths)
     return chosen, universe, ownership
 
 
@@ -771,7 +774,7 @@ def build_plan(mode, reason, changes, repo, manifest, cap=True, strict=False):
     cmds = [capcmd + ["cargo", "test", "--release", "--no-fail-fast"] + cargo_args(c, g) for c, g in sorted(groups.items())]
     if ownership:
         cmds.append(capcmd + ["cargo", "build", "--release", "-p", "cardgen"])
-        cmds.append(["scripts/cardgen", "ownership", "--check"])
+        cmds.append(["code/scripts/cardgen", "ownership", "--check"])
     plan["commands"] = cmds
     return plan
 
@@ -815,7 +818,7 @@ def render(plan):
             names = (["--lib"] if g["lib"] else []) + ["--bin " + b for b in g["bins"]] + g["tests"]
             out.append("  %s (%d): %s" % (crate, len(names), ", ".join(names)))
         if plan["ownership_check"]:
-            out.append("also: scripts/cardgen ownership --check")
+            out.append("also: code/scripts/cardgen ownership --check")
     else:
         out.append("selected: all test binaries")
     out.append("commands:")
@@ -827,7 +830,7 @@ def render(plan):
 def run_commands(plan):
     rc = 0
     for cmd in plan["commands"]:
-        cwd = ROOT if cmd[0] == "scripts/cardgen" else os.path.join(ROOT, "rust")
+        cwd = ROOT if cmd[0] == "code/scripts/cardgen" else os.path.join(ROOT, "code", "rust")
         print("+ " + " ".join(shlex.quote(a) for a in cmd), flush=True)
         r = subprocess.run(cmd, cwd=cwd)
         if r.returncode != 0:

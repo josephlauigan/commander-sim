@@ -1,4 +1,4 @@
-//! ai-rollouts: adaptive rollouts for the close calls the margin hands back (`audit/ai-foundations/rollouts.md`).
+//! ai-rollouts: adaptive rollouts for the close calls the margin hands back (`documents/audit/ai-foundations/rollouts.md`).
 //! A main-phase decision whose look-ahead pick doesn't clear the margin over the heuristic's top play gets more
 //! rollouts of the same options, a batch at a time, until the margin holds, it clearly can't, or the cap.
 

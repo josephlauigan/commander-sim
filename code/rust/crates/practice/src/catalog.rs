@@ -196,7 +196,9 @@ fn format_table(data: &Path) -> Result<(Vec<Format>, DeckFormats), String> {
 
 /// the whole catalog: `{formats: [...], decks: [...], tiers: [...]}`, Python's `catalog.catalog()` and the formats
 pub fn catalog(data: &Path) -> Result<Value, String> {
-    let root: PathBuf = data.join("..");
+    // `data/`'s own folder is the code root; the deck lists are in it (flat: the iPad app, the tests' scratch trees) or
+    // beside it (the checkout)
+    let decklists: PathBuf = sim_core::layout::decklists(&sim_core::layout::code_root_of_data(data));
     let decks_file: Value = serde_json::from_str(&read(&data.join("decks.json")).ok_or("data/decks.json is missing")?)
         .map_err(|e| format!("data/decks.json: {e}"))?;
     let by_key =
@@ -204,13 +206,13 @@ pub fn catalog(data: &Path) -> Result<Value, String> {
     let (formats, per_deck) = format_table(data)?;
     let mine = by_key("mine");
     let gc = game_changer_set(data);
-    let rates = read(&root.join("decklists/pool/pool-results.md")).map(|t| win_rates(&t)).unwrap_or_default();
+    let rates = read(&decklists.join("pool/pool-results.md")).map(|t| win_rates(&t)).unwrap_or_default();
     let mut decks = vec![];
     for (key, file) in my_deck_files(data) {
         let Some(d) = mine.iter().find(|d| d["key"] == key.as_str()) else { continue };
         let cards: BTreeSet<&str> = d["cards"].as_array().into_iter().flatten().filter_map(|c| c.as_str()).collect();
         let gcs: Vec<&str> = cards.iter().copied().filter(|c| gc.contains(&c.trim().to_lowercase())).collect();
-        let text = read(&root.join("decklists").join(&file)).unwrap_or_default();
+        let text = read(&decklists.join(&file)).unwrap_or_default();
         let commander = d["commander"].as_str().unwrap_or("");
         let bracket = stated_bracket(&text).unwrap_or(if gcs.len() > 3 { 4 } else { 3 });
         // the simulations' win rates are four-player (Commander) numbers: a deck of another format has none, and the page
@@ -228,7 +230,7 @@ pub fn catalog(data: &Path) -> Result<Value, String> {
         }));
     }
     let pool = by_key("pool");
-    let folders: Vec<String> = std::fs::read_dir(root.join("decklists/pool"))
+    let folders: Vec<String> = std::fs::read_dir(decklists.join("pool"))
         .map(|rd| rd.flatten().filter_map(|e| e.file_name().into_string().ok()).collect())
         .unwrap_or_default();
     let tiers: Vec<Value> = TIERS
@@ -240,7 +242,7 @@ pub fn catalog(data: &Path) -> Result<Value, String> {
             json!({
                 "key": t, "label": tier_label(t, folder.map(String::as_str)),
                 "decks": ds.iter().map(|d| {
-                    let file = folder.map(|f| root.join("decklists/pool").join(f).join(format!("{}.md", d["key"].as_str().unwrap_or(""))));
+                    let file = folder.map(|f| decklists.join("pool").join(f).join(format!("{}.md", d["key"].as_str().unwrap_or(""))));
                     let c1 = d["commander"].as_str().unwrap_or("");
                     let c2 = d["commander2"].as_str();
                     json!({

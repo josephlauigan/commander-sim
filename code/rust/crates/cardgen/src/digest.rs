@@ -319,7 +319,7 @@ impl Context {
 
     /// the header line that explains `m:` and `k:`, when the context holds any status, finding or engine note
     pub fn model_legend(&self) -> Option<String> {
-        let k = "k:N = lines of JD's audit/*/FINDINGS.md that name the card";
+        let k = "k:N = lines of JD's documents/audit/*/FINDINGS.md that name the card";
         if self.engine_available || !self.model_status.is_empty() {
             return Some(format!(
                 "# m: the simulator's model status of the card: F full (hand-verified), f full-auto (compiled, not \

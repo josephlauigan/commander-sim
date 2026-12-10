@@ -1,13 +1,13 @@
 # Commander Practice for iPad: the Rust version
 
 The practice app on your iPad: a small Swift app with a web view, linking the Rust library
-(`rust/crates/practice`). At launch the app starts the real practice server inside the app, which listens on the
+(`code/rust/crates/practice`). At launch the app starts the real practice server inside the app, which listens on the
 iPad only (127.0.0.1), and shows its page full screen on true black. It is the same practice mode as
 `commander-practice` on a computer (setup screen, table, hints, review, saving, *Continue*), with the Rust engine and
 the look-ahead AI, and no copy of Python. It replaced the old Python (Briefcase) app.
 
 ```
-ios-shell/
+code/ios-shell/
   App/                  the Swift app: start the server, show the page
   include/              the Rust library's C interface (practice.h) and its module map
   Assets.xcassets/      the app icon and the launch screen's parchment colour (LaunchBackground)
@@ -19,7 +19,7 @@ ios-shell/
 
 What goes into the app (`AppData/`): `data/` (cards.json, decks.json, my_decks.toml, scryfall_cache.json,
 printings/, and `bundle.json`, this build's stamp), `decklists/` and `static/` (the page). Card images are not in git:
-if `data/images/` exists on the computer you build on, it is bundled too; otherwise the app downloads the images it
+if `code/data/images/` exists on the computer you build on, it is bundled too; otherwise the app downloads the images it
 needs when the iPad is online, and draws a card from its name when it is not.
 
 On first launch (and whenever a new build is installed) the app copies `AppData/data` and `decklists` into its own
@@ -40,24 +40,24 @@ One-time setup:
 Then, from the `commander-sim` folder:
 
 ```
-ios-shell/run.sh
+code/ios-shell/run.sh
 ```
 
 To start clean (after an Xcode or toolchain change, or when something looks stale): `make ios-clean`, then
-`ios-shell/run.sh` again. In Xcode, also use Product > Clean Build Folder.
+`code/ios-shell/run.sh` again. In Xcode, also use Product > Clean Build Folder.
 
 The first build takes a few minutes, because it compiles the Rust library three times (iPad, and simulators for
 Apple silicon and Intel Macs). After that, the Simulator opens on an iPad Pro 13-inch (M5) with the app running: the
 setup screen appears. To use another simulator, pass its name, for example
-`DEVICE="iPad Air 11-inch (M3)" ios-shell/run.sh` (`xcrun simctl list devices` lists them).
+`DEVICE="iPad Air 11-inch (M3)" code/ios-shell/run.sh` (`xcrun simctl list devices` lists them).
 
 ## On your own iPad
 
-1. Run `ios-shell/run.sh` once (it builds the library and generates `ios-shell/CommanderPractice.xcodeproj`). Do it
+1. Run `code/ios-shell/run.sh` once (it builds the library and generates `code/ios-shell/CommanderPractice.xcodeproj`). Do it
    again after every `git pull`.
 2. Plug the iPad into the Mac with a cable and unlock it; tap *Trust* if it asks. (On the iPad, Settings › Privacy &
    Security › Developer Mode must be on: switch it on there and let it restart, if Xcode says so.)
-3. Open `ios-shell/CommanderPractice.xcodeproj` in Xcode. In Xcode › Settings › Accounts, add your Apple ID (a free one
+3. Open `code/ios-shell/CommanderPractice.xcodeproj` in Xcode. In Xcode › Settings › Accounts, add your Apple ID (a free one
    is enough).
 4. Click the *CommanderPractice* project in the left list, the *CommanderPractice* target, then *Signing &
    Capabilities*: tick *Automatically manage signing* and pick your Apple ID as *Team* (shown as "Your Name

@@ -1,4 +1,4 @@
-//! The line planner (AI foundations step 2, `audit/ai-foundations/step2-planner.md`): a goal-directed search for the
+//! The line planner (AI foundations step 2, `documents/audit/ai-foundations/step2-planner.md`): a goal-directed search for the
 //! Tier 6 decks (`t6_plans::T6_KEYS`), run before the utility AI in `brain::main` and in the end-of-turn window.
 //!
 //! The goals are the catalogued lines (`combos::all()`): a line is reached when it is ready, affordable (the rituals

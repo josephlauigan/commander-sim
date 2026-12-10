@@ -1,7 +1,7 @@
 //! The replacement step (Phase 3, CR 614-616): each kind of event that can be replaced (counters placed, a permanent
 //! entering, tokens made, damage dealt, life gained, a card going to a graveyard, a card drawn, a trigger) asks one
 //! function here, which collects the replacement and prohibition effects that apply from one table and applies them
-//! in order. Design: `audit/phase3/repl-design.md`.
+//! in order. Design: `documents/audit/phase3/repl-design.md`.
 //!
 //! Where the effects come from:
 //! - `NAMED`: the cards the engine knew by name or by tag (Hardened Scales, Vorinclex, Solemnity, Melira ...), looked

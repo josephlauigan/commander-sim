@@ -36,7 +36,7 @@ fn bundle(name: &str, stamp: &str) -> PathBuf {
     for e in fs::read_dir(root.join("data/printings")).unwrap().flatten() {
         std::os::unix::fs::symlink(e.path(), data.join("printings").join(e.file_name())).unwrap();
     }
-    std::os::unix::fs::symlink(root.join("decklists"), b.join("decklists")).unwrap();
+    std::os::unix::fs::symlink(sim_core::layout::decklists(&root), b.join("decklists")).unwrap();
     std::os::unix::fs::symlink(root.join("rust/crates/practice/static"), b.join("static")).unwrap();
     fs::write(data.join("bundle.json"), json!({"commit": stamp}).to_string()).unwrap();
     b

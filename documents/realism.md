@@ -7,7 +7,7 @@ pool decks is judged by whether it moves the scorecard toward them.
 
 The plan is JD's document [Commander Sim: Improvement and Refactoring
 Plan](https://claude.ai/artifact/Fa1usjF6hHZiSUBXwLzGNJ) (a claude.ai Doc). This page summarises it and records where
-the work stands. The working handoff is [`rust/agents/handoff-realism.md`](../rust/agents/handoff-realism.md).
+the work stands. The working handoff is [`code/rust/agents/handoff-realism.md`](../code/rust/agents/handoff-realism.md).
 
 ## The phases
 
@@ -19,7 +19,7 @@ Each phase has a gate. The next phase starts only when the gate passes.
 | 1 Fit and guard | Fit the AI's style knobs against the scorecard; generic rule checks (Pact upkeep, tutor then discard); sequential stopping and an interval on every delta | The Tier 6 seat edge is inside its target band |
 | 2 One card model | `cardgen export` refuses cards modeled by two paths; combos from Commander Spellbook; model coverage per deck printed on every run | No double-modeled cards; coverage printed per deck |
 | 3 Engine structures | A characteristics pass, one replacement step, a mana pool with restrictions, identity for exiled cards, one permanent arena | Paired tests level, scorecard holds, under 10% slower |
-| 4 Generic AI | Plan files as data, card values from abilities, a learned evaluation, tree search on high-stakes choices; delete the per-deck hand code | Each deck level with its hand code in a paired test. **Met 2026-11-01**: every deck was level or better with its hand AI off in a paired test (2000 games, final lists; the last three: yshtola t5 +0.5 [-2.1, +3.1], sheoldred -0.8 [-2.5, +0.8], cloud +1.0 [-0.3, +2.4], hand on minus off), and the hand code is deleted (`audit/phase4/hand-off-design.md`) |
+| 4 Generic AI | Plan files as data, card values from abilities, a learned evaluation, tree search on high-stakes choices; delete the per-deck hand code | Each deck level with its hand code in a paired test. **Met 2026-11-01**: every deck was level or better with its hand AI off in a paired test (2000 games, final lists; the last three: yshtola t5 +0.5 [-2.1, +3.1], sheoldred -0.8 [-2.5, +0.8], cloud +1.0 [-0.3, +2.4], hand on minus off), and the hand code is deleted (`documents/audit/phase4/hand-off-design.md`) |
 
 ## The scorecard
 
@@ -29,12 +29,12 @@ commander-sim --realism --pool t3 --ai adaptive --games 8200   # heuristic AI, a
 ```
 
 `--realism --pool tN` plays the tier's own pool decks against each other, four to a pod (the same games as
-`--calibrate within`, `Ctx::tier_games` in `rust/crates/sim-cli/src/poolmode.rs`). It prints, for each statistic, the
+`--calibrate within`, `Ctx::tier_games` in `code/rust/crates/sim-cli/src/poolmode.rs`). It prints, for each statistic, the
 sim's value, its 95% interval, the real target, the band, and PASS or FAIL. Then it prints the number of games, the
 decisive share, the timeouts, each deck's share of the decisive games it sat in, and the sources of the targets.
 `--pool all`, `--deck`, `--swap` and `--calibrate` are refused with it. A tier with no targets prints the sim's
-numbers unscored. Code: `rust/crates/sim-cli/src/realism.rs`; tests in the same file and in
-`rust/crates/sim-cli/tests/realism.rs`.
+numbers unscored. Code: `code/rust/crates/sim-cli/src/realism.rs`; tests in the same file and in
+`code/rust/crates/sim-cli/tests/realism.rs`.
 
 A **decisive** game has a winner that is not the round-cap tiebreak (the round cap is 20, `play.rs`). Every share is a
 percentage of decisive games.
@@ -57,7 +57,7 @@ game, per-commander win rates) are not in the scorecard yet.
 
 ## Target files
 
-One file per tier: `data/realism/t0.toml` to `t6.toml`. Each holds `tier = "tN"` and one table per statistic that has a
+One file per tier: `code/data/realism/t0.toml` to `t6.toml`. Each holds `tier = "tN"` and one table per statistic that has a
 target:
 
 ```toml
@@ -86,7 +86,7 @@ table has no target. Each file's comments say where every number came from and w
 Bands (JD, 2026-10-23): every share target is held to its real value +/- 1 point. A sim value that far from its target
 can only be told apart from noise with about 8,000 decisive games (about 8,200 games at Tier 6).
 
-`data/realism/pod_games.toml` is the template for logging JD's own pod games (date, seats in turn order, winning seat,
+`code/data/realism/pod_games.toml` is the template for logging JD's own pod games (date, seats in turn order, winning seat,
 the round it ended, how it was won, notes). Nothing reads it yet.
 
 ## The nightly run
@@ -107,7 +107,7 @@ The tables go to the run's summary page and to an artifact. A failing target doe
 targets are on branch `realism-casual-targets` (commit `9d98dc0e`); the gate passes once they are on `main` and a
 nightly run scores them.
 
-**Tier 6 baseline** (`audit/realism/t6-baseline.md`): 2,200 look-ahead games, loose profile, seeds 500000-502199.
+**Tier 6 baseline** (`documents/audit/realism/t6-baseline.md`): 2,200 look-ahead games, loose profile, seeds 500000-502199.
 **3 of 10 targets pass** (seat 2, seat 3, poison).
 
 | Statistic | Sim | Target (band) |
@@ -118,23 +118,23 @@ nightly run scores them.
 | Deck spread | 16.3 pts (Kraum/Tymna 32.8%, Rograkh/Thrasios 16.5%) | 4 (0-8) |
 | Games over 15 rounds | 11.2% | no target |
 
-The table is too slow, and a slow table flattens the seat edge. This matches `audit/t6/speed-2026-10-19/REPORT.md`:
+The table is too slow, and a slow table flattens the seat edge. This matches `documents/audit/t6/speed-2026-10-19/REPORT.md`:
 the decks are draw- and mana-limited, not waiting.
 
-**Tier 3 baseline** (`audit/realism/t3-baseline.md`): 8,200 adaptive games. **1 of 9 targets pass** (poison). The median
+**Tier 3 baseline** (`documents/audit/realism/t3-baseline.md`): 8,200 adaptive games. **1 of 9 targets pass** (poison). The median
 win is round 13 against 8, 33% of games run past round 15, combo wins are 1.9% against 20%, and seat 1 wins 26.5%
 against 31.3%. Korvold (13.9%) and Marwyn (11.7%) are the weakest decks in the sim, although on Playgroup they win most
 often.
 
 **Default knobs (2026-11-02, JD: "Load the fitted knobs by default").** The t3, t5 and t6 files of the recalibration's style
-fit (`audit/recal/stage2-2026-11-01.md`, section 2) are copied to `data/knobs/t3.toml`, `t5.toml`, `t6.toml` and load in
+fit (`documents/audit/recal/stage2-2026-11-01.md`, section 2) are copied to `code/data/knobs/t3.toml`, `t5.toml`, `t6.toml` and load in
 every mode that runs pool decks (`Defaults` in `knobs.rs`). Styles: each pool deck gets the style of its own tier's file.
 Table knobs: the table's tier is the tier most seats belong to; a tier without a file gives the built-in table knobs.
 `--knobs builtin` gives today's built-in values everywhere; `--knobs FILE` replaces the defaults for a run; `--fit`
 starts from the knobs in force.
 
 **Phase 1, step 1: the knobs as data** (branch `realism-phase1`, commit `538ca94a`). `--knobs FILE`
-(`rust/crates/sim-cli/src/knobs.rs`) overrides the AI's hand-set values from a TOML file:
+(`code/rust/crates/sim-cli/src/knobs.rs`) overrides the AI's hand-set values from a TOML file:
 
 ```toml
 tier = "t6"            # optional: the tier it was fitted on
@@ -153,14 +153,14 @@ caution = 0.5          # 0-1
 ```
 
 Every value is optional; a value left out keeps its built-in one. Unknown keys and deck keys that are not in
-`data/decks.json` are refused. A file that restates every built-in value gives byte-identical output to a run without
-one (`audit/realism/knobs/t6-identity-2000.txt` against `t6-none-2000.txt`).
+`code/data/decks.json` are refused. A file that restates every built-in value gives byte-identical output to a run without
+one (`documents/audit/realism/knobs/t6-identity-2000.txt` against `t6-none-2000.txt`).
 
-**The knobs screen** (`audit/realism/knobs/README.md`): each knob alone at both ends of its range, for every Tier 6
+**The knobs screen** (`documents/audit/realism/knobs/README.md`): each knob alone at both ends of its range, for every Tier 6
 deck, 2,000 adaptive games each. No setting moves the seat edge (seat 1 stays 25-28% against 32.5%; a seat share is
 known to about +/- 2 points at 2,000 games), and none moves the median win round off 9-10.
 
-**The lists are not the cause either** (`audit/realism/t6-lists-2026-10-24/REPORT.md`). Each Tier 6 pool deck was
+**The lists are not the cause either** (`documents/audit/realism/t6-lists-2026-10-24/REPORT.md`). Each Tier 6 pool deck was
 compared with 8 recent EDHTop16 winning lists of its commander: the pool lists already hold 49-86 of the 51-87 cards
 those lists share (6 or more of 8), and the 15 missing ones changed nothing (seat 1 27.0% -> 26.0%, median 10). The
 table without Dack Fayden, and with Mox Diamond's land rule relaxed (`[table] t6_moxd_lands`), is as slow, and the sim
@@ -169,7 +169,7 @@ line: lines are "one tutor away" at round 6-7 but ready in only 18-45% of games.
 plays that Dack Fayden's taxes make unaffordable (the engine refuses them; every refused play in 8 traced games was in
 a game with Dack), but the table without Dack is as slow.
 
-**Phase 1, step 2: `--fit`** (`rust/crates/sim-cli/src/fit.rs`). sep-CMA-ES over the knobs scaled to [0, 1], the same
+**Phase 1, step 2: `--fit`** (`code/rust/crates/sim-cli/src/fit.rs`). sep-CMA-ES over the knobs scaled to [0, 1], the same
 seeds for every candidate, starting from the built-in values; loss = the sum over scored targets of ((sim - target) /
 half the band)^2. `--fit-scope shared` fits one style for the tier plus the table knobs, `deck` one style per deck;
 `--fit-stats` limits the loss to chosen statistics; the result is a knobs file. The win types count for a quarter in
@@ -181,7 +181,7 @@ commander-sim --fit --pool t6 --ai adaptive --games 2000 --fit-scope deck \
     --fit-stats seat1_win,seat2_win,seat3_win,seat4_win,win_round_median        # the gate's statistics only
 ```
 
-The first Tier 6 fits (`audit/realism/fit/`) cut the loss from 752 to 326 (shared) and 367 (per deck), almost all of
+The first Tier 6 fits (`documents/audit/realism/fit/`) cut the loss from 752 to 326 (shared) and 367 (per deck), almost all of
 it in the win types. On fresh seeds (900000-908199, 8,200 games) the win-type shift holds (combo 68.7% -> 59.6%), the
 seat edge doesn't move (seat 1 26.0% -> 25.6%), and the median win round gets worse (10 -> 11). The built-in values are
 unchanged. Fitting only the gate's statistics (`--fit-stats` seats and median) reached seat 1 28.4% on its own seeds, but 25.6% (shared) and
@@ -226,7 +226,7 @@ table takes `scored = false` for that.
   with every value optional.
 - **Phase 1 route** (JD, 2026-10-24): real lists first, then fit. The default is to adjust the existing pool lists
   toward what real lists of the same commanders run; a list may be replaced outright where that makes the most sense.
-  Every decision taken for JD overnight is in `rust/agents/overnight-2026-10-24.md`.
+  Every decision taken for JD overnight is in `code/rust/agents/overnight-2026-10-24.md`.
 - The standing rules in [`CLAUDE.md`](../CLAUDE.md) still apply: loose profile only, each of JD's decks only against its
   own tiers, no Python, the memory cap.
 - **Still open** in the plan document: start logging pod games now (by hand or from practice mode)? Which engine work
@@ -234,17 +234,17 @@ table takes `scored = false` for that.
 
 **Phase 2, one card model** (2026-10-29; the Commander Spellbook part is a separate PR). The gate "no double-modeled
 cards" **passes** (PR 5a, 2026-10-29): `cardgen audit --paths` finds 0 hard, shadowed, competing or undeclared split
-doubles, `data/paths_known.txt` is empty, and every card on two paths has a `paths_ok` reason (209 cards).
+doubles, `code/data/paths_known.txt` is empty, and every card on two paths has a `paths_ok` reason (209 cards).
 
 - `cardgen audit --paths` (PR #153) lists every path a card reaches the sim by (compiled abilities, executing tags,
   card-code rule and AI slots) and classes the doubles. PR #161 removed every hard double (21 -> 0) and declared 29
-  deliberate splits with `paths_ok = "why"` in `data/card_overrides.toml`.
+  deliberate splits with `paths_ok = "why"` in `code/data/card_overrides.toml`.
 - `cardgen export` now refuses a new double and writes nothing: a hard, shadowed or competing double, or an
   undeclared split, with no `paths_ok`. The message names each card, its class and its paths, and the three fixes
   (delete one path, a `dsl` override, or `paths_ok`). The check is `cardgen::paths::guard`; the test
-  `the_export_guard_passes_the_committed_data` (`rust/crates/cardgen/tests/paths.rs`) runs it on the committed data,
+  `the_export_guard_passes_the_committed_data` (`code/rust/crates/cardgen/tests/paths.rs`) runs it on the committed data,
   so `cargo test` fails on a double even without a re-export.
-- The doubles already in the data are listed in `data/paths_known.txt`, one "class | card" line each, and accepted
+- The doubles already in the data are listed in `code/data/paths_known.txt`, one "class | card" line each, and accepted
   only with that class: it started at **21 competing, 25 shadowed, 161 undeclared splits** (207 cards). A hard double
   is never accepted from it. The list only shrinks: the test fails on a line whose card is no longer that double.
 - PR 5b judged the 161 undeclared splits: 152 are real splits (two paths for different parts of the card) and got
@@ -265,7 +265,7 @@ doubles, `data/paths_known.txt` is empty, and every card on two paths has a `pat
   `--goldfish`) prints the model coverage first: for each deck, its 99 + commander by `cardgen audit` status (Full,
   Full-auto, Approximate, Partial, Unmodeled) and up to five of its Unmodeled and Partial cards (commander and engine
   cards first); a `--deck` run's opponent tiers get one summed line each. `--quiet` keeps it. It is read from the card
-  data once per run and plays no game, so results are unchanged (`rust/crates/sim-cli/src/coverage.rs`).
+  data once per run and plays no game, so results are unchanged (`code/rust/crates/sim-cli/src/coverage.rs`).
 
 **Phase 3, engine structures, PR 1: one permanent arena** (2026-10-29, branch `phase3-arena`; gate changed by JD to
 "the test suite passes", no sims until Phase 4). Every permanent, land or not, is a `Perm` in `Game::perms` with one
@@ -276,17 +276,17 @@ their compiled enter trigger; the four surveil lands now surveil), eight lands' 
 (Castle Ardenvale, High Market, Maelstrom of the Spirit Dragon, Skemfar Elderhall, Hanweir Battlements, Room of
 Refuge, Sinister Hideout, Urza's Factory), and Seraph Sanctuary's Angel trigger runs. Fetches keep the `f` tag's
 `crack_fetch`, channel lands channel from the hand only, Treasure Vault lost its compiled ability (`dsl = []`: the
-language has no {X} activation cost). Design and the decks touched: `audit/phase3/arena-design.md`,
-`audit/phase3/arena-handoff.md`.
+language has no {X} activation cost). Design and the decks touched: `documents/audit/phase3/arena-design.md`,
+`documents/audit/phase3/arena-handoff.md`.
 
 ## What's next
 
 1. Finish Phase 0: put the Tier 3 targets on `main` and let the nightly run score them. The same method (Playgroup's
    win types, seat blocks and average win turn for each pool commander) fills the other casual tiers.
 2. Phase 1, the speed: make the AI price costs as the engine charges them (taxes such as Damping Sphere): the AI
-   starts lines and plays it then can't pay for (`rust/agents/overnight-2026-10-24.md`, items 16 and 21); then Sisay's
+   starts lines and plays it then can't pay for (`code/rust/agents/overnight-2026-10-24.md`, items 16 and 21); then Sisay's
    and Rograkh/Thrasios's lines (both win at a median round of 13), Dack Fayden's 35%, and Kraum/Tymna's held lines.
 3. Re-fit after each fix (`--fit`, fresh-seed check), and confirm with the look-ahead AI at about 8,200 games; write
-   `audit/realism/t6-fit-<date>.md`. JD to decide whether the win types keep full weight in the loss.
+   `documents/audit/realism/t6-fit-<date>.md`. JD to decide whether the win types keep full weight in the loss.
 4. Once Phase 1 passes, make a target miss fail the nightly job.
 5. Optionally, a reader for `pod_games.toml` that checks the records and summarises seats, rounds and win types.

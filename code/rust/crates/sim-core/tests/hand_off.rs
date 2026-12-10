@@ -1,4 +1,4 @@
-//! Phase 4 PR 7: the decks' hand-written AI, deleted (`audit/phase4/hand-off-design.md`, "Deleted"). The nine decks in
+//! Phase 4 PR 7: the decks' hand-written AI, deleted (`documents/audit/phase4/hand-off-design.md`, "Deleted"). The nine decks in
 //! `ai::HAND_DELETED` (JD's and Avery's: sauron, galadriel, yshtola, alela, kefka, sheoldred, cloud)
 //! and the pool decks whose hand code went (brago, aurelia, sisay, dack) decide through the generic policy and their
 //! plan file; no switch brings the hand AI back. JD's decks are seated with their own tiers only.

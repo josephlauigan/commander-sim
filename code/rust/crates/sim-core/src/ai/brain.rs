@@ -285,7 +285,7 @@ fn pool_deck(g: &Game, p: PlayerId) -> bool {
 /// t5-hold-b: what mana kept up for protection alone is worth to a pool deck: nothing (None) unless it has a commander,
 /// a combo piece or a plan file's key card on the battlefield to protect and an opponent can plausibly answer it at
 /// instant speed (`removal_risk`); then it grows with that risk. The old floor held 4.8 mana on 2% of Tier 5 turns
-/// (Miirym mostly) and the protection was used 5% of the time (audit/realism/t5-hold-2026-11-06).
+/// (Miirym mostly) and the protection was used 5% of the time (documents/audit/realism/t5-hold-2026-11-06).
 fn protection_hold(g: &Game, p: PlayerId, caution: f64) -> Option<f64> {
     let worth =
         g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && !g.perm(m).phased && pool::worth_holding_for(g, p, m));

@@ -81,7 +81,7 @@ pub fn jd_deck(key: &str) -> bool {
     matches!(key, "yshtola" | "omnath" | "sheoldred" | "cloud" | "sephfs")
 }
 
-// --- phase4-hand-off: the decks whose hand-written AI was deleted (`audit/phase4/hand-off-design.md`, "Deleted")
+// --- phase4-hand-off: the decks whose hand-written AI was deleted (`documents/audit/phase4/hand-off-design.md`, "Deleted")
 /// JD's (and Avery's) decks whose hand-written AI was deleted after the recalibration's paired tests (2026-11-01, the
 /// last three, yshtola, sheoldred and cloud, in "Deleted, part 2"): each plays the generic policy and its plan file.
 /// `is_main` / `jd_deck` still name them (styles, table reads), so `hand_key` reads them as "" and every

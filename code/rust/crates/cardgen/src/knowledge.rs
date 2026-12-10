@@ -645,7 +645,8 @@ impl Index {
 }
 
 /// where `oracle.json` lives: `--data-dir`, else `CARDGEN_KNOWLEDGE_DIR`, else `<project>/data/knowledge`, and when
-/// that has no `oracle.json` the main checkout's (`<git-common-dir>/../data/knowledge`), so worktrees work
+/// that has no `oracle.json` the main checkout's (`data/knowledge` under the code root of `<git-common-dir>/..`), so
+/// worktrees work
 pub fn knowledge_dir(project: &Project, data_dir: Option<&Path>) -> Result<PathBuf, String> {
     let explicit = match data_dir {
         Some(d) => Some(d.to_path_buf()),
@@ -662,7 +663,7 @@ pub fn knowledge_dir(project: &Project, data_dir: Option<&Path>) -> Result<PathB
         return Ok(own);
     }
     if let Some(main) = main_checkout(&project.root) {
-        let d = main.join("data").join("knowledge");
+        let d = sim_core::layout::code_root(&main).join("data").join("knowledge");
         if d.join("oracle.json").is_file() {
             return Ok(d);
         }

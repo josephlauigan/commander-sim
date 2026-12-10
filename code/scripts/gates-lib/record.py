@@ -17,6 +17,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from layout import code_root, repo_root
 import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
@@ -38,10 +41,10 @@ CAST_LINE = re.compile(rb"^R\d+\s+(.+?) casts (.*)$")
 def load_names(tree):
     """card names (for the exact-name rule) and deck key -> seat display name, read from the tree's data"""
     names, seat = [], {}
-    cj = json.load(open(os.path.join(tree, "data", "cards.json")))
+    cj = json.load(open(os.path.join(code_root(tree), "data", "cards.json")))
     it = cj["cards"] if isinstance(cj, dict) else cj
     names = [c["name"] for c in it if isinstance(c, dict) and c.get("name")]
-    dj = json.load(open(os.path.join(tree, "data", "decks.json")))
+    dj = json.load(open(os.path.join(code_root(tree), "data", "decks.json")))
     for v in dj.get("mine", []):
         seat[v["key"]] = v.get("name", "")
     return names, seat
@@ -121,7 +124,7 @@ def first_line(b):
 
 def deck_tiers(tree):
     # a deck whose `format` is set and is not commander (only a test copy of a deck sets one now: no owned deck does) is left out: the simulator refuses it at a Commander table
-    with open(os.path.join(tree, "data/my_decks.toml"), "rb") as f:
+    with open(os.path.join(code_root(tree), "data/my_decks.toml"), "rb") as f:
         return {k: v["tiers"] for k, v in tomllib.load(f).items()
                 if isinstance(v, dict) and "tiers" in v and v.get("format", "commander") == "commander"}
 

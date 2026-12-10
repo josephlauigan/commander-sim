@@ -1,6 +1,6 @@
 //! The characteristics pass (Phase 3, CR 613): one place works out what a permanent is (its card types, subtypes,
 //! colours, abilities, keywords, power and toughness), in the rules' layer order, and every rule reads it from here.
-//! Design: `audit/phase3/chars-design.md`.
+//! Design: `documents/audit/phase3/chars-design.md`.
 //!
 //! The layers, and where each is fed from:
 //! 1. copy: `Perm::cd` holds the copiable values (a copy's `cd` is the copied card), `Perm::exc` the copy's

@@ -1,4 +1,4 @@
-//! ai-eval: the look-ahead's evaluation fixed at the cause (`audit/ai-foundations/eval-fix.md`): the board valued
+//! ai-eval: the look-ahead's evaluation fixed at the cause (`documents/audit/ai-foundations/eval-fix.md`): the board valued
 //! for what it will produce, the hold bonus to the playouts that kept the mana up, and the margin before the
 //! look-ahead departs from the heuristic's top play. Step 3's A and B (engines and mana before the look-ahead) are
 //! gone, so these decisions are the look-ahead's own.

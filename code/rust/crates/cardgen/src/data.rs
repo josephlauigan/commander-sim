@@ -3,31 +3,32 @@
 
 use crate::json::{J, Obj};
 use sim_core::format::{GoRules, TableAi};
+use sim_core::layout;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// the repository: where `data/` and `decklists/` live
+/// the repository: `root` is its code root (the folder holding `data/`, `rust/`, `scripts/` and `tests/`; see
+/// `sim_core::layout`), and the deck lists, the audit folders and the documents are found from it
 #[derive(Debug, Clone)]
 pub struct Project {
     pub root: PathBuf,
 }
 
 impl Project {
+    /// `root` is the repository root or its code root (`--root`, `COMMANDER_SIM_ROOT`, a scratch tree)
     pub fn new(root: impl Into<PathBuf>) -> Project {
-        Project { root: root.into() }
+        let root: PathBuf = root.into();
+        Project { root: layout::code_root(&root) }
     }
 
-    /// the repository containing the current directory (the nearest parent with data/carddb.txt)
+    /// the repository containing the current directory (the nearest parent holding `data/carddb.txt`, or
+    /// `code/data/carddb.txt`)
     pub fn find() -> Result<Project, String> {
-        let mut d = std::env::current_dir().map_err(|e| e.to_string())?;
-        loop {
-            if d.join("data").join("carddb.txt").exists() {
-                return Ok(Project { root: d });
-            }
-            if !d.pop() {
-                return Err(
-                    "not inside the repository (no data/carddb.txt above the current directory); use --root".into()
-                );
+        let d = std::env::current_dir().map_err(|e| e.to_string())?;
+        match layout::find_code_root(&d, |c| c.join("data").join("carddb.txt").exists()) {
+            Some(root) => Ok(Project { root }),
+            None => {
+                Err("not inside the repository (no data/carddb.txt above the current directory); use --root".into())
             }
         }
     }
@@ -37,7 +38,22 @@ impl Project {
     }
 
     pub fn decklists(&self) -> PathBuf {
-        self.root.join("decklists")
+        layout::decklists(&self.root)
+    }
+
+    /// the audit folders (`documents/audit/`; an `audit` folder beside `data/` in a flat scratch tree)
+    pub fn audit(&self) -> PathBuf {
+        layout::audit(&self.root)
+    }
+
+    /// the documents folder (`documents/`)
+    pub fn documents(&self) -> PathBuf {
+        layout::documents(&self.root)
+    }
+
+    /// the repository root, the base of the paths shown to people (`decklists/...`, `documents/...`)
+    pub fn repo_root(&self) -> PathBuf {
+        layout::repo_root(&self.root)
     }
 }
 

@@ -62,8 +62,9 @@ fn word_in(line: &str, name: &str) -> bool {
 fn a_full_card_of_a_deck_with_findings_shows_its_status_deck_and_finding_line() {
     let mut tried = 0;
     for (key, names) in mine() {
-        let rel = format!("audit/{key}/FINDINGS.md");
-        let Ok(text) = std::fs::read_to_string(root().join(&rel)) else { continue };
+        let path = project().audit().join(&key).join("FINDINGS.md");
+        let rel = sim_core::layout::display_rel(&project().root, &path);
+        let Ok(text) = std::fs::read_to_string(&path) else { continue };
         let lines: Vec<&str> = text.lines().collect();
         for name in names.iter().filter(|n| n.len() >= 6 && n.is_ascii() && !n.contains(" // ")) {
             // an independent scan: the first line that has the name as a whole word, and the heading above it

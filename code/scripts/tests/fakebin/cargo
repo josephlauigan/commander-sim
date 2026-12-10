@@ -3,7 +3,9 @@
 # The canned file is <tree tag>.<what>, the tree tag being the name of the directory above rust/ (base, branch, scratch).
 # A first line `EXIT n` in a canned file sets the exit code. In a scratch tree with a behavior.txt, `cargo test` answers
 # with cargo/<behavior>.txt instead (the red/green tests).
-tag=$(basename "$(dirname "$PWD")")
+code=$(dirname "$PWD")
+if [[ $(basename "$code") == code ]]; then tree=$(dirname "$code"); else tree=$code; fi
+tag=$(basename "$tree")
 echo "$tag PWD=$PWD CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-unset} ARGS=$*" >>"$FAKE_DIR/calls.log"
 emit() { # FILE
   local rc=0 first
@@ -15,6 +17,7 @@ emit() { # FILE
 args=" $* "
 root=""; prev=""
 for a in "$@"; do [[ $prev == --root ]] && root=$a; prev=$a; done
+[[ -z $root || ! -d $root/code/data ]] || root=$root/code
 case $args in
   *" --list --ignored "*) emit "$FAKE_DIR/$tag.ignored" ;;
   *" --list "*) emit "$FAKE_DIR/$tag.list" ;;
@@ -25,7 +28,7 @@ case $args in
     [[ -z ${FAKE_DIRTY:-} ]] || { mkdir -p "$root/data"; echo changed >>"$root/data/cards.json"; echo new >"$root/data/new.json"; }
     echo "1 cards, 1 decks -> $root/data"; exit 0 ;;
   " test "*)
-    if [[ -f ../behavior.txt ]]; then emit "$FAKE_DIR/cargo-out/$(cat ../behavior.txt).txt"; fi
+    if [[ -f $tree/behavior.txt ]]; then emit "$FAKE_DIR/cargo-out/$(cat "$tree/behavior.txt").txt"; fi
     emit "$FAKE_DIR/$tag.suite" ;;
   *) echo "fake cargo: unexpected call: $*" >&2; exit 98 ;;
 esac

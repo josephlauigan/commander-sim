@@ -11,7 +11,7 @@ pub fn data() -> &'static Path {
         let _ = std::fs::remove_dir_all(&tmp);
         let dir = tmp.join("data");
         std::fs::create_dir_all(&dir).unwrap();
-        std::os::unix::fs::symlink(root.join("decklists"), tmp.join("decklists")).unwrap();
+        std::os::unix::fs::symlink(sim_core::layout::decklists(&root), tmp.join("decklists")).unwrap();
         for e in std::fs::read_dir(&real).unwrap().flatten() {
             let n = e.file_name();
             if n != "decks.json" && n != "images" && n != "saves" {

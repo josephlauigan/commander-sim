@@ -1,4 +1,4 @@
-//! Tier 6 plan slot for `godo` (audit/t6/godo-bandit-warlord/SPEC.md). Contract: see `t6_plans.rs`.
+//! Tier 6 plan slot for `godo` (documents/audit/t6/godo-bandit-warlord/SPEC.md). Contract: see `t6_plans.rs`.
 //!
 //! What the plan does: keep hands that reach six mana and have a named way to win (mulligan section); develop the
 //! zero-drops before Vexing Bauble and Trinisphere shut them off; tutor Hammer first, then the copier or

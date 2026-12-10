@@ -572,6 +572,7 @@ class WrapperTests(Base):
         self.wrapper = self.checkout / "scripts/cardgen"
         self.wrapper.parent.mkdir(parents=True)
         shutil.copy2(WRAPPER, self.wrapper)
+        shutil.copy2(ROOT / "scripts/layout.sh", self.wrapper.parent / "layout.sh")
         self.main = self.e.base / "main checkout"
         (self.main / ".git").mkdir(parents=True)
         self.tools = self.e.base / "tools"
@@ -650,8 +651,21 @@ class WrapperTests(Base):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), ["--root", str(self.checkout), "map"])
 
+    def test_split_checkout_and_split_main_fallback(self):
+        (self.checkout / "code/data").mkdir(parents=True)
+        self.standin(self.checkout / "code")
+        result = self.invoke("map")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), ["--root", str(self.checkout / "code"), "map"])
+        (self.checkout / "code/rust/target/release/cardgen").unlink()
+        (self.main / "code/data").mkdir(parents=True)
+        self.standin(self.main / "code")
+        result = self.invoke("map")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), ["--root", str(self.checkout / "code"), "map"])
+
     def test_existing_worktree_uses_existing_main_binary(self):
-        main_binary = Path("/home/joseph/projects/commander-sim/rust/target/release/cardgen")
+        main_binary = guard.code_root("/home/joseph/projects/commander-sim") / "rust/target/release/cardgen"
         self.assertTrue(os.access(main_binary, os.X_OK), "brief requires the existing main binary")
         self.assertFalse((ROOT / "rust/target/release/cardgen").exists(), "fixture needs a worktree without a binary")
         env = dict(self.e.env)

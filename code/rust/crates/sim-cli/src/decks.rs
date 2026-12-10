@@ -5,6 +5,7 @@
 //! The commanders, display names and colour identities come from data/decks.json (the card export), as the engine
 //! seats them.
 
+use sim_core::layout;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -53,15 +54,16 @@ pub const BASICS: [&str; 11] = [
     "Snow-Covered Forest",
 ];
 
-/// The repository root: $COMMANDER_SIM_ROOT, else the first folder holding decklists/ and data/ above the current
-/// folder, else above the program itself (rust/target/release/commander-sim).
+/// The code root (the folder holding `data/`, `rust/` and `tests/`; `code/` of the checkout, see `sim_core::layout`):
+/// $COMMANDER_SIM_ROOT (the checkout or its `code/`), else the first one with the decks (`decklists/`, in it or beside
+/// `code/`) and `data/` above the current folder, else above the program itself (rust/target/release/commander-sim).
 pub fn root() -> Result<PathBuf, String> {
     if let Ok(r) = std::env::var("COMMANDER_SIM_ROOT")
         && !r.is_empty()
     {
-        return Ok(PathBuf::from(r));
+        return Ok(layout::code_root(Path::new(&r)));
     }
-    let is_root = |p: &Path| p.join("decklists").is_dir() && p.join("data").is_dir();
+    let is_root = |c: &Path| layout::decklists(c).is_dir() && c.join("data").is_dir();
     let mut starts = vec![];
     if let Ok(d) = std::env::current_dir() {
         starts.push(d);
@@ -70,8 +72,8 @@ pub fn root() -> Result<PathBuf, String> {
         starts.push(e.canonicalize().unwrap_or(e));
     }
     for s in starts {
-        if let Some(p) = s.ancestors().find(|p| is_root(p)) {
-            return Ok(p.to_path_buf());
+        if let Some(c) = layout::find_code_root(&s, is_root) {
+            return Ok(c);
         }
     }
     Err("can't find the repository (a folder with decklists/ and data/): run from inside it or set COMMANDER_SIM_ROOT"
@@ -89,7 +91,7 @@ pub fn data_dir(root: &Path) -> PathBuf {
 /// deck_files.deck_path: $SIM_DECKS (flat or by owner), then decklists/<owner>/, then /mnt/project
 pub fn deck_path(root: &Path, key: &str) -> Option<PathBuf> {
     let &(_, owner, f) = FILES.iter().find(|x| x.0 == key)?;
-    let repo = root.join("decklists").join(owner).join(f);
+    let repo = layout::decklists(root).join(owner).join(f);
     let mut cands = vec![];
     if let Ok(env) = std::env::var("SIM_DECKS")
         && !env.is_empty()
@@ -168,7 +170,7 @@ pub fn short_name(commander: &str) -> String {
 
 /// pools.load_pool(): every deck under decklists/pool/t*/, sorted by path (tier, then file name)
 pub fn load_pool(root: &Path) -> Result<Vec<PoolDeck>, String> {
-    let dir = root.join("decklists").join("pool");
+    let dir = layout::decklists(root).join("pool");
     let mut paths = vec![];
     let tiers = std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for t in tiers.flatten() {

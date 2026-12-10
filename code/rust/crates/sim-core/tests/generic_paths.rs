@@ -1,6 +1,6 @@
 //! generic-paths (2026-11-01): the cards whose only play path was a deck's hand-written AI (deleted on 2026-11-01,
-//! `audit/phase4/hand-off-design.md`, "Deleted") or a deck-key gate no live deck opens, and the generic path each got
-//! (`audit/phase4/generic-paths-2026-11-01.md`). For each card, the
+//! `documents/audit/phase4/hand-off-design.md`, "Deleted") or a deck-key gate no live deck opens, and the generic path each got
+//! (`documents/audit/phase4/generic-paths-2026-11-01.md`). For each card, the
 //! generic policy plays it in a hand-built position where it should, and declines where it shouldn't.
 
 use sim_core::ai::{self, pool};

@@ -287,6 +287,21 @@ class HookFlow(Base):
         self.assertIn("strong 1", p.stdout)
 
 
+class SplitLayout(Base):
+    def test_split_project_loads_decks_catalog_binary_and_reminder(self):
+        code = os.path.join(self.e.proj, "code")
+        os.mkdir(code)
+        for name in ("data", "rust"):
+            os.rename(os.path.join(self.e.proj, name), os.path.join(code, name))
+        self.assertIn("sheoldred", kb_guard.deck_words(self.e.proj))
+        self.assertTrue(kb_guard.kb_status(self.e.proj)[0])
+        with open(os.path.join(code, "data/knowledge/oracle.json"), "w") as f:
+            json.dump({"cards": [{"name": "Fixture Card"}]}, f)
+        _, output, error = self.e.prompt(COLORLESS)
+        self.assertFalse(error)
+        self.assertIn("code/scripts/cardgen", output)
+
+
 class OpusReviewFixes(Base):
     """Fixes from the final review: hook commands never exit 2, card-fact questions are caught, background tasks and
     repeated warnings, opt-outs that name a card, and closing-line endings."""
@@ -297,7 +312,7 @@ class OpusReviewFixes(Base):
 
     def test_hook_commands_exit_zero_when_the_script_is_missing(self):
         repo = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-        with open(os.path.join(repo, ".claude", "settings.json")) as f:
+        with open(os.path.join(kb_guard.repo_root(repo), ".claude", "settings.json")) as f:
             hooks = json.load(f)["hooks"]
         self.assertEqual(set(hooks), {"UserPromptSubmit", "PostToolUse", "Stop"})
         for groups in hooks.values():

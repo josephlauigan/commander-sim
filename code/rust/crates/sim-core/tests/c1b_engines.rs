@@ -1,4 +1,4 @@
-//! c1b-engines (`audit/realism/c1b-2026-11-06/REPORT.md`): Tier 6 decks hold their draw engines and wheels. One
+//! c1b-engines (`documents/audit/realism/c1b-2026-11-06/REPORT.md`): Tier 6 decks hold their draw engines and wheels. One
 //! scripted position per fix: the old policy offered the engine below "stop" (or at 0), the new one offers it above.
 //! The main-phase menu (`brain::main_options`) is read, not sampled, so the checks are deterministic.
 

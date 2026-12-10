@@ -1,4 +1,4 @@
-//! ai-fix (AI foundations step 1): the decision bugs of `audit/ai-foundations/REPORT.md`, one test (or more) per bug,
+//! ai-fix (AI foundations step 1): the decision bugs of `documents/audit/ai-foundations/REPORT.md`, one test (or more) per bug,
 //! each a game state where the old code chose wrong.
 
 use sim_core::ai;

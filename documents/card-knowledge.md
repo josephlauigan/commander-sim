@@ -33,11 +33,11 @@ The working steps are the section "Card recommendations: use the card knowledge 
 (the same text in both, apart from the Claude hook paragraph). In short: read the map, read the deck's digest (header first), query `find` for what the digest
 trimmed, read `find --name NAME --full` before proposing a card, run the swap checks and put a `--swap` test in the plan JD approves, and
 say which digest and data date the answer used, as the closing `KB:` line (Claude Code hooks check for it; see the
-"Card recommendations" section for the forms and `scripts/cardgen` for the invocation).
+"Card recommendations" section for the forms and `code/scripts/cardgen` for the invocation).
 
 | Command | What it gives | Writes |
 |---|---|---|
-| `cardgen bulk-sync` | the catalog (`data/knowledge/oracle.json`) | `oracle.json`, `oracle.prev.json` and the untracked `sync.lock` |
+| `cardgen bulk-sync` | the catalog (`code/data/knowledge/oracle.json`) | `oracle.json`, `oracle.prev.json` and the untracked `sync.lock` |
 | `cardgen roles --rules` / `--merge` | the role table (`roles.json`), rules and merged with the LLM answers | `roles.json` beside the catalog it read (in a worktree without its own catalog, the main checkout's) |
 | `cardgen map` | the whole-catalog summary (`map.md`) | `map.md` (also with `--stdout`) |
 | `cardgen digest --deck KEY` | one line per candidate card (`digests/KEY.txt`) | the digest file (also with `--stdout`) |
@@ -50,7 +50,7 @@ session never runs `bulk-sync`, `roles` or `export`; a refresh is its own step t
 
 ## Where the data lives
 
-Everything is under `data/knowledge/` (override with `CARDGEN_KNOWLEDGE_DIR`; a worktree without the directory falls
+Everything is under `code/data/knowledge/` (override with `CARDGEN_KNOWLEDGE_DIR`; a worktree without the directory falls
 back to the main checkout's). Generated data is gitignored except what cannot be regenerated.
 
 | File | Tracked | Content |
@@ -66,7 +66,7 @@ back to the main checkout's). Generated data is gitignored except what cannot be
 | `roles.json` | no | Merged roles per card |
 | `map.md`, `digests/`, `reports/` | no | Generated views and weekly reports |
 
-`data/scryfall_cache.json` (the engine's small, tracked, name-keyed cache) is unchanged. The bulk record is a strict
+`code/data/scryfall_cache.json` (the engine's small, tracked, name-keyed cache) is unchanged. The bulk record is a strict
 superset of the cache record, so any catalog card can go through the existing autotag, DSL and audit code to get a
 predicted model status without a second parser.
 
@@ -125,7 +125,7 @@ Each phase has command-level checks (below). They are what the adversarial revie
 
 | Phase | Check |
 |---|---|
-| 1 | `bulk-sync` yields 25,000 to 40,000 cards, none a token, and every card in `data/scryfall_cache.json` present; a second run reports "up to date" and downloads nothing; `slim_bulk` agrees with `slim` on the 15 cache fields; a corrupt `--from-file` exits non-zero and leaves `oracle.json` byte-identical; peak memory under 2 GB |
+| 1 | `bulk-sync` yields 25,000 to 40,000 cards, none a token, and every card in `code/data/scryfall_cache.json` present; a second run reports "up to date" and downloads nothing; `slim_bulk` agrees with `slim` on the 15 cache fields; a corrupt `--from-file` exits non-zero and leaves `oracle.json` byte-identical; peak memory under 2 GB |
 | 2 | `find` returns the right cards for each filter and never an off-identity or already-in-deck card under `--deck`; back-face names resolve; a bad regex exits non-zero; a full scan under 1 s |
 | 3 | `roles --rules` is byte-deterministic; hand-tag recall at least 0.95; gold precision at least 0.90 and recall at least 0.85; bait cards get no guarded role; schema-valid after retries at least 99%. The merged gate (`roles --validate --stage merged`: routed F1 of the merged table not below the rules alone) can only tie or fail on the tuning and regression gold, because the rules score 1.0 there by construction and an add-only merge can only add false positives; the blind set is where it was meant to run, and the LLM-stage check is the audit of its additions (a follow-up). With `llm_add` off for every role it ties, prints that the merged stage equals the rules stage, and passes |
 | 3b | `map.md` under 32 KB; the five-colour digest under 200 KB; every digest line has six fields and at most 160 characters; two runs byte-identical |
@@ -162,7 +162,7 @@ Found while building and reviewing phase 1, on the 2026-11-21 bulk file (39,356 
   renamed or removed, and consumers ignore unknown keys. A cut page, a named card removed by the filters and
   unresolved deck names are reported as notes (stderr for JSON), never silently.
 - **Worktrees.** A worktree falls back to the main checkout's store when its own `oracle.json` is missing, whether or
-  not its `data/knowledge/` directory exists (it usually does, for the tracked role files; nothing relies on it).
+  not its `code/data/knowledge/` directory exists (it usually does, for the tracked role files; nothing relies on it).
 - **`sync.lock` is untracked** (JD, 2026-11-22): every new bulk file rewrote it, which conflicts with a weekly job that
   must not edit tracked files. The bulk `updated_at` is in `oracle.json`'s meta and in the weekly report. A missing lock
   is rebuilt from a whole `oracle.json`, so the merge that untracks it (it deletes the file) costs nothing. Two concurrent
@@ -171,9 +171,9 @@ Found while building and reviewing phase 1, on the 2026-11-21 bulk file (39,356 
 
 ## The weekly job (phase 6)
 
-`scripts/knowledge-weekly.sh`, run by the systemd **user** timer `scripts/systemd/knowledge-weekly.timer` (Sunday 04:00,
+`code/scripts/knowledge-weekly.sh`, run by the systemd **user** timer `code/scripts/systemd/knowledge-weekly.timer` (Sunday 04:00,
 `Persistent=true` so a missed run happens at the next start, a small random delay) through
-`scripts/systemd/knowledge-weekly.service` (`RuntimeMaxSec=4h`, `MemoryMax=24G`, `Nice=10`, idle disk priority, `ExecStopPost=` for the server cleanup). Nothing
+`code/scripts/systemd/knowledge-weekly.service` (`RuntimeMaxSec=4h`, `MemoryMax=24G`, `Nice=10`, idle disk priority, `ExecStopPost=` for the server cleanup). Nothing
 installs it: JD does (below). JD's decisions of 2026-11-22: Sunday 04:00, the LLM stage on the dense Qwen3.6-27B (thinking
 off), `sync.lock` untracked.
 
@@ -182,7 +182,7 @@ the published files and never stops the report.
 
 **Staging.** Stages 2 to 6 never write into the published directory while they work. Each builds its outputs in a per-run
 staging directory (`~/.cache/commander-sim-knowledge/staging/RUNID/STAGE`, with the catalog and the tracked role files
-linked in, `CARDGEN_KNOWLEDGE_DIR` pointing at it) and the script renames them into `data/knowledge/` only after the
+linked in, `CARDGEN_KNOWLEDGE_DIR` pointing at it) and the script renames them into `code/data/knowledge/` only after the
 whole stage succeeded: the bulk file with its previous copy and lock, the rules and the merge together, the map with
 every digest, the report. A failed or killed stage leaves the published directory byte-identical with no temp files in
 it, and the next run deletes abandoned staging directories. The LLM stage publishes the rows it finished at the end of
@@ -199,13 +199,13 @@ hidden temp file in the target directory, and a kill during that copy leaves it 
 | 5 | `map-digest` | `map.md` and one digest per deck of `mine` |
 | 6 | `report` | `reports/YYYY-MM-DD.md` by `cardgen weekly-report`, built whole in staging and then renamed into place; an earlier report of the day stays as `DATE.N.md` (N counts up, compared as a number) and the newest 12 stay; if `cardgen` cannot run, a short report goes through the same publication. If the state directory is unusable (read-only, full) the failure is still reported. The exit code is non-zero only if no report could be written |
 
-**Where things go.** Output goes to the main checkout's `data/knowledge/` (override `KNOWLEDGE_OUT`), through
+**Where things go.** Output goes to the main checkout's `code/data/knowledge/` (override `KNOWLEDGE_OUT`), through
 `CARDGEN_KNOWLEDGE_DIR`, never to the clone. Everything written there is gitignored: `oracle.json`, `oracle.prev.json`,
 `sync.lock`, `roles.json`, `map.md`, `digests/`, `reports/`, `llm_roles.pending.jsonl`. The tracked role files
 (`roles.toml`, `roles_overrides.toml`, `llm_roles.jsonl`) are only read from there, so they must be checked out in the
 main checkout. **Where each part comes from at run time:** the script itself, the unit files and the tracked role files come
 from the main checkout's working tree (so a main checkout on an old commit runs an old script), while the code that is
-built (`cardgen`), `data/decks.json`, the engine cache and FINDINGS come from `origin/main` in the clone. Install the job
+built (`cardgen`), `code/data/decks.json`, the engine cache and FINDINGS come from `origin/main` in the clone. Install the job
 only after the knowledge branches are merged into main and the main checkout is on main: `ExecStart`, `ExecStopPost` and
 `systemctl --user link` all point at the main checkout, which has neither the units nor the script before that. Logs of the
 last 12 runs are in `~/.cache/commander-sim-knowledge/runs/DATE/`.
@@ -217,7 +217,7 @@ published a new catalog, `roles.json` is stale for it: readers get "roles.json: 
 fails too and the previous digests stay, until the next good run. Both failures are in the report's Action needed.
 
 **The LLM stage and the GPU.** The production model is the dense Qwen3.6-27B-Q5_K_M behind the user unit
-`scripts/systemd/llama-27b.service` (tracked, not enabled; the coder `llama-server` service is not touched). The job:
+`code/scripts/systemd/llama-27b.service` (tracked, not enabled; the coder `llama-server` service is not touched). The job:
 if a server already answers on port 8080, it uses it only if its model id contains `Qwen3.6-27B` and never stops it (any
 other model: skip, "other model on the port"); if the port is held but silent, skip; if other processes hold 1 GiB or more of
 the B70's video memory (below), skip, "GPU busy"; if the unit is not installed, skip with the link command; otherwise it
@@ -257,7 +257,7 @@ A start, readiness or smoke failure is a `fail` in the report; the skips are not
 Commander-legal now, every run ("became X (was Y)" when this run's comparison holds the change, else "is X"); a Game Changer added or removed, with the deck's new count against the rule of each tier it lists,
 `decks::gc_rules`: t0-t1 none, t2 one or two, t3 exactly three, t4-t5 unrestricted, which is the pool decks' rule and is
 shown as information for JD's decks; a deck card the catalog does not know; Oracle errata against
-`data/scryfall_cache.json`, meaning the engine's model may be stale: the Oracle text is compared as the role classifier
+`code/data/scryfall_cache.json`, meaning the engine's model may be stale: the Oracle text is compared as the role classifier
 reads it (reminder text stripped, the card's own name as `~`, whitespace collapsed), so those alone are no erratum, and
 the other fields are compared with whitespace collapsed; any failed stage). A deck's card names are resolved as `find`
 resolves them (an exact full name before a face name, the Commander-legal card of a shared name). Names, keys, sets and
@@ -294,8 +294,8 @@ rebuilds it from `oracle.json`. A catch-up run at wake time uses the CPU and dis
 No long manual runs on `llama-27b` while the job may start it: `systemctl --user stop llama-27b` ends the job's server (its
 rows are kept).
 
-A manual run: `scripts/knowledge-weekly.sh --dry-run` (prints what each stage would do; writes nothing), or `systemctl --user
-start knowledge-weekly.service` for a real one, or `scripts/knowledge-weekly.sh --stage 2` for one stage. To remove it:
+A manual run: `code/scripts/knowledge-weekly.sh --dry-run` (prints what each stage would do; writes nothing), or `systemctl --user
+start knowledge-weekly.service` for a real one, or `code/scripts/knowledge-weekly.sh --stage 2` for one stage. To remove it:
 `systemctl --user disable --now knowledge-weekly.timer`.
 
 **Checks** (no network, GPU or systemd changes): `tests/weekly.rs` (the report), `tests/weekly_sync.rs` (the untracked lock,
@@ -303,7 +303,7 @@ start knowledge-weekly.service` for a real one, or `scripts/knowledge-weekly.sh 
 fetch, a busy cargo lock, two runs at once, an interrupted run, the night window on a stubbed clock, `gpu_state` on fake
 `/proc` trees, and the LLM decisions against stubs of `curl`, `ss` and `systemctl`: server already running, another model,
 GPU busy, quiet week, smoke failure, spent budget, a killed job), and
-`systemd-analyze --user verify scripts/systemd/*`.
+`systemd-analyze --user verify code/scripts/systemd/*`.
 
 ## Roles: the rule stage (phase 3)
 
@@ -312,7 +312,7 @@ from deterministic rules over its Oracle lines, with the evidence line for each 
 (`NoRole`, `UnknownLine`, `RejectedHit`, `RiskyRole`, `SameLine`, `Overflow`, `RegexError`). Every role the rules are
 less than sure of, and every roleless card with a substantive line, routes to the LLM stage; a card the rules decide
 alone keeps its rule roles. `roles --validate`, `--lint`, `--audit`, `--show` and `--stats` measure and inspect it, and
-`find --role R` filters by role. The written standard is the header of `data/knowledge/roles_gold.toml`: the 26 role
+`find --role R` filters by role. The written standard is the header of `code/data/knowledge/roles_gold.toml`: the 26 role
 definitions, 21 conventions and clauses C1-C18, every one ruled on by JD.
 
 How it was measured, honestly:
@@ -338,11 +338,11 @@ Named limits of the rule stage (each is covered by a check or a later phase, non
   card stays, because letting the LLM veto roles scored worse on the blind set.
 - Roles are about what a card does, not whether it is good in a deck. The sim and JD decide that.
 
-The local-LLM stage (phase 3L) is described in `rust/crates/cardgen/README.md` ("The LLM stage" and "Final configuration
+The local-LLM stage (phase 3L) is described in `code/rust/crates/cardgen/README.md` ("The LLM stage" and "Final configuration
 and the production run"): the validation and retry ladder, the cache keyed on the card text, the prompt fingerprint
 (variant and no-think marker included) and the model file name (never the rules fingerprint), the merge policy and its
 disagreement reports. It runs on the dense Qwen3.6-27B-Q5_K_M with thinking off, started by hand for a manual run
-(`systemctl --user start llama-27b`, the tracked unit `scripts/systemd/llama-27b.service`; `llama up` starts the coder
+(`systemctl --user start llama-27b`, the tracked unit `code/scripts/systemd/llama-27b.service`; `llama up` starts the coder
 model, which is not this one) or by the weekly job. The coordinator's sequence is `roles --llm`, `roles --merge
 --no-think`, `roles --validate --stage merged`, then committing `llm_roles.jsonl`.
 
@@ -351,7 +351,7 @@ model, which is not this one) or by the weekly job. The coordinator's sequence i
 **The production run.** The dense Qwen3.6-27B, thinking off, the `think` prompt variant, over the 12,520 candidate
 cards (Commander-legal cards whose rules route contained `NoRole` or `UnknownLine`): 12,288 classified and 66 failed
 (0.5%), with 218 per-card retries and 1,454 chat requests, about 12 hours at roughly 34 s per batch of ten. The rows are
-in the tracked cache `data/knowledge/llm_roles.jsonl`.
+in the tracked cache `code/data/knowledge/llm_roles.jsonl`.
 
 **The merge.** 23,685 routed legal cards, of which 12,454 have an LLM answer and 11,231 were not run: about 11,165 were
 never sent (their route held only `RejectedHit`, `SameLine` or `RiskyRole`) and 66 failed (without `reports/llm-failed.txt`
@@ -379,7 +379,7 @@ discard 32, copy 27, counter 8.
   none; Immovable Rod: stax became removal; Shineshadow Snarl: fixing became ramp). The result is for the raw role sets, before
   the guards.
 
-**The decision.** `llm_add = false` for all 26 roles in `data/knowledge/roles.toml`; `keep_rule = true` for all 26. The
+**The decision.** `llm_add = false` for all 26 roles in `code/data/knowledge/roles.toml`; `keep_rule = true` for all 26. The
 cache is kept as an inert artefact (rows keyed on card text, prompt and model; nothing reads them for a role). With no
 role on and every `keep_rule` set the merge uses nothing from the LLM (`Taxonomy::llm_inert`): every card's assignment is
 the rules' own, so no card differs from the rules table in role set, order or primary (checked on all 35,014 cards), and
@@ -397,7 +397,7 @@ finds rows in the cache but none under the current prompt is an error (`--model 
   sees the card text and the gold header but never the LLM's answer, Opus review of the wrong and debatable rows, a 0.85
   precision floor per role; JD decides each role.
 - A gate rewrite: `--validate --stage merged` becomes an addition-audit gate over a tracked
-  `data/knowledge/roles_llm_audit.toml` (rows of `oracle_id`, `role`, `verdict`, plus the seed and the labeller), instead
+  `code/data/knowledge/roles_llm_audit.toml` (rows of `oracle_id`, `role`, `verdict`, plus the seed and the labeller), instead
   of an F1 comparison on gold the rules were tuned on.
 - `roles --audit --llm-added` as a tracked flag, in place of the one-off script that sampled the additions.
 - A prompt round for "counter unless pays" (not stax) and for convention 8 (drain). It re-asks every card, about 12 hours
@@ -418,23 +418,23 @@ what exists today is described as existing; planned tools are marked.
 A package is a sub-strategy that goes into a deck as a unit and costs the same number of cards: an engine with its
 payoffs, enablers and tutors; a combo with its protection; an answer suite; a mana-base change. In the sim a package is
 a named set of `Out=>In` pairs run together (`commander-sim --deck K --pool all --swap "A=>B" --swap "C=>D"`,
-`documents/testing-decks.md` section 3). Package runs are recorded in `audit/jd-packages/` (`2026-10-13/README.md`;
+`documents/testing-decks.md` section 3). Package runs are recorded in `documents/audit/jd-packages/` (`2026-10-13/README.md`;
 `2026-11-06-card-pile/PACKAGES.md` and `packages.tsv`). Every package, run or not, is in the deck's
-`audit/<deck>/FINDINGS.md` and `decklists/CHANGELOG.md`. Past packages come in three kinds:
+`documents/audit/<deck>/FINDINGS.md` and `decklists/CHANGELOG.md`. Past packages come in three kinds:
 
 - **Sub-strategy for sub-strategy**: Doomsday (Y'shtola), the Coffers drain (Sheoldred), Equipment (Yoshimaru)
   (adopted on JD's choice, not simulated).
 - **Spare-pile slotting**: the card-pile packages of 2026-11-06, with the cuts chosen by ownership.
-- **Evidence-driven answer packages**: A1 (Aragorn, now retired: `audit/retired/aragorn/FINDINGS.md`), chosen from a
+- **Evidence-driven answer packages**: A1 (Aragorn, now retired: `documents/audit/retired/aragorn/FINDINGS.md`), chosen from a
   loss analysis; the only card-pile package with a clear gain (t4 +4.3, t5 +2.4).
 
 ### Where an agent starts
 
 Before naming a card, read the deck's plan: the deck's guide (`decklists/JD/<deck>_*.md`; the Tymna/Esior deck:
-`decklists/JD/tymna_esior_replenish.md`), `data/plans/<deck>.toml` (engine plan
-config), `audit/<deck>/FINDINGS.md` (what was tested and why it helped or not), `decklists/CHANGELOG.md` and
-`audit/jd-packages/`. Write down the strategy in a paragraph and the deck's packages (name, job, members, support).
-FINDINGS can name cards that have since left a list: check `data/decks.json`.
+`decklists/JD/tymna_esior_replenish.md`), `code/data/plans/<deck>.toml` (engine plan
+config), `documents/audit/<deck>/FINDINGS.md` (what was tested and why it helped or not), `decklists/CHANGELOG.md` and
+`documents/audit/jd-packages/`. Write down the strategy in a paragraph and the deck's packages (name, job, members, support).
+FINDINGS can name cards that have since left a list: check `code/data/decks.json`.
 
 ### The answer shape
 
@@ -457,7 +457,7 @@ A single swap is allowed on its own only when both cards sit in the same slot. S
 - **Mana value in is at most mana value out plus one** (cheaper is always fine).
 - **Type is shown, not gating.**
 - **No deck invariant may move.** Invariants are counts the plan relies on (trigger spells, Zur targets, a Game Changer
-  cap). Until the planned `[invariants]` table in `data/plans/<deck>.toml` exists (the census reads it),
+  cap). Until the planned `[invariants]` table in `code/data/plans/<deck>.toml` exists (the census reads it),
   take them from the deck's guide and plan file.
 
 Scored by a one-off script on the 14 pairs the records call same-slot or a true upgrade (labels not yet confirmed by
@@ -471,9 +471,9 @@ Double is cross-slot, declared inside A2 as one ramp card fewer.
 ### Ownership
 
 Standing rule (JD, 2026-11-06): take cards from proxies or cards not owned first; take an owned card only for a true
-upgrade. The record will be `data/ownership.toml` (tracked; planned, not in the repo yet), a full inventory in this format:
+upgrade. The record will be `code/data/ownership.toml` (tracked; planned, not in the repo yet), a full inventory in this format:
 
-- Each deck in `data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
+- Each deck in `code/data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
   `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
   `proxy` is a proxy standing in for the card; `missing` is JD's "Don't Have" (not owned, no proxy). Both count as not owned.
 - Ownership is recorded per deck only: there is no list of owned cards that are in no deck, and a card that leaves a deck
@@ -484,7 +484,7 @@ upgrade. The record will be `data/ownership.toml` (tracked; planned, not in the 
 - Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
   deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
-- Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `data/decks.json`, every name
+- Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
   resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
   (how is defined with the tool).
 
@@ -493,7 +493,7 @@ The file is JD's record. Anything seeded from past records is not true until JD 
 ### Planned tools
 
 In this order, each built on its own branch and reviewed: `cardgen ownership --check`; `cardgen census --deck KEY
-[--swap "A=>B" ...]` (the `[invariants]` table in each `data/plans/<deck>.toml` comes with it; role-family and type counts, curve, lands and rocks, colour sources and pips, Game Changers,
+[--swap "A=>B" ...]` (the `[invariants]` table in each `code/data/plans/<deck>.toml` comes with it; role-family and type counts, curve, lands and rocks, colour sources and pips, Game Changers,
 invariants, model status; before, after and delta for a package); `find --like CARD [--deck KEY]` (same role family,
 mana-value ceiling, inside the identity, legal, not in the deck, by EDHREC rank); a Commander Spellbook near-miss view
 for combo packages; exact-type tags (equipment, aura, saga, vehicle, treasure, food, clue, blood). Mechanic "matters"

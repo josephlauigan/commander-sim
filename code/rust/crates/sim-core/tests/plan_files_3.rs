@@ -1,6 +1,6 @@
-//! Plan files that replace the hand AI of cloud, yshtola and sheoldred (`audit/<deck>/plan-file-2026-11-01.md`):
+//! Plan files that replace the hand AI of cloud, yshtola and sheoldred (`documents/audit/<deck>/plan-file-2026-11-01.md`):
 //! the schema features they use (`[equip]`, `plays`, `[[stay_home]]`, `[[prio_add]]`, the `commander_chumps_to_live`
-//! and `adnaus_main2` knobs; `audit/phase4/plans-design.md`) and, for each hand-AI decision a plan file now encodes,
+//! and `adnaus_main2` knobs; `documents/audit/phase4/plans-design.md`) and, for each hand-AI decision a plan file now encodes,
 //! a hand-built position where the generic policy makes the choice the deleted hand AI made.
 
 use sim_core::ai::{self, plan_data, plans};

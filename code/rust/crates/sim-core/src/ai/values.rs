@@ -1,4 +1,4 @@
-//! --- phase4-values: card values derived from what a card does (`audit/phase4/values-design.md`).
+//! --- phase4-values: card values derived from what a card does (`documents/audit/phase4/values-design.md`).
 //!
 //! A card's **profile** is read once from its compiled abilities (`dsl`) and its role tags (what cardgen and the hand
 //! tags compile from Oracle text): mana, cards, removal, damage, board presence, engines. Its **worth** reads the
@@ -25,7 +25,7 @@ fn mode() -> &'static Mode {
     static M: OnceLock<Mode> = OnceLock::new();
     M.get_or_init(|| match std::env::var("AI_VALUES").ok().as_deref().map(str::trim) {
         // Stage C: every generic-policy deck on derived values by default (the paired tests were level on t1-t5,
-        // `audit/phase4/values-handoff.md`); `0` reads the old tables, which JD's decks and Tier 6 still fall back to
+        // `documents/audit/phase4/values-handoff.md`); `0` reads the old tables, which JD's decks and Tier 6 still fall back to
         None | Some("") | Some("1") => Mode::All,
         Some("0") => Mode::Keys(vec![]),
         Some(list) => Mode::Keys(list.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()),

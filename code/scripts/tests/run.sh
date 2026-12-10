@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests of the gate scripts. Plays no game and runs no cargo: `cargo` is a stand-in (fakebin/cargo) that prints canned
 # output from fixtures/, `flock` and `systemd-run` are pass-through stand-ins, and `commander-sim` is a stub that prints
-# a made-up game log. Run: bash scripts/tests/run.sh   (exit 0 = all pass)
+# a made-up game log. Run: bash code/scripts/tests/run.sh   (exit 0 = all pass)
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,12 +35,13 @@ commit() { git -C "$1" add -A && git -C "$1" commit -q -m "$2"; }
 mkbase() {
   mkdir -p "$1" && cp -R "$fx/base-tree/." "$1/"
   find "$1" -name '*.fixture' | while read -r f; do mv "$f" "${f%.fixture}"; done
+  mkdir -p "$1/code/data"; : >"$1/code/data/.keep"
   git -C "$1" init -q && commit "$1" base
 }
 mkbranch() { git clone -q "$1" "$2" && git -C "$2" checkout -q -b work; }
 sub() { python3 -I -c 'import sys;p,a,b=sys.argv[1:];s=open(p).read();assert a in s,a;open(p,"w").write(s.replace(a,b,1))' "$@"; }
 
-tests=rust/crates/sim-core/tests
+tests=code/rust/crates/sim-core/tests
 
 # =============================================================== gatecheck: allow-lists
 echo "== allow-lists and new consts"
@@ -105,20 +106,20 @@ expect "allowlists: a reorder and a comment pass" 0 "${gc[@]}" allowlists "$tmp/
 
 expect "newconsts: identical trees pass (the base's own QUIET is not new)" 0 "${gc[@]}" newconsts "$tmp/base" "$tmp/base"
 rm -rf "$tmp/n1"; mkbranch "$tmp/base" "$tmp/n1"
-printf 'const KNOWN_SKIPS: &[&str] = &[];\n' >"$tmp/n1/rust/crates/sim-core/src/extra.rs"
+printf 'const KNOWN_SKIPS: &[&str] = &[];\n' >"$tmp/n1/code/rust/crates/sim-core/src/extra.rs"
 expect "newconsts: a new SKIP const fails" 1 "${gc[@]}" newconsts "$tmp/base" "$tmp/n1"
-has "newconsts: names it" "new const KNOWN_SKIPS in rust/crates/sim-core/src/extra.rs"
+has "newconsts: names it" "new const KNOWN_SKIPS in code/rust/crates/sim-core/src/extra.rs"
 rm -rf "$tmp/n2"; mkbranch "$tmp/base" "$tmp/n2"
-printf 'fn f() {\n    pub(crate) const NO_THING: u32 = 1;\n}\n' >"$tmp/n2/rust/crates/sim-core/src/extra.rs"
+printf 'fn f() {\n    pub(crate) const NO_THING: u32 = 1;\n}\n' >"$tmp/n2/code/rust/crates/sim-core/src/extra.rs"
 expect "newconsts: an indented NO_ const in a function fails" 1 "${gc[@]}" newconsts "$tmp/base" "$tmp/n2"
 rm -rf "$tmp/n3"; mkbranch "$tmp/base" "$tmp/n3"
-printf 'const LIMIT: u32 = 1;\nstatic ALLOWED_MAX: u32 = 2;\n' >"$tmp/n3/rust/crates/sim-core/src/extra.rs"
+printf 'const LIMIT: u32 = 1;\nstatic ALLOWED_MAX: u32 = 2;\n' >"$tmp/n3/code/rust/crates/sim-core/src/extra.rs"
 expect "newconsts: a static named ALLOW* fails" 1 "${gc[@]}" newconsts "$tmp/base" "$tmp/n3"
 rm -rf "$tmp/n4"; mkbranch "$tmp/base" "$tmp/n4"
-printf 'const LIMIT: u32 = 1;\nconst FIXED_SEED: u64 = 2;\n' >"$tmp/n4/rust/crates/sim-core/src/extra.rs"
+printf 'const LIMIT: u32 = 1;\nconst FIXED_SEED: u64 = 2;\n' >"$tmp/n4/code/rust/crates/sim-core/src/extra.rs"
 expect "newconsts: FIXED_SEED contains FIX: fails (the pattern is a substring match)" 1 "${gc[@]}" newconsts "$tmp/base" "$tmp/n4"
 rm -rf "$tmp/n5"; mkbranch "$tmp/base" "$tmp/n5"
-printf 'const LIMIT: u32 = 1;\n' >"$tmp/n5/rust/crates/sim-core/src/extra.rs"
+printf 'const LIMIT: u32 = 1;\n' >"$tmp/n5/code/rust/crates/sim-core/src/extra.rs"
 expect "newconsts: an unrelated const passes" 0 "${gc[@]}" newconsts "$tmp/base" "$tmp/n5"
 
 # =============================================================== gatecheck: lists, suite, verdict, audits
@@ -192,8 +193,8 @@ for g in suite ignored names diffcheck fmt audit-mine audit-paths validate expor
   has "stage-gate: $g line is PASS with evidence" "^PASS $g: .*evidence: $gd/t1-" "$gd/t1.md"
 done
 has "stage-gate: the file ends RESULT: PASS" "^RESULT: PASS" "$gd/t1.md"
-has "stage-gate: cargo ran with the worktree's own target dir" "branch PWD=$tmp/branch/rust CARGO_TARGET_DIR=$tmp/branch/rust/target" "$FAKE_DIR/calls.log"
-has "stage-gate: the base ran with the base tree's own target dir" "base PWD=$tmp/base/rust CARGO_TARGET_DIR=$tmp/base/rust/target" "$FAKE_DIR/calls.log"
+has "stage-gate: cargo ran with the worktree's own target dir" "branch PWD=$tmp/branch/code/rust CARGO_TARGET_DIR=$tmp/branch/code/rust/target" "$FAKE_DIR/calls.log"
+has "stage-gate: the base ran with the base tree's own target dir" "base PWD=$tmp/base/code/rust CARGO_TARGET_DIR=$tmp/base/code/rust/target" "$FAKE_DIR/calls.log"
 hasnt "stage-gate: cargo never ran in the main checkout" "/home/joseph/projects/commander-sim/rust" "$FAKE_DIR/calls.log"
 has "stage-gate: the base list is cached per base commit" "." "$gd/base-${base:0:12}.list"
 
@@ -230,12 +231,12 @@ rm -rf "$gd"
 expect "stage-gate: no review file fails" 1 "$scripts/stage-gate.sh" "$tmp/branch" --base "$base" --pr t1 --gates-dir "$gd" --only review
 # whitespace and fmt on a touched .rs file
 rm -rf "$tmp/branch2"; mkbranch "$tmp/base" "$tmp/branch2"
-printf 'fn main() {\n    let x = 1;  \n}\n' >"$tmp/branch2/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "ws"
+printf 'fn main() {\n    let x = 1;  \n}\n' >"$tmp/branch2/code/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "ws"
 rm -rf "$gd"
 expect "stage-gate: trailing whitespace fails diffcheck" 1 "$scripts/stage-gate.sh" "$tmp/branch2" --base "$base" --pr t2 --gates-dir "$gd" --only diffcheck
-printf 'fn main() {\n  let x   =  1;\n}\n' >"$tmp/branch2/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "ugly"
+printf 'fn main() {\n  let x   =  1;\n}\n' >"$tmp/branch2/code/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "ugly"
 expect "stage-gate: an unformatted touched .rs fails fmt" 1 "$scripts/stage-gate.sh" "$tmp/branch2" --base "$base" --pr t2 --gates-dir "$gd" --only fmt
-printf 'fn main() {\n    let x = 1;\n}\n' >"$tmp/branch2/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "pretty"
+printf 'fn main() {\n    let x = 1;\n}\n' >"$tmp/branch2/code/rust/crates/sim-core/src/ws.rs"; commit "$tmp/branch2" "pretty"
 expect "stage-gate: a formatted touched .rs passes fmt" 0 "$scripts/stage-gate.sh" "$tmp/branch2" --base "$base" --pr t2 --gates-dir "$gd" --only fmt
 # --only keeps the other lines of the gate file
 rm -rf "$gd"; reset_fake
@@ -265,7 +266,7 @@ has "stage-gate: says why" "refusing to touch the main checkout"
 # dry run: prints the commands, runs none
 rm -rf "$gd"; reset_fake
 expect "stage-gate --dry-run exits 0" 0 "${sg[@]}" --dry-run
-has "dry-run: the lock and cap are in the command" "DRY: .*flock /tmp/cargo-heavy.lock systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 env CARGO_TARGET_DIR=$tmp/branch/rust/target cargo test --release --workspace --no-fail-fast"
+has "dry-run: the lock and cap are in the command" "DRY: .*flock /tmp/cargo-heavy.lock systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 env CARGO_TARGET_DIR=$tmp/branch/code/rust/target cargo test --release --workspace --no-fail-fast"
 has "dry-run: cardgen runs through cargo too" "DRY: .*cargo run --release -q -p cardgen -- --root $tmp/branch audit --mine"
 has "dry-run: the list command" "cargo test --release --workspace --no-fail-fast -- --list --ignored"
 has "dry-run: writes its own file" "^SKIP suite" "$gd/t1.dry-run.md"
@@ -362,19 +363,19 @@ tiers = ["t5"]
 '
 # mktree DIR VARIANT [decks.toml text]: a git repo shaped like a worktree with the stand-in binary built
 mktree() {
-  rm -rf "$1"; mkdir -p "$1/data" "$1/rust/target/release"
-  printf '%s' "${3:-$decks_toml}" >"$1/data/my_decks.toml"
-  printf '{"version": 1, "cards": [{"name": "Foo"}, {"name": "Foo Bar"}, {"name": "Bar"}, {"name": "Qux"}]}\n' >"$1/data/cards.json"
-  printf '{"version": 1, "mine": [{"key": "aragorn", "name": "aragorn"}, {"key": "yshtola", "name": "yshtola"}], "pool": []}\n' >"$1/data/decks.json"
+  rm -rf "$1"; mkdir -p "$1/code/data" "$1/code/rust/target/release"
+  printf '%s' "${3:-$decks_toml}" >"$1/code/data/my_decks.toml"
+  printf '{"version": 1, "cards": [{"name": "Foo"}, {"name": "Foo Bar"}, {"name": "Bar"}, {"name": "Qux"}]}\n' >"$1/code/data/cards.json"
+  printf '{"version": 1, "mine": [{"key": "aragorn", "name": "aragorn"}, {"key": "yshtola", "name": "yshtola"}], "pool": []}\n' >"$1/code/data/decks.json"
   printf '%s\n' "$2" >"$1/variant.txt"
-  mkbin "$1/rust/target/release/commander-sim"
-  printf 'rust/target/\n' >"$1/.gitignore"; git -C "$1" init -q; commit "$1" "tree $2"
+  mkbin "$1/code/rust/target/release/commander-sim"
+  printf 'code/rust/target/\n' >"$1/.gitignore"; git -C "$1" init -q; commit "$1" "tree $2"
 }
 tr_rec() { "$scripts/trace-record.sh" "$@"; }
 export AI_SEARCH=9   # a stray variable in the caller's shell: the recorder must scrub it
 
 mktree "$tmp/rb" base
-printf 'fake\n' >"$tmp/rb/rust/target/release/other"  # ignored build output must not make the tree unclean
+printf 'fake\n' >"$tmp/rb/code/rust/target/release/other"  # ignored build output must not make the tree unclean
 expect "record l2: base" 0 tr_rec --mode l2 --tree "$tmp/rb" --out "$tmp/rec/base" --seeds 3 -P 4
 has "record l2: prints the games, the rate and the binary hash" "27 games in [0-9]+s .*games/s at -P 4\); 0 with a non-zero exit; binary sha256 [0-9a-f]{16}"
 expect "record l2: 3 seeds x (3 deck-tiers + 6 within-tier pods) = 27 records" 0 test "$(wc -l <"$tmp/rec/base/records.jsonl")" -eq 27
@@ -419,7 +420,7 @@ echo x >"$tmp/rb/dirty.txt"
 expect "record: refuses a dirty tree" 2 tr_rec --mode l2 --tree "$tmp/rb" --out "$tmp/rec/dirty" --seeds 1
 rm "$tmp/rb/dirty.txt"
 expect "record: refuses the main checkout" 2 env MAIN_CHECKOUT="$tmp/rb" "$scripts/trace-record.sh" --mode l2 --tree "$tmp/rb" --out "$tmp/rec/m"
-rm -rf "$tmp/rnobin"; mkdir -p "$tmp/rnobin/data"; : >"$tmp/rnobin/data/my_decks.toml"; git -C "$tmp/rnobin" init -q; commit "$tmp/rnobin" x
+rm -rf "$tmp/rnobin"; mkdir -p "$tmp/rnobin/code/data"; : >"$tmp/rnobin/code/data/my_decks.toml"; git -C "$tmp/rnobin" init -q; commit "$tmp/rnobin" x
 expect "record: refuses a tree with no built binary" 2 tr_rec --mode l2 --tree "$tmp/rnobin" --out "$tmp/rec/nb"
 expect "record: needs a mode" 2 tr_rec --tree "$tmp/rb" --out "$tmp/rec/x"
 
@@ -509,7 +510,7 @@ hasnt "record l3: keeps no within-tier pods" '"deck": "within"' "$L/records.json
 expect "record l3: keeps no logs" 0 test "$(find "$L/logs" -type f | wc -l)" -eq 0
 has "record l3: per-card cast flags, any seat, exact name (Foo Bar is not Foo)" '"casts": \{"Bar": 0, "Foo": 1, "Qux": 0\}' "$L/records.jsonl"
 has "record l3: own-seat cast flags" '"own_casts": \{"Bar": 0, "Foo": 1, "Qux": 0\}' "$L/records.jsonl"
-mktree "$tmp/q-nocards" base; rm "$tmp/q-nocards/data/cards.json"; commit "$tmp/q-nocards" "no cards"
+mktree "$tmp/q-nocards" base; rm "$tmp/q-nocards/code/data/cards.json"; commit "$tmp/q-nocards" "no cards"
 expect "record l3: unreadable card data is an error, not an empty name list" 2 tr_rec --mode l3 --tree "$tmp/q-nocards" --out "$tmp/rec/l3-nocards" --seeds 1 --cards 'Foo'
 expect "compare l3: a card cast only by an opponent is not a cast of the deck" 1 "${tc[@]}" "$L" "$tmp/rec/l3-oppq" --changed-cards Qux
 has "compare l3: says own seat" "changed card 'Qux' was never cast by a deck's own seat in the branch"
@@ -570,8 +571,8 @@ has "record goldfish: the median" '"median": "4.0"' "$tmp/rec/gf-base/goldfish.j
 has "record goldfish: kills" '"kills": 490' "$tmp/rec/gf-base/goldfish.json"
 
 # test-select: the list-only test selection (python unittest; no cargo, no network, no repository history)
-expect "test-select: unit tests" 0 bash -c 'cd "$1/.." && python3 -m unittest scripts/tests/test_select.py' _ "$scripts"
-expect "test-impact-gen: unit tests" 0 bash -c 'cd "$1/.." && python3 -m unittest scripts/tests/test_impact_gen.py' _ "$scripts"
+expect "test-select: unit tests" 0 bash -c 'cd "$1/../.." && python3 -m unittest discover -s code/scripts/tests -p test_select.py' _ "$scripts"
+expect "test-impact-gen: unit tests" 0 bash -c 'cd "$1/../.." && python3 -m unittest discover -s code/scripts/tests -p test_impact_gen.py' _ "$scripts"
 
 echo
 echo "$npass passed, $nfail failed"

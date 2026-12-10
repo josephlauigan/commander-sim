@@ -1,5 +1,7 @@
 # Deck changelog
 
+Before 2026-12-09 (restructure PR): `data/` was `code/data/`, `rust/` `code/rust/`, `scripts/` `code/scripts/`, `tests/` `code/tests/`, `ios-shell/` `code/ios-shell/`, `audit/` `documents/audit/`.
+
 The history of the decks in `decklists/JD/` (and of the retired ones, now in `decklists/pool/retired/`): every change to a list (newest first), the
 simulator results over time, and tuning notes. The deck documents themselves describe only the current list.
 `cardgen deck KEY LIST --log "Why."` adds a new entry at the top of the deck's **Changes** list.

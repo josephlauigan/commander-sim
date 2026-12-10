@@ -1,6 +1,6 @@
 //! --- generic-paths (2026-11-01): plays that only a deck's hand-written AI offered, for any deck holding the card.
-//! The hand AI of eleven decks was deleted on 2026-11-01 (`audit/phase4/hand-off-design.md`, "Deleted"); these
-//! cards' only play path went with it. The audit and what was done per card: `audit/phase4/generic-paths-2026-11-01.md`.
+//! The hand AI of eleven decks was deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted"); these
+//! cards' only play path went with it. The audit and what was done per card: `documents/audit/phase4/generic-paths-2026-11-01.md`.
 //!
 //! - **Jace's Archivist** ({U}, {T}: each player discards their hand, then draws as many as the most anyone
 //!   discarded): the wheel when it pays: a punisher of the opponents' draws or casts is out (Orcish Bowmasters,

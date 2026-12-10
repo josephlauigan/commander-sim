@@ -965,7 +965,7 @@ mod tier_tests {
         assert_eq!(tier_range(&v(&["t1"])), "t1");
     }
 
-    /// the matched tiers JD approved on 2026-10-15 (audit/pool/2026-10-14-full), as data/decks.json carries them
+    /// the matched tiers JD approved on 2026-10-15 (documents/audit/pool/2026-10-14-full), as data/decks.json carries them
     #[test]
     fn the_repository_decks_have_their_tiers() {
         let root = crate::decks::root().unwrap();

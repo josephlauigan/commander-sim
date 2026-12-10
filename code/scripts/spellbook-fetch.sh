@@ -12,6 +12,8 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+. "$(dirname "$0")/layout.sh"
+root=$(layout_code_root "$root")
 decks="$root/data/decks.json"
 out="$root/data/spellbook"
 api="https://backend.commanderspellbook.com/find-my-combos?limit=1000"

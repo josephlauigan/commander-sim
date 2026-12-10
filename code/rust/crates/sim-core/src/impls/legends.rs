@@ -276,7 +276,7 @@ fn coat_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-// ================================================================== the rework candidates (audit/jodah, 10-09)
+// ================================================================== the rework candidates (documents/audit/jodah, 10-09)
 // ------------------------------------------------------------------ Command Beacon
 /// {T}, sacrifice: the commander from the command zone to hand, where casting it pays no commander tax. Used on your
 /// turn when Jodah is castable from hand after the sacrifice, and the tax is 4 or more, or it is 2 and Jodah can't be

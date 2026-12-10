@@ -1,4 +1,4 @@
-//! Sisay's legend choice for `sisay-legends-toolbox` (audit/t6/sisay-legends-toolbox/SPEC.md): `fetch`, which
+//! Sisay's legend choice for `sisay-legends-toolbox` (documents/audit/t6/sisay-legends-toolbox/SPEC.md): `fetch`, which
 //! `legends::sisay_pick` asks which legend Sisay's ability puts onto the battlefield. The five plan slots moved to
 //! `data/plans/sisay-legends-toolbox.toml` (Phase 4 PR 2, paired t6 test byte-identical).
 //!

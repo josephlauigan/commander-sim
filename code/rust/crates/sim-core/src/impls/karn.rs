@@ -16,7 +16,7 @@
 //!   also artifacts while animated; the AI animates one to attack when the way is open, and one to block a dangerous
 //!   attack (`block_response`, from `brain::attack_response`; any deck since generic-paths, 2026-11-01).
 //! - **The plan** (`karn_prio`, the Bauble hold, the Tron land choice, the land searches) was the deck's hand AI,
-//!   deleted on 2026-11-01 (`audit/phase4/hand-off-design.md`, "Deleted"). `search_bonus` (the look-ahead bonus for
+//!   deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted"). `search_bonus` (the look-ahead bonus for
 //!   casting Karn early) went with the `karn` key on 2026-11-05.
 
 use crate::cards::{CardDb, Types};

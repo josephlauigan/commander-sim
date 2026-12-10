@@ -71,14 +71,14 @@ fn retired_decks() -> Vec<RawDeck> {
             "Omnath",
             "Omnath, Locus of Rage",
             "RG",
-            include_str!("../../../../decklists/pool/retired/omnath-landfall.md"),
+            include_str!("../../../../../decklists/pool/retired/omnath-landfall.md"),
         ),
         listed(
             "godo",
             "Godo",
             "Godo, Bandit Warlord",
             "R",
-            include_str!("../../../../decklists/pool/retired/godo-cedh-equipment.md"),
+            include_str!("../../../../../decklists/pool/retired/godo-cedh-equipment.md"),
         ),
         // retired 2026-10-27 (its cards went to Seph/Atraxa and Sheoldred): its card tests still seat it with its real
         // list, and the deck AI still keys on "sephfs"
@@ -87,7 +87,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Sephiroth FS",
             "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
             "B",
-            include_str!("../../../../decklists/pool/retired/sephiroth-fs-wipe-steal.md"),
+            include_str!("../../../../../decklists/pool/retired/sephiroth-fs-wipe-steal.md"),
         ),
         // --- thanos: JD's Scion deck, retired 2026-10-30 (Thanos took its seat): the tests of Scion's card code
         // (t6_scion.rs, t6_combos_scion.rs) still seat it with its real list, and that code still keys on "scion_retired"
@@ -96,7 +96,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Scion",
             "Scion of the Ur-Dragon",
             "WUBRG",
-            include_str!("../../../../decklists/pool/retired/scion-ur-dragon-turbo.md"),
+            include_str!("../../../../../decklists/pool/retired/scion-ur-dragon-turbo.md"),
         ),
         // JD's Karn and Ur-Dragon decks, retired 2026-11-05 (their cards went to the new Thanos deck and the binder): the
         // tests of their card code still seat them with their real lists (decklists/pool/retired/); no deck AI or plan
@@ -108,14 +108,14 @@ fn retired_decks() -> Vec<RawDeck> {
             "Karn",
             "Karn, Legacy Reforged",
             "",
-            include_str!("../../../../decklists/pool/retired/karn-colorless-artifacts.md"),
+            include_str!("../../../../../decklists/pool/retired/karn-colorless-artifacts.md"),
         ),
         listed(
             "scion",
             "The Ur-Dragon",
             "The Ur-Dragon",
             "WUBRG",
-            include_str!("../../../../decklists/pool/retired/ur-dragon-dragon-copies.md"),
+            include_str!("../../../../../decklists/pool/retired/ur-dragon-dragon-copies.md"),
         ),
         // Avery's Alela and Galadriel decks, no longer tracked from 2026-11-06 (JD): the tests of their card code still
         // seat them with their real lists (decklists/pool/retired/); no deck AI or plan keys on these keys any more
@@ -124,14 +124,14 @@ fn retired_decks() -> Vec<RawDeck> {
             "Alela",
             "Alela, Artful Provocateur",
             "WUB",
-            include_str!("../../../../decklists/pool/retired/alela-esper-faeries.md"),
+            include_str!("../../../../../decklists/pool/retired/alela-esper-faeries.md"),
         ),
         listed(
             "galadriel",
             "Galadriel",
             "Galadriel, Light of Valinor",
             "WUG",
-            include_str!("../../../../decklists/pool/retired/galadriel-bant-rebels.md"),
+            include_str!("../../../../../decklists/pool/retired/galadriel-bant-rebels.md"),
         ),
         // JD's Kefka and Sauron decks, retired 2026-11-06 (merged into Aragorn, the Uniter): the tests of their card
         // code still seat them with their real lists (decklists/pool/retired/); no deck AI or plan keys on them any more
@@ -140,14 +140,14 @@ fn retired_decks() -> Vec<RawDeck> {
             "Kefka",
             "Kefka, Court Mage // Kefka, Ruler of Ruin",
             "UBR",
-            include_str!("../../../../decklists/pool/retired/kefka-grixis-discard.md"),
+            include_str!("../../../../../decklists/pool/retired/kefka-grixis-discard.md"),
         ),
         listed(
             "sauron",
             "Sauron",
             "Sauron, the Dark Lord",
             "UBR",
-            include_str!("../../../../decklists/pool/retired/sauron-grixis-amass.md"),
+            include_str!("../../../../../decklists/pool/retired/sauron-grixis-amass.md"),
         ),
         // Retired 2026-11-15: card-code tests still seat this deck with its real list.
         listed(
@@ -155,7 +155,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Aragorn",
             "Aragorn, the Uniter",
             "WURG",
-            include_str!("../../../../decklists/pool/retired/aragorn-uniter.md"),
+            include_str!("../../../../../decklists/pool/retired/aragorn-uniter.md"),
         ),
         // JD's Tymna/Thrasios Doomsday deck, retired 2026-11-14 (Yoshimaru/Tymna took its seat) and out of the simulator
         // 2026-11-21: the tests of its card code (impls/doomsday.rs, tymna_*.rs) still seat it with its real list, two
@@ -167,7 +167,7 @@ fn retired_decks() -> Vec<RawDeck> {
                 "Tymna/Thrasios",
                 "Tymna the Weaver",
                 "WUBG",
-                include_str!("../../../../decklists/pool/retired/tymna-thrasios-doomsday.md"),
+                include_str!("../../../../../decklists/pool/retired/tymna-thrasios-doomsday.md"),
             )
         },
         // JD's Cloud, Midgar Mercenary deck, retired 2026-11-21 (its Equipment package moved to the Yoshimaru/Tymna deck)
@@ -178,7 +178,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Cloud",
             "Cloud, Midgar Mercenary",
             "W",
-            include_str!("../../../../decklists/pool/retired/cloud-midgar-equipment.md"),
+            include_str!("../../../../../decklists/pool/retired/cloud-midgar-equipment.md"),
         ),
         // JD's Y'shtola, Night's Blessed Esper drain deck, retired 2026-11-24 (its cards went to the Karn, Gilded Guardian
         // deck) and out of the simulator the same day: the tests of its card code (impls/yshtola.rs, doomsday.rs and the
@@ -189,7 +189,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Y'shtola",
             "Y'shtola, Night's Blessed",
             "WUB",
-            include_str!("../../../../decklists/pool/retired/yshtola-esper-drain.md"),
+            include_str!("../../../../../decklists/pool/retired/yshtola-esper-drain.md"),
         ),
         // JD's Yoshimaru/Tymna blink deck, retired 2026-11-24 (its blink package went to the Karn, Gilded Guardian deck) and
         // out of the simulator the same day: the tests of its card code (impls/tymna_*.rs, bulk_white.rs, cloud.rs) still seat
@@ -202,7 +202,7 @@ fn retired_decks() -> Vec<RawDeck> {
                 "Yoshimaru/Tymna",
                 "Yoshimaru, Ever Faithful",
                 "WB",
-                include_str!("../../../../decklists/pool/retired/yoshimaru-tymna-blink.md"),
+                include_str!("../../../../../decklists/pool/retired/yoshimaru-tymna-blink.md"),
             )
         },
         // JD's Trostani, Selesnya's Voice counters list, retired 2026-12-08 (the deck became the Emiel the Blessed tokens
@@ -213,7 +213,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Trostani",
             "Trostani, Selesnya's Voice",
             "WG",
-            include_str!("../../../../decklists/pool/retired/trostani-counters.md"),
+            include_str!("../../../../../decklists/pool/retired/trostani-counters.md"),
         ),
         // Replaced 2026-12-09 by the Tymna/Esior Replenish list: card-code tests and the plan
         // data/plans/tymna_thrasios_retired.toml seat the old artifact-combo list here.
@@ -224,7 +224,7 @@ fn retired_decks() -> Vec<RawDeck> {
                 "Tymna/Thrasios",
                 "Tymna the Weaver",
                 "WUBG",
-                include_str!("../../../../decklists/pool/retired/tymna-thrasios-artifact-combo.md"),
+                include_str!("../../../../../decklists/pool/retired/tymna-thrasios-artifact-combo.md"),
             )
         },
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
@@ -234,7 +234,7 @@ fn retired_decks() -> Vec<RawDeck> {
             "Sephiroth",
             "Atraxa, Grand Unifier",
             "WUBG",
-            include_str!("../../../../decklists/pool/retired/sephiroth-phyrexian-reanimator.md"),
+            include_str!("../../../../../decklists/pool/retired/sephiroth-phyrexian-reanimator.md"),
         ),
     ]
 }

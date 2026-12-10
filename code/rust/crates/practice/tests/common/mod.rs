@@ -103,7 +103,7 @@ fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
             let data = tmp.join("data");
             std::fs::create_dir_all(data.join("images")).unwrap();
             std::fs::create_dir_all(data.join("saves")).unwrap();
-            std::os::unix::fs::symlink(root.join("decklists"), tmp.join("decklists")).unwrap();
+            std::os::unix::fs::symlink(sim_core::layout::decklists(&root), tmp.join("decklists")).unwrap();
             for e in std::fs::read_dir(&real).unwrap().flatten() {
                 let n = e.file_name();
                 if n != "images" && n != "saves" {

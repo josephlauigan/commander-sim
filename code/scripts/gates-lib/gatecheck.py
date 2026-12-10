@@ -15,6 +15,9 @@ exits 0 (pass) or 1 (fail). Nothing here runs cargo or a game; it reads files an
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from layout import code_root, repo_root
 from collections import Counter, defaultdict
 
 # the allow-list consts to freeze: file under rust/crates/sim-core/tests/ -> {const: leading literals that form the key}
@@ -215,7 +218,7 @@ def read_consts(tree):
     """{(file, const): [(key, reason)] or None} for every frozen const in a tree"""
     found = {}
     for fname, consts in FROZEN.items():
-        path = os.path.join(tree, TESTS_DIR, fname)
+        path = os.path.join(code_root(tree), TESTS_DIR, fname)
         src = read(path) if os.path.exists(path) else ""
         for cname, keylen in consts.items():
             found[(fname, cname)] = const_entries(src, cname, keylen) if src else None
@@ -252,7 +255,7 @@ def allowlists(base_tree, branch_tree):
 def suspect_consts(tree):
     """Counter of (file relative to the tree, const name) for every const/static named like an allow-list"""
     found = Counter()
-    root = os.path.join(tree, "rust/crates")
+    root = os.path.join(code_root(tree), "rust/crates")
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in ("target", ".git")]
         for f in files:

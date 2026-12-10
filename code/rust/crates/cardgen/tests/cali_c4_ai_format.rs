@@ -36,7 +36,7 @@ fn scratch(name: &str) -> Project {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("cali_c4_{name}"));
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&real.join("data"), &root.join("data"));
-    copy_dir(&real.join("decklists"), &root.join("decklists"));
+    copy_dir(&sim_core::layout::decklists(&real), &root.join("decklists"));
     copy_dir(&real.join("tests/fixtures"), &root.join("tests/fixtures"));
     Project::new(root)
 }

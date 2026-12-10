@@ -7,20 +7,20 @@ How a card swap or package for one of JD's decks is checked, run and recorded. T
 
 Before proposing, testing, modeling or buy-advising a card, check all three and say so:
 
-1. **Commander legality.** `legalities.commander` must be `legal` (in `data/scryfall_cache.json`, or
+1. **Commander legality.** `legalities.commander` must be `legal` (in `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it.
-2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `data/decks.json` (Sheoldred and Gix are mono-B; karn_gilded is WUBRG; karn_reforged is colourless; Trostani is G/W).
+2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Sheoldred and Gix are mono-B; karn_gilded is WUBRG; karn_reforged is colourless; Trostani is G/W).
 3. **The cut is in the current list.** Fetch `origin/main` first and check that the card going out is in the deck's
-   `cards` in `data/decks.json`. FINDINGS files can name cards that have since left.
+   `cards` in `code/data/decks.json`. FINDINGS files can name cards that have since left.
 
 Then check how the card is modeled: `cardgen audit --mine`, or `commander-sim --deck <key> --cards` for every card's
-tags and abilities. The swap run prints the status too (below). A card that isn't in `data/cards.json` can't be played:
+tags and abilities. The swap run prints the status too (below). A card that isn't in `code/data/cards.json` can't be played:
 add it to the list and run `cardgen export` first ([`documents/cards.md`](cards.md)).
 
 ## 2. The deck's own tiers
 
-Each deck plays only the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`, also in
-`data/decks.json`):
+Each deck plays only the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`, also in
+`code/data/decks.json`):
 
 | Decks | Tiers |
 | --- | --- |
@@ -50,7 +50,7 @@ difference (variant minus baseline, from per-seed pairs) and its noise band (two
 BETTER, WORSE, or NO CLEAR EFFECT. Defaults: 1,500 games per list, the look-ahead AI, the loose profile (the only
 profile in use; don't pass `--profiles conservative,loose` unless JD asks).
 
-**The preflight** runs first (`rust/crates/sim-cli/src/preflight.rs`):
+**The preflight** runs first (`code/rust/crates/sim-cli/src/preflight.rs`):
 
 1. The AI-rule check (instant): each swapped-in card's cast priority on mid-game boards, printed as
    `AI: <card>: priority N (deck rule|generic)`, or a `WARNING AI:` line when the deck's AI would never rank it and it
@@ -64,14 +64,14 @@ profile in use; don't pass `--profiles conservative,loose` unless JD asks).
 model status of each swapped-in card (Full ... Unmodeled; a WARNING on Partial and Unmodeled). After it: the swapped
 cards' drawn / cast / average round / stuck-in-hand numbers for both lists, and the game shape (win, survival, how it
 wins and dies, plan timing, commander removals, mana and hand at turns 4 and 8). It costs no extra games, and the
-`delta` line is unchanged (`rust/crates/sim-cli/src/explain.rs`).
+`delta` line is unchanged (`code/rust/crates/sim-cli/src/explain.rs`).
 
 **A commander change** is a paired run too: `--swap-commander "Old Commander=>New Commander"` (once; it combines with any
 number of `--swap` pairs). The variant list is the current list with the new commander in the old one's slot, then the
 `--swap` pairs applied to its 99 (so the old commander may come in as a card: `--swap "Some Card=>Old Commander"`).
 Because the commander sits outside the library, the 99 keep their positions and both lists get the same library from the
 same seed, as for `--swap`. Before any game it refuses: an OLD that is not the deck's commander, a deck with two
-commanders, a NEW with no entry in `data/cards.json`, a NEW outside the deck's colours, and a variant list that is
+commanders, a NEW with no entry in `code/data/cards.json`, a NEW outside the deck's colours, and a variant list that is
 not legal under the deck's format by cardgen's deck checks (Commander legality or the format's ban list, "can be
 your commander" (a legendary creature, or text that says so), every card inside NEW's colour identity, singleton,
 100 cards). The explain breakdown, the preflight and `--no-explain`, `--no-preflight` and `--preflight-only` work as
@@ -94,8 +94,8 @@ report. `--trace N` prints one game's log (the variant's with `--swap`) and exit
 
 ## 5. Record it
 
-After every run, update `audit/<deck>/FINDINGS.md`: the deck's living list of strengths and weaknesses and what was
-tested, with the date, the command (tiers, games, AI), the result against its noise band, the summary numbers, where the raw output is kept (the main checkout's `data/saves/`,
+After every run, update `documents/audit/<deck>/FINDINGS.md`: the deck's living list of strengths and weaknesses and what was
+tested, with the date, the command (tiers, games, AI), the result against its noise band, the summary numbers, where the raw output is kept (the main checkout's `code/data/saves/`,
 untracked, see AGENTS.md "Commit results, not run output"), and why the swap helped or not. Tell JD the why along with the number.
 
 If the change is kept, write the new list with `cardgen deck <key> new-list.txt --log "Why."` (it logs the change in

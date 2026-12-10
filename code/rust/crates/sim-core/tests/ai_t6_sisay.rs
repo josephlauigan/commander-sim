@@ -1,4 +1,4 @@
-//! Sisay (legends toolbox) plan slots: mulligan, Sisay's fetch, tutor wish list (audit/t6/sisay-legends-toolbox/SPEC.md).
+//! Sisay (legends toolbox) plan slots: mulligan, Sisay's fetch, tutor wish list (documents/audit/t6/sisay-legends-toolbox/SPEC.md).
 
 use sim_core::ids::PlayerId;
 use sim_core::impls::{legends, t6_plans as plan, t6_plans}; // --- phase4-cedh: the slots read the plan file

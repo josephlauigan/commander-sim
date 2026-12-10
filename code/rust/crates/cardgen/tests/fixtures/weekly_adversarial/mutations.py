@@ -1,9 +1,10 @@
 """Mutate only a disposable scratch copy; never execute network or service commands.
 
-usage: python3 -I mutations.py REPO SCRATCH      (SCRATCH must not exist)
+usage: python3 -I mutations.py REPO SCRATCH      (SCRATCH must not exist; REPO is the checkout root or its code/)
 
-The scratch copy gets its own cargo target directory, so the repository's build is never touched. Each mutation
-edits the scratch copy of scripts/knowledge-weekly.sh (or, for the last ones, src/llm.rs), runs the weekly test
+The scratch copy is a flat tree (rust/, scripts/, data/, decklists/, audit/, documents/ side by side, as the weekly
+tests' own scratch trees are) and gets its own cargo target directory, so the repository's build is never touched.
+Each mutation edits the scratch copy of scripts/knowledge-weekly.sh (or, for the last ones, src/llm.rs), runs the weekly test
 suites (weekly_script and weekly_adversarial, every test launch under the memory cap) and prints whether some test
 caught it (a non-zero exit) or not.
 """
@@ -14,6 +15,22 @@ import subprocess
 import sys
 
 repo = pathlib.Path(sys.argv[1]).resolve()
+# the code root: repo/code when it holds data/, else repo itself (flat); the same rule as sim_core::layout
+if (repo / 'code' / 'data').is_dir():
+    repo = repo / 'code'
+
+
+def sibling(name):
+    """decklists/ and documents/: in the code root (flat), else beside it"""
+    return repo / name if (repo / name).is_dir() else repo.parent / name
+
+
+linked = {
+    'data': repo / 'data',
+    'decklists': sibling('decklists'),
+    'audit': repo / 'audit' if (repo / 'audit').is_dir() else repo.parent / 'documents' / 'audit',
+    'documents': sibling('documents'),
+}
 scratch = pathlib.Path(sys.argv[2]).resolve()
 scratch.mkdir(parents=True, exist_ok=False)
 cap = ['systemd-run', '--user', '--scope', '-q', '-p', 'MemoryMax=24G', '-p', 'MemorySwapMax=0']
@@ -22,8 +39,8 @@ manifest.mkdir(parents=True)
 (scratch / 'scripts').mkdir()
 shutil.copytree(repo / 'scripts', scratch / 'scripts', dirs_exist_ok=True)
 shutil.copytree(repo / 'rust/crates/cardgen', manifest, dirs_exist_ok=True)
-for directory in ['data', 'decklists', 'audit', 'documents']:
-    (scratch / directory).symlink_to(repo / directory, target_is_directory=True)
+for directory, target in linked.items():
+    (scratch / directory).symlink_to(target, target_is_directory=True)
 for f in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'rustfmt.toml']:
     shutil.copy2(repo / 'rust' / f, scratch / 'rust' / f)
 for c in ['sim-core', 'practice', 'sim-cli']:

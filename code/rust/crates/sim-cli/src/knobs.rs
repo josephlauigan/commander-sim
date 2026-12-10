@@ -3,7 +3,7 @@
 //! replaces them for a run. A file overrides the hand-set values
 //! in sim-core (each deck's style, the counter thresholds, the removal eagerness, the look-ahead's weights). A value
 //! the file leaves out keeps its built-in one, so an empty file, or one that repeats the built-in values, changes
-//! nothing (tests below, and `audit/realism/knobs-identity-*.txt`).
+//! nothing (tests below, and `documents/audit/realism/knobs-identity-*.txt`).
 //!
 //! ```toml
 //! tier = "t6"            # optional: the tier it was fitted on

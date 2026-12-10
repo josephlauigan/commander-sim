@@ -1,4 +1,4 @@
-//! c1-t6-lines (`audit/realism/c1-2026-11-06/REPORT.md`): one scripted position per fix. In each the old code held or
+//! c1-t6-lines (`documents/audit/realism/c1-2026-11-06/REPORT.md`): one scripted position per fix. In each the old code held or
 //! failed and the new code acts.
 
 use sim_core::ai;

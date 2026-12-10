@@ -8,7 +8,7 @@
 //! (the order the old `Floating` fields were read in: red, any, blue, colourless, green, black, then restricted mana).
 //! An empty pool is an empty `Vec`: copying a game with empty pools allocates nothing.
 //!
-//! Design: `audit/phase3/mana-design.md`.
+//! Design: `documents/audit/phase3/mana-design.md`.
 
 use crate::cards::Colors;
 use crate::sym::Sym;

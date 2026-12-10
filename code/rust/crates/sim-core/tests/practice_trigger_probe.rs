@@ -1054,11 +1054,11 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     ),
     (
         "karn_gilded: Birthing Pod (Activate(0))",
-        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see audit/karn_gilded/FINDINGS.md)",
+        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see documents/audit/karn_gilded/FINDINGS.md)",
     ),
     (
         "karn_gilded: The Reaper, King No More (DieOpp (state only))",
-        "a person is not offered the \"may\": the trigger runs through a window that never asks a person, so the card is always taken (once each turn); a small known limit of The Reaper (audit/karn_gilded/FINDINGS.md), not a false alarm",
+        "a person is not offered the \"may\": the trigger runs through a window that never asks a person, so the card is always taken (once each turn); a small known limit of The Reaper (documents/audit/karn_gilded/FINDINGS.md), not a false alarm",
     ),
     (
         "scion: Goldspan Dragon (Combat)",

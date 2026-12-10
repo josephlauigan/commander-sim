@@ -18,6 +18,7 @@ pub mod hooks;
 pub mod human;
 pub mod ids;
 pub mod impls;
+pub mod layout;
 pub mod mull_oracle; // --- c4-mulligan-oracle: trace-only setup for --mulligan-oracle
 pub mod mull_oracle_tier; // --- c5-oracle-vs-tier: the real-game arm of --mulligan-oracle
 pub mod pysum;

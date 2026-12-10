@@ -1,4 +1,4 @@
-//! The mana pool (Phase 3, PR 4: `engine/pool.rs`, `audit/phase3/mana-design.md`): mana objects with a restriction
+//! The mana pool (Phase 3, PR 4: `engine/pool.rs`, `documents/audit/phase3/mana-design.md`): mana objects with a restriction
 //! and a keep, emptied as steps and phases end (rule 500.4); restricted sources' leftover mana keeps its restriction;
 //! Cavern of Souls' "can't be countered". Seat 0 plays the karn deck, seat 1 the seph deck.
 

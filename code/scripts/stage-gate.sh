@@ -11,7 +11,7 @@
 #   gates: suite ignored names diffcheck fmt audit-mine audit-paths validate export allowlists newconsts review
 #
 # Cargo only runs as `flock /tmp/cargo-heavy.lock systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0
-# env CARGO_TARGET_DIR=<tree>/rust/target cargo ...` from <tree>/rust (see gates-lib/common.sh). The base tree is a
+# env CARGO_TARGET_DIR=<tree>/code/rust/target cargo ...` from <tree>/code/rust (see gates-lib/common.sh). The base tree is a
 # checkout of --base (the coordinator keeps one); its test lists are cached per base commit in the gates dir.
 # Test seam: GATES_LIST_DIR=DIR reads base.list, branch.list, base.ignored and branch.ignored from DIR instead of cargo.
 set -uo pipefail
@@ -152,7 +152,7 @@ make_lists() {
   done
 }
 
-ignore_count() { (cd "$1" && grep -rn '#\[ignore' rust/crates 2>/dev/null | wc -l); }
+ignore_count() { (cd "$(layout_code_root "$1")" && grep -rn '#\[ignore' rust/crates 2>/dev/null | wc -l); }
 
 gate_suite() {
   local ev; ev=$(log_of suite)
@@ -188,8 +188,8 @@ gate_fmt() {
   while IFS= read -r f; do [[ $f == *.rs && -f $wt/$f ]] && files+=("$wt/$f"); done < <(
     { git -C "$wt" diff --name-only --diff-filter=ACMR "$base"; git -C "$wt" ls-files --others --exclude-standard; } | sort -u)
   if ((${#files[@]} == 0)); then : >"$ev"; record fmt PASS "no .rs file touched" "$ev"; return; fi
-  if [[ $DRY == 1 ]]; then echo "DRY: (cd $wt/rust && rustfmt --check --edition 2024 ${files[*]})"; record fmt SKIP "dry run"; return; fi
-  (cd "$wt/rust" && rustfmt --check --edition 2024 "${files[@]}") >"$ev" 2>&1; rc=$?
+  if [[ $DRY == 1 ]]; then echo "DRY: (cd $(layout_code_root "$wt")/rust && rustfmt --check --edition 2024 ${files[*]})"; record fmt SKIP "dry run"; return; fi
+  (cd "$(layout_code_root "$wt")/rust" && rustfmt --check --edition 2024 "${files[@]}") >"$ev" 2>&1; rc=$?
   record fmt "$([[ $rc == 0 ]] && echo PASS || echo FAIL)" "rustfmt --check --edition 2024 on ${#files[@]} files: exit $rc" "$ev"
 }
 

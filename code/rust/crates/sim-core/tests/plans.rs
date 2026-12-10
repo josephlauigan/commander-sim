@@ -22,7 +22,8 @@ fn deck_cards(key: &str, retired: bool) -> BTreeSet<String> {
             "yoshimaru" => "yoshimaru-tymna-blink",
             _ => key,
         };
-        let p = data_dir().join(format!("../decklists/pool/retired/{file}.md"));
+        let p = sim_core::layout::decklists(&sim_core::layout::code_root_of_data(&data_dir()))
+            .join(format!("pool/retired/{file}.md"));
         let text = fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
         let list = text.split("## Import list").nth(1).unwrap_or_else(|| panic!("{key}: no import list"));
         return list

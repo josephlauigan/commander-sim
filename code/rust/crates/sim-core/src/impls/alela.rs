@@ -3,7 +3,7 @@
 //! - Alela: flying, deathtouch, lifelink; other creatures you control with flying get +1/+0 (a compiled anthem);
 //!   whenever you cast an artifact or enchantment spell, create a 1/1 blue Faerie creature token with flying.
 //! - The AI: the generic policy and `data/plans/alela.toml` (the deck's hand AI, `alela_prio`, its protection answers
-//!   and the Greaves move, was deleted on 2026-11-01: `audit/phase4/hand-off-design.md`, "Deleted").
+//!   and the Greaves move, was deleted on 2026-11-01: `documents/audit/phase4/hand-off-design.md`, "Deleted").
 //! - The 99's cards that need code: the Jace token (empower Jace: Keeper of the Quiet Hour, Plan for All Outcomes,
 //!   Fatehold Charm), Opposition, Karmic Justice, Static Prison and Aether Hub (energy), Spite // Malice, Muddle the
 //!   Mixture's transmute, Ray of Command, the flier payoffs (Plumecreed Mentor, Pileated Provisioner, Jackdaw Savior,
@@ -2185,7 +2185,7 @@ pub(crate) fn chimes_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
 /// Lightning Greaves gives its creature shroud, so p's own Aura (or Daydream) can't target it. When the hand holds one
 /// that wants the creature wearing the Greaves, move the Greaves (equip {0}) to p's best other creature first, before
 /// combat on p's turn. --- generic-paths (2026-11-01): it was the Alela deck's hand AI (for Alela only), deleted with
-/// it; any deck and any wearer now (`audit/phase4/generic-paths-2026-11-01.md`).
+/// it; any deck and any wearer now (`documents/audit/phase4/generic-paths-2026-11-01.md`).
 fn greaves_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if g.perm(src).owner != p || post != Some(false) || g.active != Some(p) || human_of(g, p).is_some() {
         return Ok(vec![]);

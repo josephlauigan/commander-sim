@@ -120,7 +120,7 @@ fn dork_mana(g: &Game, p: PlayerId, m: PermId) -> u32 {
 
 // ================================================================== Helm of the Host
 /// Helm of the Host's options slot: none. The Aurelia deck's hand AI put Helm on Aurelia (else Combat Celebrant)
-/// before combat; it was deleted on 2026-11-01 (`audit/phase4/hand-off-design.md`, "Deleted") and the generic equip
+/// before combat; it was deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted") and the generic equip
 /// choice decides. The slot stays registered: opponents rate a card with an options hook as an engine
 /// (`pool::card_threat_value`), so removing it would change how they value Helm.
 fn helm_options(_g: &mut Game, _src: Src, _p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {

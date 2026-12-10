@@ -1824,7 +1824,7 @@ fn a_digest_built_from_facts_prints_m_d_k_in_the_fixed_order_with_a_header_and_q
     assert!(
         d.text.contains("# m: the simulator's model status") && d.text.contains("F full (hand-verified), f full-auto")
     );
-    assert!(d.text.contains("k:N = lines of JD's audit/*/FINDINGS.md that name the card"));
+    assert!(d.text.contains("k:N = lines of JD's documents/audit/*/FINDINGS.md that name the card"));
     let mut seen = (false, false, false);
     for l in card_lines(&d.text) {
         assert_eq!(l.split('|').count(), 6, "{l}");

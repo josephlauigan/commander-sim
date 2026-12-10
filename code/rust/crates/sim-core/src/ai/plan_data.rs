@@ -1,4 +1,4 @@
-//! Deck plans as data (Phase 4, `audit/phase4/plans-design.md`): one TOML file per deck, `data/plans/<deck-key>.toml`,
+//! Deck plans as data (Phase 4, `documents/audit/phase4/plans-design.md`): one TOML file per deck, `data/plans/<deck-key>.toml`,
 //! embedded at build time (`build.rs`). The generic policy reads it: the static knobs (style, commander priority and
 //! earliest turn, aura host, top-of-library preference, key cards), the win lines the tutors derive their wish list
 //! from, cast-priority rules, holds and the mulligan rule.

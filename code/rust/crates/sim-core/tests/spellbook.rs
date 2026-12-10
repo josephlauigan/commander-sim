@@ -15,7 +15,7 @@
 //!
 //! The guard (`included_combos_of_catalogue_pieces_are_modelled`) fails only for an "included" combo whose cards are
 //! all catalogue pieces, that is legal in Commander and that no line covers at all (`None`), unless it is in
-//! `KNOWN_GAPS` (the gaps listed in audit/phase2/spellbook-2026-10-29.md for JD; modelling them is a later PR).
+//! `KNOWN_GAPS` (the gaps listed in documents/audit/phase2/spellbook-2026-10-29.md for JD; modelling them is a later PR).
 //! `cargo test --release --test spellbook -- --ignored --nocapture spellbook_report` prints the whole comparison.
 
 use serde_json::Value;
@@ -45,7 +45,7 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("rograkh-silas-turbo-breach", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
     ("sisay-legends-toolbox", "2364-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Mana Vault
     ("sisay-legends-toolbox", "527-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Selvala, Heart of the Wilds
-    ("karn_reforged", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; audit/karn_reforged/FINDINGS.md)
+    ("karn_reforged", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/karn_reforged/FINDINGS.md)
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

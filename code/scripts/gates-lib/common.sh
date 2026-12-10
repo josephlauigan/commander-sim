@@ -1,5 +1,7 @@
 # Shared helpers for the gate scripts (sourced, not run). Needs bash 4+.
 
+. "$(dirname "${BASH_SOURCE[0]}")/../layout.sh"
+
 # the main checkout: no script here builds in it or runs in it (the tests point this at a scratch tree)
 MAIN_CHECKOUT=${MAIN_CHECKOUT:-/home/joseph/projects/commander-sim}
 GATES_LOCK=${GATES_LOCK:-/tmp/cargo-heavy.lock}
@@ -25,13 +27,14 @@ check_tree() {
 # target directory. With DRY=1 only print it.
 heavy() {
   local tree=$1; shift
-  local target=$tree/rust/target
+  local code; code=$(layout_code_root "$tree")
+  local target=$code/rust/target
   [[ $target != "$MAIN_CHECKOUT"/* ]] || die "target dir would be the main checkout's: $target"
   if [[ $DRY == 1 ]]; then
-    echo "DRY: (cd $tree/rust && flock $GATES_LOCK systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 env CARGO_TARGET_DIR=$target $*)"
+    echo "DRY: (cd $code/rust && flock $GATES_LOCK systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 env CARGO_TARGET_DIR=$target $*)"
     return 0
   fi
-  (cd "$tree/rust" && flock "$GATES_LOCK" systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 \
+  (cd "$code/rust" && flock "$GATES_LOCK" systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 \
     env CARGO_TARGET_DIR="$target" "$@")
 }
 

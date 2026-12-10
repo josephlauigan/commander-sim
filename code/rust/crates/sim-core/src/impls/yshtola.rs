@@ -12,7 +12,7 @@
 //!   Petition (spell mastery adds {B}{B}{B}), Plea for Guidance, Take Up the Shield.
 //! - The AI (cast priorities, X and drain timing, tutor targets, protection and wipe responses, Zur's fetch values)
 //!   was deleted on 2026-11-01: the deck plays the generic policy and `data/plans/yshtola.toml`
-//!   (`audit/phase4/hand-off-design.md`, "Deleted, part 2"). What stays is the cards' own options (X drains,
+//!   (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2"). What stays is the cards' own options (X drains,
 //!   Syphon-Mage, Ill-Gotten Inheritance, Jester's Cap).
 //!
 //! The person's choices (practice mode) are the `human_of` branches.
@@ -949,7 +949,7 @@ pub fn shield(g: &mut Game, m: PermId) {
 
 // ======================================================== Champion's Helm
 /// Champion's Helm's options slot: none. The Y'shtola deck's hand AI equipped it on her; it was deleted on 2026-11-01
-/// (`audit/phase4/hand-off-design.md`, "Deleted, part 2") and a plan's `[equip]` extra decides. The slot stays
+/// (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2") and a plan's `[equip]` extra decides. The slot stays
 /// registered: opponents rate a card with an options hook as an engine (`pool::card_threat_value`), so removing it
 /// would change how they value the Helm.
 fn helm(_g: &mut Game, _src: Src, _p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {

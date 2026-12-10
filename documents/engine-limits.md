@@ -3,11 +3,11 @@
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, sheoldred,
 trostani, tymna_esior, karn_gilded, karn_reforged, gix, emet_selch), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
-`rust/crates/sim-core/tests`, each deck's `audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
+`code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed.
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
-(`data/decks.json` `pool`) that the deck plays against at one of its own tiers (`data/my_decks.toml`; sheoldred, emet_selch and
+(`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; sheoldred, emet_selch and
 trostani t3-t4, karn_gilded, karn_reforged and gix t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
@@ -27,7 +27,7 @@ How to read a bullet:
   MON (Eldrazi Monument), STW (Tombstone Stairwell), BRG (Planar Bridge), TR (Trostani tickets), TT (Tymna/Thrasios), KG (Karn
   Gilded), KR (Karn Reforged), SH (Sheoldred), UD (Ur-Dragon), PA/PT/PC/PX (practice gaps from the ability, trigger and choice
   probes and other practice items).
-- Engine status words come from `scripts/cardgen audit --mine` on origin/main (Full, Full-auto, Approximate, Partial,
+- Engine status words come from `code/scripts/cardgen audit --mine` on origin/main (Full, Full-auto, Approximate, Partial,
   Unmodeled). They are flagged facts about the engine, never a verdict on a card.
 - Where a bullet gathers several tests or numbered limits with one root, the source note lists them.
 
@@ -38,13 +38,13 @@ JD plays mainly over LAN, so a gap here shows in every game he plays.
 Reopened by JD on 2026-12-06 (earlier accepted under the old standard):
 - P1 - Reassembling Skeleton's return ({1}{B}) is offered to a person only in their own main phase with an empty stack; the card
   allows it whenever they have priority. Decks: gix. Status: open (accepted 2026-12-03, reopened 2026-12-06). Plan item 2d.
-  Source: `human/alt.rs:30-32,88-104` (`timing_ok`, `gy_alts`); audit/gix/FINDINGS.md:73-74.
+  Source: `human/alt.rs:30-32,88-104` (`timing_ok`, `gy_alts`); documents/audit/gix/FINDINGS.md:73-74.
 - L-F - nothing exiled "playable this turn" during cleanup (Containment Construct's card) can be cast in that cleanup; the AI
   never casts in cleanup, so only a person loses the option. Decks: gix. Status: open (accepted 2026-12-02, reopened 2026-12-06).
-  Plan item 2d. Source: audit/gix/FINDINGS.md:55-56.
+  Plan item 2d. Source: documents/audit/gix/FINDINGS.md:55-56.
 - P2 - when an AI controls Gix and a person's creature hits that AI's opponent, the person is asked whether to pay 1 life and draw
   with no chance to respond to the trigger first. Decks: gix, only at a practice or LAN table where an AI seat plays gix or sheoldred
-  (Gix is in both lists). Status: open (accepted 2026-12-03, reopened 2026-12-06). Source: audit/gix/FINDINGS.md:75-76.
+  (Gix is in both lists). Status: open (accepted 2026-12-03, reopened 2026-12-06). Source: documents/audit/gix/FINDINGS.md:75-76.
 
 Abilities a person cannot activate (`practice_ability_probe.rs` TO_FIX, lines 212-227; each entry is a card the probe finds with no
 person activation):
@@ -106,45 +106,45 @@ Other practice gaps:
   `agent_for` is checked, so under an opposing Opposition Agent the person keeps the card the Agent should take; the AI path honours
   it. Decks: emet_selch (Unmarked Grave), scion (Entomb), at the t4 and t5 tables that hold the Agent. Status:
   accepted by JD 2026-12-02 (Liliana package, limit L9 of the Repentant note); plan item 2d proposes a fix. Source:
-  `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; audit/emet_selch/FINDINGS.md:209.
+  `engine/tutors.rs:104-122`, `engine/zones.rs:2183-2190,2343-2349`; `adv_stage2_piles.rs:112`; documents/audit/emet_selch/FINDINGS.md:209.
 - PX-cancel - "cancel" ends the session and `yes_no` falls back to "yes" after five invalid answers, so cancel is not "no" on an
   optional prompt. Decks: all eight. Status: spec given by JD 2026-12-06 ("cancel" on an optional prompt declines the optional choice;
   mandatory choices keep asking); build in plan step 2d after an Opus spec check. Source: `human/choices.rs:110,122,431`;
   /tmp/handoff/overnight-decisions-2026-12-06.md (decision 1).
 - PX-trigorder - a person's trigger-order list has no sensible default (ordering is asked, the default is the engine's order).
-  Decks: all eight at tables with simultaneous triggers. Status: ticket (practice-UX list). Source: audit/gix/FINDINGS.md:296-312.
+  Decks: all eight at tables with simultaneous triggers. Status: ticket (practice-UX list). Source: documents/audit/gix/FINDINGS.md:296-312.
 - PX-rankle - Rankle's modes are asked when the trigger resolves, not as it goes on the stack. Decks: gix. Status: ticket
-  (practice-UX list); plan item 2d. Source: audit/gix/FINDINGS.md:309-312.
+  (practice-UX list); plan item 2d. Source: documents/audit/gix/FINDINGS.md:309-312.
 - PX-miracle - the miracle prompt occurs inside Sensei's Divining Top's resolution, before Top is put on the library (CR 603.3).
   Decks: karn_reforged (Molecule Man, Top). Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:497`.
 - PX-pod - Birthing Pod: a person gets one computed sacrifice-and-fetch pair, not a free choice; the activation never offers the
   two-life Phyrexian payment. Decks: karn_gilded. Status: accepted by JD 2026-11-24 (the pair, {G} only, no activation the turn it
   enters, never sacrifices a token); the two-life payment is open (ignored test says BUG); plan item 2c. Source:
-  `adv2_reaper_king.rs:622`; audit/karn_gilded/FINDINGS.md:99.
+  `adv2_reaper_king.rs:622`; documents/audit/karn_gilded/FINDINGS.md:99.
 - PX-reaper-may - The Reaper, King No More: a person is never offered its "may" (the card is always taken, once each turn); Reaper
   King's enters hook asks which permanent to destroy and has no decline. Decks: karn_gilded. Status: open (named in the probe's
-  allow-list; no acceptance date recorded). Source: `practice_trigger_probe.rs:1064-1065,1125`; audit/karn_gilded/FINDINGS.md:37.
+  allow-list; no acceptance date recorded). Source: `practice_trigger_probe.rs:1064-1065,1125`; documents/audit/karn_gilded/FINDINGS.md:37.
 - PX-braids - a person who is the chapter III target of Braids's Frightful Return is made to sacrifice whenever any eligible
   permanent exists; the "lose 2 life and the controller draws" branch is not offered. Decks: emet_selch. Status: open (in the guide
   and engine-support; the person's other Braids choices were fixed in #434). Source: documents/engine-support.md (Emet-Selch);
-  audit/emet_selch/FINDINGS.md:156.
+  documents/audit/emet_selch/FINDINGS.md:156.
 - PX-necro - a person's practice Necropotence offers the whole life total, is refused under a life or ability lock, and checks for a
   loss before exiling. Decks: gix, tymna_esior. Status: accepted by JD 2026-12-04 ("accept all the limits", #437). Source:
-  audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
+  documents/audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 - PX-teferi-lands - a person's Teferi's Protection shows lands tapped (not phased out) and empties floating mana. Decks:
   karn_gilded, tymna_esior. Status: open; the 2026-11-24 waiver is superseded, JD approved building the phasing design on 2026-12-06. Source:
-  `data/card_overrides.toml:5067-5069`; documents/design-teferis-protection-phasing.md.
+  `code/data/card_overrides.toml:5067-5069`; documents/design-teferis-protection-phasing.md.
 - PX-bmc - Black Market Connections asks a person for its modes after the response window. Decks: sheoldred. Status: open (named
-  "practice only" in the findings, no acceptance). Source: audit/sheoldred/FINDINGS.md:122.
+  "practice only" in the findings, no acceptance). Source: documents/audit/sheoldred/FINDINGS.md:122.
 - PX-theorist-ward - the Theorist's practice -2 pays ward per target in a per-target loop, so one unpaid ward cannot counter the
   whole ability (the same root as the ward limit in the rules section). Decks: scion (The Theorist, Jace Beleren). Status:
   accepted by JD 2026-11-21 (engine-wide, three ignored tests); plan item 2f proposes the fix. Source: `theorist_adversarial.rs:265,279,292`.
 - PX-hydra - Trostani: a person with several counter effects is asked the order once for each creature Guiding Hydra's trigger
   touches (T16), and a trigger with nothing to do is not put on the stack, so a person cannot respond to it (T17). Decks: trostani.
-  Status: open (put to JD, not accepted). Source: audit/emiel/FINDINGS.md:192-246.
+  Status: open (put to JD, not accepted). Source: documents/audit/emiel/FINDINGS.md:192-246.
 - PX-oring - the shared Oblivion Ring helper (Prayer of Binding's family): in practice a person cannot cast one with no legal target
   and the target a person picks at the cast is ignored. Decks: trostani (Prayer of Binding is fixed; the rest of the family is in no
-  deck of the eight). Status: ticket T23, open. Source: audit/emiel/FINDINGS.md:238-241.
+  deck of the eight). Status: ticket T23, open. Source: documents/audit/emiel/FINDINGS.md:238-241.
 
 ## Rules and timing limits (shared engine)
 
@@ -158,11 +158,11 @@ Trigger order and timing:
   `engine-2a1-stack-core-2026-12-06`; the sweep of the remaining hooks (2a-2) is open. Source: `engine/stack.rs:594-597`; census in /tmp/handoff/pr4/census.txt.
 - T6 - on the no-response (fast) path, an intervening "if" (CR 603.4) is read when the trigger is processed, not when it triggers;
   PR4 narrows the fix to hooks whose Oracle text has such an "if". Decks: trostani (Felidar Sovereign), tymna_esior
-  (Near-Death Experience, Triskaidekaphile); gix left this line when Asylum Visitor left its list 2026-12-06. Status: fixed in PR4 (unmerged, in progress). Source: audit/emiel/FINDINGS.md:215;
+  (Near-Death Experience, Triskaidekaphile); gix left this line when Asylum Visitor left its list 2026-12-06. Status: fixed in PR4 (unmerged, in progress). Source: documents/audit/emiel/FINDINGS.md:215;
   `adv_trostani_life.rs:453`.
 - T7 - the no-response trigger loop resolves the active player's triggers first, ignoring APNAP for a late key. Decks: all eight at
   tables with a non-active player's trigger. Status: ticket (not built in PR4 so far). Source:
-  `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; audit/emiel/FINDINGS.md:216.
+  `adv_trostani_life.rs:541`; `adv_gix_c.rs:586`; documents/audit/emiel/FINDINGS.md:216.
 - T6c - a targeted trigger with no legal target when the batch began that gains one mid-batch (CR 603.3d) is not probed on the fast
   path; rare, and the fast path picks targets at resolution. Decks: all eight (rare). Status: ticket. Source: /tmp/handoff/opus-pr4-t6.md:129-130.
 - T-tgt - hand-written triggered abilities with targets or modes chose them as they resolved, not as they went on the stack
@@ -177,7 +177,7 @@ Trigger order and timing:
   L4 retargeting a hand-written trigger: the AI's Redirect Lightning still redirects only compiled abilities and a person's
   Deflecting Swat finds no new target for one (`protect.rs:85`); L5 an `EtbOnce` item bundles a card's tag-driven enter abilities
   into one stack item (CR 608.2b and 603.3d applied per ability inside it); L6 Outlaws' Merriment's random mode is drawn at
-  resolution (in no deck). Status: in progress (2a-5a core built). Source: audit/gix/FINDINGS.md "T-tgt".
+  resolution (in no deck). Status: in progress (2a-5a core built). Source: documents/audit/gix/FINDINGS.md "T-tgt".
   **With `ttgt_full` off the no-response path still changes** (each is a correction or an intended conversion, none is a
   chooser bug, so a same-seed run differs from before the PR on these and only these): (1) Terror of the Peaks and Forerunner
   of the Legion token triggers are queued one per token; they ran inline inside the token-making effect, and now resolve after
@@ -259,7 +259,7 @@ Trigger order and timing:
   emet_selch (as an opponent at t3: Blood Artist and Pawn of Ulamog in korvold-jund-sacrifice), karn_reforged annihilator (Karn Eldrazi build) and Emrakul, the Exigent Doom's ward sacrifice (two drain observers, Blood
   Artist and Zulaport Cutthroat, among the three sacrificed: the earlier sees one death fewer, 5 drains instead of 6; reached by karn_reforged at t5
   against yawgmoth-mono-black-aristocrats only; ignored test `adv_lili2_emrakul.rs` `ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw`). Status: accepted by JD 2026-11-25 for The Reaper and Dread Tiller only; open
-  for the others; ticket; plan item 2g. Source: `adv_e2.rs:564,584,594,433,958`; audit/karn_gilded/FINDINGS.md:34-37.
+  for the others; ticket; plan item 2g. Source: `adv_e2.rs:564,584,594,433,958`; documents/audit/karn_gilded/FINDINGS.md:34-37.
 - BAHAMUT - Summon: Bahamut counted its stats twice (`bahamut_enters` ran in the probe as well as the resolution). Decks: scion.
   Status: fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/engine-plan-opus.md:110.
 - UD-attack - The Ur-Dragon's attack trigger checks `owner` and `live` before its window, so the trigger was lost when the Dragon was
@@ -291,12 +291,12 @@ Trigger order and timing:
 - HORN-AJANI - Herald's Horn looked at the top card too early, and Ajani Fells the Godsire added a lore counter in the probe. Decks:
   Herald's Horn is in edgar-markov-mardu-vampires, so it reaches emet_selch, gix, karn_gilded, karn_reforged, sheoldred and trostani as
   an opponent at t4 (the Horn fix moves their t4 tables; gix's L-C1 names it); Ajani Fells the Godsire is in no listed deck. Status:
-  fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/pr4-build.md; audit/gix/FINDINGS.md:57-60.
+  fixed in PR4 (unmerged, in progress). Source: /tmp/handoff/pr4-build.md; documents/audit/gix/FINDINGS.md:57-60.
 
 Death, leaving play and replacement effects:
 - GIX-L-D1 - Falkenrath Noble does not drain on its own death (the same gap in Cordial Vampire, Vengeful Bloodwitch, Rundvelt
   Hordemaster, Butcher of Malakir). Decks: gix. Status: accepted by JD 2026-12-02 as an interim; fixed in PR3 (#452, open, commit
-  3cf1a33c, "dying permanent's own trigger fires"). Source: audit/gix/FINDINGS.md:63-65; `adv_gix_d.rs:1166`.
+  3cf1a33c, "dying permanent's own trigger fires"). Source: documents/audit/gix/FINDINGS.md:63-65; `adv_gix_d.rs:1166`.
 - SURV-RIP - surveil does not fire the graveyard event and puts cards into the graveyard under Rest in Peace; Gamble and Mardu
   Charm discarded by hand and skipped the discard path. Decks: scion (Gamble), at tables with an
   opposing Rest in Peace (gix left this line when Doom Whisperer left its list 2026-12-06). Status: surveil event and Gamble and Mardu Charm discards fixed in PR3 (#452, open); surveil under Rest in
@@ -311,25 +311,25 @@ Death, leaving play and replacement effects:
   Source: /tmp/handoff/engine-plan-opus-brief.md:33.
 - RIP-MILL - `zones::mill` and discards put cards into the graveyard under Rest in Peace (no `repl::no_graveyard` check), so Tergrid
   can take a card discarded under it at gix t5 against Zur, and Liliana the Repentant's mills see cards the real game exiles. Decks:
-  gix (t5 table), emet_selch (LIL-L7). Status: ticket (Karn engine PR graveyard step). Source: audit/emet_selch/FINDINGS.md:207,211;
+  gix (t5 table), emet_selch (LIL-L7). Status: ticket (Karn engine PR graveyard step). Source: documents/audit/emet_selch/FINDINGS.md:207,211;
   /tmp/handoff/opus-pr3-final.md:361-364.
 - RIP-SAC - Rest in Peace and Hushbringer drop the sacrifice event for every card that listens to it on the death path (Mirkwood Bats
   misses its drain). Decks: gix (Mirkwood Bats, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3 and t4: Mirkwood Bats in korvold-jund-sacrifice and prosper-rakdos-exile-treasure). Status: accepted by JD 2026-12-02 (named L3 of the Thraximundar note) and 2026-11-30 (Bats).
-  Source: audit/emet_selch/FINDINGS.md:241,337-338; `adv_thraximundar.rs:94,105,462,474`.
+  Source: documents/audit/emet_selch/FINDINGS.md:241,337-338; `adv_thraximundar.rs:94,105,462,474`.
 - LIFE-DMG - some "loses life" triggers are treated as damage, so damage prevention and Phyrexian Unlife wrongly apply (Marionette
   Apprentice among them; Tinybones fixed in PR3). Decks: emet_selch. Status: ticket (a short census-and-fix PR). Source:
   /tmp/handoff/opus-pr3-final.md:365-368.
 - MIK-CMD - Mikaeus's undying on a commander: a destroy wipe that kills Mikaeus first loses the undying; the return overwrites Doubling
   Season and Solemnity effects; a borrowed commander cannot use that player's Mikaeus; the AI cannot undie it a second time; a person
   is not offered the command-zone choice. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the commander is now Gix). Status: accepted by JD 2026-12-02 (named
-  for Thraximundar; same path, JD has not re-confirmed for Emet-Selch). Source: audit/emet_selch/FINDINGS.md:238-246;
+  for Thraximundar; same path, JD has not re-confirmed for Emet-Selch). Source: documents/audit/emet_selch/FINDINGS.md:238-246;
   `adv_thraximundar.rs:72,130,142,166,178,190,548,630`.
 - CMD-RETURN - a graveyard-exile effect (Bojuka Bog) before the end step strands a commander in exile with no command-zone choice, and
   a commander that returns and dies again before the same end step can be returned again. Decks: emet_selch. Status: open
-  (named in the findings, no acceptance recorded). Source: audit/emet_selch/FINDINGS.md:476-478.
+  (named in the findings, no acceptance recorded). Source: documents/audit/emet_selch/FINDINGS.md:476-478.
 - GIX-L7 - a commander discarded from the hand always goes to the command zone (the owner may legally leave it in the graveyard);
   a discarded commander skips the graveyard (CR 903.9a). Decks: gix. Status: accepted by JD 2026-12-02. Source:
-  audit/gix/FINDINGS.md:48-49.
+  documents/audit/gix/FINDINGS.md:48-49.
 - STOLEN-CMD - a stolen opponent's commander turns on the Karn Reforged Forge bonus (`Atom::CmdOut` reads `perm.is_cmd` of any
   permanent the player controls). Decks: karn_reforged (rare). Status: open. Source: `adv_e2.rs:846`.
 - DEVOTION-CMC - `CardDef::cmc` differs from the printed mana value for 9 cards (Spite // Malice, Wear // Tear, Gitaxian Probe among
@@ -346,7 +346,7 @@ Ward, protection, targeting:
   proposed by Opus 2026-12-02, not accepted; closed by the ward fix. Source: memory ledger (Karn Eldrazi proposals).
 - KG-ward - Hexing Squelcher's ward and "can't be countered" are applied where a targeted effect lands, and about 185 card-code
   `untargetable` call sites were not audited one by one. Decks: karn_gilded. Status: accepted by JD 2026-11-05. Source:
-  audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
+  documents/audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
 - PROT-RECHECK - `apply_removal` does not recheck protection from the spell's colour at resolution (Unsummon). Decks: none of the
   eight (Unsummon left the emet_selch list 2026-12-05). Status: open. Source: `cards_unsummon.rs:265`.
 - WALK-neut - walker options ignore `neutered`. Decks: scion, karn_reforged, karn_gilded, tymna_esior (walkers at a table with
@@ -362,12 +362,12 @@ Casting, costs, mana:
   cannot select it; the printed life cost blocks the mana-only grant. A marked counterspell is never cast as a counter, and an X spell
   the AI casts from the graveyard has X = 0. Decks: emet_selch (Snapcaster Mage, Forbidden Alchemy). Status: open (three of the four
   ignored tests are on the AI and payment side; fixing moves emet_selch sims); plan item 2e. Source: `adv_snapcaster.rs:78,90,101,114`;
-  audit/emet_selch/FINDINGS.md:86.
+  documents/audit/emet_selch/FINDINGS.md:86.
 - AETHER - Aetherflux Reservoir triggers only on instants and sorceries (`engine/cast.rs`), even for an ordinary paid cast. Decks:
   trostani. Status: ticket; plan item 2e. Source: `adv2_molecule_man.rs:182`.
 - GSZ - the generic creature tutor (Green Sun's Zenith) ends in the graveyard instead of shuffling back into the library. Decks:
   trostani. Status: ticket T20; changes every deck that plays it, so same-seed checks first. Source: `adv_trostani_mirri.rs:389`;
-  audit/emiel/FINDINGS.md:226.
+  documents/audit/emiel/FINDINGS.md:226.
 - STAGE2 - colour indicators are ignored when a card has no coloured mana cost (Dryad Arbor, Pact of Negation), "other" excludes by
   CardId not by name (Morcant's Loyalist), Intuition's search does not require different names, and cancelling an opponent's pile split
   loses the pile. Decks: emet_selch (Intuition, in its own list since 2026-12-06); as an opponent: Intuition (kraum-tymna-blue-breach-midrange, t6) and Dryad Arbor (rograkh-thrasios-creature-combo,
@@ -376,7 +376,7 @@ Casting, costs, mana:
   not checked. Status: ticket. Source: `adv_stage2_filters.rs:183,194`; `adv_stage2_piles.rs:89,95,166`.
 - MIRRI - Mirri's "each opponent can't block with more than one creature" is a block hook tied to her being on the battlefield, so it
   ends if she leaves before blockers (T18), and it restricts only the opponent she attacks in a split attack (T19). Decks: trostani.
-  Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; audit/emiel/FINDINGS.md:222-225.
+  Status: ticket, open (put to JD, not accepted). Source: `adv_trostani_mirri.rs:262,279`; documents/audit/emiel/FINDINGS.md:222-225.
 - REAPER-KING - Living Death returns creatures one at a time so King misses the simultaneous Scarecrow (named limit 2). Decks:
   karn_gilded. Status: ticket; plan item 2e. Source: `adv2_reaper_king.rs:590`. Reaper King's selected target in its stack context
   is closed by T-tgt step 2a-5a (the stack item carries it; `adv2_reaper_king.rs:576` passes).
@@ -390,45 +390,45 @@ Casting, costs, mana:
   Tidebinder or a 0-toughness token; L5 there is the Orc Army, not an F item); F3 and F4 are fixed on main and pass (`self_mill.rs:149-155`,
   `self_mill.rs:464-470`). Ticket: the stale `#[ignore = "F3..."]` and `"F4..."` attributes at `adv_liliana_repentant.rs:548,562`
   should be removed after a run confirms the two tests pass; test-only, for the next engine PR that touches self_mill. Source:
-  `adv_liliana_repentant.rs:216,299,548,562,702`; audit/emet_selch/FINDINGS.md:198-209.
+  `adv_liliana_repentant.rs:216,299,548,562,702`; documents/audit/emet_selch/FINDINGS.md:198-209.
 - KUPKEEP - Karn's upkeep artifact counter misses Constructs (`DataKey::Artifact`). Decks: karn_reforged. Status: open; JD reserved
   this fix. Source: `cards_mycosynth_golem.rs:156`.
 - HYDRA-DATA - Genesis Hydra is exported as 0/1 instead of 0/0, so every Hydra is X/(X+1) and survives a blink; the fix is one tag and
   a `cardgen export`. Decks: trostani. Status: ticket; waiting on JD's OK for the export. Source: `adv_trostani_choices.rs:501`;
-  audit/emiel/FINDINGS.md:204-206.
+  documents/audit/emiel/FINDINGS.md:204-206.
 - TR-T1..T5 - counter-replacement tickets and a last-known-information gap: T1 replacements can revive a zero-counter placement, T2
   above six counter modifiers the order is not the best one, T3 changeling list lacks Hydra, T4 face-down creature subtypes, T5 no
   general last-known information (equipped bonus lost before the dies trigger; also Trostani's last known toughness). Decks: trostani.
   Status: open (pending JD; the deck reaches T5 only). Source: `adv_trostani_counters.rs:103,117,227,238,339`;
-  `adv_trostani_life.rs:163`; audit/emiel/FINDINGS.md:208-215.
+  `adv_trostani_life.rs:163`; documents/audit/emiel/FINDINGS.md:208-215.
 - TR-A - Hushbringer / Torpor Orb and Panharmonicon with Wildwood Scourge: whether counters put on a creature as it enters count as
   "caused by entering" (A5, A7), and the 2^16 cap on seventeen Branching Evolutions (A14). Decks: trostani (one Branching Evolution,
   no Panharmonicon). Status: open (rules question pending JD). Source: `adv_trostani_counters.rs:191,204,544`;
-  audit/emiel/FINDINGS.md:195-200.
+  documents/audit/emiel/FINDINGS.md:195-200.
 - TR-C - Trostani engine tickets: C4 (T8) block triggers bypass trigger-copier extras (Roaming Throne), C8 (T9) Sphere of Safety counts
   itself but not a phased enchantment, C2/C5 Cloudshift in practice, T10 a non-lethal Dismember ignores its -5/-5 so Hydra
   distributes anyway (`adv_trostani_guiding.rs:467`). Decks: trostani (Sphere of Safety, Guiding Hydra). Status: open (pending JD).
-  Source: `adv_trostani_misc.rs:165,568`; audit/emiel/FINDINGS.md:216-217.
+  Source: `adv_trostani_misc.rs:165,568`; documents/audit/emiel/FINDINGS.md:216-217.
 - TR-ANIM - `Perm.plus` is the only store for a land's +1/+1 counters, so counters put on an animated land's stand-in are lost when it
   ends and proliferate cannot find them. Decks: trostani (no animate or proliferate card today). Status: open (put to JD, not accepted).
-  Source: audit/emiel/FINDINGS.md:52-55.
+  Source: documents/audit/emiel/FINDINGS.md:52-55.
 
 Mana and payment (the shared planner):
 - MANA-LANTERN - Chromatic Lantern's granted ability: the payment planner checks life per land, not the combined cost of several
   life-cost lands (two Mana Confluences at 2 life), and Blood Moon switches off the Lantern's granted ability. Decks:
   tymna_esior (Lantern, Mana Confluence), karn_gilded (Mana Confluence; Blood Moon at krenko t4). Status: accepted by JD
   2026-11-26 (a, b, c); tickets for the is_pain tiebreak and Mount Doom. Source: `adv_arzakon_mana.rs:85,196`;
-  audit/tymna_esior/FINDINGS.md:90.
+  documents/audit/tymna_esior/FINDINGS.md:90.
 - MANA-LANTERN2 - further Lantern limits: Mana Confluence at 1 life or with a locked life total makes no mana even when Urborg gives a
   free {B} ability, a Lantern's one-mana alternative on a multi-mana land drops Nyxbloom Ancient's multiplier and Nissa's bonus,
   the planner's choice among several such sources depends on pip order, Damping Sphere hides the alternative, Crypt Ghast and Dryad of
   the Ilysian Grove recolour, and City of Brass and painlands have no low-life guard. Decks: tymna_esior (Urborg, Mana Confluence,
   City of Brass, Ancient Tomb); karn_gilded (Confluence, City of Brass). Status: open (found by Sol's second review, not approved by
-  JD). Source: `adv_arzakon_mana2.rs:163,178,189,200,223,235,292,358,375`; audit/tymna_esior/FINDINGS.md:91.
+  JD). Source: `adv_arzakon_mana2.rs:163,178,189,200,223,235,292,358,375`; documents/audit/tymna_esior/FINDINGS.md:91.
 - MANA-LEYLINE - Leyline of the Guildpact's gained-mana alternative: 14 ignored FAIL probes (Vibrance, Workshop restriction, Karoo,
   Cradle, Coffers, Damping Sphere, Nyxbloom, Crypt Ghast, Blood Moon timestamp, last-known colour). Decks: karn_gilded (Leyline), and
   only at tables with an opposing Blood Moon or Damping Sphere; none of the interacting cards is in the deck. Status: open. Source:
-  `adv_kyodai_leyline.rs:405-889`; audit/tymna_esior/FINDINGS.md:217.
+  `adv_kyodai_leyline.rs:405-889`; documents/audit/tymna_esior/FINDINGS.md:217.
 - BRG-L8 - Planar Bridge can be tapped for Urza's mana and again for its own {T}; needs the shared mana planner to reserve the source.
   Decks: karn_reforged. Status: open (named limit, see the PR text). Source: `adv2_planar_bridge.rs:310`.
 - BRG-L10 - a Bridge-fetched fetch land ignores an opponent's nonbasic-lands-enter-tapped effect. Decks: karn_reforged (rare; the deck
@@ -437,7 +437,7 @@ Mana and payment (the shared planner):
   artifact only through an effect keeps the printed check; the AI never pays Walking Ballista's {4}; ward is not paid when the Aura is
   aimed at an opponent's warded artifact; the Staff of Domination + Faeburrow Elder loop and Thrasios or the Staff as mana sinks
   are not modelled. Decks: tymna_esior (Power Artifact), karn_reforged (the charge reaches its artifacts). Status: open (none
-  accepted). Source: `data/card_overrides.toml` (Power Artifact note, line 3801); audit/tymna_esior/FINDINGS.md:423,438.
+  accepted). Source: `code/data/card_overrides.toml` (Power Artifact note, line 3801); documents/audit/tymna_esior/FINDINGS.md:423,438.
 
 Combat:
 - COMBAT-1 - combat models one blocker per attacker (`engine/combat.rs` `assign`). Decks: all eight (engine-wide). Status: open (the
@@ -445,37 +445,37 @@ Combat:
 - COMBAT-WALKER - planeswalker attacks are assigned after blockers, opponents' generic burn never aims at planeswalkers, damage to a
   noncreature planeswalker skips prevention and ward, and opponents over-value a walker whose ultimate reads as game-ending.
   Decks: scion (Arzakon, Sarkhan), karn_reforged and tymna_esior (walkers). Status: accepted by JD 2026-11-23. Source:
-  audit/tymna_esior/FINDINGS.md:154-157.
+  documents/audit/tymna_esior/FINDINGS.md:154-157.
 - KR-jitte - Umezawa's Jitte: no trigger for Pariah-redirected damage, Gisela's halving not applied, and the counters are added at once
   instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: karn_reforged. Status: open (the
   ignored tests say accepted limit; the findings say JD to accept; no date). Source: `adv_kr_model.rs:225,288,627,646`;
-  audit/karn_reforged/FINDINGS.md:59.
+  documents/audit/karn_reforged/FINDINGS.md:59.
 - GIX-L1 - vehicles crew only on their controller's turn, before combat, to attack: Smuggler's Copter never loots when it blocks and
-  Cryptcaller Chariot never blocks. Decks: gix (Smuggler's Copter left the deck 2026-12-06; the Chariot stays). Status: accepted by JD 2026-12-02. Source: audit/gix/FINDINGS.md:43-44.
+  Cryptcaller Chariot never blocks. Decks: gix (Smuggler's Copter left the deck 2026-12-06; the Chariot stays). Status: accepted by JD 2026-12-02. Source: documents/audit/gix/FINDINGS.md:43-44.
 - GIX-L4 - Drana's first-strike counters arrive after this combat's regular damage (combat damage is one step). Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.
-  (Approximate). Status: accepted by JD (earlier; date not recorded). Source: audit/gix/FINDINGS.md:45-46.
+  (Approximate). Status: accepted by JD (earlier; date not recorded). Source: documents/audit/gix/FINDINGS.md:45-46.
 - TT-fblthp - Fblthp with first or double strike: end-of-combat cleanup is skipped for a defender eliminated after the first-strike
   step, blocker damage carried between the steps leaves out `flare_star`, and other combat-damage triggers resolve before Fblthp's.
-  Decks: tymna_esior. Status: accepted by JD 2026-12-04 (#437). Source: audit/tymna_esior/FINDINGS.md:474 (reads "Named limits, for
+  Decks: tymna_esior. Status: accepted by JD 2026-12-04 (#437). Source: documents/audit/tymna_esior/FINDINGS.md:474 (reads "Named limits, for
   JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 
 Engine facts of the Gix package:
 - GIX-L6 - Bitter Triumph's 3 life is paid as it resolves, so a countered Triumph costs none. Decks: gix, sheoldred, emet_selch.
-  Status: accepted by JD 2026-12-02. Source: audit/gix/FINDINGS.md:47.
+  Status: accepted by JD 2026-12-02. Source: documents/audit/gix/FINDINGS.md:47.
 - GIX-L8b - graveyard cards have no object identity, so Necropotence's, Moonstone's and Containment Construct's "that card" triggers can
   find a card that left the graveyard and came back before the trigger resolves. Decks: gix (Necropotence and Containment Construct; Moonstone, Harsh Mistress left the list 2026-12-06). Status: accepted by JD 2026-12-02.
-  Source: `adv_gix_a2.rs:515`; audit/gix/FINDINGS.md:50-52.
+  Source: `adv_gix_a2.rs:515`; documents/audit/gix/FINDINGS.md:50-52.
 - GIX-L-A - copies of one card cannot be told apart (an exiled-and-playable Swamp and a real one in hand). Decks: gix. Status:
-  accepted by JD 2026-12-02. Source: audit/gix/FINDINGS.md:53-54.
+  accepted by JD 2026-12-02. Source: documents/audit/gix/FINDINGS.md:53-54.
 - GIX-L9 - Tergrid's steal is inline, not a trigger, so it always beats an opponent's own Necropotence trigger. Decks: gix. Status:
-  accepted by JD 2026-12-02, re-accepted 2026-12-03. Source: audit/gix/FINDINGS.md:66-67.
+  accepted by JD 2026-12-02, re-accepted 2026-12-03. Source: documents/audit/gix/FINDINGS.md:66-67.
 - GIX-L-C2 - Hypnotic Specter triggers on combat damage only (Oracle: any damage to an opponent). Decks: gix. Status: accepted by JD
-  2026-12-02. Source: audit/gix/FINDINGS.md:61-62.
+  2026-12-02. Source: documents/audit/gix/FINDINGS.md:61-62.
 - GIX-L8res - Necropotence matched the discarded card by id, so after Tergrid took a discarded basic it could exile an older copy.
   Decks: gix. Status: accepted by JD 2026-12-03; fixed in PR2 (#431, per the running ledger). Source: memory ledger.
 - P3 - modal lands (Fell the Profane // Fell Mire, Witch Enchanter // Witch-Blessed Meadow, Malakir Rebirth // Malakir Mire) are tapped a
   moment after they enter, so a card that watches lands enter sees them untapped. Decks: gix, trostani, sheoldred. Status: accepted
-  by JD 2026-12-03; fixed in PR3 (#452, open, commits 1d9a4855 and 1ec6bed9). Source: audit/gix/FINDINGS.md:77-79.
+  by JD 2026-12-03; fixed in PR3 (#452, open, commits 1d9a4855 and 1ec6bed9). Source: documents/audit/gix/FINDINGS.md:77-79.
 - MOON-LANDS - under Blood Moon, Haven of the Harvest and Malakir Mire did not enter untapped. Decks: sheoldred (Malakir Mire), at a
   table with an opposing Blood Moon. Status: fixed in PR3 (#452, open, commit 6ea96818). Source: /tmp/handoff/opus-pr3-final.md.
 
@@ -485,32 +485,32 @@ Emet-Selch engine limits (accepted):
   Syr Konrad's "creature card leaves your graveyard" clause; L5 a new Orc Army fires no enters event for other cards; L6 Tishana's
   Tidebinder silences other enters hooks; L7 mill ignores Rest in Peace; L8 a 0-toughness token gives no trigger; L9 a person's Unmarked
   Grave, Entomb or Buried Alive ignores Opposition Agent (see the practice-gaps section). Decks: emet_selch (Liliana the Repentant; the L1 Mikaeus and Yawgmoth examples and the L4 Syr Konrad clause moved to gix 2026-12-06, so those parts reach emet_selch only as an opponent's cards at t3: Yawgmoth, Thran Physician and Syr Konrad in korvold-jund-sacrifice; Mikaeus is in no t3 or t4 pool deck). Status: accepted by JD 2026-12-02 (L1-L9).
-  Tickets T1-T6 from Opus's final review follow the same numbers. Source: audit/emet_selch/FINDINGS.md:200-216.
+  Tickets T1-T6 from Opus's final review follow the same numbers. Source: documents/audit/emet_selch/FINDINGS.md:200-216.
 - MON-M - Eldrazi Monument: M1 the sacrifice resolves after the controller's other upkeep triggers, M2 the Monument-aware reads are gated
   on a live Monument, M3 an AI Toxic Deluge still kills every creature, M4 the AI reads Ruinous Ultimatum as creature-only, M5 no
   in-response sacrifice, M6 damage does not accumulate, M7-M16 AI reads and gating (the Stairwell's AI reads only its own controller's
-  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16). Source: audit/emet_selch/FINDINGS.md:256.
+  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16). Source: documents/audit/emet_selch/FINDINGS.md:256.
 - STW-L - Tombstone Stairwell: L1 the World rule is not modelled, L2 Tombspawn stay if their Stairwell's controller is eliminated, L3
   the two upkeep triggers always resolve tokens first, L4 the AI's in-response sacrifices happen as the end-step trigger resolves, L6
   the AI's danger reading counts opposing Tombspawn, L8 Divine Visitation's Angels, L9 token names in log lines, L10 every AI constant is
   provisional, L11 Marionette Apprentice's drain counts only in the Stairwell's value; U1 no end step when the active player is
   eliminated, U2 a person with too few lands makes Altar mana in the trigger window, U3 token hooks run as a player's tokens enter.
   Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 for L1-L4, L9-L11 and U1-U3; L6 and L8 are not in that acceptance ("L1 to L4, L9 to L11"), so they
-  are open. Source: audit/emet_selch/FINDINGS.md:273-285.
+  are open. Source: documents/audit/emet_selch/FINDINGS.md:273-285.
 - BATS - Mirkwood Bats: one drain per batch of tokens, Powerstone and land copies do not tell Bats, counter-token sacrifices and a Rest
   in Peace token sacrifice fire no sacrifice event, animated-land stand-ins read as tokens, artifact-enters listeners do not hear a
   Servo or Thopter made through `make_tokens`. Decks: gix (moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3 and t4: Mirkwood Bats in korvold-jund-sacrifice and prosper-rakdos-exile-treasure). Status: accepted by JD 2026-11-30 (items marked ticket stay
   tickets: Pia Nalaar and Marvin tokens, Rest in Peace, animated lands, TokenCreated listeners). Source:
-  audit/emet_selch/FINDINGS.md:333-342.
+  documents/audit/emet_selch/FINDINGS.md:333-342.
 - EM-altars - Goblin Bombardment (none in the deck) and the two Altars: both Altars' person mana goes through a response window (a mana
   ability should not use the stack). Decks: gix (Ashnod's Altar, Phyrexian Altar, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3: both Altars in korvold-jund-sacrifice). Status: accepted by JD 2026-11-30. Source:
-  audit/emet_selch/FINDINGS.md:343.
+  documents/audit/emet_selch/FINDINGS.md:343.
 - EM-braids - Braids's Frightful Return: lore counters come at your upkeep, not after the draw; the AI's proliferate never adds a lore
   counter (a person's does); at chapter III the AI opponent gives up only a permanent of mana value 0 or 1. Decks: emet_selch. Status:
-  accepted by JD 2026-12-03 (the narrower wording). Source: audit/emet_selch/FINDINGS.md:155-171; documents/engine-support.md.
+  accepted by JD 2026-12-03 (the narrower wording). Source: documents/audit/emet_selch/FINDINGS.md:155-171; documents/engine-support.md.
 - EM-yawgmoth - the Yawgmoth loop needs two nontoken undying creatures, as the rules do; a graveyard-exile effect before the end step
   strands a commander (CMD-RETURN). Decks: gix (Yawgmoth, Thran Physician and the undying creatures of Mikaeus, moved from emet_selch 2026-12-06), emet_selch (as an opponent at t3: Yawgmoth, Thran Physician in korvold-jund-sacrifice; the CMD-RETURN part through Bojuka Bog in its own list). Status: engine fix in #408 (merged); see CMD-RETURN for the open part.
-  Source: audit/emet_selch/FINDINGS.md:467-480.
+  Source: documents/audit/emet_selch/FINDINGS.md:467-480.
 
 Karn Gilded and Karn Reforged engine facts:
 - KG-fire-crystal - The Fire Crystal: 14 named limits (animated land not a copy target, a token copy inherits a one-shot indestructible
@@ -519,17 +519,17 @@ Karn Gilded and Karn Reforged engine facts:
   and five tickets (copy makers moved to `token_copy_of`, raw `sick` sites, the AI's response and lethal lines, animated lands, constant
   tuning). Decks: karn_gilded. Status: accepted by JD 2026-11-25 (memory karn-fire-crystal-swap-2026-11-25, "the 15 named Fire Crystal
   limits and tickets"; FINDINGS.md:122 still reads "JD to accept" and lists 14, so it is stale); tickets open. Source:
-  audit/karn_gilded/FINDINGS.md:122-138; memory karn-fire-crystal-swap-2026-11-25.md:15.
+  documents/audit/karn_gilded/FINDINGS.md:122-138; memory karn-fire-crystal-swap-2026-11-25.md:15.
 - KG-misc - an opponent's Flickerwisp on Karn sends him to the command zone without asking and keeps only the primary commander in
   exile; Cursed Mirror never copies a commander; the AI does not cast Karn at instant speed under Gandalf; Breya's 3-damage mode takes
   a player only; Restoration Angel double-blinks Karn whenever it saves a creature (flatters a baseline); Iron Man's counter is put as
   the card is drawn, not as a stack trigger. Decks: karn_gilded. Status: Iron Man accepted by JD 2026-11-25; the rest open (the
-  findings say JD-accepted or open, no dates). Source: audit/karn_gilded/FINDINGS.md:30-40.
+  findings say JD-accepted or open, no dates). Source: documents/audit/karn_gilded/FINDINGS.md:30-40.
 - KR-weaponry - Thran Weaponry and Galvanic Key named limits (Swat-style untap redirect, untap and re-tap in one resolution, ward as the
   ability resolves, Mycosynth Lattice, the AI's lethal sum, the loop gate L1-L5, `hand_key_locked` drift). Decks: karn_reforged.
-  Status: accepted by JD 2026-11-29 (#412). Source: audit/karn_reforged/FINDINGS.md:175-176; memory ledger.
+  Status: accepted by JD 2026-11-29 (#412). Source: documents/audit/karn_reforged/FINDINGS.md:175-176; memory ledger.
 - KR-kozilek-cmd - Kozilek's Command pays its {C}{C} with any two mana (the card data has no {C} pips); the AI spends all spare mana
-  on X. Decks: karn_reforged. Status: open (named in the findings, no acceptance). Source: audit/karn_reforged/FINDINGS.md:121;
+  on X. Decks: karn_reforged. Status: open (named in the findings, no acceptance). Source: documents/audit/karn_reforged/FINDINGS.md:121;
   documents/engine-support.md.
 - KR-misc - Karn's mana is modelled to cast only artifact spells and pay ability costs; no infinite line ends the game; Sword of the
   Animist fetches only Wastes; Buster Sword's free cast needs combat damage to a player. Decks: karn_reforged. Status: open (the
@@ -545,20 +545,20 @@ Teferi's Protection, Rings, power artifacts, spellbook (Tymna/Thrasios):
   trigger processing; the active player's simultaneous triggers resolve before opponents' when nobody can respond (the trigger-order ticket); the Near-Death
   Experience dry run is an approximation; `protect_before_go` is not set; Teferi's Protection is not on the stack while Necropotence's
   ability resolves in the end-step line (ignored test). Decks: tymna_esior. Status: accepted by JD 2026-12-04 (#437 "accept all
-  the limits"); the gate caveats (NO_CHOICE +2, one new ignored test) were not ruled. Source: audit/tymna_esior/FINDINGS.md:466-476
+  the limits"); the gate caveats (NO_CHOICE +2, one new ignored test) were not ruled. Source: documents/audit/tymna_esior/FINDINGS.md:466-476
   (reads "Named limits, for JD"); memory tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance); `adv_tymna_b.rs:468`.
 - TT-necro-lock - any deck's AI Necropotence pays nothing under a life lock. Decks: gix, tymna_esior. Status: accepted by JD
-  2026-12-04. Source: audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory
+  2026-12-04. Source: documents/audit/tymna_esior/FINDINGS.md:476 (reads "Named limits, for JD"); memory
   tymna-thrasios-novel-wins-2026-12-04.md:14 (the acceptance).
 
 Sheoldred engine facts:
 - SH-krrik - K'rrik, Son of Yawgmoth: prepared copy casts (Leech Collector's Bloodletting) do not trigger it, since
   `mine::cast_copy_with` never fires the cast event (L1), and it reads printed colours, so a spell whose colour changed on the stack is
-  read wrongly (L2). Decks: sheoldred. Status: proposed by Opus, JD has not accepted. Source: audit/sheoldred/FINDINGS.md:83.
+  read wrongly (L2). Decks: sheoldred. Status: proposed by Opus, JD has not accepted. Source: documents/audit/sheoldred/FINDINGS.md:83.
 
 ## Card-model limits (below Full)
 
-Counts from `scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swaps; Mystic Sanctuary for Thought Scour is Full and adds no entry): 50 entries, 49 unique cards. Every one goes to JD in one list
+Counts from `code/scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 entries, 39 unique cards; on the 2026-12-06 and 12-07 reallocation branch (Emet-Selch spells engine, Gix sacrifice, Sheoldred swaps; Mystic Sanctuary for Thought Scour is Full and adds no entry): 50 entries, 49 unique cards. Every one goes to JD in one list
 before it is accepted.
 
 sheoldred (9):
@@ -584,19 +584,19 @@ emet_selch (15):
 - CM-emet - Emet-Selch of the Third Seat (Partial): body only, so neither the {2} discount on spells cast from the graveyard nor the
   once-each-turn recast when an opponent loses life exists; a paired sim measures a commander that does nothing. Decks: emet_selch.
   Status: open; plan item 3a (parked, no build approved). Source: documents/engine-support.md (Emet-Selch);
-  audit/emet_selch/FINDINGS.md:129.
+  documents/audit/emet_selch/FINDINGS.md:129.
 - CM-dralnu - Dralnu, Lich Lord (Partial): the damage-to-sacrifice replacement and the {T} flashback grant are not built. Decks:
-  emet_selch. Status: open; plan item 3a. Source: audit/emet_selch/FINDINGS.md:84.
+  emet_selch. Status: open; plan item 3a. Source: documents/audit/emet_selch/FINDINGS.md:84.
 - CM-forbidden - Forbidden Alchemy (Approximate): regex-tagged draw and flashback; see the Snapcaster bullet for its flashback cost. Decks:
   emet_selch. Status: open. Source: `cardgen audit --mine`.
 - CM-dissection - Dissection Practice (Partial): the -1/-1 mode on up to one target creature is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-drown - Drown in the Loch (Unmodeled): JD chose overrides 2026-12-07. The compiler had kept only an invented "exile every player's graveyard" mode; the override removes it (`dsl = []`), so the card now has no effect: the counter mode and the destroy mode (each limited by mana value against the cards in the spell controller's graveyard) are not built. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (override 2026-12-07).
-- CM-ebony - Ebony Charm (Partial): JD chose overrides 2026-12-07. Only the first mode (target opponent loses 1 life and you gain 1 life) is built; the graveyard mode (exile up to three target cards from a single graveyard) and fear are not. The compiled "exile every player's whole graveyard" mode was removed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (override 2026-12-07).
-- CM-leechridden - Leechridden Swamp (Partial): the audit's land-utility label; the {B}, {T} drain (each opponent loses 1 life) is compiled and offered to the AI and a person, but its condition (two or more black permanents) is not compiled, and its use is unmeasured; it is one of the deck's enablers for Emet-Selch's trigger. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; data/card_overrides.toml (paths_ok).
+- CM-drown - Drown in the Loch (Unmodeled): JD chose overrides 2026-12-07. The compiler had kept only an invented "exile every player's graveyard" mode; the override removes it (`dsl = []`), so the card now has no effect: the counter mode and the destroy mode (each limited by mana value against the cards in the spell controller's graveyard) are not built. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (override 2026-12-07).
+- CM-ebony - Ebony Charm (Partial): JD chose overrides 2026-12-07. Only the first mode (target opponent loses 1 life and you gain 1 life) is built; the graveyard mode (exile up to three target cards from a single graveyard) and fear are not. The compiled "exile every player's whole graveyard" mode was removed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (override 2026-12-07).
+- CM-leechridden - Leechridden Swamp (Partial): the audit's land-utility label; the {B}, {T} drain (each opponent loses 1 life) is compiled and offered to the AI and a person, but its condition (two or more black permanents) is not compiled, and its use is unmeasured; it is one of the deck's enablers for Emet-Selch's trigger. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`; code/data/card_overrides.toml (paths_ok).
 - PA-obnixilis - Ob Nixilis, the Hate-Twisted: the practice ability probe offers a person no activation in its driven state, although the -2 is compiled; the cause is not found. Decks: emet_selch. Status: open; ticket. Source: `practice_ability_probe.rs` (TO_FIX).
 - CM-obnixilis - Ob Nixilis, the Hate-Twisted (Partial): the ping on each opponent's draw is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
-- CM-misery - Misery Charm (Approximate): JD chose overrides 2026-12-07. The destroy and regrow modes now carry the Cleric filter and the card's tags no longer aim it at any nonland permanent; its status is Approximate (regex tags) until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; data/card_overrides.toml.
-- CM-hazel - Hazel's Nocturne (Approximate): JD chose overrides 2026-12-07. The record now returns up to two creature cards (two regrows) and keeps the drain; its status is Approximate until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; data/card_overrides.toml.
+- CM-misery - Misery Charm (Approximate): JD chose overrides 2026-12-07. The destroy and regrow modes now carry the Cleric filter and the card's tags no longer aim it at any nonland permanent; its status is Approximate (regex tags) until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; code/data/card_overrides.toml.
+- CM-hazel - Hazel's Nocturne (Approximate): JD chose overrides 2026-12-07. The record now returns up to two creature cards (two regrows) and keeps the drain; its status is Approximate until hand-verified. Decks: emet_selch. Status: open; ticket. Source: `cardgen audit --mine`; code/data/card_overrides.toml.
 - CM-rona - Rona, Sheoldred's Faithful (Partial): casting her from the graveyard by discarding two cards is unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-vohar - Vohar, Vodalian Desecrator (Partial): the {T} loot and the {2}, sacrifice recast from the graveyard are unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-donate - Donate (Unmodeled): the control-change effect and its target choice are unparsed. Decks: emet_selch. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
@@ -605,10 +605,10 @@ emet_selch (15):
 
 tymna_esior (2) and karn_gilded (7):
 - CM-power - Power Artifact (Partial): see KR-art-cost; the ward and non-artifact host gaps and the unreduced {X} costs remain. Decks:
-  tymna_esior. Status: open. Source: `data/card_overrides.toml:3801`.
+  tymna_esior. Status: open. Source: `code/data/card_overrides.toml:3801`.
 - CM-teferi - Teferi's Protection (Approximate): the caster's lands are tapped, not phased out, and floating mana is emptied (PX-teferi-lands).
   Decks: tymna_esior, karn_gilded. Status: open; the 2026-11-24 waiver of Full is superseded, JD approved building the phasing
-  design on 2026-12-06. Source: `data/card_overrides.toml:5067-5069`; audit/tymna_esior/FINDINGS.md:132.
+  design on 2026-12-06. Source: `code/data/card_overrides.toml:5067-5069`; documents/audit/tymna_esior/FINDINGS.md:132.
 - CM-bruvac - Bruvac the Grandiloquent (Partial): body only, the double-mill replacement is not modelled. Decks: karn_gilded. Status:
   open; plan item 3b. Source: `cardgen audit --mine`.
 - CM-jidoor - Jidoor, Aristocratic Capital // Overture (Partial): the back-face mill utility is ignored. Decks: karn_gilded. Status:
@@ -618,13 +618,13 @@ tymna_esior (2) and karn_gilded (7):
 - CM-sphinx - Sphinx's Tutelage (Partial): the nonland-card clause and the person's draw-trigger choices are pending (PT-sphinx).
   Decks: karn_gilded. Status: open; plan items 2c and 3b. Source: `practice_trigger_probe.rs:1012`.
 - CM-squelcher - Hexing Squelcher (Approximate): ward and uncounterability applied at the listed sites only (KG-ward). Decks:
-  karn_gilded. Status: accepted by JD 2026-11-05. Source: audit/karn_gilded/FINDINGS.md.
+  karn_gilded. Status: accepted by JD 2026-11-05. Source: documents/audit/karn_gilded/FINDINGS.md.
 - CM-mindstone - The Mind Stone (Approximate): the stone never picks Infinite Guideline Station or The One Ring. Decks: karn_gilded.
-  Status: open. Source: audit/karn_gilded/FINDINGS.md:30.
+  Status: open. Source: documents/audit/karn_gilded/FINDINGS.md:30.
 
 scion (3), karn_reforged (8), gix (6):
 - CM-emrakul-at - Emrakul, the Aeons Torn (Partial): annihilator 6, the extra-turn cast trigger, protection from coloured spells and the
-  graveyard shuffle are not modelled, and `data/plans/scion.toml` has no Sneak Attack rule for it. Decks: scion. Status: open;
+  graveyard shuffle are not modelled, and `code/data/plans/scion.toml` has no Sneak Attack rule for it. Decks: scion. Status: open;
   JD approved modelling annihilator and an AI rule 2026-12-03, work stopped; plan item 3b with the extra-turn stamp fix. Source:
   documents/engine-support.md (State on 2026-12-03).
 - CM-tantalite - Mox Tantalite (Partial): suspend 3 is not modelled. Decks: scion. Status: open; plan item 3b. Source:
@@ -644,7 +644,7 @@ scion (3), karn_reforged (8), gix (6):
 - CM-ulamog-d - Ulamog, the Defiler (Partial): body only (the exile-half cast trigger, annihilator). Decks: karn_reforged. Status: open;
   ELD. Source: `cardgen audit --mine`.
 - CM-ulamog-g - Ulamog, the Infinite Gyre (Partial): body only (destroy cast trigger, annihilator 4, graveyard shuffle). Decks:
-  karn_reforged. Status: open; ELD. Source: `cardgen audit --mine`; audit/karn_reforged/FINDINGS.md:299.
+  karn_reforged. Status: open; ELD. Source: `cardgen audit --mine`; documents/audit/karn_reforged/FINDINGS.md:299.
 - CM-zhulodok - Zhulodok, Void Gorger (Partial): body only (the colourless cost reduction). Decks: karn_reforged. Status: open; ELD.
   Source: `cardgen audit --mine`.
 - CM-stage - Thespian's Stage (Approximate): a hand-written copy of Dark Depths only (PA-stage). Decks: karn_reforged. Status: open;
@@ -654,7 +654,7 @@ scion (3), karn_reforged (8), gix (6):
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
 - CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: gix. Status: open; plan item 3a. Source:
-  audit/gix/FINDINGS.md:235.
+  documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD
   2026-12-01. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
@@ -664,7 +664,7 @@ scion (3), karn_reforged (8), gix (6):
   accepted by JD 2026-12-01. Source: `cardgen audit --mine`.
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.. Status: accepted by JD (earlier, no date). Source:
-  audit/gix/FINDINGS.md:45-46.
+  documents/audit/gix/FINDINGS.md:45-46.
 - CM-volrath - Volrath's Stronghold (Partial): the audit's land-utility label; the {1}{B}, {T} reanimate-to-library ability is not offered in the driven practice moments. Decks: gix (moved from emet_selch 2026-12-07). Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 
 ## AI-only limits
@@ -673,7 +673,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
 
 - AI-rings - the AI never copies a loyalty ability with Rings of Brighthearth (it copies only inside the Basalt Monolith loop). Decks:
   tymna_esior. Status: accepted by JD 2026-11-23 and 2026-11-24 (design in documents/design-ai-rings-copies.md); plan item 4. Source:
-  audit/tymna_esior/FINDINGS.md:153.
+  documents/audit/tymna_esior/FINDINGS.md:153.
 - T7b - the AI orders its own simultaneous triggers differently on the fast and stack paths (the fast path uses queue order). Decks:
   all eight. Status: ticket. Source: /tmp/handoff/opus-pr4-design.md:47.
 - AI-discard - `discard_bonus` is not step-aware and the AI's cleanup chooser is a heuristic. Decks: gix, sheoldred (discard
@@ -682,28 +682,28 @@ These change what the AI opponents and the AI seats do, not what a person is off
   Opus 2026-12-02, not accepted. Source: memory ledger.
 - AI-gix-deal - the AI never casts Dark Deal (its only AI play needs Sheoldred, the Apocalypse out) and never returns Reassembling
   Skeleton (needs a free sacrifice outlet; the list now has Viscera Seer, Carrion Feeder, the Altars and Yawgmoth, so whether the AI uses them is unmeasured); a person can do both. Decks: gix (Reassembling Skeleton; Dark Deal left the list 2026-12-06). Status: accepted by JD 2026-12-03.
-  Source: audit/gix/FINDINGS.md:73; documents/engine-support.md (Gix).
+  Source: documents/audit/gix/FINDINGS.md:73; documents/engine-support.md (Gix).
 - AI-lantern - the AI casts Tergrid's creature face and never Tergrid's Lantern; a person can cast and use it. Decks: gix. Status:
-  accepted by JD 2026-12-02, re-accepted 2026-12-03. Source: audit/gix/FINDINGS.md:68-69.
+  accepted by JD 2026-12-02, re-accepted 2026-12-03. Source: documents/audit/gix/FINDINGS.md:68-69.
 - AI-scry - AI scry and surveil with a tiny library: `topdeck::scry` has no library-size guard. Decks: all eight at a thin library.
-  Status: ticket. Source: audit/gix/FINDINGS.md:28,308.
+  Status: ticket. Source: documents/audit/gix/FINDINGS.md:28,308.
 - AI-opp-remove - AI opponents remove permanents only at combo steps, so a Doctor Doom or Necropotence is rarely answered outside the
   lines' own windows. Decks: tymna_esior. Status: accepted by JD 2026-12-04 (existing engine behaviour). Source:
-  audit/tymna_esior/FINDINGS.md:471.
+  documents/audit/tymna_esior/FINDINGS.md:471.
 - AI-necro-gate - Necropotence under a life lock: the AI pays nothing (TT-necro-lock). Decks: gix, tymna_esior. Status: accepted by
-  JD 2026-12-04. Source: audit/tymna_esior/FINDINGS.md:476.
+  JD 2026-12-04. Source: documents/audit/tymna_esior/FINDINGS.md:476.
 - AI-braids - the AI starts Braids's Frightful Return on a chapter chosen by its own rule, and its proliferate adds no lore counter
-  (EM-braids). Decks: emet_selch. Status: accepted by JD 2026-12-03. Source: audit/emet_selch/FINDINGS.md:156.
+  (EM-braids). Decks: emet_selch. Status: accepted by JD 2026-12-03. Source: documents/audit/emet_selch/FINDINGS.md:156.
 - AI-trostani - the AI plays Trostani from card code and a small plan: Emiel's mana reserve is not built, Austere Command's mode choice
   is not tuned, Guiding Hydra moves a counter on totals only (T14, a protective blink of a Hydra or Wildwood Scourge is not checked),
   Prayer of Binding is never cast at an opponent's end step or against a lethal attacker (T21), Sunpearl Kirin returns a Detention Sphere
   that holds a card (T22), Prayer's combo-response target is not what its trigger uses (T24), Mirri's block cap is not weighed, and the
   AI flashback grant bypasses Rule of Law and the noncreature tax (T11-T13; no deck card grants flashback). Decks: trostani. Status: open
-  (put to JD, not accepted). Source: audit/emiel/FINDINGS.md:214-246; `adv_trostani_prayer.rs:258,271,441`;
+  (put to JD, not accepted). Source: documents/audit/emiel/FINDINGS.md:214-246; `adv_trostani_prayer.rs:258,271,441`;
   `adv_trostani_conclave.rs:430,448,465`.
 - AI-gix-seer - the Gix AI sacrifices Eldrazi-Monument-shielded Tombspawn (indestructible 3/3 flying haste) to Viscera Seer's scry when no Blood Artist is out; `doomed()` in `impls/marchesa.rs` excludes indestructible tokens, so the sacrifice comes from the general outlet rule. The a15 test (`ai_eldrazi_monument.rs`) uses seed 8, where the AI never draws Seer. Decks: gix. Status: open; found in the 2026-12-07 review (weigh a scry against a shielded army that is not doomed and the next Monument upkeep). Source: `ai_eldrazi_monument.rs` a15.
 - AI-sheoldred - the AI aims Sign in Blood only at itself, the AI's draw-punisher count (`draw_toll`) omits Orcish Bowmasters, the
-  rocks-first priority names only Arcane Signet and Jet Medallion, and the AI never casts Yawgmoth's Will. Decks: sheoldred, emet_selch (Sign in Blood and Yawgmoth's Will, moved from sheoldred 2026-12-06) and tymna_esior (Yawgmoth's Will). Status: open (for JD to accept or fix). Source: audit/sheoldred/FINDINGS.md:122.
+  rocks-first priority names only Arcane Signet and Jet Medallion, and the AI never casts Yawgmoth's Will. Decks: sheoldred, emet_selch (Sign in Blood and Yawgmoth's Will, moved from sheoldred 2026-12-06) and tymna_esior (Yawgmoth's Will). Status: open (for JD to accept or fix). Source: documents/audit/sheoldred/FINDINGS.md:122.
 - AI-numbers - provisional untuned AI constants: Tombstone Stairwell and Eldrazi Monument (MON-M, STW-L, accepted 2026-12-01), the Fire
   Crystal (accepted 2026-11-25), the Arzakon rules (accepted 2026-11-23), the Fblthp and Doomsday lines (accepted 2026-12-04), the Gix
   and Karn Gilded plan files (open). Decks: karn_gilded, scion, tymna_esior, gix (emet_selch left this line when Stairwell and Monument moved 2026-12-06). Status: as listed. Source: the
@@ -711,10 +711,10 @@ These change what the AI opponents and the AI seats do, not what a person is off
 - AI-karn-r - the AI loops Thran Weaponry only when it kills the last opponent, with Unwinding Clock out, or with one Key held back;
   the AI uses Nevinyrral's Disk when the opponents lose clearly more, and spends Jitte counters only after blocks and in its own main
   phase. Decks: karn_reforged. Status: Weaponry accepted by JD 2026-11-29; the Disk and Jitte AI rules open. Source:
-  audit/karn_reforged/FINDINGS.md:59,121,175; documents/engine-support.md.
+  documents/audit/karn_reforged/FINDINGS.md:59,121,175; documents/engine-support.md.
 - AI-mikaeus - the AI cannot undie a commander a second time after its counter is removed; the AI declines the Emet-Selch counter
   while its own Mikaeus is out. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the Emet-Selch counter half needs Emet-Selch and Mikaeus in one list, and no deck of the eight has both). Status: accepted by JD 2026-12-02 (named for Thraximundar). Source:
-  audit/emet_selch/FINDINGS.md:244-246.
+  documents/audit/emet_selch/FINDINGS.md:244-246.
 
 ## Ledgered: reaches none of the eight decks
 
@@ -731,7 +731,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - BRG-L9 - a Bridge-fetched shock land enters untapped without paying or asking. Decks: none (karn_reforged, the only Bridge deck, holds
   no shock land). Status: open (named limit L9, see the PR text). Source: `adv2_planar_bridge.rs:172,184`.
 - DEATH-CULTIST - a compiled sacrifice-cost ability with a target (Death Cultist, Grima Wormtongue) should ask the target at activation,
-  with a cancel. Decks: none (Death Cultist is in no deck). Status: ticket (practice-UX list). Source: audit/gix/FINDINGS.md:310.
+  with a cancel. Decks: none (Death Cultist is in no deck). Status: ticket (practice-UX list). Source: documents/audit/gix/FINDINGS.md:310.
 - MASKWOOD - Maskwood Nexus is not read for cards in zones. Decks: none. Status: ticket. Source: `adv_stage2_filters.rs:206,222`.
 - BRG-L11 - two same-owner ordinary legendary lands skip the legend rule (unreachable in a singleton format). Decks: none. Status:
   open (named limit L11). Source: `adv2_legend_gate.rs:106`.
@@ -740,22 +740,22 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   /tmp/handoff/engine-plan-opus.md:53-56.
 - THRAX - Thraximundar's counter choice, sacrifice event and undying edges (L1-L6 and 13 ignored tests): the commander left the list
   on 2026-12-04, so these reach gix only through MIK-CMD and RIP-SAC (Mikaeus and Mirkwood Bats moved there from emet_selch 2026-12-06). Decks: scion (Thraximundar joined its list 2026-12-07; the edges apply to its attack edict and counters). Status: accepted by JD 2026-12-02.
-  Source: audit/emet_selch/FINDINGS.md:238-246; `adv_thraximundar.rs`.
+  Source: documents/audit/emet_selch/FINDINGS.md:238-246; `adv_thraximundar.rs`.
 - TIDEBINDER - Tishana's Tidebinder's response skips every enters hook (LIL-F F1). Decks: none (no Tidebinder in any deck). Status:
-  accepted by JD 2026-12-02. Source: audit/emet_selch/FINDINGS.md:206.
+  accepted by JD 2026-12-02. Source: documents/audit/emet_selch/FINDINGS.md:206.
 - UD-garth - the Ur-Dragon AI's Garth One-Eye / Twinflame lethal-release limits (L1-L9), Twinflame's hold with no timeout, and the
   Spark Double ordering gap. Decks: none of the eight hold Garth or Twinflame today; the release logic is keyed to the scion seat.
   Twinflame is also in miirym-temur-dragons (t5) and kaalia-mardu-creature-cheat (t2); whether it reaches the t5 decks as an opponent
-  was not checked (see Open questions in the handoff). Status: open. Source: audit/scion/FINDINGS.md:315-328.
+  was not checked (see Open questions in the handoff). Status: open. Source: documents/audit/scion/FINDINGS.md:315-328.
 - GIX-pr-only - L10 (cards exiled with permission held in the hand list), L-B (one taken card per card id), L-C (other raw-hand choosers
   can use an exiled card), L-D (Gitrog misses milled lands), L-E (discard triggers from a mana ability's cost resolve early). Decks:
-  none of the eight. Status: accepted by JD 2026-12-02 (named in the PR text only). Source: audit/gix/FINDINGS.md:81-83.
+  none of the eight. Status: accepted by JD 2026-12-02 (named in the PR text only). Source: documents/audit/gix/FINDINGS.md:81-83.
 - T-S5-11 - serde's derived readers accept the positional array form, and sim-core reads `"ai": []` as the defaults; only a hand-edited
   `decks.json` reaches it. Decks: none. Status: accepted by JD 2026-11-24. Source: `adv_cali4_ai_format.rs:158`.
 - S3-1 - a worn Equipment is never moved by the plan (no `[equip]` section). Decks: none established (a Yoshimaru plan-file test).
   Status: ticket T-S3-1. Source: `adv_yoshimaru_equip.rs:241`.
-- CARDGEN-ignored - 62 ignored cardgen tests need `data/knowledge/oracle.json` (run `cardgen bulk-sync`) and are not engine limits.
-  Decks: none. Status: n/a. Source: `rust/crates/cardgen/tests`.
+- CARDGEN-ignored - 62 ignored cardgen tests need `code/data/knowledge/oracle.json` (run `cardgen bulk-sync`) and are not engine limits.
+  Decks: none. Status: n/a. Source: `code/rust/crates/cardgen/tests`.
 - LX-D04 - two grants of Emrakul, the Exigent Doom's exile ability on one land share one slot (`DataKey::ExigentGrant` holds one owner/object pair),
   so casting the second player's copy ends the first copy's grant too; it needs two players each exiling their own Emrakul at the same land.
   Decks: karn_reforged (one Emrakul in the list; reached only when an opponent also plays one: no pool deck does, so no sim reaches it). Status: accepted by JD 2026-12-06. Source:
@@ -781,7 +781,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
 - GIX-L-C1 - Asylum Visitor's "no cards in hand" check runs as the trigger resolves, and the active player's upkeep triggers resolve
   first, so it misses a draw when an opponent's upkeep trigger (Herald's Horn, Padeem) fills their empty hand. Decks: none (left every deck 2026-12-06: Asylum Visitor left gix). Status:
   accepted by JD 2026-12-02; the narrower wording (only an inline delayed draw such as Mishra's Bauble) accepted 2026-12-03 once PR4
-  lands. Source: audit/gix/FINDINGS.md:57-60; `adv_gix_c.rs:586`.
+  lands. Source: documents/audit/gix/FINDINGS.md:57-60; `adv_gix_c.rs:586`.
 - PA-bolas - Nicol Bolas, Dragon-God: no person activation in the driven state. Decks: none (left every deck 2026-12-06: Nicol Bolas, Dragon-God left karn_gilded; Approximate). Status: open;
   plan item 2c. Source: `practice_ability_probe.rs` (the entry was removed when Bolas left every list).
 - CM-bolas - Nicol Bolas, Dragon-God (Approximate): only the +1 is modelled, exile replaced by discard; the -3, -8 and borrowed loyalty
@@ -790,7 +790,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   `cardgen audit --mine`.
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
   Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and karn_reforged, as a missing AI line, not a rules defect: Walking Ballista is in karn_reforged and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in karn_reforged, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
-  `spellbook.rs`). Source: audit/emet_selch/FINDINGS.md:479; audit/karn_reforged/FINDINGS.md:64.
+  `spellbook.rs`). Source: documents/audit/emet_selch/FINDINGS.md:479; documents/audit/karn_reforged/FINDINGS.md:64.
 
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
 
@@ -841,7 +841,7 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
 
 ## Test tickets
 
-- T-PRACTICE-PIN - rework `rust/crates/practice/tests/commander_practice_fixture.rs` (`commander_practice_is_as_recorded`). Parked 2026-12-09 (JD):
+- T-PRACTICE-PIN - rework `code/rust/crates/practice/tests/commander_practice_fixture.rs` (`commander_practice_is_as_recorded`). Parked 2026-12-09 (JD):
   the test is `#[ignore]`d because its `sessions` and `save` pins hash whole bot-played games, so every deck-list swap, card-code or AI change
   fails it and has needed the fixture regenerated (it turned the pipeline red on the Karn Reforged list PR, #474). Rework: pin what practice
   itself does (seating, save format, request and view shapes) without hashing games that depend on deck lists and the AI, or regenerate the

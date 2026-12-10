@@ -1,4 +1,4 @@
-//! Tier 6 combo shortcuts for the Dack, Sisay and Rograkh & Thrasios decks (audit/t6/<deck>/SPEC.md, "Win lines"), as
+//! Tier 6 combo shortcuts for the Dack, Sisay and Rograkh & Thrasios decks (documents/audit/t6/<deck>/SPEC.md, "Win lines"), as
 //! `combos::Combo`s with declared steps (`combos::Step`). Each step has the answer window that fits it; an answered
 //! step stops the combo (the pieces already played stay) and the real loop is not played out once the last step
 //! passes: the player wins, as for every other combo.
@@ -234,7 +234,7 @@ const S_DACK_LOOP: Step = trigger(
 
 // ================================================================== Dack: the first flip (35 piles)
 // A resolved Dack Fayden flips three of the deck's seven creatures and gives them away. What the hand traces found for
-// each of the 35 possible piles (audit/t6/dack-fayden-white-stax/flips-*.md, SPEC.md "First-flip trace") is a table here:
+// each of the 35 possible piles (documents/audit/t6/dack-fayden-white-stax/flips-*.md, SPEC.md "First-flip trace") is a table here:
 // the real engine plays Dack's enters trigger (with its trigger window: Ertai, Louisoix and Tidebinder can counter it),
 // `t6_dack::record_first_flip` notes the pile and the creature the next flip would leave in the library, and this quiet
 // combo then decides from the table whether the banisher / Felidar / Preston lines win the turn. Loops are not played out.

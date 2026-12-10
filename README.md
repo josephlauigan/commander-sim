@@ -14,19 +14,19 @@ speed, how games are won, deck balance), and changes are judged by whether they 
 From the repository root (macOS or Linux, with `make` and `curl`):
 
 ```
-make setup                 # installs Rust (rustup) if it's missing, then the pinned compiler (rust/rust-toolchain.toml)
-make build                 # builds the three programs into rust/target/release/
+make setup                 # installs Rust (rustup) if it's missing, then the pinned compiler (code/rust/rust-toolchain.toml)
+make build                 # builds the three programs into code/rust/target/release/
 eval "$(make -s env)"      # puts the programs and cargo on PATH in this shell
 make test                  # the full test suite
 ```
 
 `make` alone (or `make shell`) opens a shell with the programs on PATH; `make help` lists the targets (`make sim`,
-`make practice`, `make cardgen`, `make clean`). `rust/Cargo.lock` pins every dependency. Without make: `cd rust &&
+`make practice`, `make cardgen`, `make clean`). `code/rust/Cargo.lock` pins every dependency. Without make: `cd code/rust &&
 cargo build --release`, and `cargo test --release` for the tests. On this machine, run builds, tests and sims under the
 memory cap in [`CLAUDE.md`](CLAUDE.md) (`make build` and `make test` apply it where systemd is available).
 
 The programs are `commander-sim` (simulations), `commander-practice` (practice mode) and `cardgen` (card data and
-decks). They run from anywhere inside the repository and find `data/` and `decklists/` themselves (or set
+decks). They run from anywhere inside the repository and find `code/data/` and `decklists/` themselves (or set
 `COMMANDER_SIM_ROOT`).
 
 ## Main commands
@@ -54,15 +54,15 @@ commander-practice --text --deck karn_gilded --tier t4                          
 
 cardgen deck karn_gilded new-list.txt --dry-run                                 # check a new list, show what would change
 cardgen deck karn_gilded new-list.txt --log "Why."                                # write it, and log it in the changelog
-cardgen export                                                                  # rebuild data/cards.json and data/decks.json
+cardgen export                                                                  # rebuild code/data/cards.json and code/data/decks.json
 cardgen audit --mine                                                            # JD's cards that aren't fully modeled
 cardgen validate                                                                # check the pool decklists
 ```
 
-`commander-sim --help` lists every option (`rust/crates/sim-cli/src/args.rs`). The ones that matter most:
+`commander-sim --help` lists every option (`code/rust/crates/sim-cli/src/args.rs`). The ones that matter most:
 
 - `--deck`: `sheoldred`, `emet_selch`, `tymna_esior`, `scion`, `karn_gilded`, `karn_reforged`, `emiel` or `gix`.
-- `--pool`: `t0` to `t6`, or `all` (the deck's own tiers). Each deck plays only its own tiers (`data/my_decks.toml`);
+- `--pool`: `t0` to `t6`, or `all` (the deck's own tiers). Each deck plays only its own tiers (`code/data/my_decks.toml`);
   `--any-tier` lifts that, only when JD asks.
 - `--swap "Card Out=>Card In"`: repeat for several. Every swap run first does a preflight (`--no-preflight`,
   `--preflight-only`) and ends with the paired breakdown (`--no-explain` turns it off).
@@ -74,15 +74,15 @@ cardgen validate                                                                
 - `--goldfish KEYS`: each deck (your keys, Tier 6 pool keys, or `t6`) plays alone against three inert seats (40 life,
   they never cast, attack, block or respond): the kill turn (median, mean, share by turn 1-8), how it won, mulligans,
   the ready turn and the protection held on the kill turn. No tier limit applies. `--trace GAME` prints one game.
-- `--realism`: with `--pool tN`, play the tier's own decks and score the games against `data/realism/tN.toml`.
+- `--realism`: with `--pool tN`, play the tier's own decks and score the games against `code/data/realism/tN.toml`.
 - `--knobs FILE|builtin`: the AI's values (deck styles, counter thresholds, look-ahead weights). By default the fitted
-  knobs of `data/knobs/t3.toml`, `t5.toml` and `t6.toml` load (each pool deck of those tiers its own tier's style; the
+  knobs of `code/data/knobs/t3.toml`, `t5.toml` and `t6.toml` load (each pool deck of those tiers its own tier's style; the
   table takes the `[table]` knobs of the tier most of its seats belong to); t0, t1, t2, t4 and your decks stay
   built-in. `FILE` is a TOML file used instead of those defaults, over the built-in values
-  (`rust/crates/sim-cli/src/knobs.rs`); `builtin` gives the built-in values everywhere.
+  (`code/rust/crates/sim-cli/src/knobs.rs`); `builtin` gives the built-in values everywhere.
 - `--fit`: with `--pool tN`, search the knobs (sep-CMA-ES, the same seeds for every candidate) for the values that
   bring the tier closest to its targets, and write them as a knobs file (`--fit-scope`, `--fit-gens`, `--fit-stats`,
-  `--fit-out`; `rust/crates/sim-cli/src/fit.rs`).
+  `--fit-out`; `code/rust/crates/sim-cli/src/fit.rs`).
 
 How a change to one of JD's decks is tested, and how to read the result: [`documents/testing-decks.md`](documents/testing-decks.md).
 
@@ -108,7 +108,7 @@ the same opponents and draws.
 Real data sets the targets: seat win rates (EDHTop16 for cEDH, Playgroup.gg for casual tiers), the median winning
 round, the mix of win types, and the spread between a tier's decks. `commander-sim --realism --pool tN` plays a tier's
 own decks and prints each statistic with its 95% interval, the target and its band (+/- 1 point for shares), and PASS
-or FAIL. Targets are in `data/realism/tN.toml` (Tier 6 and Tier 3 so far), and `.github/workflows/realism.yml` runs the
+or FAIL. Targets are in `code/data/realism/tN.toml` (Tier 6 and Tier 3 so far), and `.github/workflows/realism.yml` runs the
 scorecard every night. The work goes in phases with gates: ground truth, fit and guard, one card model, engine
 structures, a generic AI. Today Tier 6 passes 3 of 10 targets and Tier 3 passes 1 of 9: the sim's games are too slow
 and their seat edge too flat. [`documents/realism.md`](documents/realism.md) has the statistics, targets, sources,
@@ -117,7 +117,7 @@ status and plan, and links JD's plan document.
 ## Your decks
 
 The baseline is the list in each deck's `.md` file (the `## Import list` block): JD's in `decklists/JD/`
-(retired lists: `decklists/pool/retired/`). `data/my_decks.toml` maps each deck key to its file, display name, commander, colour identity and
+(retired lists: `decklists/pool/retired/`). `code/data/my_decks.toml` maps each deck key to its file, display name, commander, colour identity and
 opponent tiers; to add a deck, add a table there. A deck table may also carry two ban-waiver keys for a deck JD plays by a house rule: `allow_banned = ["Card Name", ...]` lets those named cards through the Commander banned-list check (it admits nothing else: a card that is not legal in the format, outside the colour identity or over the size still fails), and `ignore_bans = true` skips the banned-list check of the deck's format for the whole deck. Both are read by `cardgen validate`, `cardgen deck` and the swap tests. `cardgen validate` fails if an `allow_banned` name is not in the deck's list. `SIM_DECKS` points at another folder of lists.
 
 To change a list, edit the file or give `cardgen deck` the whole new list, as copied from a deck site or typed one
@@ -135,10 +135,10 @@ It checks the list first (100 cards, singleton, colour identity, bans, every nam
 nothing if there is a problem. Then it rewrites the `## Import list` and `## Decklist by type` sections, records the new
 list for the deck guard test, and reports the cards out and in, how completely each new card is modeled, and which
 lines of the strategy text still mention cards that left. When the pasted list has set codes and collector numbers
-(`1x Sol Ring (sld) 2093 *F*`), it also writes them to `data/printings/<deck>.txt` so practice mode shows those exact
+(`1x Sol Ring (sld) 2093 *F*`), it also writes them to `code/data/printings/<deck>.txt` so practice mode shows those exact
 cards. It works for a pool deck too (by its key), keeping the tier's Game Changer rule.
 
-Each deck's strengths, weaknesses and tested swaps are in `audit/<deck>/FINDINGS.md`.
+Each deck's strengths, weaknesses and tested swaps are in `documents/audit/<deck>/FINDINGS.md`.
 
 ## Practice mode
 
@@ -153,30 +153,30 @@ commander-practice --text --deck karn_gilded --tier t4  # the terminal client
 commander-practice --lan                            # a friend on your network can take a seat
 ```
 
-Without `--lan` the server listens on this computer only. The iPad app in `ios-shell/` runs the same server inside a
-native app (`ios-shell/README.md`). How to play, the setup options, the tools (Hint, Undo, Save, Review) and how it is
+Without `--lan` the server listens on this computer only. The iPad app in `code/ios-shell/` runs the same server inside a
+native app (`code/ios-shell/README.md`). How to play, the setup options, the tools (Hint, Undo, Save, Review) and how it is
 built: [`documents/practice-mode.md`](documents/practice-mode.md).
 
 ## Where things are
 
 | Folder | What it holds |
 | --- | --- |
-| `rust/` | The Rust workspace: `crates/sim-core` (engine, rules, AI, card code), `crates/sim-cli` (`commander-sim`), `crates/practice` (`commander-practice` and its page), `crates/cardgen` (`cardgen`). See [`rust/README.md`](rust/README.md) |
-| `data/` | `cards.json` and `decks.json` (written by `cardgen export`), their hand-edited sources (`carddb.txt`, `card_overrides.toml`, `audit.toml`, `my_decks.toml`), the Scryfall cache, `printings/`, and `realism/` (the scorecard targets and the pod-game log) |
-| `decklists/` | `JD/` (the decks under test; each key's file is named in `data/my_decks.toml`), `pool/` (the opponent tiers; `pool/retired/` for retired lists), and the changelogs |
+| `code/rust/` | The Rust workspace: `crates/sim-core` (engine, rules, AI, card code), `crates/sim-cli` (`commander-sim`), `crates/practice` (`commander-practice` and its page), `crates/cardgen` (`cardgen`). See [`code/rust/README.md`](code/rust/README.md) |
+| `code/data/` | `cards.json` and `decks.json` (written by `cardgen export`), their hand-edited sources (`carddb.txt`, `card_overrides.toml`, `audit.toml`, `my_decks.toml`), the Scryfall cache, `printings/`, and `realism/` (the scorecard targets and the pod-game log) |
+| `decklists/` | `JD/` (the decks under test; each key's file is named in `code/data/my_decks.toml`), `pool/` (the opponent tiers; `pool/retired/` for retired lists), and the changelogs |
 | `documents/` | How the project works: [realism](documents/realism.md), [how it works](documents/how-it-works.md), [testing decks](documents/testing-decks.md), [cards](documents/cards.md), [practice mode](documents/practice-mode.md); `archive/` holds the port-era documents |
-| `audit/` | Evidence: results of runs, each deck's `FINDINGS.md`, the realism baselines (`audit/realism/`) |
-| `ios-shell/` | The iPad app: Swift around the Rust practice server |
-| `tests/fixtures/` | The deck guard fixture (`my_decks_parsed.json`) |
+| `documents/audit/` | Evidence: results of runs, each deck's `FINDINGS.md`, the realism baselines (`documents/audit/realism/`) |
+| `code/ios-shell/` | The iPad app: Swift around the Rust practice server |
+| `code/tests/fixtures/` | The deck guard fixture (`my_decks_parsed.json`) |
 | `.github/workflows/` | `ci.yml` (build and test on every push and PR), `realism.yml` (the nightly scorecard) |
 
 ## Cards
 
-The engine loads every card from `data/cards.json`, which `cardgen export` builds from `data/carddb.txt` (hand-checked
-tags), Scryfall's Oracle text (compiled into abilities) and `data/card_overrides.toml`. Cards that need more get Rust
-card code in `rust/crates/sim-core/src/impls/`. `cardgen audit` rates each card Full, Full-auto, Approximate, Partial or
+The engine loads every card from `code/data/cards.json`, which `cardgen export` builds from `code/data/carddb.txt` (hand-checked
+tags), Scryfall's Oracle text (compiled into abilities) and `code/data/card_overrides.toml`. Cards that need more get Rust
+card code in `code/rust/crates/sim-core/src/impls/`. `cardgen audit` rates each card Full, Full-auto, Approximate, Partial or
 Unmodeled. Details: [`documents/cards.md`](documents/cards.md) and
-[`rust/crates/cardgen/README.md`](rust/crates/cardgen/README.md).
+[`code/rust/crates/cardgen/README.md`](code/rust/crates/cardgen/README.md).
 
 ## Standing rules
 
@@ -185,7 +185,7 @@ Unmodeled. Details: [`documents/cards.md`](documents/cards.md) and
 - Run every sim, test and example under the memory cap
   (`systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 <command>`); exit code 137 means it was hit.
 - The loose profile only. Each of JD's decks only against its own tiers.
-- Swap runs keep their explain breakdown; update `audit/<deck>/FINDINGS.md` after every run.
+- Swap runs keep their explain breakdown; update `documents/audit/<deck>/FINDINGS.md` after every run.
 - Before proposing a card: check Commander legality, colour identity, and that the card going out is in the current
   list.
 - Subagents' work is checked (diff read, tests re-run, claims spot-checked) before it is merged or reported.

@@ -1,5 +1,5 @@
 //! Kinnan (mana combo) plan slots: mulligan, tutor wish list, cast priority, go/wait
-//! (audit/t6/kinnan-bonder-mana-combo/SPEC.md decision scenarios 3, 11, 12, 14).
+//! (documents/audit/t6/kinnan-bonder-mana-combo/SPEC.md decision scenarios 3, 11, 12, 14).
 
 use sim_core::ids::PlayerId;
 use sim_core::impls::{t6_plans as plan, t6_plans}; // --- phase4-cedh: the slots read data/plans/kinnan-bonder-mana-combo.toml

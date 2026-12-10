@@ -1,4 +1,4 @@
-//! AI audit, phase 2: Sauron and Kefka (audit/ai-audit/sauron.md, kefka.md).
+//! AI audit, phase 2: Sauron and Kefka (documents/audit/ai-audit/sauron.md, kefka.md).
 
 use sim_core::ai::decks;
 use sim_core::engine::zones;

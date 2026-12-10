@@ -1,4 +1,4 @@
-//! phase4-search-b: blocks, protection and wipe responses as searched decisions (`audit/phase4/search-design.md`,
+//! phase4-search-b: blocks, protection and wipe responses as searched decisions (`documents/audit/phase4/search-design.md`,
 //! "Part (b)").
 
 use sim_core::ai::{self, ismcts};
@@ -197,7 +197,7 @@ fn off_is_pr5() {
     }
 }
 
-/// The stage 1 defaults (`audit/recal/pairs-2026-10-31.md` section 2): `AI_SEARCH_B` unset or empty = part (b) for
+/// The stage 1 defaults (`documents/audit/recal/pairs-2026-10-31.md` section 2): `AI_SEARCH_B` unset or empty = part (b) for
 /// every generic-policy deck on ISMCTS, `0` off, `1` all, a key list those keys; `AI_SEARCH_OPP` unset = the opponent
 /// nodes on, `0` off
 #[test]

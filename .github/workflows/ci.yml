@@ -3,7 +3,7 @@
 # No memory cap here: CLAUDE.md's systemd-run cap protects a developer's machine, and a runner is a throwaway VM
 # (a runaway fails the job instead).
 #
-# The `select` job decides how much of the suite to run (scripts/test-select, documents/test-selection.md): a change
+# The `select` job decides how much of the suite to run (code/scripts/test-select, documents/test-selection.md): a change
 # that only touches deck lists and their data runs the test binaries that read them (list mode: the PR check); anything
 # else, a stale manifest, and every push to main run the whole suite as before (full mode: the backstop on main). The
 # change is measured against the branch point: a pull request's merge commit against its first parent, any other branch
@@ -51,11 +51,11 @@ jobs:
           reason=
           if [ -z "$base" ]; then
             reason="no comparison base (push to main, or no merge history)"
-          elif ! git diff --quiet "$base" HEAD -- scripts/ .github/; then
-            # the selector is part of the change it would judge: a PR that edits scripts/ or the workflow is full whatever
+          elif ! git diff --quiet "$base" HEAD -- code/scripts/ .github/; then
+            # the selector is part of the change it would judge: a PR that edits code/scripts/ or the workflow is full whatever
             # the (possibly changed) classifier says. `git diff --quiet` fails on a difference and on an error alike.
             reason="tooling or CI changed"
-          elif python3 scripts/test-select --base "$base" --head HEAD --json > "$sel" \
+          elif python3 code/scripts/test-select --base "$base" --head HEAD --json > "$sel" \
              && m=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["mode"])' "$sel") \
              && o=$(python3 -c 'import json, sys; print(str(json.load(open(sys.argv[1]))["ownership_check"]).lower())' "$sel") \
              && a=$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["args"]))' "$sel"); then
@@ -69,7 +69,7 @@ jobs:
           case "$reason" in
             "manifest stale"*) echo "::warning::list mode is off, the whole suite runs: $reason" ;;
           esac
-          if [ "$mode" = list ]; then python3 scripts/test-select --base "$base" --head HEAD || true; fi
+          if [ "$mode" = list ]; then python3 code/scripts/test-select --base "$base" --head HEAD || true; fi
           { echo "mode=$mode"; echo "ownership=$ownership"; echo "args<<ARGS_EOF"; printf '%s\n' "$args"; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
 
   test:
@@ -87,16 +87,16 @@ jobs:
       OWNERSHIP: ${{ needs.select.outputs.ownership }}
     defaults:
       run:
-        working-directory: rust
+        working-directory: code/rust
     steps:
       - uses: actions/checkout@v4
       - name: Test selection tooling
         working-directory: .
-        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-      # rust/rust-toolchain.toml pins the compiler; rustup installs it on the first cargo command
+        run: python3 -m unittest discover -s code/scripts/tests -p 'test_*.py'
+      # code/rust/rust-toolchain.toml pins the compiler; rustup installs it on the first cargo command
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: code/rust
       - name: Build
         if: ${{ env.MODE != 'list' }}
         run: cargo build --release --all-targets

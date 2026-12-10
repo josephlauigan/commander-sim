@@ -1,9 +1,9 @@
-"""Tests of scripts/test-select: classification (list or full mode), selection, the staleness guard, the runner and the
+"""Tests of code/scripts/test-select: classification (list or full mode), selection, the staleness guard, the runner and the
 CI step that calls it.
 
 No cargo, no network, no real repository history: the change, the files and the manifest are small made-up values (a
 throwaway `git init` repository for the few tests that need git itself).
-Run from the repository root:  python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+Run from the repository root:  python3 -m unittest discover -s code/scripts/tests -p 'test_*.py'
 """
 import contextlib
 import importlib.machinery
@@ -29,7 +29,7 @@ SCRY = {"a": {"name": "A", "cmc": 1}, "b": {"name": "B", "cmc": 2}}
 
 
 DECKS = {"version": 1, "formats": {}, "mine": [{"key": "gix", "cards": ["A"]}], "pool": [{"key": "cloud", "cards": ["B"]}]}
-HEAD_DEFAULTS = {"data/decks.json": json.dumps(DECKS), "data/cards.json": json.dumps(CARDS)}
+HEAD_DEFAULTS = {"code/data/decks.json": json.dumps(DECKS), "code/data/cards.json": json.dumps(CARDS)}
 
 
 class FakeRepo:
@@ -48,7 +48,7 @@ class FakeRepo:
         return self._changes
 
     def read_head(self, p):
-        if p not in self.head and p.startswith("data/plans/") and p.endswith(".toml"):
+        if p not in self.head and p.startswith("code/data/plans/") and p.endswith(".toml"):
             return "x = 1\n"
         return self.head.get(p)
 
@@ -75,7 +75,7 @@ def B(reads=(), uses=(), decks=False, cards=False):
     return {"reads": list(reads), "uses": list(uses), "scans_decks": decks, "scans_cards": cards}
 
 
-NOREAD = ["data/formats.toml"]  # a binary that reads something the tests below never change: not an empty read set
+NOREAD = ["code/data/formats.toml"]  # a binary that reads something the tests below never change: not an empty read set
 
 MANIFEST = {
     "version": 2,
@@ -83,24 +83,24 @@ MANIFEST = {
     "canaries": ["sim-core/canary"],
     "deck_keys": ["gix", "cloud", "scion"],
     "deps": {"sim-core": [], "practice": ["sim-core"], "cardgen": []},
-    "embedded": {"sim-core": ["data/plans/", "data/plans/gix.toml", "data/plans/cloud.toml", "data/eval/model.toml"]},
+    "embedded": {"sim-core": ["code/data/plans/", "code/data/plans/gix.toml", "code/data/plans/cloud.toml", "code/data/eval/model.toml"]},
     "binaries": {
-        "cardgen/ownership": B(["data/decks.json", "data/ownership.toml"], decks=True),
-        "cardgen/equivalence": B(["data/cards.json", "data/decks.json"], decks=True, cards=True),
-        "cardgen/unrelated": B(["rust/crates/cardgen/tests/fixtures/find_oracle.json"]),
+        "cardgen/ownership": B(["code/data/decks.json", "code/data/ownership.toml"], decks=True),
+        "cardgen/equivalence": B(["code/data/cards.json", "code/data/decks.json"], decks=True, cards=True),
+        "cardgen/unrelated": B(["code/rust/crates/cardgen/tests/fixtures/find_oracle.json"]),
         "cardgen/--lib": B(NOREAD),
         "practice/commander_practice_fixture": B(
-            ["rust/crates/practice/tests/fixtures/commander_practice.json", "data/decks.json"], decks=True),
-        "sim-core/dirreader": B(["audit/phase4/"]),
+            ["code/rust/crates/practice/tests/fixtures/commander_practice.json", "code/data/decks.json"], decks=True),
+        "sim-core/dirreader": B(["documents/audit/phase4/"]),
         "sim-core/pure_engine": B(NOREAD),
-        "sim-core/canary": B(["data/decks.json", "data/cards.json"]),
-        "sim-core/plans_gix": B(["data/decks.json"]),
-        "sim-core/plays_decks": B(["data/my_decks.toml"]),
-        "sim-core/names_gix": B(["data/decks.json", "data/cards.json"], uses=["gix"]),
-        "sim-core/names_cloud": B(["data/decks.json", "data/cards.json"], uses=["cloud"]),
-        "sim-core/catalog_only": B(["data/decks.json", "data/cards.json"]),
-        "sim-core/enumerates_cards": B(["data/decks.json", "data/cards.json"], cards=True),
-        "sim-core/enumerates_decks": B(["data/decks.json", "data/cards.json"], decks=True),
+        "sim-core/canary": B(["code/data/decks.json", "code/data/cards.json"]),
+        "sim-core/plans_gix": B(["code/data/decks.json"]),
+        "sim-core/plays_decks": B(["code/data/my_decks.toml"]),
+        "sim-core/names_gix": B(["code/data/decks.json", "code/data/cards.json"], uses=["gix"]),
+        "sim-core/names_cloud": B(["code/data/decks.json", "code/data/cards.json"], uses=["cloud"]),
+        "sim-core/catalog_only": B(["code/data/decks.json", "code/data/cards.json"]),
+        "sim-core/enumerates_cards": B(["code/data/decks.json", "code/data/cards.json"], cards=True),
+        "sim-core/enumerates_decks": B(["code/data/decks.json", "code/data/cards.json"], decks=True),
         "sim-core/flaky": B(NOREAD),
         "sim-core/--lib": B(NOREAD),
         "practice/--lib": B(NOREAD),
@@ -111,7 +111,7 @@ TESTS = ["sim-core/dirreader", "sim-core/pure_engine", "sim-core/canary", "sim-c
          "sim-core/names_cloud", "sim-core/catalog_only", "sim-core/enumerates_cards", "sim-core/enumerates_decks",
          "sim-core/flaky", "cardgen/ownership", "cardgen/equivalence", "cardgen/unrelated",
          "practice/commander_practice_fixture"]
-TEST_FILES = ["rust/crates/%s/tests/%s.rs" % tuple(t.split("/")) for t in TESTS]
+TEST_FILES = ["code/rust/crates/%s/tests/%s.rs" % tuple(t.split("/")) for t in TESTS]
 
 
 def mode(changes, **kw):
@@ -127,20 +127,20 @@ def pick(changes, manifest=MANIFEST, files=TEST_FILES, **kw):
 
 class ClassifyList(unittest.TestCase):
     def test_each_allowed_kind_is_list(self):
-        for p in ["data/decks.json", "data/my_decks.toml", "data/ownership.toml", "data/printings/gix.txt",
-                  "data/plans/gix.toml", "decklists/JD/gix.md", "decklists/CHANGELOG.md", "audit/gix/FINDINGS.md",
-                  "audit/gix/run.log", "tests/fixtures/my_decks_parsed.json",
-                  "rust/crates/practice/tests/fixtures/commander_practice.json",
-                  "rust/crates/sim-core/tests/enters_census_allow.txt",
-                  "rust/crates/sim-core/tests/pure_engine.rs", "documents/engine-support.md", "CHANGELOG.md"]:
+        for p in ["code/data/decks.json", "code/data/my_decks.toml", "code/data/ownership.toml", "code/data/printings/gix.txt",
+                  "code/data/plans/gix.toml", "decklists/JD/gix.md", "decklists/CHANGELOG.md", "documents/audit/gix/FINDINGS.md",
+                  "documents/audit/gix/run.log", "code/tests/fixtures/my_decks_parsed.json",
+                  "code/rust/crates/practice/tests/fixtures/commander_practice.json",
+                  "code/rust/crates/sim-core/tests/enters_census_allow.txt",
+                  "code/rust/crates/sim-core/tests/pure_engine.rs", "documents/engine-support.md", "CHANGELOG.md"]:
             with self.subTest(path=p):
                 self.assertEqual(mode(M(p))[0], "list", mode(M(p)))
 
     def test_a_mix_of_allowed_paths_is_list(self):
-        self.assertEqual(mode(M("data/decks.json", "decklists/CHANGELOG.md", "audit/x/FINDINGS.md"))[0], "list")
+        self.assertEqual(mode(M("code/data/decks.json", "decklists/CHANGELOG.md", "documents/audit/x/FINDINGS.md"))[0], "list")
 
     def test_deleted_allowed_data_file_is_list(self):
-        self.assertEqual(mode([("D", "data/printings/old.txt", None)])[0], "list")
+        self.assertEqual(mode([("D", "code/data/printings/old.txt", None)])[0], "list")
 
     def test_rename_inside_allow_list_is_list(self):
         self.assertEqual(mode([("R", "decklists/JD/b.md", "decklists/JD/a.md")])[0], "list")
@@ -148,35 +148,35 @@ class ClassifyList(unittest.TestCase):
 
 class ClassifyFull(unittest.TestCase):
     def test_each_forced_full_kind(self):
-        for p in ["rust/crates/sim-core/src/engine/cast.rs", "rust/crates/practice/src/lib.rs", "rust/Cargo.lock",
-                  "rust/crates/sim-core/Cargo.toml", "rust/rust-toolchain.toml", "data/card_overrides.toml",
-                  ".github/workflows/ci.yml", "scripts/cardgen", "scripts/test-select", "scripts/tests/run.sh",
-                  "CLAUDE.md", "AGENTS.md", "something/unknown.txt", "data/formats.toml",
-                  "data/eval/model.toml", "audit/x/run.sh", "audit/x/summ.awk", "documents/data.json",
-                  "rust/crates/sim-core/tests/deck_fixture/scion.json",
-                  "rust/crates/practice/tests/common/mod.rs"]:
+        for p in ["code/rust/crates/sim-core/src/engine/cast.rs", "code/rust/crates/practice/src/lib.rs", "code/rust/Cargo.lock",
+                  "code/rust/crates/sim-core/Cargo.toml", "code/rust/rust-toolchain.toml", "code/data/card_overrides.toml",
+                  ".github/workflows/ci.yml", "code/scripts/cardgen", "code/scripts/test-select", "code/scripts/tests/run.sh",
+                  "CLAUDE.md", "AGENTS.md", "something/unknown.txt", "code/data/formats.toml",
+                  "code/data/eval/model.toml", "documents/audit/x/run.sh", "documents/audit/x/summ.awk", "documents/data.json",
+                  "code/rust/crates/sim-core/tests/deck_fixture/scion.json",
+                  "code/rust/crates/practice/tests/common/mod.rs"]:
             with self.subTest(path=p):
                 m, why = mode(M(p))
                 self.assertEqual(m, "full")
                 self.assertIn(p, why)
 
     def test_one_engine_path_among_list_paths_is_full_and_named(self):
-        m, why = mode(M("data/decks.json", "rust/crates/sim-core/src/ai/plans.rs", "audit/a.md"))
+        m, why = mode(M("code/data/decks.json", "code/rust/crates/sim-core/src/ai/plans.rs", "documents/audit/a.md"))
         self.assertEqual(m, "full")
-        self.assertIn("rust/crates/sim-core/src/ai/plans.rs", why)
+        self.assertIn("code/rust/crates/sim-core/src/ai/plans.rs", why)
         self.assertIn("engine source", why)
 
     def test_deleted_or_renamed_outside_allow_list_is_full(self):
-        self.assertEqual(mode([("D", "rust/crates/sim-core/src/x.rs", None)])[0], "full")
-        self.assertEqual(mode([("R", "rust/crates/sim-core/src/b.rs", "rust/crates/sim-core/src/a.rs")])[0], "full")
-        self.assertEqual(mode([("R", "scripts/b", "decklists/a.md")])[0], "full")
+        self.assertEqual(mode([("D", "code/rust/crates/sim-core/src/x.rs", None)])[0], "full")
+        self.assertEqual(mode([("R", "code/rust/crates/sim-core/src/b.rs", "code/rust/crates/sim-core/src/a.rs")])[0], "full")
+        self.assertEqual(mode([("R", "code/scripts/b", "decklists/a.md")])[0], "full")
 
     def test_deleted_or_renamed_test_file_is_full(self):
-        self.assertEqual(mode([("D", "rust/crates/sim-core/tests/pure_engine.rs", None)])[0], "full")
-        self.assertEqual(mode([("R", "rust/crates/sim-core/tests/b.rs", "rust/crates/sim-core/tests/a.rs")])[0], "full")
+        self.assertEqual(mode([("D", "code/rust/crates/sim-core/tests/pure_engine.rs", None)])[0], "full")
+        self.assertEqual(mode([("R", "code/rust/crates/sim-core/tests/b.rs", "code/rust/crates/sim-core/tests/a.rs")])[0], "full")
 
     def test_type_change_is_full(self):
-        self.assertEqual(mode([("T", "data/decks.json", None)])[0], "full")
+        self.assertEqual(mode([("T", "code/data/decks.json", None)])[0], "full")
 
     def test_empty_diff_is_full(self):
         self.assertEqual(mode([])[0], "full")
@@ -186,102 +186,102 @@ class SharedHelpers(unittest.TestCase):
     def test_named_helper_stem_is_full(self):
         for stem in ["common", "cali_fixture", "session_common", "deck_fixture", "play_common"]:
             with self.subTest(stem=stem):
-                m, why = mode(M("rust/crates/practice/tests/%s.rs" % stem))
+                m, why = mode(M("code/rust/crates/practice/tests/%s.rs" % stem))
                 self.assertEqual(m, "full")
                 self.assertIn("shared test helper", why)
 
     def test_a_file_another_test_includes_with_mod_is_full(self):
-        head = {"rust/crates/sim-core/tests/user.rs": "mod shared_bits;\n#[test] fn t() {}\n"}
-        m, why = mode(M("rust/crates/sim-core/tests/shared_bits.rs"), head=head)
+        head = {"code/rust/crates/sim-core/tests/user.rs": "mod shared_bits;\n#[test] fn t() {}\n"}
+        m, why = mode(M("code/rust/crates/sim-core/tests/shared_bits.rs"), head=head)
         self.assertEqual(m, "full")
         self.assertIn("shared test helper", why)
 
     def test_a_file_included_by_path_attribute_is_full(self):
-        head = {"rust/crates/sim-core/tests/user.rs": '#[path = "extras.rs"]\nmod extras_mod;\n'}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/extras.rs"), head=head)[0], "full")
+        head = {"code/rust/crates/sim-core/tests/user.rs": '#[path = "extras.rs"]\nmod extras_mod;\n'}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/extras.rs"), head=head)[0], "full")
 
     def test_a_standalone_test_file_is_list(self):
-        head = {"rust/crates/sim-core/tests/user.rs": "mod something_else;\n"}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
+        head = {"code/rust/crates/sim-core/tests/user.rs": "mod something_else;\n"}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
 
     def test_a_mention_in_another_crate_counts(self):
-        # "anywhere under rust/": a false positive only forces full
-        head = {"rust/crates/practice/tests/user.rs": "mod pure_engine;\n"}
-        m, why = mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)
+        # "anywhere under code/rust/": a false positive only forces full
+        head = {"code/rust/crates/practice/tests/user.rs": "mod pure_engine;\n"}
+        m, why = mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)
         self.assertEqual(m, "full")
         self.assertIn("shared test helper", why)
 
     def test_include_macro_consumer_is_full(self):
-        head = {"rust/crates/sim-core/tests/consumer.rs": 'include!("shared_bits.rs");\n#[test] fn t() {}\n'}
-        m, why = mode(M("rust/crates/sim-core/tests/shared_bits.rs"), head=head)
+        head = {"code/rust/crates/sim-core/tests/consumer.rs": 'include!("shared_bits.rs");\n#[test] fn t() {}\n'}
+        m, why = mode(M("code/rust/crates/sim-core/tests/shared_bits.rs"), head=head)
         self.assertEqual(m, "full")
         self.assertIn("shared test helper", why)
 
     def test_cross_crate_path_attribute_is_full(self):
-        head = {"rust/crates/practice/tests/user.rs": '#[path = "../../sim-core/tests/extras.rs"]\nmod ex;\n'}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/extras.rs"), head=head)[0], "full")
+        head = {"code/rust/crates/practice/tests/user.rs": '#[path = "../../sim-core/tests/extras.rs"]\nmod ex;\n'}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/extras.rs"), head=head)[0], "full")
 
     def test_directory_style_consumer_is_full(self):
-        head = {"rust/crates/sim-core/tests/consumer/main.rs": 'include!("../shared_bits.rs");\n'}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/shared_bits.rs"), head=head)[0], "full")
+        head = {"code/rust/crates/sim-core/tests/consumer/main.rs": 'include!("../shared_bits.rs");\n'}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/shared_bits.rs"), head=head)[0], "full")
 
     def test_a_mention_in_engine_source_is_full(self):
-        head = {"rust/crates/sim-core/src/lib.rs": "#[cfg(test)] mod pure_engine { }\n"}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+        head = {"code/rust/crates/sim-core/src/lib.rs": "#[cfg(test)] mod pure_engine { }\n"}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
     def test_a_longer_name_around_the_stem_still_counts(self):
         # plain substring: `mod pure_engine_extra` and `my_pure_engine.rs` both contain the stem's text
         for text in ("mod pure_engine_extra;", 'include!("my_pure_engine.rs");'):
             with self.subTest(text=text):
-                head = {"rust/crates/sim-core/tests/user.rs": text}
-                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+                head = {"code/rust/crates/sim-core/tests/user.rs": text}
+                self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
     def test_a_files_own_mention_does_not_count(self):
-        head = {"rust/crates/sim-core/tests/pure_engine.rs": "// pure_engine.rs: the pure engine\nmod pure_engine {}\n"}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
+        head = {"code/rust/crates/sim-core/tests/pure_engine.rs": "// pure_engine.rs: the pure engine\nmod pure_engine {}\n"}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
 
     def test_a_full_line_comment_is_not_a_mention(self):
-        for text in ("// see tests/pure_engine.rs\nfn f() {}\n", "  /// the probe in pure_engine.rs\n",
-                     "//! tests/pure_engine.rs and mod pure_engine\n", "\t// mod pure_engine;\n",
+        for text in ("// see code/tests/pure_engine.rs\nfn f() {}\n", "  /// the probe in pure_engine.rs\n",
+                     "//! code/tests/pure_engine.rs and mod pure_engine\n", "\t// mod pure_engine;\n",
                      "fn f() {}\n// include!(\"pure_engine.rs\");\n"):
             with self.subTest(text=text):
-                head = {"rust/crates/sim-core/src/human/model_gaps.rs": text}
-                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
+                head = {"code/rust/crates/sim-core/src/human/model_gaps.rs": text}
+                self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "list")
 
     def test_code_and_string_mentions_still_count(self):
         for text in ("mod pure_engine;\n", 'include!("pure_engine.rs");\n', '#[path = "pure_engine.rs"]\nmod x;\n',
-                     'let p = "tests/pure_engine.rs";\n', 'include_str!("../tests/pure_engine.rs")\n',
+                     'let p = "code/tests/pure_engine.rs";\n', 'include_str!("../tests/pure_engine.rs")\n',
                      "// note\nmod pure_engine;\n"):
             with self.subTest(text=text):
-                head = {"rust/crates/sim-core/src/lib.rs": text}
-                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+                head = {"code/rust/crates/sim-core/src/lib.rs": text}
+                self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
     def test_a_mention_after_code_on_the_same_line_is_not_a_full_line_comment(self):
         for text in ("let x = 1; // pure_engine.rs\n", "mod pure_engine; // the engine\n", "fn f() {} /// pure_engine.rs\n"):
             with self.subTest(text=text):
-                head = {"rust/crates/sim-core/src/lib.rs": text}
-                self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+                head = {"code/rust/crates/sim-core/src/lib.rs": text}
+                self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
     def test_a_block_comment_mention_is_still_conservative(self):
-        head = {"rust/crates/sim-core/src/lib.rs": "/* the probe pure_engine.rs\n   explains it */\n"}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
+        head = {"code/rust/crates/sim-core/src/lib.rs": "/* the probe pure_engine.rs\n   explains it */\n"}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/pure_engine.rs"), head=head)[0], "full")
 
     def test_a_standalone_test_is_in_the_hash_with_or_without_a_mention(self):
         # test sources are hashed whether or not a helper rule fires, so a comment mention cannot change the answer
         entries = dict(StalenessGuard.ENTRIES)
-        edited = dict(entries, **{"rust/crates/sim-core/tests/pure_engine.rs": "changed"})
-        for sources in ({}, {"rust/crates/sim-core/src/lib.rs": "//! tests/pure_engine.rs\n"}):
+        edited = dict(entries, **{"code/rust/crates/sim-core/tests/pure_engine.rs": "changed"})
+        for sources in ({}, {"code/rust/crates/sim-core/src/lib.rs": "//! code/tests/pure_engine.rs\n"}):
             with self.subTest(sources=sources):
                 self.assertNotEqual(ts.tree_hash(edited, sources), ts.tree_hash(entries, sources))
 
     def test_an_unusual_file_name_uses_the_plain_substring_search(self):
-        head = {"rust/crates/sim-core/tests/user.rs": "mod odd-name;\n"}
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/odd-name.rs"), head=head)[0], "full")
-        self.assertEqual(mode(M("rust/crates/sim-core/tests/odd-name.rs"), head={})[0], "list")
+        head = {"code/rust/crates/sim-core/tests/user.rs": "mod odd-name;\n"}
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/odd-name.rs"), head=head)[0], "full")
+        self.assertEqual(mode(M("code/rust/crates/sim-core/tests/odd-name.rs"), head={})[0], "list")
 
 
-SHARED = "rust/crates/sim-core/tests/shared_bits.rs"
-CONSUMER = "rust/crates/sim-core/tests/consumer.rs"
+SHARED = "code/rust/crates/sim-core/tests/shared_bits.rs"
+CONSUMER = "code/rust/crates/sim-core/tests/consumer.rs"
 
 
 class HiddenHelperMentions(unittest.TestCase):
@@ -329,7 +329,7 @@ class HiddenHelperMentions(unittest.TestCase):
                 self.assertEqual(self.helper_mode(text)[0], "full")
 
     def test_an_unusual_file_name_with_tabs_is_found_too(self):
-        path = "rust/crates/sim-core/tests/odd-name.rs"
+        path = "code/rust/crates/sim-core/tests/odd-name.rs"
         self.assertEqual(self.helper_mode("mod\todd-name;\n", path)[0], "full")
 
     def test_the_lexer_reads_literals(self):
@@ -342,7 +342,7 @@ class HiddenHelperMentions(unittest.TestCase):
 class ComputedIncludes(unittest.TestCase):
     """An include whose argument is not one plain string literal names a file the text cannot give: list mode is off"""
 
-    def classify(self, text, path="data/ownership.toml", crate_file=CONSUMER):
+    def classify(self, text, path="code/data/ownership.toml", crate_file=CONSUMER):
         return mode(M(path), head={crate_file: text})
 
     def test_computed_arguments_force_full_for_any_change(self):
@@ -363,7 +363,7 @@ class ComputedIncludes(unittest.TestCase):
         self.assertEqual(self.classify('include!(concat!("a", "b"));\n', path="decklists/JD/x.md")[0], "full")
 
     def test_the_computed_include_can_sit_in_any_file_under_rust(self):
-        for f in ("rust/crates/sim-core/src/lib.rs", "rust/crates/sim-core/build.rs", "rust/crates/practice/tests/common/mod.rs"):
+        for f in ("code/rust/crates/sim-core/src/lib.rs", "code/rust/crates/sim-core/build.rs", "code/rust/crates/practice/tests/common/mod.rs"):
             with self.subTest(file=f):
                 self.assertEqual(self.classify('include!(concat!("a", "b"));\n', crate_file=f)[0], "full")
 
@@ -385,7 +385,7 @@ class ComputedIncludes(unittest.TestCase):
         sources = {CONSUMER: 'include!(concat!("shared_", "bits", ".rs"));\n', SHARED: "pub fn value() -> i32 { 1 }\n"}
         is_helper = ts.helper_checker(lambda: sources)
         self.assertTrue(is_helper(SHARED))
-        self.assertTrue(is_helper("rust/crates/sim-core/tests/anything_else.rs"))
+        self.assertTrue(is_helper("code/rust/crates/sim-core/tests/anything_else.rs"))
         self.assertFalse(ts.helper_checker(lambda: {SHARED: "pub fn v() {}\n"})(SHARED))
 
     def test_the_scan_reports_where(self):
@@ -397,29 +397,29 @@ class SourceUnderDataPaths(unittest.TestCase):
     """Rust source can be compiled into a test from any directory with #[path] or include!: it is never list data"""
 
     def test_a_rust_file_under_a_fixture_or_data_path_is_full(self):
-        for p in ("tests/fixtures/shared_bits.rs", "rust/crates/sim-core/tests/fixtures/shared_bits.rs",
-                  "rust/crates/sim-core/tests/fixtures/deep/er/x.rs", "data/printings/x.rs", "decklists/JD/x.rs",
-                  "documents/x.rs", "audit/x/y.rs", "data/plans/x.rs"):
+        for p in ("code/tests/fixtures/shared_bits.rs", "code/rust/crates/sim-core/tests/fixtures/shared_bits.rs",
+                  "code/rust/crates/sim-core/tests/fixtures/deep/er/x.rs", "code/data/printings/x.rs", "decklists/JD/x.rs",
+                  "documents/x.rs", "documents/audit/x/y.rs", "code/data/plans/x.rs"):
             with self.subTest(path=p):
                 self.assertEqual(mode(M(p))[0], "full")
                 self.assertIsNotNone(ts.path_allowed(p, lambda _: False))
 
     def test_other_files_under_the_same_directories_stay_list(self):
-        for p in ("tests/fixtures/x.json", "rust/crates/sim-core/tests/fixtures/x.json", "data/printings/x.txt"):
+        for p in ("code/tests/fixtures/x.json", "code/rust/crates/sim-core/tests/fixtures/x.json", "code/data/printings/x.txt"):
             with self.subTest(path=p):
                 self.assertEqual(mode(M(p))[0], "list")
 
     def test_an_added_renamed_or_deleted_fixture_source_is_full_too(self):
-        for ch in (("A", "tests/fixtures/x.rs", None), ("D", "tests/fixtures/x.rs", None), ("R", "tests/fixtures/y.txt", "tests/fixtures/x.rs")):
+        for ch in (("A", "code/tests/fixtures/x.rs", None), ("D", "code/tests/fixtures/x.rs", None), ("R", "code/tests/fixtures/y.txt", "code/tests/fixtures/x.rs")):
             with self.subTest(change=ch):
                 self.assertEqual(mode([ch])[0], "full")
 
 
 class BigJson(unittest.TestCase):
     def repo_mode(self, new_cards, deck=True, old_cards=CARDS, status="M"):
-        changes = [(status, "data/cards.json", None)] + (M("data/decks.json") if deck else [])
-        base = {"data/cards.json": json.dumps(old_cards)}
-        head = {"data/cards.json": json.dumps(new_cards)}
+        changes = [(status, "code/data/cards.json", None)] + (M("code/data/decks.json") if deck else [])
+        base = {"code/data/cards.json": json.dumps(old_cards)}
+        head = {"code/data/cards.json": json.dumps(new_cards)}
         return ts.classify(changes, FakeRepo(changes, head=head, base=base))
 
     def test_additions_with_a_deck_change_is_list(self):
@@ -434,7 +434,7 @@ class BigJson(unittest.TestCase):
         new = {"version": 1, "cards": [{"name": "A", "x": 99}, {"name": "B", "x": 2}, {"name": "C", "x": 3}]}
         m, why = self.repo_mode(new)
         self.assertEqual(m, "full")
-        self.assertIn("data/cards.json", why)
+        self.assertIn("code/data/cards.json", why)
 
     def test_a_removed_entry_is_full(self):
         self.assertEqual(self.repo_mode({"version": 1, "cards": [CARDS["cards"][0]]})[0], "full")
@@ -447,8 +447,8 @@ class BigJson(unittest.TestCase):
 
     def test_a_printings_change_counts_as_a_deck_change(self):
         new = {"version": 1, "cards": CARDS["cards"] + [{"name": "C", "x": 3}]}
-        changes = [("M", "data/cards.json", None), ("M", "data/printings/gix.txt", None)]
-        repo = FakeRepo(changes, head={"data/cards.json": json.dumps(new)}, base={"data/cards.json": json.dumps(CARDS)})
+        changes = [("M", "code/data/cards.json", None), ("M", "code/data/printings/gix.txt", None)]
+        repo = FakeRepo(changes, head={"code/data/cards.json": json.dumps(new)}, base={"code/data/cards.json": json.dumps(CARDS)})
         self.assertEqual(ts.classify(changes, repo)[0], "list")
 
     def test_version_changed_is_full(self):
@@ -456,22 +456,22 @@ class BigJson(unittest.TestCase):
         self.assertEqual(self.repo_mode(new)[0], "full")
 
     def test_scryfall_cache_additions_with_deck_change_is_list(self):
-        changes = [("M", "data/scryfall_cache.json", None), ("M", "data/decks.json", None)]
+        changes = [("M", "code/data/scryfall_cache.json", None), ("M", "code/data/decks.json", None)]
         new = dict(SCRY, c={"name": "C", "cmc": 3})
-        repo = FakeRepo(changes, head={"data/scryfall_cache.json": json.dumps(new)},
-                        base={"data/scryfall_cache.json": json.dumps(SCRY)})
+        repo = FakeRepo(changes, head={"code/data/scryfall_cache.json": json.dumps(new)},
+                        base={"code/data/scryfall_cache.json": json.dumps(SCRY)})
         self.assertEqual(ts.classify(changes, repo)[0], "list")
 
     def test_scryfall_cache_edited_entry_is_full(self):
-        changes = [("M", "data/scryfall_cache.json", None), ("M", "data/decks.json", None)]
+        changes = [("M", "code/data/scryfall_cache.json", None), ("M", "code/data/decks.json", None)]
         new = dict(SCRY, a={"name": "A", "cmc": 7})
-        repo = FakeRepo(changes, head={"data/scryfall_cache.json": json.dumps(new)},
-                        base={"data/scryfall_cache.json": json.dumps(SCRY)})
+        repo = FakeRepo(changes, head={"code/data/scryfall_cache.json": json.dumps(new)},
+                        base={"code/data/scryfall_cache.json": json.dumps(SCRY)})
         self.assertEqual(ts.classify(changes, repo)[0], "full")
 
     def test_invalid_json_is_full(self):
-        changes = [("M", "data/cards.json", None), ("M", "data/decks.json", None)]
-        repo = FakeRepo(changes, head={"data/cards.json": "{nope"}, base={"data/cards.json": json.dumps(CARDS)})
+        changes = [("M", "code/data/cards.json", None), ("M", "code/data/decks.json", None)]
+        repo = FakeRepo(changes, head={"code/data/cards.json": "{nope"}, base={"code/data/cards.json": json.dumps(CARDS)})
         self.assertEqual(ts.classify(changes, repo)[0], "full")
 
     def test_new_or_deleted_cards_file_is_full(self):
@@ -481,16 +481,16 @@ class BigJson(unittest.TestCase):
 
 class Selection(unittest.TestCase):
     def test_exact_file_read(self):
-        got, _, own, _ = pick(M("data/ownership.toml"))
+        got, _, own, _ = pick(M("code/data/ownership.toml"))
         self.assertIn("cardgen/ownership", got)
         self.assertNotIn("cardgen/equivalence", got)
         self.assertTrue(own)
 
     def test_decks_json_selects_scanners_and_readers_naming_the_changed_deck(self):
         decks = lambda *keys: json.dumps({"version": 1, "formats": {}, "mine": [{"key": k, "cards": [k]} for k in keys], "pool": []})
-        base = {"data/decks.json": decks("gix", "cloud")}
-        head = {"data/decks.json": decks("gix", "cloud").replace('["gix"]', '["gix", "x"]')}
-        got, _, own, why = pick(M("data/decks.json"), head=head, base=base)
+        base = {"code/data/decks.json": decks("gix", "cloud")}
+        head = {"code/data/decks.json": decks("gix", "cloud").replace('["gix"]', '["gix", "x"]')}
+        got, _, own, why = pick(M("code/data/decks.json"), head=head, base=base)
         self.assertTrue({"cardgen/ownership", "cardgen/equivalence", "practice/commander_practice_fixture",
                          "sim-core/enumerates_decks", "sim-core/names_gix"} <= got)
         self.assertNotIn("sim-core/names_cloud", got)      # names another deck
@@ -502,76 +502,76 @@ class Selection(unittest.TestCase):
 
     def test_decks_json_with_an_unknown_or_unparsable_change_selects_every_reader(self):
         decks = lambda *keys: json.dumps({"version": 1, "mine": [{"key": k} for k in keys], "pool": []})
-        got, _, _, _ = pick(M("data/decks.json"), head={"data/decks.json": decks("gix", "newdeck")},
-                            base={"data/decks.json": decks("gix")})
+        got, _, _, _ = pick(M("code/data/decks.json"), head={"code/data/decks.json": decks("gix", "newdeck")},
+                            base={"code/data/decks.json": decks("gix")})
         self.assertIn("sim-core/catalog_only", got)        # newdeck is not in the manifest's deck_keys
-        got, _, _, _ = pick(M("data/decks.json"), head={"data/decks.json": "{broken"}, base={"data/decks.json": "{}"})
+        got, _, _, _ = pick(M("code/data/decks.json"), head={"code/data/decks.json": "{broken"}, base={"code/data/decks.json": "{}"})
         self.assertIn("sim-core/catalog_only", got)
         formats = lambda f: json.dumps({"version": 1, "formats": f, "mine": [], "pool": []})
-        got, _, _, _ = pick(M("data/decks.json"), head={"data/decks.json": formats({"a": 1})}, base={"data/decks.json": formats({})})
+        got, _, _, _ = pick(M("code/data/decks.json"), head={"code/data/decks.json": formats({"a": 1})}, base={"code/data/decks.json": formats({})})
         self.assertIn("sim-core/catalog_only", got)        # formats changed: not a list change
 
     def test_cards_json_selects_card_scanners_only(self):
-        got, _, _, _ = pick(M("data/cards.json"))
+        got, _, _, _ = pick(M("code/data/cards.json"))
         self.assertTrue({"cardgen/equivalence", "sim-core/enumerates_cards"} <= got)
         self.assertNotIn("sim-core/catalog_only", got)
         self.assertNotIn("sim-core/names_gix", got)
         self.assertNotIn("sim-core/enumerates_decks", got)
 
     def test_strict_mode_selects_every_reader(self):
-        repo = FakeRepo(M("data/decks.json"), files=TEST_FILES)
-        chosen, _, _ = ts.select(MANIFEST, M("data/decks.json"), repo, strict=True)
+        repo = FakeRepo(M("code/data/decks.json"), files=TEST_FILES)
+        chosen, _, _ = ts.select(MANIFEST, M("code/data/decks.json"), repo, strict=True)
         self.assertIn("sim-core/catalog_only", chosen)
         self.assertIn("sim-core/names_cloud", chosen)
 
     def test_ownership_check_only_for_ownership_or_decks(self):
-        self.assertFalse(pick(M("audit/x/FINDINGS.md"))[2])
-        self.assertTrue(pick(M("data/ownership.toml"))[2])
+        self.assertFalse(pick(M("documents/audit/x/FINDINGS.md"))[2])
+        self.assertTrue(pick(M("code/data/ownership.toml"))[2])
 
     def test_directory_prefix_read(self):
-        got, _, _, why = pick(M("audit/phase4/notes.md"))
+        got, _, _, why = pick(M("documents/audit/phase4/notes.md"))
         self.assertIn("sim-core/dirreader", got)
         self.assertNotIn("cardgen/ownership", got)
 
     def test_a_changed_directory_containing_a_read_file(self):
-        got, _, _, _ = pick(M("rust/crates/cardgen/tests/fixtures"))
+        got, _, _, _ = pick(M("code/rust/crates/cardgen/tests/fixtures"))
         self.assertIn("cardgen/unrelated", got)
 
     def test_changed_test_file_selects_its_binary_in_its_crate(self):
-        got, _, _, why = pick(M("rust/crates/sim-core/tests/pure_engine.rs"))
+        got, _, _, why = pick(M("code/rust/crates/sim-core/tests/pure_engine.rs"))
         self.assertIn("sim-core/pure_engine", got)
         self.assertEqual(why["sim-core/pure_engine"], "its test file changed")
         self.assertNotIn("cardgen/pure_engine", got)
 
     def test_new_binary_not_in_the_manifest_is_selected(self):
-        files = TEST_FILES + ["rust/crates/sim-core/tests/brand_new.rs", "rust/crates/practice/tests/fresh/main.rs"]
-        got, universe, _, why = pick(M("audit/x/FINDINGS.md"), files=files)
+        files = TEST_FILES + ["code/rust/crates/sim-core/tests/brand_new.rs", "code/rust/crates/practice/tests/fresh/main.rs"]
+        got, universe, _, why = pick(M("documents/audit/x/FINDINGS.md"), files=files)
         self.assertIn("sim-core/brand_new", got)
         self.assertIn("practice/fresh", got)
         self.assertIn("not in the manifest", why["sim-core/brand_new"])
         self.assertIn("sim-core/brand_new", universe)
 
     def test_incomplete_binary_is_always_selected(self):
-        got, _, _, _ = pick(M("audit/x/FINDINGS.md"))
+        got, _, _, _ = pick(M("documents/audit/x/FINDINGS.md"))
         self.assertIn("sim-core/flaky", got)
 
     def test_irrelevant_binaries_are_skipped(self):
-        got, universe, _, _ = pick(M("audit/x/FINDINGS.md"))
+        got, universe, _, _ = pick(M("documents/audit/x/FINDINGS.md"))
         self.assertEqual(got, {"sim-core/flaky"})
         self.assertGreater(len(universe), len(got))
 
     def test_manifest_test_missing_from_the_tree_is_not_counted(self):
         files = [f for f in TEST_FILES if not f.endswith("/names_gix.rs")]
-        _, universe, _, _ = pick(M("data/decks.json"), files=files)
+        _, universe, _, _ = pick(M("code/data/decks.json"), files=files)
         self.assertNotIn("sim-core/names_gix", universe)
         self.assertIn("sim-core/--lib", universe)
 
     def test_rename_selects_by_both_paths(self):
-        got, _, _, _ = pick([("R", "data/printings/new.txt", "data/ownership.toml")])
+        got, _, _, _ = pick([("R", "code/data/printings/new.txt", "code/data/ownership.toml")])
         self.assertIn("cardgen/ownership", got)
 
     def test_embedded_plan_change_selects_deck_players_and_mentions_and_libs(self):
-        got, _, _, _ = pick(M("data/plans/gix.toml"))
+        got, _, _, _ = pick(M("code/data/plans/gix.toml"))
         self.assertIn("sim-core/names_gix", got)
         self.assertIn("sim-core/enumerates_decks", got)
         self.assertIn("sim-core/--lib", got)
@@ -583,7 +583,7 @@ class Selection(unittest.TestCase):
         self.assertNotIn("cardgen/ownership", got)  # cardgen does not depend on sim-core
 
     def test_embedded_non_plan_data_selects_the_crate_and_its_dependents(self):
-        got, _, _, _ = pick(M("data/eval/model.toml"))
+        got, _, _, _ = pick(M("code/data/eval/model.toml"))
         self.assertIn("sim-core/pure_engine", got)
         self.assertIn("practice/commander_practice_fixture", got)
         self.assertNotIn("cardgen/unrelated", got)
@@ -600,39 +600,39 @@ class PlanOutput(unittest.TestCase):
         return ts.build_plan(*ts.classify(changes, repo), changes, repo, manifest, cap=False)
 
     def test_commands_group_by_crate_with_lib_and_tests(self):
-        p = self.plan(M("data/decks.json"))
+        p = self.plan(M("code/data/decks.json"))
         self.assertEqual(p["mode"], "list")
         cmds = [" ".join(c) for c in p["commands"]]
         self.assertIn("cargo test --release --no-fail-fast -p cardgen --test equivalence --test ownership", cmds)
         # no head/base contents here, so the deck diff cannot be read and every decks.json reader counts
         self.assertTrue(any(c.startswith("cargo test --release --no-fail-fast -p sim-core --test canary --test catalog_only")
                             and "--test flaky" in c for c in cmds), cmds)
-        self.assertIn("scripts/cardgen ownership --check", cmds)
-        self.assertLess(cmds.index("cargo build --release -p cardgen"), cmds.index("scripts/cardgen ownership --check"))
+        self.assertIn("code/scripts/cardgen ownership --check", cmds)
+        self.assertLess(cmds.index("cargo build --release -p cardgen"), cmds.index("code/scripts/cardgen ownership --check"))
         self.assertEqual(p["counts"]["total"], len(TESTS) + 3)  # plus the two --lib and cardgen --lib binaries
 
     def test_lib_flag_when_the_lib_binary_is_selected(self):
-        p = self.plan(M("data/plans/gix.toml"))
+        p = self.plan(M("code/data/plans/gix.toml"))
         self.assertTrue(p["selected"]["sim-core"]["lib"])
         self.assertTrue(any(a.startswith("-p sim-core --lib --test") for a in p["args"]))
 
     def test_full_mode_runs_the_whole_suite(self):
-        p = self.plan(M("rust/crates/sim-core/src/a.rs"))
+        p = self.plan(M("code/rust/crates/sim-core/src/a.rs"))
         self.assertEqual(p["mode"], "full")
         self.assertEqual(p["commands"], [["cargo", "test", "--release"]])
         self.assertEqual(p["args"], [])
 
     def test_output_is_deterministic(self):
-        a = json.dumps(self.plan(M("data/decks.json", "audit/a.md")), sort_keys=True)
-        b = json.dumps(self.plan(M("audit/a.md", "data/decks.json")[::-1]), sort_keys=True)
+        a = json.dumps(self.plan(M("code/data/decks.json", "documents/audit/a.md")), sort_keys=True)
+        b = json.dumps(self.plan(M("documents/audit/a.md", "code/data/decks.json")[::-1]), sort_keys=True)
         # the changed list keeps its input order; everything the selection decides is order-independent
         pa, pb = json.loads(a), json.loads(b)
         for k in ("mode", "selected", "args", "commands", "counts", "why"):
             self.assertEqual(pa[k], pb[k], k)
-        self.assertEqual(a, json.dumps(self.plan(M("data/decks.json", "audit/a.md")), sort_keys=True))
+        self.assertEqual(a, json.dumps(self.plan(M("code/data/decks.json", "documents/audit/a.md")), sort_keys=True))
 
     def test_render_names_mode_reason_counts_and_commands(self):
-        text = ts.render(self.plan(M("data/decks.json")))
+        text = ts.render(self.plan(M("code/data/decks.json")))
         for needle in ("mode: list", "reason:", "selected: ", " of ", "commands:", "cargo test --release"):
             self.assertIn(needle, text)
 
@@ -644,7 +644,7 @@ class ManifestFallback(unittest.TestCase):
             if manifest_text is not None:
                 with open(path, "w") as fh:
                     fh.write(manifest_text)
-            changes = M("data/decks.json")
+            changes = M("code/data/decks.json")
             repo = FakeRepo(changes, files=TEST_FILES)
             return ts.decide(repo, path, cap=False)
 
@@ -672,7 +672,7 @@ class ManifestFallback(unittest.TestCase):
 
     def test_engine_change_is_full_even_without_a_manifest(self):
         with tempfile.TemporaryDirectory() as d:
-            repo = FakeRepo(M("rust/crates/sim-core/src/a.rs"), files=TEST_FILES)
+            repo = FakeRepo(M("code/rust/crates/sim-core/src/a.rs"), files=TEST_FILES)
             self.assertEqual(ts.decide(repo, os.path.join(d, "none.json"), cap=False)["mode"], "full")
 
 
@@ -686,14 +686,14 @@ class CatalogChecks(unittest.TestCase):
     def test_a_duplicate_deck_key_at_head_is_full(self):
         for mine, pool in ((["gix", "gix"], []), (["gix"], ["gix"]), ([], ["cloud", "cloud"])):
             with self.subTest(mine=mine, pool=pool):
-                m, why = mode(M("data/decks.json"), head={"data/decks.json": self.decks(mine, pool)})
+                m, why = mode(M("code/data/decks.json"), head={"code/data/decks.json": self.decks(mine, pool)})
                 self.assertEqual(m, "full")
                 self.assertIn("deck key defined twice", why)
 
     def test_a_duplicate_card_name_at_head_is_full(self):
         dup = {"version": 1, "cards": CARDS["cards"] + [{"name": "A", "x": 9}]}
-        changes = [("M", "data/cards.json", None), ("M", "data/decks.json", None)]
-        repo = FakeRepo(changes, head={"data/cards.json": json.dumps(dup)}, base={"data/cards.json": json.dumps(CARDS)})
+        changes = [("M", "code/data/cards.json", None), ("M", "code/data/decks.json", None)]
+        repo = FakeRepo(changes, head={"code/data/cards.json": json.dumps(dup)}, base={"code/data/cards.json": json.dumps(CARDS)})
         m, why = ts.classify(changes, repo)
         self.assertEqual(m, "full")
         self.assertIn("card name defined twice", why)
@@ -701,105 +701,105 @@ class CatalogChecks(unittest.TestCase):
     def test_a_catalog_that_is_not_the_expected_json_is_full(self):
         for text in ("{nope", "[]", '{"mine": 5}'):
             with self.subTest(text=text):
-                self.assertEqual(mode(M("data/decks.json"), head={"data/decks.json": text})[0], "full")
+                self.assertEqual(mode(M("code/data/decks.json"), head={"code/data/decks.json": text})[0], "full")
 
     def test_a_deleted_decks_file_is_judged_by_the_other_rules_only(self):
-        self.assertEqual(mode([("D", "data/decks.json", None)])[0], "list")
+        self.assertEqual(mode([("D", "code/data/decks.json", None)])[0], "list")
 
     def test_changed_deck_keys_does_not_collapse_a_duplicate(self):
         one = self.decks(["gix", "cloud"])
         for old, new in ((one, self.decks(["gix", "gix", "cloud"])), (self.decks(["gix", "gix"]), one)):
             with self.subTest(new=new):
-                self.assertIsNone(ts.changed_deck_keys(FakeRepo([], head={"data/decks.json": new}, base={"data/decks.json": old})))
+                self.assertIsNone(ts.changed_deck_keys(FakeRepo([], head={"code/data/decks.json": new}, base={"code/data/decks.json": old})))
 
     def test_a_duplicate_selects_every_reader(self):
         one = self.decks(["gix", "cloud"])
-        got, _, _, _ = pick(M("data/decks.json"), head={"data/decks.json": self.decks(["gix", "gix", "cloud"])},
-                            base={"data/decks.json": one})
+        got, _, _, _ = pick(M("code/data/decks.json"), head={"code/data/decks.json": self.decks(["gix", "gix", "cloud"])},
+                            base={"code/data/decks.json": one})
         self.assertIn("sim-core/catalog_only", got)
 
     def test_without_a_duplicate_a_change_is_narrow(self):
         one = self.decks(["gix", "cloud"])
         two = one.replace('"key": "gix", "cards": []', '"key": "gix", "cards": ["Z"]')
-        self.assertEqual(ts.changed_deck_keys(FakeRepo([], head={"data/decks.json": two}, base={"data/decks.json": one})), {"gix"})
+        self.assertEqual(ts.changed_deck_keys(FakeRepo([], head={"code/data/decks.json": two}, base={"code/data/decks.json": one})), {"gix"})
 
     @unittest.skipIf(ts.tomllib is None, "tomllib needs python 3.11")
     def test_an_invalid_plan_file_is_full(self):
-        m, why = mode(M("data/plans/gix.toml"), head={"data/plans/gix.toml": "key = = 1\n"})
+        m, why = mode(M("code/data/plans/gix.toml"), head={"code/data/plans/gix.toml": "key = = 1\n"})
         self.assertEqual(m, "full")
-        self.assertIn("data/plans/gix.toml: not valid TOML", why)
+        self.assertIn("code/data/plans/gix.toml: not valid TOML", why)
 
     def test_a_valid_plan_file_is_list_and_a_deleted_one_is_not_parsed(self):
-        self.assertEqual(mode(M("data/plans/gix.toml"), head={"data/plans/gix.toml": '[a]\nb = "c"\n'})[0], "list")
-        self.assertEqual(mode([("D", "data/plans/old.toml", None)])[0], "list")
+        self.assertEqual(mode(M("code/data/plans/gix.toml"), head={"code/data/plans/gix.toml": '[a]\nb = "c"\n'})[0], "list")
+        self.assertEqual(mode([("D", "code/data/plans/old.toml", None)])[0], "list")
 
     def test_an_unreadable_plan_file_is_full(self):
         class NoRead(FakeRepo):
             def read_head(self, p):
                 return None
-        changes = M("data/plans/gix.toml")
+        changes = M("code/data/plans/gix.toml")
         self.assertEqual(ts.classify(changes, NoRead(changes))[0], "full")
 
 
 class Canaries(unittest.TestCase):
     def test_a_catalog_change_selects_the_canaries(self):
-        for p in ("data/decks.json", "data/cards.json", "data/scryfall_cache.json"):
+        for p in ("code/data/decks.json", "code/data/cards.json", "code/data/scryfall_cache.json"):
             with self.subTest(path=p):
                 got, _, _, _ = pick(M(p))
                 self.assertIn("sim-core/canary", got)
 
     def test_the_canary_reason_names_the_catalog_file(self):
-        _, _, _, why = pick(M("data/scryfall_cache.json"))  # the canary does not read this file: only the canary rule picks it
-        self.assertEqual(why["sim-core/canary"], "canary: a catalog file changed (data/scryfall_cache.json)")
+        _, _, _, why = pick(M("code/data/scryfall_cache.json"))  # the canary does not read this file: only the canary rule picks it
+        self.assertEqual(why["sim-core/canary"], "canary: a catalog file changed (code/data/scryfall_cache.json)")
 
     def test_the_canaries_stay_when_the_deck_refinement_would_drop_them(self):
         # a deck change naming only `cloud`: `canary` names no deck and scans none, so the refinement alone skips it
         old = json.dumps({"version": 1, "mine": [{"key": "cloud", "cards": []}], "pool": []})
         new = json.dumps({"version": 1, "mine": [{"key": "cloud", "cards": ["Z"]}], "pool": []})
-        got, _, _, why = pick(M("data/decks.json"), head={"data/decks.json": new}, base={"data/decks.json": old})
+        got, _, _, why = pick(M("code/data/decks.json"), head={"code/data/decks.json": new}, base={"code/data/decks.json": old})
         self.assertIn("sim-core/canary", got)
         self.assertTrue(why["sim-core/canary"].startswith("canary"), why["sim-core/canary"])
 
     def test_a_plan_change_selects_the_canaries_and_every_plans_test(self):
-        got, _, _, why = pick(M("data/plans/cloud.toml"))
+        got, _, _, why = pick(M("code/data/plans/cloud.toml"))
         self.assertIn("sim-core/canary", got)
         self.assertIn("sim-core/plans_gix", got)  # a plan for another deck: any plan can fail the shared loader
-        self.assertEqual(why["sim-core/plans_gix"], "embeds data/plans/cloud.toml and tests plans")
+        self.assertEqual(why["sim-core/plans_gix"], "embeds code/data/plans/cloud.toml and tests plans")
 
     def test_strict_mode_plan_change_selects_every_binary_of_the_crates(self):
-        repo = FakeRepo(M("data/plans/gix.toml"), files=TEST_FILES)
-        chosen, universe, _ = ts.select(MANIFEST, M("data/plans/gix.toml"), repo, strict=True)
+        repo = FakeRepo(M("code/data/plans/gix.toml"), files=TEST_FILES)
+        chosen, universe, _ = ts.select(MANIFEST, M("code/data/plans/gix.toml"), repo, strict=True)
         for k in ("sim-core/pure_engine", "sim-core/catalog_only", "sim-core/names_cloud", "practice/--lib",
                   "practice/commander_practice_fixture"):
             self.assertIn(k, chosen)
         self.assertNotIn("cardgen/unrelated", chosen)  # cardgen does not depend on sim-core
 
     def test_a_listing_change_does_not_select_them(self):
-        got, _, _, _ = pick(M("audit/x/FINDINGS.md"))
+        got, _, _, _ = pick(M("documents/audit/x/FINDINGS.md"))
         self.assertNotIn("sim-core/canary", got)
 
     def test_a_binary_that_reads_nothing_is_always_selected(self):
         manifest = json.loads(json.dumps(MANIFEST))
         manifest["binaries"]["sim-core/http_like"] = B()
-        files = TEST_FILES + ["rust/crates/sim-core/tests/http_like.rs"]
-        got, _, _, why = pick(M("audit/x/FINDINGS.md"), manifest=manifest, files=files)
+        files = TEST_FILES + ["code/rust/crates/sim-core/tests/http_like.rs"]
+        got, _, _, why = pick(M("documents/audit/x/FINDINGS.md"), manifest=manifest, files=files)
         self.assertIn("sim-core/http_like", got)
         self.assertIn("reads nothing", why["sim-core/http_like"])
         self.assertNotIn("sim-core/pure_engine", got)
 
     def test_a_canary_missing_from_the_tree_is_ignored(self):
         manifest = dict(MANIFEST, canaries=["sim-core/gone"])
-        got, _, _, _ = pick(M("data/decks.json"), manifest=manifest)
+        got, _, _, _ = pick(M("code/data/decks.json"), manifest=manifest)
         self.assertNotIn("sim-core/gone", got)
 
 
 class StalenessGuard(unittest.TestCase):
-    ENTRIES = {"rust/crates/sim-core/src/a.rs": "b1", "rust/Cargo.lock": "b2", "decklists/JD/x.md": "b3",
-               "data/decks.json": "b4", "data/cards.json": "b5", "rust/crates/sim-core/tests/pure_engine.rs": "b6",
-               "rust/crates/sim-core/tests/common/mod.rs": "b7", ".github/workflows/ci.yml": "b8",
-               "scripts/test-impact.json": "b9", "scripts/test-select": "ba", "scripts/tests/test_select.py": "bb",
-               "CLAUDE.md": "bc", "data/my_decks.toml": "bd", "rust/crates/sim-core/tests/fixtures/f.json": "be",
-               "rust/crates/practice/tests/common.rs": "bf"}
+    ENTRIES = {"code/rust/crates/sim-core/src/a.rs": "b1", "code/rust/Cargo.lock": "b2", "decklists/JD/x.md": "b3",
+               "code/data/decks.json": "b4", "code/data/cards.json": "b5", "code/rust/crates/sim-core/tests/pure_engine.rs": "b6",
+               "code/rust/crates/sim-core/tests/common/mod.rs": "b7", ".github/workflows/ci.yml": "b8",
+               "code/scripts/test-impact.json": "b9", "code/scripts/test-select": "ba", "code/scripts/tests/test_select.py": "bb",
+               "CLAUDE.md": "bc", "code/data/my_decks.toml": "bd", "code/rust/crates/sim-core/tests/fixtures/f.json": "be",
+               "code/rust/crates/practice/tests/common.rs": "bf"}
 
     def h(self, sources=None, **changed):
         e = dict(self.ENTRIES)
@@ -814,9 +814,9 @@ class StalenessGuard(unittest.TestCase):
 
     def test_list_only_paths_do_not_change_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
-        for p in ("decklists/JD/x.md", "data/decks.json", "data/cards.json", "data/my_decks.toml",
-                  "rust/crates/sim-core/tests/practice_trigger_probe.rs", "rust/crates/sim-core/tests/fixtures/f.json",
-                  "scripts/test-impact.json", "scripts/test-select", "scripts/tests/test_select.py"):
+        for p in ("decklists/JD/x.md", "code/data/decks.json", "code/data/cards.json", "code/data/my_decks.toml",
+                  "code/rust/crates/sim-core/tests/practice_trigger_probe.rs", "code/rust/crates/sim-core/tests/fixtures/f.json",
+                  "code/scripts/test-impact.json", "code/scripts/test-select", "code/scripts/tests/test_select.py"):
             with self.subTest(path=p):
                 self.assertEqual(self.edited(p), base)
 
@@ -829,29 +829,29 @@ class StalenessGuard(unittest.TestCase):
                 self.assertEqual(mode(M(p))[0], "full")
 
     def test_a_new_list_only_path_does_not_change_it(self):
-        e = dict(self.ENTRIES, **{"decklists/JD/new.md": "z", "audit/x/FINDINGS.md": "z"})
+        e = dict(self.ENTRIES, **{"decklists/JD/new.md": "z", "documents/audit/x/FINDINGS.md": "z"})
         self.assertEqual(ts.tree_hash(e, {}), ts.tree_hash(self.ENTRIES, {}))
 
     def test_everything_that_forces_full_changes_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
-        for p in ("rust/crates/sim-core/src/a.rs", "rust/Cargo.lock", "rust/crates/sim-core/tests/common/mod.rs",
-                  "rust/crates/sim-core/tests/pure_engine.rs",
-                  "rust/crates/practice/tests/common.rs", "scripts/cardgen", "data/card_overrides.toml",
+        for p in ("code/rust/crates/sim-core/src/a.rs", "code/rust/Cargo.lock", "code/rust/crates/sim-core/tests/common/mod.rs",
+                  "code/rust/crates/sim-core/tests/pure_engine.rs",
+                  "code/rust/crates/practice/tests/common.rs", "code/scripts/cardgen", "code/data/card_overrides.toml",
                   "CLAUDE.md", "AGENTS.md", ".github/workflows/ci.yml"):
             with self.subTest(path=p):
                 self.assertNotEqual(self.edited(p), base)
 
     def test_new_and_removed_engine_paths_change_it(self):
         base = ts.tree_hash(self.ENTRIES, {})
-        self.assertNotEqual(ts.tree_hash(dict(self.ENTRIES, **{"rust/crates/sim-core/src/b.rs": "z"}), {}), base)
-        self.assertNotEqual(ts.tree_hash(dict(self.ENTRIES, **{"data/card_overrides.toml": "z"}), {}), base)
+        self.assertNotEqual(ts.tree_hash(dict(self.ENTRIES, **{"code/rust/crates/sim-core/src/b.rs": "z"}), {}), base)
+        self.assertNotEqual(ts.tree_hash(dict(self.ENTRIES, **{"code/data/card_overrides.toml": "z"}), {}), base)
         gone = dict(self.ENTRIES)
-        del gone["rust/crates/sim-core/src/a.rs"]
+        del gone["code/rust/crates/sim-core/src/a.rs"]
         self.assertNotEqual(ts.tree_hash(gone, {}), base)
 
     def test_a_standalone_test_file_that_another_file_includes_is_covered(self):
-        sources = {"rust/crates/sim-core/tests/user.rs": "mod pure_engine;\n"}
-        self.assertNotEqual(self.edited("rust/crates/sim-core/tests/pure_engine.rs", sources), ts.tree_hash(self.ENTRIES, sources))
+        sources = {"code/rust/crates/sim-core/tests/user.rs": "mod pure_engine;\n"}
+        self.assertNotEqual(self.edited("code/rust/crates/sim-core/tests/pure_engine.rs", sources), ts.tree_hash(self.ENTRIES, sources))
 
     def test_the_hash_is_a_function_of_the_entries_only(self):
         self.assertEqual(ts.tree_hash(dict(reversed(list(self.ENTRIES.items()))), {}), ts.tree_hash(self.ENTRIES, {}))
@@ -862,7 +862,7 @@ class StalenessGuard(unittest.TestCase):
             path = os.path.join(d, "m.json")
             with open(path, "w") as fh:
                 json.dump(manifest, fh)
-            repo = FakeRepo(M("data/decks.json"), files=TEST_FILES, tree_hash=kw.pop("tree_hash", "H"))
+            repo = FakeRepo(M("code/data/decks.json"), files=TEST_FILES, tree_hash=kw.pop("tree_hash", "H"))
             return ts.decide(repo, path, cap=False, **kw)
 
     def test_a_fresh_manifest_is_list(self):
@@ -871,7 +871,7 @@ class StalenessGuard(unittest.TestCase):
     def test_a_stale_manifest_is_full_with_the_reason(self):
         p = self.decide(MANIFEST, tree_hash="other")
         self.assertEqual(p["mode"], "full")
-        self.assertEqual(p["reason"], "manifest stale: run scripts/test-impact-gen")
+        self.assertEqual(p["reason"], "manifest stale: run code/scripts/test-impact-gen")
 
     def test_a_manifest_without_a_hash_or_with_an_old_version_is_stale(self):
         no_hash = {k: v for k, v in MANIFEST.items() if k != "tree_hash"}
@@ -888,21 +888,21 @@ class StalenessGuard(unittest.TestCase):
 
     def test_an_engine_change_is_full_whatever_the_manifest(self):
         with tempfile.TemporaryDirectory() as d:
-            repo = FakeRepo(M("rust/crates/sim-core/src/a.rs"), files=TEST_FILES)
+            repo = FakeRepo(M("code/rust/crates/sim-core/src/a.rs"), files=TEST_FILES)
             self.assertEqual(ts.decide(repo, os.path.join(d, "none.json"), cap=False)["mode"], "full")
 
 
 class HashCoversWhatTestsReadFrom(unittest.TestCase):
     """The staleness hash also covers git modes, standalone test sources and data that library code includes"""
-    E = {"rust/crates/sim-core/src/lib.rs": ("100644", "b1"), "scripts/behavior": ("100644", "b2"),
-         "rust/crates/sim-core/tests/consumer.rs": ("100644", "b3"), "decklists/pool/retired/x.md": ("100644", "b4"),
-         "rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "b5"), "data/ownership.toml": ("100644", "b6")}
+    E = {"code/rust/crates/sim-core/src/lib.rs": ("100644", "b1"), "code/scripts/behavior": ("100644", "b2"),
+         "code/rust/crates/sim-core/tests/consumer.rs": ("100644", "b3"), "decklists/pool/retired/x.md": ("100644", "b4"),
+         "code/rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "b5"), "code/data/ownership.toml": ("100644", "b6")}
 
     def test_an_executable_bit_changes_the_hash(self):
-        # a test that runs scripts/behavior reads a different file once the script is executable (mode_switch)
+        # a test that runs code/scripts/behavior reads a different file once the script is executable (mode_switch)
         base = ts.tree_hash(self.E, {})
-        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"scripts/behavior": ("100755", "b2")}), {}), base)
-        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"scripts/behavior": ("120000", "b2")}), {}), base)
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"code/scripts/behavior": ("100755", "b2")}), {}), base)
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"code/scripts/behavior": ("120000", "b2")}), {}), base)
 
     def test_a_bare_blob_id_means_a_regular_file(self):
         flat = {k: v[1] for k, v in self.E.items()}
@@ -911,38 +911,38 @@ class HashCoversWhatTestsReadFrom(unittest.TestCase):
     def test_a_standalone_test_source_is_in_the_hash(self):
         # a test_read_change: the test now opens another list file, and only the source says so
         base = ts.tree_hash(self.E, {})
-        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"rust/crates/sim-core/tests/consumer.rs": ("100644", "new")}), {}), base)
-        gone = {k: v for k, v in self.E.items() if k != "rust/crates/sim-core/tests/consumer.rs"}
+        self.assertNotEqual(ts.tree_hash(dict(self.E, **{"code/rust/crates/sim-core/tests/consumer.rs": ("100644", "new")}), {}), base)
+        gone = {k: v for k, v in self.E.items() if k != "code/rust/crates/sim-core/tests/consumer.rs"}
         self.assertNotEqual(ts.tree_hash(gone, {}), base)
 
     def test_the_probe_list_tests_are_left_out_so_list_prs_keep_the_manifest_fresh(self):
         base = ts.tree_hash(self.E, {})
-        edited = dict(self.E, **{"rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "new")})
+        edited = dict(self.E, **{"code/rust/crates/sim-core/tests/practice_trigger_probe.rs": ("100644", "new")})
         self.assertEqual(ts.tree_hash(edited, {}), base)
-        other = dict(self.E, **{"rust/crates/sim-core/tests/practice_ability_probe.rs": ("100644", "new")})
+        other = dict(self.E, **{"code/rust/crates/sim-core/tests/practice_ability_probe.rs": ("100644", "new")})
         self.assertEqual(ts.tree_hash(other, {}), base)
-        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("rust/crates/sim-core/tests/adv_stage2_filters.rs"))
-        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("rust/crates/practice/tests/practice_x_probe.rs"))
+        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("code/rust/crates/sim-core/tests/adv_stage2_filters.rs"))
+        self.assertFalse(ts.RE_LIST_EDITED_TEST.match("code/rust/crates/practice/tests/practice_x_probe.rs"))
 
     def test_a_data_file_library_code_includes_is_in_the_hash(self):
         # embedded_new_input: a config the library embeds picks the file it reads, so editing it must make the manifest stale
-        sources = {"rust/crates/sim-core/src/lib.rs": 'const C: &str = include_str!("../../../../decklists/pool/retired/x.md");\n'}
+        sources = {"code/rust/crates/sim-core/src/lib.rs": 'const C: &str = include_str!("../../../../../decklists/pool/retired/x.md");\n'}
         base = ts.tree_hash(self.E, sources)
         edited = dict(self.E, **{"decklists/pool/retired/x.md": ("100644", "new")})
         self.assertNotEqual(ts.tree_hash(edited, sources), base)
         self.assertEqual(ts.tree_hash(edited, {}), ts.tree_hash(self.E, {}))  # not included: a plain list file
 
     def test_a_data_file_only_a_test_includes_is_not_in_the_hash(self):
-        sources = {"rust/crates/sim-core/tests/consumer.rs": 'const C: &str = include_str!("../../../../data/ownership.toml");\n'}
-        edited = dict(self.E, **{"data/ownership.toml": ("100644", "new")})
+        sources = {"code/rust/crates/sim-core/tests/consumer.rs": 'const C: &str = include_str!("../../../../data/ownership.toml");\n'}
+        edited = dict(self.E, **{"code/data/ownership.toml": ("100644", "new")})
         self.assertEqual(ts.tree_hash(edited, sources), ts.tree_hash(self.E, sources))
 
 
 class IncludedDataSelection(unittest.TestCase):
     """A data file library code includes selects every binary that links the library, and the canaries"""
-    LIB = {"rust/crates/sim-core/src/testkit.rs": 'let g = include_str!("../../../../decklists/pool/retired/x.md");\n',
-           "rust/crates/practice/src/main.rs": 'const T: &str = include_str!("../../../../tests/fixtures/cfg.txt");\n',
-           "rust/crates/practice/tests/uses.rs": 'let a = include_str!("../../../../decklists/JD/guide.md");\n'}
+    LIB = {"code/rust/crates/sim-core/src/testkit.rs": 'let g = include_str!("../../../../../decklists/pool/retired/x.md");\n',
+           "code/rust/crates/practice/src/main.rs": 'const T: &str = include_str!("../../../../tests/fixtures/cfg.txt");\n',
+           "code/rust/crates/practice/tests/uses.rs": 'let a = include_str!("../../../../../decklists/JD/guide.md");\n'}
 
     def test_a_library_include_selects_the_crate_its_dependents_and_the_canaries(self):
         got, _, _, why = pick(M("decklists/pool/retired/x.md"), head=self.LIB)
@@ -953,7 +953,7 @@ class IncludedDataSelection(unittest.TestCase):
         self.assertNotIn("cardgen/unrelated", got)
 
     def test_a_binary_crate_include_reaches_only_its_own_crate(self):
-        got, _, _, _ = pick(M("tests/fixtures/cfg.txt"), head=self.LIB)
+        got, _, _, _ = pick(M("code/tests/fixtures/cfg.txt"), head=self.LIB)
         self.assertIn("practice/commander_practice_fixture", got)
         self.assertNotIn("sim-core/pure_engine", got)
 
@@ -983,10 +983,10 @@ class Runner(unittest.TestCase):
         return rc, calls
 
     def test_a_failing_command_does_not_stop_the_others_and_the_result_is_nonzero(self):
-        rc, calls = self.run_plan({"first": 3}, [["first"], ["second"], ["scripts/cardgen", "ownership", "--check"]])
+        rc, calls = self.run_plan({"first": 3}, [["first"], ["second"], ["code/scripts/cardgen", "ownership", "--check"]])
         self.assertEqual(rc, 3)
-        self.assertEqual([c[0][0] for c in calls], ["first", "second", "scripts/cardgen"])
-        self.assertEqual(calls[0][1], os.path.join(ts.ROOT, "rust"))
+        self.assertEqual([c[0][0] for c in calls], ["first", "second", "code/scripts/cardgen"])
+        self.assertEqual(calls[0][1], os.path.join(ts.ROOT, "code", "rust"))
         self.assertEqual(calls[2][1], ts.ROOT)  # the ownership check runs from the repository root
 
     def test_a_late_failure_is_still_nonzero(self):
@@ -1066,99 +1066,99 @@ class RealGit(unittest.TestCase):
     def test_changes_and_contents(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            for p, t in [("data/decks.json", "{}"), ("rust/crates/sim-core/tests/a.rs", "fn a(){}")]:
+            for p, t in [("code/data/decks.json", "{}"), ("code/rust/crates/sim-core/tests/a.rs", "fn a(){}")]:
                 write(d, p, t)
             git("add", "-A")
             git("commit", "-q", "-m", "base")
             git("tag", "base")
-            write(d, "data/decks.json", '{"x": 1}')
+            write(d, "code/data/decks.json", '{"x": 1}')
             git("commit", "-q", "-am", "list change")
             repo = ts.GitRepo(d, "base", "HEAD")
-            self.assertEqual(repo.changes(), [("M", "data/decks.json", None)])
-            self.assertEqual(repo.read_head("data/decks.json"), '{"x": 1}')
-            self.assertEqual(repo.read_base("data/decks.json"), "{}")
-            self.assertIn("rust/crates/sim-core/tests/a.rs", repo.head_files())
-            write(d, "data/new.txt", "x")  # untracked: part of a work-tree diff
-            self.assertIn(("A", "data/new.txt", None), ts.GitRepo(d, "base").changes())
+            self.assertEqual(repo.changes(), [("M", "code/data/decks.json", None)])
+            self.assertEqual(repo.read_head("code/data/decks.json"), '{"x": 1}')
+            self.assertEqual(repo.read_base("code/data/decks.json"), "{}")
+            self.assertIn("code/rust/crates/sim-core/tests/a.rs", repo.head_files())
+            write(d, "code/data/new.txt", "x")  # untracked: part of a work-tree diff
+            self.assertIn(("A", "code/data/new.txt", None), ts.GitRepo(d, "base").changes())
             self.assertEqual(ts.decide(ts.GitRepo(d, "no-such-ref"), "/nonexistent", cap=False)["mode"], "full")
 
     def test_rust_sources_at_a_ref_and_in_the_working_tree(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            write(d, "rust/crates/sim-core/tests/user.rs", "include!(\"shared.rs\");\n")
-            write(d, "rust/crates/sim-core/tests/shared.rs", "pub fn v() -> i32 { 1 }\n")
-            write(d, "rust/target/junk.rs", "mod junk;\n")
-            write(d, "data/x.rs", "not under rust\n")
-            git("add", "rust/crates", "data")
+            write(d, "code/rust/crates/sim-core/tests/user.rs", "include!(\"shared.rs\");\n")
+            write(d, "code/rust/crates/sim-core/tests/shared.rs", "pub fn v() -> i32 { 1 }\n")
+            write(d, "code/rust/target/junk.rs", "mod junk;\n")
+            write(d, "code/data/x.rs", "not under rust\n")
+            git("add", "code/rust/crates", "code/data")
             git("commit", "-q", "-m", "base")
-            write(d, "rust/crates/sim-core/tests/untracked.rs", "mod shared;\n")
+            write(d, "code/rust/crates/sim-core/tests/untracked.rs", "mod shared;\n")
             at_ref = ts.GitRepo(d, "HEAD", "HEAD").rust_sources_head()
-            self.assertEqual(sorted(at_ref), ["rust/crates/sim-core/tests/shared.rs", "rust/crates/sim-core/tests/user.rs"])
-            self.assertEqual(at_ref["rust/crates/sim-core/tests/user.rs"], "include!(\"shared.rs\");\n")
+            self.assertEqual(sorted(at_ref), ["code/rust/crates/sim-core/tests/shared.rs", "code/rust/crates/sim-core/tests/user.rs"])
+            self.assertEqual(at_ref["code/rust/crates/sim-core/tests/user.rs"], "include!(\"shared.rs\");\n")
             tree = ts.GitRepo(d, "HEAD").rust_sources_head()
-            self.assertIn("rust/crates/sim-core/tests/untracked.rs", tree)
-            self.assertNotIn("rust/target/junk.rs", tree)
+            self.assertIn("code/rust/crates/sim-core/tests/untracked.rs", tree)
+            self.assertNotIn("code/rust/target/junk.rs", tree)
 
     def test_a_changed_included_file_is_full_through_real_git(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            write(d, "rust/crates/sim-core/tests/consumer.rs", "include!(\"shared_bits.rs\");\n")
-            write(d, "rust/crates/sim-core/tests/shared_bits.rs", "pub fn v() -> i32 { 1 }\n")
-            write(d, "rust/crates/sim-core/tests/standalone.rs", "#[test] fn t() {}\n")
+            write(d, "code/rust/crates/sim-core/tests/consumer.rs", "include!(\"shared_bits.rs\");\n")
+            write(d, "code/rust/crates/sim-core/tests/shared_bits.rs", "pub fn v() -> i32 { 1 }\n")
+            write(d, "code/rust/crates/sim-core/tests/standalone.rs", "#[test] fn t() {}\n")
             git("add", "-A")
             git("commit", "-q", "-m", "base")
-            write(d, "rust/crates/sim-core/tests/shared_bits.rs", "pub fn v() -> i32 { 2 }\n")
-            write(d, "rust/crates/sim-core/tests/standalone.rs", "#[test] fn t() { }\n")
+            write(d, "code/rust/crates/sim-core/tests/shared_bits.rs", "pub fn v() -> i32 { 2 }\n")
+            write(d, "code/rust/crates/sim-core/tests/standalone.rs", "#[test] fn t() { }\n")
             m, why = ts.classify(ts.GitRepo(d, "HEAD").changes(), ts.GitRepo(d, "HEAD"))
             self.assertEqual(m, "full")
             self.assertIn("shared_bits.rs", why)
-            git("checkout", "--", "rust/crates/sim-core/tests/shared_bits.rs")
+            git("checkout", "--", "code/rust/crates/sim-core/tests/shared_bits.rs")
             self.assertEqual(ts.classify(ts.GitRepo(d, "HEAD").changes(), ts.GitRepo(d, "HEAD"))[0], "list")
 
     def test_tree_hash_follows_the_engine_and_ignores_list_changes(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
-            write(d, "rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() {}\n")
-            write(d, "data/decks.json", "{}")
+            write(d, "code/rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
+            write(d, "code/rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() {}\n")
+            write(d, "code/data/decks.json", "{}")
             write(d, "decklists/x.md", "x\n")
             git("add", "-A")
             git("commit", "-q", "-m", "base")
             base = ts.GitRepo(d, "HEAD").tree_hash()
-            write(d, "data/decks.json", '{"a": 1}')
+            write(d, "code/data/decks.json", '{"a": 1}')
             write(d, "decklists/x.md", "y\n")
-            write(d, "rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() { }\n")
+            write(d, "code/rust/crates/sim-core/tests/practice_x_probe.rs", "#[test] fn t() { }\n")
             git("commit", "-q", "-am", "list change")
             self.assertEqual(ts.GitRepo(d, "HEAD").tree_hash(), base)
-            write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() { }\n")
+            write(d, "code/rust/crates/sim-core/src/lib.rs", "pub fn a() { }\n")
             git("commit", "-q", "-am", "engine change")
             self.assertNotEqual(ts.GitRepo(d, "HEAD").tree_hash(), base)
 
     def test_tree_hash_follows_git_modes_and_standalone_test_sources(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            write(d, "rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
-            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() {}\n")
-            write(d, "scripts/behavior", "#!/bin/sh\n")
+            write(d, "code/rust/crates/sim-core/src/lib.rs", "pub fn a() {}\n")
+            write(d, "code/rust/crates/sim-core/tests/t.rs", "#[test] fn t() {}\n")
+            write(d, "code/scripts/behavior", "#!/bin/sh\n")
             git("add", "-A")
             git("commit", "-q", "-m", "base")
             base = ts.GitRepo(d, "HEAD").tree_hash()
-            git("update-index", "--chmod=+x", "scripts/behavior")
+            git("update-index", "--chmod=+x", "code/scripts/behavior")
             git("commit", "-q", "-m", "mode only")
             moded = ts.GitRepo(d, "HEAD").tree_hash()
             self.assertNotEqual(moded, base)
-            write(d, "rust/crates/sim-core/tests/t.rs", "#[test] fn t() { }\n")
+            write(d, "code/rust/crates/sim-core/tests/t.rs", "#[test] fn t() { }\n")
             git("commit", "-q", "-am", "the test now reads more")
             self.assertNotEqual(ts.GitRepo(d, "HEAD").tree_hash(), moded)
 
     def test_the_default_base_is_the_merge_base(self):
         with tempfile.TemporaryDirectory() as d:
             git = git_repo(d)
-            write(d, "data/a.txt", "a")
+            write(d, "code/data/a.txt", "a")
             git("add", "-A")
             git("commit", "-q", "-m", "A")
             point = git("rev-parse", "HEAD")
-            write(d, "data/main-only.txt", "m")
+            write(d, "code/data/main-only.txt", "m")
             git("add", "-A")
             git("commit", "-q", "-m", "main moves on")
             git("update-ref", "refs/remotes/origin/main", "HEAD")
@@ -1169,7 +1169,7 @@ class RealGit(unittest.TestCase):
             self.assertEqual(ts.default_base(d), point)
             # a two-dot diff against origin/main would list main's own file, reversed
             self.assertEqual(ts.GitRepo(d, ts.default_base(d)).changes(), [("A", "decklists/mine.md", None)])
-            self.assertEqual([c[1] for c in ts.GitRepo(d, "origin/main").changes()], ["data/main-only.txt", "decklists/mine.md"])
+            self.assertEqual([c[1] for c in ts.GitRepo(d, "origin/main").changes()], ["code/data/main-only.txt", "decklists/mine.md"])
 
     def test_the_default_base_without_origin_main_falls_back_to_the_ref_name(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1180,10 +1180,10 @@ class RealGit(unittest.TestCase):
             self.assertEqual(ts.default_base(d), "origin/main")
 
 
-CI_FILE = os.path.join(HERE, "..", "..", ".github", "workflows", "ci.yml")
+CI_FILE = os.path.join(HERE, "..", "..", "..", ".github", "workflows", "ci.yml")
 FAKE_PYTHON = """#!%(py)s
 import json, os, sys
-if len(sys.argv) > 1 and sys.argv[1] == "scripts/test-select":
+if len(sys.argv) > 1 and sys.argv[1] == "code/scripts/test-select":
     with open(os.environ["CALLS"], "a") as f:
         f.write(" ".join(sys.argv[2:]) + "\\n")
     fake = os.environ.get("FAKE", "")
@@ -1245,7 +1245,7 @@ class CiSelectStep(unittest.TestCase):
         cls.m1 = git("rev-parse", "HEAD")
         git("update-ref", "refs/remotes/origin/main", cls.m1)
         git("checkout", "-q", "-b", "tool-scripts", cls.m0)
-        write(d, "scripts/test-select", "# edited\n")
+        write(d, "code/scripts/test-select", "# edited\n")
         git("add", "-A")
         git("commit", "-q", "-m", "T1")
         cls.t_scripts = git("rev-parse", "HEAD")
@@ -1357,12 +1357,12 @@ class CiSelectStep(unittest.TestCase):
     def test_the_reason_is_always_shown_in_list_mode_and_in_full_mode(self):
         r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic")
         self.assertIn("reason: every changed path is a list-only path (1 paths)", r.stdout)
-        r, output, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full", FAKE_REASON="rust/crates/x/src/a.rs: engine source")
-        self.assertIn("mode: full\nreason: rust/crates/x/src/a.rs: engine source", r.stdout)
+        r, output, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full", FAKE_REASON="code/rust/crates/x/src/a.rs: engine source")
+        self.assertIn("mode: full\nreason: code/rust/crates/x/src/a.rs: engine source", r.stdout)
         self.assert_full(output)
 
     def test_a_stale_manifest_is_annotated_as_a_warning(self):
-        stale = "manifest stale: run scripts/test-impact-gen"
+        stale = "manifest stale: run code/scripts/test-impact-gen"
         r, output, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_MODE="full", FAKE_REASON=stale)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("reason: " + stale, r.stdout)
@@ -1370,7 +1370,7 @@ class CiSelectStep(unittest.TestCase):
         self.assert_full(output)
 
     def test_other_reasons_are_not_warnings(self):
-        for reason in ("rust/crates/x/src/a.rs: engine source", "empty diff", "every changed path is a list-only path (1 paths)"):
+        for reason in ("code/rust/crates/x/src/a.rs: engine source", "empty diff", "every changed path is a list-only path (1 paths)"):
             with self.subTest(reason=reason):
                 r, _, _ = self.run_step(self.f1, "push", "refs/heads/topic", FAKE_REASON=reason)
                 self.assertNotIn("::warning::", r.stdout)
@@ -1436,7 +1436,7 @@ class CiSelectStep(unittest.TestCase):
         self.assertNotIn("pull_request.base.sha", text)
         self.assertNotIn("branch protection matches", text)
         self.assertIn("no required status checks", text)
-        self.assertIn("discover -s scripts/tests", text)
+        self.assertIn("discover -s code/scripts/tests", text)
 
     def test_the_workflow_is_valid_yaml(self):
         try:

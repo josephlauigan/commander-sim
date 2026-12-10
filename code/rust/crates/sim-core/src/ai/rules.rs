@@ -1,4 +1,4 @@
-//! --- phase4-rules: generic rule checks in the policy (`audit/phase4/rules-design.md`). Three guards, each one check
+//! --- phase4-rules: generic rule checks in the policy (`documents/audit/phase4/rules-design.md`). Three guards, each one check
 //! that covers every card with its pattern:
 //!
 //! - **followup**: a spell is not offered when a payment it commits p to can't be made: a pact's upkeep cost (all the
@@ -10,7 +10,7 @@
 //!   tutor p holds and can cast now.
 //!
 //! The switch `AI_RULES`: unset, empty or `1` all three for every AI player (the default since the stage 1 paired
-//! tests: all ten halves t1-t5 and all five JD decks tried level, `audit/recal/pairs-2026-10-31.md` section 3), `0`
+//! tests: all ten halves t1-t5 and all five JD decks tried level, `documents/audit/recal/pairs-2026-10-31.md` section 3), `0`
 //! none (the old play), or a list of guard names (`followup,tutored,combo`); `AI_RULES_DECKS=a,b` limits them to those
 //! decks' players (a paired test's half). With a guard off its calls return before they read the game, change it or
 //! draw a random number.

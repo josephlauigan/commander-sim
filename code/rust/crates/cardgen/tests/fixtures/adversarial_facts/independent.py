@@ -14,6 +14,13 @@ import unicodedata
 
 
 mode, root, artifacts = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+# the layout rule (sim_core::layout): the code root holds data/; it is root/code in the checkout, root itself in a flat
+# scratch tree. The audit folders are audit/ beside data/ (flat) or documents/audit/ beside code/ (the checkout).
+code = root / "code" if (root / "code" / "data").is_dir() else root
+if (code / "audit").is_dir():
+    audit_dir, audit_rel = code / "audit", "audit"
+else:
+    audit_dir, audit_rel = code.parent / "documents" / "audit", "documents/audit"
 
 
 def read(path):
@@ -30,8 +37,8 @@ def folded(text, lower=True):
     return result.lower().strip() if lower else result
 
 
-catalog = read(root / "data/knowledge/oracle.json")["cards"]
-decks = read(root / "data/decks.json")["mine"]
+catalog = read(code / "data/knowledge/oracle.json")["cards"]
+decks = read(code / "data/decks.json")["mine"]
 full_names, face_names = collections.defaultdict(list), collections.defaultdict(list)
 by_id = {c["oracle_id"]: c for c in catalog}
 for c in catalog:
@@ -55,7 +62,7 @@ for d in decks:
 rows = read(artifacts / "rows.json")
 by_row = {r["oracle_id"]: r for r in rows}
 assert len(rows) == len(catalog) == len(by_row), (len(rows), len(catalog), len(by_row))
-recorded = set().union(*(resolve(c["name"]) for c in read(root / "data/cards.json")["cards"]))
+recorded = set().union(*(resolve(c["name"]) for c in read(code / "data/cards.json")["cards"]))
 
 
 def findings_reference():
@@ -71,8 +78,8 @@ def findings_reference():
     found = collections.defaultdict(dict)
     files = []
     for d in decks:
-        rel = f"audit/{d['key']}/FINDINGS.md"
-        file = root / rel
+        rel = f"{audit_rel}/{d['key']}/FINDINGS.md"
+        file = audit_dir / d["key"] / "FINDINGS.md"
         if not file.exists():
             continue
         lines = file.read_text().splitlines()

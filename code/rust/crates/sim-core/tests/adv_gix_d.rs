@@ -1263,8 +1263,8 @@ fn person_scry_answering_zero_keeps_the_old_order() {
 fn adv_the_engine_document_names_the_below_full_cards_and_the_two_full_auto_cards() {
     // Engine statuses live in documents/engine-support.md, not in the deck guide (JD, 2026-12-03).
     // Drana left the list on 2026-12-06; the section names the six cards below Full (Volrath's Stronghold joined 2026-12-07) and the two Full-auto cards.
-    let root = sim_core::testkit::data_dir().parent().unwrap().to_path_buf();
-    let doc = std::fs::read_to_string(root.join("documents/engine-support.md")).unwrap();
+    let code = sim_core::layout::code_root_of_data(&sim_core::testkit::data_dir());
+    let doc = std::fs::read_to_string(sim_core::layout::documents(&code).join("engine-support.md")).unwrap();
     let text = doc.split("\n## Gix\n").nth(1).unwrap().split("\n## ").next().unwrap();
     assert!(text.contains("Varragoth, Bloodsky Sire (Partial)"), "the status line");
     assert!(text.contains("Volrath's Stronghold (Partial"), "the Stronghold line");
@@ -1274,7 +1274,7 @@ fn adv_the_engine_document_names_the_below_full_cards_and_the_two_full_auto_card
     );
     assert!(!text.contains("Drana"), "Drana is not in the list any more");
     assert!(text.contains("Grave Pact and Fleshbag Marauder"), "the two Full-auto cards are named");
-    let guide = std::fs::read_to_string(root.join("decklists/JD/gix_discard.md")).unwrap();
+    let guide = std::fs::read_to_string(sim_core::layout::decklists(&code).join("JD/gix_discard.md")).unwrap();
     assert!(!guide.contains("Approximate") && !guide.contains("Full-auto"), "the deck guide carries no engine status");
 }
 

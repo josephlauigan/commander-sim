@@ -345,7 +345,7 @@ fn heroic_intervention_saves_prayer_but_flawless_maneuver_does_not() {
 
 #[test]
 fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
-    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let d = deck("emiel");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();

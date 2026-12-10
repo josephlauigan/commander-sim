@@ -1,5 +1,5 @@
 //! What the repository knows about a catalog card besides its Oracle text (phase 4 of documents/card-knowledge.md):
-//! the engine's model status, which of JD's decks play it, and what the `audit/<deck>/FINDINGS.md` files say about it.
+//! the engine's model status, which of JD's decks play it, and what the `documents/audit/<deck>/FINDINGS.md` files say about it.
 //! `find` (JSON rows, `--full`, the `--status` and `--in-deck` filters), the digest (`m:`, `d:`, `k:` flags) and the
 //! map read the same [`Facts`], so they cannot disagree.
 //!
@@ -11,7 +11,7 @@
 //!   deck plays it. A card with no engine record has no status: it is never guessed, and never `Full`.
 //! * **Deck usage**: a card is in a deck of `data/decks.json` `mine` when its list or its commanders name it (by
 //!   folded name or face name, [`Index::lookup`]; basic lands included). One bit per deck.
-//! * **Findings**: a line of `audit/<key>/FINDINGS.md` of a deck of `mine` mentions a card when the card's full name or
+//! * **Findings**: a line of `documents/audit/<key>/FINDINGS.md` of a deck of `mine` mentions a card when the card's full name or
 //!   any face name occurs word-bounded and case-sensitive (the catalog spelling or its accent-folded spelling). A name
 //!   of 4 characters or fewer (`Opt`) only counts inside `**...**`, in a backtick span or on a `=>` swap line, so
 //!   `Option` never mentions `Opt`.
@@ -22,6 +22,7 @@ use crate::digest::{self, Context};
 use crate::export::Inputs;
 use crate::knowledge::{FindError, Index, fold, fold_case};
 use crate::map::load_mine;
+use sim_core::layout;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// the longest `text` and `heading` of a finding, in characters
@@ -35,7 +36,7 @@ pub const STATUS_WORDS: [&str; 7] = ["full", "full-auto", "approximate", "partia
 /// One line of a `FINDINGS.md` that mentions a card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
-    /// the file, relative to the repository: `audit/<deck key>/FINDINGS.md`
+    /// the file, relative to the repository: `documents/audit/<deck key>/FINDINGS.md`
     pub file: String,
     /// the line number, from 1
     pub line: usize,
@@ -143,7 +144,7 @@ impl Facts {
                 }
             }
         }
-        let (findings, files) = read_findings(&project.root, &keys, index)?;
+        let (findings, files) = read_findings(project, &keys, index)?;
         Ok(Facts { engine: Engine::default(), letters: Context::letters(&keys), keys, deck_bits, findings, files })
     }
 
@@ -470,16 +471,17 @@ fn cut(s: &str) -> String {
     s.chars().take(TEXT_CHARS).collect()
 }
 
-/// reads `audit/<key>/FINDINGS.md` of each deck key that has one
+/// reads `documents/audit/<key>/FINDINGS.md` (an `audit` folder beside `data/` in a flat scratch tree) of each deck
+/// key that has one; the file names it returns are relative to the repository root
 fn read_findings(
-    root: &std::path::Path,
+    project: &Project,
     keys: &[String],
     index: &Index,
 ) -> Result<(HashMap<u32, Vec<Finding>>, Vec<String>), String> {
     let mut texts: Vec<(String, String)> = vec![];
     for k in keys {
-        let rel = format!("audit/{k}/FINDINGS.md");
-        let path = root.join(&rel);
+        let path = project.audit().join(k).join("FINDINGS.md");
+        let rel = layout::display_rel(&project.root, &path);
         match std::fs::read_to_string(&path) {
             Ok(t) => texts.push((rel, t)),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}

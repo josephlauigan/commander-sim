@@ -27,7 +27,7 @@ fn scratch(name: &str) -> Project {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&real.join("data"), &root.join("data"));
-    copy_dir(&real.join("decklists"), &root.join("decklists"));
+    copy_dir(&sim_core::layout::decklists(&real), &root.join("decklists"));
     copy_dir(&real.join("tests/fixtures"), &root.join("tests/fixtures"));
     Project::new(root)
 }
@@ -169,13 +169,13 @@ fn the_audit_runs_on_the_scratch_data() {
 #[test]
 fn a_pool_deck_with_two_commanders_carries_both() {
     let real = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let d = cardgen::decks::load_pool_deck(&real.join("decklists/pool/t6-cedh/kraum-tymna-blue-breach-midrange.md"))
-        .unwrap();
+    let t6 = sim_core::layout::decklists(&real).join("pool/t6-cedh");
+    let d = cardgen::decks::load_pool_deck(&t6.join("kraum-tymna-blue-breach-midrange.md")).unwrap();
     assert_eq!(d.tier, "t6");
     assert_eq!(d.commander, "Kraum, Ludevic's Opus");
     assert_eq!(d.commander2.as_deref(), Some("Tymna the Weaver"));
     // a single commander, and a double-faced one, stay whole
-    let d = cardgen::decks::load_pool_deck(&real.join("decklists/pool/t6-cedh/sisay-legends-toolbox.md")).unwrap();
+    let d = cardgen::decks::load_pool_deck(&t6.join("sisay-legends-toolbox.md")).unwrap();
     assert_eq!((d.commander.as_str(), d.commander2), ("Sisay, Weatherlight Captain", None));
     // the exported decks.json lists both for the pair, and the seat's colours are their union
     let decks: serde_json::Value =

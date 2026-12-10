@@ -870,7 +870,7 @@ fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips
 // --- generic-paths (2026-11-01): the answers to an attack and the taps before another player's combat, for any
 // deck holding the cards. They were the galadriel deck's hand AI (`brain::attack_response`, `stack::step_priority`),
 // deleted with it, which left these cards no way to be used on another player's turn
-// (`audit/phase4/generic-paths-2026-11-01.md`).
+// (`documents/audit/phase4/generic-paths-2026-11-01.md`).
 
 /// Errant Doomsayers and Whipcorder, before another player's combat (q is not the active player): tap the creature
 /// of the active player that would attack hardest (power 3 or more, able to attack now; Doomsayers: toughness 2 or

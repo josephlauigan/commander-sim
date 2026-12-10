@@ -1,4 +1,4 @@
-//! Phase 3 PR 5: exiled cards are objects (`engine/exile.rs`, design in `audit/phase3/exile-design.md`). A card that
+//! Phase 3 PR 5: exiled cards are objects (`engine/exile.rs`, design in `documents/audit/phase3/exile-design.md`). A card that
 //! leaves exile and is exiled again is a new object (rule 400.7): "until ~ leaves" returns only the object it exiled,
 //! a silver counter stays with its object, and "you may play it this turn" ends with that turn.
 

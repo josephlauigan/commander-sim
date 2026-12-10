@@ -1,4 +1,4 @@
-//! Tier 6 combo shortcuts for JD's Godo, Bandit Warlord deck (audit/t6/godo-bandit-warlord/SPEC.md, win lines 1, 2, 3,
+//! Tier 6 combo shortcuts for JD's Godo, Bandit Warlord deck (documents/audit/t6/godo-bandit-warlord/SPEC.md, win lines 1, 2, 3,
 //! 5 and 6), as `combos::Combo`s with declared steps (`combos::Step`): each step has the answer window that fits it,
 //! and an answered step stops the combo (Godo stays out; the AI may try another line later).
 //!

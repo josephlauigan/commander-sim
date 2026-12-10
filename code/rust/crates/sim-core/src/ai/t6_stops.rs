@@ -1,5 +1,5 @@
 //! The switch `AI_T6STOPS` (Tier 6 fix 2, 2026-11-02): fixes to Tier 6 combo attempts that stopped without any card
-//! stopping them (`audit/t6-stops/trace-2026-11-02.md`). Unset, empty or anything but `0`: on (the default).
+//! stopping them (`documents/audit/t6-stops/trace-2026-11-02.md`). Unset, empty or anything but `0`: on (the default).
 //! `AI_T6STOPS=0`: today's play, byte for byte. Read like `AI_SEARCH_B` / `AI_RULES`.
 //!
 //! What it changes (each only for a Tier 6 player going for a combo):

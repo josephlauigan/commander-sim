@@ -1165,7 +1165,7 @@ const PROTECTORS: [Protector; 32] = [
     ("Ghostly Flicker", Where::Hand, Some((2, "U")), How::Blink, Scope::One, false),
     // --- generic-paths (2026-11-01): the protection cards only a deleted hand AI used (galadriel: Formation, Make a
     // Stand, Rootborn Defenses, Eerie Interlude; thrasios: Blossoming Defense; sauron: Slip Out the Back, Not of This
-    // World; alela: Angelic Shield), for any deck holding them (`audit/phase4/generic-paths-2026-11-01.md`)
+    // World; alela: Angelic Shield), for any deck holding them (`documents/audit/phase4/generic-paths-2026-11-01.md`)
     ("Unbreakable Formation", Where::Hand, Some((2, "W")), How::Indes, Scope::Creatures, false),
     ("Make a Stand", Where::Hand, Some((2, "W")), How::Indes, Scope::Creatures, false),
     ("Rootborn Defenses", Where::Hand, Some((2, "W")), How::Indes, Scope::Creatures, false),

@@ -62,11 +62,14 @@
 # needs: bash, git, cargo, flock, jq, curl, systemd-run, ss, timeout. Optional: notify-send.
 set -euo pipefail
 
+. "$(dirname "${BASH_SOURCE[0]}")/layout.sh"
+
 # ------------------------------------------------------------------------------------------------ configuration
 
 HOME_DIR="${HOME:-}"
 MAIN="${KNOWLEDGE_MAIN:-${HOME_DIR:+$HOME_DIR/projects/commander-sim}}"
-OUT="${KNOWLEDGE_OUT:-${MAIN:+$MAIN/data/knowledge}}"
+MAIN_CODE="${MAIN:+$(layout_code_root "$MAIN")}"
+OUT="${KNOWLEDGE_OUT:-${MAIN_CODE:+$MAIN_CODE/data/knowledge}}"
 if [[ -n ${KNOWLEDGE_CACHE:-} ]]; then
   CACHE="$KNOWLEDGE_CACHE"
 elif [[ -n ${XDG_CACHE_HOME:-} ]]; then
@@ -77,15 +80,26 @@ else
   CACHE=""
 fi
 REPO="${KNOWLEDGE_REPO:-${CACHE:+$CACHE/repo}}"
+REPO_CODE="${REPO:+$(layout_code_root "$REPO")}"
+TARGET_EXPLICIT=${CARGO_TARGET_DIR:+1}
 REF="${KNOWLEDGE_REF:-origin/main}"
 SKIP_FETCH="${KNOWLEDGE_SKIP_FETCH:-0}"
 if [[ -n ${CARGO_TARGET_DIR:-} ]]; then
   TARGET_DIR="$CARGO_TARGET_DIR"
 else
-  TARGET_DIR="${REPO:+$REPO/rust/target}"
+  TARGET_DIR="${REPO:+$REPO_CODE/rust/target}"
 fi
 if [[ -n $TARGET_DIR ]]; then export CARGO_TARGET_DIR="$TARGET_DIR"; fi
 CARDGEN="${KNOWLEDGE_CARDGEN:-${TARGET_DIR:+$TARGET_DIR/release/cardgen}}"
+# Reset can switch a flat clone to the split layout. Preserve explicit binary/target overrides.
+resolve_repo_layout() {
+  REPO_CODE=$(layout_code_root "$REPO")
+  if [[ -z $TARGET_EXPLICIT ]]; then
+    TARGET_DIR=$REPO_CODE/rust/target
+    export CARGO_TARGET_DIR="$TARGET_DIR"
+    CARDGEN="${KNOWLEDGE_CARDGEN:-$TARGET_DIR/release/cardgen}"
+  fi
+}
 CARGO_LOCK="${KNOWLEDGE_CARGO_LOCK:-/tmp/cargo-heavy.lock}"
 NO_SCOPE="${KNOWLEDGE_NO_SCOPE:-0}"
 DATE="${KNOWLEDGE_DATE:-$(date +%F)}"
@@ -152,7 +166,7 @@ need_cardgen() {
     note "no cardgen binary at $CARDGEN (stage 1 failed or has not run)"
     return 10
   fi
-  if [[ ! -d $REPO/data ]]; then
+  if [[ ! -d $REPO_CODE/data ]]; then
     note "no repository clone at $REPO (stage 1 failed or has not run)"
     return 10
   fi
@@ -530,6 +544,7 @@ stage_fetch_build() {
     }
     git -C "$REPO" clean -fdq
   fi
+  resolve_repo_layout
   if [[ -n ${KNOWLEDGE_CARDGEN:-} ]]; then
     [[ -x $KNOWLEDGE_CARDGEN ]] || {
       note "KNOWLEDGE_CARDGEN=$KNOWLEDGE_CARDGEN is not executable"
@@ -541,7 +556,7 @@ stage_fetch_build() {
   local extra=()
   read -ra extra <<<"${KNOWLEDGE_CARGO_ARGS:-}"
   local built=0
-  (cd "$REPO/rust" && flock -w "${KNOWLEDGE_CARGO_LOCK_WAIT:-3600}" -E 200 "$CARGO_LOCK" "${SCOPE[@]}" cargo build --release -p cardgen "${extra[@]}") || built=$?
+  (cd "$REPO_CODE/rust" && flock -w "${KNOWLEDGE_CARGO_LOCK_WAIT:-3600}" -E 200 "$CARGO_LOCK" "${SCOPE[@]}" cargo build --release -p cardgen "${extra[@]}") || built=$?
   if ((built == 200)); then
     note "heavy lock busy: $CARGO_LOCK was not free within ${KNOWLEDGE_CARGO_LOCK_WAIT:-3600}s; the previous binary stays in use"
     return 1
@@ -726,7 +741,7 @@ stage_llm() {
 
 stage_map_digest() {
   if ((DRY)); then
-    echo "  in staging: cardgen map; cardgen digest --deck KEY for every deck of mine in $REPO/data/decks.json;"
+    echo "  in staging: cardgen map; cardgen digest --deck KEY for every deck of mine in $REPO_CODE/data/decks.json;"
     echo "  only when all succeeded, rename them into $OUT"
     return 0
   fi
@@ -736,7 +751,7 @@ stage_map_digest() {
     return 10
   }
   local keys key n=0 failed=() s
-  keys="$(jq -r '.mine | if type == "array" then .[] | (.key // error("a deck without a key")) else error("mine is not an array") end' "$REPO/data/decks.json" 2>&1)" || {
+  keys="$(jq -r '.mine | if type == "array" then .[] | (.key // error("a deck without a key")) else error("mine is not an array") end' "$REPO_CODE/data/decks.json" 2>&1)" || {
     note "decks.json: cannot read the decks of mine: $(tail -n 1 <<<"$keys" | cut -c1-160)"
     return 1
   }
@@ -816,7 +831,7 @@ stage_report() {
   done < <(find "$OUT/reports" -maxdepth 1 -type f ! -name '[0-9][0-9][0-9][0-9]-*' -print0 2>/dev/null)
   local args=(weekly-report --date "$DATE" --commit "$(commit_of_repo)" --stages "$STAGES_FILE" --llm-log "$RUN_DIR/llm.log" --out "$staged")
   if [[ -f $CACHE/roles.before.json ]]; then args+=(--roles-before "$CACHE/roles.before.json"); fi
-  if [[ -x $CARDGEN && -d $REPO/data ]] && KDIR=$s cg "${args[@]}" && produced "$staged"; then
+  if [[ -x $CARDGEN && -d $REPO_CODE/data ]] && KDIR=$s cg "${args[@]}" && produced "$staged"; then
     return 0
   fi
   echo "cardgen weekly-report did not run: writing the short report" >&2
@@ -859,6 +874,7 @@ run_stage() {
     kill -0 "$STAGE_PID" 2>/dev/null || break
   done
   STAGE_PID=""
+  if [[ $name == fetch-build ]]; then resolve_repo_layout; fi
   # publication: all of a stage's outputs only after the whole stage succeeded (the LLM stage's finished rows always)
   local pub=0
   case $name in

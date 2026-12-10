@@ -157,7 +157,7 @@ const OPTS: [Opt; 40] = [
     ),
     opt("--fit-scope", false, &["shared", "deck"], "", "with --fit: one style for the whole tier (shared, the default) or one per deck"),
     opt("--fit-gens", false, &[], "N", "with --fit: generations to run (default 15)"),
-    opt("--fit-out", false, &[], "FILE", "with --fit: where to write the knobs (default audit/realism/fit/<tier>-<scope>.toml)"),
+    opt("--fit-out", false, &[], "FILE", "with --fit: where to write the knobs (default documents/audit/realism/fit/<tier>-<scope>.toml)"),
     opt("--fit-stats", false, &[], "LIST", "with --fit: score only these statistics (comma-separated keys, e.g. seat1_win,seat4_win); default every target"),
     opt(
         "--knobs",

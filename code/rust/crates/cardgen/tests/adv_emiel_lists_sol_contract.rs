@@ -259,7 +259,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
 
 #[test]
 fn guide_package_member_totals_match_the_declared_counts() {
-    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let section = guide.split("### The packages").nth(1).unwrap().split("### How the deck wins").next().unwrap();
     let mut total = 0;
     for line in section.lines().filter(|l| l.starts_with("- **")) {
@@ -294,7 +294,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
     let elves =
         mana_names.iter().filter(|n| c[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Elf")).count();
     assert_eq!(elves, 6);
-    let findings = include_str!("../../../../audit/emiel/FINDINGS.md");
+    let findings = include_str!("../../../../../documents/audit/emiel/FINDINGS.md");
     assert!(
         !findings.contains("nine mana creatures, eight of them Elves"),
         "FINDINGS claims eight of nine mana creatures are Elves; cache and ramp package show six"
@@ -315,7 +315,7 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seve
         })
         .collect();
     assert_eq!(elves.len(), 7, "{elves:?}");
-    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (15):**");
     assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
@@ -333,7 +333,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     for n in ["Elder Gargaroth", "Path to Exile"] {
         assert!(!d.cards.iter().any(|x| x == n), "{n} left the list");
     }
-    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (8):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima"));
@@ -374,7 +374,7 @@ fn guide_does_not_treat_eldrazi_token_mana_as_sweeper_proof() {
     cast::resolve(&mut g, p1, deluge, &Ctx { x: 1, ..Ctx::default() }, "hand").unwrap();
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 0);
-    let guide = include_str!("../../../../decklists/JD/emiel_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     assert!(
         !guide.contains("Cultivate and the Eldrazi tokens are the part of the mana a sweeper does not take"),
         "guide line 92 promises token mana survives exile/-X/-X/bounce sweepers; Toxic Deluge X=1 removes both Scions"

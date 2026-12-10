@@ -1,4 +1,4 @@
-//! `AI_T6STOPS` (Tier 6 fix 2, `audit/t6-stops/trace-2026-11-02.md`): attempts that stopped with no card to blame.
+//! `AI_T6STOPS` (Tier 6 fix 2, `documents/audit/t6-stops/trace-2026-11-02.md`): attempts that stopped with no card to blame.
 //! Seat 0 is the Tier 6 deck (Kraum/Tymna), seat 1 the table.
 
 use sim_core::ai::t6_stops;

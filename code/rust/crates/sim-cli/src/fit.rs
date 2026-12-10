@@ -378,8 +378,12 @@ pub fn run(sim: &Sim, a: &Args) -> Result<(), String> {
     for (d, &u) in ds.iter().zip(&best_u) {
         println!("    {:<44} {:>7.3}  (start {:.3})", d.name, d.from_unit(u), d.base);
     }
-    let out = a.fit_out.clone().unwrap_or_else(|| format!("audit/realism/fit/{tier}-{}.toml", a.fit_scope));
-    let path = if std::path::Path::new(&out).is_absolute() { std::path::PathBuf::from(&out) } else { root.join(&out) };
+    // the default is `documents/audit/realism/fit/<tier>-<scope>.toml`; a relative --fit-out is relative to the repository
+    let path = match &a.fit_out {
+        Some(out) if std::path::Path::new(out).is_absolute() => std::path::PathBuf::from(out),
+        Some(out) => sim_core::layout::repo_root(&root).join(out),
+        None => sim_core::layout::audit(&root).join("realism").join("fit").join(format!("{tier}-{}.toml", a.fit_scope)),
+    };
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }

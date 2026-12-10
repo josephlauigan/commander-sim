@@ -10,6 +10,8 @@
 set -e
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
+. "$ROOT/scripts/layout.sh"
+ROOT=$(layout_code_root "$ROOT")
 export PATH="$HOME/.cargo/bin:$PATH"
 cd "$ROOT/rust"
 # from rust/, so the targets go to the toolchain rust/rust-toolchain.toml pins (not the default one)
@@ -35,7 +37,7 @@ cp "$D/cards.json" "$D/decks.json" "$D/my_decks.toml" "$D/scryfall_cache.json" A
 cp -R "$D/printings" AppData/data/printings
 if [ -d "$D/images" ]; then cp -R "$D/images" AppData/data/images; fi
 # decklists without the retired decks (the Briefcase app left them out too)
-rsync -a --exclude 'retired/' --exclude '*.tmp' "$ROOT/decklists/" AppData/decklists/
+rsync -a --exclude 'retired/' --exclude '*.tmp' "$(layout_sibling "$ROOT" decklists)/" AppData/decklists/
 cp -R "$ROOT/rust/crates/practice/static/." AppData/static/
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 NOW="$(date +%Y-%m-%dT%H:%M:%S)"

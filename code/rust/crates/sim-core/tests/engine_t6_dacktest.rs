@@ -1,5 +1,5 @@
 //! Engine feature `dacktest` (plan row 19): a resolved Dack Fayden's first flip, decided from the 35-pile table
-//! (impls/t6_combos_t6.rs, "Dack: the first flip"; audit/t6/dack-fayden-white-stax/SPEC.md "First-flip trace").
+//! (impls/t6_combos_t6.rs, "Dack: the first flip"; documents/audit/t6/dack-fayden-white-stax/SPEC.md "First-flip trace").
 //! Seat 0 plays the Dack deck, seats 1-3 are the table.
 
 use sim_core::ids::PlayerId;

@@ -2,7 +2,7 @@
 
 ## Scope
 
-These instructions apply to the entire repository. The current implementation is the Rust workspace in `rust/`.
+These instructions apply to the entire repository. The current implementation is the Rust workspace in `code/rust/`.
 Read `README.md` for the product and command overview, then use the task-specific documents linked below instead of
 guessing at simulator behavior.
 
@@ -21,8 +21,8 @@ use the available copies.
 
 Four rules must never be missed: ask the user for approval before starting work, keep swap and package
 explanations enabled for deck decisions, simulate each owned deck only against its matched tiers in
-`data/my_decks.toml`, and answer any card, commander, deck, strategy, package or buy question from the card knowledge
-base (`scripts/cardgen`), not from memory, ending with a `KB:` line. Details appear in the rules below.
+`code/data/my_decks.toml`, and answer any card, commander, deck, strategy, package or buy question from the card knowledge
+base (`code/scripts/cardgen`), not from memory, ending with a `KB:` line. Details appear in the rules below.
 
 ## Codex model policy
 
@@ -85,40 +85,40 @@ Opus 5.5 as advisor and final reviewer and Haiku 5.5 for searches and lookups; t
   code 137 is a memory failure, not a flaky test.
 - Preserve unrelated user changes and untracked files. Never clean or rewrite broad parts of the tree to make a
   focused change.
-- Work from the repository root unless a command below explicitly uses `rust/` as its working directory.
+- Work from the repository root unless a command below explicitly uses `code/rust/` as its working directory.
 - Prefer deterministic, seed-controlled comparisons. Do not present simulation output as real-world win-rate
   prediction.
 
 ## Repository map
 
-- `rust/crates/sim-core/`: game engine, rules, AI, card implementations, and shared test support.
-- `rust/crates/sim-cli/`: the `commander-sim` simulation and analysis CLI.
-- `rust/crates/practice/`: browser/terminal practice mode and its HTTP server.
-- `rust/crates/cardgen/`: card/deck data generation, validation, audits, and deck editing.
-- `data/`: hand-edited card/deck sources, plans, realism targets, knobs, caches, and generated JSON.
+- `code/rust/crates/sim-core/`: game engine, rules, AI, card implementations, and shared test support.
+- `code/rust/crates/sim-cli/`: the `commander-sim` simulation and analysis CLI.
+- `code/rust/crates/practice/`: browser/terminal practice mode and its HTTP server.
+- `code/rust/crates/cardgen/`: card/deck data generation, validation, audits, and deck editing.
+- `code/data/`: hand-edited card/deck sources, plans, realism targets, knobs, caches, and generated JSON.
 - `decklists/`: JD's decks, opponent pools (retired lists in `pool/retired/`), and changelogs.
 - `documents/`: current architecture and workflow documentation. `documents/archive/` is historical.
-- `audit/`: simulation evidence and each deck's living findings.
-- `ios-shell/`: native iPad shell around the Rust practice server.
+- `documents/audit/`: simulation evidence and each deck's living findings.
+- `code/ios-shell/`: native iPad shell around the Rust practice server.
 
 Read these references for task-specific work:
 
 - Engine and architecture: `documents/how-it-works.md`
-- Cards and generated data: `documents/cards.md` and `rust/crates/cardgen/README.md`
+- Cards and generated data: `documents/cards.md` and `code/rust/crates/cardgen/README.md`
 - Deck comparisons: `documents/testing-decks.md`
 - Realism work: `documents/realism.md`
 - Practice mode: `documents/practice-mode.md`
-- Rust workspace: `rust/README.md`
+- Rust workspace: `code/rust/README.md`
 
 ## Build, format, and test
 
-**Disk space** (JD, 2026-11-23: the root volume filled and halted builds): every worktree has its own `rust/target`
+**Disk space** (JD, 2026-11-23: the root volume filled and halted builds): every worktree has its own `code/rust/target`
 (40-90 GB). Run `df -BG --output=avail /` before creating a worktree or building; under 150 GB free, do not build:
 report it. Delete a `CARGO_TARGET_DIR`, cache or scratch directory you created when your work ends; never delete another
 worktree's or session's files. "No space left on device", an empty or truncated log, or exit 101 with no counts is not a
 test result: report it and re-run once space is freed. The full rule is in CLAUDE.md ("Keep the drive from filling").
 
-The workspace uses Rust edition 2024 and the toolchain pinned by `rust/rust-toolchain.toml`. `rust/Cargo.lock` is
+The workspace uses Rust edition 2024 and the toolchain pinned by `code/rust/rust-toolchain.toml`. `code/rust/Cargo.lock` is
 committed and must remain authoritative.
 
 From the repository root:
@@ -129,7 +129,7 @@ make test
 eval "$(make -s env)"
 ```
 
-For a focused check, run Cargo from `rust/` and use release mode, for example:
+For a focused check, run Cargo from `code/rust/` and use release mode, for example:
 
 ```sh
 cargo test --release -p sim-core
@@ -147,9 +147,9 @@ cargo test --release -p sim-cli realism
 
 ## Data and generated artifacts
 
-- `data/cards.json` and `data/decks.json` are generated by `cardgen export`. Edit their sources, not the generated
+- `code/data/cards.json` and `code/data/decks.json` are generated by `cardgen export`. Edit their sources, not the generated
   JSON directly, then regenerate and include the resulting JSON changes.
-- Card sources include `data/carddb.txt`, `data/card_overrides.toml`, `data/audit.toml`, the Scryfall cache, Rust card
+- Card sources include `code/data/carddb.txt`, `code/data/card_overrides.toml`, `code/data/audit.toml`, the Scryfall cache, Rust card
   implementations, and decklists. See `documents/cards.md` before changing the card pipeline.
 - The test `export_matches_committed_files` detects stale generated JSON.
 - Prefer `cardgen deck <key> <list> --dry-run` before applying a full deck list. When a deck change is accepted, use
@@ -162,15 +162,15 @@ cargo test --release -p sim-cli realism
 (JD, 2026-12-08: the tree held about 3,000 run dumps and finished briefs that git history already keeps.)
 
 - Raw output of a run stays untracked: `analyze-*.txt`, `pkg-*.txt`, `*.rc`, `*.err`, `nohup*.txt`, logs,
-  `progress.log`, `*.tsv.gz` and `*.jsonl` dumps. Write it under the main checkout's `data/saves/<date>-<deck>/`
+  `progress.log`, `*.tsv.gz` and `*.jsonl` dumps. Write it under the main checkout's `code/data/saves/<date>-<deck>/`
   (gitignored, and outside any worktree, so removing a worktree never deletes it). Not `/tmp/handoff/`: that is
-  cleaned when a PR merges. `audit/<deck>/FINDINGS.md` carries what is worth keeping: date, command, result and noise
+  cleaned when a PR merges. `documents/audit/<deck>/FINDINGS.md` carries what is worth keeping: date, command, result and noise
   band, the summary numbers inline, and why. Its pointer to the raw output is a local path and may go stale.
-- What may be committed under `audit/`: `FINDINGS.md`, `README.md`, `SPEC.md`, design and report `.md` files, and an
+- What may be committed under `documents/audit/`: `FINDINGS.md`, `README.md`, `SPEC.md`, design and report `.md` files, and an
   input that a command rereads (a fitted knobs file, a plan). Add such a file with `git add -f` if a pattern in
   `.gitignore` catches it.
-- Briefs, handoffs and reports of finished agent tasks are removed from `rust/agents/` when their PR merges; the PR
-  text and `decklists/CHANGELOG.md` are the record. `rust/agents/` keeps the `*RULES.md` files and the live briefs. A
+- Briefs, handoffs and reports of finished agent tasks are removed from `code/rust/agents/` when their PR merges; the PR
+  text and `decklists/CHANGELOG.md` are the record. `code/rust/agents/` keeps the `*RULES.md` files and the live briefs. A
   source comment that cites a brief keeps it alive until the comment is changed. A swap proposal or design doc under
   `documents/` goes the same way once its PR merges, unless data, source, a ledger or a rule file still cites it.
 - Removed files stay in git history: `git log --diff-filter=D -- <path>`, then `git show <commit>^:<path>`.
@@ -179,8 +179,8 @@ cargo test --release -p sim-cli realism
 
 - Use the loose interaction profile, which is the CLI default. Do not use conservative or multi-profile comparisons
   unless the user explicitly asks.
-- Simulate each owned deck only against the tiers currently listed for it in `data/my_decks.toml` (also exported to
-  `data/decks.json`). Use `--pool all` for all of that deck's tiers. Use `--any-tier` only when the user explicitly
+- Simulate each owned deck only against the tiers currently listed for it in `code/data/my_decks.toml` (also exported to
+  `code/data/decks.json`). Use `--pool all` for all of that deck's tiers. Use `--any-tier` only when the user explicitly
   requests an off-tier experiment.
 - Label aggregate results with the tiers included. Report one result per tier when that distinction matters.
 - Use adaptive AI for a quick directional check and the default look-ahead AI for final claims unless the task says
@@ -188,7 +188,7 @@ cargo test --release -p sim-cli realism
 - Keep the paired explain breakdown enabled for `--swap` and package tests. Do not pass `--no-explain` for a deck
   decision. This includes incoming cards' model status and the paired drawn / cast / stuck-in-hand and game-shape
   breakdown. Keep preflight enabled unless diagnosing the preflight itself.
-- After every swap or package run, and every other substantive deck run, update `audit/<deck>/FINDINGS.md` with the
+- After every swap or package run, and every other substantive deck run, update `documents/audit/<deck>/FINDINGS.md` with the
   date, exact command, result and noise band, the summary numbers, where the raw output is kept (a local, untracked
   path), strengths and weaknesses, and what was tried and why it helped or not. Tell JD the why along with the number.
 - Interpret paired differences against their reported noise band. Treat an effect inside the band as no clear
@@ -201,7 +201,7 @@ Before proposing, modeling, testing, or recommending a card swap, verify and rep
 3. The outgoing card is in the current deck list.
 4. The incoming card's model status and any known approximation or missing behavior.
 
-Use `data/scryfall_cache.json` for legality and color identity when available, `data/decks.json` for current exported
+Use `code/data/scryfall_cache.json` for legality and color identity when available, `code/data/decks.json` for current exported
 lists, and `cardgen audit` or `commander-sim --deck <key> --cards` for model status.
 
 ## Recommend packages, not loose cards
@@ -209,7 +209,7 @@ lists, and `cardgen audit` or `commander-sim --deck <key> --cards` for model sta
 (JD, 2026-11-22.) Decks run their strategy through packages: cards that do one job together (an engine with its
 payoffs, enablers and tutors; a combo with its protection; an answer suite; a mana-base change). Recommend at that level.
 
-1. Start from the deck's plan (its guide in `decklists/`, its `data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
+1. Start from the deck's plan (its guide in `decklists/`, its `code/data/plans` file, FINDINGS, `decklists/CHANGELOG.md`) and
    name its packages before naming any card.
 2. A proposal is a package: its goal; each card in with its job and where it comes from (another deck,
    buy); each card out with the job lost and why it was chosen (evidence, proxy or not owned, a weaker sub-plan); the
@@ -219,7 +219,7 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    land, and no count the plan relies on changes. Say so for that pair. Any other pairing belongs to a package or plan
    change, proposed as one, with what the deck loses.
 4. Choose cuts by job first, then by evidence or ownership: cut proxy or not-owned cards first, an owned card only for a
-   true upgrade (JD, 11-06; standing rule since 11-22). Read `data/ownership.toml` when it exists and the deck is
+   true upgrade (JD, 11-06; standing rule since 11-22). Read `code/data/ownership.toml` when it exists and the deck is
    marked confirmed there; otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
@@ -246,7 +246,7 @@ the catalog tools, not memory (approach, data and limits: `documents/card-knowle
 hypothetical or new decks, decks JD does not own, and card facts (commander eligibility, legality, colour identity,
 what a card does). This adds to the rules above and overrides none of them (approval, swap checks, packages, tiers,
 explain, FINDINGS). Steps 1-4 are read-only investigation: `map` and `digest` also rewrite their own gitignored view
-file (even with `--stdout`), and nothing else is written. Below, `cardgen` means `scripts/cardgen`: it runs this
+file (even with `--stdout`), and nothing else is written. Below, `cardgen` means `code/scripts/cardgen`: it runs this
 checkout's binary, else the main checkout's, and never builds (if it exits 1, the binary is not built: that is "KB
 unavailable" in step 6, and a build needs JD's approval).
 
@@ -279,7 +279,7 @@ How the flags mislead if read carelessly:
 - `?` = role tags not reviewed yet (about the tags, not the card); a `rules-only` table has many. No role = no rule
   matched.
 - `k:N` counts FINDINGS lines (commander shorthand included): read `find --full` before citing one, and check
-  `data/decks.json`, because FINDINGS can name cards that have since left a list.
+  `code/data/decks.json`, because FINDINGS can name cards that have since left a list.
 - `BAN` or `NL` (section A can show them): not Commander-legal; never propose the card; tell JD.
 - An error naming `bulk-sync`, `roles` or `export` (no catalog, no or stale role table, engine status unavailable):
   stop and report it. Do not run them in a recommendation: in a worktree they can write the main checkout's data,

@@ -23,7 +23,7 @@ pub enum AiMode {
 }
 
 /// the default ramp weight (see `Search::ramp_w`): off. At 1.0 the AI cast ramp early but won no more
-/// (audit/ramp/2026-10-15)
+/// (documents/audit/ramp/2026-10-15)
 pub const RAMP_W: f64 = 0.0;
 
 // --- ai-eval
@@ -171,7 +171,7 @@ pub struct Settings {
     pub planner: bool,
     /// --- ai-planner: when no play leaves a line ready next turn, the planner still casts a tutor for the piece that
     /// brings the closest line nearest. Off unless env PLANNER_PROGRESS=1 (an A/B switch: it measured slower, see
-    /// audit/ai-foundations/step2-planner.md)
+    /// documents/audit/ai-foundations/step2-planner.md)
     pub planner_progress: bool,
     /// --- t6-xtutor: the planner casts a creature X tutor (Finale of Devastation, Green Sun's Zenith, Chord of Calling,
     /// Nature's Rhythm, Invasion of Ikoria) at the X its target needs, toward a line. On unless env AI_XTUTOR is `0`

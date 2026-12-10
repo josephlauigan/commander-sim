@@ -1,6 +1,6 @@
-//! ai-flow (AI foundations step 3): the Tier 6 card and mana flow counters (`audit/ai-foundations/step3-flow.md`).
+//! ai-flow (AI foundations step 3): the Tier 6 card and mana flow counters (`documents/audit/ai-foundations/step3-flow.md`).
 //! --- ai-eval: step 3's fixes A and B (`engine_first`) and their tests are gone: the look-ahead casts engines and
-//! mana permanents itself (`tests/ai_eval.rs`, `audit/ai-foundations/eval-fix.md`).
+//! mana permanents itself (`tests/ai_eval.rs`, `documents/audit/ai-foundations/eval-fix.md`).
 
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;

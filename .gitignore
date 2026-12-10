@@ -1,7 +1,7 @@
 __pycache__/
 *.tmp
 code/data/images/
-# generated card knowledge (the tracked files in data/knowledge/ stay tracked)
+# generated card knowledge (the tracked files in code/data/knowledge/ stay tracked)
 code/data/knowledge/oracle.json
 code/data/knowledge/oracle.prev.json
 code/data/knowledge/sync.lock

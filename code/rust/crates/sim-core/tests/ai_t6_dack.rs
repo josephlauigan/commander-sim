@@ -1,5 +1,5 @@
 //! Dack's plan slots (its plan file `data/plans/dack-fayden-white-stax.toml`, read through `impls/t6_plans.rs`; the hand
-//! plan `t6_plan_dack.rs` was deleted on 2026-11-01) on the decision scenarios of audit/t6/dack-fayden-white-stax/SPEC.md.
+//! plan `t6_plan_dack.rs` was deleted on 2026-11-01) on the decision scenarios of documents/audit/t6/dack-fayden-white-stax/SPEC.md.
 
 use sim_core::ai::decks::deck_prio_f;
 use sim_core::ids::PlayerId;

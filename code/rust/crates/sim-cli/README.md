@@ -4,8 +4,8 @@ The simulator's command-line program. It seats decks from `decklists/` against t
 on worker threads (the games themselves are sim-core's). `commander-sim --help` lists every option with its current
 text; the parser is `src/args.rs`.
 
-Build it from `rust/` and run it from anywhere inside the repository (it finds the repository by looking for
-`decklists/` and `data/`, or set `COMMANDER_SIM_ROOT`):
+Build it from `rust/` (in `code/`) and run it from anywhere inside the repository (it finds the repository by looking
+for `data/` with `decklists/` beside it or beside `code/`, or set `COMMANDER_SIM_ROOT` to the checkout or `code/`):
 
 ```
 cargo build --release -p sim-cli          # -> rust/target/release/commander-sim

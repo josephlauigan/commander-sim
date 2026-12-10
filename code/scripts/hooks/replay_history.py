@@ -19,12 +19,15 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from layout import code_root, repo_root
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kb_guard  # noqa: E402
 
 def default_dir():
     """Claude Code's transcript folder for this repository (the main checkout's path, '/' written as '-')."""
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    root = str(repo_root(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..")))
     try:
         common = subprocess.run(["git", "-C", root, "rev-parse", "--git-common-dir"], capture_output=True, text=True,
                                 timeout=5).stdout.strip()
@@ -76,7 +79,7 @@ def main():
     a = ap.parse_args()
 
     decks = kb_guard.deck_words(a.root)
-    root = os.path.realpath(a.root)
+    root = str(code_root(a.root))
     roots = [root] + [m for m in [kb_guard.main_checkout(root)] if m and m != root]
     names = kb_guard.load_names(roots)
     print("card names loaded" if names else "no catalog: card names not used")

@@ -1,5 +1,5 @@
 //! --- phase4-search: information-set Monte Carlo tree search on the high-stakes decisions of the generic-policy
-//! decks (`audit/phase4/search-design.md`).
+//! decks (`documents/audit/phase4/search-design.md`).
 //!
 //! - `stakes`: what is at stake in a decision (the facts the stakes test reads, and the diagnostic prints).
 //! - `AI_SEARCH_DIAG=1`: one line on stderr per look-ahead decision of a generic-policy deck (`SRD ...`), with the
@@ -112,7 +112,7 @@ fn mode() -> &'static Mode {
 
 /// `AI_SEARCH`: unset or `1` ISMCTS for every generic-policy deck, `0` today's look-ahead, `a,b` ISMCTS for those
 /// keys. Stage C: ISMCTS is the default (the paired tests were level on t1-t5 in both halves at 5-24% fewer playout
-/// steps a game, `audit/phase4/search-handoff.md`); `0` keeps today's for a measurement arm. JD's decks and Tier 6
+/// steps a game, `documents/audit/phase4/search-handoff.md`); `0` keeps today's for a measurement arm. JD's decks and Tier 6
 /// always keep today's (`values::generic_deck`).
 fn parse_mode(v: Option<&str>) -> Mode {
     match v.map(str::trim) {
@@ -202,7 +202,7 @@ fn env_knobs() -> &'static Knobs {
 }
 
 /// `AI_SEARCH_OPP`: unset, empty or `1` the opponent nodes on (the default since the stage 1 paired tests: level with
-/// PR 5's ISMCTS on both halves tried, +1.5 t2 B and +0.3 t1 B, 7% cheaper on t1, `audit/recal/pairs-2026-10-31.md`
+/// PR 5's ISMCTS on both halves tried, +1.5 t2 B and +0.3 t1 B, 7% cheaper on t1, `documents/audit/recal/pairs-2026-10-31.md`
 /// section 2); `0` (or any other value, as before) off
 pub fn parse_opp(v: Option<&str>) -> bool {
     matches!(v.map(str::trim), None | Some("") | Some("1"))
@@ -590,7 +590,7 @@ pub fn choose_counter(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId) -> bool
 }
 
 // ------------------------------------------------------------------ part (b): blocks, protection, wipe responses
-// --- phase4-search-b (`audit/phase4/search-design.md`, "Part (b)")
+// --- phase4-search-b (`documents/audit/phase4/search-design.md`, "Part (b)")
 
 /// does p's block / protection / wipe decision here count in the survey? (a generic-policy seat in the real game of
 /// a look-ahead run)
@@ -650,7 +650,7 @@ fn mode_b() -> &'static Mode {
 }
 
 /// `AI_SEARCH_B`: unset, empty or `1` the search for every generic-policy deck on ISMCTS (the default since the stage
-/// 1 paired tests: all ten halves t1-t5 level, mean +0.49, CPU +0.0% to +3.7%, `audit/recal/pairs-2026-10-31.md`
+/// 1 paired tests: all ten halves t1-t5 level, mean +0.49, CPU +0.0% to +3.7%, `documents/audit/recal/pairs-2026-10-31.md`
 /// section 2); `0` PR 5's behaviour (the heuristic blocks, protects and answers wipes); `a,b` for those keys
 fn parse_mode_b(v: Option<&str>) -> Mode {
     match v.map(str::trim) {
