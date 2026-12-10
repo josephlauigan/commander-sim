@@ -25,7 +25,7 @@ fn engine_with(name: &str, edit: impl FnOnce(&mut Value)) -> Result<Engine, Stri
     }
     let mut v: Value = serde_json::from_str(&std::fs::read_to_string(real_data().join("decks.json")).unwrap()).unwrap();
     // This suite exercises an explicit Cali deck, independent of JD's current owned formats.
-    deck_mut(&mut v, "mine", "tymna_thrasios")["format"] = json!("cali");
+    deck_mut(&mut v, "mine", "tymna_esior")["format"] = json!("cali");
     edit(&mut v);
     std::fs::write(dir.join("decks.json"), serde_json::to_string(&v).unwrap()).unwrap();
     Engine::load(Path::new(&dir))
@@ -39,12 +39,12 @@ fn deck_mut<'a>(v: &'a mut Value, group: &str, key: &str) -> &'a mut Value {
 fn the_real_data_loads_with_both_formats() {
     let e = engine_with("real", |_| {}).unwrap();
     assert_eq!(e.formats.keys().collect::<Vec<_>>(), ["cali", "commander"]);
-    assert_eq!(e.format_of("tymna_thrasios").key, "cali");
-    assert_eq!(e.format_of("tymna_thrasios").rules(), Rules { life: 30, first_player_draws: false });
+    assert_eq!(e.format_of("tymna_esior").key, "cali");
+    assert_eq!(e.format_of("tymna_esior").rules(), Rules { life: 30, first_player_draws: false });
     assert_eq!(e.format_of("yshtola").rules(), Rules::COMMANDER);
     assert_eq!(e.format_of("no-such-deck").key, "commander");
-    assert!(e.admits("tymna_thrasios", "commander").is_err());
-    assert!(e.admits("tymna_thrasios", "cali").is_ok());
+    assert!(e.admits("tymna_esior", "commander").is_err());
+    assert!(e.admits("tymna_esior", "cali").is_ok());
     assert!(e.admits("yshtola", "commander").is_ok());
     // a key that is no deck is admitted; a table that is no format is not
     assert!(e.admits("nobody", "cali").is_ok());
@@ -56,12 +56,12 @@ fn the_real_data_loads_with_both_formats() {
 fn an_old_decks_json_without_formats_or_format_reads_as_commander() {
     let e = engine_with("old", |v| {
         v.as_object_mut().unwrap().remove("formats");
-        deck_mut(v, "mine", "tymna_thrasios").as_object_mut().unwrap().remove("format");
+        deck_mut(v, "mine", "tymna_esior").as_object_mut().unwrap().remove("format");
     })
     .unwrap();
     assert_eq!(e.formats.keys().collect::<Vec<_>>(), ["commander"]);
-    assert_eq!(e.format_of("tymna_thrasios").key, "commander");
-    assert!(e.admits("tymna_thrasios", "commander").is_ok());
+    assert_eq!(e.format_of("tymna_esior").key, "commander");
+    assert!(e.admits("tymna_esior", "commander").is_ok());
 }
 
 #[test]
@@ -71,12 +71,12 @@ fn a_deck_naming_a_format_the_file_lacks_is_a_load_error() {
     });
     assert!(e.err().unwrap().contains("unknown format \"cali\""));
     let e = engine_with("typo", |v| {
-        deck_mut(v, "mine", "tymna_thrasios")["format"] = json!("calli");
+        deck_mut(v, "mine", "tymna_esior")["format"] = json!("calli");
     });
     assert!(e.err().unwrap().contains("unknown format \"calli\""));
     // `"format": null` is the same as absent
-    let e = engine_with("null", |v| deck_mut(v, "mine", "tymna_thrasios")["format"] = Value::Null).unwrap();
-    assert_eq!(e.format_of("tymna_thrasios").key, "commander");
+    let e = engine_with("null", |v| deck_mut(v, "mine", "tymna_esior")["format"] = Value::Null).unwrap();
+    assert_eq!(e.format_of("tymna_esior").key, "commander");
 }
 
 #[test]

@@ -22,7 +22,7 @@ fn all() -> Colors {
 
 /// a three-seat table with Leyline on P0's battlefield
 fn game() -> Game {
-    table(&["tymna_thrasios", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
+    table(&["tymna_esior", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
 }
 
 fn with_leyline() -> (Game, PermId) {

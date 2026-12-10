@@ -1,4 +1,4 @@
-//! What the real binary refuses before any game is played. tymna_thrasios plays Cali Commander (1v1, 30 life): it is refused at
+//! What the real binary refuses before any game is played. tymna_esior plays Cali Commander (1v1, 30 life): it is refused at
 //! a Commander table (`--format commander`), and the five modes that read four seats (`--calibrate`, `--realism`,
 //! `--fit`, `--mulligan-oracle`, `--vs-tier`) are refused for it by name. Each exits 1 with the reason on stderr and no
 //! game on stdout. The tier, key and table logic is unit-tested in src/poolmode.rs, src/duel.rs and src/goldfish.rs;
@@ -42,18 +42,18 @@ fn refused(args: &[&str], must: &[&str]) -> String {
 /// a Cali deck is refused at a Commander table, by every mode that seats it
 #[test]
 fn a_commander_table_refuses_arzakon() {
-    let why = ["Cali Commander", "tymna_thrasios", "Commander table"];
-    refused(&["--deck", "tymna_thrasios", "--pool", "t5", "--trace", "0", "--quiet", "--format", "commander"], &why);
-    refused(&["--deck", "tymna_thrasios", "--pool", "t6", "--trace", "0", "--quiet", "--format", "commander"], &why);
+    let why = ["Cali Commander", "tymna_esior", "Commander table"];
+    refused(&["--deck", "tymna_esior", "--pool", "t5", "--trace", "0", "--quiet", "--format", "commander"], &why);
+    refused(&["--deck", "tymna_esior", "--pool", "t6", "--trace", "0", "--quiet", "--format", "commander"], &why);
     refused(
-        &["--deck", "tymna_thrasios", "--pool", "t1", "--any-tier", "--trace", "0", "--quiet", "--format", "commander"],
+        &["--deck", "tymna_esior", "--pool", "t1", "--any-tier", "--trace", "0", "--quiet", "--format", "commander"],
         &why,
     );
-    refused(&["--deck", "tymna_thrasios", "--pool", "t5", "--games", "2", "--quiet", "--format", "commander"], &why);
+    refused(&["--deck", "tymna_esior", "--pool", "t5", "--games", "2", "--quiet", "--format", "commander"], &why);
     refused(
         &[
             "--deck",
-            "tymna_thrasios",
+            "tymna_esior",
             "--pool",
             "all",
             "--games",
@@ -66,36 +66,36 @@ fn a_commander_table_refuses_arzakon() {
         &why,
     );
     refused(
-        &["--goldfish", "tymna_thrasios", "--quiet", "--format", "commander"],
-        &["--goldfish: tymna_thrasios", "Cali Commander"],
+        &["--goldfish", "tymna_esior", "--quiet", "--format", "commander"],
+        &["--goldfish: tymna_esior", "Cali Commander"],
     );
     refused(
-        &["--goldfish", "tymna_thrasios", "--trace", "0", "--quiet", "--format", "commander"],
-        &["--goldfish: tymna_thrasios", "Cali Commander"],
+        &["--goldfish", "tymna_esior", "--trace", "0", "--quiet", "--format", "commander"],
+        &["--goldfish: tymna_esior", "Cali Commander"],
     );
     refused(
-        &["--mulligan-oracle", "tymna_thrasios", "--quiet", "--format", "commander"],
-        &["--mulligan-oracle: tymna_thrasios", "Cali Commander"],
+        &["--mulligan-oracle", "tymna_esior", "--quiet", "--format", "commander"],
+        &["--mulligan-oracle: tymna_esior", "Cali Commander"],
     );
 }
 
-/// each of the five modes that read four seats is refused for tymna_thrasios, by name, with no game. `--realism` and `--fit` take
+/// each of the five modes that read four seats is refused for tymna_esior, by name, with no game. `--realism` and `--fit` take
 /// no deck (they refuse `--deck` themselves, as before), so for them it is `--format cali` that selects the table.
 #[test]
 fn the_four_seat_modes_are_refused_for_a_cali_deck() {
     let cases: [(&[&str], &str); 5] = [
-        (&["--deck", "tymna_thrasios", "--calibrate", "within", "--quiet"], "--calibrate"),
-        (&["--mulligan-oracle", "tymna_thrasios", "--quiet"], "--mulligan-oracle"),
-        (&["--mulligan-oracle", "karn_gilded,tymna_thrasios", "--quiet"], "--mulligan-oracle"),
-        (&["--mulligan-oracle", "tymna_thrasios", "--vs-tier", "--quiet"], "--vs-tier"),
-        (&["--mulligan-oracle", "t6,tymna_thrasios", "--vs-tier", "--quiet"], "--vs-tier"),
+        (&["--deck", "tymna_esior", "--calibrate", "within", "--quiet"], "--calibrate"),
+        (&["--mulligan-oracle", "tymna_esior", "--quiet"], "--mulligan-oracle"),
+        (&["--mulligan-oracle", "karn_gilded,tymna_esior", "--quiet"], "--mulligan-oracle"),
+        (&["--mulligan-oracle", "tymna_esior", "--vs-tier", "--quiet"], "--vs-tier"),
+        (&["--mulligan-oracle", "t6,tymna_esior", "--vs-tier", "--quiet"], "--vs-tier"),
     ];
     for (args, mode) in cases {
-        let err = refused(args, &[mode, "tymna_thrasios", "Cali Commander", "is not available for Cali Commander yet"]);
+        let err = refused(args, &[mode, "tymna_esior", "Cali Commander", "is not available for Cali Commander yet"]);
         assert!(err.contains("1v1"), "{args:?}: {err}");
     }
     for mode in ["--realism", "--fit"] {
-        let err = refused(&["--deck", "tymna_thrasios", mode, "--pool", "t5", "--quiet"], &["drop --deck"]);
+        let err = refused(&["--deck", "tymna_esior", mode, "--pool", "t5", "--quiet"], &["drop --deck"]);
         assert!(!err.contains("not available for"), "{err}");
     }
 }
@@ -116,13 +116,13 @@ fn the_four_seat_modes_are_refused_at_a_cali_table() {
     }
 }
 
-/// `searchtest` measures the AI, and the 2-seat AI is the 4-player one until C4: refused for tymna_thrasios, no game
+/// `searchtest` measures the AI, and the 2-seat AI is the 4-player one until C4: refused for tymna_esior, no game
 #[test]
 fn searchtest_is_refused_for_a_cali_deck() {
     for tier in ["t5", "t6"] {
         refused(
-            &["searchtest", "tymna_thrasios", tier, "1"],
-            &["searchtest", "tymna_thrasios", "Cali Commander", "is not available for Cali Commander yet"],
+            &["searchtest", "tymna_esior", tier, "1"],
+            &["searchtest", "tymna_esior", "Cali Commander", "is not available for Cali Commander yet"],
         );
     }
 }
@@ -161,10 +161,10 @@ fn a_pool_deck_with_a_cali_banned_card_is_refused_at_a_cali_table() {
 /// the card list and the pool decks of swaptest are unaffected
 #[test]
 fn cards_and_swaptest_are_unchanged() {
-    let (code, out, err) = commander_sim(&["--deck", "tymna_thrasios", "--cards"]);
+    let (code, out, err) = commander_sim(&["--deck", "tymna_esior", "--cards"]);
     assert_eq!(code, 0, "{out}\n{err}");
-    assert!(out.contains("tymna_thrasios:") && out.contains("Mana Vault"), "{out}");
-    let (code, _, err) = commander_sim(&["swaptest", "tymna_thrasios", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
+    assert!(out.contains("tymna_esior:") && out.contains("Mana Vault"), "{out}");
+    let (code, _, err) = commander_sim(&["swaptest", "tymna_esior", "t5", "1", "Sol Ring>Swiftfoot Boots"]);
     assert_eq!(code, 1);
     assert!(err.contains("no pool deck"), "{err}");
 }

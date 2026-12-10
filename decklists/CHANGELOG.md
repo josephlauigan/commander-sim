@@ -155,7 +155,7 @@ Deck key `karn` (until 2026-11-05), `decklists/JD/karn-colorless-artifacts.md` (
   Foundry, both Baubles, Karn, Scion of Urza and others). All 99 checked Commander-legal and colourless on Scryfall.
   Bracket 4: five Game Changers. Eight expensive cards are proxied. Not simulated: many cards are not modeled yet.
 
-## Karn, Legacy Reforged — Artifact Tempo (Colourless, Bracket 4)
+## Karn, Legacy Reforged — Colourless Artifact Ramp (Bracket 4)
 
 Deck key `karn_reforged`, `decklists/JD/karn_reforged_ramp.md`. Tiers t4-t5. Sims and findings: `audit/karn_reforged/FINDINGS.md`.
 
@@ -411,9 +411,9 @@ Deck key `seph` (until 2026-10-30), `decklists/JD/sephiroth-phyrexian-reanimator
 - **Where cut cards went.** To the binder: Cultivate, Massacre Wurm, Carrion Feeder, Gray Merchant of Asphodel, Sephiroth, Planet's Heir, Persist, Dovin's Veto, Blossoming Sands, Unmarked Grave, Phyrexian Metamorph, Deadly Dispute, Evil Reawakened, Satyr Wayfinder, Wrath of God, Cryptolith Rite. To bulk: Orzhov Signet, Stinkweed Imp, Lash of the Balrog, Grisly Salvage, Llanowar Elves, Llanowar Wastes, Avacyn's Pilgrim.
 - **Known simulator simplification.** The simulator models Muldrotha's body but not her graveyard casting.
 
-## Sheoldred, the Apocalypse — Mono-Black Combo (Mono-Black Drain until 2026-12-05)
+## Sheoldred, the Apocalypse — Mono-Black Drain Combo
 
-Deck key `sheoldred`, `decklists/JD/sheoldred_drain.md`.
+Deck key `sheoldred`, `decklists/JD/sheoldred_drain.md`. The deck was titled "Mono-Black Drain" until 2026-12-05, "Mono-Black Combo" until 2026-12-09.
 
 ### Changes
 
@@ -610,7 +610,7 @@ Deck key `kraum` (removed), `decklists/JD/tymna-kraum-partners.md` (removed).
   1,000 games per tier, look-ahead, loose; `audit/tymna/2026-10-13-fix/` on branch `tymna-thrasios`), against 10.1%
   for the Thrasios build.
 
-## The Ur-Dragon — Five-Colour Dragons (High Bracket 4)
+## Scion of the Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 
 Deck key `scion` (it was `urdragon` until 2026-12-06), `decklists/JD/scion_dragons.md` since 2026-11-13 (tier t5). The earlier Ur-Dragon key was retired on 2026-11-05.
 
@@ -1041,12 +1041,14 @@ t3-t4 (Seph's seat from 2026-10-30).
   games at the table, so it mostly dies (to Tergrid, Aurelia, Edgar, Krenko) before a loop. Details: the ghave
   FINDINGS (audit/ghave/).
 
-## Tymna and Esior — Enchantments, Replenish and the Test of Endurance
+## Tymna the Weaver and Esior, Wardwing Familiar — Enchantments, Replenish and the Test of Endurance
 
-Deck key `tymna_thrasios` (it was `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna_thrasios_combo.md` (it was `kyodai-artifact-combo.md`, and `thanos-artifact-combo.md` before) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon since; the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
+Deck key `tymna_esior` (it was `tymna_thrasios` from 2026-11-29 to 2026-12-09, `arzakon` until 2026-11-29, `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna_esior_replenish.md` (it was `tymna_thrasios_combo.md` until 2026-12-09, `tymna-thrasios-artifact-combo.md` and `arzakon-artifact-combo.md` before that, then `kyodai-artifact-combo.md` and `thanos-artifact-combo.md`) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon until 2026-11-29 (then Tymna and Thrasios, and Tymna and Esior from 2026-12-08); the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
 
 ### Changes
 
+- **2026-12-09 (key rename).** The deck key `tymna_thrasios` became `tymna_esior`, the guide `tymna_thrasios_combo.md` became `tymna_esior_replenish.md`, and the plan, printings, Spellbook cache, ownership section and audit folder moved with the key. No list change. The key seeds the library shuffle, so seeded results for this deck differ from earlier runs at the same seed; the deck has no simulated baseline since its 2026-12-08 rebuild, so no recorded number is lost.
+- **2026-12-09.** Out: Teferi, Hero of Dominaria. In: Dance of the Dead. Tymna/Esior: Dance of the Dead for Teferi, Hero of Dominaria (JD's choice on Opus's recommendation, not simulated)
 - **2026-12-09.** Out: Bloodstained Mire, Godless Shrine, Hallowed Fountain, Misty Rainforest, Scalding Tarn, Scrubland, Tundra, Underground Sea, Verdant Catacombs, Watery Grave, Windswept Heath. In: Caves of Koilos, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Morphic Pool, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Vault of Champions. Mana base without original duals or shock lands: Tundra, Underground Sea, Scrubland, Hallowed Fountain, Watery Grave and Godless Shrine leave, with the five fetches that can find only one basic type (Bloodstained Mire, Verdant Catacombs, Misty Rainforest, Scalding Tarn, Windswept Heath) and a Swamp. In: three bond lands, three fast lands, Caves of Koilos, Raffine's Tower, Spire of Industry, Exotic Orchard, a third Plains and a second Island.
 - **2026-12-08 (later).** Out: Ancient Tomb, Assassin's Trophy, Avacyn's Pilgrim, Basalt Monolith, Bayou, Birds of Paradise, Boseiju, Who Endures, Breeding Pool, Dark Ritual, Demonic Consultation, Doctor Doom, Unrivaled, Doomsday, Faeburrow Elder, Farewell, Fblthp, Impossibly Lost, Fellwar Stone, Flusterstorm, Gitaxian Probe, Giver of Runes, Karn Liberated, Karn, Scion of Urza, Lightning Greaves, Lotus Petal, Mox Opal, Mystic Confluence, Near-Death Experience, Necropotence, Overgrown Tomb, Paradise Druid, Power Artifact, Reality Shift, Rings of Brighthearth, Savannah, Staff of Domination, Tainted Pact, Talisman of Progress, Temple Garden, Tezzeret, Cruel Captain, Thrasios, Triton Hero, Triskaidekaphile, Tropical Island, Urza's Saga, Voice of Victory, Voltaic Key, Walking Ballista, Worldly Tutor, Yawgmoth's Will. In: Archangel of Thune, Archon of Sun's Grace, Baleful Strix, Bloodthirsty Conqueror, Cemetery Tampering, Court of Cunning, Court of Grace, Donate, Doomwake Giant, Elspeth Conquers Death, Enduring Innocence, Entomb, Esior, Wardwing Familiar, Felidar Retreat, Hall of Heliod's Generosity, Idyllic Tutor, Illusions of Grandeur, Ishgard, the Holy See // Faith & Grief, Island, Leyline of Hope, Orcish Bowmasters, Overlord of the Balemurk, Overlord of the Floodpits, Overlord of the Mistmoors, Plains, Polluted Cistern // Dim Oubliette, Replenish, Restoration Angel, Resurgent Belief, Ripples of Undeath, Skyclave Apparition, Smothering Tithe, Solitude, Spirited Companion, Starfield of Nyx, Swamp, Teferi, Hero of Dominaria, Test of Endurance, The Cruelty of Gix, The Eldest Reborn, The Restoration of Eiganjo // Architect of Restoration, Three Blind Mice, Tymaret Calls the Dead, Underworld Coinsmith, Unmarked Grave. Tymna/Esior: commander Esior, Wardwing Familiar replaces Thrasios; the deck becomes a W/U/B enchantment and Replenish deck (Sagas and self-mill fill the graveyard, Replenish, Resurgent Belief and Starfield of Nyx return it, an independent midrange package backs it, Test of Endurance with Illusions of Grandeur, Donate and Teferi's Protection finishes). 46 Out => In, JD's plan of 2026-12-08, not simulated.
 - **2026-12-08 (earlier).** Out: Mana Crypt (`have`), Tinker (`have`), Blightsteel Colossus (`proxy`), Meteor Golem (`have`). In: Avacyn's Pilgrim, Talisman of Hierarchy, Giver of Runes, Return to Dust (all JD's copies, `have`, from the Ur-Dragon deck). JD's choice, list and documents only, not simulated: he wants every Commander-banned card in the Ur-Dragon deck. Meteor Golem => Return to Dust is slot for slot (removal for removal, mana value 7 to 4). Mana Crypt => Avacyn's Pilgrim is ramp for ramp (mana value 0 to 1) but changes the fast-mana count and the keep rule's "counts as a land" set, so it belongs to the package with Tinker => Talisman of Hierarchy and Blightsteel Colossus => Giver of Runes: the deck drops its Tinker line (win lines seven to six; the other six are unchanged) and spends the two slots on a white and black rock and repeatable protection for the go turn. Tinker's tutoring of Basalt Monolith to the battlefield is gone (Enlightened Tutor still finds it to cast); Lightning Greaves stays for Doctor Doom, Faeburrow Elder, Tymna and Triskaidekaphile. Average mana value of the 70 nonland cards 2.24 (2.44), curve 7+ 1 (3); Game Changers 18 (18); blue cards for Force of Will 18 (19); fast mana 7 (8), fixing rocks and mana creatures 10 (8), artifacts for Mox Opal (artifact creatures included) 18 (20); lands 30 (30). The deck is now fully Commander-legal, so its whole-deck ban waiver (`ignore_bans`) is removed.
@@ -1098,7 +1100,7 @@ Commander list above.
 
 ## Marchesa, the Black Rose
 
-Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` until 2026-12-03), `decklists/JD/emet_selch_sacrifice.md`.
+Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` until 2026-12-03), `decklists/JD/emet_selch_spells.md` (it was `emet_selch_sacrifice.md` until 2026-12-09).
 
 ### Changes
 
@@ -1111,7 +1113,7 @@ Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` unt
 
 ## Emet-Selch — Dimir Spells Engine
 
-Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` until 2026-12-03), `decklists/JD/emet_selch_sacrifice.md`.
+Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` until 2026-12-03), `decklists/JD/emet_selch_spells.md` (it was `emet_selch_sacrifice.md` until 2026-12-09).
 
 ### Changes
 
@@ -1138,7 +1140,7 @@ Deck key `emet_selch` (it was `thraximundar` until 2026-12-05 and `marchesa` unt
 - **2026-11-30.** JD's final list, not simulated; it supersedes the 2026-11-29 list below. Five for five, a package change (65 spells and 34 lands before and after). Falkenrath Noble => Syr Konrad, the Grim (a death payoff for a death payoff, mana value 4 to 5; the drain with no lifegain, it pings on mill and reanimation, a Human with no undying); Reassembling Skeleton => Altar of Dementia (recurring fodder for a sixth free outlet that mills); Vampire Socialite => Talisman of Creativity (a Vampire counter maker for a colour rock); Mayhem Devil => Cabal Ritual (a sacrifice pinger for a ritual); Slip Out the Back => Chaos Warp (a one-mana save for instant removal that reaches any permanent). Gamble and Hexing Squelcher stay; Fact or Fiction stays out. Counts after (before): creatures 23 (26), artifacts 12 (10), instants 13 (12), sorceries 10 (10), enchantments 5 (5), planeswalkers 2 (2), lands 34 (34); total mana value 179 (177), average 2.75 (2.72); sacrifice outlets 6 (5), death payoffs 5 (6), mana rocks 6 (5), Vampires 4 (6), Game Changers 4 (4). All ten cards are Full. Printings and ownership come from JD's tags (Chaos Warp `have`, the spare copy; Syr Konrad, Altar of Dementia, Cabal Ritual and Talisman of Creativity `proxy`; five other tags changed: Mikaeus and Steam Vents to `proxy`, Nicol Bolas and Sorin to `have`; Zulaport Cutthroat is `Getting`). Pairs, jobs and checks in `audit/emet_selch/FINDINGS.md`.
 - **2026-11-29.** JD's choice, not simulated. Syr Konrad, the Grim => Hexing Squelcher; Talisman of Creativity => Gamble; Chaos Warp => Slip Out the Back; Altar of Dementia => Reassembling Skeleton; Izzet Signet => Sorin, Imperious Bloodlord; Fact or Fiction => Nicol Bolas, Dragon-God; Lightning Greaves => Nibelheim Aflame; Vampiric Tutor => Imperial Seal. Exact final list applied; Oracle jobs and legality/identity/cut checks in `audit/emet_selch/FINDINGS.md`. Printings and ownership reconciled from JD's supplied tags.
 
-## Emiel the Blessed — Bracket 4 Tokens and Blink
+## Emiel the Blessed — Tokens, Creature Mana and Infinite Loops
 
 Deck key `emiel` (was `trostani` until 2026-12-08; the commander was Trostani, Selesnya's Voice until then), `decklists/JD/emiel_tokens.md`.
 
@@ -1188,12 +1190,3 @@ Deck key `gix`, `decklists/JD/gix_discard.md`.
 - **2026-12-03.** Out: Tergrid, God of Fright // Tergrid's Lantern, Hymn to Tourach, Bloodgift Demon, Cryptbreaker. In: Gonti, Lord of Luxury, Dark Deal, Urborg Syphon-Mage, Reassembling Skeleton. JD's choices, not simulated; the registered list now equals his own list. Tergrid => Gonti (package pair): the deck's only opponent-discard payoff becomes a mana value 4 deathtouch blocker that takes the best of four cards from an opponent's library (castable with any mana); Delirium Skeins, Dark Deal, Liliana of the Veil, Hypnotic Specter, Rankle and Aclazotz keep their hand attack; Sangromancer's 3 life per card and Aclazotz's Bat per land are what pay for the cards the opponents discard. Hymn => Dark Deal (package pair: a hand attack becomes an outlet; both sorceries, mana value 2 to 3): each player discards the whole hand, so every payoff triggers once per card and madness cards are cast; the turn-2 strip is gone, and each player draws one card fewer than they discarded, so it comes after the payoffs. Bloodgift Demon => Urborg Syphon-Mage (package pair): a 5/4 flier that draws each upkeep becomes a repeatable no-combat outlet that drains 2 from each other player and gains the life lost, once each time it untaps. Cryptbreaker => Reassembling Skeleton (package pair): the one-mana outlet that makes Zombies and draws becomes recursive fodder (a discarded Skeleton still feeds Bone Miser; with Skullclamp, two cards for three mana); no one-mana outlet remains, and the creature outlets (three mana) start on turn 4 on curve. Counts: creatures 27 and 27, instants 10, sorceries 8, artifacts 14; average mana value 2.91 to 2.89, eight cards cost 5 or more (ten before); Game Changers 9 to 8; evasive creatures 17 to 15; Zombie-making cards 4 to 3. All four incoming cards are Commander-legal, mono-black, not Game Changers and engine status Full. Ownership: JD confirmed the list (`confirmed = "2026-12-03"`), printings in `data/printings/gix.txt`.
 - **2026-12-03 (later).** Out: Sangromancer. In: Tergrid, God of Fright // Tergrid's Lantern. JD's choice, not simulated; the registered list equals his own list again. Sangromancer => Tergrid (package pair: mana value 4 to 5): a 3/3 flier that gains 3 life for each opponent discard or creature death becomes the opponent-discard payoff (a 4/5 menace creature that puts the permanents the opponents sacrifice or discard onto your side; its back face, Tergrid's Lantern, is for a person to cast); Liliana of the Veil, Delirium Skeins, Dark Deal, Hypnotic Specter, Rankle, Aclazotz and Sword of Feast and Famine feed it. Counts: creatures 27 and 27; average mana value 2.89 to 2.91; nine cards cost 5 or more (eight before); Game Changers 8 to 9; evasive creatures 15 and 15. The incoming card is Commander-legal, mono-black and engine status Full. The Lantern policy and L9 apply to this list again (accepted 2026-12-03). Ownership: Tergrid `have` (khm 307); Bitterbloom Bearer and Liliana of the Veil (pdmu 97p) are now `have`; printings in `data/printings/gix.txt`.
 - **2026-12-01.** Out: nothing. In: nothing. Register JD's Gix, Yawgmoth Praetor discard engine with an evasive-threat backup (mono-black, Bracket 4, tiers t4-t5). Not simulated; ownership not confirmed (every card recorded as proxy; Gix himself is also in the Sheoldred deck).
-
-## Tymna the Weaver and Esior, Wardwing Familiar — Enchantments, Replenish and the Test of Endurance
-
-Deck key `tymna_thrasios`, `decklists/JD/tymna_thrasios_combo.md`.
-
-### Changes
-
-- **2026-12-09.** Out: Teferi, Hero of Dominaria. In: Dance of the Dead. Tymna/Esior: Dance of the Dead for Teferi, Hero of Dominaria (JD's choice on Opus's recommendation, not simulated)
-

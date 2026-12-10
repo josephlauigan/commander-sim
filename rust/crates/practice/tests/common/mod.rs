@@ -115,7 +115,7 @@ fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
                 let path = data.join("decks.json");
                 let mut doc: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
                 let deck =
-                    doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_thrasios").unwrap();
+                    doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_esior").unwrap();
                 deck["format"] = "cali".into();
                 std::fs::remove_file(&path).unwrap();
                 std::fs::write(&path, serde_json::to_vec(&doc).unwrap()).unwrap();

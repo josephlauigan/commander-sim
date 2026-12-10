@@ -312,9 +312,9 @@ mod tests {
         let s = sim();
         let (out, inn) = ("Dovin's Veto", "Cost of Brilliance");
         assert!(
-            s.mine["tymna_thrasios"].iter().any(|c| c == out) && !s.mine["tymna_thrasios"].iter().any(|c| c == inn)
+            s.mine["tymna_esior"].iter().any(|c| c == out) && !s.mine["tymna_esior"].iter().any(|c| c == inn)
         );
-        let r = rules_at(&s, "tymna_thrasios", out, inn, "t5", 500000);
+        let r = rules_at(&s, "tymna_esior", out, inn, "t5", 500000);
         assert_eq!(r.prio, 0, "{r:?}");
         assert!(r.warns() && !r.response, "{r:?}");
         assert_eq!(

@@ -16,7 +16,7 @@ use sim_core::state::Ctx;
 const ARZ: &str = "Arzakon";
 
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
+    let mut g = table(&["tymna_esior", "yshtola", "karn"]);
     set_commander(&mut g, P0, ARZ);
     g
 }
@@ -43,8 +43,8 @@ fn inspect_what_the_lotus_token_is_spent_on() {
     let mut cast_games = 0;
     for seed in 7000u64..7060 {
         let o = opp[(seed as usize) % opp.len()];
-        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
-        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
+        // the frozen Arzakon list: the owned key "tymna_esior" is the partner list now
+        let g = play_in(&["tymna_esior", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         // the Arzakon seat itself (the seat is named Arzakon in the frozen list; an opponent that plays Arzakon from the
         // Ur-Dragon list does not count)
@@ -181,8 +181,8 @@ fn cali_games_with_the_real_arzakon_deck_complete_and_use_the_walker() {
     let mut own_cast_games = 0;
     for (i, seed) in (900u64..924).enumerate() {
         let o = opp[i % opp.len()];
-        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
-        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
+        // the frozen Arzakon list: the owned key "tymna_esior" is the partner list now
+        let g = play_in(&["tymna_esior", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
         let arz: Vec<&String> = log.iter().filter(|l| l.contains("Arzakon")).collect();
@@ -283,11 +283,11 @@ fn many_cali_games_scan_for_self_targets_and_odd_log_lines() {
     let mut odd: Vec<String> = vec![];
     for seed in 3000u64..3200 {
         let o = opp[(seed as usize) % opp.len()];
-        if o == "tymna_thrasios" {
+        if o == "tymna_esior" {
             continue;
         }
-        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
-        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Adaptive, rules);
+        // the frozen Arzakon list: the owned key "tymna_esior" is the partner list now
+        let g = play_in(&["tymna_esior", o], seed, true, AiMode::Adaptive, rules);
         let log = g.log.as_ref().unwrap();
         games += 1;
         let mut cast = None;
@@ -377,7 +377,7 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
 #[test]
 fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     assert!(!decks().iter().any(|d| &*d.key == "kyodai"), "the old key must be gone");
-    let d = deck("tymna_thrasios");
+    let d = deck("tymna_esior");
     assert!(!decks().iter().any(|d| d.key == "arzakon"));
     assert_eq!(d.commander, "Tymna the Weaver");
     assert_eq!(d.commander2.as_deref(), Some("Esior, Wardwing Familiar"));
@@ -429,8 +429,8 @@ fn lookahead_ai_cali_games_still_cast_arzakon() {
     let (mut games, mut cast_games) = (0, 0);
     for seed in 5000u64..5024 {
         let o = opp[(seed as usize) % opp.len()];
-        // the frozen Arzakon list: the owned key "tymna_thrasios" is the partner list now
-        let g = play_in(&["tymna_thrasios", o], seed, true, AiMode::Lookahead, rules);
+        // the frozen Arzakon list: the owned key "tymna_esior" is the partner list now
+        let g = play_in(&["tymna_esior", o], seed, true, AiMode::Lookahead, rules);
         games += 1;
         if g.log.as_ref().unwrap().iter().any(|l| l.contains("Arzakon casts Arzakon")) {
             cast_games += 1;
@@ -478,7 +478,7 @@ fn tinker_can_sacrifice_the_black_lotus_token() {
 }
 
 #[test]
-fn tymna_thrasios_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
+fn arzakon_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
     for z in [zones::Zone::Gy, zones::Zone::Exile, zones::Zone::Hand, zones::Zone::Lib, zones::Zone::Top] {
         let mut g = tbl();
         colour_lands(&mut g, P0);

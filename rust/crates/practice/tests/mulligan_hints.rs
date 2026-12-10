@@ -15,7 +15,7 @@ use sim_core::state::Game;
 /// a game whose seat 0 is `deck`, with exactly this hand (taken from the library; the rest stays shuffled)
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["sheoldred", "scion", "tymna_thrasios", "karn_gilded"];
+    let others = ["sheoldred", "scion", "tymna_esior", "karn_gilded"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let (mut g, _) =
@@ -129,7 +129,7 @@ fn kraum_six_lands_fit_no_row_and_are_sent_back() {
 #[test]
 fn tymna_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
     let (mut g, p) = game_with(
-        "tymna_thrasios",
+        "tymna_esior",
         &[
             "Sol Ring",
             "Mana Vault",
@@ -204,7 +204,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
 #[test]
 fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
     let (mut g, p) = game_with(
-        "tymna_thrasios",
+        "tymna_esior",
         &[
             "Command Tower",
             "Sol Ring",
@@ -231,7 +231,7 @@ fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
 /// longer offers the deck, so the seat is built the way the engine tests build theirs
 fn cloud_game_with(hand: &[&str]) -> (Game, PlayerId) {
-    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "scion", "tymna_thrasios"]);
+    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "scion", "tymna_esior"]);
     let p = PlayerId(0);
     for n in hand {
         let i = g
@@ -332,9 +332,9 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
     for deck in
-        ["tymna_thrasios", "karn_gilded", "sheoldred", "emet_selch", "scion", "kraum-tymna-blue-breach-midrange"]
+        ["tymna_esior", "karn_gilded", "sheoldred", "emet_selch", "scion", "kraum-tymna-blue-breach-midrange"]
     {
-        let others = ["sheoldred", "scion", "tymna_thrasios", "karn_gilded"];
+        let others = ["sheoldred", "scion", "tymna_esior", "karn_gilded"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {

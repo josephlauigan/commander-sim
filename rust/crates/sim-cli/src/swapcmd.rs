@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn partner_commander_replacement_is_still_explicitly_refused() {
         let s = sim();
-        let e = check(&s, "tymna_thrasios", "Tymna the Weaver", "Karn, Gilded Guardian", &[]).unwrap_err();
+        let e = check(&s, "tymna_esior", "Tymna the Weaver", "Karn, Gilded Guardian", &[]).unwrap_err();
         assert!(e.contains("two commanders") && e.contains("Esior, Wardwing Familiar"), "{e}");
     }
 

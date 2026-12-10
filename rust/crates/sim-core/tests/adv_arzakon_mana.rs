@@ -9,7 +9,7 @@ use sim_core::testkit::*;
 const P0: PlayerId = PlayerId(0);
 
 fn game() -> Game {
-    table(&["tymna_thrasios", "karn_gilded"])
+    table(&["tymna_esior", "karn_gilded"])
 }
 
 #[test]

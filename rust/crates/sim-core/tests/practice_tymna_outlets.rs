@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 const FB: &str = "Fblthp, Impossibly Lost";
 const DOOM: &str = "Doctor Doom, Unrivaled";
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "sheoldred"]);
+    let mut g = table(&["tymna_esior", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

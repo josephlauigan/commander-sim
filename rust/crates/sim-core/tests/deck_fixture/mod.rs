@@ -22,7 +22,7 @@ pub fn table_with(keys: &[&str], seed: u64, life: i32) -> Game {
         .enumerate()
         .map(|(i, &key)| {
             let text = match key {
-                "tymna_thrasios" => include_str!("arzakon.json"),
+                "tymna_esior" => include_str!("arzakon.json"),
                 "scion" => include_str!("scion.json"),
                 _ => return testkit::seat(&original.db, i, key, seed),
             };
@@ -54,7 +54,7 @@ pub fn table_with(keys: &[&str], seed: u64, life: i32) -> Game {
 /// the frozen list for a key the fixture overrides, else None
 fn frozen(key: &str) -> Option<RawDeck> {
     let text = match key {
-        "tymna_thrasios" => include_str!("arzakon.json"),
+        "tymna_esior" => include_str!("arzakon.json"),
         "scion" => include_str!("scion.json"),
         _ => return None,
     };

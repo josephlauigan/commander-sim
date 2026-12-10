@@ -12,7 +12,7 @@ use sim_core::state::CopyExc;
 const DOCKSIDE: &str = "Dockside Extortionist";
 
 fn tbl() -> Game {
-    table(&["tymna_thrasios", "yshtola"])
+    table(&["tymna_esior", "yshtola"])
 }
 
 fn treasures(g: &Game, p: PlayerId) -> u32 {

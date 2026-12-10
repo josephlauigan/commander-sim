@@ -227,7 +227,7 @@ const ROWS: [(&str, &str); 6] = [
     ("aurelia-boros-extra-combats", "Teferi's Protection"),
     ("scion", "Draconic Visitor"),
     ("scion", "Ganax, Astral Hunter"),
-    ("tymna_thrasios", "Teferi's Protection"),
+    ("tymna_esior", "Teferi's Protection"),
     ("tymna_thrasios_retired", "Teferi's Protection"),
     ("yoshimaru", "Eerie Interlude"),
 ];

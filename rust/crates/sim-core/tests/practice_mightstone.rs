@@ -24,7 +24,7 @@ fn enter(g: &mut Game, m: PermId) {
 
 #[test]
 fn with_no_creature_the_person_just_draws_two() {
-    let mut g = table(&["tymna_thrasios", "karn_reforged"]);
+    let mut g = table(&["tymna_esior", "karn_reforged"]);
     let m = perm(&mut g, P0, "The Mightstone and Weakstone");
     let h = person(&mut g, None);
     let n = g.player(P0).hand.len();
@@ -35,7 +35,7 @@ fn with_no_creature_the_person_just_draws_two() {
 
 #[test]
 fn with_a_creature_the_person_may_still_shrink_it() {
-    let mut g = table(&["tymna_thrasios", "karn_reforged"]);
+    let mut g = table(&["tymna_esior", "karn_reforged"]);
     let m = perm(&mut g, P0, "The Mightstone and Weakstone");
     let victim = perm(&mut g, P1, "Guttersnipe");
     let h = person(&mut g, Some("-5/-5"));

@@ -9,7 +9,7 @@ use sim_core::human::mana as hm;
 use sim_core::tag::Tag;
 
 fn game() -> Game {
-    table(&["tymna_thrasios", "karn_gilded"])
+    table(&["tymna_esior", "karn_gilded"])
 }
 fn grant(g: &mut Game, name: &str) {
     let m = perm(g, P0, name);
@@ -82,7 +82,7 @@ fn every_bounceland_gets_lanterns_single_off_colour() {
 
 #[test]
 fn urza_trio_keeps_seven_colourless_or_three_single_colours() {
-    for deck in ["tymna_thrasios", "atraxa-infect"] {
+    for deck in ["tymna_esior", "atraxa-infect"] {
         let mut g = table(&[deck, "karn_gilded"]);
         let ls: Vec<_> = ["Urza's Tower", "Urza's Mine", "Urza's Power Plant"]
             .iter()
@@ -355,7 +355,7 @@ fn world_tree_six_land_threshold_grants_the_same_alternative() {
 }
 
 #[test]
-#[ignore = "named limit (JD to approve, 2026-11-26): payment planner ranks Shape::Alt sources by their full native amount, so a Cradle + Ancient Tomb + Lantern payment depends on pip order (inherited from Leyline's Alt units; newly reachable with a Lantern; tymna_thrasios has no Cradle)"]
+#[ignore = "named limit (JD to approve, 2026-11-26): payment planner ranks Shape::Alt sources by their full native amount, so a Cradle + Ancient Tomb + Lantern payment depends on pip order (inherited from Leyline's Alt units; newly reachable with a Lantern; tymna_esior has no Cradle)"]
 fn alternative_sources_do_not_make_payment_depend_on_pip_order() {
     let mut g = game();
     lands(&mut g, P0, "Gaea's Cradle", 1, false);
@@ -453,7 +453,7 @@ fn actual_lantern_deck_land_boards_keep_total_mana_and_identity_colours() {
         .chain(decks.pool.iter())
         .filter(|d| d.cards.iter().any(|n| n == "Chromatic Lantern" || n == "The World Tree"))
         .collect();
-    assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["tymna_thrasios", "atraxa-infect"]);
+    assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["tymna_esior", "atraxa-infect"]);
     for d in affected {
         // the real list on purpose (not the frozen fixture): this test is about the actual decks
         let mut g = sim_core::testkit::table(&[&d.key, "karn_gilded"]);

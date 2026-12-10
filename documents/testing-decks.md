@@ -25,7 +25,7 @@ Each deck plays only the opponent tiers listed for it in `data/my_decks.toml` (`
 | Decks | Tiers |
 | --- | --- |
 | scion | t5 |
-| tymna_thrasios | t5-t6 |
+| tymna_esior | t5-t6 |
 | sheoldred, emet_selch | t3-t4 |
 | karn_gilded, karn_reforged, emiel, gix | t4-t5 |
 

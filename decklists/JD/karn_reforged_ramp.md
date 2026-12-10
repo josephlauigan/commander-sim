@@ -1,4 +1,4 @@
-# Karn, Legacy Reforged — Artifact Tempo (Colourless, Bracket 4)
+# Karn, Legacy Reforged — Colourless Artifact Ramp (Bracket 4)
 
 A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana at upkeep, and equipment, titans and mana sinks end the game.
 

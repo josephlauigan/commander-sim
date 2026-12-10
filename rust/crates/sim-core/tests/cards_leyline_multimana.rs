@@ -10,7 +10,7 @@ use sim_core::cards::Colors;
 use sim_core::engine::mana::{self, Shape, Source};
 
 fn game() -> Game {
-    table(&["tymna_thrasios", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
+    table(&["tymna_esior", "kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"])
 }
 
 fn with_leyline() -> Game {

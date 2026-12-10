@@ -3,7 +3,7 @@
 # and Starfield of Nyx return it, an independent midrange package backs it, and Test of Endurance finishes (with Illusions of
 # Grandeur, Donate and Teferi's Protection). Every number below is PROVISIONAL: JD's list of 2026-12-08, not tuned by any sim, and
 # the plan carries only the generic rows the cards allow (the old Doomsday, Monolith and Ballista rows left with their cards).
-deck = "tymna_thrasios"
+deck = "tymna_esior"
 default = "plan"
 engines = ["The One Ring", "Mystic Remora"]
 

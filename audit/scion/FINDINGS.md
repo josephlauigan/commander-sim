@@ -1,4 +1,4 @@
-# The Ur-Dragon (key `scion`): findings
+# Scion of the Ur-Dragon (key `scion`; `urdragon` until 2026-12-06): findings
 
 The deck's living list of strengths and weaknesses and what was tested.
 

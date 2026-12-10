@@ -25,7 +25,7 @@ const IKORIA: &str = "Invasion of Ikoria // Zilortha, Apex of Ikoria";
 
 /// P0 (Arzakon's seat, Arzakon its commander in the command zone), P1 and P2
 fn tbl() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
+    let mut g = table(&["tymna_esior", "yshtola", "karn"]);
     set_commander(&mut g, P0, ARZ);
     g
 }
@@ -619,14 +619,14 @@ fn engine_with(name: &str, edit: impl FnOnce(&mut serde_json::Value)) -> Result<
 fn a_cali_deck_with_arzakon_as_its_commander_loads_and_is_admitted() {
     // the Cali ban list (data/formats.toml) names Black Lotus the card, not Arzakon, and is read from deck lists only
     let e = engine_with("commander", |v| {
-        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_thrasios").unwrap();
+        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_esior").unwrap();
         d["commander"] = json!("Arzakon");
         d["commander2"] = json!(null);
         d["format"] = json!("cali");
     })
     .unwrap();
-    assert!(e.admits("tymna_thrasios", "cali").is_ok());
-    assert_eq!(e.format_of("tymna_thrasios").key, "cali");
+    assert!(e.admits("tymna_esior", "cali").is_ok());
+    assert_eq!(e.format_of("tymna_esior").key, "cali");
     let banned = std::fs::read_to_string(data_dir().join("formats.toml")).unwrap();
     assert!(banned.contains("\"Black Lotus\"") && !banned.contains("\"Arzakon\""));
 }
@@ -634,7 +634,7 @@ fn a_cali_deck_with_arzakon_as_its_commander_loads_and_is_admitted() {
 #[test]
 fn a_cali_table_makes_and_spends_a_lotus_token_without_a_refusal() {
     let mut g =
-        table_in(&["tymna_thrasios", "yshtola"], 7, sim_core::format::Rules { life: 30, first_player_draws: false });
+        table_in(&["tymna_esior", "yshtola"], 7, sim_core::format::Rules { life: 30, first_player_draws: false });
     set_commander(&mut g, P0, ARZ);
     assert_eq!(g.player(P0).life, 30);
     let w = walker(&mut g, 7);

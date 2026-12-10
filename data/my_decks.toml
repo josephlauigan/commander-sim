@@ -10,14 +10,14 @@ ident = "B"
 tiers = ["t3", "t4"]
 
 [emet_selch]
-file = "JD/emet_selch_sacrifice.md"
+file = "JD/emet_selch_spells.md"
 name = "Emet-Selch"
 commander = "Emet-Selch of the Third Seat"
 ident = "UB"
 tiers = ["t3", "t4"]
 
-[tymna_thrasios]
-file = "JD/tymna_thrasios_combo.md"
+[tymna_esior]
+file = "JD/tymna_esior_replenish.md"
 name = "Tymna/Esior"
 commander = "Tymna the Weaver"
 commander2 = "Esior, Wardwing Familiar"
@@ -27,7 +27,7 @@ tiers = ["t5", "t6"]
 [scion]
 allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker"]
 file = "JD/scion_dragons.md"
-name = "Ur-Dragon"
+name = "Scion"
 commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]

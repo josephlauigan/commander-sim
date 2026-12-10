@@ -93,7 +93,7 @@ fn without_the_bonus_the_lookahead_taps_out() {
 /// seats: every playout of both the combo and the held line wins
 fn oracle_ready_in_a_goldfish() -> Game {
     let mut g = table(&[
-        "tymna_thrasios",
+        "tymna_esior",
         "kraum-tymna-blue-breach-midrange",
         "dack-fayden-white-stax",
         "kinnan-bonder-mana-combo",

@@ -67,7 +67,7 @@ fn labels(g: &mut Game, m: PermId) -> Vec<String> {
 
 // ------------------------------------------------------------------ Voltaic Key
 fn key_table() -> (Game, PermId, PermId) {
-    let mut g = table(&["tymna_thrasios", "seph"]);
+    let mut g = table(&["tymna_esior", "seph"]);
     let key = perm(&mut g, P0, "Voltaic Key");
     let ring = perm(&mut g, P0, "Sol Ring");
     g.perm_mut(ring).tapped = true;
@@ -151,7 +151,7 @@ fn treasures(g: &Game, p: PlayerId) -> u32 {
 
 #[test]
 fn gleaming_splendor_asks_for_two_players_and_both_draw() {
-    let mut g = table(&["yshtola", "seph", "tymna_thrasios"]);
+    let mut g = table(&["yshtola", "seph", "tymna_esior"]);
     let s = perm(&mut g, P0, "Gleaming Splendor");
     let ls = labels(&mut g, s);
     assert!(ls.iter().any(|x| x.starts_with("{2}{W}: two target players each draw a card")), "{ls:?}");

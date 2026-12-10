@@ -131,7 +131,7 @@ else = 44
 
 # Power Artifact is an Aura for the Monolith: cast it only once the Monolith is on the battlefield (0 = hold; the Monolith, 82, is cast
 # first and the Aura follows in the same turn). The AI aims it as it casts it, at its own Basalt Monolith, else its own Grim Monolith, else
-# its own artifact with the dearest activated ability (see audit/tymna_thrasios/FINDINGS.md, 2026-11-29 (later, third)).
+# its own artifact with the dearest activated ability (see audit/tymna_esior/FINDINGS.md, 2026-11-29 (later, third)).
 [[prio]]
 cards = ["Power Artifact"]
 when = ["out:Basalt Monolith"]

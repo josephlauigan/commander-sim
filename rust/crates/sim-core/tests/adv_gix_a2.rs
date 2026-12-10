@@ -576,9 +576,9 @@ fn a_commander_discarded_with_a_card_leaves_one_entry_and_the_card_is_exiled() {
 
 #[test]
 fn necropotence_still_exiles_every_discard_in_other_decks() {
-    // drift: the tymna_thrasios deck and the pool decks that play Necropotence
+    // drift: the tymna_esior deck and the pool decks that play Necropotence
     for keys in [
-        ["tymna_thrasios", "gix"],
+        ["tymna_esior", "gix"],
         ["yawgmoth-mono-black-aristocrats", "gix"],
         ["zur-esper-enchantment-control", "gix"],
         ["kraum-tymna-blue-breach-midrange", "gix"],

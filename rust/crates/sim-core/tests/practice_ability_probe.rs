@@ -113,7 +113,7 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
             }
             token(&mut g, P0, 1);
         }
-        if key == "tymna_thrasios" {
+        if key == "tymna_esior" {
             // Triskaidekaphile's {3}{U}: draw a card, which a person pays from their pool
             for (c, n) in [('U', 1), ('C', 3)] {
                 g.player_mut(P0).pool.add(c, n);
@@ -210,7 +210,7 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "tymna_thrasios: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
+    "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
     "gix: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).

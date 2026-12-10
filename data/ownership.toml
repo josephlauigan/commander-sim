@@ -287,7 +287,7 @@ proxy = [
 ]
 missing = []
 
-[deck.tymna_thrasios]
+[deck.tymna_esior]
 confirmed = "2026-12-09"
 have = [
   { card = "Arcane Signet", copies = 4 },

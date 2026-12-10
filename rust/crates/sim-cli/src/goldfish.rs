@@ -487,7 +487,7 @@ mod tests {
     fn sim() -> Sim {
         let mut sim = Sim::load(RunOpts { ai: AiMode::Adaptive, temp: 1.0, jobs: 2 }).unwrap();
         // Keep an explicit two-seat fixture for the Cali tests; owned decks now default to Commander.
-        sim.engine.decks.get_mut("tymna_thrasios").unwrap().format = Some("cali".into());
+        sim.engine.decks.get_mut("tymna_esior").unwrap().format = Some("cali".into());
         sim
     }
 
@@ -548,7 +548,7 @@ mod tests {
     fn the_loss_buckets_sum_to_the_own_turns() {
         use sim_core::gf_audit::Bucket;
         let sim = sim();
-        for key in ["tymna_thrasios", "kinnan-bonder-mana-combo"] {
+        for key in ["tymna_esior", "kinnan-bonder-mana-combo"] {
             let games = run_deck(&sim, key, "loose", 16, 500000).unwrap();
             let audits: Vec<&sim_core::gf_audit::AuditOut> = games.iter().map(|g| g.audit.as_ref().unwrap()).collect();
             let (all, early) = crate::gf_audit::bucket_counts(&audits);
@@ -575,7 +575,7 @@ mod tests {
     #[test]
     fn the_loss_accounting_changes_no_play() {
         let sim = sim();
-        let key = "tymna_thrasios";
+        let key = "tymna_esior";
         let deck = sim.seat(key, &list_of(&sim, key).unwrap()).unwrap();
         let seats = seats(&sim, &deck).unwrap();
         let st = sim.settings_in(profile("loose").unwrap(), None);
@@ -602,16 +602,16 @@ mod tests {
         let mut sim = sim();
         assert_eq!(deck_keys(&sim, "t6").unwrap().len(), 6);
         assert_eq!(deck_keys(&sim, "karn_gilded,t6,karn_gilded").unwrap().len(), 7);
-        // tymna_thrasios plays Cali Commander: a goldfish of it is played at its own table, alone or among others
-        assert_eq!(deck_keys(&sim, "tymna_thrasios").unwrap(), ["tymna_thrasios"]);
-        assert_eq!(deck_keys(&sim, "karn_gilded,tymna_thrasios,t6").unwrap().len(), 8);
+        // tymna_esior plays Cali Commander: a goldfish of it is played at its own table, alone or among others
+        assert_eq!(deck_keys(&sim, "tymna_esior").unwrap(), ["tymna_esior"]);
+        assert_eq!(deck_keys(&sim, "karn_gilded,tymna_esior,t6").unwrap().len(), 8);
         assert!(deck_keys(&sim, "krenko-mono-red-goblins").is_err());
         assert!(deck_keys(&sim, "").is_err());
         // at a Commander table (`--format commander`) it is refused, alone or among decks that are fine
         sim.set_format("commander").unwrap();
-        for spec in ["tymna_thrasios", "karn_gilded,tymna_thrasios", "tymna_thrasios,t6"] {
+        for spec in ["tymna_esior", "karn_gilded,tymna_esior", "tymna_esior,t6"] {
             let e = deck_keys(&sim, spec).unwrap_err();
-            assert!(e.contains("Cali Commander") && e.starts_with("--goldfish: tymna_thrasios"), "{spec}: {e}");
+            assert!(e.contains("Cali Commander") && e.starts_with("--goldfish: tymna_esior"), "{spec}: {e}");
         }
         assert_eq!(deck_keys(&sim, "karn_gilded,t6").unwrap().len(), 7);
     }
@@ -621,15 +621,15 @@ mod tests {
     #[test]
     fn the_goldfish_table_follows_the_format() {
         let sim = sim();
-        let deck = sim.seat("tymna_thrasios", &list_of(&sim, "tymna_thrasios").unwrap()).unwrap();
+        let deck = sim.seat("tymna_esior", &list_of(&sim, "tymna_esior").unwrap()).unwrap();
         let (cmd, cali) = (&sim.engine.formats["commander"], &sim.engine.formats["cali"]);
         let keys = |s: &[Seat]| s.iter().map(|x| x.key.to_string()).collect::<Vec<_>>();
         for seed in 500000..500006u64 {
             assert_eq!(
                 keys(&seats_in(&sim, &deck, cmd, seed).unwrap()),
-                ["tymna_thrasios", "goldfish-2", "goldfish-3", "goldfish-4"]
+                ["tymna_esior", "goldfish-2", "goldfish-3", "goldfish-4"]
             );
-            let want = if seed % 2 == 0 { ["tymna_thrasios", "goldfish-2"] } else { ["goldfish-2", "tymna_thrasios"] };
+            let want = if seed % 2 == 0 { ["tymna_esior", "goldfish-2"] } else { ["goldfish-2", "tymna_esior"] };
             assert_eq!(keys(&seats_in(&sim, &deck, cali, seed).unwrap()), want, "seed {seed}");
         }
         assert_eq!(keys(&seats(&sim, &deck).unwrap()), keys(&seats_in(&sim, &deck, cmd, 0).unwrap()));
@@ -649,7 +649,7 @@ mod tests {
                 );
                 assert_eq!(g.players.len(), fmt.seats);
                 assert!(g.players.iter().all(|p| p.life == life && p.start_life == life), "{} life", fmt.name);
-                let me = g.players.iter().position(|p| p.key == "tymna_thrasios").unwrap();
+                let me = g.players.iter().position(|p| p.key == "tymna_esior").unwrap();
                 assert_eq!(GfGame::read(&g).play, me == 0);
                 assert_eq!(me == 0, !duel::is_duel(fmt) || duel::on_the_play(seed));
             }

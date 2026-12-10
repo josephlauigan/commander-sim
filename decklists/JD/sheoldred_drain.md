@@ -1,4 +1,4 @@
-# Sheoldred, the Apocalypse — Mono-Black Combo
+# Sheoldred, the Apocalypse — Mono-Black Drain Combo
 
 A mono-black deck that wins by drawing cards under Sheoldred, the Apocalypse: a draw source plus a converter kills the table.
 

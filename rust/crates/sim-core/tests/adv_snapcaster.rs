@@ -19,7 +19,7 @@ use std::sync::Arc;
 const SNAP: &str = "Snapcaster Mage";
 
 fn game() -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola", "karn"]);
+    let mut g = table(&["tymna_esior", "yshtola", "karn"]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);

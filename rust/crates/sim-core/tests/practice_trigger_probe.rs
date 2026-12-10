@@ -495,7 +495,7 @@ fn precondition(g: &mut Game, name: &str, sc: Sc, e0: PermId, e1: PermId) -> Opt
 }
 
 fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc: Sc, want: &str) -> Outcome {
-    let mut g: Game = table(&[key, "seph", "tymna_thrasios"]);
+    let mut g: Game = table(&[key, "seph", "tymna_esior"]);
     g.log = Some(vec![]);
     g.active = Some(P0);
     g.step = Step::Main1;
@@ -1008,8 +1008,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "tymna_thrasios: Teferi, Hero of Dominaria (Activate(0), Activate(1))", // found 2026-12-09 (JD put it in the Tymna/Esior list): activations resolve without asking; cause not investigated, open for JD (not accepted).
-    "tymna_thrasios: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
+    "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
     "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
     "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
@@ -1074,39 +1073,39 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
-        "tymna_thrasios: Court of Cunning",
+        "tymna_esior: Court of Cunning",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Elspeth Conquers Death",
+        "tymna_esior: Elspeth Conquers Death",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Hall of Heliod's Generosity",
+        "tymna_esior: Hall of Heliod's Generosity",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Ripples of Undeath",
+        "tymna_esior: Ripples of Undeath",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Starfield of Nyx",
+        "tymna_esior: Starfield of Nyx",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: The Cruelty of Gix",
+        "tymna_esior: The Cruelty of Gix",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: The Restoration of Eiganjo // Architect of Restoration",
+        "tymna_esior: The Restoration of Eiganjo // Architect of Restoration",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Three Blind Mice",
+        "tymna_esior: Three Blind Mice",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_thrasios: Tymaret Calls the Dead",
+        "tymna_esior: Tymaret Calls the Dead",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (

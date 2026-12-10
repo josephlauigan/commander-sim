@@ -34,7 +34,7 @@ fn disturb(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 
 fn table3(stack: bool, what: fn(&mut Game)) -> Game {
-    let mut g = table(&["tymna_thrasios", "yshtola", "emet_selch"]);
+    let mut g = table(&["tymna_esior", "yshtola", "emet_selch"]);
     for p in [P0, P1, P2] {
         g.player_mut(p).hand.clear();
     }

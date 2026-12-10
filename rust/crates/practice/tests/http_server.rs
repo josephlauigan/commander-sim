@@ -229,7 +229,7 @@ fn test_options() {
     decks.sort();
     assert_eq!(
         decks,
-        ["emet_selch", "emiel", "gix", "karn_gilded", "karn_reforged", "scion", "sheoldred", "tymna_thrasios"]
+        ["emet_selch", "emiel", "gix", "karn_gilded", "karn_reforged", "scion", "sheoldred", "tymna_esior"]
     );
     let tiers: Vec<&str> = d["tiers"].as_array().unwrap().iter().map(|x| x["key"].as_str().unwrap()).collect();
     assert_eq!(tiers, ["t0", "t1", "t2", "t3", "t4", "t5", "t6"]);

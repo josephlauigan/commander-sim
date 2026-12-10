@@ -2,7 +2,7 @@
 
 What the simulator has taught us about this deck: strengths, weaknesses, and what was tried and why it did or didn't
 work. Updated after every run. Newest evidence first; numbers are look-ahead, loose profile, vs the deck's matched
-tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_sacrifice.md`; the
+tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/emet_selch_spells.md`; the
 plan file is `data/plans/emet_selch.toml`.
 
 ## 2026-12-09 (latest): Illusions of Grandeur => Counterspell, Donate => Bloodchief's Thirst (JD undoes the 2026-12-06 swaps; list change only, not simulated)

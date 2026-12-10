@@ -21,9 +21,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 const DOCKSIDE: &str = "Dockside Extortionist";
 const P3: PlayerId = PlayerId(3);
 
-/// P0 plays the tymna_thrasios deck (WUBRG: a Treasure pays any colour), P1..P3 are opponents with empty boards
+/// P0 plays the tymna_esior deck (WUBRG: a Treasure pays any colour), P1..P3 are opponents with empty boards
 fn tbl() -> Game {
-    table(&["tymna_thrasios", "yshtola", "karn", "seph"])
+    table(&["tymna_esior", "yshtola", "karn", "seph"])
 }
 
 fn treasures(g: &Game, p: PlayerId) -> u32 {

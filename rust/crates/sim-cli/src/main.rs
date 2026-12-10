@@ -5,7 +5,7 @@
 //!     commander-sim --deck sauron --pool t3 --games 1500
 //!     commander-sim --deck sauron --pool t3 --swap "Blood Artist=>Grim Tutor"
 //!     commander-sim --all-decks --pool all --profile loose
-//!     commander-sim --deck tymna_thrasios --pool t5 --swap-commander "Old Commander=>New Commander"
+//!     commander-sim --deck tymna_esior --pool t5 --swap-commander "Old Commander=>New Commander"
 //!
 //! Baseline = the deck list in decklists/<owner>/. Same seeds are used for baseline and variant, so the comparison
 //! is paired.

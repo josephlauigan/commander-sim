@@ -128,9 +128,9 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
     assert!(other.iter().all(|o| o.ends_with(": Scryfall not_legal") && o.starts_with("_____")), "{other:?}");
 }
 
-/// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_thrasios is clean under
-/// plain Commander too, and scion under plain Commander fails on exactly the four cards its waivers admit: Dockside Extortionist,
-/// Emrakul, the Aeons Torn, Mana Crypt and Tinker (the name keeps "three": a renamed test would read as a deleted one to the names gate)
+/// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior is clean under
+/// plain Commander too, and scion under plain Commander fails on exactly the three cards its waivers admit: Dockside Extortionist,
+/// Mana Crypt and Tinker (the name keeps "three": a renamed test would read as a deleted one to the names gate)
 #[test]
 fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
     let p = Project::new(root());
@@ -141,7 +141,7 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
         assert!(probs.is_empty(), "{} {}: {probs:?}", d.tier, d.key);
     }
     let (cmd, _) = formats();
-    let tymna = report.iter().find(|(d, ..)| d.key == "tymna_thrasios").unwrap().0.clone();
+    let tymna = report.iter().find(|(d, ..)| d.key == "tymna_esior").unwrap().0.clone();
     let (probs, _) = card_problems(
         &cmd,
         &tymna.cards,
@@ -153,7 +153,7 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
     assert!(probs.is_empty(), "{probs:?}");
     let scion = report.iter().find(|(d, ..)| d.key == "scion").unwrap().0.clone();
     let (probs, _) = card_problems(&cmd, &scion.cards, &[scion.commander.as_str()], None, None, &|n| c.get(n).cloned());
-    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn, Mana Crypt, Tinker"]);
+    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Tinker"]);
 }
 
 /// cardgen and sim-core must agree on which cards the Cali list bans: cardgen is what blesses a deck list, sim-core is
