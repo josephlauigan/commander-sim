@@ -163,6 +163,7 @@ Deck key `karn_reforged`, `decklists/JD/karn_reforged_ramp.md`. Tiers t4-t5. Sim
 
 ### Changes
 
+- **2026-12-09 (later, second).** Out: Mind Stone. In: Metalworker. JD's choice of card (12/09; JD owns his copy), Opus's choice of cut; not simulated. Slot for slot: a mana artifact for a mana artifact, mana value 2 to 3.
 - **2026-12-09 (later).** Out: Crucible of Worlds, Hangarback Walker. In: Cavern of Souls, Helm of the Host. Karn Reforged: Helm of the Host for Hangarback Walker, Cavern of Souls for Crucible of Worlds (JD's choice, not simulated)
 - **2026-12-09.** Out: Coalition Relic, Duplicant, Scroll Rack. In: Basalt Monolith, Karn Liberated, Rings of Brighthearth. Karn Reforged: Karn Liberated for Duplicant, Basalt Monolith for Coalition Relic, Rings of Brighthearth for Scroll Rack (JD's choice, not simulated)
 - **2026-12-05 (later).** Out: Retrofitter Foundry. In: Crucible of Worlds (JD's copy, moved from the Tymna/Thrasios deck). JD's choice of card, an Opus consult's choice of cut (a proxy, by job), not simulated. A package change, not slot for slot (mana value 1 to 3): a cheap artifact and token sink becomes a land-recursion engine for Inventors' Fair, Urza's Saga, Wasteland, Command Beacon, Dark Depths and Thespian's Stage. Wasteland can now be replayed every turn, disclosed in Rule 0 (JD may choose not to loop it). Average mana value 3.90 (3.87); cheap artifacts 4 (5). Opus verdict: fair, a late-game engine. Details: `audit/karn_reforged/FINDINGS.md`, entry 2026-12-05 (later).

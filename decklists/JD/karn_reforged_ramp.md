@@ -45,6 +45,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 
 - **Fast mana (14):** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Unstable Obelisk, Liquimetal Torque, Thran Dynamo, Mind Stone, Everflowing Chalice, Basalt Monolith, Fellwar Stone and Solemn Simulacrum. Each is also an artifact for Karn's count.
   - Unwinding Clock untaps your artifacts during each opponent's untap step.
+  - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in your hand and add {C}{C} for each. The mana is unrestricted, so it casts the titans, Void Winnower, Zhulodok and the planeswalkers; tap it before you cast the artifacts it revealed. It is summoning sick (Lightning Greaves or Swiftfoot Boots give haste) and makes nothing with no artifact card in hand. Voltaic Key ({1}, Karn's mana pays) untaps it, and Unwinding Clock untaps it in each opponent's untap step.
   - **Basalt Monolith** ({3}) taps for {C}{C}{C} and doesn't untap by itself; {3}: untap. Karn's upkeep mana pays the {3}, so it turns restricted mana into three mana that casts nonartifact spells. Voltaic Key untaps it for {1} and Unwinding Clock untaps it in each opponent's untap step. With Rings of Brighthearth it makes infinite colourless mana (see Bracket and Rule 0).
   - **Unstable Obelisk** taps for {C}; late, {7}, {T}, sacrifice destroys any permanent (Karn's mana pays).
   - **Liquimetal Torque** taps for {C} or makes a nonland permanent an artifact until end of turn: Ugin, the Spirit Dragon becomes an artifact and Karn grows to 8/8. Aimed at an opponent's permanent while Karn, the Great Creator is out, it stops that permanent's activated abilities for the turn.
@@ -90,7 +91,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
     - {3}, exile it from your hand: target land gains "{T}: Add {C}{C}" until the card is cast from exile, and you may cast it from exile later. A stuck copy becomes a two-mana land now and a titan later.
   - **Eye of Ugin** (legendary land, makes no mana): colourless Eldrazi spells cost {2} less (the four titans, All Is Dust, Kozilek's Command, Void Winnower, Zhulodok). {7}, {T}: tutor a colourless creature card to hand (a titan, Wurmcoil Engine, Blightsteel Colossus, Platinum Angel, Void Winnower, Zhulodok and the rest). Karn's mana pays the {7}: with seven artifacts his upkeep alone pays one tutor each turn. Expedition Map can fetch it.
   - **Urza's Incubator** ({3}, artifact): name Eldrazi; creature spells of that type cost {2} less (the four titans, Void Winnower, Zhulodok; not All Is Dust or Kozilek's Command). Karn's mana pays for it.
-  - **Titan costs:** {10} each at base ({11} the Gyre); {8} with Eye ({9}); {6} with Eye and the Incubator ({7}); {4} with Ugin, the Ineffable out too ({5}; it takes {2} off every colourless spell). Lands and rocks pay all of it.
+  - **Titan costs:** {10} each at base ({11} the Gyre); {8} with Eye ({9}); {6} with Eye and the Incubator ({7}); {4} with Ugin, the Ineffable out too ({5}; it takes {2} off every colourless spell). Lands, rocks and Metalworker pay all of it.
   - **Karn's mana pays:** the Incubator, Eye's {7} tutor, Quicksilver Amulet's {4}, equip for Swiftfoot Boots (Lightning Greaves equips for {0}; either gives a titan haste) and Grim Monolith's {4} untap, which turns Karn's mana into {C}{C}{C} that can pay for a titan. Mystic Forge casts a titan from the top of the library, paid with lands and rocks.
   - **Free routes keep the cast trigger:** Buster Sword on a combat hit of 10 or more damage (11 for the Gyre), and Molecule Man's miracle {0}.
   - **The Disk and the Forge:** the titans are not artifacts, so the Forge does not protect them and the Disk destroys them (not the Gyre). With Mycosynth Lattice every permanent is an artifact: the Forge covers the titans, and Karn's size and mana count them (a {10} titan makes Karn 10/10, the Gyre 11/11).
@@ -216,14 +217,15 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 12. Searching while an opponent controls Opposition Agent, or tapping rocks while Treasure Nabber is out.
 13. Relying on Platinum Angel at 0 or less life while the table can remove it.
 14. Putting a titan in with Quicksilver Amulet when you could pay for it: the cast trigger is lost. Use it for Blightsteel Colossus, Platinum Angel, or a titan that would be countered.
-15. Paying for Karn Liberated with Karn's mana: he is a nonartifact spell, so lands, rocks and Basalt Monolith pay.
+15. Paying for Karn Liberated with Karn's mana: he is a nonartifact spell, so lands, rocks, Basalt Monolith and Metalworker pay.
 
 ---
 
 ## Known limits of the list
 
 - The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card.
-- Basalt Monolith + Rings of Brighthearth, and Voltaic Key + Rings + Everflowing Chalice with enough charge counters, make infinite colourless mana (also with Sculpting Steel copying Rings): kill with Walking Ballista; Dark Depths then makes one Marit Lage at once. Rings copies only abilities that aren't mana abilities, and each copy costs {2}.
+- Basalt Monolith + Rings of Brighthearth, Voltaic Key + Rings + Everflowing Chalice with enough charge counters, and Voltaic Key + Rings + Metalworker with two or more artifact cards in hand, make infinite colourless mana (also with Sculpting Steel copying Rings): kill with Walking Ballista; Dark Depths then makes one Marit Lage at once. Rings copies only abilities that aren't mana abilities, and each copy costs {2}.
+- Metalworker makes nothing with no artifact card in hand, is summoning sick the turn it arrives and dies to creature removal; late in the game Karn's mana has often cast the artifacts it would reveal.
 - Helm of the Host needs {9} of Karn's mana before the first token and does nothing in a game where Karn never sticks.
 - Karn Liberated needs lands and rocks, not Karn's mana, and sits at loyalty 3 after a -3, so any attack kills him; his -14 restarts the game and is not a win at a real table.
 - Nevinyrral's Disk is a liability without Darksteel Forge: activate it only when the opponents lose clearly more than you (indestructible permanents counted).
@@ -268,7 +270,7 @@ Disclose before the game:
 
 - **Lock:** Karn, the Great Creator with Mycosynth Lattice (the opponents' lands can't be activated).
 - **Infinite card draw, no kill:** Sensei's Divining Top with Mystic Forge and Foundry Inspector (or Ugin, the Ineffable) draws the library; no card turns it into damage.
-- **Infinite colourless mana, kill with Walking Ballista:** Basalt Monolith with Rings of Brighthearth (tap for {C}{C}{C}, pay {3} to untap, pay {2} to copy the untap; the first pass needs {2} from elsewhere, Karn's mana will do), Voltaic Key with Rings and Everflowing Chalice (four or more charge counters; point the copy at the Key), and variants with Sculpting Steel copying Rings. The mana is colourless: it pays Walking Ballista's {4} counters, and Dark Depths' {3} counters make one Marit Lage at once (one 20/20, no haste). Say so before the game.
+- **Infinite colourless mana, kill with Walking Ballista:** Basalt Monolith with Rings of Brighthearth (tap for {C}{C}{C}, pay {3} to untap, pay {2} to copy the untap; the first pass needs {2} from elsewhere, Karn's mana will do), Voltaic Key with Rings and Everflowing Chalice (four or more charge counters; point the copy at the Key), Voltaic Key with Rings and Metalworker (two or more artifact cards in hand: tap Metalworker, pay {1} to untap it with the Key and {2} to copy the activation, aimed at the Key; each pass nets 2N minus 3 mana, so N of 2 is infinite and the first pass needs no other mana, and Galvanic Key needs N of 3; Metalworker must not be summoning sick, since the Key untaps it but gives no haste), and variants with Sculpting Steel copying Rings. The mana is colourless: it pays Walking Ballista's {4} counters, and Dark Depths' {3} counters make one Marit Lage at once (one 20/20, no haste). Say so before the game.
 - **Restart:** Karn Liberated's -14 restarts the game with the cards he exiled. Say so before the game.
 - **One-sided sweeper:** Nevinyrral's Disk with Darksteel Forge destroys the opponents' artifacts, creatures and enchantments while ours are indestructible.
 - **Two-card combo:** Dark Depths with Thespian's Stage makes Marit Lage, a 20/20 flying indestructible token (no haste, no trample). Not infinite, not a lock; Dark Depths alone makes it for {30}.
@@ -288,13 +290,13 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Commander (1).** Karn, Legacy Reforged
 
-**Creatures (17).** Blightsteel Colossus, Emrakul the Exigent Doom, Foundry Inspector, Kozilek Butcher of Truth, Kuldotha Forgemaster, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Ulamog the Defiler, Ulamog the Infinite Gyre, Void Winnower, Walking Ballista, Wurmcoil Engine, Zhulodok Void Gorger
+**Creatures (18).** Blightsteel Colossus, Emrakul the Exigent Doom, Foundry Inspector, Kozilek Butcher of Truth, Kuldotha Forgemaster, Metalworker, Molecule Man, Mycosynth Golem, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Ulamog the Defiler, Ulamog the Infinite Gyre, Void Winnower, Walking Ballista, Wurmcoil Engine, Zhulodok Void Gorger
 
 **Lands (29).** Ancient Tomb, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Eye of Ugin, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Thespian's Stage, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 9 Wastes
 
 **Planeswalkers (7).** Karn Liberated, Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (44).** Basalt Monolith, Batterskull, Buster Sword, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Helm of the Host, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Planar Bridge, Quicksilver Amulet, Rings of Brighthearth, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
+**Artifacts (43).** Basalt Monolith, Batterskull, Buster Sword, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Helm of the Host, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Planar Bridge, Quicksilver Amulet, Rings of Brighthearth, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Urza's Incubator, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
 
 **Sorceries (1).** All Is Dust
 
@@ -338,7 +340,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Liquimetal Torque
 1 Lotus Petal
 1 Mana Vault
-1 Mind Stone
+1 Metalworker
 1 Mishra's Workshop
 1 Mithril Coat
 1 Molecule Man

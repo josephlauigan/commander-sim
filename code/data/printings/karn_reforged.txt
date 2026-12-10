@@ -33,7 +33,7 @@
 1 Liquimetal Torque (sld) 2559
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
-1 Mind Stone (soc) 352
+1 Metalworker (wc00) jf135
 1 Mishra's Workshop (atq) 81
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
