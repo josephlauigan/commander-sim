@@ -4,8 +4,9 @@
 1 Arcane Signet (fic) 333
 1 Arid Mesa (mh2) 436
 1 Arzakon (mbc) 33
-1 Blightsteel Colossus (sld) 2223
+1 Blightsteel Colossus (plst) 2XM-235
 1 Bloodsoaked Insight // Sanguine Morass (mh3) 252
+1 Call the Spirit Dragons (tdm) 309
 1 Chaos Warp (pw24) 7
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
@@ -17,6 +18,7 @@
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Ojutai (slc) 2015
+1 Dragonlord Silumgar (sld) 1974
 1 Dragonspeaker Shaman (pw25) 3
 1 Elven Chorus (hoc) 26
 1 Entomb (dmr) 426
@@ -44,7 +46,7 @@
 1 Mana Crypt (2xm) 361
 1 Marsh Flats (mh2) 437
 1 Meteor Golem (sld) 285
-1 Miirym, Sentinel Wyrm (sld) 2500
+1 Miirym, Sentinel Wyrm (clb) 284
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
 2 Mountain (mdd) 298
