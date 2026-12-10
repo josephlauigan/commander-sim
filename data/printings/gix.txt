@@ -23,6 +23,7 @@
 1 Eldrazi Monument (m3c) 290
 1 Faith of the Devoted (akh) 90
 1 Falkenrath Noble (j25) 441
+1 Fatal Push (fca) 9
 1 Feed the Swarm (soa) 29
 1 Fell the Profane // Fell Mire (mh3) 244
 1 Fleshbag Marauder (cmr) 648

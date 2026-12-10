@@ -6,6 +6,7 @@
 1 Barad-dûr (ltr) 425
 1 Barrin, Master Wizard (usg) 63
 1 Bitter Triumph (soa) 26
+1 Bloodchief's Thirst (znr) 388
 1 Bloodstained Mire (mh3) 352
 1 Bojuka Bog (soc) 363
 1 Bolas's Citadel (plg21) 3
@@ -14,10 +15,11 @@
 1 Cabal Coffers (mh2) 301
 1 Carrier Thrall (bfz) 106
 1 Command Tower (scd) 297
+1 Counterspell (sld) 7123
 1 Cut Down (dmu) 432
 1 Damnation (2x2) 353
 1 Dark Matter Manipulator (fra) 340
-1 Dark Ritual (sld) 1170
+1 Dark Ritual (3ed) 99
 1 Deadly Dispute (sld) 2091
 1 Diabolic Intent (mp2) 22
 1 Diabolic Tutor (m14) 95

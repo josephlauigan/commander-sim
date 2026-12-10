@@ -38,7 +38,7 @@
 4 Island (mdd) 294
 1 Jace, the Mind Sculptor (sld) 8001
 1 Jace, Wielder of Mysteries (war) 54★
-1 Jidoor, Aristocratic Capital // Overture (fin) 284
+1 Jidoor, Aristocratic Capital // Overture (fin) 311
 1 Karn, Gilded Guardian (fra) 316
 1 Laboratory Maniac (slz) 263
 1 Leyline of the Guildpact (mkm) 217
@@ -75,9 +75,9 @@
 1 Stroke of Genius (soc) 203
 2 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
+1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (sta) 74
 1 Teferi's Tutelage (m21) 78
-1 Teferi, Time Raveler (sld) 252
 1 Teleportation Circle (afr) 39
 1 The Fire Crystal (fin) 337
 1 The Mind Stone (msh) 21
