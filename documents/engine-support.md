@@ -62,7 +62,7 @@ Deck document: `decklists/JD/gix_discard.md`.
 - **Mikaeus's undying on a commander.** The simulator returns Gix through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
-- **Recurring Nightmare is Unmodeled (a Scryfall stub record; its ability text is unparsed).** The simulator recognises none of its effect: it does not activate the sacrifice-and-return ability, so a simulated game never reanimates with it. JD accepted the limit when he approved the card (2026-12-09).
+- **Recurring Nightmare is Unmodeled (a Scryfall stub record; its ability text is unparsed).** The simulator recognises none of its effect: it does not activate the sacrifice-and-return ability, so a simulated game never reanimates with it. The limit is open: it goes to JD in the below-Full list (2026-12-09).
 - **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet; this list has
   Viscera Seer, Carrion Feeder, the Altars and Yawgmoth, and whether the AI uses them for the return is unmeasured. In practice a person is offered the return ({1}{B})
   only in their own main phase with an empty stack; the card allows it whenever they have priority.
