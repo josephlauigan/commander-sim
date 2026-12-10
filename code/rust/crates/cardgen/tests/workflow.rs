@@ -376,12 +376,12 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     assert!(report.iter().all(|(_, probs, _)| probs.is_empty()));
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let strict = original
-        .replace("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]\n", "")
+        .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
     for (key, expected) in [(
         "scion",
-        "banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn, Mana Crypt, Tinker",
+        "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker",
     )] {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
@@ -418,8 +418,8 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let typo = original.replace(
-        "allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]",
-        "allow_banned = [\"Dockside Extortionst\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]",
+        "allow_banned = [\"Dockside Extortionst\", \"Mana Crypt\", \"Tinker\"]",
     );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
@@ -442,9 +442,9 @@ fn ban_waiver_fields_reject_wrong_types() {
         .replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n");
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = true"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
-        ("allow_banned = [\"Dockside Extortionist\", \"Emrakul, the Aeons Torn\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = true"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
     ] {
         std::fs::write(p.data("my_decks.toml"), original.replace(from, to)).unwrap();
         assert!(cardgen::data::load_my_decks(&p).is_err(), "{to}");

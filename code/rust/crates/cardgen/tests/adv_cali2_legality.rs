@@ -129,8 +129,8 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
 }
 
 /// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior is clean under
-/// plain Commander too, and scion under plain Commander fails on exactly the four cards its waivers admit: Dockside Extortionist,
-/// Emrakul, the Aeons Torn, Mana Crypt and Tinker (the name keeps "three": a renamed test would read as a deleted one to the names gate)
+/// plain Commander too, and scion under plain Commander fails on exactly the three cards its waivers admit: Dockside Extortionist,
+/// Mana Crypt and Tinker (the name keeps "three": a renamed test would read as a deleted one to the names gate)
 #[test]
 fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
     let p = Project::new(root());
@@ -153,7 +153,7 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_three() {
     assert!(probs.is_empty(), "{probs:?}");
     let scion = report.iter().find(|(d, ..)| d.key == "scion").unwrap().0.clone();
     let (probs, _) = card_problems(&cmd, &scion.cards, &[scion.commander.as_str()], None, None, &|n| c.get(n).cloned());
-    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Emrakul, the Aeons Torn, Mana Crypt, Tinker"]);
+    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Tinker"]);
 }
 
 /// cardgen and sim-core must agree on which cards the Cali list bans: cardgen is what blesses a deck list, sim-core is

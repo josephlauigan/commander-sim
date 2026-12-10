@@ -240,10 +240,25 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert!(recorded.insert(name, flag).is_none(), "duplicate ownership {name}");
         }
     }
-    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167), Song of the Dryads and Ultima: `have`; the
-    // other 18 incoming cards are proxy
+    // JD owns Badgermole Cub (2026-12-08, Avatar: The Last Airbender #167), Song of the Dryads and Ultima: `have`. His
+    // marks of 2026-12-09 (data/ownership.toml, PR #479) changed ten more incoming cards from proxy to `have`; these
+    // eight incoming cards are still proxy
     for &(_, n) in PAIRS {
-        let want = if matches!(n, "Badgermole Cub" | "Song of the Dryads" | "Ultima") { "have" } else { "proxy" };
+        let want = if matches!(
+            n,
+            "Aura Shards"
+                | "Enlightened Tutor"
+                | "Teferi's Protection"
+                | "Parallel Lives"
+                | "Village Bell-Ringer"
+                | "Bloom Tender"
+                | "Dionus, Elvish Archdruid"
+                | "Grand Abolisher"
+        ) {
+            "proxy"
+        } else {
+            "have"
+        };
         assert_eq!(recorded.get(n), Some(&want), "{n}");
     }
     assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));

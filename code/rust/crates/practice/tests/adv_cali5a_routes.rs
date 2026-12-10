@@ -611,6 +611,16 @@ fn terminal_plays_a_cali_game_with_default_answers() {
             }
         });
     }
+    // drain both pipes while the game runs: a game that prints more than a pipe buffer (64 KiB) would block on its
+    // own stdout if nothing read it until the child had exited
+    let drain = |mut r: Box<dyn std::io::Read + Send>| {
+        std::thread::spawn(move || {
+            let mut v = Vec::new();
+            std::io::Read::read_to_end(&mut r, &mut v).ok();
+            v
+        })
+    };
+    let (so_t, se_t) = (drain(Box::new(child.stdout.take().unwrap())), drain(Box::new(child.stderr.take().unwrap())));
     let start = std::time::Instant::now();
     let status = loop {
         if let Some(st) = child.try_wait().unwrap() {
@@ -623,8 +633,10 @@ fn terminal_plays_a_cali_game_with_default_answers() {
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
     };
-    let out = child.wait_with_output().unwrap();
-    let (so, se) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let (so, se) = (
+        String::from_utf8_lossy(&so_t.join().unwrap()).into_owned(),
+        String::from_utf8_lossy(&se_t.join().unwrap()).into_owned(),
+    );
     assert!(!se.contains("panicked"), "{se}");
     assert!(
         status.is_some(),

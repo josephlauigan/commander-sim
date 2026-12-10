@@ -429,10 +429,14 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
     assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
-    // every incoming card is a provisional proxy (JD has not confirmed ownership, 2026-12-08)
+    // JD's marks of 2026-12-09 (PR #479): these incoming cards are still proxy; Worldly Tutor and Natural Order are `have`
     let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
-    for incoming in ["Teferi's Protection", "Worldly Tutor", "Grand Abolisher", "Village Bell-Ringer", "Natural Order"] {
+    for incoming in ["Teferi's Protection", "Grand Abolisher", "Village Bell-Ringer"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
+    }
+    for owned in ["Worldly Tutor", "Natural Order"] {
+        assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)), "{owned} is have");
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned} is not a proxy");
     }
     // JD owns Badgermole Cub (2026-12-08): `have`, not a proxy
     assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Badgermole Cub")));
