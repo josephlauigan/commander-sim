@@ -49,7 +49,7 @@ Deck document: `decklists/JD/gix_discard.md`.
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
 - **Engine status of the list (`code/scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
-  Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Syr Konrad and Tombstone Stairwell (Approximate); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
+  Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Recurring Nightmare (Unmodeled: a Scryfall stub record, its ability unparsed); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
 - **Varragoth, Bloodsky Sire is Partial (body only).** His record in `code/data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
 - **Liliana, the Last Hope is Full (PR #456):** her +1 (-2/-1
@@ -62,7 +62,7 @@ Deck document: `decklists/JD/gix_discard.md`.
 - **Mikaeus's undying on a commander.** The simulator returns Gix through Mikaeus's undying (a commander comes back as a commander, with no tax), with gaps: a destroy wipe that kills Mikaeus first takes the undying with him; the return ignores Doubling Season and Solemnity; a commander an opponent has borrowed cannot use that opponent's Mikaeus; the AI cannot undie a commander a second time after its counter is removed; and a person is not offered the command zone instead.
 - **The Yawgmoth loop check.** The simulator requires two nontoken undying creatures for the Yawgmoth, Mikaeus and fodder
   loop, as the rules do.
-- **Syr Konrad's "a creature card leaves your graveyard" trigger is not modelled.** The simulator pings for a creature dying and for a creature card milled, discarded or surveilled, and it plays {1}{B}: each player mills a card, but undying returns, Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing, so Konrad is worth less in a simulated game than at the table.
+- **Recurring Nightmare is Unmodeled (a Scryfall stub record; its ability text is unparsed).** The simulator recognises none of its effect: it does not activate the sacrifice-and-return ability, so a simulated game never reanimates with it. JD accepted the limit on 2026-12-09.
 - **Reassembling Skeleton.** The AI returns it from the graveyard only when it controls a free sacrifice outlet; this list has
   Viscera Seer, Carrion Feeder, the Altars and Yawgmoth, and whether the AI uses them for the return is unmeasured. In practice a person is offered the return ({1}{B})
   only in their own main phase with an empty stack; the card allows it whenever they have priority.

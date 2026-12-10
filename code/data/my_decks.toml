@@ -59,3 +59,4 @@ name = "Gix"
 commander = "Gix, Yawgmoth Praetor"
 ident = "B"
 tiers = ["t4", "t5"]
+allow_banned = ["Recurring Nightmare"]

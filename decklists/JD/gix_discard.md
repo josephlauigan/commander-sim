@@ -8,7 +8,7 @@ A mono-black deck with two engines that feed each other: every discarded card be
 
 > - **Commander:** Gix, Yawgmoth Praetor ({1}{B}{B}, 3/3 Phyrexian Praetor).
 > - **Second engine:** Yawgmoth, Thran Physician ({2}{B}{B}, 2/4 Human Cleric), reached by eight tutors.
-> - **Bracket:** 4. Nine Game Changers, no extra turns, no mass land destruction, two infinite combos to name.
+> - **Bracket:** 4. Nine Game Changers, no extra turns, no mass land destruction, three infinite combos to name, and one banned card by house rule (Recurring Nightmare).
 > - **Discard engine:** cheap outlets (Zombie Infestation, Bog Witch, Urborg Syphon-Mage, the cycling lands) run it early.
 >   Gix's own {4}{B}{B}{B} ability is the late sink that discards a whole hand at once.
 >   - **Payoffs:** Archfiend of Ifnir (-1/-1 counters on opposing creatures), Bone Miser (Zombies, mana or cards),
@@ -17,6 +17,8 @@ A mono-black deck with two engines that feed each other: every discarded card be
 >   Gods) sacrifice the fodder that Bitterblossom, Jadar, Reassembling Skeleton, Grave Titan and the Zombies make.
 >   - **Payoffs:** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Susurian Voidborn and Bastion of Remembrance drain
 >     for every death.
+>   - **Recursion:** Recurring Nightmare sacrifices a fodder creature and returns Grave Titan, Gray Merchant of Asphodel,
+>     Massacre Wurm, Mikaeus or Yawgmoth at sorcery speed; it returns to hand as part of the cost, to be recast.
 > - **Yawgmoth** is the card the tutors dig for (nine outs). With Mikaeus, the Unhallowed he is an infinite loop.
 > - **Backup:** Gix's draw trigger fires on evasive creatures (Hypnotic Specter, Rankle, the Faeries, Mirkwood Bats);
 >   Tergrid, God of Fright takes what opponents discard or sacrifice.
@@ -24,7 +26,7 @@ A mono-black deck with two engines that feed each other: every discarded card be
 >   (see "How the deck wins").
 > - ⚠️ **Weak to:**
 >   - a sweeper that kills the creature payoffs before the outlets are out (the outlets answer it in response);
->   - graveyard hate, which switches off every death payoff;
+>   - graveyard hate, which switches off every death payoff and Recurring Nightmare;
 >   - a table that races the life this deck pays;
 >   - thin instant-speed removal;
 >   - a hand of payoffs with no outlet or no fodder.
@@ -58,8 +60,8 @@ their mana costs.*
     one trigger and X Zombies.
   - **Necropotence exiles every discarded card.** Order its trigger to resolve last, or Containment Construct finds the card
     gone. Exiled cards are lost to graveyard payoffs too: Tombstone Stairwell counts only creature cards still in the
-    graveyard, and Liliana, the Last Hope's -2 finds only creatures that died or were milled. Syr Konrad is unaffected: a
-    discarded creature card enters the graveyard (one ping) and then leaves it (a second).
+    graveyard, and Liliana, the Last Hope's -2 finds only creatures that died or were milled. Recurring Nightmare finds only
+    creatures that died or were milled: a discarded creature card is exiled.
   - **Mox Diamond discards a land instead of entering:** every "whenever you discard" payoff triggers, and Containment
     Construct lets you play that land again.
   - **Mana Vault** deals 1 damage in your draw step while tapped; **The One Ring** costs 1 life per burden counter each
@@ -71,7 +73,7 @@ their mana costs.*
 **Yawgmoth, Thran Physician** ({2}{B}{B}, 2/4, Human Cleric). *Protection from Humans. Pay 1 life, Sacrifice another
 creature: Put a -1/-1 counter on up to one target creature and draw a card. {B}{B}, Discard a card: Proliferate.* Nine outs
 reach him (himself and eight tutors; see "What to tutor for"). Lightning Greaves is his only protection from targeted
-removal.
+removal; Recurring Nightmare returns him from the graveyard, at sorcery speed.
 
 - **A free sacrifice outlet that draws.** Each sacrifice costs 1 life, draws a card, puts a -1/-1 counter on a creature (a mana creature or 1-toughness attacker dies, at instant speed) and is
   a death for every payoff. Sacrifice a token, Spawn or Skeleton in response to removal or a sweeper.
@@ -93,7 +95,7 @@ removal.
     token or Spawn.
   - **Grave Titan** as a body makes two Zombies each time it returns.
 - ⚠️ **Tokens and Humans are not loop bodies.** A token that dies is gone. Humans get no undying from Mikaeus: Yawgmoth,
-  Priest of Forgotten Gods, Zulaport Cutthroat, Syr Konrad, Jadar, Dark Confidant, Bog Witch, Urborg Syphon-Mage, Priest of
+  Priest of Forgotten Gods, Zulaport Cutthroat, Jadar, Dark Confidant, Bog Witch, Urborg Syphon-Mage, Priest of
   Gix and Bastion of Remembrance's Human Soldier token are fodder that stays dead. Loop bodies: Gix, Reassembling Skeleton,
   Carrion Feeder, Fleshbag Marauder, Pawn of Ulamog, Blood Artist, Viscera Seer, Grave Titan and the other non-Humans.
 - **Mikaeus also protects:** whenever a Human deals damage to you, destroy it.
@@ -121,7 +123,8 @@ removal.
   permanent or discards a permanent card, you may put it onto the battlefield under your control. Liliana of the Veil,
   Hypnotic Specter, Rankle, Fleshbag Marauder, Grave Pact and Priest of Forgotten Gods feed it. It can instead be cast as
   Tergrid's Lantern ({3}{B}).
-- **Support, recursion (1): Liliana, the Last Hope** ({1}{B}{B}, loyalty 3).
+- **Support, recursion (2): Liliana, the Last Hope and Recurring Nightmare.**
+  - **Liliana, the Last Hope** ({1}{B}{B}, loyalty 3).
   - **+1:** up to one target creature gets -2/-1 until your next turn. It kills an X/1 (a 1/1 Vampire or Goblin token, the
     one-toughness creatures under Orcish Bowmasters) and shrinks a first-striker or attacker.
   - **-2:** mill two, then return a creature card to hand: one that died, one that was milled, or a discarded one when
@@ -131,6 +134,21 @@ removal.
     +1 the creature that would block or race, or -2 when a creature in the graveyard is worth a card.
   - ⚠️ **Weak** under Necropotence (nothing discarded is left), against Rest in Peace and Bojuka Bog, and against Dauthi
     Voidwalker (your milled and dead cards are exiled).
+  - **Recurring Nightmare** ({2}{B} enchantment; banned in Commander, played by house rule): *Sacrifice a creature, Return this
+    enchantment to its owner's hand: Return target creature card from your graveyard to the battlefield. Activate only as a
+    sorcery.*
+    - The sacrifice and the return to hand are costs, so removing the enchantment in response does nothing; the target is
+      chosen before the sacrifice, so it cannot return the creature it sacrifices. Graveyard exile in response wastes the
+      activation, but the Nightmare is already in hand.
+    - Every activation is a death for each payoff and replays an enters effect. The best returns: Gray Merchant of Asphodel
+      (drains again), Grave Titan (two Zombies), Massacre Wurm (sweeps again), Ravenous Chupacabra (kills again), Fleshbag
+      Marauder (an edict that feeds Tergrid), Grim Servant (tutors again), Priest of Gix (its {B}{B}{B} pays the recast),
+      and a dead Yawgmoth or Mikaeus.
+    - Under Mikaeus a nontoken non-Human with no +1/+1 counter comes back by undying when sacrificed; a nontoken sacrifice makes a Pawn of Ulamog Spawn.
+    - Each activation needs a body, so it raises the demand for fodder. It is not an outlet for the keep rule: it needs a
+      creature in the graveyard.
+    - Infinite with Priest of Gix, Pawn of Ulamog and Ashnod's Altar (infinite loop 3, see Rule 0); without Ashnod's Altar it
+      falls {1} short every two activations.
 - **Sacrifice outlets and edicts (7): Yawgmoth, Thran Physician, Viscera Seer, Carrion Feeder, Ashnod's Altar, Phyrexian
   Altar, Priest of Forgotten Gods, Fleshbag Marauder.** Phyrexian Tower is a land; Skullclamp is under card flow.
   - **Viscera Seer** ({B}, 1/1 Vampire Wizard): sacrifice a creature: scry 1. A one-mana outlet that costs no life.
@@ -144,7 +162,7 @@ removal.
     since your last turn (or have haste from Lightning Greaves). Feeds Tergrid.
   - **Fleshbag Marauder** ({2}{B}, 3/1 Zombie Warrior): each player sacrifices a creature when it enters. Also a loop body.
     Cast it with a token or spare creature on your side.
-- **Death payoffs (10): Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Mirkwood Bats, Syr Konrad, Susurian
+- **Death payoffs (9): Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, Mirkwood Bats, Susurian
   Voidborn, Grave Pact, Falkenrath Noble, Gray Merchant of Asphodel, Pawn of Ulamog.**
   - **Blood Artist** ({1}{B}, 0/1) and **Falkenrath Noble** ({3}{B}, 2/2 flier): whenever this or another creature dies,
     target player loses 1 and you gain 1. Noble flies, so it also connects for Gix's draw.
@@ -157,10 +175,6 @@ removal.
     1 and you gain 1. Survives a creature sweeper.
   - **Mirkwood Bats** ({3}{B}, 2/3 flier): whenever you create or sacrifice a token, each opponent loses 1. Bitterblossom,
     Bitterbloom Bearer, Jadar, Grave Titan, Bone Miser, Cryptcaller Chariot, Zombie Infestation and the Spawn all feed it.
-  - **Syr Konrad, the Grim** ({3}{B}{B}, 5/4 Human Knight): 1 damage to each opponent when another creature dies, when a
-    creature card goes to a graveyard from anywhere but the battlefield (discard, mill), and when a creature card leaves your
-    graveyard (Liliana's -2, a Skeleton returning). A discarded creature pings twice. His {1}{B} mills a card from each
-    player, which fills the graveyards for Tombstone Stairwell and Liliana, the Last Hope.
   - **Grave Pact** ({1}{B}{B}{B}): whenever a creature you control dies, each other player sacrifices a creature. Every death
     you cause takes a creature from each opponent.
   - ⚠️ Do not sweep their row with Massacre Wurm into their own Grave Pact (see "Common mistakes").
@@ -217,7 +231,7 @@ removal.
   - **Necropotence** turns life into cards and exiles each discard (see the rulings).
   - **Dark Confidant** ({1}{B}, 2/1 Human): reveals your top card each upkeep into your hand, and you lose life equal to its
     mana value: about 2 a turn, 6 for Mikaeus, Grave Titan or Massacre Wurm, 5 for Archfiend of Ifnir, Bone Miser, Gray
-    Merchant, Syr Konrad, Tergrid or Eldrazi Monument. It is not a draw (Sheoldred, Consecrated Sphinx and Narset do not see
+    Merchant, Tergrid or Eldrazi Monument. It is not a draw (Sheoldred, Consecrated Sphinx and Narset do not see
     it). It puts a card you tutored on top into your hand at upkeep, in time to cast it (under Necropotence that card waits
     for the end step and costs 1 life). Put Skullclamp on it when the life is too much.
   - **Skullclamp** ({1}, +1/-1, draw two when the creature dies): turns each 1-toughness body that dies into two cards (a
@@ -258,7 +272,8 @@ Lines 1 and 2 are the discard plan; lines 3 to 5 are the sacrifice plan.
    death payoffs drain for each death (Mirkwood Bats for each token made or sacrificed), and Grave Pact, Priest of Forgotten
    Gods and Fleshbag Marauder take a creature from each opponent. The second loop: Reassembling Skeleton, Phyrexian Altar,
    Pawn of Ulamog and any death payoff. Sacrifice the Skeleton to the Altar, the Spawn for {C}, and pay {1}{B} to return the
-   Skeleton: no mana net, a death for every payoff each pass.
+   Skeleton: no mana net, a death for every payoff each pass. Recurring Nightmare repeats it with the big bodies: sacrifice
+   a fodder creature, return Gray Merchant of Asphodel, Grave Titan or Massacre Wurm, and recast it for {2}{B}.
 5. **The Stairwell and Monument finish.** Tombstone Stairwell makes a Tombspawn per creature card in each graveyard; Eldrazi
    Monument gives flying and indestructible, and with Grave Pact edicts every opponent each turn. Gix's ability and the
    evasive creatures (Hypnotic Specter, Rankle, Bats, Faeries, Falkenrath Noble) add damage and cards, and the life gained
@@ -275,7 +290,7 @@ Lines 1 and 2 are the discard plan; lines 3 to 5 are the sacrifice plan.
    main phase. Liliana, the Last Hope comes down on turn 3 or 4.
 3. **Turns 4-5: payoffs and backup.** Archfiend of Ifnir, Bone Miser, Tergrid, Cryptcaller Chariot, Yawgmoth (tutored, or
    found by Dark Confidant), the death payoffs (Falkenrath Noble, Mirkwood Bats, Grave Pact), Hypnotic Specter or Rankle,
-   Varragoth (attack, then boast), Lightning Greaves, and removal for the blocker that would stop the evasive damage. Cast
+   Varragoth (attack, then boast), Lightning Greaves, Recurring Nightmare once a creature card worth returning is in the graveyard and fodder is out, and removal for the blocker that would stop the evasive damage. Cast
    payoffs before the outlets use the fodder, and Grave Pact before any sweeping.
 4. **Turn 6 and later: Mikaeus, the loop and Gix's ability.** Mikaeus ({3}{B}{B}{B}) with Yawgmoth out starts the loop; with
    Pawn of Ulamog or Fleshbag Marauder it also makes mana or edicts. Gix's ability on turn 7 discards the cards the hand can
@@ -324,6 +339,7 @@ the turn it is cast.
 - **Grim Servant and Beseech the Mirror:** Grim Servant takes a card up to your devotion to black (count black mana symbols
   on the battlefield, its own {B} included), so it finds Yawgmoth once a few black permanents are out. Beseech the Mirror
   needs {B}{B}{B}, which 33 of the 35 land slots make easily; bargain it with a token or spent artifact.
+- **Recurring Nightmare:** when Grave Titan, Gray Merchant of Asphodel, Mikaeus or Yawgmoth is in the graveyard and a body is out. Bargained Beseech the Mirror casts it for free (mana value 3).
 - **Varragoth's boast:** the same targets, aimed at yourself. The card is on top, so you have it at your next draw step or
   sooner from another draw: Gix's combat-damage draw, a cycled land (Barren Moor, Polluted Mire, Desert of the Glorified),
   Bone Miser (a discarded noncreature, nonland card), Yawgmoth's sacrifice, Skullclamp, The One Ring, Castle Locthwain or
@@ -332,8 +348,10 @@ the turn it is cast.
 ### Protecting the engine
 
 - **The non-creature engine survives a sweeper:** Faith of the Devoted, Bitterblossom, Necropotence, The One Ring, Grave Pact,
-  Bastion of Remembrance, Zombie Infestation, the Altars, Phyrexian Tower, Cryptcaller Chariot and the three planeswalkers.
-  Skullclamp turns the deaths into cards, and Gix returns from the command zone.
+  Bastion of Remembrance, Zombie Infestation, the Altars, Phyrexian Tower, Cryptcaller Chariot, Recurring Nightmare and the
+  three planeswalkers. Skullclamp turns the deaths into cards, Gix returns from the command zone, and Recurring Nightmare
+  rebuilds the board from the graveyard after a sweeper once a body is out (a Bitterblossom Faerie, a Spawn, the recast
+  commander): every activation needs a creature to sacrifice.
 - **Answer a sweeper in response:** sacrifice what is about to die. Yawgmoth draws per creature, the Altars and the Tower
   make mana for an instant, Priest of Forgotten Gods and Viscera Seer turn them into value, and the death payoffs drain for
   each. With Mikaeus out the non-Humans return from a destroy-based sweeper.
@@ -357,7 +375,7 @@ Spend them on the creature or planeswalker that wins the game, and use the outle
   - **Fell the Profane** ({2}{B}{B}): creature or planeswalker, the answer to Oko, Narset, Tezzeret and Liliana, Dreadhorde
     General. It is also a land (Fell Mire), so keep it in hand late as a spell.
   - **Sorcery speed only:** Feed the Swarm (creature or enchantment, you lose life equal to its mana value), Bone Shards,
-    Ravenous Chupacabra, Fleshbag Marauder, Massacre Wurm, Liliana of the Veil's -2, Liliana, the Last Hope's +1 and -2,
+    Ravenous Chupacabra, Fleshbag Marauder, Massacre Wurm (all three also returned by Recurring Nightmare), Liliana of the Veil's -2, Liliana, the Last Hope's +1 and -2,
     Sorin's second +1.
 - **Flash and instant-speed creatures:**
   - **Orcish Bowmasters** ({1}{B}, flash): 1 damage to any target on entering, then amass Orcs 1; it also triggers on every
@@ -412,6 +430,9 @@ Spend them on the creature or planeswalker that wins the game, and use the outle
     The Meathook Massacre. Count next turn's payments first.
 12. ⚠️ **Fleshbag Marauder or Priest of Forgotten Gods with no token or spare creature on your side:** you sacrifice too.
     Edicts also do little against a token table (Krenko, Edgar): they sacrifice the token.
+13. ⚠️ **Activating Recurring Nightmare under an opponent's Dauthi Voidwalker:** the sacrificed creature is exiled with a void
+    counter (no death trigger, and they may cast it later). Under Rest in Peace the graveyard is empty, so there is no target at
+    all. Under Necropotence the target has to be a creature that died or was milled, not one that was discarded.
 
 ---
 
@@ -432,16 +453,16 @@ Fell the Profane // Fell Mire.
 - **Phyrexian Tower:** a legendary land and a sacrifice outlet. Sacrificing swaps its {C} for {B}{B}, and the death triggers
   every payoff.
 - **Volrath's Stronghold** ({T}: {C}; {1}{B}, {T}: put a creature card from your graveyard on top of your library). It is not
-  a black source. A draw from Gix's trigger or Yawgmoth's ability takes the card: Grave Titan, Syr Konrad, or a creature a
-  sweeper or discard binned. A creature card leaving your graveyard is a Syr Konrad ping per opponent. A mill (Liliana, the
-  Last Hope's -2, Syr Konrad's {1}{B}) can bury the card before you draw it; in response to graveyard exile it saves one card.
+  a black source. A draw from Gix's trigger or Yawgmoth's ability takes the card: Grave Titan, Gray Merchant, or a creature a
+  sweeper or discard binned. A mill (Liliana, the
+  Last Hope's -2) can bury the card before you draw it; in response to graveyard exile it saves one card.
 - **Takenuma, Abandoned Mire:** channel ({3}{B}, discard it; {1} less per legendary creature you control) mills three, then
-  returns a creature or planeswalker (Yawgmoth, Mikaeus, Syr Konrad). It is a discard outlet.
+  returns a creature or planeswalker (Yawgmoth, Mikaeus, Gray Merchant). It is a discard outlet.
 - **Castle Locthwain** ({1}{B}{B}, {T}): draw, then lose life equal to the cards in your hand. A late draw.
 - ⚠️ **Heavy black:** Gix and Hypnotic Specter ({1}{B}{B}), Necropotence ({B}{B}{B}), Grave Pact and Beseech the Mirror
   ({1}{B}{B}{B}), Massacre Wurm and Mikaeus ({3}{B}{B}{B}) and Gix's ability ({4}{B}{B}{B}).
-- **Mana value:** the 64 spells average 2.94 (Mox Diamond as 0): 1 at 0, 9 at 1, 16 at 2, 17 at 3, 12 at 4, 6 at 5, 3 at 6.
-  Nine cards cost 5 or more.
+- **Mana value:** the 64 spells average 2.91 (Mox Diamond as 0): 1 at 0, 9 at 1, 16 at 2, 18 at 3, 12 at 4, 5 at 5, 3 at 6.
+  Eight cards cost 5 or more.
 
 ---
 
@@ -457,7 +478,8 @@ Beseech the Mirror into hand or onto the battlefield).
 > - the deck discards its own hand as an engine;
 > - Archfiend of Ifnir can shrink or kill every creature on the table;
 > - Gix's draw trigger also draws a card for the opponent whose creature hits another opponent;
-> - the deck has two infinite loops;
+> - the deck has three infinite loops;
+> - the deck plays Recurring Nightmare, banned in Commander, by house rule;
 > - life is a resource, and the deck pays it.
 
 - **Infinite loop 1:** Yawgmoth, Thran Physician + Mikaeus, the Unhallowed + two non-Human bodies, Gix always one. Each pass
@@ -469,7 +491,17 @@ Beseech the Mirror into hand or onto the battlefield).
     and does nothing without a payoff.
   - With Ashnod's Altar taking the Skeleton ({C}{C}) and Phyrexian Altar the Spawn ({B}), each pass nets {C}: infinite
     colourless mana.
+- **Infinite loop 3:** Recurring Nightmare + Priest of Gix + Pawn of Ulamog + Ashnod's Altar + one other nontoken creature, with
+  Priest of Gix in the graveyard.
+  - Activate, sacrificing the other creature and returning Priest: its {B}{B}{B} and the Altar's {C}{C} for the Spawn pay the
+    recast ({2}{B}). Activate again, sacrificing Priest and returning the creature, and recast. Two activations take in 7 mana
+    and spend 6, so each pair nets 1 mana, four deaths for every payoff and one enters trigger of the returned creature.
+  - Result: unlimited mana, a drain on every death payoff and, with Gray Merchant of Asphodel, Grave Titan, Massacre Wurm or
+    Fleshbag Marauder as the returned creature, an unlimited enters effect.
+  - Grave Titan, Pawn of Ulamog, both Altars and one other nontoken creature also loop: return Titan, then the other creature,
+    and the two Zombies and two Spawns give 6 mana for the two {2}{B} recasts (unlimited deaths and Zombies).
 - **Also name:**
+  - Recurring Nightmare as a repeatable sacrifice-and-reanimate engine, sorcery speed, one creature per activation (loop 3 is the infinite case);
   - Grave Pact with Eldrazi Monument (every upkeep each opponent sacrifices a creature);
   - Tergrid with the edicts (Fleshbag Marauder, Priest of Forgotten Gods, Grave Pact, Liliana of the Veil): each opponent's
     sacrificed permanent comes to your side;
@@ -484,11 +516,11 @@ Beseech the Mirror into hand or onto the battlefield).
 
 **Lands (34).** Barren Moor, Cabal Coffers, Castle Locthwain, Desert of the Glorified, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 25 Swamp
 
-**Creatures (34).** Archfiend of Ifnir, Bitterbloom Bearer, Blood Artist, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Carrion Feeder, Containment Construct, Dark Confidant, Falkenrath Noble, Fleshbag Marauder, Grave Titan, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, Massacre Wurm, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Priest of Forgotten Gods, Priest of Gix, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Susurian Voidborn, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Varragoth Bloodsky Sire, Viscera Seer, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (33).** Archfiend of Ifnir, Bitterbloom Bearer, Blood Artist, Bloodline Keeper // Lord of Lineage, Bog Witch, Bone Miser, Carrion Feeder, Containment Construct, Dark Confidant, Falkenrath Noble, Fleshbag Marauder, Grave Titan, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, Massacre Wurm, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Priest of Forgotten Gods, Priest of Gix, Rankle Master of Pranks, Ravenous Chupacabra, Reassembling Skeleton, Susurian Voidborn, Tergrid God of Fright // Tergrid's Lantern, Urborg Syphon-Mage, Varragoth Bloodsky Sire, Viscera Seer, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Planeswalkers (3).** Liliana of the Veil, Liliana the Last Hope, Sorin Imperious Bloodlord
 
-**Enchantments (7).** Bastion of Remembrance, Bitterblossom, Faith of the Devoted, Grave Pact, Necropotence, Tombstone Stairwell, Zombie Infestation
+**Enchantments (8).** Bastion of Remembrance, Bitterblossom, Faith of the Devoted, Grave Pact, Necropotence, Recurring Nightmare, Tombstone Stairwell, Zombie Infestation
 
 **Artifacts (10).** Ashnod's Altar, Cryptcaller Chariot, Eldrazi Monument, Lightning Greaves, Mana Vault, Mox Diamond, Phyrexian Altar, Skullclamp, Sol Ring, The One Ring
 
@@ -556,11 +588,11 @@ Beseech the Mirror into hand or onto the battlefield).
 1 Rankle, Master of Pranks
 1 Ravenous Chupacabra
 1 Reassembling Skeleton
+1 Recurring Nightmare
 1 Skullclamp
 1 Sol Ring
 1 Sorin, Imperious Bloodlord
 1 Susurian Voidborn
-1 Syr Konrad, the Grim
 1 Takenuma, Abandoned Mire
 1 Tergrid, God of Fright // Tergrid's Lantern
 1 The One Ring

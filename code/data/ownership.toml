@@ -778,6 +778,7 @@ missing = []
 [deck.gix]
 confirmed = "2026-12-09"
 # 2026-12-03 (JD, his Gix list with tags): every card is marked. Have, Getting and no tag are recorded `have`; proxy and to_print are `proxy`. His list differs from the 2026-12-02 list by four pairs, all his choices: Tergrid, God of Fright // Tergrid's Lantern => Gonti, Lord of Luxury (`have`: he owns a Gonti for this deck, otc 135), Hymn to Tourach => Dark Deal (`have`), Bloodgift Demon => Urborg Syphon-Mage (`have`) and Cryptbreaker => Reassembling Skeleton (`have`). Bitter Triumph (Getting) is `have` here: he marked a copy for each of the Gix, Marchesa and Sheoldred decks (`copies = 3` in all three). Dismember and Moonstone, Harsh Mistress (Getting) are `have` as asked. Printings: data/printings/gix.txt. Later the same day he swapped Sangromancer for Tergrid, God of Fright // Tergrid's Lantern (`have`, khm 307) and re-tagged two cards: Bitterbloom Bearer is `have` (was to_print) and Liliana of the Veil is `have` as the pdmu 97p copy (was to_print, dmu 373). Neither is in another deck, so no `copies` count changes.
+# 2026-12-09 (JD): Recurring Nightmare in for Syr Konrad, the Grim (a proxy, now out). JD owns the Nightmare: `have`. It is banned in Commander: `allow_banned` for the Gix deck in `my_decks.toml`.
 have = [
   "Ashnod's Altar",
   "Barren Moor",
@@ -821,6 +822,7 @@ have = [
   "Priest of Gix",
   "Ravenous Chupacabra",
   "Reassembling Skeleton",
+  "Recurring Nightmare",
   { card = "Skullclamp", copies = 2 },
   "Sorin, Imperious Bloodlord",
   "Susurian Voidborn",
@@ -852,7 +854,6 @@ proxy = [
   "Orcish Bowmasters",
   "Rankle, Master of Pranks",
   "Sol Ring",
-  "Syr Konrad, the Grim",
   "Takenuma, Abandoned Mire",
   "The One Ring",
   "Vampiric Tutor",
