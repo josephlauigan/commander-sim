@@ -478,7 +478,7 @@ fn tinker_can_sacrifice_the_black_lotus_token() {
 }
 
 #[test]
-fn tymna_esior_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
+fn arzakon_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
     for z in [zones::Zone::Gy, zones::Zone::Exile, zones::Zone::Hand, zones::Zone::Lib, zones::Zone::Top] {
         let mut g = tbl();
         colour_lands(&mut g, P0);

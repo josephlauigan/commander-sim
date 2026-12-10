@@ -1043,7 +1043,7 @@ t3-t4 (Seph's seat from 2026-10-30).
 
 ## Tymna the Weaver and Esior, Wardwing Familiar — Enchantments, Replenish and the Test of Endurance
 
-Deck key `tymna_esior` (it was `tymna_thrasios` until 2026-12-09, `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna_esior_replenish.md` (it was `tymna_thrasios_combo.md` until 2026-12-09, before that `kyodai-artifact-combo.md`, and `thanos-artifact-combo.md` before) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon since; the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
+Deck key `tymna_esior` (it was `tymna_thrasios` from 2026-11-29 to 2026-12-09, `arzakon` until 2026-11-29, `kyodai` until 2026-11-23 and `thanos` until 2026-11-22), `decklists/JD/tymna_esior_replenish.md` (it was `tymna_thrasios_combo.md` until 2026-12-09, `tymna-thrasios-artifact-combo.md` and `arzakon-artifact-combo.md` before that, then `kyodai-artifact-combo.md` and `thanos-artifact-combo.md`) since 2026-11-13 (tiers t5 and t6). Thanos, the Mad Titan was its commander until 2026-11-22, Kyodai, Soul of Kamigawa until 2026-11-23, Arzakon until 2026-11-29 (then Tymna and Thrasios, and Tymna and Esior from 2026-12-08); the key, guide, plan, printings, spellbook, ownership and audit folder were renamed the same day. Before 2026-11-13 it was the artifacts-and-Dragons list below.
 
 ### Changes
 

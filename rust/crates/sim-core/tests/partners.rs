@@ -24,7 +24,7 @@ fn untap(g: &mut sim_core::state::Game, p: PlayerId) {
     }
 }
 
-fn tymna_esior(g: &sim_core::state::Game) -> (CardId, CardId) {
+fn tymna_and_thrasios(g: &sim_core::state::Game) -> (CardId, CardId) {
     (card(g, "Tymna the Weaver"), card(g, "Thrasios, Triton Hero"))
 }
 
@@ -35,7 +35,7 @@ fn perm_of(g: &sim_core::state::Game, c: CardId) -> Option<PermId> {
 #[test]
 fn both_start_in_the_command_zone_and_neither_is_in_the_library() {
     let g = table(&["thrasios", "cloud"]);
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     let pl = g.player(P0);
     assert_eq!((pl.cmd, pl.cmd2), (a, Some(b)));
     assert!(pl.cmd_in_zone && pl.cmd2_in_zone);
@@ -48,7 +48,7 @@ fn both_start_in_the_command_zone_and_neither_is_in_the_library() {
 #[test]
 fn both_can_be_cast_from_the_command_zone() {
     let mut g = partner_table();
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     assert!(brain::do_cast(&mut g, P0, a, None).unwrap());
     assert!(brain::do_cast(&mut g, P0, b, None).unwrap());
     let (ma, mb) = (perm_of(&g, a).unwrap(), perm_of(&g, b).unwrap());
@@ -61,7 +61,7 @@ fn both_can_be_cast_from_the_command_zone() {
 #[test]
 fn each_has_its_own_commander_tax() {
     let mut g = partner_table();
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     assert_eq!(mana::cost_of(&g, P0, a), (1, "WB".to_string()));
     assert_eq!(mana::cost_of(&g, P0, b), (0, "GU".to_string()));
     // cast Tymna twice and Thrasios once: +2/+4 for Tymna, +0/+2 for Thrasios
@@ -104,7 +104,7 @@ fn twenty_plus_twenty_split_across_both_does_not() {
 #[test]
 fn combat_damage_is_counted_per_commander() {
     let mut g = partner_table();
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     assert!(brain::do_cast(&mut g, P0, a, None).unwrap());
     assert!(brain::do_cast(&mut g, P0, b, None).unwrap());
     let (ma, mb) = (perm_of(&g, a).unwrap(), perm_of(&g, b).unwrap());
@@ -122,7 +122,7 @@ fn combat_damage_is_counted_per_commander() {
 #[test]
 fn each_goes_back_to_the_command_zone() {
     let mut g = partner_table();
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     assert!(brain::do_cast(&mut g, P0, a, None).unwrap());
     assert!(brain::do_cast(&mut g, P0, b, None).unwrap());
     let m = perm_of(&g, b).unwrap();
@@ -137,7 +137,7 @@ fn each_goes_back_to_the_command_zone() {
 #[test]
 fn bastion_protector_buffs_both_commanders() {
     let mut g = partner_table();
-    let (a, b) = tymna_esior(&g);
+    let (a, b) = tymna_and_thrasios(&g);
     assert!(brain::do_cast(&mut g, P0, a, None).unwrap());
     assert!(brain::do_cast(&mut g, P0, b, None).unwrap());
     let (ma, mb) = (perm_of(&g, a).unwrap(), perm_of(&g, b).unwrap());

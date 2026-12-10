@@ -166,7 +166,7 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 Each of JD's decks is simulated only against the opponent tiers listed for it in `data/my_decks.toml` (`tiers = [...]`,
 also exported to `data/decks.json`). The eight live decks:
 - sheoldred t3-t4 (band 2);
-- emet_selch t3-t4 (UB sacrifice and recursion list, registered 11/26; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused);
+- emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
 - karn_gilded t4-t5;
@@ -177,7 +177,7 @@ also exported to `data/decks.json`). The eight live decks:
 Keys that are no longer in `data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
 - yshtola was t5 (band 1);
-- arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused);
+- arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused; the key itself was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`, and `--deck arzakon` gets only the generic unknown-deck error);
 - yoshimaru was t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaced thrasios);
 - ghave retired 11/02;
 - cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck); veyran retired 11/01;
