@@ -102,6 +102,7 @@
 # 2026-12-08 (JD): the `tymna_thrasios` deck becomes Tymna/Esior (a W/U/B enchantment and Replenish deck; 46 cards out, 46 in plus Esior replacing Thrasios; his plan, not simulated). The cards out leave their `have`/`proxy` lines. Twenty-five were `have`: Avacyn's Pilgrim, Basalt Monolith, Birds of Paradise, Dark Ritual, Demonic Consultation, Doomsday, Faeburrow Elder, Farewell, Fellwar Stone, Giver of Runes, Karn Liberated, Lightning Greaves, Mystic Confluence, Near-Death Experience, Paradise Druid, Reality Shift, Rings of Brighthearth, Staff of Domination, Tainted Pact, Talisman of Progress, Thrasios, Triskaidekaphile, Voltaic Key, Walking Ballista and Worldly Tutor; they have no home in another deck yet (see the card homes ledger). PROVISIONAL: JD has not confirmed ownership of the 42 incoming cards (2026-12-08), so each is recorded as `proxy`, including Donate and Illusions of Grandeur (his copies are in the Emet-Selch deck until he moves them) and cards he has in other decks (Restoration Angel, Skyclave Apparition, Baleful Strix, Orcish Bowmasters, Felidar Retreat, Entomb, Unmarked Grave). Fellwar Stone, Voltaic Key and Walking Ballista leave this deck, so their `copies = 2` lines in the Karn Legacy Reforged section are now one copy.
 # 2026-12-08 (JD, later): two more pairs in the Emiel list: Path to Exile (`proxy`) out for Song of the Dryads and Elder Gargaroth (`proxy`) out for Ultima (the sorcery, fin); JD owns both incoming cards, so both are `have` (printings not stated: default printings, no printing line). His choice, not simulated.
 # 2026-12-09 (JD): Tymna/Esior mana base without original duals or shock lands: Tundra, Underground Sea, Scrubland, Hallowed Fountain (his copy; it has no home in another deck yet), Watery Grave, Godless Shrine and five one-type fetches (Bloodstained Mire, Verdant Catacombs, Misty Rainforest, Scalding Tarn, Windswept Heath) out; Sea of Clouds, Morphic Pool, Vault of Champions, Seachrome Coast, Darkslick Shores, Concealed Courtyard, Caves of Koilos, Raffine's Tower, Spire of Industry and Exotic Orchard in, all `proxy`, PROVISIONAL (JD to confirm; Caves of Koilos and Spire of Industry are `have` in the Karn, Gilded Guardian deck, one copy each). A third Plains and a second Island come in and one Swamp leaves (basics are never recorded).
+# 2026-12-09 (JD): Emet-Selch: the 2026-12-06 swaps undone: Illusions of Grandeur (`have`) out for Counterspell and Donate (`have`) out for Bloodchief's Thirst. Counterspell and Bloodchief's Thirst are `proxy`, PROVISIONAL (JD to confirm; Counterspell is recorded with two copies in each of the Karn, Gilded Guardian and Tymna/Esior decks). The Illusions of Grandeur and Donate copies have no home in another deck yet; the Tymna/Esior deck records its own as `proxy`.
 
 # 2026-11-30 (JD, his final Marchesa list): five for five. Falkenrath Noble, Mayhem Devil, Reassembling Skeleton, Slip Out the Back and Vampire Socialite (all recorded `proxy`) out for Syr Konrad, the Grim, Altar of Dementia, Cabal Ritual and Talisman of Creativity (`proxy` in his tags) and Chaos Warp (`Have`: his spare copy, so it leaves the spare list; the Ur-Dragon deck keeps its own). Gamble and Hexing Squelcher stay (`Have`). His new tags also changed five cards he did not swap: Mikaeus, the Unhallowed and Steam Vents `Have` => `proxy`, Nicol Bolas, Dragon-God and Sorin, Imperious Bloodlord `proxy` => `Have`, and Zulaport Cutthroat `Have` => `Getting` (recorded `missing`). The two cards that left `Have` are not added to the spare list: his paste does not say he still owns them.
 # 2026-11-29 (JD final lists): Have = real; all other tags = proxy. Incoming unconfirmed cards remain provisional.
@@ -216,7 +217,6 @@ have = [
   "Dimir Signet",
   "Dismember",
   "Dissection Practice",
-  "Donate",
   "Dralnu, Lich Lord",
   "Emet-Selch of the Third Seat",
   "Exsanguinate",
@@ -225,7 +225,6 @@ have = [
   { card = "Fatal Push", copies = 2 },
   { card = "Feed the Swarm", copies = 3 },
   "Forbidden Alchemy",
-  "Illusions of Grandeur",
   "Lash of the Balrog",
   "Liliana the Repentant",
   "Mindbreak Trap",
@@ -256,8 +255,10 @@ have = [
 proxy = [
   "Altar of Dementia",
   "Baleful Mastery",
+  "Bloodchief's Thirst",
   "Bloodstained Mire",
   "Cabal Coffers",
+  "Counterspell",
   "Dark Ritual",
   "Drown in the Loch",
   "Drowned Catacomb",
