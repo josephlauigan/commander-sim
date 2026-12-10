@@ -54,6 +54,7 @@
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (brc) 192
 1 Path to Exile (cmm) 626
+1 Phyrexian Metamorph (2xm) 341
 3 Plains (mdd) 292
 1 Polluted Delta (mh3) 356
 1 Psychic Corrosion (plst) M19-68
@@ -74,9 +75,9 @@
 1 Stroke of Genius (soc) 203
 2 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
-1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (sta) 74
 1 Teferi's Tutelage (m21) 78
+1 Teferi, Time Raveler (sld) 252
 1 Teleportation Circle (afr) 39
 1 The Fire Crystal (fin) 337
 1 The Mind Stone (msh) 21
