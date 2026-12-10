@@ -122051,61 +122051,6 @@
    "spell_prio": false
   },
   {
-   "name": "Sire of Seven Deaths",
-   "types": "C",
-   "generic": 7,
-   "pips": "",
-   "tags": {
-    "pow": "7",
-    "bomb": "7",
-    "lifelink": true,
-    "reach": true,
-    "vig": true,
-    "trample": true
-   },
-   "pow": 7,
-   "tgh": 7,
-   "bomb": 7,
-   "dsl": null,
-   "start_loyalty": null,
-   "kws": [
-    "first strike",
-    "lifelink",
-    "menace",
-    "reach",
-    "trample",
-    "vigilance",
-    "ward"
-   ],
-   "subtypes": [
-    "eldrazi"
-   ],
-   "protfrom": "",
-   "ward": 0,
-   "identity": "",
-   "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Ward—Pay 7 life."
-   ],
-   "derived": {
-    "cmc": 7,
-    "land": false,
-    "creature": true,
-    "instant": false,
-    "sorcery": false,
-    "perm": true
-   },
-   "phyrexian": "",
-   "hybrid": [],
-   "xcount": 0,
-   "enters_rule": null,
-   "land_types": [],
-   "basic": false,
-   "python_hooks": [],
-   "spell_prio": false
-  },
-  {
    "name": "Siren Stormtamer",
    "types": "C",
    "generic": 0,

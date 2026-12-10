@@ -87,4 +87,5 @@
 8 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
+1 Wurmcoil Engine (sld) 1661
 1 Zhulodok, Void Gorger (cmm) 704
