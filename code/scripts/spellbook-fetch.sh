@@ -7,7 +7,7 @@
 # Polite by design: one POST per deck, at most one every 2 seconds, and a deck whose card list has not changed since
 # its last fetch (same request hash) is skipped. 429 responses are retried after Retry-After (or 60 s).
 #
-# usage: scripts/spellbook-fetch.sh [--force] [deck-key ...]   (no keys: every deck)
+# usage: code/scripts/spellbook-fetch.sh [--force] [deck-key ...]   (no keys: every deck)
 # needs: curl, jq, sha256sum
 set -euo pipefail
 

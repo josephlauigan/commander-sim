@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Weekly refresh of the card knowledge base (documents/card-knowledge.md). Run by the systemd user timer
-# scripts/systemd/knowledge-weekly.timer, or by hand.
+# code/scripts/systemd/knowledge-weekly.timer, or by hand.
 #
 # Stages (each recorded ok / skip / fail with its time and a reason, and written into the report):
 #   1 fetch-build   fetch the repository into a SEPARATE clone ($KNOWLEDGE_CACHE/repo), reset it to $KNOWLEDGE_REF
@@ -46,7 +46,7 @@
 # limit: another actor that starts the unit in the milliseconds between the final is-active check and `systemctl
 # start` makes this job believe it started it; the unit's own RuntimeMaxSec bounds a server that is left behind.
 #
-# usage: scripts/knowledge-weekly.sh [--dry-run] [--stage N | --only NAME] [--cleanup] [--help]
+# usage: code/scripts/knowledge-weekly.sh [--dry-run] [--stage N | --only NAME] [--cleanup] [--help]
 #   --dry-run       print the configuration and what each stage would do; writes nothing, calls nothing
 #   --stage N       run only stage N (1-6), or --only NAME (fetch-build, bulk-sync, roles, llm, map-digest, report);
 #                   stages 2-6 use the binary and clone a full run (or stage 1) left in $KNOWLEDGE_CACHE
@@ -107,7 +107,7 @@ BULK_MIN="${KNOWLEDGE_BULK_MIN:-25000}"
 BULK_FILE="${KNOWLEDGE_BULK_FILE:-}"
 BULK_UPDATED_AT="${KNOWLEDGE_BULK_UPDATED_AT:-}"
 KEEP_REPORTS="${KNOWLEDGE_KEEP_REPORTS:-12}"
-# the LLM stage: dense Qwen3.6-27B behind the llama-27b user unit (scripts/systemd/llama-27b.service). The GPU is the
+# the LLM stage: dense Qwen3.6-27B behind the llama-27b user unit (code/scripts/systemd/llama-27b.service). The GPU is the
 # B70's render node, named by PCI address (see /dev/dri/by-path); something holding it open means it is busy.
 SKIP_LLM="${KNOWLEDGE_SKIP_LLM:-0}"
 GPU_DEVICE="${KNOWLEDGE_GPU_DEVICE:-/dev/dri/by-path/pci-0000:04:00.0-render}"
@@ -443,7 +443,7 @@ llm_decide() {
   elif [[ $state != free ]]; then
     echo "skip: GPU state unknown (a descriptor on $GPU_DEVICE could not be read, or reports no video memory)"
   elif ! llm_unit_installed; then
-    echo "skip: $LLM_UNIT.service is not installed (systemctl --user link scripts/systemd/$LLM_UNIT.service)"
+    echo "skip: $LLM_UNIT.service is not installed (systemctl --user link $(dirname "${BASH_SOURCE[0]}")/systemd/$LLM_UNIT.service)"
   else
     echo "start"
   fi

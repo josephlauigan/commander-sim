@@ -80,7 +80,7 @@ def main():
 
     decks = kb_guard.deck_words(a.root)
     root = str(code_root(a.root))
-    roots = [root] + [m for m in [kb_guard.main_checkout(root)] if m and m != root]
+    roots = [root] + [m for m in [kb_guard.main_checkout(root)] if m and str(code_root(m)) != root]
     names = kb_guard.load_names(roots)
     print("card names loaded" if names else "no catalog: card names not used")
     rows = [(p,) + kb_guard.classify(p, decks, names) for p in human_prompts(a.dir)]

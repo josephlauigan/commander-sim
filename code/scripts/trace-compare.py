@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two recordings made by scripts/trace-record.sh. Reads files only; runs no game.
+"""Compare two recordings made by code/scripts/trace-record.sh. Reads files only; runs no game.
 
   trace-compare.py BASE_DIR BRANCH_DIR [--rewrite 'old -> new' ...] [--expect-missing deck/tier ...] [--allow deck ...]
                    [--changed-cards 'A;B'] [--explained 'A;B']

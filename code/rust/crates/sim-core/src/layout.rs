@@ -12,9 +12,11 @@
 //! - [`code_root`]: a path `P` (`--root`, `COMMANDER_SIM_ROOT`, a project folder) is canonicalized first, then `C` is
 //!   `P/code` when `P/code/data` is a directory, else `P` (so both the checkout root and `code/` are accepted).
 //! - [`decklists`]: `C/decklists` if it exists, else `parent(C)/decklists`.
-//! - [`audit`]: `C/audit` if it exists, else `parent(C)/documents/audit`.
+//! - [`audit`]: `C/audit` if the layout is flat (see [`repo_root`]; it need not exist yet), else
+//!   `parent(C)/documents/audit`.
 //! - [`documents`]: `C/documents` if it exists, else `parent(C)/documents`.
-//! - [`repo_root`] (paths shown to people, `strip_prefix`): `C` for a flat layout, else `parent(C)`.
+//! - [`repo_root`] (paths shown to people, `strip_prefix`): `C` for a flat layout (any of `decklists/`, `audit/`,
+//!   `documents/` exists in `C`), else `parent(C)`.
 //! - [`find_code_root`]: from a start folder, the first ancestor `A` with `A/code/data` (giving `A/code`) or `A/data`
 //!   (flat, giving `A`) that the caller accepts.
 //!
@@ -72,6 +74,11 @@ pub fn find_code_root(start: &Path, accept: impl Fn(&Path) -> bool) -> Option<Pa
     None
 }
 
+/// the layout is flat when `decklists/`, `audit/` or `documents/` sits in `C`
+fn is_flat(code: &Path) -> bool {
+    ["decklists", "audit", "documents"].iter().any(|n| code.join(n).is_dir())
+}
+
 /// a folder that sits beside `data/` (flat) or beside `code/` (split)
 fn sibling(code: &Path, name: &str) -> PathBuf {
     let flat = code.join(name);
@@ -83,10 +90,10 @@ pub fn decklists(code: &Path) -> PathBuf {
     sibling(code, "decklists")
 }
 
-/// the audit folders: `C/audit` if it exists, else `parent(C)/documents/audit`
+/// the audit folders: `C/audit` if it exists or the layout is flat (it need not exist yet), else
+/// `parent(C)/documents/audit`
 pub fn audit(code: &Path) -> PathBuf {
-    let flat = code.join("audit");
-    if flat.is_dir() { flat } else { parent_of(code).join("documents").join("audit") }
+    if is_flat(code) { code.join("audit") } else { parent_of(code).join("documents").join("audit") }
 }
 
 /// the documents: `C/documents` if it exists, else `parent(C)/documents`
@@ -97,7 +104,7 @@ pub fn documents(code: &Path) -> PathBuf {
 /// the repository root, the base of the paths shown to people: `C` when the layout is flat (`decklists/`, `audit/` or
 /// `documents/` sits in `C`), else the folder holding `C`
 pub fn repo_root(code: &Path) -> PathBuf {
-    if ["decklists", "audit", "documents"].iter().any(|n| code.join(n).is_dir()) {
+    if is_flat(code) {
         code.to_path_buf()
     } else {
         parent_of(code)
@@ -175,6 +182,18 @@ mod tests {
         assert_eq!(display_rel(&r, &r.join("audit/a/FINDINGS.md")), "audit/a/FINDINGS.md");
         assert_eq!(display_rel(&r, &r.join("deck.md")), "deck.md");
         let _ = fs::remove_dir_all(&r);
+    }
+
+    #[test]
+    fn a_flat_tree_without_audit_yet_still_puts_audit_inside_itself() {
+        let r = scratch("flat-no-audit");
+        dirs(&r, &["data", "decklists"]);
+        assert_eq!(audit(&r), r.join("audit"));
+        let s = scratch("split-no-audit");
+        dirs(&s, &["code/data", "decklists"]);
+        assert_eq!(audit(&s.join("code")), s.join("documents").join("audit"));
+        let _ = fs::remove_dir_all(&r);
+        let _ = fs::remove_dir_all(&s);
     }
 
     #[test]

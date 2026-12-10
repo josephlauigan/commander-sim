@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Prove a fix by machine: the named test FAILS (by assertion or panic) at commit R and PASSES at commit G.
 #
-#   scripts/red-green.sh --tree <scratch worktree> --red <commit> --green <commit> --test <name> --ledger <file>
+#   code/scripts/red-green.sh --tree <scratch worktree> --red <commit> --green <commit> --test <name> --ledger <file>
 #                        [--cargo-args "-p sim-core --test cards_x"] [--dry-run]
-#   scripts/red-green.sh --ledger <file> --test <name> --coverage      (a row for a test that is coverage, not a fix)
+#   code/scripts/red-green.sh --ledger <file> --test <name> --coverage      (a row for a test that is coverage, not a fix)
 #
 # In the scratch worktree (clean, never the main checkout) it checks out R, runs `cargo test --release --no-fail-fast
 # <name>` and requires: no compile error (that is NOT red), at least one test whose path is or ends with <name>, every

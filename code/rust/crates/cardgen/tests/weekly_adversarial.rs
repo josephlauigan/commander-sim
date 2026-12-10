@@ -801,8 +801,16 @@ fn units_verify_with_overlay_home_and_timer_is_sunday_four_am() {
     for p in ["projects", "llama.cpp/build-sycl/bin", ".config"] {
         std::fs::create_dir_all(home.join(p)).unwrap();
     }
-    // the unit's paths are `%h/projects/commander-sim/code/scripts/...`: the link names the repository root
-    std::os::unix::fs::symlink(sim_core::layout::repo_root(&repo()), home.join("projects/commander-sim")).unwrap();
+    // the unit's paths are `%h/projects/commander-sim/code/scripts/...`: the link names the repository root; a flat
+    // scratch tree (the mutation harness) has no `code/`, so the project folder gets `code` linked to the tree itself
+    let root = sim_core::layout::repo_root(&repo());
+    let project = home.join("projects/commander-sim");
+    if root == repo() {
+        std::fs::create_dir_all(&project).unwrap();
+        std::os::unix::fs::symlink(&root, project.join("code")).unwrap();
+    } else {
+        std::os::unix::fs::symlink(&root, &project).unwrap();
+    }
     std::os::unix::fs::symlink("/bin/true", home.join("llama.cpp/build-sycl/bin/llama-server")).unwrap();
     s.write("home/.config/llama-server.env", "");
     let units = repo().join("scripts/systemd");

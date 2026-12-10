@@ -44,9 +44,13 @@ messages) are relative to `code/`, not to the repository root; `decklists/` and 
 sit beside `code/`. The layout rule the code follows (one implementation each in Rust, Python and shell):
 - The code root C is `<root>/code` when `<root>/code/data` exists, else `<root>` itself (the flat layout of the iPad
   bundle and of every scratch tree in the tests); `--root` and `COMMANDER_SIM_ROOT` accept either folder.
-- `decklists` is `C/decklists` if it exists, else `parent(C)/decklists`; `documents` and `documents/audit` follow the same way.
-- The repository root, for paths shown to people and for git pathspecs, is `parent(C)` in the split layout, else C.
+- `decklists` is `C/decklists` if it exists, else `parent(C)/decklists`; `documents` is `C/documents` if it exists, else
+  `parent(C)/documents`; `audit` is `C/audit` if present, otherwise `parent(C)/documents/audit`.
+- The layout is flat when any of `decklists`, `audit` or `documents` exists in C. The repository root, for paths shown to
+  people and for git pathspecs, is C when flat, else `parent(C)`; in a flat layout `audit` is `C/audit` even before it exists.
 - Discovery walks up from the working folder or the executable to the first folder with `code/data` (or, flat, `data`).
+- The three implementations agree for existing directory inputs; they differ on missing paths (spelling of the result)
+  and discovery filters (only Rust's `find_code_root` takes an `accept` predicate).
 - Compile-time `include_str!` paths into `decklists/` or `documents/` go one level further up; tests that read the real
   ones call the layout function instead of adding `../`.
 

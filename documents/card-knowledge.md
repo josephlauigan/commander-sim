@@ -273,10 +273,10 @@ reviewed session, then `llm_roles.jsonl` is edited by hand), installing or enabl
 is on main:**
 
 ```
-chmod +x ~/projects/commander-sim/scripts/knowledge-weekly.sh        # already executable in git
-systemctl --user link ~/projects/commander-sim/scripts/systemd/llama-27b.service
-systemctl --user link ~/projects/commander-sim/scripts/systemd/knowledge-weekly.service
-systemctl --user link ~/projects/commander-sim/scripts/systemd/knowledge-weekly.timer
+chmod +x ~/projects/commander-sim/code/scripts/knowledge-weekly.sh        # already executable in git
+systemctl --user link ~/projects/commander-sim/code/scripts/systemd/llama-27b.service
+systemctl --user link ~/projects/commander-sim/code/scripts/systemd/knowledge-weekly.service
+systemctl --user link ~/projects/commander-sim/code/scripts/systemd/knowledge-weekly.timer
 systemctl --user enable --now knowledge-weekly.timer
 systemctl --user list-timers knowledge-weekly                          # next run
 journalctl --user -u knowledge-weekly                                  # what a run printed

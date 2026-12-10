@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The worker behind scripts/trace-record.sh: plays the recorded games and writes the records. Run only by the
+"""The worker behind code/scripts/trace-record.sh: plays the recorded games and writes the records. Run only by the
 coordinator, inside the cargo lock and the memory cap (trace-record.sh does not take them itself).
 
 One game per process: `env -i PATH HOME COMMANDER_SIM_ROOT=<tree> <copied binary> --deck D --pool T --seed 500000
@@ -17,12 +17,12 @@ import os
 import re
 import subprocess
 import sys
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-from layout import code_root, repo_root
 import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from layout import code_root
 
 SEED0 = 500000
 TIERS = ["t1", "t2", "t3", "t4", "t5", "t6"]

@@ -1,6 +1,6 @@
 # documents/audit/
 
-Before 2026-12-09 (restructure PR): `data/` was `code/data/`, `rust/` `code/rust/`, `scripts/` `code/scripts/`, `tests/` `code/tests/`, `ios-shell/` `code/ios-shell/`, `audit/` `documents/audit/`.
+Old paths -> current paths: `data/` -> `code/data/`, `rust/` -> `code/rust/`, `scripts/` -> `code/scripts/`, `tests/` -> `code/tests/`, `ios-shell/` -> `code/ios-shell/`, `audit/` -> `documents/audit/` (the restructure of 2026-12-09).
 
 One folder per deck or study. What is committed here is the record, not the run output.
 

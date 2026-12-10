@@ -7,14 +7,18 @@ def code_root(path):
     return root / "code" if (root / "code/data").is_dir() else root
 
 
+def is_flat(root):
+    return any((root / name).is_dir() for name in ("decklists", "audit", "documents"))
+
+
 def repo_root(path):
     root = code_root(path)
-    return root if (root / "decklists").is_dir() else root.parent
+    return root if is_flat(root) else root.parent
 
 
 def sibling(path, name):
     root = code_root(path)
-    if (root / name).is_dir():
+    if (root / name).is_dir() or (name == "audit" and is_flat(root)):
         return root / name
     return root.parent / ("documents/audit" if name == "audit" else name)
 

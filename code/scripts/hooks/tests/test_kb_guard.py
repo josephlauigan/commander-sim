@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(os.path.dirname(HERE), "kb_guard.py")
 sys.path.insert(0, os.path.dirname(HERE))
 import kb_guard  # noqa: E402
+from layout import repo_root  # noqa: E402  (kb_guard put scripts/ on the path)
 
 COLORLESS = "if I wanted to make a colorless commander deck, what strategies would be some options"
 GOOD_LINE = "KB: map, digest --ident C, find --name Kaldra (data 2026-11-22, roles rules-only)"
@@ -312,7 +313,7 @@ class OpusReviewFixes(Base):
 
     def test_hook_commands_exit_zero_when_the_script_is_missing(self):
         repo = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-        with open(os.path.join(kb_guard.repo_root(repo), ".claude", "settings.json")) as f:
+        with open(os.path.join(repo_root(repo), ".claude", "settings.json")) as f:
             hooks = json.load(f)["hooks"]
         self.assertEqual(set(hooks), {"UserPromptSubmit", "PostToolUse", "Stop"})
         for groups in hooks.values():

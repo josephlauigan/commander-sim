@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parsing checks behind scripts/stage-gate.sh. Each subcommand prints a one-line verdict first, then detail lines, and
+"""Parsing checks behind code/scripts/stage-gate.sh. Each subcommand prints a one-line verdict first, then detail lines, and
 exits 0 (pass) or 1 (fail). Nothing here runs cargo or a game; it reads files and git work trees.
 
   suite LOG                              the `test result:` lines of a cargo test log: 0 failed, at least one run
@@ -15,10 +15,10 @@ exits 0 (pass) or 1 (fail). Nothing here runs cargo or a game; it reads files an
 import os
 import re
 import sys
+from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-from layout import code_root, repo_root
-from collections import Counter, defaultdict
+from layout import code_root
 
 # the allow-list consts to freeze: file under rust/crates/sim-core/tests/ -> {const: leading literals that form the key}
 TESTS_DIR = "rust/crates/sim-core/tests"
@@ -253,7 +253,7 @@ def allowlists(base_tree, branch_tree):
 
 
 def suspect_consts(tree):
-    """Counter of (file relative to the tree, const name) for every const/static named like an allow-list"""
+    """Counter of (file relative to the code root, const name) for every const/static named like an allow-list"""
     found = Counter()
     root = os.path.join(code_root(tree), "rust/crates")
     for dirpath, dirs, files in os.walk(root):
@@ -264,7 +264,7 @@ def suspect_consts(tree):
             path = os.path.join(dirpath, f)
             for m in CONST_DECL.finditer(read(path)):
                 if SUSPECT_NAME.search(m.group(1)):
-                    found[(os.path.relpath(path, tree), m.group(1))] += 1
+                    found[(os.path.relpath(path, code_root(tree)), m.group(1))] += 1
     return found
 
 

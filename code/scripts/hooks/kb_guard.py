@@ -16,7 +16,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-from layout import code_root, repo_root
+from layout import code_root
 
 PRUNE_DAYS = 14
 LOGS = ("optouts.jsonl", "unresolved.jsonl")

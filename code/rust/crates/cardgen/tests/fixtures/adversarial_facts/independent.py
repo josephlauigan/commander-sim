@@ -13,9 +13,9 @@ import sys
 import unicodedata
 
 
-mode, root, artifacts = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-# the layout rule (sim_core::layout): the code root holds data/; it is root/code in the checkout, root itself in a flat
-# scratch tree. The audit folders are audit/ beside data/ (flat) or documents/audit/ beside code/ (the checkout).
+mode, root, artifacts = sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3])
+# the layout rule (sim_core::layout): root is resolved first (never root/data itself); the code root holds data/; it is
+# root/code in the checkout, root itself in a flat scratch tree. The audit folders are audit/ beside data/ (flat) or documents/audit/ beside code/ (the checkout).
 code = root / "code" if (root / "code" / "data").is_dir() else root
 if (code / "audit").is_dir():
     audit_dir, audit_rel = code / "audit", "audit"

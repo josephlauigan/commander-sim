@@ -2,7 +2,7 @@
 # The L0 and L1 gates of a PR, judged by machine. One PASS/FAIL line per gate, with its evidence path, goes into
 # <gates-dir>/<pr>.md (default /tmp/handoff/gates). Exit 0 only if every gate run in this call passed.
 #
-#   scripts/stage-gate.sh <worktree> --base <commit> --pr <name> --base-tree <path> [options]
+#   code/scripts/stage-gate.sh <worktree> --base <commit> --pr <name> --base-tree <path> [options]
 #     --declared-deletions FILE   test names the PR deletes on purpose, one per line (`binary::name` or the bare name)
 #     --review FILE               the Opus review file: its first line must be `VERDICT: commit`
 #     --only GATE[,GATE...]       run just these gates (the other lines of the gate file are kept)

@@ -45,6 +45,37 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(layout.code_root(scratch), scratch)
             self.assertEqual(self.shell("layout_code_root", scratch), scratch)
 
+    def test_sparse_flat_trees_agree_in_python_shell_and_rust_rule(self):
+        # flat when any of decklists, audit, documents sits in C (the rule in sim_core::layout::repo_root)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for only in ("decklists", "audit", "documents"):
+                tree = root / only
+                (tree / "data").mkdir(parents=True)
+                (tree / only).mkdir()
+                self.assertEqual(layout.repo_root(tree), tree)
+                self.assertEqual(self.shell("layout_repo_root", tree), tree)
+            bare = root / "bare"
+            (bare / "data").mkdir(parents=True)
+            self.assertEqual(layout.repo_root(bare), root)
+            self.assertEqual(self.shell("layout_repo_root", bare), root)
+            # a flat tree with decklists but no audit yet still keeps audit inside itself
+            flat = root / "decklists"
+            self.assertEqual(layout.sibling(flat, "audit"), flat / "audit")
+            self.assertEqual(self.shell("layout_sibling", flat, "audit"), flat / "audit")
+            # a split checkout without documents/audit yet names the split place
+            split = root / "split"
+            (split / "code/data").mkdir(parents=True)
+            (split / "decklists").mkdir()
+            self.assertEqual(layout.sibling(split, "audit"), split / "documents/audit")
+            self.assertEqual(self.shell("layout_sibling", split, "audit"), split / "documents/audit")
+
+    def test_empty_path_is_refused_by_the_shell_resolver(self):
+        for function in ("layout_code_root", "layout_repo_root"):
+            self.assertNotEqual(subprocess.run(
+                ["sh", "-c", '. "$1"; "$2" ""', "sh", str(SCRIPTS / "layout.sh"), function],
+                capture_output=True).returncode, 0)
+
     def test_weekly_reset_resolves_clone_and_parent_stage_state(self):
         for split, override in ((False, ""), (True, ""), (True, "target"), (True, "binary")):
             with self.subTest(split=split, override=override), tempfile.TemporaryDirectory() as tmp:

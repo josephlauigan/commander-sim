@@ -2,9 +2,9 @@
 # Record fixed-seed games for the L2 / L3 / goldfish gates. RUN BY THE COORDINATOR, never by an agent: it plays games.
 # It takes no lock and sets no memory cap itself; wrap it:
 #   flock /tmp/cargo-heavy.lock systemd-run --user --scope -q -p MemoryMax=24G -p MemorySwapMax=0 \
-#       scripts/trace-record.sh --mode l2 --tree <worktree> --out <dir>
+#       code/scripts/trace-record.sh --mode l2 --tree <worktree> --out <dir>
 #
-#   scripts/trace-record.sh --mode l2|l3|goldfish --tree <worktree> --out <dir> [--seeds N] [--decks LIST]
+#   code/scripts/trace-record.sh --mode l2|l3|goldfish --tree <worktree> --out <dir> [--seeds N] [--decks LIST]
 #                           [--cards 'A;B'] [--cards-file FILE] [-P N]
 #     l2        20 seeds x (each deck-tier of the tree's data/my_decks.toml + each within-tier pod t1..t6); full records and logs
 #     l3        200 seeds per deck-tier; keeps only exit, panic, timeout, winner-present, last round and the per-card

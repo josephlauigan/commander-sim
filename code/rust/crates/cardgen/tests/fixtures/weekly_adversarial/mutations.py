@@ -3,7 +3,8 @@
 usage: python3 -I mutations.py REPO SCRATCH      (SCRATCH must not exist; REPO is the checkout root or its code/)
 
 The scratch copy is a flat tree (rust/, scripts/, data/, decklists/, audit/, documents/ side by side, as the weekly
-tests' own scratch trees are) and gets its own cargo target directory, so the repository's build is never touched.
+tests' own scratch trees are; the unit-verification test links `code` to it inside its home overlay) and gets its
+own cargo target directory, so the repository's build is never touched.
 Each mutation edits the scratch copy of scripts/knowledge-weekly.sh (or, for the last ones, src/llm.rs), runs the weekly test
 suites (weekly_script and weekly_adversarial, every test launch under the memory cap) and prints whether some test
 caught it (a non-zero exit) or not.
