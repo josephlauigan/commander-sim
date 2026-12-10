@@ -33,7 +33,6 @@
 1 Liquimetal Torque (sld) 2559
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
-1 Mind Stone (soc) 352
 1 Mishra's Workshop (atq) 81
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
@@ -88,5 +87,4 @@
 8 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
-1 Wurmcoil Engine (sld) 1661
 1 Zhulodok, Void Gorger (cmm) 704

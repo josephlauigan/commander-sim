@@ -674,10 +674,11 @@ proxy = [
   "Inventors' Fair",
   "Kuldotha Forgemaster",
   "Lotus Petal",
-  "Mind Stone",
+  "Metalworker",
   "Mishra's Workshop",
   "Mox Diamond",
   "Mystic Forge",
+  "Sire of Seven Deaths",
   "Skullclamp",
   "Solemn Simulacrum",
   "Swiftfoot Boots",
@@ -687,7 +688,6 @@ proxy = [
   "War Room",
   "Wasteland",
   "Wayfarer's Bauble",
-  "Wurmcoil Engine",
 ]
 missing = []
 

@@ -248,6 +248,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "gix: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
+    (
+        "karn_reforged: Metalworker",
+        "a mana ability: its Add follows a reveal, so the probe's text filter misses it; the engine taps it as a mana source (impls/t6_mana.rs dyn_mana_perm), not a menu ability",
+    ),
 ];
 
 /// the gaps found against the two lists: a gap on neither list is new (fails), a TO_FIX entry no longer found is
