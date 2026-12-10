@@ -838,3 +838,13 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
 - EM-L10 - a morph or disguise creature cast face down (`galadriel::enter_face_down`) runs its printed enters abilities (Wall of Omens draws;
   a forced test shows Eyeless Watcher making its two Scions, but the engine has no manifest or cloak path, so Watcher cannot enter face down in
   a game). Unchanged from main. Decks: no list known to be affected. Status: proposed (pre-existing). Source: ignored tests `face_down_watcher_has_no_enters_trigger` and its control in `adv_emiel_sol_rules.rs`.
+
+## Test tickets
+
+- T-PRACTICE-PIN - rework `rust/crates/practice/tests/commander_practice_fixture.rs` (`commander_practice_is_as_recorded`). Parked 2026-12-09 (JD):
+  the test is `#[ignore]`d because its `sessions` and `save` pins hash whole bot-played games, so every deck-list swap, card-code or AI change
+  fails it and has needed the fixture regenerated (it turned the pipeline red on the Karn Reforged list PR, #474). Rework: pin what practice
+  itself does (seating, save format, request and view shapes) without hashing games that depend on deck lists and the AI, or regenerate the
+  fixture automatically; keep `legacy_save` (the backward-compatibility proof) loaded either way. Until then nothing proves that Commander
+  practice is unchanged by a practice PR: run `-- --ignored` on a practice change. Status: ticket, not started (JD: "a proper rework later").
+

@@ -16,6 +16,11 @@
 //!
 //! A mismatch names the pin that failed.
 //!
+//! PARKED 2026-12-09 (JD: "these tests seem really brittle. I want to take them out for now and then do a proper rework
+//! later as a ticket"): the test is `#[ignore]`d, so CI and the default `cargo test` skip it; `cargo test --release -p practice
+//! --test commander_practice_fixture -- --ignored` still runs it. The fixture file is kept as it is (it is no longer
+//! regenerated per list PR); the rework is ticket T-PRACTICE-PIN in documents/engine-limits.md.
+//!
 //! WHEN THIS TEST TURNS RED, AND WHAT TO DO. The `seats` pins fail when practice's seating code changes, and also when
 //! the opponent pools or the `mine` list of data/decks.json change (the seating draws from the tier pools, the error
 //! texts list the t5 pool, and the deck grid is read from `mine`). The `sessions` and `save` pins play whole games, so
@@ -548,6 +553,7 @@ fn hash_part(sessions: &Value) -> Value {
 }
 
 #[test]
+#[ignore = "parked 2026-12-09 (JD): the pins fail on every list, card-code or AI change, so list PRs went red; rework tracked as ticket T-PRACTICE-PIN in documents/engine-limits.md. Run with --ignored"]
 fn commander_practice_is_as_recorded() {
     let e = engine();
     let path = fixture_path();
