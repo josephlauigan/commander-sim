@@ -1269,9 +1269,11 @@ fn adv_the_engine_document_names_the_below_full_cards_and_the_two_full_auto_card
     assert!(text.contains("Varragoth, Bloodsky Sire (Partial)"), "the status line");
     assert!(text.contains("Volrath's Stronghold (Partial"), "the Stronghold line");
     assert!(
-        text.contains("Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Syr Konrad and Tombstone Stairwell (Approximate)"),
+        text.contains("Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate)"),
         "the Approximate cards"
     );
+    assert!(text.contains("Recurring Nightmare (Unmodeled"), "the Unmodeled card");
+    assert!(!text.contains("Syr Konrad"), "Syr Konrad left the list on 2026-12-09");
     assert!(!text.contains("Drana"), "Drana is not in the list any more");
     assert!(text.contains("Grave Pact and Fleshbag Marauder"), "the two Full-auto cards are named");
     let guide = std::fs::read_to_string(sim_core::layout::decklists(&code).join("JD/gix_discard.md")).unwrap();

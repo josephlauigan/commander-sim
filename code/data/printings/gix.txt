@@ -60,7 +60,6 @@
 1 Sorin, Imperious Bloodlord (sld) 1244
 1 Susurian Voidborn (eoe) 118
 25 Swamp (mdd) 296
-1 Syr Konrad, the Grim (sld) 1297
 1 Takenuma, Abandoned Mire (neo) 416
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 The One Ring (ltr) 246
