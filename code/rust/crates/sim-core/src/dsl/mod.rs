@@ -413,7 +413,15 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
         "you" => vec![p],
         "each_opponent" => opps,
         "each_player" => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
-        "target_opponent" | "target_player" => {
+        w @ ("target_opponent" | "target_player") => {
+            if let Some(q) = ctx.face {
+                // chosen as the spell was cast (a person, a copy's new target, a redirect): that player, if still a legal
+                // target; otherwise nobody (CR 608.2b: no new target is chosen)
+                let legal = g.player(q).alive
+                    && (w == "target_player" || q != p)
+                    && (q == p || !crate::engine::values::player_hexproof_from(g, q, cols));
+                return if legal { vec![q] } else { vec![] };
+            }
             let ok: Vec<PlayerId> =
                 opps.into_iter().filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
             max_by(&ok, |q| threat(g, p, q)).into_iter().collect() // Shalai, Voice of Plenty
@@ -710,6 +718,8 @@ fn run(
                 .filter(|&q| g.player(q).alive);
             let who = match chosen {
                 Some(q) => vec![q],
+                // the AI's own "target player draws" spell (Stroke of Genius): it targets itself (PROVISIONAL: never an opponent)
+                None if spell.is_some() && e.who.as_deref() == Some("target_player") && ctx.face.is_none() => vec![p],
                 None => players_from(g, p, Some(e.who.as_deref().unwrap_or("you")), ctx, cols),
             };
             for q in who {

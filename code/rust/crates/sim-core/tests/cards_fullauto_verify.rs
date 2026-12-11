@@ -203,7 +203,6 @@ fn targeted_edict(name: &str, flashback: bool) {
 }
 
 #[test]
-#[ignore = "source defect: person cannot choose target player, from hand or flashback"]
 fn chainers_edict_target_player_and_five_bb_flashback() {
     targeted_edict("Chainer's Edict", true);
 }
@@ -232,7 +231,6 @@ fn damnation_destroys_all_creatures_without_regeneration() {
 }
 
 #[test]
-#[ignore = "source defect: person cannot choose target player"]
 fn diabolic_edict_target_player_and_victims_choice() {
     targeted_edict("Diabolic Edict", false);
 }

@@ -1,0 +1,117 @@
+//! T3a (2026-12-11): rules and AI checks for the fixes to the Full-auto source defects T2 found (target player, Raise
+//! Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius, Ulamog's Dreadsire's ward). A person's choices are in
+//! `practice_fullauto_fixes.rs`.
+
+mod play_common;
+use play_common::*;
+use sim_core::ai::brain;
+use sim_core::cards::Colors;
+use sim_core::dsl::{self, DslCtx};
+use sim_core::engine::{pool::Kind, stack};
+use std::sync::Arc;
+
+fn game() -> Game {
+    let mut g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let mut settings = (*g.settings).clone();
+    settings.profile = sim_core::settings::Profile::Loose;
+    g.settings = Arc::new(settings);
+    g
+}
+
+fn fund(g: &mut Game, p: PlayerId) {
+    pool(g, p, &[('U', 20), ('B', 20), ('C', 20)]);
+    for kind in [Kind::U, Kind::B, Kind::C] {
+        g.player_mut(p).mana.add(kind, 20);
+    }
+}
+
+fn ai_cast(g: &mut Game, p: PlayerId, name: &str) {
+    let c = hand(g, p, &[name])[0];
+    assert!(brain::do_cast(g, p, c, None).unwrap(), "AI casts {name}");
+    stack::settle_stack(g).unwrap();
+}
+
+fn black() -> Colors {
+    Colors::from_letters("B")
+}
+
+fn ctx_face(q: Option<PlayerId>) -> DslCtx {
+    DslCtx { face: q, ..DslCtx::default() }
+}
+
+// ------------------------------------------------------------------ players_from honours the player chosen at cast
+
+#[test]
+fn players_from_without_a_chosen_player_is_the_threat_pick() {
+    let g = game();
+    for w in ["target_player", "target_opponent"] {
+        let v = dsl::players_from(&g, P0, Some(w), &ctx_face(None), black());
+        assert_eq!(v.len(), 1, "{w}");
+        assert_ne!(v[0], P0, "{w}: the AI never aims it at itself");
+    }
+}
+
+#[test]
+fn a_chosen_player_is_the_one_named() {
+    let g = game();
+    assert_eq!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P2)), black()), vec![P2]);
+    assert_eq!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P0)), black()), vec![P0]);
+    assert_eq!(dsl::players_from(&g, P0, Some("target_opponent"), &ctx_face(Some(P1)), black()), vec![P1]);
+}
+
+#[test]
+fn a_target_opponent_that_is_the_caster_does_nothing() {
+    let g = game();
+    assert!(dsl::players_from(&g, P0, Some("target_opponent"), &ctx_face(Some(P0)), black()).is_empty());
+}
+
+#[test]
+fn a_chosen_player_who_lost_or_became_hexproof_is_no_longer_a_target_and_nobody_else_is_picked() {
+    let mut g = game();
+    g.player_mut(P1).alive = false;
+    assert!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P1)), black()).is_empty(), "left the game");
+    let mut g = game();
+    g.player_mut(P2).veil_turn = Some(g.turn_stamp()); // hexproof from blue and black
+    assert!(dsl::players_from(&g, P0, Some("target_opponent"), &ctx_face(Some(P2)), black()).is_empty(), "hexproof");
+    assert_eq!(
+        dsl::players_from(&g, P0, Some("target_opponent"), &ctx_face(Some(P2)), Colors::from_letters("R")),
+        vec![P2],
+        "hexproof from black only"
+    );
+    assert_eq!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P0)), black()), vec![P0], "you");
+}
+
+#[test]
+fn an_edict_aimed_at_a_player_who_lost_before_it_resolved_does_nothing_and_still_goes_to_the_graveyard() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    g.player_mut(P1).alive = false;
+    let ctx = sim_core::state::Ctx { face: Some(P1), ..Default::default() };
+    dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf, "no re-pick of another player");
+}
+
+#[test]
+fn an_edict_aimed_at_a_hexproof_opponent_does_nothing() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    g.player_mut(P2).veil_turn = Some(g.turn_stamp());
+    let ctx = sim_core::state::Ctx { face: Some(P2), ..Default::default() };
+    dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+}
+
+#[test]
+fn an_ai_edict_takes_one_creature_from_one_opponent() {
+    for name in ["Chainer's Edict", "Diabolic Edict", "Cornered by Black Mages"] {
+        let mut g = game();
+        fund(&mut g, P0);
+        let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+        ai_cast(&mut g, P0, name);
+        assert_eq!(usize::from(g.perm(a).on_bf) + usize::from(g.perm(b).on_bf), 1, "{name}");
+    }
+}

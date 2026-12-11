@@ -813,6 +813,10 @@ dsl = []
 status = "Full"
 note = "bounces a nonland permanent; its controller may sacrifice a land to copy it back at you"
 
+["Chainer's Edict"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): target player sacrifices a creature of their choice; flashback {5}{B}{B} exiles it. A person names the target player as the spell is cast (any player, themselves included); the AI's edict takes the threat pick as it resolves. A named player who is no longer a legal target on resolution makes it do nothing (CR 608.2b)."
+
 ["Champion's Helm"]
 status = "Full"
 note = "equip {1}: +2/+2, hexproof while legendary; the AI equips the most valuable legendary creature (the Army once it is the Ring-bearer), else the Army"
@@ -1255,6 +1259,10 @@ tags = "rem=exile tgt=nl"
 dsl = []
 status = "Full"
 note = "exiles a nonland permanent and every other one with its name (tokens are gone for good); they return when it leaves"
+
+["Diabolic Edict"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): target player sacrifices a creature of their choice. A person names the target player as the spell is cast (any player, themselves included); the AI's edict takes the threat pick as it resolves. A named player who is no longer a legal target on resolution makes it do nothing (CR 608.2b)."
 
 ["Dig Through Time"]
 types = "I"

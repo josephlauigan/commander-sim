@@ -1,0 +1,153 @@
+//! T3a (2026-12-11): what a person (practice and LAN seats) chooses for the Full-auto cards whose source defects T2 found:
+//! the target player of a compiled spell, Raise Dead's card, the scry bottom order, Sheoldred's Edict's modes, Stroke of
+//! Genius's target and X, and Ulamog's Dreadsire's ward.
+
+mod play_common;
+use play_common::*;
+use sim_core::ai::brain;
+use sim_core::engine::{pool::Kind, stack};
+use std::sync::{Arc, Mutex};
+
+fn game() -> Game {
+    let mut g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let mut settings = (*g.settings).clone();
+    settings.profile = sim_core::settings::Profile::Loose;
+    g.settings = Arc::new(settings);
+    g
+}
+
+fn fund(g: &mut Game, p: PlayerId) {
+    pool(g, p, &[('U', 20), ('B', 20), ('C', 20)]);
+    for kind in [Kind::U, Kind::B, Kind::C] {
+        g.player_mut(p).mana.add(kind, 20);
+    }
+}
+
+fn person(g: &mut Game, p: PlayerId, choose: impl FnMut(&Request) -> Answer + Send + 'static) -> Arc<ScriptHuman> {
+    let h = Arc::new(ScriptHuman::from_fn(choose));
+    g.humans.add(p, h.clone());
+    h
+}
+
+fn first(r: &Request) -> Answer {
+    if r.kind == "priority" || r.kind == "respond" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+}
+
+fn human_cast(g: &mut Game, p: PlayerId, name: &str, zone: &str) -> Option<String> {
+    let c = if zone == "gy" { card(g, name) } else { hand(g, p, &[name])[0] };
+    let r = sim_core::human::human::cast(g, p, c, zone).unwrap();
+    stack::settle_stack(g).unwrap();
+    r
+}
+
+fn pick_name(g: &Game, p: PlayerId) -> impl Fn(&Request) -> Answer + Send + 'static {
+    let name = g.player(p).name.to_string();
+    move |r| {
+        if r.kind == "target" {
+            Answer::Pick(r.choices.iter().position(|s| s.contains(&name)).expect("player offered"))
+        } else {
+            first(r)
+        }
+    }
+}
+
+// ------------------------------------------------------------------ the target player (T2-2, T2-3, T2-9b)
+
+#[test]
+fn a_person_names_the_player_who_sacrifices() {
+    for name in ["Chainer's Edict", "Diabolic Edict", "Cornered by Black Mages"] {
+        let mut g = game();
+        fund(&mut g, P0);
+        let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+        let f = pick_name(&g, P2);
+        let h = person(&mut g, P0, f);
+        assert_eq!(human_cast(&mut g, P0, name, "hand"), None);
+        assert!(g.perm(a).on_bf && !g.perm(b).on_bf, "{name}: only the named player sacrifices");
+        let asks = h.asked_kind("target");
+        assert_eq!(asks.len(), 1, "{name}: asked once, at cast");
+        let cornered = name.starts_with("Cornered");
+        // a target opponent offers opponents only; a target player offers you too ("(you)")
+        let players = asks[0].choices.iter().filter(|s| s.contains("(player,")).count();
+        assert_eq!(players, if cornered { 2 } else { 3 }, "{name}: {:?}", asks[0].choices);
+        assert_eq!(asks[0].choices.iter().filter(|s| s.contains("(you)")).count(), usize::from(!cornered));
+    }
+}
+
+#[test]
+fn cancelling_the_target_ask_pays_nothing_and_keeps_the_card() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let mine = token(&mut g, P0, 1);
+    person(&mut g, P0, |r| if r.kind == "target" { Answer::Decline } else { first(r) });
+    let before = g.player(P0).pool.total();
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap(), None);
+    assert!(g.player(P0).hand.contains(&c), "the card stays in the hand");
+    assert_eq!(g.player(P0).pool.total(), before, "nothing was paid");
+    assert!(g.perm(mine).on_bf);
+}
+
+#[test]
+fn the_target_is_named_before_the_opponent_gets_priority() {
+    let mut g = game();
+    fund(&mut g, P0);
+    token(&mut g, P1, 1);
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let e0 = events.clone();
+    let f = pick_name(&g, P1);
+    person(&mut g, P0, move |r| {
+        if r.kind == "target" {
+            e0.lock().unwrap().push("target");
+        }
+        f(r)
+    });
+    let e1 = events.clone();
+    person(&mut g, P1, move |r| {
+        if r.kind == "priority" {
+            e1.lock().unwrap().push("response");
+        }
+        first(r)
+    });
+    human_cast(&mut g, P0, "Diabolic Edict", "hand");
+    let order = events.lock().unwrap().clone();
+    let t = order.iter().position(|s| *s == "target").expect("target asked");
+    let r = order.iter().position(|s| *s == "response").expect("response window");
+    assert!(t < r, "{order:?}");
+}
+
+#[test]
+fn no_legal_player_means_the_cast_menu_refuses_the_card() {
+    let mut g = game();
+    fund(&mut g, P0);
+    for q in [P1, P2] {
+        g.player_mut(q).veil_turn = Some(g.turn_stamp()); // hexproof from blue and black
+    }
+    let corn = hand(&mut g, P0, &["Cornered by Black Mages"])[0];
+    let chain = hand(&mut g, P0, &["Chainer's Edict"])[0];
+    assert!(sim_core::human::specs::problem(&g, P0, corn).is_some(), "no opponent can be named");
+    assert!(sim_core::human::specs::problem(&g, P0, chain).is_none(), "you can still be named");
+}
+
+#[test]
+fn dissection_practice_asks_for_its_opponent_once_at_cast() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let f = pick_name(&g, P2);
+    let h = person(&mut g, P0, f);
+    let life = g.player(P2).life;
+    assert_eq!(human_cast(&mut g, P0, "Dissection Practice", "hand"), None);
+    assert_eq!(g.player(P2).life, life - 1);
+    assert_eq!(h.asked_kind("target").iter().filter(|r| r.prompt.contains("(opponent)")).count(), 1);
+    assert!(h.asked().iter().all(|r| !r.prompt.contains("choose a target (player)")), "no second ask at resolution");
+}
+
+#[test]
+fn the_ai_still_casts_an_edict_without_naming_anyone_at_cast() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    assert!(brain::do_cast(&mut g, P0, c, None).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(usize::from(g.perm(a).on_bf) + usize::from(g.perm(b).on_bf), 1, "one opponent sacrificed");
+}
