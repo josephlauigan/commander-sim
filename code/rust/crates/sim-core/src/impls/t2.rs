@@ -1472,11 +1472,12 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// the Pod's cost ({1}{G/P}) can be paid with creature m kept out of the payment (it is sacrificed too)
+/// the Pod's cost ({1}{G/P}) can be paid when creature m is the one sacrificed with it: m can still be tapped for mana,
+/// but a Priest of Yawgmoth's payment can't sacrifice it as well (one permanent pays one sacrifice cost)
 fn pod_payable_without(g: &mut Game, p: PlayerId, cost: u32, m: PermId) -> bool {
-    g.perm_mut(m).phased = true;
+    g.sac_reserved = Some(m);
     let ok = can_pay_phyrexian(g, p, cost, "G", "G");
-    g.perm_mut(m).phased = false;
+    g.sac_reserved = None;
     ok
 }
 
@@ -1497,13 +1498,15 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).token && g.perm(m).cd.is_some() && !g.perm(m).is_cmd)
+        .filter(|&m| {
+            g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased && g.perm(m).cd.is_some() && !g.perm(m).is_cmd
+        })
         .collect();
     let lib = searchable(g, p);
     let mut best: Option<(f64, PermId, CardId)> = None;
     for m in fod {
         if !pod_payable_without(g, p, cost, m) {
-            continue; // the fodder is sacrificed too: the cost has to be payable without it (Priest of Yawgmoth)
+            continue; // the cost has to be payable when this creature is the one sacrificed (not also a Priest's fodder)
         }
         let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
         let up: Vec<CardId> = lib
@@ -1534,15 +1537,20 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (m, c) = unpack(arg);
     let (m, c) = (PermId(m), CardId(c as u16));
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1); // Forensic Gadgeteer: {1}{G/P} costs {G/P}
-    if !on(g, p, m) || !g.player(p).library.contains(&c) || g.perm(src).tapped || !pod_payable_without(g, p, cost, m) {
+    if !on(g, p, m)
+        || g.perm(m).phased
+        || !g.player(p).library.contains(&c)
+        || g.perm(src).tapped
+        || !pod_payable_without(g, p, cost, m)
+    {
         return Ok(false);
     }
     // {1}{G/P}: the colour, or 2 life when it can't be paid and the life total allows it (the mana first, then the life).
-    // The creature sacrificed as part of the cost is kept out of the payment (an artifact creature is Priest of
-    // Yawgmoth's fodder too: one permanent pays one sacrifice cost)
-    g.perm_mut(m).phased = true;
+    // The creature sacrificed as part of the cost can pay mana (tapped) but is not also a Priest of Yawgmoth's sacrifice
+    // (an artifact creature is its fodder too: one permanent pays one sacrifice cost)
+    g.sac_reserved = Some(m);
     let paid = pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod");
-    g.perm_mut(m).phased = false;
+    g.sac_reserved = None;
     if paid?.is_none() || !on(g, p, m) {
         return Ok(false);
     }

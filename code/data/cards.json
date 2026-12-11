@@ -26986,7 +26986,9 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "Create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\""
+   ],
    "derived": {
     "cmc": 3,
     "land": false,

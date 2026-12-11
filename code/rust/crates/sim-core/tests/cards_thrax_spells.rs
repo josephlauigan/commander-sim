@@ -118,7 +118,7 @@ fn life_locked_blocks_phyrexian_life() {
     assert!(!ai_cast(&mut g, c), "not castable without {{U}}");
     assert_eq!(g.player(P0).life, 20);
     assert!(g.player(P0).hand.contains(&c));
-    // the legacy pricing (PRICE_SHADOW) agrees
+    // the life check the AI's payment and the legacy pricer share
     assert!(!mana::can_pay_life(&g, P0, 2) && mana::can_pay_life(&g, P0, 0));
 }
 
@@ -191,6 +191,20 @@ fn pod_activate(g: &mut Game, pod: PermId) {
     let opts = pod_options(g, pod);
     assert_eq!(opts.len(), 1, "expected a Pod activation");
     assert!(sim_core::ai::act::perform(g, P0, opts[0].act.as_ref().unwrap()).unwrap());
+}
+
+#[test]
+fn pod_fodder_can_be_tapped_for_the_mana_it_is_sacrificed_after() {
+    // {1}{G/P}: a Plains pays {1} and the Llanowar Elves tapped for {G} pays the symbol, then the Elves is sacrificed
+    // (CR 602.2b: mana abilities first, the costs in any order): no life is paid.
+    let (mut g, pod) = pod_position(ELVES);
+    g.player_mut(P0).library = vec![card(&g, "Glory Seeker")];
+    lands(&mut g, P0, "Plains", 1, false);
+    let life = g.player(P0).life;
+    pod_activate(&mut g, pod);
+    assert!(!has_perm(&g, P0, ELVES), "the Elves was sacrificed");
+    assert!(has_perm(&g, P0, "Glory Seeker"), "the mana value 2 creature came in");
+    assert_eq!(g.player(P0).life, life, "the {{G}} came from the Elves, not from life");
 }
 
 #[test]
@@ -369,15 +383,20 @@ fn ai_casts_exhume_only_with_edge() {
 
 #[test]
 fn zero_toughness_entrant_dies_after_events() {
-    // a Metamorph that copies nothing (0/0) dies in the last pass, after the others' enters events ran
+    // a Hangarback Walker entering with no counters (0/0) dies in the last pass, after the others' enters events ran: a Soul
+    // Warden already out sees the 0/0 enter as well as the Elves (it did enter, CR 603.6a; it dies at the next check, CR 704.5f)
     let mut g = tbl();
-    let (a, b) = (take(&mut g, P0, TITAN), take(&mut g, P1, META));
+    perm(&mut g, P0, "Soul Warden");
+    let life = g.player(P0).life;
+    let (a, b) = (take(&mut g, P0, ELVES), take(&mut g, P1, "Hangarback Walker"));
     g.resolving = 1;
     let made = zones::enter_together(&mut g, &[(P0, a, Enter::default()), (P1, b, Enter::default())]).unwrap();
     assert!(!g.perm(made[1]).on_bf, "the 0/0 is gone");
     assert!(g.perm(made[0]).on_bf);
-    assert!(g.trig_queue.iter().any(|t| t.controller == P0), "the Titan's trigger is queued");
-    assert!(in_gy(&g, P1, META));
+    g.resolving = 0;
+    sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+    assert_eq!(g.player(P0).life, life + 2, "the Warden saw the Elves and the 0/0 enter");
+    assert!(in_gy(&g, P1, "Hangarback Walker"));
 }
 
 #[test]

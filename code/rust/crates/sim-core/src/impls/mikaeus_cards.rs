@@ -271,7 +271,12 @@ pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sa
     let pl = g.player(p);
     let lands: &[PermId] = if person { &pl.lands } else { &[] };
     for &a in pl.perms.iter().chain(lands) {
-        if !live(g, a) || !is_artifact_perm(g, a) || no_sac(g, a) || out.iter().any(|f| f.0 == Sac::Perm(a)) {
+        if !live(g, a)
+            || !is_artifact_perm(g, a)
+            || no_sac(g, a)
+            || g.sac_reserved == Some(a)
+            || out.iter().any(|f| f.0 == Sac::Perm(a))
+        {
             continue;
         }
         let mv = artifact_mv(g, a);

@@ -1156,8 +1156,8 @@ pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     life
 }
 
-/// The most life the AI pays for Phyrexian mana is whatever keeps it above this total (PROVISIONAL: it names the 10 the
-/// loop always used).
+/// The AI pays 2 life for a Phyrexian symbol only while its life is above this total before that payment, so at 11 it
+/// pays and ends at 9 (PROVISIONAL: it names the 10 the loop always used).
 pub const PHYREXIAN_LIFE_FLOOR: i32 = 10;
 
 /// CR 119.4 and 119.8: p can pay n life as a cost when its life total can change and is at least n; 0 life is always
@@ -1167,9 +1167,9 @@ pub fn can_pay_life(g: &Game, p: PlayerId, n: i32) -> bool {
 }
 
 /// The AI's rule for Phyrexian symbols (CR 107.4f): each symbol of `phy` that its colour in `pips` can't pay (`can`, asked
-/// with the generic part `gn` and the pips left) is dropped from `pips` and paid with 2 life, while p stays above
-/// `PHYREXIAN_LIFE_FLOOR` after all the life paid so far (Python checked the starting life for every pip, so three pips at
-/// 12 life went to 6) and its life total can change. Returns the life to pay; the caller pays it with the mana.
+/// with the generic part `gn` and the pips left) is dropped from `pips` and paid with 2 life, while p's life, less
+/// the life paid so far, is above `PHYREXIAN_LIFE_FLOOR` before that payment (Python checked the starting life for every
+/// pip, so three pips at 12 life went to 6) and its life total can change. Returns the life to pay; the caller pays it with the mana.
 pub fn phyrexian_split(
     g: &Game,
     p: PlayerId,

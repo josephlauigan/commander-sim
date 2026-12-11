@@ -288,10 +288,11 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if engine::mana::pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
         return Ok(None); // cancelled, or the mana is not there: nothing is paid, the creature stays
     }
-    g.perm_mut(m).tapped = true;
-    if g.perm(f).on_bf {
-        zones::die(g, f, "sac")?;
+    if !g.perm(f).on_bf {
+        return Ok(None); // it left during the payment: the sacrifice can't be paid, so the ability isn't activated
     }
+    g.perm_mut(m).tapped = true;
+    zones::die(g, f, "sac")?;
     crate::glog!(g, "  {} activates Birthing Pod: sacrifices a creature of mana value {}", g.player(p).name, mv);
     stack::ability_run_w(
         g,

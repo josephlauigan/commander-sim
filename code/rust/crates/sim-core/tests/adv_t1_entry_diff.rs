@@ -86,6 +86,54 @@ fn repeated_blink_entries_preserve_queue_order_and_rng() {
         }
     }
 }
+#[test]
+fn crusade_tapped_mox_copy_and_quiet_entries_match_pre_refactor() {
+    // (setup permanents as (seat, name), a card in hand, the card entering, skip_etb, was_cast): each case runs the current
+    // `enter` and the frozen one on the same clone and compares the whole state and RNG streams
+    type Case = (&'static [(usize, &'static str)], Option<&'static str>, &'static str, bool, bool);
+    let cases: &[Case] = &[
+        // Cathars' Crusade's inline counters (`repl::crusade_counters`)
+        (&[(0, "Cathars' Crusade"), (0, "Llanowar Elves")], None, "Grave Titan", false, true),
+        (&[(0, "Cathars' Crusade"), (0, "Soul Warden")], None, "Hangarback Walker", false, true),
+        // enters-tapped replacements, an opposing one and a general one
+        (&[(1, "Thalia, Heretic Cathar")], None, "Llanowar Elves", false, true),
+        (&[(0, "Thalia, Heretic Cathar")], None, "Llanowar Elves", false, true),
+        (&[(1, "Authority of the Consuls")], None, "Grave Titan", false, true),
+        // Mox Diamond put onto the battlefield (not cast): a land to discard, and none
+        (&[], Some("Forest"), "Mox Diamond", false, false),
+        (&[], None, "Mox Diamond", false, false),
+        // `enter_copy` cards: a copy of the best permanent, a mirror, a Spark Double, Metamorph
+        (&[(1, "Grave Titan")], None, "Clever Impersonator", false, true),
+        (&[(1, "Grave Titan")], None, "Phyrexian Metamorph", false, true),
+        (&[(0, "Llanowar Elves")], None, "Cursed Mirror", false, true),
+        (&[(0, "Grave Titan")], None, "Spark Double", false, true),
+        // the quiet paths: no enters effects (Venser's counter), Hushbringer
+        (&[], None, "Grave Titan", true, true),
+        (&[(0, "Soul Warden")], None, "Llanowar Elves", true, true),
+        (&[(1, "Hushbringer")], None, "Grave Titan", false, true),
+        (&[(1, "Tishana's Tidebinder")], None, "Grave Titan", false, true),
+    ];
+    for (i, (setup, in_hand, name, skip_etb, was_cast)) in cases.iter().enumerate() {
+        let mut current = table(&["emiel", "yshtola"]);
+        current.log = Some(vec![]);
+        for &(seat, n) in *setup {
+            perm(&mut current, PlayerId(seat as u8), n);
+        }
+        if let Some(h) = in_hand {
+            let c = take(&mut current, P0, h);
+            current.player_mut(P0).hand.push(c);
+        }
+        current.skip_etb = *skip_etb;
+        let c = take(&mut current, P0, name);
+        let mut before = current.clone();
+        let how = Enter { was_cast: *was_cast, ..Enter::default() };
+        let a = enter(&mut current, P0, c, how).unwrap();
+        let b = baseline_enter(&mut before, P0, c, how).unwrap();
+        assert_eq!(a, b, "case {i}: {name}");
+        assert_eq!(format!("{current:?}"), format!("{before:?}"), "case {i}: {name} {setup:?}");
+    }
+}
+
 fn baseline_enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     g.tick()?;
     let from_gy = sim_core::impls::t12_brago_meren::from_gy(g, cd); // --- Tiers 1/2 (brago-meren): Twilight Diviner
