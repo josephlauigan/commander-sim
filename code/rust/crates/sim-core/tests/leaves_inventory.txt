@@ -86,6 +86,7 @@ Marionette Apprentice | Dies | T
 Marionette Apprentice | Sacrifice | T | | a Treasure, Food or Clue token (an artifact) put into a graveyard from the battlefield by a sacrifice
 Marionette Master | Dies | T
 Marionette Master | Sacrifice | T | | a Treasure, Food or Clue token (an artifact) put into a graveyard from the battlefield by a sacrifice
+Matter Reshaper | SelfDies | T | | 'When this creature dies, reveal the top card of your library ...': a trigger
 Mayhem Devil | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
 Mazirek, Kraul Death Priest | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
 Merchant of Truth | Dies | T
@@ -141,6 +142,7 @@ Syr Vondam, Sunstar Exemplar | SelfExiled | T
 Teysa, Orzhov Scion | Dies | T
 The Gitrog Monster | LandGy | T
 The Reaper, King No More | Dies | T | | 'Whenever a creature an opponent controls with a -1/-1 counter on it dies, you may put that card onto the battlefield under your control': a trigger
+Thought-Knot Seer | Leaves | T | | 'When this creature leaves the battlefield, target opponent draws a card': a trigger (the target is chosen as it goes on the stack)
 Thraximundar | Sacrifice | N | | 'whenever a player sacrifices a creature': a sacrifice is not a leaving
 Tireless Tracker | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
 Tishana's Tidebinder | Leaves | S | | 'for as long as this creature remains on the battlefield': a duration ending

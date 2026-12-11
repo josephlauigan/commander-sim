@@ -1078,28 +1078,20 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its discard-to-counter ability is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Matter Reshaper",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its dies trigger (reveal the top card, put it onto the battlefield or into the hand) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Mind's Eye",
         "found 2026-12-11 (JD put it in the Ulamog list): Unmodeled: its pay-{1}-to-draw trigger on each opponent draw does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "ulamog: Oblivion Sower",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile the top four cards of an opponent's library, put the lands onto the battlefield) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; open for JD (not accepted).",
     ),
     (
         "ulamog: Reality Smasher",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its counter-unless-discard trigger is unparsed, and the probe drives no moment in which an opponent's spell targets it; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Thought-Knot Seer",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its leaves-the-battlefield trigger (the target opponent draws a card) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Ulamog, the Ceaseless Hunger",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile two target permanents) and attack trigger are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; open for JD (not accepted).",
     ),
     (
         "tymna_esior: Court of Cunning",
