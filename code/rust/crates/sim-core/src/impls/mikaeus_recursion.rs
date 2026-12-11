@@ -337,7 +337,7 @@ fn enter_tapped(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId
 fn feign_enters_tapped(g: &Game, src: Src, _p: PlayerId, m: Option<PermId>) -> bool {
     let Some(m) = m.filter(|&m| m != src) else { return false };
     let y = g.perm(m);
-    g.perm(src).phys.is_some() && y.phys.or(y.cd) == g.perm(src).phys
+    !y.token && g.perm(src).phys.is_some() && y.phys.or(y.cd) == g.perm(src).phys
 }
 
 fn held(g: &Game, p: PlayerId) -> Option<CardId> {
@@ -355,6 +355,7 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
         && (!FEIGN_OWN_ONLY || x.orig == p && x.owner == p)
         && !x.eot_kw.contains(&FEIGN_KW)
         && !(FEIGN_SKIP_IF_UNDYING && undying_covers(g, p, m))
+        && !(x.orig == p && x.plus >= 0 && x.cd.is_some_and(|c| g.db.get(c).has_kw("persist"))) // persist returns it first
         && !crate::engine::values::untargetable(g, m)
 }
 

@@ -365,6 +365,18 @@ fn l6_removing_a_key_piece_in_the_permanent_window_stops_it() {
 }
 
 #[test]
+fn l7b_a_one_spell_a_turn_lock_means_not_ready_and_no_win() {
+    for lock in ["Rule of Law", "Eidolon of Rhetoric", "Archon of Emeria", "Deafening Silence"] {
+        let (mut g, _nm) = loop_board();
+        assert!(combos::ready(&g, P0, loop_ix()));
+        perm(&mut g, P1, lock);
+        assert!(!combos::ready(&g, P0, loop_ix()), "{lock}: the Nightmare could not be cast a second time");
+        combos::attempt(&mut g, P0, loop_ix() as i64).unwrap();
+        assert_eq!(g.winner, None, "{lock}");
+    }
+}
+
+#[test]
 fn l7_rest_in_peace_or_hushbringer_means_not_ready() {
     for blocker in ["Rest in Peace", "Hushbringer"] {
         let (mut g, _nm) = loop_board();
@@ -471,6 +483,7 @@ fn f3_a_token_does_not_return() {
     assert!(g.player(P0).perms.iter().all(|&m| !g.perm(m).on_bf || !g.perm(m).token || m != t));
     assert!(!g.perm(t).on_bf);
     assert_eq!(g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count(), 0);
+    assert_eq!(g.player(P0).stats.get("feign_return"), None, "the return path never ran for a token");
 }
 
 #[test]
@@ -680,4 +693,14 @@ fn f17_a_malakir_rebirth_grant_and_a_feign_death_grant_return_it_once_with_the_c
     assert_eq!(back.len(), 1, "once");
     assert_eq!(g.perm(back[0]).plus, 1, "Feign Death's return is the one taken");
     assert!(g.perm(back[0]).tapped);
+}
+
+#[test]
+fn f12_the_ai_does_not_spend_feign_death_on_a_persist_creature_without_a_counter() {
+    let mut g = tbl();
+    let finks = perm(&mut g, P0, "Kitchen Finks");
+    let c = hand(&mut g, P0, &[FEIGN])[0];
+    lands(&mut g, P0, "Swamp", 2, false);
+    assert!(!mr::feign_protect(&mut g, P0, finks, "destroy").unwrap(), "persist returns it first");
+    assert!(g.player(P0).hand.contains(&c));
 }

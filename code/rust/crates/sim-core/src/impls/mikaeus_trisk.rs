@@ -173,10 +173,12 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
         return NOT_READY();
     };
     // the card goes back to its owner's hand each time, so it has to be p's own to be recast
+    // (the last test: a Rule of Law style lock allows one spell a turn, so no second recast)
     if !nightmare_can_activate(g, p, nm)
         || g.perm(nm).orig != p
         || crate::cardcode::ability_locked(g, altar, p)
         || !loop_pays_for_itself(g, p, nm)
+        || crate::impls::common::spell_count_limited(g, g.perm(nm).card())
     {
         return NOT_READY();
     }
@@ -243,7 +245,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         keys: no_keys,
     },
     Step {
-        label: "Pawn of Ulamog, Ashnod's Altar and Priest of Gix stay",
+        label: "Recurring Nightmare, Pawn of Ulamog, Ashnod's Altar and Priest of Gix stay",
         kind: StepKind::Permanent,
         src: no_src,
         pay: (0, ""),
