@@ -143,6 +143,7 @@ pub mod t6_redirects;
 pub mod t6_scion; // --- scion
 pub mod t6_stax;
 pub mod t6_thanos; // --- thanos
+pub mod thrax_spells; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
 pub mod thraximundar; // --- marchesa (2026-12-01): Thraximundar, a commander for the thraximundar deck
 pub mod threats;
 pub mod titania;
@@ -303,6 +304,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     mikaeus_cards::register(&mut r, db)?; // --- mikaeus: Volrath's Stronghold, Dread Presence
     mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
+    thrax_spells::register(&mut r, db)?; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)

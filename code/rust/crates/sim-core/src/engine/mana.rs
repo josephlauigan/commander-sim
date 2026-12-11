@@ -1156,6 +1156,75 @@ pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     life
 }
 
+/// The most life the AI pays for Phyrexian mana is whatever keeps it above this total (PROVISIONAL: it names the 10 the
+/// loop always used).
+pub const PHYREXIAN_LIFE_FLOOR: i32 = 10;
+
+/// CR 119.4 and 119.8: p can pay n life as a cost when its life total can change and is at least n; 0 life is always
+/// payable.
+pub fn can_pay_life(g: &Game, p: PlayerId, n: i32) -> bool {
+    n <= 0 || (!g.player(p).life_locked && g.player(p).life >= n)
+}
+
+/// The AI's rule for Phyrexian symbols (CR 107.4f): each symbol of `phy` that its colour in `pips` can't pay (`can`, asked
+/// with the generic part `gn` and the pips left) is dropped from `pips` and paid with 2 life, while p stays above
+/// `PHYREXIAN_LIFE_FLOOR` after all the life paid so far (Python checked the starting life for every pip, so three pips at
+/// 12 life went to 6) and its life total can change. Returns the life to pay; the caller pays it with the mana.
+pub fn phyrexian_split(
+    g: &Game,
+    p: PlayerId,
+    gn: u32,
+    pips: &mut String,
+    phy: &str,
+    can: impl Fn(u32, &str) -> bool,
+) -> i32 {
+    let life = g.player(p).life;
+    let mut paid_life = 0;
+    for col in phy.chars() {
+        // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there
+        if life - paid_life > PHYREXIAN_LIFE_FLOOR
+            && can_pay_life(g, p, paid_life + 2)
+            && pips.contains(col)
+            && !can(gn, pips)
+        {
+            *pips = pips.replacen(col, "", 1);
+            paid_life += 2;
+        }
+    }
+    paid_life
+}
+
+/// The mana and life of an activated ability's or another cost's Phyrexian symbols (not a spell's: those are priced by
+/// `cost_of` and paid by the cast): `gn` generic and `pips`, whose Phyrexian symbols are `phy` (their colours). The mana
+/// is paid first and the life after it, so a payment that fails costs no life (CR 601.2h, 602.2b). An AI seat pays the
+/// colour when it can and 2 life for each symbol it can't pay (`phyrexian_split`, Treasures and Priest sacrifices counted
+/// as mana, convoke not); a person is asked ("mana or life", `human::mana::pay_phyrexian_ask`). Some(life paid), or None
+/// when nothing was paid.
+pub fn pay_phyrexian(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
+    if crate::human::is_human(g, p) {
+        return crate::human::mana::pay_phyrexian_ask(g, p, gn, pips, phy, what);
+    }
+    let mut left = pips.to_string();
+    let life = phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
+    if !can_pay(g, p, gn, &left, false) || !pay(g, p, gn, &left, false)? {
+        return Ok(None);
+    }
+    if life > 0 {
+        lose_life(g, p, life, Some(p), "life", None)?;
+    }
+    Ok(Some(life))
+}
+
+/// Can p pay `gn` generic and `pips` with `phy` symbols paid with colour or 2 life (`pay_phyrexian` would pay)?
+pub fn can_pay_phyrexian(g: &Game, p: PlayerId, gn: u32, pips: &str, phy: &str) -> bool {
+    if crate::human::is_human(g, p) {
+        return !crate::human::mana::phyrexian_ways_cost(g, p, gn, pips, phy, None).is_empty();
+    }
+    let mut left = pips.to_string();
+    phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
+    can_pay(g, p, gn, &left, false)
+}
+
 /// what card c costs p now: (generic, coloured pips). Python's `cost_of`: `cost_of_x` at x = 0, except a card whose X the
 /// AI picks itself when it prices the cast (`CardImpl::auto_x`: Hangarback Walker, Chalice of the Void, {X}{X}): that card
 /// is priced at that X, so what `cost_of` says is what the cast pays. A card without a usable X on an AI seat gets 99
@@ -1400,15 +1469,7 @@ fn cost_of_pipeline(
     }
     // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
     // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
-    let mut paid_life = 0;
-    for col in d.phyrexian.chars() {
-        // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there. The life check counts the
-        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6)
-        if pl.life - paid_life > 10 && pips.contains(col) && !can_pay_spell(g, p, c, to_u32(gn), &pips, false) {
-            pips = pips.replacen(col, "", 1);
-            paid_life += 2;
-        }
-    }
+    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
     crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips); // K'rrik: 2 life for a {B}
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
@@ -1502,8 +1563,14 @@ fn cost_of_base_legacy(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> 
     let mut paid_life = 0;
     for col in d.phyrexian.chars() {
         // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there. The life check counts the
-        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6)
-        if pl.life - paid_life > 10 && pips.contains(col) && !can_pay_spell(g, p, c, to_u32(gn), &pips, false) {
+        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6).
+        // The one change since: CR 119.8, no life is paid while the life total can't change (`can_pay_life`), so the
+        // PRICE_SHADOW comparison stays about the 601.2f restructure only.
+        if pl.life - paid_life > 10
+            && can_pay_life(g, p, paid_life + 2)
+            && pips.contains(col)
+            && !can_pay_spell(g, p, c, to_u32(gn), &pips, false)
+        {
             pips = pips.replacen(col, "", 1);
             paid_life += 2;
         }

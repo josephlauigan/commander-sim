@@ -881,3 +881,76 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
     }
     Ok(pool_can_pay(g, p, generic, pips))
 }
+
+// ------------------------------------------------------------------ Phyrexian symbols of a cost that is not a spell
+/// The ways p can pay `gn` generic and `pips` when the symbols `phy` (their colours; each is {X/P}) are paid with their
+/// colour or 2 life (CR 107.4f): [(life paid, pips left to pay with mana)], each way one you can afford now. The life needs
+/// a total of at least that much (CR 119.4) that can change (CR 119.8). `spend`: the card whose spell this is (its
+/// restricted mana counts), None for an ability's cost. `legal::phyrexian_ways` is this for a spell.
+pub fn phyrexian_ways_cost(
+    g: &Game,
+    p: PlayerId,
+    gn: u32,
+    pips: &str,
+    phy: &str,
+    spend: Option<CardId>,
+) -> Vec<(i32, String)> {
+    let phy: Vec<char> = phy.chars().collect();
+    let mut out = vec![];
+    for k in 0..=phy.len() {
+        let mut left = pips.to_string();
+        for &col in &phy[..k] {
+            if let Some(i) = left.find(col) {
+                left.remove(i);
+            }
+        }
+        if k > 0 && !crate::engine::mana::can_pay_life(g, p, 2 * k as i32) {
+            continue;
+        }
+        let problem = match spend {
+            Some(c) => card_cost_problem(g, p, c, gn, &left),
+            None => cost_problem(g, p, gn, &left),
+        };
+        if problem.is_none() {
+            out.push((2 * k as i32, left));
+        }
+    }
+    out
+}
+
+/// A person pays an activation's `gn` generic and `pips` whose symbols `phy` are Phyrexian: with two or more ways to pay
+/// it, "pay {G/P} with mana or life?" (cancel: nothing is paid); with one it takes that way, with none nothing is paid. The
+/// mana comes out of the pool first and the life after it, so a payment that fails costs no life (CR 602.2b). Some(life
+/// paid), or None when nothing was paid. `engine::mana::pay_phyrexian` calls this for a person's seat.
+pub fn pay_phyrexian_ask(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
+    let ways = phyrexian_ways_cost(g, p, gn, pips, phy, None);
+    if ways.is_empty() {
+        return Ok(None);
+    }
+    let mut k = 0;
+    if ways.len() > 1 {
+        let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
+        let labels: Vec<String> = ways
+            .iter()
+            .map(|(paid, _)| {
+                let mana_part: String = phy.chars().skip((*paid / 2) as usize).map(|y| format!("{{{y}}}")).collect();
+                let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
+                [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
+            })
+            .collect();
+        let prompt = format!("{what}: pay {sym} with mana or life?");
+        let Some(j) = super::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = j;
+    }
+    let (life, left) = ways[k].clone();
+    if pay_from_pool(g, p, gn, &left).is_some() {
+        return Ok(None);
+    }
+    if life > 0 {
+        crate::engine::life::lose_life(g, p, life, Some(p), "other", None)?;
+        crate::glog!(g, "  {} pays {} life for {}'s Phyrexian mana", g.player(p).name, life, what);
+    }
+    Ok(Some(life))
+}
