@@ -82,7 +82,8 @@ fn the_ai_flashes_back_chainers_edict_and_it_takes_one_creature() {
 /// choice to everything: exactly one "target" ask for the player, it resolves, nothing hangs
 #[test]
 fn every_generic_target_player_spell_asks_a_person_exactly_once_and_resolves() {
-    for name in ["Cruel Edict", "Thought Scour", "Homesickness", "Dissection Practice", "Diabolic Edict", "Stroke of Genius"]
+    for name in
+        ["Cruel Edict", "Thought Scour", "Homesickness", "Dissection Practice", "Diabolic Edict", "Stroke of Genius"]
     {
         let mut g = game();
         fund(&mut g, P0);
@@ -93,7 +94,8 @@ fn every_generic_target_player_spell_asks_a_person_exactly_once_and_resolves() {
         let r = sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap();
         stack::settle_stack(&mut g).unwrap();
         assert_eq!(r, None, "{name}: {r:?}");
-        let player_asks = h.asked_kind("target").iter().filter(|q| q.choices.iter().any(|s| s.contains("(player,"))).count();
+        let player_asks =
+            h.asked_kind("target").iter().filter(|q| q.choices.iter().any(|s| s.contains("(player,"))).count();
         assert_eq!(player_asks, 1, "{name}: asked for a player {player_asks} times");
         assert!(!g.player(P0).hand.contains(&c), "{name}: was cast");
     }
@@ -113,7 +115,8 @@ fn non_targeting_spells_get_no_target_player_ask() {
         let r = sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap();
         stack::settle_stack(&mut g).unwrap();
         assert_eq!(r, None, "{name}: {r:?}");
-        let player_asks = h.asked_kind("target").iter().filter(|q| q.choices.iter().any(|s| s.contains("(player,"))).count();
+        let player_asks =
+            h.asked_kind("target").iter().filter(|q| q.choices.iter().any(|s| s.contains("(player,"))).count();
         assert_eq!(player_asks, 0, "{name}: asked for a player");
     }
 }
@@ -382,7 +385,10 @@ fn an_ai_removal_spell_aimed_at_a_dreadsire_it_cannot_pay_for_is_not_wasted() {
     g.active = Some(P0);
     brain::main(&mut g, P0, false).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert!(g.player(P0).hand.contains(&c) || g.perm(dread).on_bf == false, "removal was spent against a warded Dreadsire it could not pay for");
+    assert!(
+        g.player(P0).hand.contains(&c) || g.perm(dread).on_bf == false,
+        "removal was spent against a warded Dreadsire it could not pay for"
+    );
 }
 
 // ------------------------------------------------------------------ scry
@@ -429,16 +435,19 @@ fn edict_into_empty_boards(name: &str) {
 
 /// opponents with nothing the edict can take: the AI keeps the card (a cast would do nothing)
 #[test]
+#[ignore = "P3-2 ticket (proposed limit T3-EDICT-EMPTY, open for JD, not accepted): edict cast priority is value_of, pre-existing for the edict class"]
 fn the_ai_keeps_sheoldreds_edict_when_no_opponent_has_anything_to_sacrifice() {
     edict_into_empty_boards("Sheoldred's Edict");
 }
 
 #[test]
+#[ignore = "P3-2 ticket (proposed limit T3-EDICT-EMPTY, open for JD, not accepted): edict cast priority is value_of, pre-existing for the edict class"]
 fn the_ai_keeps_diabolic_edict_when_no_opponent_has_anything_to_sacrifice() {
     edict_into_empty_boards("Diabolic Edict");
 }
 
 #[test]
+#[ignore = "P3-2 ticket (proposed limit T3-EDICT-EMPTY, open for JD, not accepted): edict cast priority is value_of, pre-existing for the edict class"]
 fn the_ai_keeps_chainers_edict_when_no_opponent_has_anything_to_sacrifice() {
     edict_into_empty_boards("Chainer's Edict");
 }

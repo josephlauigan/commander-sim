@@ -1,6 +1,6 @@
 //! T3a (2026-12-11): the AI side of the Full-auto source defects T2 found (`tests/cards_fullauto_verify.rs`).
 //!
-//! - Stroke of Genius ({X}{2}{U}, "Target player draws X cards"): the AI casts it for itself and pays X (a person names the
+//! - Stroke of Genius ({X}{2}{U}) and Braingeyser ({X}{U}{U}), "Target player draws X cards": the AI casts them for itself and pays X (a person names the
 //!   target and X as for any compiled target-player spell, `human::specs`).
 //! - Ulamog's Dreadsire's "Ward—Sacrifice a permanent with mana value 1 or greater" (`engine::ward::pay_ward` and the checks
 //!   next to it call in here, as for Valgavoth): a person chooses what to sacrifice or lets the spell or ability be
@@ -26,6 +26,7 @@ fn stroke_x(g: &Game, p: PlayerId, _c: CardId, spare: u32) -> u32 {
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Stroke of Genius")?.cast_x = Some(stroke_x);
+    r.card(db, "Braingeyser")?.cast_x = Some(stroke_x); // "target player draws X cards" with no X of its own for the AI
     Ok(())
 }
 

@@ -5468,7 +5468,7 @@ note = "+2 3 damage, -X exiles coloured permanents (X chosen to hit the most opp
 
 ["Ulamog's Dreadsire"]
 status = "Full"
-note = "Oracle verified (cards_fullauto_verify): vigilance; {T}: create a 10/10 colourless Eldrazi token; Ward—Sacrifice a permanent with mana value 1 or greater (impls/fullauto_fixes.rs, called from engine/ward.rs like Valgavoth's). A person chooses what to sacrifice or lets the spell or ability be countered; lands, plain tokens and abstract Treasures do not count, a token copy of a card does. The AI pays with its least valuable such permanent when that is worth less than the Dreadsire (PROVISIONAL, Valgavoth's rule) and ward_affordable keeps it from aiming at one it cannot pay for."
+note = "Oracle verified (cards_fullauto_verify): vigilance; {T}: create a 10/10 colourless Eldrazi token; Ward—Sacrifice a permanent with mana value 1 or greater (impls/fullauto_fixes.rs, called from engine/ward.rs like Valgavoth's). A person chooses what to sacrifice or lets the spell or ability be countered; lands, plain tokens and abstract Treasures do not count, a token copy of a card does. The AI pays with its least valuable such permanent when that is worth less than the Dreadsire (PROVISIONAL, Valgavoth's rule) and ward_affordable and removal::legal_targets keep it from aiming at one it cannot pay for."
 
 ["Umezawa's Jitte"]
 dsl = [{ type = "static", static = "equip_cost", mana = 2 }] # the equip ability only: the counters, the trigger and the three modes are card code (impls/kr_model.rs)

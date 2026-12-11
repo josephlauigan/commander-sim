@@ -322,3 +322,59 @@ fn an_ai_pays_the_dreadsire_ward_with_its_cheapest_permanent_or_the_effect_is_co
     assert!(!g.perm(ring).on_bf);
     assert!(sim_core::engine::ward::pay_ward(&mut g, P0, dread).unwrap(), "own spells never pay ward");
 }
+
+// ------------------------------------------------------------------ the AI and the compiled {X} spells that read "X" (T3a round 2)
+
+#[test]
+fn the_ai_does_not_cast_an_x_draw_spell_it_would_pay_x_zero_for() {
+    for name in ["Stroke of Genius", "Braingeyser"] {
+        let mut g = game();
+        // exactly the spell's own mana, nothing spare
+        if name == "Stroke of Genius" {
+            g.player_mut(P0).mana.add(Kind::U, 1);
+            g.player_mut(P0).mana.add(Kind::C, 2);
+        } else {
+            g.player_mut(P0).mana.add(Kind::U, 2);
+        }
+        let c = hand(&mut g, P0, &[name])[0];
+        assert!(!brain::do_cast(&mut g, P0, c, None).unwrap(), "{name}: X = 0 is not cast");
+        assert!(g.player(P0).hand.contains(&c));
+        assert_eq!(g.player(P0).mana.total(), 3 - u32::from(name == "Braingeyser"), "{name}: nothing was paid");
+    }
+}
+
+#[test]
+fn the_ai_braingeyser_draws_for_itself_with_its_spare_mana() {
+    let mut g = game();
+    g.player_mut(P0).mana.add(Kind::U, 2);
+    g.player_mut(P0).mana.add(Kind::C, 4);
+    ai_cast(&mut g, P0, "Braingeyser");
+    assert_eq!(g.players.iter().map(|p| p.hand.len()).collect::<Vec<_>>(), vec![4, 0, 0]);
+    assert_eq!(g.player(P0).mana.total(), 0);
+}
+
+#[test]
+fn the_other_compiled_x_spells_still_get_their_x_grand_crescendo_by_the_ai_and_finale_of_revelation() {
+    let mut g = game();
+    g.player_mut(P0).mana.add(Kind::G, 3);
+    g.player_mut(P0).mana.add(Kind::W, 3);
+    g.player_mut(P0).mana.add(Kind::C, 4);
+    let before = g.player(P0).perms.len();
+    ai_cast(&mut g, P0, "Grand Crescendo");
+    assert!(g.player(P0).perms.len() > before, "the AI pays X for Grand Crescendo (all the spare mana)");
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Finale of Revelation"])[0];
+    let n = g.player(P0).hand.len();
+    assert!(
+        sim_core::engine::cast::cast_card(
+            &mut g,
+            P0,
+            c,
+            sim_core::sym::intern("hand"),
+            sim_core::state::Ctx { x: 4, ..Default::default() }
+        )
+        .unwrap()
+    );
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), n - 1 + 4, "Finale of Revelation draws the X it was cast with");
+}
