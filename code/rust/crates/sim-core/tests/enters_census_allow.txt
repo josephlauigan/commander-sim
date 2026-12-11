@@ -2,7 +2,7 @@
 Aesi, Tyrant of Gyre Strait | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Animate Dead | [deferred] Generic permanent cast returns before the Rean tag resolver; this entry path models no reanimation payload even without Elesh. Dedicated reanimation-plan coverage is outside this census.
 Archon of Sun's Grace | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Constellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.
-Artisan of Kozilek | [fixture] Its cast trigger returns a creature card to the battlefield, and that creature's entry is what an opposing Elesh, Vocalist or Panharmonicon changes; the census fixture does not model the card's own enters clause; open for JD (not accepted).
+Artisan of Kozilek | [fixture] The census credits the creature Artisan's cast trigger returns to the battlefield; that creature's entry is what an opposing Elesh, Vocalist or Panharmonicon correctly changes. Correct rules behaviour, not a limit.
 Aura Shards | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control enters, you may destroy target artifact or enchantment.
 Authority of the Consuls | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature an opponent controls enters, you gain 1 life.
 Badgermole Cub | [deferred] Earthbend entry is explicitly unmodelled (Partial in card_overrides.toml); only its body and extra mana are implemented.
