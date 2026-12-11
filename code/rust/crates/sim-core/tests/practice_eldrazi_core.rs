@@ -5,7 +5,7 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::{cast, combat};
+use sim_core::engine::{cast, combat, zones};
 use sim_core::human::combat::human_attack;
 use sim_core::state::Ctx;
 use std::sync::Mutex;
@@ -292,4 +292,206 @@ fn kozilek_countered_shuffles() {
     assert!(g.player(P1).gy.is_empty(), "countered: it reached the graveyard and shuffled it away");
     assert!(g.player(P1).library.contains(&k));
     assert!(g.trig_queue.is_empty());
+}
+
+// ======================================================== the follow-up person tests
+/// a person at `p` who passes priority and answers any other question with the first choice (or yes)
+fn passive(g: &mut Game, p: PlayerId) -> std::sync::Arc<ScriptHuman> {
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(|r: &Request| {
+        if &*r.kind == "priority" {
+            Answer::Action(json!({"do": "pass"}))
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            Answer::Pick(0)
+        }
+    }));
+    g.humans.add(p, h.clone());
+    h
+}
+
+#[test]
+fn ulamog_cast_target_rechecked() {
+    // the AI aims Ulamog's trigger at P1's Lyra; in response P1 (a person) exiles Lyra with Swords to Plowshares: the target
+    // is gone as the trigger resolves, so it does nothing (CR 608.2b) and the rest of P1's board is untouched
+    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    g.log = Some(vec![]);
+    g.force_stack_path = true;
+    let lyra = perm(&mut g, P1, "Lyra Dawnbringer");
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let swords = hand(&mut g, P1, &["Swords to Plowshares"])[0];
+    pool(&mut g, P1, &[('W', 1)]);
+    let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if &*r.kind == "priority" {
+            return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+        }
+        match r.choices.iter().position(|c| c.contains("Lyra")) {
+            Some(i) => Answer::Pick(i),
+            None if r.choices.is_empty() => Answer::Yes,
+            None => Answer::Pick(0),
+        }
+    }));
+    g.humans.add(P1, h.clone());
+    let u = hand(&mut g, P0, &[ULAMOG])[0];
+    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    assert!(g.player(P1).exile.contains(&sim_core::testkit::card(&g, "Lyra Dawnbringer")), "{:?}", g.log);
+    assert!(!on(&g, lyra));
+    assert!(on(&g, ring), "nothing else was destroyed: the trigger had lost its target: {:?}", g.log);
+    assert!(
+        g.player(P1).gy.iter().all(|&c| c != sim_core::testkit::card(&g, "Lyra Dawnbringer")),
+        "Lyra was exiled, not destroyed"
+    );
+    assert!(has_perm(&g, P0, ULAMOG), "Ulamog itself resolved");
+    let _ = (swords, h);
+}
+
+#[test]
+fn person_casts_kozilek_no_prompt_draws_four_item_seen_by_table() {
+    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    g.log = Some(vec![]);
+    g.force_stack_path = true;
+    let me = passive(&mut g, P0);
+    let seen = std::sync::Arc::new(Mutex::new(vec![]));
+    let s2 = seen.clone();
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            s2.lock().unwrap().push(format!("{} {}", r.prompt, r.data));
+            if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+        })),
+    );
+    let k = hand(&mut g, P0, &[KOZILEK])[0];
+    let before = g.player(P0).hand.len();
+    let pushes = g.stack_pushes;
+    cast::cast_card(&mut g, P0, k, "hand", Ctx::default()).unwrap();
+    assert_eq!(g.player(P0).hand.len(), before - 1 + 4, "Kozilek left the hand, four cards came in");
+    assert!(g.stack_pushes >= pushes + 2, "the trigger and the spell were on the stack");
+    assert!(
+        me.asked().iter().all(|r| &*r.kind == "priority"),
+        "no question for the caster: {:?}",
+        me.asked().iter().map(|r| &r.prompt).collect::<Vec<_>>()
+    );
+    assert!(seen.lock().unwrap().iter().any(|s| s.contains("Kozilek")), "the table saw it: {:?}", seen.lock().unwrap());
+}
+
+#[test]
+fn person_orders_kozilek_shuffle_with_other_dies_triggers() {
+    let mut g = tbl();
+    let k = perm(&mut g, P0, KOZILEK);
+    perm(&mut g, P0, "Grim Haruspex");
+    let h = person(&mut g, P0, |r| if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) });
+    zones::die(&mut g, k, "destroy").unwrap();
+    let order =
+        h.asked().into_iter().find(|r| r.prompt == "Your triggers: which resolves first?").expect("asked to order");
+    assert!(
+        order.choices.iter().any(|c| c.starts_with("Kozilek, Butcher of Truth: its owner shuffles their graveyard")),
+        "the label shows the card: {:?}",
+        order.choices
+    );
+    assert!(order.choices.iter().any(|c| c.starts_with("Grim Haruspex")), "{:?}", order.choices);
+}
+
+#[test]
+fn person_ulamog_commander_dies_goes_to_command_zone_graveyard_shuffled_no_prompt() {
+    let mut g = tbl();
+    let c = g.player(P0).cmd;
+    g.player_mut(P0).set_cmd_zone(c, false);
+    let m = perm(&mut g, P0, ULAMOG);
+    g.perm_mut(m).is_cmd = true;
+    fill_gy(&mut g, P0, 3);
+    let lib = g.player(P0).library.len();
+    let h = passive(&mut g, P0);
+    zones::die(&mut g, m, "sac").unwrap(); // (indestructible: a destroy does nothing)
+    assert!(g.player(P0).cmd_zone_of(c), "the commander is in the command zone");
+    assert!(g.player(P0).gy.is_empty(), "the graveyard was shuffled into the library");
+    assert_eq!(g.player(P0).library.len(), lib + 3);
+    assert!(!g.player(P0).library.contains(&c), "not the commander: it went to the command zone");
+    assert!(h.asked().is_empty(), "no question: {:?}", h.asked().iter().map(|r| &r.prompt).collect::<Vec<_>>());
+}
+
+#[test]
+fn sacrifice_all_outside_a_resolution_holds_the_dies_triggers_until_the_last() {
+    // `ward::sacrifice_all` with nothing resolving: the dies triggers of both deaths are ordered together, as one batch
+    // (without the hold the first death would flush its own two triggers before the second creature is sacrificed)
+    use sim_core::engine::ward;
+    let mut g = tbl();
+    perm(&mut g, P1, "Vengeful Bloodwitch");
+    perm(&mut g, P1, "Grim Haruspex");
+    let e1 = perm(&mut g, P1, "Llanowar Elves");
+    let e2 = perm(&mut g, P1, "Llanowar Elves");
+    let orders = std::sync::Arc::new(Mutex::new(vec![]));
+    let o2 = orders.clone();
+    person(&mut g, P1, move |r| {
+        if r.prompt == "Your triggers: which resolves first?" {
+            o2.lock().unwrap().push(r.choices.len());
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    });
+    assert_eq!(g.resolving, 0);
+    let picks: Vec<_> = ward::sac_fodder(&g, P1)
+        .into_iter()
+        .filter(|f| matches!(f, ward::Fodder::Perm(m) if *m == e1 || *m == e2))
+        .collect();
+    assert_eq!(picks.len(), 2);
+    ward::sacrifice_all(&mut g, P1, picks, "to a test").unwrap();
+    assert!(!on(&g, e1) && !on(&g, e2));
+    let first = *orders.lock().unwrap().first().expect("the person ordered their triggers");
+    assert_eq!(first, 4, "two deaths, two observers: four triggers in the first ordering menu");
+}
+
+#[test]
+fn ulamog_cast_target_phased_out_in_response_does_nothing() {
+    // Teferi's Protection phases out P1's permanents: the target is no longer a legal target as the trigger resolves
+    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    g.log = Some(vec![]);
+    g.force_stack_path = true;
+    let lyra = perm(&mut g, P1, "Lyra Dawnbringer");
+    hand(&mut g, P1, &["Teferi's Protection"]);
+    pool(&mut g, P1, &[('W', 3)]);
+    let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if &*r.kind == "priority" {
+                return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+            }
+            if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+        })),
+    );
+    let u = hand(&mut g, P0, &[ULAMOG])[0];
+    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    assert!(g.perm(lyra).phased, "Teferi's Protection phased it out: {:?}", g.log);
+    assert!(g.perm(lyra).on_bf, "it was not destroyed");
+    assert!(g.player(P1).gy.iter().all(|&c| c != sim_core::testkit::card(&g, "Lyra Dawnbringer")));
+}
+
+#[test]
+fn ulamog_cast_target_gains_hexproof_in_response_does_nothing() {
+    // Legolas's Quick Reflexes gives Lyra hexproof until end of turn in response: the target is illegal as the trigger resolves (CR 608.2b)
+    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    g.log = Some(vec![]);
+    g.force_stack_path = true;
+    let lyra = perm(&mut g, P1, "Lyra Dawnbringer");
+    hand(&mut g, P1, &["Legolas's Quick Reflexes"]);
+    pool(&mut g, P1, &[('G', 1)]);
+    let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if &*r.kind == "priority" {
+                return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+            }
+            match r.choices.iter().position(|c| c.contains("Lyra")) {
+                Some(i) => Answer::Pick(i),
+                None if r.choices.is_empty() => Answer::Yes,
+                None => Answer::Pick(0),
+            }
+        })),
+    );
+    let u = hand(&mut g, P0, &[ULAMOG])[0];
+    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    assert!(on(&g, lyra), "hexproof: the trigger lost its target: {:?}", g.log);
+    assert!(g.player(P1).gy.iter().all(|&c| c != sim_core::testkit::card(&g, "Lyra Dawnbringer")));
+    assert!(has_perm(&g, P0, ULAMOG));
 }

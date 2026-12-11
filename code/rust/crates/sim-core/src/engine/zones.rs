@@ -251,7 +251,9 @@ pub fn gy_arrival(g: &mut Game, ctl: PlayerId, owner: PlayerId, c: CardId, dying
     {
         return;
     }
-    queue_triggers_no_flush(g, vec![Trigger::new(ctl, None, TrigAct::GyShuffle { ctl, owner, c })]);
+    let mut t = Trigger::new(ctl, None, TrigAct::GyShuffle { ctl, owner, c });
+    t.name = Some(crate::sym::intern("its owner shuffles their graveyard into their library")); // the person's ordering menu
+    queue_triggers_no_flush(g, vec![t]);
 }
 
 pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {

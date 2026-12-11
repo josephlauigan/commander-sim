@@ -7,6 +7,7 @@ Angel of Serenity | [exhausted] The first instance consumes its chosen target; t
 Anikthea, Hand of Erebos | [exhausted] Only one eligible card is in the fixture's graveyard (one non-Aura enchantment or Equipment); the first instance uses it and the queued extra has no second card.
 Animate Dead | [deferred] Generic permanent cast returns before the Rean tag resolver; this entry path models no reanimation payload even without Elesh. Dedicated reanimation-plan coverage is outside this census.
 Archon of Sun's Grace | [fixture] The standard observer entrants contain no enchantment; their constellation/enchantment-enter condition is not exercised (the own-entry path remains checked).
+Artisan of Kozilek | [fixture] Its cast trigger returns a creature card to the battlefield, and that creature's entry is what an opposing Elesh, Vocalist or Panharmonicon changes; the census fixture does not model the card's own enters clause; open for JD (not accepted).
 Aura Shards | [exhausted] shards_trigger destroys the best artifact in one seat then another seat's artifact; the fixed per-seat numeric projection cannot equal two removals in the first seat.
 Auramancer | [exhausted] Only one eligible card is in the fixture's graveyard (one non-Aura enchantment or Equipment); the first instance uses it and the queued extra has no second card.
 Authority of the Consuls | [fixture] Every standard observer entrant belongs to the observer's controller; the opponent-controlled entrant guard is not exercised.

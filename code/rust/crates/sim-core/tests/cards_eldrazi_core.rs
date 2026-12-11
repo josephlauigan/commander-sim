@@ -902,3 +902,78 @@ fn annihilator_sacrifices_are_one_batch_both_deaths_drain() {
     assert_eq!(at.len(), 2, "{log:?}");
     assert_eq!(at[1], at[0] + 1, "a trigger resolved between the sacrifices: {log:?}");
 }
+
+// ======================================================== the follow-up tests
+#[test]
+fn ulamog_cast_only_own_permanents_worth_targeting_picks_own_indestructible() {
+    // the opponent has only basic lands: nothing there is worth a destroy, so the AI takes the least loss of its own
+    let mut g = tbl();
+    lands(&mut g, P1, "Island", 3, false);
+    let d = perm(&mut g, P0, DARKSTEEL);
+    token(&mut g, P0, 1);
+    assert!(cast_from_hand(&mut g, P0, ULAMOG));
+    assert_eq!(g.player(P1).lands.len(), 3, "no opposing land destroyed: {:?}", g.log);
+    assert!(log_has(&g, "destroy Darksteel Colossus"), "{:?}", g.log);
+    assert!(on(&g, d), "indestructible: it lost nothing");
+}
+
+#[test]
+fn crusher_attacks_with_a_flier_over_deathtouch_blockers() {
+    // two deathtouch blockers make the AI's attack filter hold the 8/8 back while a flier attacks; "attacks each combat
+    // if able" puts it in the declaration anyway (the annihilator press alone would not: a deathtouch block kills it)
+    let mut g = tbl();
+    let c = perm(&mut g, P0, CRUSHER);
+    let drake = perm(&mut g, P0, "Wind Drake");
+    g.perm_mut(c).sick = false;
+    g.perm_mut(drake).sick = false;
+    for q in [P1, P2, PlayerId(3)] {
+        perm(&mut g, q, "Typhoid Rats");
+        perm(&mut g, q, "Typhoid Rats");
+    }
+    combat::combat(&mut g, P0).unwrap();
+    assert!(g.perm(drake).tapped, "the plan is an attack with the flier: {:?}", g.log);
+    assert!(g.perm(c).tapped, "Crusher attacked although the filter held it: {:?}", g.log);
+}
+
+#[test]
+fn darksteel_copy_dying_shuffles_the_copy_card_into_library() {
+    // Phyrexian Metamorph enters as a copy of Darksteel Colossus: it is a Darksteel Colossus, so the replacement applies
+    // to it, and the card that goes into the library is the Metamorph card
+    let mut g = tbl();
+    perm(&mut g, P1, DARKSTEEL);
+    let meta = card(&g, "Phyrexian Metamorph");
+    let m = zones::enter(&mut g, P0, meta, zones::Enter::default()).unwrap();
+    assert_eq!(card_name(&g, m), Some(DARKSTEEL), "it is a copy: {:?}", g.log);
+    zones::die(&mut g, m, "sac").unwrap();
+    assert!(!on(&g, m));
+    assert!(g.player(P0).library.contains(&meta), "the Metamorph card is shuffled into its owner's library");
+    assert!(!g.player(P0).gy.contains(&meta));
+    assert!(g.player(P0).gy.is_empty());
+}
+
+#[test]
+fn force_attackers_adds_a_must_attacker_the_ai_filter_held() {
+    // `combat::combat` hands its final groups to `force_attackers`: a creature that must attack and is in no group joins the
+    // defender's group (creating it when there is none), whatever the blockers; an annihilator creature joins only when it
+    // survives any single block
+    use sim_core::impls::eldrazi_core::force_attackers;
+    let mut g = tbl();
+    let c = perm(&mut g, P0, CRUSHER);
+    let drake = perm(&mut g, P0, "Wind Drake");
+    perm(&mut g, P1, "Typhoid Rats"); // a deathtouch blocker: the 8/8 would not survive a block
+    let mut groups = vec![(P1, vec![drake])];
+    force_attackers(&g, P1, &mut groups, &[c], &[c, drake]);
+    assert!(groups[0].1.contains(&c) && groups[0].1.contains(&drake), "{groups:?}");
+    let mut none: Vec<(PlayerId, Vec<PermId>)> = vec![];
+    force_attackers(&g, P1, &mut none, &[c], &[c]);
+    assert_eq!(none, vec![(P1, vec![c])], "a group is made for the defender");
+    // not a must creature: the press adds it only when it survives a block
+    let mut held = vec![(P1, vec![drake])];
+    force_attackers(&g, P1, &mut held, &[], &[c, drake]);
+    assert!(!held[0].1.contains(&c), "a deathtouch block kills it: it stays home");
+    let mut g2 = tbl();
+    let c2 = perm(&mut g2, P0, CRUSHER);
+    let mut open = vec![(P1, vec![])];
+    force_attackers(&g2, P1, &mut open, &[], &[c2]);
+    assert!(open[0].1.contains(&c2), "no blockers: the annihilator trigger is worth the attack");
+}
