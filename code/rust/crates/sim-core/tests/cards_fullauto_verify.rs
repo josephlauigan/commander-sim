@@ -344,7 +344,6 @@ fn dictate_of_erebos_triggers_when_a_wipe_destroys_it_together_with_the_creature
 }
 
 #[test]
-#[ignore = "source defect: graveyard target is chosen after the response window"]
 fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
     for human in [false, true] {
         let mut g = game();

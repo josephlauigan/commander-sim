@@ -3948,6 +3948,10 @@ note = "combat damage: a Treasure and the defender's top card (castable this tur
 status = "Full"
 note = "{2}{R}{G}: 3/3 until end of turn; a +1/+1 counter each time it attacks (kept on the land)"
 
+["Raise Dead"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): return target creature card from your graveyard to your hand. A person names the card as the spell is cast (before anyone can respond), and the menu refuses it with no creature card in their graveyard; if the chosen card has left the graveyard by resolution nothing is returned (CR 608.2b). The AI picks its best creature card as the spell resolves."
+
 ["Rakdos Signet"]
 add_tags = ["rock=1:BR"]  # in JD's decks too: the autotag reads {1},{T}: Add {B}{R} as two mana
 status = "Full"

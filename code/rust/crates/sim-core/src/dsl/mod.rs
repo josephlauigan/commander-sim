@@ -45,6 +45,8 @@ pub struct DslCtx {
     pub picked: std::cell::RefCell<Option<(Sel, PermId)>>,
     /// a player target a person chose as the spell was cast (practice mode: Glimpse the Unthinkable)
     pub face: Option<PlayerId>,
+    /// a card target chosen as the spell was cast (practice mode: Raise Dead), from `Ctx::cards`
+    pub card_target: Option<CardId>,
     /// the last target's power, toughness and mana value as it was hit
     pub snapshot: Option<(i32, i32, u32)>,
     pub target_owner: Option<PlayerId>,
@@ -1133,7 +1135,11 @@ fn run(
             let cs: Vec<CardId> =
                 g.player(p).gy.iter().copied().filter(|&c| card_matches_except(g, c, e.filter.as_ref(), own)).collect();
             // practice mode: the person picks the card (a target of the spell: no way out)
-            let pick = if crate::human::is_human(g, p) && !cs.is_empty() {
+            let pick = if let (Some(_), Some(t)) = (spell, ctx.card_target) {
+                // chosen as the spell was cast: that card if it is still there and still a match, otherwise nothing
+                // happens (CR 608.2b); no prompt and no new pick
+                cs.contains(&t).then_some(t)
+            } else if crate::human::is_human(g, p) && !cs.is_empty() {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "An effect".to_string(),
@@ -1675,7 +1681,13 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
 
 /// an instant or sorcery with compiled abilities resolves
 pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
-    let mut dctx = DslCtx { x: ctx.x, target: ctx.target, face: ctx.face, ..DslCtx::default() };
+    let mut dctx = DslCtx {
+        x: ctx.x,
+        target: ctx.target,
+        face: ctx.face,
+        card_target: ctx.cards.first().copied(),
+        ..DslCtx::default()
+    };
     if dctx.x == 0 {
         dctx.x = 3; // Python's ctx.get('x', 3) when no X was chosen
         dctx.x_default = true;

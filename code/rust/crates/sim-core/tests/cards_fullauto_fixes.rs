@@ -115,3 +115,20 @@ fn an_ai_edict_takes_one_creature_from_one_opponent() {
         assert_eq!(usize::from(g.perm(a).on_bf) + usize::from(g.perm(b).on_bf), 1, "{name}");
     }
 }
+
+// ------------------------------------------------------------------ Raise Dead, the AI (T2-4)
+
+#[test]
+fn the_ai_raise_dead_returns_a_creature_card_of_its_own() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let own = take(&mut g, P0, "Llanowar Elves");
+    g.player_mut(P0).gy.push(own);
+    let art = take(&mut g, P0, "Sol Ring");
+    g.player_mut(P0).gy.push(art);
+    let theirs = take(&mut g, P1, "Grave Titan");
+    g.player_mut(P1).gy.push(theirs);
+    ai_cast(&mut g, P0, "Raise Dead");
+    assert_eq!(g.player(P0).hand, vec![own]);
+    assert!(g.player(P0).gy.contains(&art) && g.player(P1).gy.contains(&theirs));
+}

@@ -41,6 +41,9 @@ pub enum Ask {
     /// card(s) in your graveyard -> `ctx.cards` (creature cards, or planeswalkers too; at most `max_cmc` if set).
     /// `n` are chosen; fewer than `min` available means the spell can't be cast.
     Gy { n: usize, min: usize, max_cmc: Option<u32>, pw: bool },
+    /// one target creature card in your own graveyard -> `ctx.cards[0]`, asked as a target (kind "target"); none means the
+    /// spell can't be cast (Raise Dead)
+    GyTarget,
     /// a mode, chosen at cast time: (label, `ctx.mode`)
     Mode(&'static [(&'static str, &'static str)]),
     /// additional cost: sacrifice a creature (not the target); `ctx.x` = 1 if it was modified
@@ -93,6 +96,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         }
         "Damnable Pact" => &[Ask::Target(Tk::Player), Ask::X],
         "Rewrite Regrets" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(6), pw: true }],
+        "Raise Dead" => &[Ask::GyTarget],
         "Helping Hand" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(3), pw: false }],
         "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }, Ask::Sac],
         "Daydream" => &[Ask::Target(Tk::OwnCreature)],
@@ -217,6 +221,9 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
             }
             Ask::Gy { min, max_cmc, pw, .. } if gy_cands(g, p, max_cmc, pw).len() < min => {
                 return Some(format!("{} needs {min} creature cards in your graveyard.", d.name));
+            }
+            Ask::GyTarget if gy_cands(g, p, None, false).is_empty() => {
+                return Some(format!("{} has no legal target right now.", d.name));
             }
             Ask::Sac | Ask::SacModified if my_creatures(g, p, None).is_empty() => {
                 return Some(format!("{} needs a creature to sacrifice as you cast it, and you control none.", d.name));
@@ -347,6 +354,17 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     };
                     ctx.cards.push(left.remove(k));
                 }
+            }
+            Ask::GyTarget => {
+                // a target of the spell: chosen as it is cast, before anyone can respond (CR 601.2c); the prompt keeps
+                // Raise Dead's "return which card" wording
+                let cs = gy_cands(g, p, None, false);
+                let labels: Vec<String> = cs.iter().map(|&x| choices::card_label(g, x)).collect();
+                let pr = format!("{name}: return which card from your graveyard to your hand? (target creature card)");
+                let Some(k) = choices::choose(g, p, "target", &pr, &labels, Some("cancel"), None)? else {
+                    return Ok(Pre::Cancel);
+                };
+                ctx.cards.push(cs[k]);
             }
             Ask::Mode(modes) => {
                 let labels: Vec<String> = modes.iter().map(|m| m.0.to_string()).collect();

@@ -151,3 +151,59 @@ fn the_ai_still_casts_an_edict_without_naming_anyone_at_cast() {
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(usize::from(g.perm(a).on_bf) + usize::from(g.perm(b).on_bf), 1, "one opponent sacrificed");
 }
+
+// ------------------------------------------------------------------ Raise Dead (T2-4)
+
+fn gy(g: &mut Game, p: PlayerId, name: &str) -> sim_core::ids::CardId {
+    let c = take(g, p, name);
+    g.player_mut(p).gy.push(c);
+    c
+}
+
+#[test]
+fn raise_dead_returns_the_card_chosen_at_cast_even_when_a_better_one_is_there() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let small = gy(&mut g, P0, "Llanowar Elves");
+    let big = gy(&mut g, P0, "Ulamog's Dreadsire");
+    let h = person(&mut g, P0, |r| {
+        if r.kind == "target" {
+            Answer::Pick(r.choices.iter().position(|s| s.contains("Llanowar Elves")).unwrap())
+        } else {
+            first(r)
+        }
+    });
+    assert_eq!(human_cast(&mut g, P0, "Raise Dead", "hand"), None);
+    assert_eq!(g.player(P0).hand, vec![small]);
+    assert!(g.player(P0).gy.contains(&big));
+    assert_eq!(h.asked_kind("target").len(), 1, "asked once, at cast");
+}
+
+#[test]
+fn raise_dead_does_nothing_when_the_chosen_card_left_the_graveyard_in_response() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let small = gy(&mut g, P0, "Llanowar Elves");
+    let big = gy(&mut g, P0, "Ulamog's Dreadsire");
+    let c = hand(&mut g, P0, &["Raise Dead"])[0];
+    let h = person(&mut g, P0, first);
+    // the target was named as it was cast, then the card is exiled before the spell resolves
+    g.player_mut(P0).gy.retain(|&x| x != small);
+    g.player_mut(P0).exile.push(small);
+    let ctx = sim_core::state::Ctx { cards: vec![small], ..Default::default() };
+    sim_core::dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
+    assert!(g.player(P0).hand == vec![c] && g.player(P0).gy.contains(&big), "no other card is picked");
+    assert!(h.asked().is_empty(), "no second prompt");
+}
+
+#[test]
+fn raise_dead_cannot_be_cast_without_a_creature_card_in_the_graveyard() {
+    let mut g = game();
+    fund(&mut g, P0);
+    gy(&mut g, P0, "Sol Ring");
+    gy(&mut g, P1, "Grave Titan");
+    let c = hand(&mut g, P0, &["Raise Dead"])[0];
+    assert!(sim_core::human::specs::problem(&g, P0, c).is_some());
+    gy(&mut g, P0, "Llanowar Elves");
+    assert!(sim_core::human::specs::problem(&g, P0, c).is_none());
+}
