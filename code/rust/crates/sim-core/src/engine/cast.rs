@@ -1096,16 +1096,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
             // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
             // goes to the command zone directly
-            let to_gy = !(zone == "gy"
-                || ctx.exile_after
-                || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
-                || lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand))
-                || g.bounced_spell
-                || ctx.desert_to.is_some_and(|q| g.player(q).alive)
-                || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)
-                || land);
+            let to_gy = countered_to_gy(g, &zone, &ctx, by, land);
             if to_gy {
-                crate::engine::zones::gy_arrival(g, p, o, c, false);
+                crate::engine::zones::gy_arrival(g, o, c, false);
             }
             g.player_mut(p).set_cmd_zone(c, true);
         } else if zone == "gy" || ctx.exile_after {
@@ -1163,6 +1156,22 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     pay_spell(g, p, x, gn, &pips, false)?;
     cast_card(g, p, x, "gy", Ctx::default())?;
     Ok(())
+}
+
+/// Does a countered spell (cast from `zone`, with `ctx`, countered by `by`) go to its owner's graveyard? Not when it was
+/// cast from a graveyard or exiles itself (flashback), or the counter sends it elsewhere: exile (Dissipate, Force of
+/// Negation), the library (Lapse of Certainty), the hand (Remand, a bounced spell) or Desertion's controller. A land is
+/// never put there. The live path and the look-ahead (`stack::settle_stack`) share it.
+pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land: bool) -> bool {
+    let lt = by.map(|x| g.db.get(x));
+    !(zone == "gy"
+        || ctx.exile_after
+        || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
+        || lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand))
+        || g.bounced_spell
+        || ctx.desert_to.is_some_and(|q| g.player(q).alive)
+        || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)
+        || land)
 }
 
 /// spell c resolves; the abilities it triggers go on the stack once it has finished

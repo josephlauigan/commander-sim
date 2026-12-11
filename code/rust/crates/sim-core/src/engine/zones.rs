@@ -221,8 +221,16 @@ pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
         shuffle_into_library(g, o, c);
     } else {
         g.player_mut(o).gy.push(c);
-        gy_arrival(g, o, o, c, false);
+        gy_arrival(g, o, c, false);
     }
+}
+
+/// Does permanent `m` have the Colossus replacement ("if it would be put into a graveyard from anywhere, reveal it and
+/// shuffle it into its owner's library instead") now? It is the permanent's own ability, so it is gone when the permanent
+/// has lost all abilities (Kenrith's Transformation), and a token copy of a Colossus has it too.
+fn colossus_replaced(g: &Game, m: PermId) -> bool {
+    crate::engine::chars::abilities_on(g, m)
+        && g.perm(m).cd.is_some_and(|c| crate::impls::karn_cards::shuffles_back(g, c))
 }
 
 /// `c` is revealed and shuffled into `o`'s library instead of going to a graveyard (a real shuffle: the order of the
@@ -233,50 +241,52 @@ fn shuffle_into_library(g: &mut Game, o: PlayerId, c: CardId) {
     crate::engine::tutors::shuffle_only(g, o);
 }
 
-/// Card `c` (what the object was) was just put into `owner`'s graveyard, an object `ctl` controlled: a card that says
-/// "when this is put into a graveyard from anywhere, its owner shuffles their graveyard into their library" (Kozilek,
-/// Butcher of Truth; Ulamog, the Infinite Gyre) queues that trigger. It looks back (CR 603.10a), so a card that has
-/// gone on from the graveyard, or a commander that then went to the command zone, still triggers it. It never flushes:
-/// it runs inside moves (a mill of ten), and the mover flushes at its end (`flush_if_idle`). Nothing is queued where
-/// the card would not reach the graveyard: under Rest in Peace or an opposing Dauthi Voidwalker (exiled instead), and a
-/// dying creature under Hushbringer. Call it after the unearth and Colossus replacements, before a token's early return
-/// and before the commander goes to the command zone.
-pub fn gy_arrival(g: &mut Game, ctl: PlayerId, owner: PlayerId, c: CardId, dying_creature: bool) {
+/// Card `c` was just put into `owner`'s graveyard: a card that says "when this is put into a graveyard from anywhere,
+/// its owner shuffles their graveyard into their library" (Kozilek, Butcher of Truth; Ulamog, the Infinite Gyre) queues
+/// that trigger. The ability is the card's own, in the graveyard (not a leaves-the-battlefield ability, so it does not
+/// look back at what the permanent was: a Metamorph that copied Kozilek is a Metamorph there), and its owner controls it
+/// (CR 603.3a), whoever controlled the permanent. Hushbringer does not stop it: the card's trigger is not a "dies"
+/// ability of a permanent (its ruling names this exception). A `token` (a copy of the card, briefly in the graveyard,
+/// CR 111.7) is not a card, so Dauthi Voidwalker's replacement leaves it alone. It never flushes: it runs inside moves (a
+/// mill of ten), and the mover flushes at its end (`flush_if_idle`). Nothing is queued where the card would not reach
+/// the graveyard: under Rest in Peace, or an opposing Dauthi Voidwalker (a card is exiled instead). Call it after the
+/// unearth and Colossus replacements, before a token's early return and before the commander goes to the command zone
+/// (CR 903.9a).
+pub fn gy_arrival(g: &mut Game, owner: PlayerId, c: CardId, token: bool) {
     if !crate::impls::eldrazi_core::shuffles_gy(g, c) {
         return;
     }
-    if repl::no_graveyard(g, owner)
-        || crate::impls::eldrazi_core::dauthi_exiles(g, owner)
-        || (dying_creature && repl::hushed(g))
-    {
+    if repl::no_graveyard(g, owner) || (!token && crate::impls::eldrazi_core::dauthi_exiles(g, owner)) {
         return;
     }
-    let mut t = Trigger::new(ctl, None, TrigAct::GyShuffle { ctl, owner, c });
+    let mut t = Trigger::new(owner, None, TrigAct::GyShuffle { owner, c });
     t.name = Some(crate::sym::intern("its owner shuffles their graveyard into their library")); // the person's ordering menu
     queue_triggers_no_flush(g, vec![t]);
 }
 
 pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
+    // one instruction moves the top `n` cards together: the batch is fixed before any of it is shuffled back
+    let at = g.player(p).library.len().saturating_sub(n);
+    let batch: Vec<CardId> = g.player(p).library[at..].iter().rev().copied().collect();
     if !g.hooks.is_empty() && n > 0 {
-        let lib = &g.player(p).library;
-        let top = &lib[lib.len().saturating_sub(n)..];
         // a card that is shuffled into the library instead (Colossus) never reaches the graveyard: it is not announced
         let cards: Vec<CardId> =
-            top.iter().copied().filter(|&c| !crate::impls::karn_cards::shuffles_back(g, c)).collect();
-        if !cards.is_empty() || cards.len() == top.len() {
+            batch.iter().copied().filter(|&c| !crate::impls::karn_cards::shuffles_back(g, c)).collect();
+        if !cards.is_empty() || cards.len() == batch.len() {
             fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
         }
     }
-    for _ in 0..n {
-        let Some(c) = g.player_mut(p).library.pop() else { break };
+    g.player_mut(p).library.truncate(at);
+    let mut back = vec![];
+    for c in batch {
         if crate::impls::karn_cards::shuffles_back(g, c) {
-            put_in_gy(g, p, c); // Blightsteel or Darksteel Colossus: shuffled into the library instead
+            back.push(c); // Blightsteel or Darksteel Colossus: shuffled into the library instead, below
             continue;
         }
         g.player_mut(p).gy.push(c);
         crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
-        gy_arrival(g, p, p, c, false);
+        gy_arrival(g, p, c, false);
         if is_keyspell(g, c) {
             let pl = g.player_mut(p);
             pl.stat("key_milled", 1);
@@ -284,6 +294,9 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
                 pl.milled_keys.push(c);
             }
         }
+    }
+    for c in back {
+        put_in_gy(g, p, c);
     }
     flush_if_idle(g) // a Kozilek milled with the rest shuffles once they have all moved
 }
@@ -307,7 +320,7 @@ pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) -> Vec<CardId> {
         }
         g.player_mut(p).gy.push(c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
-        gy_arrival(g, p, p, c, false);
+        gy_arrival(g, p, c, false);
         reached.push(c);
     }
     reached
@@ -774,19 +787,34 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
     }
     let x = g.perm(m);
     // Darksteel and Blightsteel Colossus: "if it would be put into a graveyard from anywhere, reveal it and shuffle it
-    // into its owner's library instead" (judged on what the object was, `cd`: a copy of one has it too)
-    let shuffled_back = zone == Zone::Gy && x.cd.is_some_and(|c| crate::impls::karn_cards::shuffles_back(g, c));
+    // into its owner's library instead" (judged on what the object was, `cd`: a copy of one has it too, unless it has lost
+    // its abilities)
+    let shuffled_back = zone == Zone::Gy && colossus_replaced(g, m);
     let zone = if shuffled_back { Zone::Lib } else { zone };
-    if zone == Zone::Gy
-        && let Some(ident) = x.cd
-    {
-        // "put into a graveyard from anywhere" looks back at what it was: a token copy of Kozilek that dies triggers, and a
-        // commander goes on to the command zone below only after the trigger is queued (CR 903.9a, 603.10a)
-        let (ctl, owner) = (x.owner, x.orig);
-        gy_arrival(g, ctl, owner, ident, g.is_creature(m));
+    if zone == Zone::Gy {
+        // "put into a graveyard from anywhere" is the card's own ability, in the graveyard: it is the physical card that
+        // arrives (a Metamorph that copied Kozilek is a Metamorph there), a token keeps what it copied (CR 111.7). A
+        // commander goes on to the command zone below only after the trigger is queued (CR 903.9a)
+        if let Some(ident) = if x.token { x.cd } else { x.phys.or(x.cd) } {
+            gy_arrival(g, x.orig, ident, x.token);
+        }
     }
     let x = g.perm(m);
-    if x.token || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Tokpw)) {
+    let faceless = x.token || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Tokpw));
+    if shuffled_back && faceless {
+        // a token Colossus is put into its owner's library instead and ceases to exist there: the library is still shuffled
+        let owner = x.orig;
+        crate::glog!(
+            g,
+            "    {} is revealed and shuffled into {}'s library instead",
+            g.perm(m).name,
+            g.player(owner).name
+        );
+        crate::engine::tutors::shuffle_only(g, owner);
+        return;
+    }
+    let x = g.perm(m);
+    if faceless {
         return; // a token with a card face (the Jace token) just ceases to exist
     }
     let owner = x.orig;
@@ -991,7 +1019,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     // creature-to-graveyard event, no Tergrid, and Rest in Peace does not get to exile it (the owner chooses between two
     // replacements, CR 616.1; the engine applies this one). It does leave the battlefield, and a sacrifice is still a
     // sacrifice (CR 701.21a), so the leaves and sacrifice triggers happen.
-    if !token && g.perm(m).cd.is_some_and(|c| crate::impls::karn_cards::shuffles_back(g, c)) {
+    if colossus_replaced(g, m) {
         leave(g, m)?;
         to_zone_card(g, m, Zone::Gy); // swapped for the library there, and shuffled
         if cause == "sac" && !g.hooks.is_empty() {
@@ -1022,8 +1050,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         r?;
         if !token {
             to_zone_card(g, m, Zone::Gy);
+        } else if let Some(ident) = g.perm(m).cd {
+            gy_arrival(g, g.perm(m).orig, ident, true); // a token copy of Kozilek: Hushbringer does not stop its trigger
         }
-        return Ok(());
+        return flush_if_idle(g);
     }
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
@@ -1213,7 +1243,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if x.token {
         // a token that dies is briefly put into a graveyard (CR 111.7): a token copy of Kozilek shuffles its owner's graveyard
         if let Some(ident) = x.cd {
-            gy_arrival(g, x.owner, x.orig, ident, creature);
+            gy_arrival(g, x.orig, ident, true);
         }
         return crate::impls::t45_urza_yawgmoth::pest_dies(g, &x); // --- Tiers 4/5 (urza-yawgmoth): Blight Mound
     }
@@ -2842,7 +2872,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         if pl.is_commander(c) {
             // a commander in hand (Command Beacon): put into the graveyard (its "put into a graveyard" trigger, Ulamog's,
             // happens), then to the command zone
-            gy_arrival(g, q, q, c, false);
+            gy_arrival(g, q, c, false);
             g.player_mut(q).set_cmd_zone(c, true);
             continue;
         }

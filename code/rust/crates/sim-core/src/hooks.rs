@@ -1362,10 +1362,10 @@ pub enum TrigAct {
     /// your graveyard". A trigger with no source permanent (`impls::madness::resolve`), marked late (`stack::is_late`).
     Madness { p: PlayerId, c: CardId },
     /// card `c` (a Kozilek, Butcher of Truth or an Ulamog, the Infinite Gyre) was put into `owner`'s graveyard: "its owner
-    /// shuffles their graveyard into their library". A trigger with no source permanent, controlled by `ctl` (who
-    /// controlled the permanent as it died, else the owner); `zones::gy_arrival` queues it, `eldrazi_core::gy_shuffle`
-    /// resolves it.
-    GyShuffle { ctl: PlayerId, owner: PlayerId, c: CardId },
+    /// shuffles their graveyard into their library". A trigger with no source permanent, controlled by `owner` (the
+    /// ability is the card's, in the graveyard: a thief who controlled it on the battlefield does not control it, CR
+    /// 603.3a); `zones::gy_arrival` queues it, `eldrazi_core::gy_shuffle` resolves it.
+    GyShuffle { owner: PlayerId, c: CardId },
 }
 
 // ------------------------------------------------------------------ AI options

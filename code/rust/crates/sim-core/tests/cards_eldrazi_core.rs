@@ -609,6 +609,19 @@ fn token_copy_of_kozilek_dying_shuffles_the_tokens_owners_graveyard() {
 }
 
 #[test]
+fn token_copy_of_kozilek_dying_under_hushbringer_still_shuffles() {
+    // the token branch of `die` for a hushed creature has its own arrival call (adversarial review F3)
+    let mut g = tbl();
+    perm(&mut g, P2, "Hushbringer");
+    let k = perm(&mut g, P0, KOZILEK);
+    let copies = zones::token_copy_of(&mut g, P1, k, &[]).unwrap();
+    fill_gy(&mut g, P1, 3);
+    zones::die(&mut g, copies[0], "destroy").unwrap();
+    assert!(g.trig_queue.is_empty());
+    assert!(g.player(P1).gy.is_empty(), "the token's trigger resolved under Hushbringer: {:?}", g.log);
+}
+
+#[test]
 fn legend_rule_on_a_second_kozilek_shuffles() {
     let mut g = tbl();
     let k = perm(&mut g, P0, KOZILEK);
@@ -848,17 +861,20 @@ fn two_blood_artists_sacrificed_together_each_see_both_deaths() {
 
 // ======================================================== more rules
 #[test]
-fn hushbringer_stops_the_dies_shuffle_not_the_discard_shuffle() {
+fn hushbringer_does_not_stop_the_from_anywhere_shuffle() {
+    // Hushbringer stops "dies" abilities; "put into a graveyard from anywhere" is the card's own ability in the graveyard,
+    // which its ruling leaves working (adversarial review F3)
     let mut g = tbl();
     perm(&mut g, P1, "Hushbringer");
     let k = perm(&mut g, P0, KOZILEK);
     fill_gy(&mut g, P0, 2);
     zones::die(&mut g, k, "destroy").unwrap();
-    assert!(g.trig_queue.is_empty(), "no trigger was even queued");
-    assert_eq!(g.player(P0).gy.len(), 3, "a creature dying causes no triggered ability: nothing shuffled");
+    assert!(g.trig_queue.is_empty(), "the trigger went on the stack and resolved");
+    assert!(g.player(P0).gy.is_empty(), "the graveyard was shuffled away: {:?}", g.player(P0).gy);
     let d = hand(&mut g, P0, &[KOZILEK])[0];
+    fill_gy(&mut g, P0, 1);
     zones::discard_cards(&mut g, P0, &[d]).unwrap();
-    assert!(g.player(P0).gy.is_empty(), "a discard is not a creature dying: the trigger works");
+    assert!(g.player(P0).gy.is_empty(), "a discard shuffles too");
 }
 
 #[test]

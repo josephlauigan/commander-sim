@@ -349,7 +349,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::Dsl { p, src, card, idx, ctx } => crate::dsl::run_trigger(g, *p, *src, *card, *idx, ctx),
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
         TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
-        TrigAct::GyShuffle { ctl, owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *ctl, *owner, *c),
+        TrigAct::GyShuffle { owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *owner, *c),
     };
     g.last_cast_etb = prev;
     r
@@ -2841,16 +2841,25 @@ pub fn settle_stack(g: &mut Game) -> Res {
             }
             let c = it.card.unwrap();
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
+            let land = g.db.get(c).land;
+            let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by, land);
             if g.player(p).is_commander(c) {
-                if !(it.zone == "gy" || it.ctx.exile_after || g.db.get(c).land) {
-                    crate::engine::zones::gy_arrival(g, p, o, c, false); // its graveyard trigger, then the command zone
+                if to_gy {
+                    crate::engine::zones::gy_arrival(g, o, c, false); // its graveyard trigger, then the command zone
                 }
                 g.player_mut(p).set_cmd_zone(c, true);
-            } else if it.zone == "gy" || it.ctx.exile_after {
+            } else if it.zone == "gy"
+                || it.ctx.exile_after
+                || (!to_gy
+                    && it.countered_by.is_some_and(|x| g.db.get(x).tag(Tag::Ctrexile) || g.db.get(x).tag(Tag::Fon)))
+            {
                 g.player_mut(o).exile.push(c);
-            } else if !g.db.get(c).land {
+            } else if !land {
                 crate::engine::zones::put_in_gy(g, o, c);
             }
+            // what the arrival queued goes on the stack above the spells still under this one: it resolves before them
+            // (CR 603.3), so a shuffle that refills the library comes before an underlying draw
+            flush_if_idle(g)?;
             continue;
         }
         if it.kind == StackKind::Trigger

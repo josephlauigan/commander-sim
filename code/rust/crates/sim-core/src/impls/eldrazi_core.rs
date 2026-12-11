@@ -113,7 +113,7 @@ pub fn annihilator_n(g: &Game, m: PermId) -> Option<i32> {
 
 /// does the card of permanent m "attack each combat if able"?
 pub fn must_attack(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
+    crate::engine::chars::abilities_on(g, m) && g.perm(m).cd.is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
 }
 
 // ------------------------------------------------------------------ annihilator
@@ -407,12 +407,12 @@ fn artisan_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 }
 
 // ------------------------------------------------------------------ the graveyard shuffle
-/// `TrigAct::GyShuffle`: card `c`, controlled by `ctl` as it was put into `owner`'s graveyard: "its owner shuffles their
+/// `TrigAct::GyShuffle`: card `c` was put into `owner`'s graveyard, and `owner` controls it: "its owner shuffles their
 /// graveyard into their library". The window comes first and nothing is read before it: the trigger resolves whether or
 /// not the card is still in the graveyard. A commander found in the graveyard goes to the command zone instead of the
 /// library (CR 903.9b). It is a shuffle, not a search (no Archivist of Oghma, no Wan Shi Tong).
-pub fn gy_shuffle(g: &mut Game, ctl: PlayerId, owner: PlayerId, c: CardId) -> Res {
-    if !trigger_window_card(g, ctl, c, "its owner shuffles their graveyard into their library")? {
+pub fn gy_shuffle(g: &mut Game, owner: PlayerId, c: CardId) -> Res {
+    if !trigger_window_card(g, owner, c, "its owner shuffles their graveyard into their library")? {
         return Ok(());
     }
     if g.over || !g.player(owner).alive {

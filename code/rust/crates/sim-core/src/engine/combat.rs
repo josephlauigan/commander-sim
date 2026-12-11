@@ -1775,7 +1775,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                         && !x.phased
                         && (!x.sick || haste_all || has_haste(g, m))
                         && (!x.noatk || epow(g, m) >= 3 || vig_utility(g, p, m)) // pumped dorks attack (casual speed)
-                        && epow(g, m) > 0
+                        && (epow(g, m) > 0 || crate::impls::eldrazi_core::must_attack(g, m)) // CR 508.1d: still has to
                         && !kw(g, m, "defender") // CR 702.3b: a Wall of Omens pumped to power 3 or more still can't attack
                         && !crate::impls::mine::ring_loot_decks(g, p, m)
                 })
