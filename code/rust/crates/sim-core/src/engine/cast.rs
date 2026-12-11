@@ -1120,7 +1120,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         } else if !land {
             put_in_gy(g, o, c); // (a Colossus is shuffled into the library; a Kozilek queues its shuffle trigger)
         }
-        crate::engine::stack::flush_if_idle(g)?; // what the graveyard arrival queued goes on the stack now
+        crate::engine::stack::flush_gy_shuffles(g)?; // what the graveyard arrival queued goes on the stack now
         return Ok(false);
     }
     resolve(g, rp, c, &ctx, zone)?;

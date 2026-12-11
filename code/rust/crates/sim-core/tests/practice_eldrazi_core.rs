@@ -85,11 +85,21 @@ fn the_defending_person_is_not_asked_when_n_or_fewer_permanents() {
 
 #[test]
 fn a_person_attacker_orders_annihilator_with_other_attack_triggers() {
-    // the annihilator is a queued attack trigger: it is one of the attack batch, not a hidden rule
-    let g = tbl();
-    for n in [ULAMOG, KOZILEK, CRUSHER, ARTISAN] {
-        assert!(g.registry.get(card(&g, n)).unwrap().attack.is_some(), "{n}");
-    }
+    // the annihilator is a queued attack trigger: it is one of the attack batch, so the person orders it with Hero's
+    let mut g = tbl();
+    let crusher = perm(&mut g, P0, "Ulamog's Crusher");
+    let hero = perm(&mut g, P0, "Hero of Bladehold");
+    perm(&mut g, P1, "Sol Ring");
+    let h = person(&mut g, P0, |r| if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) });
+    g.atk_targets = vec![(crusher, P1), (hero, P1)];
+    combat::attack_triggers(&mut g, P0, &[crusher, hero], P1).unwrap();
+    let order = h
+        .asked()
+        .into_iter()
+        .find(|r| r.prompt == "Your triggers: which resolves first?")
+        .expect("the person is asked to order the attack triggers");
+    assert!(order.choices.iter().any(|c| c.starts_with("Ulamog's Crusher")), "{:?}", order.choices);
+    assert!(order.choices.iter().any(|c| c.starts_with("Hero of Bladehold")), "{:?}", order.choices);
 }
 
 // ======================================================== Ulamog's cast trigger

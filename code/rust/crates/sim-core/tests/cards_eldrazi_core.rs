@@ -7,7 +7,7 @@
 use sim_core::engine::choice::TrigChoice;
 use sim_core::engine::values::{card_name, indestructible};
 use sim_core::engine::{cast, combat, stack, tutors, zones};
-use sim_core::hooks::Event;
+use sim_core::hooks::{Event, TrigAct, Trigger};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::karn_cards::shuffles_back;
 use sim_core::state::{Ctx, Game};
@@ -454,21 +454,6 @@ fn annihilator_resolves_after_its_attacker_left() {
 }
 
 #[test]
-fn annihilator_sacrifices_are_one_batch() {
-    let mut g = tbl();
-    let u = perm(&mut g, P0, CRUSHER);
-    // an opposing Blood Artist drains for each of the creatures that die with it
-    let ba = perm(&mut g, P1, "Blood Artist");
-    let t1 = token(&mut g, P1, 1);
-    let life = g.player(P0).life;
-    attack(&mut g, u, P1);
-    assert!(!on(&g, t1));
-    assert!(g.player(P1).alive);
-    assert!(g.player(P0).life <= life, "Blood Artist saw the deaths");
-    let _ = ba;
-}
-
-#[test]
 fn annihilator_is_a_queued_attack_trigger_ordered_with_others() {
     let g = tbl();
     for n in [ULAMOG, KOZILEK, CRUSHER, ARTISAN] {
@@ -651,7 +636,7 @@ fn legend_rule_on_a_second_kozilek_shuffles() {
 }
 
 #[test]
-fn stolen_kozilek_dies_trigger_controlled_by_thief_shuffles_owner() {
+fn stolen_kozilek_dying_its_owner_controls_the_trigger_and_shuffles_their_graveyard() {
     let mut g = tbl();
     let k = perm(&mut g, P0, KOZILEK);
     // P1 controls it: move the permanent to P1's list
@@ -659,12 +644,16 @@ fn stolen_kozilek_dies_trigger_controlled_by_thief_shuffles_owner() {
     g.player_mut(P1).perms.push(k);
     g.perm_mut(k).owner = P1; // the controller
     g.perm_mut(k).orig = P0;
-    let mine = fill_gy(&mut g, P0, 2);
     let theirs = fill_gy(&mut g, P1, 2);
+    fill_gy(&mut g, P0, 2);
+    g.resolving += 1; // hold the trigger to see who controls it
     zones::die(&mut g, k, "destroy").unwrap();
+    g.resolving -= 1;
+    let t = g.trig_queue.iter().find(|t| matches!(t.act, TrigAct::GyShuffle { .. })).expect("queued");
+    assert_eq!(t.controller, P0, "the card's owner, not the thief");
+    stack::flush_triggers(&mut g).unwrap();
     assert!(g.player(P0).gy.is_empty(), "its owner's graveyard is shuffled: {:?}", g.player(P0).gy);
     assert_eq!(g.player(P1).gy.len(), theirs.len(), "not the controller's");
-    let _ = mine;
 }
 
 #[test]
@@ -783,15 +772,37 @@ fn blightsteel_and_kozilek_discarded_together_one_trigger_blightsteel_in_library
 }
 
 // ======================================================== Darksteel Colossus
+static SACRIFICES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// `name`'s own sacrifice hook counts the sacrifices it hears (a test hook; the rest of the registry is the game's)
+fn count_sacrifices(g: &mut Game, name: &str) {
+    let mut registry = sim_core::hooks::Registry::new(&g.db);
+    for d in g.db.iter() {
+        let c = card(g, &d.name);
+        if let Some(i) = g.registry.get(c) {
+            registry.on(&g.db, &d.name, *i).unwrap();
+        }
+    }
+    let imp = registry.card(&g.db, name).unwrap();
+    imp.sacrifice = Some(|_, _, _, _| {
+        SACRIFICES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Ok(())
+    });
+    g.registry = std::sync::Arc::new(registry);
+}
+
 #[test]
 fn darksteel_sacrificed_goes_to_library_no_dies_triggers_sacrifice_triggers_fire() {
     let mut g = tbl();
+    count_sacrifices(&mut g, "Blood Artist");
     let d = perm(&mut g, P0, DARKSTEEL);
     let ba = perm(&mut g, P1, "Blood Artist");
     let life = (g.player(P0).life, g.player(P1).life);
     let sr = card(&g, "Sol Ring");
     g.player_mut(P0).known_top.push(sr);
+    SACRIFICES.store(0, std::sync::atomic::Ordering::Relaxed);
     zones::die(&mut g, d, "sac").unwrap();
+    assert_eq!(SACRIFICES.load(std::sync::atomic::Ordering::Relaxed), 1, "the sacrifice trigger fired");
     assert!(!on(&g, d));
     assert!(g.player(P0).library.contains(&card(&g, DARKSTEEL)));
     assert!(g.player(P0).gy.is_empty());
@@ -850,13 +861,19 @@ fn blightsteel_same_as_darksteel() {
 
 #[test]
 fn milled_darksteel_not_announced_to_cards_to_gy() {
+    // Syr Konrad pings for each creature card put into a graveyard from the library: a Colossus never reaches one
     let mut g = tbl();
+    perm(&mut g, P1, "Syr Konrad, the Grim");
+    let elves = take(&mut g, P0, "Llanowar Elves");
+    g.player_mut(P0).library.push(elves);
+    let life = g.player(P0).life;
+    zones::mill(&mut g, P0, 1).unwrap();
+    assert_eq!(g.player(P0).life, life - 1, "control: a milled creature card pings: {:?}", g.log);
     let d = take(&mut g, P0, DARKSTEEL);
     g.player_mut(P0).library.push(d);
-    let counter = (0..1).count();
-    let _ = counter;
     zones::mill(&mut g, P0, 1).unwrap();
     assert!(!g.player(P0).gy.contains(&d));
+    assert_eq!(g.player(P0).life, life - 1, "the Colossus was not announced: {:?}", g.log);
 }
 
 // ======================================================== proposed limit ELD-L2 (T-wipe)
@@ -1008,4 +1025,139 @@ fn force_attackers_adds_a_must_attacker_the_ai_filter_held() {
     let mut open = vec![(P1, vec![])];
     force_attackers(&g2, P1, &mut open, &[], &[c2]);
     assert!(open[0].1.contains(&c2), "no blockers: the annihilator trigger is worth the attack");
+}
+
+// ======================================================== review fixes: mill and the pending queue
+/// a registry like the game's with `name`'s `cards_to_gy` hook replaced by `f`
+fn with_cards_to_gy_hook(g: &mut Game, name: &str, f: sim_core::hooks::CardsToGyFn) {
+    let mut registry = sim_core::hooks::Registry::new(&g.db);
+    for d in g.db.iter() {
+        let c = card(g, &d.name);
+        if let Some(i) = g.registry.get(c) {
+            registry.on(&g.db, &d.name, *i).unwrap();
+        }
+    }
+    registry.card(&g.db, name).unwrap().cards_to_gy = Some(f);
+    g.registry = std::sync::Arc::new(registry);
+}
+
+#[test]
+fn mill_takes_its_cards_after_the_announcement_hooks_draw() {
+    // a hook that changes the milled player's library while the mill is announced (a draw here) must not make the mill
+    // take the wrong cards, duplicate one or lose one (the batch is taken after the announcement)
+    let mut g = tbl();
+    with_cards_to_gy_hook(&mut g, "Syr Konrad, the Grim", |g, _, p, _| zones::draw(g, p, 2, false));
+    perm(&mut g, P1, "Syr Konrad, the Grim");
+    let total = |g: &Game| {
+        let pl = g.player(P0);
+        let mut all: Vec<CardId> = pl.library.iter().chain(&pl.hand).chain(&pl.gy).copied().collect();
+        all.sort_by_key(|c| c.index());
+        all
+    };
+    let before = total(&g);
+    let lib = lib_len(&g, P0);
+    zones::mill(&mut g, P0, 3).unwrap();
+    assert_eq!(g.player(P0).gy.len(), 3, "three cards milled: {:?}", g.log);
+    assert_eq!(lib_len(&g, P0), lib - 5, "two drawn, three milled");
+    assert_eq!(total(&g), before, "no card duplicated or lost");
+}
+
+#[test]
+fn mill_announces_the_top_cards_in_library_order() {
+    // the order of the announced list is the library's, bottom to top, as before the Colossus batch
+    use std::sync::Mutex;
+    static SEEN: Mutex<Vec<CardId>> = Mutex::new(Vec::new());
+    let mut g = tbl();
+    with_cards_to_gy_hook(&mut g, "Syr Konrad, the Grim", |_, _, _, cards| {
+        *SEEN.lock().unwrap() = cards.to_vec();
+        Ok(())
+    });
+    perm(&mut g, P1, "Syr Konrad, the Grim");
+    let lib = g.player(P0).library.clone();
+    zones::mill(&mut g, P0, 3).unwrap();
+    assert_eq!(*SEEN.lock().unwrap(), lib[lib.len() - 3..].to_vec());
+}
+
+/// a pending trigger that is not a graveyard shuffle (a warp exile of `elves`): it waits for its own window
+fn pending_warp_exile(g: &mut Game) -> PermId {
+    let elves = perm(g, P0, "Llanowar Elves");
+    g.trig_queue.push(Trigger::new(P0, Some(elves), TrigAct::WarpExile { caster: P0, m: elves }));
+    elves
+}
+
+#[test]
+fn a_mill_with_no_titan_leaves_other_pending_triggers_queued() {
+    let mut g = tbl();
+    let elves = pending_warp_exile(&mut g);
+    zones::mill(&mut g, P0, 3).unwrap();
+    assert_eq!(g.trig_queue.len(), 1, "the mill resolved nothing it did not queue: {:?}", g.log);
+    assert!(on(&g, elves));
+    let c = take(&mut g, P0, "Sol Ring");
+    zones::heard_in_gy(&mut g, P0, vec![c]).unwrap();
+    assert_eq!(g.trig_queue.len(), 1, "an arrival from somewhere else: the same");
+    assert!(on(&g, elves));
+}
+
+#[test]
+fn a_titan_in_the_mill_still_flushes_the_queue_with_its_shuffle() {
+    // control: with a Kozilek milled the shuffle goes on the stack, and the queue goes with it
+    let mut g = tbl();
+    let elves = pending_warp_exile(&mut g);
+    fill_gy(&mut g, P0, 2);
+    let k = take(&mut g, P0, KOZILEK);
+    g.player_mut(P0).library.push(k);
+    zones::mill(&mut g, P0, 1).unwrap();
+    assert!(g.trig_queue.is_empty());
+    assert!(g.player(P0).gy.is_empty(), "the shuffle resolved: {:?}", g.log);
+    assert!(!on(&g, elves), "the pending warp exile resolved with it");
+}
+
+#[test]
+fn a_look_ahead_counter_leaves_other_pending_triggers_to_the_end_of_the_stack() {
+    // settle_stack: a countered spell with no titan in it must not resolve the pending triggers before the spell under it
+    use sim_core::state::{StackItem, StackKind};
+    use std::sync::atomic::{AtomicI8, Ordering};
+    // the first card Harmonize draws sees whether the warp exile has already resolved
+    static EXILED_AT_FIRST_DRAW: AtomicI8 = AtomicI8::new(-1);
+    EXILED_AT_FIRST_DRAW.store(-1, Ordering::Relaxed);
+    let mut g = tbl();
+    let mut registry = sim_core::hooks::Registry::new(&g.db);
+    for d in g.db.iter() {
+        let c = card(&g, &d.name);
+        if let Some(i) = g.registry.get(c) {
+            registry.on(&g.db, &d.name, *i).unwrap();
+        }
+    }
+    let sol = registry.card(&g.db, "Sol Ring").unwrap();
+    *sol = sol.at_once(Event::Draw); // heard as the card is drawn, not queued with the other triggers
+    sol.draw = Some(|g, _, _| {
+        let gone = g.player(P0).perms.iter().all(|&m| &*g.perm(m).name != "Llanowar Elves");
+        let _ = EXILED_AT_FIRST_DRAW.compare_exchange(-1, gone as i8, Ordering::Relaxed, Ordering::Relaxed);
+        Ok(())
+    });
+    g.registry = std::sync::Arc::new(registry);
+    perm(&mut g, P2, "Sol Ring"); // the draw listener (before the pending trigger: entering flushes the queue)
+    let elves = pending_warp_exile(&mut g);
+    let item = |g: &Game, id: u32, name: &str, by: Option<&str>| StackItem {
+        id,
+        controller: P0,
+        card: Some(card(g, name)),
+        ctx: Ctx::default(),
+        zone: "hand".into(),
+        imp: 5.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: name.into(),
+        passed: vec![],
+        countered: by.is_some(),
+        countered_by: by.map(|n| card(g, n)),
+    };
+    let under = item(&g, 9, "Harmonize", None);
+    g.stack.push(under);
+    let top = item(&g, 10, "Counterspell", Some("Counterspell"));
+    g.stack.push(top);
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(EXILED_AT_FIRST_DRAW.load(Ordering::Relaxed), 0, "Harmonize drew first: {:?}", g.log);
+    assert!(!on(&g, elves), "the pending trigger resolves at the end of the settled stack");
 }

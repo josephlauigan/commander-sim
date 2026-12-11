@@ -7,7 +7,7 @@ use crate::cards::Colors;
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
-use crate::engine::stack::{flush_if_idle, queue_triggers, queue_triggers_no_flush, trigger_window};
+use crate::engine::stack::{flush_gy_shuffles, queue_triggers, queue_triggers_no_flush, trigger_window};
 use crate::engine::values::*;
 use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
@@ -248,7 +248,7 @@ fn shuffle_into_library(g: &mut Game, o: PlayerId, c: CardId) {
 /// (CR 603.3a), whoever controlled the permanent. Hushbringer does not stop it: the card's trigger is not a "dies"
 /// ability of a permanent (its ruling names this exception). A `token` (a copy of the card, briefly in the graveyard,
 /// CR 111.7) is not a card, so Dauthi Voidwalker's replacement leaves it alone. It never flushes: it runs inside moves (a
-/// mill of ten), and the mover flushes at its end (`flush_if_idle`). Nothing is queued where the card would not reach
+/// mill of ten), and the mover flushes at its end (`flush_gy_shuffles`). Nothing is queued where the card would not reach
 /// the graveyard: under Rest in Peace, or an opposing Dauthi Voidwalker (a card is exiled instead). Call it after the
 /// unearth and Colossus replacements, before a token's early return and before the commander goes to the command zone
 /// (CR 903.9a).
@@ -265,17 +265,20 @@ pub fn gy_arrival(g: &mut Game, owner: PlayerId, c: CardId, token: bool) {
 }
 
 pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
-    // one instruction moves the top `n` cards together: the batch is fixed before any of it is shuffled back
-    let at = g.player(p).library.len().saturating_sub(n);
-    let batch: Vec<CardId> = g.player(p).library[at..].iter().rev().copied().collect();
     if !g.hooks.is_empty() && n > 0 {
+        let lib = &g.player(p).library;
+        let top = &lib[lib.len().saturating_sub(n)..];
         // a card that is shuffled into the library instead (Colossus) never reaches the graveyard: it is not announced
         let cards: Vec<CardId> =
-            batch.iter().copied().filter(|&c| !crate::impls::karn_cards::shuffles_back(g, c)).collect();
-        if !cards.is_empty() || cards.len() == batch.len() {
+            top.iter().copied().filter(|&c| !crate::impls::karn_cards::shuffles_back(g, c)).collect();
+        if !cards.is_empty() || cards.len() == top.len() {
             fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
         }
     }
+    // One instruction moves the top `n` cards together: the batch is taken (after the announcement, whose hooks may draw
+    // or shuffle) before any of it is shuffled back.
+    let at = g.player(p).library.len().saturating_sub(n);
+    let batch: Vec<CardId> = g.player(p).library[at..].iter().rev().copied().collect();
     g.player_mut(p).library.truncate(at);
     let mut back = vec![];
     for c in batch {
@@ -298,7 +301,7 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
     for c in back {
         put_in_gy(g, p, c);
     }
-    flush_if_idle(g) // a Kozilek milled with the rest shuffles once they have all moved
+    flush_gy_shuffles(g) // a Kozilek milled with the rest shuffles once they have all moved
 }
 
 /// cards p surveils into the graveyard, from the library (not a discard, not a mill), in this order; returns the cards
@@ -333,7 +336,7 @@ pub fn heard_in_gy(g: &mut Game, p: PlayerId, cards: Vec<CardId>) -> Res {
     if !g.hooks.is_empty() && !cards.is_empty() {
         fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
     }
-    flush_if_idle(g)
+    flush_gy_shuffles(g)
 }
 
 /// amass n: put +1/+1 counters on p's Army, making a 0/0 Orc Army first if there is none
@@ -1053,7 +1056,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         } else if let Some(ident) = g.perm(m).cd {
             gy_arrival(g, g.perm(m).orig, ident, true); // a token copy of Kozilek: Hushbringer does not stop its trigger
         }
-        return flush_if_idle(g);
+        return flush_gy_shuffles(g);
     }
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);

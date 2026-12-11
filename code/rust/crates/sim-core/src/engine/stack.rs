@@ -36,7 +36,7 @@ pub fn queue_triggers(g: &mut Game, entries: Vec<Trigger>) -> Res {
 }
 
 /// `queue_triggers` without the flush: for a mover that moves several things first (a mill of ten) and flushes at its
-/// end (`flush_if_idle`).
+/// end (`flush_if_idle`, or `flush_gy_shuffles` for a graveyard shuffle).
 pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
     if entries.is_empty() {
         return;
@@ -66,6 +66,16 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
 pub fn flush_if_idle(g: &mut Game) -> Res {
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// `flush_if_idle`, only when a graveyard shuffle (`TrigAct::GyShuffle`) is waiting: the movers that queue one
+/// (`zones::gy_arrival`) call this, so a game without those cards never has its other pending triggers (Wildwood
+/// Scourge's, a warp exile, a look-ahead copy's) resolved earlier than before.
+pub fn flush_gy_shuffles(g: &mut Game) -> Res {
+    if g.trig_queue.iter().any(|t| matches!(t.act, TrigAct::GyShuffle { .. })) {
+        flush_if_idle(g)?;
     }
     Ok(())
 }
@@ -2859,7 +2869,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             }
             // what the arrival queued goes on the stack above the spells still under this one: it resolves before them
             // (CR 603.3), so a shuffle that refills the library comes before an underlying draw
-            flush_if_idle(g)?;
+            flush_gy_shuffles(g)?;
             continue;
         }
         if it.kind == StackKind::Trigger
