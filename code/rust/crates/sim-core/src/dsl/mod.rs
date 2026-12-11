@@ -1747,7 +1747,26 @@ pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, Pla
     r
 }
 
+/// a "dies" event: remember a dying permanent that listens for deaths, with the wipe it leaves in (none: forget them all)
+fn note_batch_death(g: &mut Game, kw: &Fired) {
+    let Some(b) = g.cur_batch else {
+        g.batch_dead_listeners.clear(); // no wipe in progress (a nested wipe restores the outer one, never None)
+        return;
+    };
+    let Some(x) = kw.dying else { return };
+    let Some(cd) = g.perm(x).cd else { return };
+    let listens = abilities(g, cd).iter().any(|a| {
+        matches!(a, Ability::Triggered { event, source, .. } if event == "dies" && source.as_deref() != Some("self"))
+    });
+    if listens && !g.batch_dead_listeners.contains(&(b, x)) {
+        g.batch_dead_listeners.push((b, x));
+    }
+}
+
 fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, PlayerId) -> bool) -> Res {
+    if event == "dies" {
+        note_batch_death(g, kw);
+    }
     for i in 0..g.players.len() {
         let q = PlayerId(i as u8);
         if !g.player(q).alive || !keep(g, q) {
@@ -1765,6 +1784,16 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
             // "when ~ dies" and "whenever ~ or another creature dies": a dying permanent's own abilities look back in
             // time (CR 603.10a); "another" is `trigger_matches`' `other` check
             srcs.push(x);
+        }
+        if event == "dies"
+            && let Some(b) = g.cur_batch
+        {
+            // listeners that died earlier in this wipe see the deaths that come with them (CR 603.10a)
+            for &(bb, x) in &g.batch_dead_listeners {
+                if bb == b && g.perm(x).owner == q && !g.perm(x).on_bf && !g.perm(x).neutered && !srcs.contains(&x) {
+                    srcs.push(x);
+                }
+            }
         }
         for src in srcs {
             let x = g.perm(src);

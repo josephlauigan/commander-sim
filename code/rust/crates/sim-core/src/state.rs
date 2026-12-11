@@ -1473,6 +1473,10 @@ pub struct Game {
     /// the wipe resolving now (its `batch` number), if any: creatures dying in it die together (Python's `g.batch`
     /// while not None)
     pub cur_batch: Option<u32>,
+    /// --- T3b (2026-12-11): permanents with a compiled non-self "dies" trigger that left the battlefield in a wipe, with the
+    /// wipe (`cur_batch`): the later deaths of the same wipe still trigger them (CR 603.10a; `dsl::fire_inner`). Cleared by the
+    /// next "dies" event outside any wipe
+    pub batch_dead_listeners: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1759,6 +1763,7 @@ impl Game {
             t12_emissary: false,
             t12_gy: vec![],
             cur_batch: None,
+            batch_dead_listeners: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,

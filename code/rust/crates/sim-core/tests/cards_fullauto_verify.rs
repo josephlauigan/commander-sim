@@ -114,7 +114,6 @@ fn death_edict(name: &str) {
 }
 
 #[test]
-#[ignore = "source defect: misses other creatures dying simultaneously after Butcher leaves"]
 fn butcher_of_malakir_flying_and_self_or_another_death() {
     death_edict("Butcher of Malakir");
     let mut g = game();
@@ -327,7 +326,6 @@ fn grave_pact_triggers_when_a_wipe_destroys_the_creatures_before_it() {
 }
 
 #[test]
-#[ignore = "source defect T2-10: a wipe that destroys the enchantment before the creatures drops their Grave Pact triggers (fire_inner listeners; shares T2-1/T2-8)"]
 fn grave_pact_triggers_when_a_wipe_destroys_it_together_with_the_creatures() {
     edict_enchantment_in_a_wipe("Grave Pact", false);
 }
@@ -338,7 +336,6 @@ fn dictate_of_erebos_triggers_when_a_wipe_destroys_the_creatures_before_it() {
 }
 
 #[test]
-#[ignore = "source defect T2-10: a wipe that destroys the enchantment before the creatures drops their Dictate triggers (fire_inner listeners; shares T2-1/T2-8)"]
 fn dictate_of_erebos_triggers_when_a_wipe_destroys_it_together_with_the_creatures() {
     edict_enchantment_in_a_wipe("Dictate of Erebos", false);
 }
@@ -595,7 +592,6 @@ fn dark_ritual_costs_b_and_adds_exactly_bbb() {
 }
 
 #[test]
-#[ignore = "source defect: misses other creatures dying simultaneously after Plunderer leaves"]
 fn pitiless_plunderer_another_owned_creature_including_tokens_makes_one_treasure() {
     let mut g = game();
     fund(&mut g, P0);
