@@ -1163,15 +1163,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "mikaeus: Volrath's Stronghold",
-        "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
-    ),
-    (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("mikaeus: Dread Presence", "not modelled yet: its Swamp-enters trigger (draw and lose 1, or 2 damage and 2 life) is unparsed (Partial, body only; CM-dread in documents/engine-limits.md), so no choice fires in the driven moments"),
+    ("mikaeus: Dread Presence", "the driven moments never play a Swamp after it, so its modal trigger does not fire there; the person path is covered by practice_mikaeus_cards.rs"),
     ("mikaeus: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
