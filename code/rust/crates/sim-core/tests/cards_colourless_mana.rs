@@ -376,7 +376,8 @@ fn monument_adds_nothing_for_any_colour_a_treasure_a_sacrifice_priest_convoke_or
     assert_eq!(unit_of(&u, Source::Scion(scion)).unwrap().amt, 1, "a Spawn or Scion is sacrificed, not tapped");
     // convoke: each creature pays for {1}; it is no mana ability
     let u = mana::mana_units(&g, P0, true);
-    assert!(u.iter().filter(|w| w.src == Source::Perm(scion)).all(|w| w.amt == 1), "convoke");
+    let conv: Vec<u32> = u.iter().filter(|w| w.src == Source::Perm(scion)).map(|w| w.amt).collect();
+    assert_eq!(conv, vec![1], "one convoke unit of {{1}} for the untapped creature, no Monument extra");
 }
 
 #[test]
@@ -521,11 +522,15 @@ fn ur_golems_eye_makes_two_c() {
 /// Cavern of Souls (a {C} ability of its own) still are
 #[test]
 fn any_colour_only_lands_pay_no_c_pip_but_wastes_and_cavern_do() {
+    // Command Tower makes mana of the commander's identity (none in an empty one, CR 903.4f; proposed limit E3-L1b): only its
+    // {C} half is pinned here, not that it pays generic mana
     for name in ["Mana Confluence", "City of Brass", "Exotic Orchard", "Command Tower"] {
         let mut g = tbl();
         lands(&mut g, P0, name, 2, false);
         assert!(!payable(&g, "Kozilek's Command"), "{name} makes mana of any colour, never {{C}}");
-        assert!(payable(&g, "Sol Ring"), "{name} still pays generic mana");
+        if name != "Command Tower" {
+            assert!(payable(&g, "Sol Ring"), "{name} still pays generic mana");
+        }
     }
     for name in ["Wastes", "Cavern of Souls", "Spire of Industry"] {
         let mut g = tbl();
@@ -572,6 +577,18 @@ fn the_void_mirror_estimate_counts_a_c_pip_as_colourless() {
     perm(&mut g, P0, "Mox Diamond");
     let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
     assert!(!cast::castable(&g, P0, c, "hand"), "{{C}}{{C}} is colourless mana: Void Mirror counters it");
+    // control: the same board without the Void Mirror is castable, so the refusal above is the Mirror's
+    let mut g = tbl();
+    lands(&mut g, P0, "Wastes", 4, false);
+    perm(&mut g, P0, "Mox Diamond");
+    let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
+    assert!(cast::castable(&g, P0, c, "hand"), "without a Void Mirror the AI casts it");
+    // control: a coloured pip is coloured mana, the Mirror does not counter it
+    let mut g = tbl();
+    perm(&mut g, P1, "Void Mirror");
+    lands(&mut g, P0, "Wastes", 4, false);
+    let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
+    assert!(!cast::castable(&g, P0, c, "hand"), "Wastes only: countered");
 }
 
 /// Voltaic Key untapping a Sol Ring makes {C}: it pays a {C} pip, and the mana is colourless; untapping a coloured rock does not
@@ -589,4 +606,77 @@ fn voltaic_keys_untap_mana_follows_the_rock_it_untaps() {
     let u = mana::mana_units(&g, P0, false);
     let k = unit_of(&u, Source::Perm(key)).expect("the Key makes net mana");
     assert!(!sim_core::impls::colourless::makes_colourless(&g, &k), "Gilded Lotus's second tap is coloured mana");
+}
+
+// ================================================================== round 3: Opus's final review
+/// P2-1: the gate is the owner's identity. In a coloured deck an empty colour set is {C}, as before E3a: Exotic Orchard
+/// against opponents that share none of its colours makes no coloured mana a person could choose.
+#[test]
+fn an_empty_colour_set_is_c_in_a_coloured_deck() {
+    let mut g = table(&["emiel", "ulamog"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    seat(&mut g, P0, vec![]);
+    lands(&mut g, P0, "Exotic Orchard", 1, false);
+    let s = sim_core::human::mana::sources(&g, P0);
+    let o = s.iter().find(|x| x.name.contains("Exotic Orchard")).expect("the Orchard is a source");
+    assert_eq!(o.colours, "C", "no colour of the opponents' is in the identity: {{C}}, not WUBRG");
+}
+
+/// P2-1: Lotus Field under Damping Sphere taps for one {C}, which pays a {C} pip in a coloured deck
+#[test]
+fn lotus_field_under_damping_sphere_pays_a_c_pip_in_a_coloured_deck() {
+    let mut g = table(&["emiel", "ulamog"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    lands(&mut g, P0, "Lotus Field", 1, false);
+    lands(&mut g, P0, "Forest", 3, false);
+    let c = hand(&mut g, P0, &["Thought-Knot Seer"])[0];
+    assert!(
+        !can_pay_spell(&g, P0, c, 3, "C", false),
+        "without the Sphere Lotus Field makes three mana of one colour, no {{C}}"
+    );
+    perm(&mut g, P1, "Damping Sphere");
+    assert!(can_pay_spell(&g, P0, c, 3, "C", false), "under Damping Sphere it makes one {{C}}");
+}
+
+/// P3-2: every `c=A` land that Scryfall's `produced_mana` lists with {C} is in `ANY_COLOUR_AND_C_LANDS`, and nothing else is,
+/// except Reflecting Pool ("any type" includes colourless; Scryfall omits it). A bulk-sync that adds such a land fails here.
+#[test]
+fn any_colour_and_c_lands_match_scryfall() {
+    let cards: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(sim_core::testkit::data_dir().join("cards.json")).unwrap())
+            .unwrap();
+    let cache: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(sim_core::testkit::data_dir().join("scryfall_cache.json")).unwrap(),
+    )
+    .unwrap();
+    let mut want: Vec<String> = vec![];
+    let mut pool_seen = false;
+    for c in cards["cards"].as_array().unwrap() {
+        if c["derived"]["land"] != true || c["tags"]["c"] != "A" {
+            continue;
+        }
+        let name = c["name"].as_str().unwrap();
+        let e = cache
+            .get(name)
+            .or_else(|| cache.get(name.to_lowercase()))
+            .unwrap_or_else(|| panic!("{name} not in the cache"));
+        let has_c = e["produced_mana"].as_array().is_some_and(|a| a.iter().any(|x| x == "C"));
+        if has_c || name == "Reflecting Pool" {
+            want.push(name.to_string());
+        }
+        pool_seen |= name == "Reflecting Pool";
+    }
+    assert!(pool_seen, "the named exception is a c=A land");
+    want.sort();
+    let mut have: Vec<String> =
+        sim_core::impls::colourless::ANY_COLOUR_AND_C_LANDS.iter().map(|s| s.to_string()).collect();
+    have.sort();
+    assert_eq!(
+        have, want,
+        "ANY_COLOUR_AND_C_LANDS must list the c=A lands with a {{C}} ability (Scryfall produced_mana + Reflecting Pool)"
+    );
 }

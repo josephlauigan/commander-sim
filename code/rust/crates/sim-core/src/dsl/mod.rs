@@ -2300,7 +2300,20 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
     (gn, pips)
 }
 
+/// A person pays an ability's mana from the pool as the ability of `src`: mana restricted to abilities of its kind (Eldrazi
+/// Temple's {C}{C} for a colourless Eldrazi, Secluded Courtyard's for a creature of the chosen type) may pay it. Restored
+/// whatever the outcome.
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
+    let human = crate::human::is_human(g, p);
+    let prev = human.then(|| g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Perm(src)));
+    let paid = pay_ability_cost_in(g, p, src, cost, dry);
+    if let Some(prev) = prev {
+        g.player_mut(p).pool.spending = prev;
+    }
+    paid
+}
+
+fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
     let (gn, pips) = ability_mana(g, p, src, cost);
     let x = g.perm(src);
     // CR 302.6: a sick creature without haste (printed, granted, Greaves, Shang-Chi, Elixir) can't pay a {T} cost

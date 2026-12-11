@@ -57,9 +57,11 @@ pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
 
 /// The lands tagged `c=A` ("any colour of the identity") that also have a {C} ability of their own (Cavern of Souls,
 /// Spire of Industry, Gemstone Caverns, the Haven and Maelstrom of the Spirit Dragon, a fetch that makes {C}...): from
-/// Scryfall's `produced_mana`, which lists {C} for each. Every other `c=A` land (Mana Confluence, City of Brass, Exotic
-/// Orchard, Command Tower, Reflecting Pool...) makes mana of any colour only, never {C}.
-const ANY_COLOUR_AND_C_LANDS: [&str; 22] = [
+/// Scryfall's `produced_mana`, which lists {C} for each, plus Reflecting Pool ("any type" includes colourless, which
+/// Scryfall omits; the one named exception in `tests/cards_colourless_mana.rs`, `any_colour_and_c_lands_match_scryfall`).
+/// Every other `c=A` land (Mana Confluence, City of Brass, Exotic Orchard, Command Tower) makes mana of any colour
+/// only, never {C}.
+pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
     "Abstergo Entertainment",
     "Aether Hub",
     "Avengers Tower",
@@ -72,6 +74,7 @@ const ANY_COLOUR_AND_C_LANDS: [&str; 22] = [
     "Maelstrom of the Spirit Dragon",
     "Myriad Landscape",
     "Nykthos, Shrine to Nyx",
+    "Reflecting Pool",
     "Secluded Courtyard",
     "Shattered Landscape",
     "Spire of Industry",
@@ -97,6 +100,7 @@ fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
 
 /// Is the mana of unit `w` really {C}, when tapped or sacrificed? A unit whose colour set is empty is colourless mana
 /// except where the engine used the player's colour identity for "any colour" (empty in a colourless-identity deck):
+/// - a permanent of a player with a coloured identity: an empty colour set is {C} (as before E3a), whatever its card;
 /// - a land or the restricted land ability: yes when the land has a {C} ability of its own (`land_has_c_ability`: a Wastes,
 ///   a Temple, Cavern of Souls) or Emrakul's grant gave it {C}{C}; no for a land that makes any colour only (Mana
 ///   Confluence, City of Brass, Exotic Orchard);
@@ -108,10 +112,14 @@ fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
 /// - a Treasure, a hand card, Priest of Yawgmoth, a land sacrificed (Rain of Filth), Quirion Ranger, Wirewood Symbiote:
 ///   never.
 pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
+    // a permanent whose owner has a coloured identity: an empty colour set is {C}, exactly as before E3a (Exotic Orchard
+    // against opponents that share none of its colours, Fellwar Stone, Lotus Field under Damping Sphere)
+    let coloured_owner = |x: PermId| !g.player(g.perm(x).owner).ident.is_empty();
     match w.src {
         Source::Land(l) | Source::RestrLand(l) => {
-            w.cols.is_empty() && (exigent_grant(g, l) || land_has_c_ability(g, g.perm(l).card()))
+            w.cols.is_empty() && (coloured_owner(l) || exigent_grant(g, l) || land_has_c_ability(g, g.perm(l).card()))
         }
+        Source::Perm(m) if coloured_owner(m) => w.cols.is_empty(),
         Source::Perm(m) => match mana_card_of(g, m) {
             Some(c) => {
                 let t = &g.db.get(c).tags;

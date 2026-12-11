@@ -241,3 +241,30 @@ fn ancient_tomb_with_a_monument_makes_three_c() {
     assert!(g.perm(l).tapped);
     assert_eq!(g.player(P0).life, 38, "Ancient Tomb still deals 2 damage");
 }
+
+/// P2-2: a person spends the Temple's restricted {C}{C} on a compiled ability of a colourless Eldrazi (Spawnsire of Ulamog's
+/// {4}: create two Spawn), through the real "use" path: `pay_ability_cost` pays as that permanent's ability
+#[test]
+fn a_person_pays_spawnsires_ability_with_the_temples_restricted_mana() {
+    let mut g = person();
+    seat(&mut g, P0, vec![pick(0), pass()]); // "which ability?", then the priority pass that resolves it
+    let spawn = perm(&mut g, P0, "Spawnsire of Ulamog");
+    lands(&mut g, P0, "Wastes", 2, false);
+    lands(&mut g, P0, "Eldrazi Temple", 1, false);
+    let s = mana::sources(&g, P0);
+    let cc = s.iter().find(|x| x.restricted.is_some()).expect("the Temple's restricted ability").id as i64;
+    assert_eq!(mana::tap(&mut g, P0, cc, None).unwrap(), None);
+    for _ in 0..2 {
+        // the source ids are positions in the current list: ask again after each tap
+        let w = mana::sources(&g, P0).iter().find(|x| x.name == "Wastes").expect("an untapped Wastes").id as i64;
+        assert_eq!(mana::tap(&mut g, P0, w, None).unwrap(), None);
+    }
+    assert_eq!((pool(&g).eldrazi, pool(&g).m[5]), (2, 2));
+    let spawns = |g: &Game| g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count();
+    assert_eq!(spawns(&g), 0);
+    let idx = g.player(P0).perms.iter().position(|&m| m == spawn).unwrap();
+    let r = sim_core::human::human::apply(&mut g, P0, &serde_json::json!({"do":"use", "perm": idx, "ability": 0}));
+    assert_eq!(r.unwrap(), None, "the {{4}} is paid: {}", pool(&g).text());
+    assert_eq!(spawns(&g), 2, "two Spawn");
+    assert_eq!(pool(&g).total(), 0, "all four mana were spent: {}", pool(&g).text());
+}

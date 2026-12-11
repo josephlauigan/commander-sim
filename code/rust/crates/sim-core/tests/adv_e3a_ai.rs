@@ -3,9 +3,9 @@
 //! deck (colour identity empty) against `sheoldred` (mono black).
 mod play_common;
 use play_common::*;
+use sim_core::engine::cast;
 use sim_core::engine::mana::{self, can_pay_spell, cost_of, pay_spell};
 use sim_core::engine::pool::{Kind, Restr};
-use sim_core::engine::cast;
 use sim_core::state::{Ctx, Step};
 
 fn tbl() -> Game {
@@ -61,7 +61,11 @@ fn gilded_lotus_leftover_cannot_pay_a_c_pip_later() {
     let (gn, pips) = cost_of(&g, P0, sol);
     assert!(pay_spell(&mut g, P0, sol, gn, &pips, false).unwrap());
     hand(&mut g, P0, &["Kozilek's Command"]);
-    assert!(!payable(&g, "Kozilek's Command"), "{{C}}{{C}} from two floating any-colour mana: floating = {:?}", floating(&g));
+    assert!(
+        !payable(&g, "Kozilek's Command"),
+        "{{C}}{{C}} from two floating any-colour mana: floating = {:?}",
+        floating(&g)
+    );
 }
 
 /// the same through Black Lotus (three mana of any one colour, sacrificed)
@@ -88,6 +92,11 @@ fn the_ai_does_not_cast_kozileks_command_from_wastes_into_void_mirror() {
     let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
     assert!(can_pay_spell(&g, P0, c, 0, "CC", false));
     assert!(!cast::castable(&g, P0, c, "hand"), "two Wastes: only colourless mana can pay, Void Mirror counters it");
+    // control: the same board without the Void Mirror is castable, so the refusal is the Mirror's
+    let mut g = tbl();
+    lands(&mut g, P0, "Wastes", 2, false);
+    let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
+    assert!(cast::castable(&g, P0, c, "hand"), "without a Void Mirror it is castable");
 }
 
 /// ... and the payment really is colourless (the engine side is right; the estimate above must agree with it)
@@ -133,7 +142,10 @@ fn voltaic_key_untap_mana_is_not_coloured_for_void_mirror() {
     let (gn, pips) = cost_of(&g, P0, c);
     assert_eq!((gn, pips.as_str()), (3, "C"));
     // Sol Ring {C}{C} + Wastes {C} + the Key's net {C}: exactly four, all colourless
-    assert!(pay_spell(&mut g, P0, c, gn, &pips, false).unwrap(), "Sol Ring + Wastes + Voltaic Key's net mana pay {{3}}{{C}}");
+    assert!(
+        pay_spell(&mut g, P0, c, gn, &pips, false).unwrap(),
+        "Sol Ring + Wastes + Voltaic Key's net mana pay {{3}}{{C}}"
+    );
     cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c), "every mana was colourless: Void Mirror counters it");
 }

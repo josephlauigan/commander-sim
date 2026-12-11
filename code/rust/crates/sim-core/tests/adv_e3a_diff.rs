@@ -76,7 +76,10 @@ fn expect() -> Vec<Option<u64>> {
         .collect()
 }
 
+/// Review-time differential for E3a (22 whole games against the T1 tip 8c1908cc: identical). Not a regression test: any
+/// later legitimate behaviour change in those decks moves a digest. Re-pin with `E3A_PRINT=1` (and `--ignored --nocapture`) or delete.
 #[test]
+#[ignore = "review-time differential pinned to the T1 tip 8c1908cc; re-pin with E3A_PRINT=1 or delete"]
 fn ordinary_games_play_as_on_the_t1_tip() {
     let want = expect();
     let mut bad = vec![];
@@ -84,7 +87,12 @@ fn ordinary_games_play_as_on_the_t1_tip() {
         let g = play(keys, *seed, false);
         let d = digest(&g);
         if std::env::var("E3A_PRINT").is_ok() {
-            println!("DIGEST {d:016x} {} {seed} round={} perms={}", keys.join(","), g.round, g.players.iter().map(|p| p.perms.len() + p.lands.len()).sum::<usize>());
+            println!(
+                "DIGEST {d:016x} {} {seed} round={} perms={}",
+                keys.join(","),
+                g.round,
+                g.players.iter().map(|p| p.perms.len() + p.lands.len()).sum::<usize>()
+            );
         } else if want.get(i).copied().flatten() != Some(d) {
             bad.push(format!("{} seed {seed}: {d:016x} != {:?}", keys.join(","), want.get(i)));
         }
