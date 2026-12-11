@@ -36,9 +36,9 @@ pub enum Source {
     Symbiote(PermId, PermId, PermId),
     /// --- card-models-2: Rain of Filth's "Sacrifice this land: Add {B}" (a land of p's, tapped or not), used last
     SacLand(PermId),
-    /// Priest of Yawgmoth (the first), sacrificing artifact (the second): "{T}, Sacrifice an artifact: Add an amount of
+    /// Priest of Yawgmoth (the first), sacrificing an artifact (the second): "{T}, Sacrifice an artifact: Add an amount of
     /// {B} equal to the sacrificed artifact's mana value" (`impls::mikaeus_cards`)
-    Priest(PermId, PermId),
+    Priest(PermId, crate::impls::mikaeus_cards::Sac),
 }
 
 impl Source {
@@ -443,7 +443,15 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             && (manual || !crate::human::is_human(g, p))
         {
             // a person is offered one unit per artifact they could sacrifice; the AI one for the artifact it can spare
-            for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual) {
+            // (an artifact is sacrificed once: a second Priest of the AI's takes the next one)
+            let taken: Vec<_> = u
+                .iter()
+                .filter_map(|w| match w.src {
+                    Source::Priest(_, s) => Some(s),
+                    _ => None,
+                })
+                .collect();
+            for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual, &taken) {
                 u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), mv));
             }
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
@@ -490,7 +498,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if g.is_creature(m)
                 && !x.tapped
                 && !x.phased
-                && !u.iter().any(|w| w.src == Source::Perm(m) || matches!(w.src, Source::Priest(pm, _) if pm == m))
+                && !u.iter().any(|w| {
+                    // (a Priest that taps for mana is not tapped for convoke too, and the artifact it sacrifices is gone)
+                    w.src == Source::Perm(m)
+                        || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
+                })
             {
                 u.push(Unit::free(Source::Perm(m), ident, 1));
             }
@@ -606,6 +618,10 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     let bonus = hooks::total_count(g, Event::NonlandManaBonus, p);
     if bonus != 0 {
         for w in &mut u {
+            // (Kinnan adds one mana of a type the permanent produced: a sacrifice that made none triggers nothing, CR 106.12a)
+            if matches!(w.src, Source::Priest(..)) && w.amt == 0 {
+                continue;
+            }
             if matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure) {
                 w.amt = (w.amt as i32 + bonus).max(0) as u32;
             }
@@ -1109,8 +1125,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if !col.is_empty() && mana_card(g, m).is_some_and(|c| g.db.get(c).tag(Tag::Pain)) {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // Talismans
             }
-            if let Source::Priest(_, a) = w.src {
-                crate::impls::mikaeus_cards::priest_sacrifice(g, p, a)?; // the artifact is part of the cost
+            if let Source::Priest(_, s) = w.src {
+                crate::impls::mikaeus_cards::priest_sacrifice(g, p, s)?; // the artifact is part of the cost
             }
         }
     }

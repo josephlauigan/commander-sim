@@ -203,22 +203,23 @@ fn two_swamps_are_two_triggers_and_a_second_dread_presence_doubles_each() {
     play_land(&mut g, P0, "Swamp");
     play_land(&mut g, P0, "Swamp");
     assert_eq!(g.player(P0).hand.len(), hand + 2, "one trigger each");
-    // Dread Presence is a creature card: a copy of it under Phyrexian Metamorph-like effects is not needed; two on the
-    // battlefield each trigger. (The deck has one; a token copy is another object with its own trigger.)
-    let before = g.player(P0).hand.len();
+    // a second Dread Presence on the battlefield: each of the two triggers for the next Swamp, exactly once
     let c = take(&mut g, P0, DREAD);
     sim_core::engine::zones::enter(&mut g, P0, c, sim_core::engine::zones::Enter { sick: false, ..Default::default() })
-        .ok();
+        .unwrap();
+    let (before, life) = (g.player(P0).hand.len(), g.player(P0).life);
     play_land(&mut g, P0, "Swamp");
-    assert!(g.player(P0).hand.len() >= before + 1);
+    assert_eq!(g.player(P0).hand.len(), before + 2, "two Dread Presences, two draws");
+    assert_eq!(g.player(P0).life, life - 2, "and two life lost");
 }
 
 // ================================================================== Priest of Yawgmoth
 fn priest_units(g: &Game, p: PlayerId) -> Vec<(PermId, PermId, u32)> {
+    use sim_core::impls::mikaeus_cards::Sac;
     mana::mana_units(g, p, false)
         .into_iter()
         .filter_map(|u| match u.src {
-            Source::Priest(m, a) => Some((m, a, u.amt)),
+            Source::Priest(m, Sac::Perm(a)) => Some((m, a, u.amt)),
             _ => None,
         })
         .collect()
@@ -302,4 +303,46 @@ fn cursed_totem_stops_the_priest_like_any_creature_ability() {
     perm(&mut g, P0, "Lightning Greaves");
     perm(&mut g, P1, "Cursed Totem");
     assert!(priest_units(&g, P0).is_empty(), "Cursed Totem: activated abilities of creatures can't be activated");
+}
+
+#[test]
+fn dread_presence_ignores_other_permanents_entering_and_a_token_swamp_triggers_once() {
+    let mut g = tbl();
+    perm(&mut g, P0, DREAD);
+    let (hand, life) = (g.player(P0).hand.len(), g.player(P0).life);
+    perm(&mut g, P0, "Llanowar Elves"); // a permanent that is no land entering
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
+    assert_eq!((g.player(P0).hand.len(), g.player(P0).life), (hand, life), "no trigger for a creature entering");
+    // a token copy of a Swamp fires the enters event itself as well as the land-enters event
+    let c = card(&g, "Swamp");
+    sim_core::engine::turn::enter_token_land_copy(&mut g, P0, c, Default::default()).unwrap().unwrap();
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), hand + 1, "one trigger for one Swamp");
+    assert_eq!(g.player(P0).life, life - 1);
+}
+
+#[test]
+fn a_summoning_sick_creature_stronghold_cannot_be_started_by_a_stale_plan() {
+    use sim_core::cards::Types;
+    use sim_core::state::CopyExc;
+    let mut g = tbl();
+    let c = card(&g, STRONGHOLD);
+    let l = sim_core::engine::turn::enter_token_land_copy(
+        &mut g,
+        P0,
+        c,
+        CopyExc { add_types: Types::CREATURE, pt: Some((3, 3)), ..Default::default() },
+    )
+    .unwrap()
+    .unwrap();
+    lands(&mut g, P0, "Swamp", 2, false);
+    let t = to_gy(&mut g, P0, "Sheoldred, the Apocalypse");
+    assert!(sim_core::engine::combat::tap_sick(&g, l));
+    // the planner's closure was made when it was fine; the land is sick now
+    let go = |g: &mut Game| {
+        let arg = l.0 as i64 | (t.0 as i64) << 32;
+        sim_core::impls::mikaeus_cards::stronghold_go(g, P0, arg).unwrap()
+    };
+    assert!(!go(&mut g));
+    assert!(!g.perm(l).tapped);
 }

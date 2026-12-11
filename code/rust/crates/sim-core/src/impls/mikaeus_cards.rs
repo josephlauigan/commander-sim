@@ -22,7 +22,7 @@ use crate::engine::tutors::card_worth;
 use crate::engine::values::{is_artifact_perm, no_sac};
 use crate::engine::zones::{die, draw};
 use crate::flow::Res;
-use crate::hooks::{Action, LandOptionsFn, Opt, Registry, Src};
+use crate::hooks::{Action, Call, Event, LandOptionsFn, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
@@ -78,6 +78,7 @@ fn stronghold_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) 
         || crate::human::is_human(g, p)
         || !g.player(p).lands.contains(&l)
         || g.perm(l).tapped
+        || crate::engine::combat::tap_sick(g, l) // a creature land's {T} (CR 302.6)
         || crate::engine::mana::moon_land(g, l)
         || crate::impls::t6_stax::needle_stops(g, STRONGHOLD)
         || !crate::impls::lands::can_pay_without(g, p, l, 1, "B")
@@ -92,11 +93,12 @@ fn stronghold_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) 
     }])
 }
 
-fn stronghold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub fn stronghold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let l = PermId((arg & 0xFFFF_FFFF) as u32);
     let c = CardId((arg >> 32) as u16);
     if !g.player(p).lands.contains(&l)
         || g.perm(l).tapped
+        || crate::engine::combat::tap_sick(g, l)
         || !g.player(p).gy.contains(&c)
         || !crate::impls::lands::pay_without(g, p, l, 1, "B")?
     {
@@ -140,15 +142,44 @@ fn dread_pick(g: &Game, o: PlayerId, src: PermId) -> Option<TrigChoice> {
 }
 
 /// **Dread Presence**'s trigger: a Swamp that entered under its controller's control after it did (a land that was
-/// already there is not counted). The mode and the target are chosen as the trigger goes on the stack (CR 603.3c: the
-/// damage mode needs a legal target, and every "any target" has one while an opponent is in the game) and the target is
-/// checked again as it resolves (CR 608.2b: with it gone the whole mode does nothing, the 2 life included). The 2
-/// damage is Dread Presence's even when it has left the battlefield by then (its last known information).
+/// already there is not counted).
+///
+/// A land that enters is judged as it enters. `dread_land` runs now, on the land-enters event (`at_once` and
+/// `enter_queues`: the dispatcher still blanks it under an opponent's Elesh Norn and adds no copies, `dread_event` adds
+/// the doublers' own): it checks what the event is about, a Swamp you control that came after Dread Presence, and queues
+/// one `Etb` trigger of this card for each time the ability triggers. That is the whole of the qualification: a
+/// triggered ability exists apart from its source (CR 113.7a) and the land was a Swamp as it entered, so Dread Presence
+/// leaving, or Urborg leaving, before the trigger goes on the stack changes nothing. (A token copy of a land fires the
+/// `Etb` event itself, so it needs no queuing here and is judged as that trigger is handled; `dread_etb` ignores the
+/// `Etb` of every other permanent.)
 fn dread_land(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    let o = crate::engine::hooks::trigger_controller(g, src);
-    if p != o || m.0 <= src.0 || !live(g, src) || !is_swamp(g, m) {
+    let o = g.perm(src).owner;
+    if p != o || m.0 <= src.0 || g.perm(m).token || !is_swamp(g, m) {
         return Ok(());
     }
+    let copies = 1 + crate::engine::hooks::enter_copies(g, o, Some(m)) as usize;
+    let entries = (0..copies)
+        .map(|k| Trigger {
+            repeat: k > 0,
+            ..Trigger::new(o, Some(src), TrigAct::Hook { event: Event::Etb, call: Call::Etb { p, m } })
+        })
+        .collect();
+    crate::engine::stack::queue_triggers(g, entries)
+}
+
+/// The queued trigger: it chooses the mode and the target as it goes on the stack (CR 603.3c, 603.3d: the damage mode
+/// needs a legal target, and every "any target" has one while an opponent is in the game) and checks the target again as
+/// it resolves (CR 608.2b: with it gone the whole mode does nothing, the 2 life included). The 2 damage is Dread
+/// Presence's even when it has left the battlefield by then (its last known information).
+fn dread_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
+    // only a land (one of this card's own queued triggers, or a token land copy's `Etb`); no other permanent's entering
+    if !g.player(p).lands.contains(&m) {
+        return Ok(());
+    }
+    if g.perm(m).token && (p != g.perm(src).owner || m.0 <= src.0 || !is_swamp(g, m)) {
+        return Ok(());
+    }
+    let o = crate::engine::hooks::trigger_controller(g, src);
     let cands = |g: &Game| choice::any_target(g, o, Some(src));
     let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, o, Some(src), t);
     let slots = [Slot::one("Dread Presence: 2 damage to which target?", &cands, &legal).in_mode(1)];
@@ -199,14 +230,46 @@ pub fn artifact_mv(g: &Game, a: PermId) -> u32 {
     g.perm(a).cd.map_or(0, |c| g.db.get(c).cmc)
 }
 
+/// What a Priest of Yawgmoth sacrifices: an artifact permanent (an artifact land too), or one of the Treasure, Food, Clue
+/// or Blood tokens the engine keeps as a number on the player (each has mana value 0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sac {
+    Perm(PermId),
+    Token(&'static str),
+}
+
+const TOKEN_KINDS: [&str; 4] = ["Treasure", "Food", "Clue", "Blood"];
+
+fn token_count(g: &Game, p: PlayerId, kind: &str) -> u32 {
+    let pl = g.player(p);
+    match kind {
+        "Treasure" => pl.treasures,
+        "Food" => pl.foods,
+        "Clue" => pl.clues,
+        _ => pl.bloods,
+    }
+}
+
+/// the name a person sees for what the Priest would sacrifice
+pub fn sac_name(g: &Game, s: Sac) -> String {
+    match s {
+        Sac::Perm(a) => g.perm(a).name.to_string(),
+        Sac::Token(k) => k.to_string(),
+    }
+}
+
 /// The artifacts p's Priest `m` could sacrifice, with the mana each makes. A person may sacrifice any artifact they
-/// control (a token or a cost of 0 too: it makes no mana, and its sacrifice still triggers what it triggers). The AI
-/// sacrifices only an artifact it can spare: not a mana source, a sacrifice outlet or a card in `PRIEST_KEEP`, and
-/// costing at least `PRIEST_MIN_MV`; its one unit is the cheapest of those (the planner takes a unit whole).
-pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool) -> Vec<(PermId, u32)> {
-    let mut out: Vec<(PermId, u32)> = vec![];
-    for &a in &g.player(p).perms {
-        if !live(g, a) || !is_artifact_perm(g, a) || no_sac(g, a) {
+/// control (a land that is an artifact, a token, a Treasure, Food, Clue or Blood, or a cost of 0: it makes no mana, and
+/// its sacrifice still triggers what it triggers). The AI sacrifices only an artifact it can spare: not a mana source, a
+/// sacrifice outlet or a card in `PRIEST_KEEP`, costing at least `PRIEST_MIN_MV`, and not one `taken` already by another
+/// of its Priests (an artifact is sacrificed once); its one unit is the cheapest of those (the planner takes a unit
+/// whole).
+pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sac]) -> Vec<(Sac, u32)> {
+    let mut out: Vec<(Sac, u32)> = vec![];
+    let pl = g.player(p);
+    let lands: &[PermId] = if person { &pl.lands } else { &[] };
+    for &a in pl.perms.iter().chain(lands) {
+        if !live(g, a) || !is_artifact_perm(g, a) || no_sac(g, a) || out.iter().any(|f| f.0 == Sac::Perm(a)) {
             continue;
         }
         let mv = artifact_mv(g, a);
@@ -214,31 +277,76 @@ pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool) -> Vec<(Per
             let Some(c) = g.perm(a).cd else { continue };
             let d = g.db.get(c);
             if a == m
+                || taken.contains(&Sac::Perm(a))
                 || g.perm(a).is_cmd
                 || mv < PRIEST_MIN_MV
                 || d.tag(Tag::Rock)
                 || d.tag(Tag::Chromemox)
+                || d.tag(Tag::Dork)
                 || crate::impls::common::is_sac_outlet(&d.name)
                 || PRIEST_KEEP.contains(&&*d.name)
             {
                 continue;
             }
         }
-        out.push((a, mv));
+        out.push((Sac::Perm(a), mv));
     }
-    if !person {
+    if person {
+        for k in TOKEN_KINDS {
+            if token_count(g, p, k) > 0 {
+                out.push((Sac::Token(k), 0));
+            }
+        }
+    } else {
         out.sort_by_key(|&(_, mv)| mv);
         out.truncate(1);
     }
     out
 }
 
-/// the sacrifice half of the Priest's cost, once its unit is paid with: the artifact `a` is sacrificed if p still
-/// controls it (a trigger during the payment may have taken it: the mana was made all the same)
-pub fn priest_sacrifice(g: &mut Game, p: PlayerId, a: PermId) -> Res {
-    if live(g, a) && g.player(p).perms.contains(&a) {
-        crate::glog!(g, "    {} sacrifices {} to Priest of Yawgmoth", g.player(p).name, g.perm(a).name);
-        die(g, a, "sac")?;
+/// the sacrifice half of the Priest's cost, once its unit is paid with: what the Priest sacrificed goes if p still has it
+/// (a trigger during the payment may have taken it: the mana was made all the same)
+pub fn priest_sacrifice(g: &mut Game, p: PlayerId, s: Sac) -> Res {
+    match s {
+        Sac::Perm(a) => {
+            let is_land = g.player(p).lands.contains(&a);
+            if !live(g, a) || !(is_land || g.player(p).perms.contains(&a)) {
+                return Ok(());
+            }
+            crate::glog!(g, "    {} sacrifices {} to Priest of Yawgmoth", g.player(p).name, g.perm(a).name);
+            if is_land && !g.is_creature(a) {
+                // a land goes to the graveyard as a land: its sacrifice and its leaving are both events
+                let cd = g.perm(a).real_card();
+                let went = crate::engine::turn::remove_land(g, p, a, Some(crate::engine::zones::Zone::Gy));
+                if !g.hooks.is_empty() {
+                    let what = Call::Sacrifice { p, what: Sacrificed::Card(cd) };
+                    crate::engine::hooks::fire_trigger_for_land(g, a, Event::Sacrifice, what)?;
+                    if went {
+                        let gone = Call::Cards { p, cards: vec![cd] };
+                        crate::engine::hooks::fire_trigger_for_land(g, a, Event::LandGy, gone)?;
+                    }
+                }
+            } else {
+                die(g, a, "sac")?;
+            }
+        }
+        Sac::Token(k) => {
+            if token_count(g, p, k) == 0 {
+                return Ok(());
+            }
+            crate::glog!(g, "    {} sacrifices a {k} token to Priest of Yawgmoth", g.player(p).name);
+            let pl = g.player_mut(p);
+            match k {
+                "Treasure" => pl.sac_treasure(),
+                "Food" => pl.foods -= 1,
+                "Clue" => pl.clues -= 1,
+                _ => pl.bloods -= 1,
+            }
+            if !g.hooks.is_empty() {
+                let what = Call::Sacrifice { p, what: Sacrificed::Token(k) };
+                crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;
+            }
+        }
     }
     Ok(())
 }
@@ -247,6 +355,10 @@ pub fn priest_sacrifice(g: &mut Game, p: PlayerId, a: PermId) -> Res {
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let opts: LandOptionsFn = stronghold_options;
     r.card(db, STRONGHOLD)?.land_options = Some(opts);
-    r.card(db, DREAD)?.land_enters = Some(dread_land);
+    let dread = r.card(db, DREAD)?;
+    dread.land_enters = Some(dread_land);
+    dread.etb = Some(dread_etb);
+    // `dread_land` runs as the land enters and queues the real triggers, which are `dread_etb`
+    *dread = dread.at_once(Event::LandEnters).enter_queues(Event::LandEnters);
     Ok(())
 }

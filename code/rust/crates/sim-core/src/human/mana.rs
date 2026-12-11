@@ -493,7 +493,9 @@ fn source_name(g: &Game, src: Source) -> String {
         Source::Perm(m) | Source::Scion(m) | Source::Quirion(_, m) | Source::Symbiote(_, m, _) => {
             g.perm(m).name.to_string()
         }
-        Source::Priest(m, a) => format!("{} (sacrifice {})", g.perm(m).name, g.perm(a).name),
+        Source::Priest(m, a) => {
+            format!("{} (sacrifice {})", g.perm(m).name, crate::impls::mikaeus_cards::sac_name(g, a))
+        }
         Source::HandCard(c) => g.db.get(c).name.to_string(),
         _ => "a mana source".into(),
     }
@@ -686,16 +688,10 @@ fn unit_label(g: &Game, src: Source) -> String {
 pub fn available(g: &Game, p: PlayerId) -> u32 {
     // a land with Emrakul's grant is listed twice (the granted {C}{C} and its own ability) but taps once: its largest amount
     let mut by_land: Vec<(usize, u32)> = vec![];
-    // a Priest of Yawgmoth taps once, for one artifact: only its largest entry counts
-    let mut by_priest: Vec<(usize, u32)> = vec![];
     let mut total = gathered(g, p).total();
     for s in sources(g, p) {
-        if let (true, Some(m)) = (s.sacrifice, s.perm) {
-            match by_priest.iter_mut().find(|e| e.0 == m) {
-                Some(e) => e.1 = e.1.max(s.amount),
-                None => by_priest.push((m, s.amount)),
-            }
-            continue;
+        if s.sacrifice {
+            continue; // (Priests of Yawgmoth: below)
         }
         match s.land {
             Some(l) => match by_land.iter_mut().find(|e| e.0 == l) {
@@ -705,7 +701,23 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
             None => total += s.amount,
         }
     }
-    total + by_land.iter().map(|e| e.1).sum::<u32>() + by_priest.iter().map(|e| e.1).sum::<u32>()
+    // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once: the largest distinct
+    // artifacts, one for each Priest
+    let mut priests: Vec<PermId> = vec![];
+    let mut fodder: Vec<(crate::impls::mikaeus_cards::Sac, u32)> = vec![];
+    for u in human_sources(g, p) {
+        if let Source::Priest(m, f) = u.src {
+            if !priests.contains(&m) {
+                priests.push(m);
+            }
+            if !fodder.iter().any(|e| e.0 == f) {
+                fodder.push((f, u.amt));
+            }
+        }
+    }
+    fodder.sort_by_key(|e| std::cmp::Reverse(e.1));
+    let priest_mana: u32 = fodder.iter().take(priests.len()).map(|e| e.1).sum();
+    total + by_land.iter().map(|e| e.1).sum::<u32>() + priest_mana
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -746,7 +758,7 @@ fn pay_cost_inner(
     prompt: Option<String>,
 ) -> Res<bool> {
     let name = g.player(p).name;
-    if !can_tap_to_pay(g, p, generic, pips) {
+    if !can_tap_inner(g, p, generic, pips, false) && !can_tap_inner(g, p, generic, pips, true) {
         crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
         return Ok(false);
     }
@@ -755,7 +767,8 @@ fn pay_cost_inner(
     {
         return Ok(false);
     }
-    if !tap_to_pay(g, p, generic, pips)? {
+    // the automatic tapping pays what it can; a sacrifice for mana (Priest of Yawgmoth) is the person's own choice
+    if !tap_to_pay(g, p, generic, pips)? && !sacrifice_to_pay(g, p, generic, pips, what)? {
         return Ok(false);
     }
     let mut pool = std::mem::take(&mut g.player_mut(p).pool);
@@ -768,11 +781,44 @@ fn pay_cost_inner(
     Ok(true)
 }
 
-/// Whether the automatic tapping policy can pay, without tapping sources or spending mana.
+/// A payment the automatic tapping could not finish: the person may sacrifice for mana (Priest of Yawgmoth: it is never
+/// done for them, CR 605.3a lets them activate it as they are asked to pay). Each sacrifice is a question they may
+/// refuse. True if the pool pays in the end; whatever was tapped stays in it.
+fn sacrifice_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
+    for _ in 0..64 {
+        if pool_can_pay(g, p, generic, pips) {
+            return Ok(true);
+        }
+        let srcs: Vec<SourceInfo> =
+            sources(g, p).into_iter().filter(|s| s.sacrifice && s.amount > 0 && s.restricted.is_none()).collect();
+        if srcs.is_empty() {
+            return Ok(false);
+        }
+        let labels: Vec<String> =
+            srcs.iter().map(|s| format!("{}: {}", s.name, "{B}".repeat(s.amount.min(12) as usize))).collect();
+        let prompt =
+            format!("{what}: you still need to pay {}. Sacrifice an artifact for mana?", cost_text(generic, pips));
+        let Some(k) = super::choices::choose(g, p, "choose", &prompt, &labels, Some("don't sacrifice"), None)? else {
+            return Ok(false);
+        };
+        if tap(g, p, srcs[k].id as i64, None)?.is_some() {
+            return Ok(false);
+        }
+    }
+    Ok(pool_can_pay(g, p, generic, pips))
+}
+
+/// Whether the automatic tapping policy can pay, without tapping sources or spending mana (a sacrifice is never part
+/// of it).
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
+    can_tap_inner(g, p, generic, pips, false)
+}
+
+/// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
+fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
     let mut pool = gathered(g, p);
     let mut srcs = sources(g, p);
-    srcs.retain(|s| s.restricted.is_none() && !s.sacrifice);
+    srcs.retain(|s| s.restricted.is_none() && (sacrifice || !s.sacrifice) && (!s.sacrifice || s.amount > 0));
     for _ in 0..64 {
         if pool.can_pay(g, p, generic, pips) {
             return true;
@@ -786,6 +832,9 @@ pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
         let s = srcs.remove(i);
         if s.land.is_some() {
             srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
+        }
+        if s.sacrifice {
+            srcs.retain(|t| !(t.sacrifice && t.perm == s.perm)); // a Priest taps once
         }
         if s.pair {
             let sets = s.amount / s.colours.len() as u32;

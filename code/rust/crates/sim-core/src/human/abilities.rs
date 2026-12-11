@@ -852,6 +852,28 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     }
     let prompt = "Volrath's Stronghold: which creature card goes on top of your library?";
     let Some(c) = super::gaps_t2::pick_card(g, p, &cands, prompt, Some("cancel"))? else { return Ok(None) };
+    // Rings of Brighthearth: the person says whether to pay {2} for each copy and, as a copy is put on the stack, chooses
+    // its target (CR 707.10c) before anyone has priority on it ("you may choose a new target for the copy")
+    let rings = stack::rings_of(g, p).len();
+    let mut copy_targets: Vec<Option<CardId>> = vec![];
+    let mut auto = None;
+    if rings > 0 {
+        // {1}{B} for the ability and {2} for each copy
+        let affordable = (1..=rings).take_while(|&k| mana::cost_problem(g, p, 1 + 2 * k as u32, "B").is_none()).count();
+        let copy = affordable > 0
+            && super::choices::yes_no(
+                g,
+                p,
+                "Rings of Brighthearth: pay {2} to copy Volrath's Stronghold's ability (you may choose a new target for the copy)?",
+            )?;
+        auto = Some(copy);
+        if copy {
+            let prompt = "Volrath's Stronghold (copy): which creature card goes on top of your library?";
+            for _ in 0..affordable {
+                copy_targets.push(super::gaps_t2::pick_card(g, p, &cands, prompt, Some("keep the target"))?);
+            }
+        }
+    }
     if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold") {
         return Ok(Some(why));
     }
@@ -859,18 +881,13 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     crate::glog!(g, "  {} activates Volrath's Stronghold: {} on top of the library", g.player(p).name, name(g, c));
     let cd = g.perm(l).card();
     let what = format!("{} on top of the library", name(g, c));
-    stack::ability_run_w(g, p, None, Some(cd), &what, None, None, 0.0, |g, is_copy| {
-        let mut t = c;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now = stronghold_targets(g, p);
-            let prompt = "Volrath's Stronghold (copy): which creature card goes on top of your library?";
-            if let Some(n) = super::gaps_t2::pick_card(g, p, &now, prompt, Some("keep the target"))? {
-                t = n;
-            }
-        }
-        stronghold_put(g, p, t);
-        Ok(())
+    let mut copy_targets = copy_targets.into_iter();
+    stack::with_rings_auto(auto, || {
+        stack::ability_run_w(g, p, None, Some(cd), &what, None, None, 0.0, |g, is_copy| {
+            let t = if is_copy { copy_targets.next().flatten().unwrap_or(c) } else { c };
+            stronghold_put(g, p, t);
+            Ok(())
+        })
     })?;
     Ok(None)
 }

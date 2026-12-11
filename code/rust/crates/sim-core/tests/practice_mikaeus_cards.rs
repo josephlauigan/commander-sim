@@ -196,30 +196,44 @@ fn the_person_may_aim_the_damage_at_a_player_and_at_themselves() {
 
 #[test]
 fn a_gone_target_means_the_whole_mode_does_nothing_and_no_life_is_gained() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
     let mut g = tbl();
     perm(&mut g, P0, DREAD);
     let elves = perm(&mut g, P1, "Llanowar Elves");
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Swords to Plowshares"]);
+    pool(&mut g, P1, &[('W', 1)]);
     let life = g.player(P0).life;
-    // the person targets the Elves; a response removes them before the trigger resolves
-    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r| match &*r.kind {
+    // the person aims the damage at the Elves; with the trigger on the stack its opponent exiles them in response
+    let h = Arc::new(ScriptHuman::from_fn(move |r| match &*r.kind {
         "priority" => Answer::Action(json!({"do": "pass"})),
         "mode" => Answer::Pick(r.choices.iter().position(|c| c.contains("2 damage")).unwrap()),
         "target" => Answer::Pick(r.choices.iter().position(|c| c.contains("Llanowar")).unwrap()),
         _ => Answer::Decline,
     }));
     g.humans.add(P0, h.clone());
-    h.set_autopass("all");
-    let c = take(&mut g, P0, "Swamp");
-    turn::play_land_card(&mut g, P0, c, "plays").unwrap();
-    // the trigger is on the stack with its target chosen: the Elves leave first
-    if !g.stack.is_empty() {
-        zones::die(&mut g, elves, "destroy").unwrap();
-    }
-    stack::settle_stack(&mut g).unwrap();
-    assert!(!g.perm(elves).on_bf);
-    if g.player(P0).life != life + 2 {
-        assert_eq!(g.player(P0).life, life, "no life gained when the target is illegal as it resolves");
-    }
+    let responded = Arc::new(AtomicBool::new(false));
+    let flag = responded.clone();
+    let opponent = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            if r.prompt.contains("Dread Presence") && !flag.swap(true, Ordering::SeqCst) {
+                return Answer::Action(json!({"do": "cast", "card": 0}));
+            }
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        if r.kind == "target" {
+            return Answer::Pick(r.choices.iter().position(|c| c.contains("Llanowar")).unwrap());
+        }
+        Answer::Decline
+    }));
+    g.humans.add(P1, opponent);
+    play_land(&mut g, P0, "Swamp");
+    assert!(responded.load(Ordering::SeqCst), "the opponent had priority with the trigger on the stack");
+    assert!(!g.perm(elves).on_bf, "the response removed the target");
+    assert_eq!(g.player(P0).life, life, "no damage was dealt and no life was gained");
 }
 
 // ================================================================== Priest of Yawgmoth
@@ -311,4 +325,94 @@ fn an_artifact_token_may_be_sacrificed_for_no_mana() {
     assert!(g.perm(pr).tapped);
     assert!(!g.perm(t).on_bf, "the token was sacrificed (a sacrifice trigger would see it)");
     assert_eq!(pool_total(&g, P0), 0, "and no mana");
+}
+
+#[test]
+fn a_treasure_food_or_clue_is_sacrificed_for_no_mana_and_leaves_the_count() {
+    for kind in ["Treasure", "Food", "Clue"] {
+        let mut g = tbl();
+        let pr = perm(&mut g, P0, PRIEST);
+        zones::make_artifact_tokens(&mut g, P0, kind, 2).unwrap();
+        let count = |g: &Game| match kind {
+            "Treasure" => g.player(P0).treasures,
+            "Food" => g.player(P0).foods,
+            _ => g.player(P0).clues,
+        };
+        assert_eq!(count(&g), 2);
+        let s = priest_sources(&g);
+        assert_eq!(s.len(), 1, "one entry for the kind, however many there are: {kind}");
+        assert_eq!(s[0].amount, 0, "mana value 0");
+        assert_eq!(mana::tap(&mut g, P0, s[0].id as i64, None).unwrap(), None);
+        assert!(g.perm(pr).tapped);
+        assert_eq!(count(&g), 1, "one {kind} was sacrificed");
+        assert_eq!(pool_total(&g, P0), 0);
+    }
+}
+
+#[test]
+fn an_artifact_land_goes_to_the_graveyard_when_sacrificed() {
+    let mut g = tbl();
+    perm(&mut g, P0, PRIEST);
+    let l = lands(&mut g, P0, "Darksteel Citadel", 1, false)[0];
+    let s = priest_sources(&g);
+    assert_eq!(s.len(), 1);
+    assert!(s[0].name.contains("Darksteel Citadel"));
+    assert_eq!(mana::tap(&mut g, P0, s[0].id as i64, None).unwrap(), None);
+    assert!(!g.perm(l).on_bf && !g.player(P0).lands.contains(&l));
+    assert!(g.player(P0).gy.iter().any(|&c| &*g.db.get(c).name == "Darksteel Citadel"));
+}
+
+#[test]
+fn two_priests_offer_two_different_artifacts_and_the_total_is_their_sum() {
+    let mut g = tbl();
+    perm(&mut g, P0, PRIEST);
+    perm(&mut g, P0, PRIEST);
+    perm(&mut g, P0, "Lightning Greaves");
+    perm(&mut g, P0, "Sword of Feast and Famine");
+    assert_eq!(mana::available(&g, P0), 5, "2 + 3: each artifact once, one for each Priest");
+    // tapping the first Priest for the Sword leaves the second one only the Greaves
+    let id = priest_sources(&g).into_iter().find(|s| s.amount == 3).unwrap().id;
+    assert_eq!(mana::tap(&mut g, P0, id as i64, None).unwrap(), None);
+    let left = priest_sources(&g);
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].amount, 2);
+}
+
+#[test]
+fn paying_a_ward_the_person_may_decline_the_sacrifice() {
+    use sim_core::engine::ward;
+    let mut g = tbl();
+    let pr = perm(&mut g, P0, PRIEST);
+    let a = perm(&mut g, P0, "Lightning Greaves");
+    let target = perm(&mut g, P1, "Roaming Throne");
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" {
+            Answer::Action(json!({"do": "pass"}))
+        } else if r.prompt.contains("Sacrifice an artifact for mana") {
+            Answer::Decline
+        } else {
+            Answer::Pick(0)
+        }
+    }));
+    g.humans.add(P0, h.clone());
+    assert!(!ward::pay_ward(&mut g, P0, target).unwrap(), "the person said no: the ward counters");
+    assert!(!g.perm(pr).tapped && g.perm(a).on_bf, "nothing was sacrificed");
+    assert!(h.asked().iter().any(|r| r.prompt.contains("Sacrifice an artifact for mana")), "the person was asked");
+}
+
+#[test]
+fn a_ward_the_lands_pay_never_asks_about_the_priest() {
+    use sim_core::engine::ward;
+    let mut g = tbl();
+    let pr = perm(&mut g, P0, PRIEST);
+    perm(&mut g, P0, "Lightning Greaves");
+    lands(&mut g, P0, "Swamp", 2, false);
+    let target = perm(&mut g, P1, "Roaming Throne");
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h.clone());
+    assert!(ward::pay_ward(&mut g, P0, target).unwrap());
+    assert!(!g.perm(pr).tapped, "the Swamps paid");
+    assert!(h.asked().iter().all(|r| !r.prompt.contains("Sacrifice an artifact for mana")));
 }
