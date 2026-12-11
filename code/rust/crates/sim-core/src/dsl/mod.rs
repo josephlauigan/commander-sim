@@ -63,6 +63,9 @@ pub struct DslCtx {
     pub sacrificed_mv: i32,
     /// `x` is the stand-in 3 (no X was chosen): reading it as "X" is counted in `x_fallbacks`
     pub x_default: bool,
+    /// the spell has {X} in its cost, so `x` is the X paid and 0 stays 0 (CR 107.3b); otherwise a bare "X" amount reads at
+    /// least 1, as it always has
+    pub x_paid: bool,
     /// an attack trigger: attacking tokens it makes join the attack
     pub attack: bool,
     /// --- Tiers 1/2 (isshin): an attack trigger: the creatures attacking as it triggered (0 outside one)
@@ -137,7 +140,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
             if ctx.x_default {
                 X_FALLBACKS.with(|c| c.set(c.get() + 1));
             }
-            ctx.x.max(1)
+            if ctx.x_paid { ctx.x } else { ctx.x.max(1) }
         }
         "creatures_died_this_turn" => {
             (g.died_count.0 == Some(g.turn_stamp())).then_some(g.died_count.1 as i32).unwrap_or(0)
@@ -1689,10 +1692,13 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
         target: ctx.target,
         face: ctx.face,
         card_target: ctx.cards.first().copied(),
+        x_paid: g.db.get(c).xcount > 0,
         ..DslCtx::default()
     };
-    if dctx.x == 0 {
-        dctx.x = 3; // Python's ctx.get('x', 3) when no X was chosen
+    if dctx.x == 0 && g.db.get(c).xcount == 0 {
+        // Python's ctx.get('x', 3) when no X was chosen: only for a spell with no {X} in its cost that still reads "X" (a real
+        // {X} spell resolves with the X paid, 0 when cast without paying its mana cost: CR 107.3b)
+        dctx.x = 3;
         dctx.x_default = true;
     }
     for a in abilities(g, c).iter() {

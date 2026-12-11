@@ -285,3 +285,37 @@ fn a_person_victim_of_the_token_mode_is_offered_only_tokens() {
     let ask = asked.iter().find(|r| r.prompt.contains("sacrifice which")).expect("the victim chooses");
     assert!(ask.choices.iter().all(|s| !s.contains("Ulamog's Dreadsire")), "{:?}", ask.choices);
 }
+
+// ------------------------------------------------------------------ Stroke of Genius, a person (T2-7)
+
+#[test]
+fn a_person_names_the_player_for_stroke_of_genius_then_x_and_may_cancel_at_the_target() {
+    let mut g = game();
+    pool(&mut g, P0, &[('U', 1), ('C', 5)]);
+    let name = g.player(P1).name.to_string();
+    let h = person(&mut g, P0, move |r| {
+        if r.prompt.contains("choose X") {
+            Answer::Pick(2)
+        } else if r.kind == "target" {
+            Answer::Pick(r.choices.iter().position(|s| s.contains(&name)).unwrap())
+        } else {
+            first(r)
+        }
+    });
+    assert_eq!(human_cast(&mut g, P0, "Stroke of Genius", "hand"), None);
+    assert_eq!(g.players.iter().map(|p| p.hand.len()).collect::<Vec<_>>(), vec![0, 2, 0]);
+    let order: Vec<String> = h.asked().iter().map(|r| r.kind.to_string()).collect();
+    let (t, x) = (
+        order.iter().position(|k| k == "target").unwrap(),
+        h.asked().iter().position(|r| r.prompt.contains("choose X")).unwrap(),
+    );
+    assert!(t < x, "target, then X (proposed limit T3-ORDER)");
+
+    let mut g = game();
+    pool(&mut g, P0, &[('U', 1), ('C', 5)]);
+    person(&mut g, P0, |r| if r.kind == "target" { Answer::Decline } else { first(r) });
+    let c = hand(&mut g, P0, &["Stroke of Genius"])[0];
+    assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap(), None);
+    assert!(g.player(P0).hand.contains(&c));
+    assert_eq!(g.player(P0).pool.total(), 6, "nothing paid");
+}

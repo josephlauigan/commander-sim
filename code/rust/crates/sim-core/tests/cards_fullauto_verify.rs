@@ -531,7 +531,6 @@ fn sheoldreds_edict_all_three_modes_respect_token_and_type_filters() {
 }
 
 #[test]
-#[ignore = "source defects: no player choice, AI does not pay X, X=0 draws three"]
 fn stroke_of_genius_target_player_draws_exactly_paid_x_including_zero() {
     let mut failures = vec![];
     let mut g = game();

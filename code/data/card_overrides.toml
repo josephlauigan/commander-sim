@@ -4859,6 +4859,10 @@ dsl = []
 status = "Full"
 note = "a basic land to hand on entry; crew 2 with creatures that would not attack anyway: a 3/2 flier"
 
+["Stroke of Genius"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): {X}{2}{U}: target player draws X cards. A person names the target player (any player, themselves included) as the spell is cast and then X from their pool; X = 0 draws nothing; the AI casts it for itself with all its spare mana, keeping five cards in its library (PROVISIONAL, STROKE_AI_LIBRARY_KEEP; it never aims it at an opponent)."
+
 ["Sulfur Falls"]
 status = "Full"
 note = "check land: {T}: {U} or {R} with no damage (it was tagged as a painland and cost 1 life per coloured mana); enters tapped unless you control an Island or a Mountain"

@@ -228,3 +228,53 @@ fn a_mode_with_another_kind_of_effect_is_valued_as_before_in_every_compiled_moda
     }
     assert!(seen > 10, "{seen} modes checked");
 }
+
+// ------------------------------------------------------------------ Stroke of Genius and the X default (T2-7)
+
+fn stroke_pool(g: &mut Game) {
+    g.player_mut(P0).mana.add(Kind::U, 1);
+    g.player_mut(P0).mana.add(Kind::C, 5);
+}
+
+#[test]
+fn the_ai_stroke_of_genius_draws_for_itself_with_all_its_spare_mana() {
+    let mut g = game();
+    stroke_pool(&mut g);
+    ai_cast(&mut g, P0, "Stroke of Genius");
+    let hands: Vec<usize> = g.players.iter().map(|p| p.hand.len()).collect();
+    assert_eq!(hands, vec![3, 0, 0]);
+    assert_eq!(g.player(P0).mana.total(), 0, "X = 3 is paid");
+}
+
+#[test]
+fn the_ai_stroke_keeps_five_cards_in_its_library() {
+    let mut g = game();
+    stroke_pool(&mut g);
+    let keep = g.player(P0).library.len() - 6;
+    g.player_mut(P0).library.drain(..keep);
+    ai_cast(&mut g, P0, "Stroke of Genius");
+    assert_eq!(g.player(P0).hand.len(), 1, "X is capped at 1: six cards in the library, five stay");
+    assert_eq!(g.player(P0).library.len(), 5);
+    assert_eq!(g.player(P0).mana.total(), 2, "only X = 1 is paid");
+}
+
+#[test]
+fn a_stroke_of_genius_cast_with_x_zero_draws_nothing() {
+    for face in [None, Some(P1)] {
+        let mut g = game();
+        let c = hand(&mut g, P0, &["Stroke of Genius"])[0];
+        let ctx = sim_core::state::Ctx { x: 0, face, ..Default::default() };
+        dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
+        assert_eq!(g.players.iter().map(|p| p.hand.len()).collect::<Vec<_>>(), vec![1, 0, 0], "face {face:?}");
+    }
+}
+
+#[test]
+fn a_spell_with_no_x_in_its_cost_that_reads_x_still_gets_the_stand_in_three() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Lock and Load"])[0];
+    dsl::x_fallbacks(); // clear
+    dsl::resolve_spell(&mut g, P0, c, &sim_core::state::Ctx::default()).unwrap();
+    assert_eq!(dsl::x_fallbacks(), 1);
+    assert_eq!(g.player(P0).hand.len(), 1 + 1 + 3, "itself, one card and X = 3 cards");
+}
