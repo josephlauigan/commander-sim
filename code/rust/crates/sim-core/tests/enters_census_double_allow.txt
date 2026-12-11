@@ -38,7 +38,6 @@ Doomwake Giant | [nonlinear] Repeated counters or -X/-X kill different toughness
 Dragon Tempest | [idempotent] The standard cast entrant is a non-Dragon flier; tempest_etb grants the same haste keyword again, and no Dragon-damage clause is exercised.
 Dragon's Hoard | [fixture] No standard observer entrant is a Dragon; the Dragon-enter guard is not exercised.
 Dread Presence | [deferred] Its Swamp-enters trigger is unmodelled (Partial, body only; CM-dread in documents/engine-limits.md): no trigger runs without Elesh either.
-Dread Tiller | [exhausted] The first instance consumes its chosen target and its graveyard land; the extra instance picks another seat's creature and a land from the hand, so the first seat's removal and graveyard metrics do not repeat (both instances happen: two creatures dead, two lands).
 Elvish Warmaster | [fixture] No standard observer entrant is an Elf; the another-Elf guard is not exercised.
 Endurance | [exhausted] The first chosen graveyard is emptied; the extra instance can affect a different player's graveyard, so the original player's graveyard metrics do not repeat (graveyard target selection).
 Galadhrim Brigade | [fixture] The cast pays no squad cost, so the entry hook has zero squad tokens to create.
@@ -56,7 +55,6 @@ Invasion of Ikoria // Zilortha, Apex of Ikoria | [fixture] The census's any-face
 Isochron Scepter | [deferred] Multiple imprints overwrite DataKey::Imprint; retaining every linked instant requires the t4 activation and combos::scepter to consume a list. This linked-activation change is outside the source/event-copy paths; the fixture itself has only one imprintable instant.
 Jadar, Ghoulcaller of Nephalia | [deferred] Tok=1 entry proxy invents an ETB for an end-step ability. Correcting the underlying card model is outside the source/event-copy scope.
 Kaalia, Zenith Seeker | [exhausted] The successive revealed library slices contain different eligible Goblins/Angels; the extra queued reveal is not an identical hand/library delta.
-Karn, Gilded Guardian | [fixture] No exercised enters clause in the standard entrant set: his draw counts the colours among the other artifacts you control and the census board has no coloured artifact, so the extra instance draws 0 as well (tests/cards_karn_gilded.rs gandalf_and_norn_give_three_triggers covers the doubling).
 Kazuul, Tyrant of the Cliffs | [deferred] Tok=1 entry proxy invents an ETB for an opponent-attacking ability. Correcting the underlying card model is outside the source/event-copy scope.
 Kindred Discovery | [fixture] Raw observer installation bypasses the as-enters creature-type choice; the hook has no chosen type to match against the standard entrants.
 Lathliss, Dragon Queen | [fixture] No standard observer entrant is a Dragon; the Dragon-enter guard is not exercised.
@@ -82,7 +80,6 @@ Ondu Spiritdancer | [fixture] The standard observer entrants contain no enchantm
 Orcish Bowmasters | [nonlinear] The first amass instance creates the Army, while the extra adds a counter to that Army; removal targeting can also switch seats, so final token and removal metrics are nonlinear.
 Petrified Hamlet | [idempotent] The mixed land hook chooses the same land name on each instance; naming is idempotent.
 Phyrexian Delver | [nonlinear] The extra reanimation/exile chooses a creature with a different mana value/power, so the linked life change differs from the first instance.
-Polluted Bonds | [fixture] Every standard observer land belongs to the observer's controller; the opponent-controlled land guard is not exercised.
 Portable Hole | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Prayer of Binding | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Preston, the Vanisher | [fixture] The only standard nontoken creature is cast; the tokens are tokens, so the another-nontoken-not-cast guard is not exercised.
@@ -90,7 +87,6 @@ Prison Sentence | [nonlinear] The mixed Aura helper repeats scry 2; the retained
 Puresteel Paladin | [fixture] The standard observer entrants contain neither an Aura nor an Equipment; the cast-Aura or Equipment-enter guard is not exercised.
 Purphoros, God of the Forge | [fixture] Its own entry has no Oracle enters trigger; its self-entry classification sees devotion/body bookkeeping. The observer creature and token paths exercise the actual another-creature trigger.
 Reanimate | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.
-Reaper King | [fixture] The standard observer entrants include no Scarecrow, so the trigger is not exercised in the census; its additional instances under Elesh Norn, Gandalf the White and both are tested in tests/cards_reaper_king.rs.
 Reclamation Sage | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Rest in Peace | [exhausted] rip_etb exiles every graveyard on its first instance; the extra has no cards left to exile.
 Retreat to Coralhelm | [idempotent] The landfall hook chooses untap on the same land; the extra instance finds the chosen land untapped.
@@ -112,7 +108,6 @@ Skemfar Shadowsage | [nonlinear] The compiled model uses creatures_you_control f
 Skyclave Apparition | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Solitude | [nonlinear] The extra reanimation/exile chooses a creature with a different mana value/power, so the linked life change differs from the first instance.
 Soul of Windgrace | [exhausted] soul_pick takes a land from another graveyard on the extra instance; the first graveyard's single Island is already used.
-Starscape Cleric | [fixture] The census casts it without paying offspring, and offspring is not modelled (Partial), so its conditional token-copy trigger never fires.
 Static Prison | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Tataru Taru | [once-per-turn] Both enters draws repeat, but tataru_draw creates only one Treasure per turn from the opponent's draws.
 Temple of Epiphany | [deferred] Entry scry is absent from the current land model (only colors and tapped tags); no baseline scry to suppress.
@@ -120,7 +115,6 @@ Terror of the Peaks | [exhausted] The first instance consumes its chosen target;
 Tezzeret, Cruel Captain | [fixture] Raw observer installation bypasses starting loyalty; its artifact-enter hook requires existing loyalty and therefore cannot exercise its counter increment.
 The Meathook Massacre | [nonlinear] Repeated counters or -X/-X kill different toughness bands on successive instances; removal, graveyard and death-trigger life metrics are nonlinear.
 The One Ring | [idempotent] The cast-entry hook sets the same protection-until-next-turn flag again.
-The Reaper, King No More | [exhausted] In the census fixture the first instance changes the opposing seat's graveyard +1, permanents -1 and net counters -1 (metrics 15, 19 and 21). Under Elesh, Vocalist and Panharmonicon the extra instance runs (the doubled state differs from the inert run, so the census's no-additional-effect check passes) but changes none of those three metrics (extra = 0); where it acts, and so why the metrics do not repeat, is not established.
 The Wasp, Winsome Avenger | [idempotent] wasp_etb grants hexproof to the same chosen Hero each time; the keyword does not stack.
 Thornbite Staff | [deferred] The existing Thornbite Staff model lacks its Shaman-enter attach trigger; adding the missing card ability is outside the source/event-copy paths.
 Thousand-Faced Shadow | [fixture] The fixture casts it without an attack in progress; the enters-from-hand-while-attacking condition is false.
@@ -145,4 +139,3 @@ Three Blind Mice | [deferred] found 2026-12-09 (JD put it in the Tymna/Esior lis
 Tymaret Calls the Dead | [deferred] found 2026-12-09 (JD put it in the Tymna/Esior list): Oracle chapters I/II mill three, then optionally exile a creature or enchantment to create a Zombie; generic token tags instead create an entry token affected by entry modifiers; cause not investigated, open for JD (not accepted).
 Underworld Coinsmith | [deferred] found 2026-12-09 (JD put it in the Tymna/Esior list): Oracle constellation includes its own entry, but the life-gain clause is unparsed and no effect is observed; cause not investigated, open for JD (not accepted).
 Dance of the Dead | [deferred] found 2026-12-09 (JD put it in the Tymna/Esior list): Scryfall-only record with the generic Rean `animate` tag, like Animate Dead (above): the entry clause has no engine effect even without Elesh, so no doubling is exercised; cause not investigated, open for JD (not accepted).
-Dragonlord Silumgar | [fixture] The engine is right: in a debug run the first instance steals Serra Angel from the first opposing seat and the extra instance steals that seat's Yoshimaru, Ever Faithful; the fixture gives every seat a Yoshimaru, so the stolen copy duplicates the controller's own legendary creature and the legend rule puts one into its owner's graveyard (opposing seat battlefield -2, graveyard +1, controller +1 only). The controller-side count (metric 7) therefore does not repeat; the steal itself does.

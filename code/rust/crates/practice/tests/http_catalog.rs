@@ -21,13 +21,13 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["emet_selch", "emiel", "gix", "karn_gilded", "karn_reforged", "scion", "sheoldred", "tymna_esior"]
+        ["emet_selch", "emiel", "karn_reforged", "mikaeus", "scion", "thraximundar", "tymna_esior", "ulamog"]
     );
-    assert_eq!(d["sheoldred"]["name"], "Sheoldred, the Apocalypse"); // the deck file's commander line
-    assert_eq!(d["sheoldred"]["commander"], "Sheoldred, the Apocalypse"); // the card the engine (and image) uses
-    assert_eq!(d["sheoldred"]["bracket"], 4);
-    assert_eq!(d["karn_gilded"]["bracket"], 4);
-    assert!(d["karn_gilded"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
+    assert_eq!(d["emet_selch"]["name"], "Emet-Selch of the Third Seat"); // the deck file's commander line
+    assert_eq!(d["emet_selch"]["commander"], "Emet-Selch of the Third Seat"); // the card the engine (and image) uses
+    assert_eq!(d["emet_selch"]["bracket"], 3);
+    assert_eq!(d["karn_reforged"]["bracket"], 4);
+    assert!(d["karn_reforged"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
     for x in d.values() {
         for k in ["key", "commander", "name", "bracket", "game_changers", "win_rates"] {
             assert!(x.get(k).is_some(), "{} lacks {k}", x["key"]);
@@ -39,10 +39,11 @@ fn test_your_decks() {
 fn test_win_rates_from_the_results_table() {
     let s = srv!();
     let o = s.client().get("/api/options").json();
-    for key in ["sheoldred"] {
-        // not every deck has a results row yet
-        let d = o["decks"].as_array().unwrap().iter().find(|x| x["key"] == key).unwrap();
-        let w = d["win_rates"].as_object().unwrap_or_else(|| panic!("no win rates for {key}"));
+    // not every deck has a results row: the only row of section 0d is Sheoldred's, and that deck left the registry on
+    // 2026-12-11, so no deck of yours has one now; a deck that has one carries all five tiers, each a percentage
+    for d in o["decks"].as_array().unwrap() {
+        let key = d["key"].as_str().unwrap();
+        let Some(w) = d["win_rates"].as_object() else { continue };
         for t in ["t1", "t2", "t3", "t4", "t5"] {
             let v = w[t].as_f64().unwrap_or_else(|| panic!("no {key} win rate for {t}"));
             assert!((0.0..=100.0).contains(&v), "{key} {t}: {v}");

@@ -133,9 +133,9 @@ fn hub_checking(refuse: &'static str, check_refuses: &'static str) -> (Arc<Hub>,
     (Hub::new(true, false, dir.clone(), Images::new(dir.clone()), f.clone()), f, Scratch(dir))
 }
 
-/// the host (browser token "host", karn_gilded) opens a lobby; returns its code
+/// the host (browser token "host", karn_reforged) opens a lobby; returns its code
 fn open(h: &Hub) -> String {
-    h.open_lobby(&json!({"deck": "karn_gilded", "tier": "t2", "images": false}), "host", None).unwrap()
+    h.open_lobby(&json!({"deck": "karn_reforged", "tier": "t2", "images": false}), "host", None).unwrap()
 }
 
 fn lobby_code(h: &Hub) -> Option<String> {
@@ -152,10 +152,10 @@ fn join(h: &Arc<Hub>, token: &str, code: &str, deck: &str) -> Option<String> {
 
 #[test]
 fn a_refused_join_keeps_the_lobby_and_the_code() {
-    let (h, f, _dir) = hub("sheoldred");
+    let (h, f, _dir) = hub("emet_selch");
     let code = open(&h);
     // refused after the lobby was taken (the factory refuses this pairing): the lobby is still there, same code
-    assert_eq!(join(&h, "guest1", &code, "sheoldred").as_deref(), Some(REFUSED));
+    assert_eq!(join(&h, "guest1", &code, "emet_selch").as_deref(), Some(REFUSED));
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()), "the host's lobby is gone after a refused join");
     assert!(!game_running(&h));
     // a second guest with another deck joins with the same code and the game starts
@@ -164,16 +164,16 @@ fn a_refused_join_keeps_the_lobby_and_the_code() {
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
     assert_eq!(h.seat_of("guest2", false).as_deref(), Some("scion"));
-    assert_eq!(h.seat_of("host", true).as_deref(), Some("karn_gilded"));
+    assert_eq!(h.seat_of("host", true).as_deref(), Some("karn_reforged"));
     h.shutdown();
 }
 
 #[test]
 fn a_refused_join_can_be_retried_by_the_same_guest() {
-    let (h, _, _dir) = hub("sheoldred");
+    let (h, _, _dir) = hub("emet_selch");
     let code = open(&h);
     for _ in 0..3 {
-        assert_eq!(join(&h, "guest1", &code, "sheoldred").as_deref(), Some(REFUSED));
+        assert_eq!(join(&h, "guest1", &code, "emet_selch").as_deref(), Some(REFUSED));
         assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()));
     }
     assert_eq!(join(&h, "guest1", &code, "tymna_esior"), None);
@@ -185,9 +185,9 @@ fn a_refused_join_can_be_retried_by_the_same_guest() {
 fn a_mirror_is_refused_and_keeps_the_lobby() {
     let (h, _, _dir) = hub("nobody");
     let code = open(&h);
-    assert_eq!(join(&h, "guest1", &code, "karn_gilded").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "guest1", &code, "karn_reforged").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()));
-    assert_eq!(join(&h, "guest2", &code, "sheoldred"), None);
+    assert_eq!(join(&h, "guest2", &code, "emet_selch"), None);
     assert!(game_running(&h));
     h.shutdown();
 }
@@ -198,25 +198,25 @@ fn the_other_refusals_leave_the_lobby_alone() {
     let code = open(&h);
     let wrong = if code != "000000" { "000000" } else { "111111" };
     assert_eq!(
-        join(&h, "g", wrong, "sheoldred").as_deref(),
+        join(&h, "g", wrong, "emet_selch").as_deref(),
         Some("That code is not right: the host's screen shows it.")
     );
     assert_eq!(
-        join(&h, "host", &code, "sheoldred").as_deref(),
+        join(&h, "host", &code, "emet_selch").as_deref(),
         Some("This browser is the host's: join from the other computer.")
     );
     assert!(join(&h, "g", &code, "nonsense").unwrap().starts_with("deck: one of "));
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()));
     h.shutdown();
     // nothing waits: the same message as before
-    assert_eq!(join(&h, "g", &code, "sheoldred").as_deref(), Some("There is no game waiting for a second player."));
+    assert_eq!(join(&h, "g", &code, "emet_selch").as_deref(), Some("There is no game waiting for a second player."));
 }
 
 #[test]
 fn a_successful_join_starts_the_game_and_closes_the_lobby() {
     let (h, f, _dir) = hub("nobody");
     let code = open(&h);
-    assert_eq!(join(&h, "guest", &code, "sheoldred"), None);
+    assert_eq!(join(&h, "guest", &code, "emet_selch"), None);
     assert_eq!(lobby_code(&h), None);
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
@@ -232,7 +232,7 @@ fn a_successful_join_starts_the_game_and_closes_the_lobby() {
 fn two_guests_at_once_never_half_take_the_lobby() {
     let mut started = 0;
     for _ in 0..200 {
-        let (h, _, _dir) = hub("sheoldred");
+        let (h, _, _dir) = hub("emet_selch");
         let code = open(&h);
         let go = Arc::new(Barrier::new(2));
         let spawn = |token: &'static str, deck: &'static str| {
@@ -242,7 +242,7 @@ fn two_guests_at_once_never_half_take_the_lobby() {
                 join(&h, token, &code, deck)
             })
         };
-        let (bad, good) = (spawn("g1", "sheoldred"), spawn("g2", "scion"));
+        let (bad, good) = (spawn("g1", "emet_selch"), spawn("g2", "scion"));
         let (bad, good) = (bad.join().unwrap(), good.join().unwrap());
         // the refused guest either took the lobby first (the engine's refusal) or came second ("nothing waits")
         let nothing = "There is no game waiting for a second player.";
@@ -271,10 +271,10 @@ fn two_guests_at_once_never_half_take_the_lobby() {
 /// to check it (`check_two`), `new_session` is never called, and the host's lobby and code are untouched.
 #[test]
 fn a_deck_the_check_refuses_never_reaches_new_session() {
-    let (h, f, _dir) = hub_checking("nobody", "sheoldred");
+    let (h, f, _dir) = hub_checking("nobody", "emet_selch");
     let code = open(&h);
     for guest in ["g1", "g2", "g1"] {
-        assert_eq!(join(&h, guest, &code, "sheoldred").as_deref(), Some(CHECK_REFUSED));
+        assert_eq!(join(&h, guest, &code, "emet_selch").as_deref(), Some(CHECK_REFUSED));
         assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()), "the host's lobby is gone after a refused join");
         assert!(!game_running(&h));
     }
@@ -290,17 +290,17 @@ fn a_deck_the_check_refuses_never_reaches_new_session() {
 /// own browser, so those texts are the ones they always were
 #[test]
 fn the_pre_check_comes_after_the_other_join_checks() {
-    let (h, f, _dir) = hub_checking("nobody", "sheoldred");
+    let (h, f, _dir) = hub_checking("nobody", "emet_selch");
     let code = open(&h);
     let wrong = if code != "000000" { "000000" } else { "111111" };
     assert_eq!(
-        join(&h, "g", wrong, "sheoldred").as_deref(),
+        join(&h, "g", wrong, "emet_selch").as_deref(),
         Some("That code is not right: the host's screen shows it.")
     );
     assert!(join(&h, "g", &code, "nonsense").unwrap().starts_with("deck: one of "));
-    assert_eq!(join(&h, "g", &code, "karn_gilded").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "g", &code, "karn_reforged").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(
-        join(&h, "host", &code, "sheoldred").as_deref(),
+        join(&h, "host", &code, "emet_selch").as_deref(),
         Some("This browser is the host's: join from the other computer.")
     );
     assert_eq!(f.new_calls.load(Ordering::SeqCst), 0);

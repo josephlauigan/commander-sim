@@ -1009,34 +1009,22 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
-    "karn_gilded: Jace, the Mind Sculptor (Activate(0), Activate(1))", // the +2 and 0 choices are silent in the driven state.
-    "karn_gilded: Jace, Wielder of Mysteries (Activate(0))",           // engine4-mill: person mill target is pending.
-    "karn_gilded: Sphinx's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger choices are pending.
-    "karn_gilded: Teferi's Tutelage (Start, Draw)", // engine4-mill: person draw-trigger target is pending.
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
-    "gix: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "gix: Necropotence (Discard)",
+        "mikaeus: Necropotence (Discard)",
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
-    ),
-    (
-        "gix: Archfiend of Ifnir (Discard)",
-        "no choice: a mandatory trigger that puts a -1/-1 counter on each creature the opponents control (no target, no \"may\"); a person only gets the trigger-order prompt against their other discard triggers (tests/cards_gix_discard.rs)",
-    ),
-    (
-        "gix: Bone Miser (Discard)",
-        "no choice: three mandatory triggers by the type of the discarded card (a Zombie, {B}{B} into the pool, a card drawn); \"discard a\" only matched the trigger condition (tests/cards_gix_discard.rs)",
     ),
     (
         "emiel: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "gix: Mirkwood Bats (Token)",
+        "mikaeus: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
@@ -1052,12 +1040,8 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
-        "karn_gilded: Birthing Pod (Activate(0))",
+        "emiel: Birthing Pod (Activate(0))",
         "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see documents/audit/karn_gilded/FINDINGS.md)",
-    ),
-    (
-        "karn_gilded: The Reaper, King No More (DieOpp (state only))",
-        "a person is not offered the \"may\": the trigger runs through a window that never asks a person, so the card is always taken (once each turn); a small known limit of The Reaper (documents/audit/karn_gilded/FINDINGS.md), not a false alarm",
     ),
     (
         "scion: Goldspan Dragon (Combat)",
@@ -1109,7 +1093,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "karn_reforged: Eye of Ugin",
+        "ulamog: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
@@ -1122,11 +1106,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     (
-        "karn_reforged: Ulamog, the Defiler",
+        "ulamog: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
     (
-        "karn_reforged: Ulamog, the Infinite Gyre",
+        "ulamog: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     (
@@ -1134,32 +1118,20 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "gix: Volrath's Stronghold",
+        "mikaeus: Volrath's Stronghold",
         "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
-    (
-        "gix: Varragoth, Bloodsky Sire",
-        "not modelled yet: a body-only record with its Boast unparsed, so the driven moments never offer the activation (its engine work adds it)",
-    ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("sheoldred: Dread Presence", "not modelled yet: its Swamp-enters trigger (draw and lose 1, or 2 damage and 2 life) is unparsed (Partial, body only; CM-dread in documents/engine-limits.md), so no choice fires in the driven moments"),
-    ("sheoldred: The Black Gate", "engine4-small: no choice fired in the driven moments"),
+    ("mikaeus: Dread Presence", "not modelled yet: its Swamp-enters trigger (draw and lose 1, or 2 damage and 2 life) is unparsed (Partial, body only; CM-dread in documents/engine-limits.md), so no choice fires in the driven moments"),
+    ("mikaeus: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
-        "karn_gilded: Reaper King",
-        "its trigger waits for another Scarecrow you control to enter: the probe's driven moments never put a Scarecrow onto the battlefield, so it does not fire; the person path is the card's enters hook, which asks which permanent to destroy and has no decline (tests/cards_reaper_king.rs)",
-    ),
-    (
-        "karn_gilded: The Mind Stone",
+        "emiel: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
-    ),
-    (
-        "karn_gilded: The Soul Stone",
-        "its upkeep ability exists only once the stone is harnessed ({6}{B}, exiling a creature): the driven moments never harness it, so the trigger does not fire",
     ),
 ];
 

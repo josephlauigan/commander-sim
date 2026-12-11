@@ -215,6 +215,32 @@ fn retired_decks() -> Vec<RawDeck> {
             "WG",
             include_str!("../../../../../decklists/pool/retired/trostani-counters.md"),
         ),
+        // JD's Sheoldred, Gix and Karn, Gilded Guardian decks, retired 2026-12-11 (their cards went to the Ulamog, Mikaeus
+        // and Thraximundar decks, and to the decks that took their physical cards) and out of the simulator the same day:
+        // the card-code and deck-AI tests still seat them with their real lists, in decks.json order (a seat's library is
+        // shuffled from list order), and the deck AI keys on "sheoldred" and "karn_gilded" (their plan files,
+        // data/plans/{sheoldred,gix,karn_gilded}.toml, stay with `retired = true`)
+        listed(
+            "sheoldred",
+            "Sheoldred",
+            "Sheoldred, the Apocalypse",
+            "B",
+            include_str!("../../../../../decklists/pool/retired/sheoldred_drain.md"),
+        ),
+        listed(
+            "gix",
+            "Gix",
+            "Gix, Yawgmoth Praetor",
+            "B",
+            include_str!("../../../../../decklists/pool/retired/gix_discard.md"),
+        ),
+        listed(
+            "karn_gilded",
+            "Karn, Gilded Guardian",
+            "Karn, Gilded Guardian",
+            "WUBRG",
+            include_str!("../../../../../decklists/pool/retired/karn_gilded_artifacts.md"),
+        ),
         // Replaced 2026-12-09 by the Tymna/Esior Replenish list: card-code tests and the plan
         // data/plans/tymna_thrasios_retired.toml seat the old artifact-combo list here.
         RawDeck {

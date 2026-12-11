@@ -59,9 +59,9 @@ fn adv_cali3_every_four_seat_mode_is_refused_by_format_cali_alone() {
         (&["--realism"], "--realism"),
         (&["--fit"], "--fit"),
         (&["--mulligan-oracle", "t6"], "--mulligan-oracle"),
-        (&["--mulligan-oracle", "karn_gilded"], "--mulligan-oracle"),
+        (&["--mulligan-oracle", "karn_reforged"], "--mulligan-oracle"),
         (&["--mulligan-oracle", "t6", "--vs-tier"], "--vs-tier"),
-        (&["--mulligan-oracle", "karn_gilded,t6", "--vs-tier"], "--vs-tier"),
+        (&["--mulligan-oracle", "karn_reforged,t6", "--vs-tier"], "--vs-tier"),
     ];
     for (mode, name) in modes {
         // format first, last, `=` spelling, and with a pool and a quiet flag around it
@@ -102,7 +102,7 @@ fn adv_cali3_four_seat_modes_with_arzakon_never_reach_a_game() {
         &["--mulligan-oracle", "tymna_esior", "--hands", "1"][..],
         &["--mulligan-oracle", "tymna_esior", "--vs-tier", "--hands", "1"][..],
         &["--mulligan-oracle", "t6, tymna_esior", "--vs-tier"][..],
-        &["--mulligan-oracle", " tymna_esior ,karn_gilded"][..],
+        &["--mulligan-oracle", " tymna_esior ,karn_reforged"][..],
         &["--deck", "tymna_esior", "--realism", "--pool", "t5"][..],
         &["--deck", "tymna_esior", "--fit", "--pool", "t5"][..],
     ] {
@@ -133,14 +133,14 @@ fn adv_cali3_format_with_all_decks_is_refused_for_any_format() {
 #[test]
 fn adv_cali3_unknown_format_names() {
     for bad in ["Cali", "CALI", "", " ", "cali ", "commander2", "cali,commander", "1v1", "--quiet", "nowhere"] {
-        let err = rejected(&["--deck", "karn_gilded", "--pool", "t5", "--format", bad, "--games", "1"]);
+        let err = rejected(&["--deck", "karn_reforged", "--pool", "t5", "--format", bad, "--games", "1"]);
         if bad != "--quiet" {
             assert!(err.contains("--format"), "{bad:?}: {err}");
         }
     }
     // missing value, and `=` with nothing after it
-    rejected(&["--deck", "karn_gilded", "--pool", "t5", "--format"]);
-    rejected(&["--deck", "karn_gilded", "--pool", "t5", "--format="]);
+    rejected(&["--deck", "karn_reforged", "--pool", "t5", "--format"]);
+    rejected(&["--deck", "karn_reforged", "--pool", "t5", "--format="]);
     // repeated flag: last one wins or is refused, never a game on a Commander-only mode
     let (code, out, err) = sim(&["--format", "commander", "--format", "cali", "--fit", "--pool", "t5"]);
     assert_eq!(code, 1, "{out}\n{err}");
@@ -157,25 +157,25 @@ fn adv_cali3_a_pool_deck_is_not_a_deck_argument() {
 }
 
 /// goldfish lists at a Cali table: Dack inside `t6` or named, anywhere in the list, refused with the card named; a Cali
-/// deck inside a list at a Commander table is refused naming tymna_esior (and not karn_gilded)
+/// deck inside a list at a Commander table is refused naming tymna_esior (and not karn_reforged)
 #[test]
 fn adv_cali3_goldfish_lists_refuse_what_the_table_does_not_admit() {
     for spec in [
         "t6",
         "dack-fayden-white-stax",
-        "karn_gilded,t6",
+        "karn_reforged,t6",
         "t6,tymna_esior",
         "tymna_esior , dack-fayden-white-stax",
     ] {
         let err = refused(&["--goldfish", spec, "--format", "cali", "--quiet"], &["--goldfish:", "Tabernacle"]);
         assert!(err.contains("dack-fayden-white-stax"), "{spec}: {err}");
     }
-    for spec in ["karn_gilded,tymna_esior", "tymna_esior,karn_gilded", "t6,tymna_esior,karn_gilded"] {
+    for spec in ["karn_reforged,tymna_esior", "tymna_esior,karn_reforged", "t6,tymna_esior,karn_reforged"] {
         let err = refused(
             &["--goldfish", spec, "--format", "commander", "--quiet"],
             &["--goldfish: tymna_esior", "Cali Commander"],
         );
-        assert!(!err.contains("karn_gilded cannot"), "{spec}: {err}");
+        assert!(!err.contains("karn_reforged cannot"), "{spec}: {err}");
     }
     // unknown keys are still refused with the key list
     refused(&["--goldfish", "tymna_esior,nothing", "--quiet"], &["nothing"]);
@@ -205,7 +205,7 @@ fn adv_cali3_searchtest_and_swaptest_refusals_before_a_game() {
 #[test]
 fn adv_cali3_cards_listing_is_not_affected_by_format() {
     for f in ["cali", "commander"] {
-        let (code, out, err) = sim(&["--deck", "karn_gilded", "--cards", "--format", f]);
+        let (code, out, err) = sim(&["--deck", "karn_reforged", "--cards", "--format", f]);
         assert_eq!(code, 0, "{f}\n{out}\n{err}");
     }
     // the coverage / model listing of a Cali deck at its own table is refused only when it would seat the deck wrongly

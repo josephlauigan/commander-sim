@@ -951,11 +951,11 @@ mod tier_tests {
     #[test]
     fn a_tier_outside_is_refused_unless_any_tier() {
         let own = v(&["t4", "t5"]);
-        let e = select_tiers("karn_gilded", &own, "t1", false).unwrap_err();
-        assert!(e.contains("karn_gilded") && e.contains("t4, t5") && e.contains("--any-tier"), "{e}");
-        assert_eq!(select_tiers("karn_gilded", &own, "t1", true).unwrap(), v(&["t1"]));
+        let e = select_tiers("karn_reforged", &own, "t1", false).unwrap_err();
+        assert!(e.contains("karn_reforged") && e.contains("t4, t5") && e.contains("--any-tier"), "{e}");
+        assert_eq!(select_tiers("karn_reforged", &own, "t1", true).unwrap(), v(&["t1"]));
         // --any-tier with all: every tier
-        assert_eq!(select_tiers("karn_gilded", &own, "all", true).unwrap().len(), 7);
+        assert_eq!(select_tiers("karn_reforged", &own, "all", true).unwrap().len(), 7);
     }
 
     #[test]
@@ -971,14 +971,14 @@ mod tier_tests {
         let root = crate::decks::root().unwrap();
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
         let want: [(&str, &[&str], Option<&str>); 8] = [
-            ("sheoldred", &["t3", "t4"], None), // JD 10/18 bands: 1 t5, 2 t3-t4, 3 t3, 4 t1-t3
+            ("ulamog", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("emet_selch", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("scion", &["t5"], None),
-            ("karn_gilded", &["t4", "t5"], None), // JD 11/24: replaces yshtola (t5) and yoshimaru (t4-t5)
+            ("thraximundar", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
             ("karn_reforged", &["t4", "t5"], None),
             ("emiel", &["t4", "t5"], None),
-            ("gix", &["t4", "t5"], None),
+            ("mikaeus", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {
@@ -1036,7 +1036,7 @@ mod tier_tests {
             e.contains("tymna_esior cannot be played at a Commander table") && e.contains("Cali Commander"),
             "{e}"
         );
-        assert_eq!(deck_tiers(&sim, "karn_gilded").unwrap(), v(&["t4", "t5"]));
+        assert_eq!(deck_tiers(&sim, "karn_reforged").unwrap(), v(&["t4", "t5"]));
         assert!(
             select_tiers("tymna_esior", &v(&["t5", "t6"]), "t6", false).is_ok(),
             "the tier rule alone is unchanged"
@@ -1048,13 +1048,13 @@ mod tier_tests {
     fn all_decks_skips_the_deck_and_keeps_the_others_tiers() {
         let sim = sim();
         let want = vec![
-            ("sheoldred".to_string(), v(&["t3", "t4"])),
+            ("ulamog".to_string(), v(&["t4", "t5"])),
             ("emet_selch".to_string(), v(&["t3", "t4"])),
             ("scion".to_string(), v(&["t5"])),
-            ("karn_gilded".to_string(), v(&["t4", "t5"])),
+            ("thraximundar".to_string(), v(&["t3", "t4"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("emiel".to_string(), v(&["t4", "t5"])),
-            ("gix".to_string(), v(&["t4", "t5"])),
+            ("mikaeus".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
@@ -1066,14 +1066,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["scion", "karn_gilded", "karn_reforged", "emiel", "gix"]
+            ["ulamog", "scion", "karn_reforged", "emiel", "mikaeus"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["sheoldred", "emet_selch", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"]
+            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "mikaeus"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);
@@ -1107,6 +1107,6 @@ mod tier_tests {
             sim.pool.iter().filter(|d| sim.engine.admits(&d.key, "cali").is_err()).map(|d| d.key.as_str()).collect();
         assert_eq!(kept_out, ["dack-fayden-white-stax"]);
         assert!(sim.engine.admits("tymna_esior", "commander").is_err());
-        assert!(sim.engine.admits("karn_gilded", "nowhere").is_err());
+        assert!(sim.engine.admits("karn_reforged", "nowhere").is_err());
     }
 }

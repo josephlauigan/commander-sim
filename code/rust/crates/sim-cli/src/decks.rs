@@ -11,19 +11,19 @@ use std::path::{Path, PathBuf};
 
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
 pub const FILES: [(&str, &str, &str); 8] = [
-    ("sheoldred", "JD", "sheoldred_drain.md"),
+    ("ulamog", "JD", "ulamog_eldrazi.md"),
     ("emet_selch", "JD", "emet_selch_spells.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
-    ("karn_gilded", "JD", "karn_gilded_artifacts.md"),
+    ("thraximundar", "JD", "thraximundar_edicts.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
-    ("gix", "JD", "gix_discard.md"),
+    ("mikaeus", "JD", "mikaeus_aristocrats.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["sheoldred", "emet_selch", "tymna_esior", "scion", "karn_gilded", "karn_reforged", "emiel", "gix"];
+    ["ulamog", "emet_selch", "tymna_esior", "scion", "thraximundar", "karn_reforged", "emiel", "mikaeus"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 

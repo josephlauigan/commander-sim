@@ -28,6 +28,14 @@ const PAIRS: &[(&str, &str)] = &[
     ("Elder Gargaroth", "Ultima"),
 ];
 
+// The four-deck reshuffle of 2026-12-11 changed three more cards of the live Emiel list (out, in) and made Akroma's Will a
+// same-card proxy-to-have mark: they apply after the pairs above, to the same frozen baseline.
+const PLACEMENTS: &[(&str, &str)] = &[
+    ("Swords to Plowshares", "Path to Exile"),
+    ("Arcane Signet", "The Mind Stone"),
+    ("Green Sun's Zenith", "Birthing Pod"),
+];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -158,6 +166,10 @@ fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
         assert_eq!(expected.remove(out), Some(1), "approved cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "new card {incoming}");
     }
+    for &(out, incoming) in PLACEMENTS {
+        assert_eq!(expected.remove(out), Some(1), "placement cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "placement card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     assert_eq!(d.commander, "Emiel the Blessed");
@@ -167,7 +179,7 @@ fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
 #[test]
 fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
     let c = cache();
-    for &(_, name) in PAIRS {
+    for &(_, name) in PAIRS.iter().chain(PLACEMENTS) {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
         assert!(
@@ -261,6 +273,11 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         };
         assert_eq!(recorded.get(n), Some(&want), "{n}");
     }
+    // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
+    // in the list, is now his copy too
+    for n in ["Path to Exile", "The Mind Stone", "Birthing Pod", "Akroma's Will"] {
+        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
+    }
     assert!(include_str!("../../../../data/printings/emiel.txt").contains("1 Badgermole Cub (tla) 167"));
     assert!(text.contains("PROVISIONAL: JD has not confirmed ownership of the incoming cards (2026-12-08)"));
     for line in
@@ -345,23 +362,22 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     for n in ["Song of the Dryads", "Ultima"] {
         assert_eq!(d.cards.iter().filter(|x| x.as_str() == n).count(), 1, "{n}");
     }
-    for n in ["Elder Gargaroth", "Path to Exile"] {
-        assert!(!d.cards.iter().any(|x| x == n), "{n} left the list");
-    }
+    // Path to Exile came back on 2026-12-11 (for Swords to Plowshares): it is in the list and the guide again
+    assert!(!d.cards.iter().any(|x| x == "Elder Gargaroth"), "Elder Gargaroth left the list");
+    assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
     let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (8):**");
-    assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima"));
-    assert!(!removal.contains("Path to Exile"));
+    assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
     let value = bullet("- **Value and bodies (11):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
         guide.contains("**Creatures (30).**")
-            && guide.contains("**Sorceries (8).**")
+            && guide.contains("**Sorceries (7).**")
             && guide.contains("**Instants (10).**")
     );
     assert!(guide.contains("**Enchantments (12).**"));
-    assert!(!guide.contains("Elder Gargaroth") && !guide.contains("Path to Exile"));
+    assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
     let cards: Value = serde_json::from_str(&std::fs::read_to_string(data_dir().join("cards.json")).unwrap()).unwrap();
     let rows = cards.as_array().unwrap_or_else(|| cards["cards"].as_array().unwrap());
