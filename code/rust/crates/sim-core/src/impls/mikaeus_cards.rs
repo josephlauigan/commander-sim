@@ -172,14 +172,16 @@ fn dread_land(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// it resolves (CR 608.2b: with it gone the whole mode does nothing, the 2 life included). The 2 damage is Dread
 /// Presence's even when it has left the battlefield by then (its last known information).
 fn dread_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    // only a land (one of this card's own queued triggers, or a token land copy's `Etb`); no other permanent's entering
-    if !g.player(p).lands.contains(&m) {
-        return Ok(());
-    }
-    if g.perm(m).token && (p != g.perm(src).owner || m.0 <= src.0 || !is_swamp(g, m)) {
-        return Ok(());
-    }
+    // only a land (one of this card's own queued triggers, or a token land copy's `Etb`), under its controller's control
+    // and newer than Dread Presence: what cannot change after the event. A token land copy is judged now, as its own
+    // `Etb` trigger is handled; the others were judged as they entered (`dread_land`).
     let o = crate::engine::hooks::trigger_controller(g, src);
+    if !g.player(p).lands.contains(&m) || p != o || m.0 <= src.0 {
+        return Ok(());
+    }
+    if g.perm(m).token && !is_swamp(g, m) {
+        return Ok(());
+    }
     let cands = |g: &Game| choice::any_target(g, o, Some(src));
     let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, o, Some(src), t);
     let slots = [Slot::one("Dread Presence: 2 damage to which target?", &cands, &legal).in_mode(1)];

@@ -287,13 +287,17 @@ fn the_sacrifice_is_a_sacrifice_and_a_gone_artifact_does_not_stop_the_payment() 
     let mut g = tbl();
     let pr = perm(&mut g, P0, PRIEST);
     let art = perm(&mut g, P0, "Lightning Greaves");
-    let u = mana::mana_units(&g, P0, false);
-    assert_eq!(u.len(), 1);
+    let other = perm(&mut g, P0, "Sword of Feast and Famine");
+    let u: Vec<_> = mana::mana_units(&g, P0, false);
+    assert_eq!(u.len(), 1, "one unit: the cheapest spare artifact");
     // a trigger during the payment took the artifact first: the mana is made all the same, nothing more is sacrificed
     sim_core::engine::zones::die(&mut g, art, "destroy").unwrap();
+    g.mana_spent = 0;
     mana::spend_unit(&mut g, P0, u[0], 2, "B").unwrap();
     assert!(g.perm(pr).tapped);
     assert!(!g.perm(art).on_bf);
+    assert_eq!(g.mana_spent, 2, "the two {{B}} were made and spent");
+    assert!(g.perm(other).on_bf, "no other artifact was sacrificed in its place");
 }
 
 #[test]

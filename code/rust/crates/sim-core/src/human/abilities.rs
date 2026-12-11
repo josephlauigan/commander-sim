@@ -858,8 +858,12 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     let mut copy_targets: Vec<Option<CardId>> = vec![];
     let mut auto = None;
     if rings > 0 {
-        // {1}{B} for the ability and {2} for each copy
-        let affordable = (1..=rings).take_while(|&k| mana::cost_problem(g, p, 1 + 2 * k as u32, "B").is_none()).count();
+        // {1}{B} for the ability and {2} for each copy: from the pool and the untapped sources (Rings' payment taps
+        // them), not the Stronghold itself, which the ability taps
+        g.perm_mut(l).tapped = true;
+        let spare = mana::available(g, p);
+        g.perm_mut(l).tapped = false;
+        let affordable = (spare.saturating_sub(2) / 2).min(rings as u32) as usize;
         let copy = affordable > 0
             && super::choices::yes_no(
                 g,

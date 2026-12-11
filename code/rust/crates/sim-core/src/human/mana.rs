@@ -767,8 +767,12 @@ fn pay_cost_inner(
     {
         return Ok(false);
     }
-    // the automatic tapping pays what it can; a sacrifice for mana (Priest of Yawgmoth) is the person's own choice
-    if !tap_to_pay(g, p, generic, pips)? && !sacrifice_to_pay(g, p, generic, pips, what)? {
+    // a sacrifice for mana (Priest of Yawgmoth) is the person's own choice: asked before any land is tapped, and only
+    // when the automatic tapping could not pay without it
+    if !can_tap_inner(g, p, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
+        return Ok(false);
+    }
+    if !tap_to_pay(g, p, generic, pips)? {
         return Ok(false);
     }
     let mut pool = std::mem::take(&mut g.player_mut(p).pool);
@@ -781,12 +785,13 @@ fn pay_cost_inner(
     Ok(true)
 }
 
-/// A payment the automatic tapping could not finish: the person may sacrifice for mana (Priest of Yawgmoth: it is never
-/// done for them, CR 605.3a lets them activate it as they are asked to pay). Each sacrifice is a question they may
-/// refuse. True if the pool pays in the end; whatever was tapped stays in it.
-fn sacrifice_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
+/// A payment the automatic tapping could not finish alone: the person may sacrifice for mana (Priest of Yawgmoth: it is
+/// never done for them, CR 605.3a lets them activate it as they are asked to pay), one question for each sacrifice, until
+/// the automatic tapping can pay the rest. Nothing is tapped for the payment yet, so a refusal (false) leaves the lands
+/// as they were; the mana of a sacrifice already made stays in the pool.
+fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
     for _ in 0..64 {
-        if pool_can_pay(g, p, generic, pips) {
+        if can_tap_inner(g, p, generic, pips, false) {
             return Ok(true);
         }
         let srcs: Vec<SourceInfo> =
@@ -805,7 +810,7 @@ fn sacrifice_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &
             return Ok(false);
         }
     }
-    Ok(pool_can_pay(g, p, generic, pips))
+    Ok(can_tap_inner(g, p, generic, pips, false))
 }
 
 /// Whether the automatic tapping policy can pay, without tapping sources or spending mana (a sacrifice is never part

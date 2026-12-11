@@ -139,6 +139,51 @@ fn a_rings_of_brighthearth_copy_chooses_a_new_card_and_both_go_on_top() {
     assert_eq!(lib[lib.len() - 2], b, "the copy's card is under it");
 }
 
+#[test]
+fn the_rings_question_counts_untapped_swamps_for_the_two_mana_of_the_copy() {
+    // the pool holds exactly {1}{B}; the {2} for the copy can only come from two untapped Swamps
+    let (mut g, l, a, b) = stronghold_board();
+    perm(&mut g, P0, "Rings of Brighthearth");
+    let swamps = lands(&mut g, P0, "Swamp", 2, false);
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        if r.prompt.starts_with("Rings of Brighthearth: pay") {
+            return Answer::Pick(0);
+        }
+        if r.kind == "target" {
+            let want = if r.prompt.contains("(copy)") { "Llanowar" } else { "Sheoldred" };
+            return Answer::Pick(r.choices.iter().position(|c| c.contains(want)).unwrap());
+        }
+        Answer::Decline
+    }));
+    g.humans.add(P0, h.clone());
+    assert_eq!(use_stronghold(&mut g, l), None);
+    assert!(h.asked().iter().any(|r| r.prompt.starts_with("Rings of Brighthearth: pay")), "Rings was offered");
+    assert!(swamps.iter().all(|&s| g.perm(s).tapped), "the two Swamps paid for the copy");
+    let lib = &g.player(P0).library;
+    assert_eq!((lib[lib.len() - 1], lib[lib.len() - 2]), (a, b), "both resolved");
+}
+
+#[test]
+fn the_rings_question_is_not_asked_when_the_copy_cannot_be_paid() {
+    let (mut g, l, _a, _b) = stronghold_board();
+    perm(&mut g, P0, "Rings of Brighthearth");
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        if r.kind == "target" {
+            return Answer::Pick(0);
+        }
+        Answer::Decline
+    }));
+    g.humans.add(P0, h.clone());
+    assert_eq!(use_stronghold(&mut g, l), None);
+    assert!(h.asked().iter().all(|r| !r.prompt.starts_with("Rings of Brighthearth")), "nothing to pay it with");
+}
+
 // ================================================================== Dread Presence
 /// a person who answers the mode question with the mode whose text contains `mode` and the target question with the
 /// choice whose text contains `target`
