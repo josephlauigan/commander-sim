@@ -51,7 +51,7 @@ Deck document: `decklists/pool/retired/gix_discard.md`.
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
 - **Engine status of the list (`code/scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
-  Full: Varragoth, Bloodsky Sire (Partial); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Recurring Nightmare (Unmodeled: a Scryfall stub record, its ability unparsed); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
+  Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled; Full since the Mikaeus cards PR, see the Mikaeus section); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Recurring Nightmare (Unmodeled: a Scryfall stub record, its ability unparsed); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
 - **Varragoth, Bloodsky Sire is Partial (body only).** His record in `code/data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
 - **Liliana, the Last Hope is Full (PR #456):** her +1 (-2/-1
