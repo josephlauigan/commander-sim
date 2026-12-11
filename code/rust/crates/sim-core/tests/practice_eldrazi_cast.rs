@@ -261,6 +261,26 @@ fn person_hunger_two_targets() {
 }
 
 #[test]
+fn person_hunger_with_one_legal_target_is_not_asked() {
+    // MUTATION: a slot of one target (the trigger would then exist with a single target)
+    let mut g = tbl();
+    for q in [P0, P1, P2, PlayerId(3)] {
+        g.player_mut(q).perms.clear();
+        g.player_mut(q).lands.clear();
+    }
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let h = person(&mut g, P0, |r| if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) });
+    let u = hand(&mut g, P0, &[HUNGER])[0];
+    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    assert!(
+        h.asked().iter().all(|r| !r.prompt.starts_with("Ulamog, the Ceaseless Hunger:")),
+        "one legal target is not enough for exactly two: {:?}",
+        prompts(&h)
+    );
+    assert!(on(&g, ring), "{:?}", g.log);
+}
+
+#[test]
 fn person_hunger_has_no_way_to_stop_at_one_target() {
     // neither prompt offers a way out ("no (more) targets", "done", "cancel"): an answer that tries to leave is not taken, and
     // the person is left with two targets

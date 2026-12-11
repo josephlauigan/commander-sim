@@ -90,20 +90,40 @@ fn best_player(xs: &[PlayerId], key: impl Fn(PlayerId) -> (f64, f64)) -> Option<
     best.map(|b| b.0)
 }
 
+/// card `c` goes to q's exile, or, if it is q's commander, to the command zone instead (CR 903.9a): a person who owns it is
+/// asked, an AI seat always takes the command zone. The caller has already taken it out of the zone it came from.
+fn exile_or_command_zone(g: &mut Game, q: PlayerId, c: CardId) -> Res {
+    if g.player(q).is_commander(c) {
+        let to_zone = if crate::human::is_human(g, q) {
+            let prompt = format!("{}: put it into the command zone instead of exile?", g.db.get(c).name);
+            crate::human::choices::yes_no(g, q, &prompt)?
+        } else {
+            true
+        };
+        if to_zone {
+            g.player_mut(q).set_cmd_zone(c, true);
+            return Ok(());
+        }
+    }
+    g.player_mut(q).exile.push(c);
+    Ok(())
+}
+
 /// take the top `n` cards of q's library (fewer when it has fewer) as one batch, top card first, and put each into q's
-/// exile, face up (the top of a library is the end of the `Vec`). Not a mill: nothing reaches a graveyard.
-fn exile_top(g: &mut Game, q: PlayerId, n: usize) -> Vec<CardId> {
+/// exile, face up (the top of a library is the end of the `Vec`); a commander card goes to the command zone as it is
+/// exiled (`exile_or_command_zone`). Not a mill: nothing reaches a graveyard.
+fn exile_top(g: &mut Game, q: PlayerId, n: usize) -> Res<Vec<CardId>> {
     let lib = &mut g.player_mut(q).library;
     let at = lib.len().saturating_sub(n);
     let batch: Vec<CardId> = lib[at..].iter().rev().copied().collect();
     lib.truncate(at);
     for &c in &batch {
-        g.player_mut(q).exile.push(c);
+        exile_or_command_zone(g, q, c)?;
     }
     if !batch.is_empty() {
         crate::impls::bulk_white::note_card_exiled(g, q);
     }
-    batch
+    Ok(batch)
 }
 
 fn names_of(g: &Game, cs: &[CardId]) -> String {
@@ -204,7 +224,11 @@ fn tks_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let pick = if crate::human::is_human(g, o) {
         let labels: Vec<String> = nonland.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-        let prompt = format!("{TKS}: exile which nonland card from {}'s hand?", g.player(q).name);
+        let prompt = format!(
+            "{TKS}: exile which nonland card from {}'s hand? Their whole hand: {}",
+            g.player(q).name,
+            names_of(g, &hand)
+        );
         nonland[crate::human::choices::choose_one(g, o, "card", &prompt, &labels)?]
     } else {
         match tks_card_pick(g, q, &nonland) {
@@ -217,11 +241,7 @@ fn tks_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let pl = g.player_mut(q);
     let Some(i) = pl.hand.iter().position(|&x| x == pick) else { return Ok(()) };
     pl.hand.remove(i);
-    if pl.is_commander(pick) {
-        pl.set_cmd_zone(pick, true); // a commander may go to the command zone instead (CR 903.9a)
-    } else {
-        pl.exile.push(pick);
-    }
+    exile_or_command_zone(g, q, pick)?; // a commander may go to the command zone instead (CR 903.9a)
     crate::impls::bulk_white::note_card_exiled(g, q);
     crate::glog!(g, "    {TKS} exiles {} from {}'s hand", g.db.get(pick).name, g.player(q).name);
     Ok(())
@@ -229,8 +249,8 @@ fn tks_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// "When this creature leaves the battlefield, target opponent draws a card."
 fn tks_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
-    if m != src {
-        return Ok(());
+    if m != src || g.perm(src).neutered {
+        return Ok(()); // abilities off (Humility, face down): no trigger (the engine's leaves dispatch does not look)
     }
     let o = trigger_controller(g, src);
     let cands = |g: &Game| choice::players_where(g, o, &|_, q| q != o);
@@ -282,7 +302,7 @@ fn sower_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if g.over || !g.player(q).alive {
         return Ok(());
     }
-    let batch = exile_top(g, q, SOWER_EXILE);
+    let batch = exile_top(g, q, SOWER_EXILE)?;
     crate::glog!(
         g,
         "    {} exiles the top {} cards of their library: {}",
@@ -354,8 +374,8 @@ pub fn reshaper_wants(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// controller's (a stolen Reshaper reveals its controller's), after the window; a card that is not put onto the battlefield
 /// goes to the hand.
 fn reshaper_dies(g: &mut Game, src: Src, m: PermId, _cause: crate::sym::Sym) -> Res {
-    if m != src {
-        return Ok(());
+    if m != src || g.perm(src).neutered {
+        return Ok(()); // abilities off (Humility, face down): no trigger (the engine's dies dispatch does not look)
     }
     let p = trigger_controller(g, src);
     if !trigger_window(
@@ -474,21 +494,45 @@ fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     else {
         return Ok(());
     };
-    for t in ch.perms(0) {
+    let targets: Vec<PermId> = ch.perms(0).into_iter().filter(|&t| g.perm(t).on_bf).collect();
+    // Ward counters the whole trigger, not one target's part of it (CR 702.21a): every ward on an opponent's target is paid
+    // first, in target order, and the first one left unpaid ends the trigger with nothing exiled
+    for &t in &targets {
+        if g.perm(t).owner != p && !crate::engine::ward::pay_ward(g, p, t)? {
+            crate::glog!(g, "    {HUNGER}: the trigger is countered, nothing is exiled");
+            g.bf_ver += 1;
+            return crate::engine::life::check_state(g);
+        }
+    }
+    for t in targets {
         if !g.perm(t).on_bf {
             continue;
         }
         let q = g.perm(t).owner;
         crate::glog!(g, "    {HUNGER}: exile {} ({})", g.perm(t).name, g.player(q).name);
-        if q != p {
-            crate::impls::yoshimaru_p7::exile_target(g, p, t, Some(c))?;
-        } else if crate::impls::yoshimaru_p7::in_lands(g, t) {
+        if crate::impls::yoshimaru_p7::in_lands(g, t) {
+            // a land: its owner has no protection response to it
             crate::impls::yoshimaru_p7::exile_land(g, t)?;
-        } else {
-            crate::impls::t6_copies::image_targeted(g, t)?;
-            if g.perm(t).on_bf {
-                crate::engine::removal::apply_removal_rest(g, Some(p), t, crate::sym::intern("exile"), Some(c))?;
-            }
+            continue;
+        }
+        // a permanent: becomes the target of an opponent's ability, may be protected, then exiled. This is an ability, not a
+        // spell, so it passes no spell (Terror of the Peaks taxes spells, and `removal_taxes` runs only for one); the wards
+        // are already paid, so the removal runs with no actor
+        if q != p {
+            crate::impls::bites::becomes_target(g, t, p)?;
+            crate::impls::green_cards::becomes_target(g, t, p)?;
+        }
+        if crate::impls::t6_copies::image_targeted(g, t)? && !g.perm(t).on_bf {
+            continue;
+        }
+        let exile = crate::sym::intern("exile");
+        if q != p && crate::ai::protect_response(g, q, t, exile, Some(p), Some(c))? {
+            crate::glog!(g, "    {} protects {}", g.player(q).name, g.perm(t).name);
+            continue;
+        }
+        if g.perm(t).on_bf {
+            crate::t6stats::removal_hit(g, p, None, q);
+            crate::engine::removal::apply_removal_rest(g, None, t, exile, None)?;
         }
     }
     g.bf_ver += 1;
@@ -515,7 +559,7 @@ fn hunger_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerI
     if g.over || !g.player(q).alive {
         return Ok(vec![]);
     }
-    let batch = exile_top(g, q, HUNGER_ATK_EXILE);
+    let batch = exile_top(g, q, HUNGER_ATK_EXILE)?;
     crate::glog!(g, "    {} exiles the top {} cards of their library ({HUNGER})", g.player(q).name, batch.len());
     Ok(vec![])
 }
