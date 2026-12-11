@@ -215,7 +215,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Yoshimaru/Tymna is W/B; Sheoldred is mono-B).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Thraximundar is U/B/R; Ulamog and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

@@ -288,7 +288,8 @@ Deck document: `decklists/JD/ulamog_eldrazi.md`.
 
 - **Simulator:** deck key `ulamog` (tiers t4 and t5); plan file `code/data/plans/ulamog.toml` (not written: engine work comes later); findings in `documents/audit/ulamog/FINDINGS.md`. No sims have been run.
 - **Engine status of the list (`code/scripts/cardgen audit --mine`, 2026-12-11).** Of the 84 unique cards, 26 are below Full. Approximate: Desolation Twin, Eldrazi Monument, Ur-Golem's Eye, Void Winnower. Full-auto: Ulamog's Dreadsire. Partial: Artisan of Kozilek, Conduit of Ruin, Emrakul, the Promised End, Endbringer, Eye of Ugin (land utility ignored), Forsaken Monument, It That Betrays, Kozilek, Butcher of Truth, Kozilek, the Great Distortion, Matter Reshaper, Oblivion Sower, Reality Smasher, Spawnsire of Ulamog, Thought-Knot Seer, Ulamog's Crusher, Ulamog, the Ceaseless Hunger, Ulamog, the Defiler, Ulamog, the Infinite Gyre, Warping Wail, Zhulodok, Void Gorger. Unmodeled: Mind's Eye. Most Eldrazi are body-only, so a paired sim cannot measure their cast triggers or annihilator; these are engine facts and not part of any card verdict.
-- **Open gaps (Commit C):** the cast triggers and annihilator of the Eldrazi, Eye of Ugin's cost reduction and tutor, Conduit of Ruin's reduction, Forsaken Monument's extra {C}, and Mind's Eye. Census and probe allow rows hold them until they are built.
+- **Open gaps (Commit C):** the cast triggers and annihilator of the Eldrazi, Eye of Ugin's cost reduction and tutor, Conduit of Ruin's reduction, Forsaken Monument's extra {C}, and Mind's Eye. Census and probe allow rows hold them until they are built; all open for JD (not accepted).
+- **Eldrazi Temple and Shrine of the Forsaken Gods (record says Full, mana only):** the mana restriction (Temple's {C}{C} pays only for colourless Eldrazi spells and abilities; Shrine's pays only for colourless spells and needs seven or more lands) is not modelled; the record taps for unrestricted {C}{C}. Open for JD (not accepted).
 
 ## Thraximundar
 
@@ -296,6 +297,7 @@ Deck document: `decklists/JD/thraximundar_edicts.md`.
 
 - **Simulator:** deck key `thraximundar` (tiers t3 and t4; the key was the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/thraximundar.toml` (not written: engine work comes later); findings in `documents/audit/thraximundar/FINDINGS.md`. No sims have been run.
 - **Engine status of the list (2026-12-11).** Of the 83 unique cards, 17 are below Full. Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages. Unmodeled: Exhume.
+- **Open gaps (Commit C):** Chainer's Edict, Diabolic Edict and Cornered by Black Mages do not ask a person for the target player or opponent; The other probe rows are listed in the census and probe allow rows. Open for JD (not accepted).
 
 ## Mikaeus
 
@@ -304,3 +306,4 @@ Deck document: `decklists/JD/mikaeus_aristocrats.md`.
 - **Simulator:** deck key `mikaeus` (tiers t4 and t5; `allow_banned = ["Recurring Nightmare"]`); plan file `code/data/plans/mikaeus.toml` (not written: engine work comes later); findings in `documents/audit/mikaeus/FINDINGS.md`. No sims have been run.
 - **Engine status of the list (2026-12-11).** Of the 79 unique cards, 11 are below Full. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. Full-auto: Dark Ritual, Pitiless Plunderer. Partial: Dread Presence, The Black Gate, Volrath's Stronghold. Unmodeled: Feign Death, Recurring Nightmare.
 - **Recurring Nightmare (Unmodeled, accepted by JD 2026-12-09 for Gix and 2026-12-11 for Mikaeus):** the activated ability is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar (CM-nightmare in `documents/engine-limits.md`). The Rule 0 line lives in the guide.
+- **Open gaps (Commit C):** the Spellbook combos Gravecrawler + Pitiless Plunderer + Viscera Seer and + Carrion Feeder have no catalogue line; Recurring Nightmare has no person activation and no trigger-probe moment (Unmodeled); Dread Presence's Swamp trigger is not exercised by the census fixture. Open for JD (not accepted).

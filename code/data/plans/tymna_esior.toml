@@ -105,16 +105,16 @@ protects = ["commander", "The One Ring"]
 [sets]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
 engines = ["The One Ring", "Mystic Remora"]
-enchantments = ["Cemetery Tampering", "Court of Cunning", "Court of Grace", "Doomwake Giant", "Elspeth Conquers Death",
-    "Enduring Innocence", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
+enchantments = ["Cemetery Tampering", "Court of Cunning", "Court of Grace", "Dance of the Dead", "Doomwake Giant", "Elspeth Conquers Death",
+    "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
     "Overlord of the Balemurk", "Overlord of the Floodpits", "Overlord of the Mistmoors", "Polluted Cistern // Dim Oubliette",
     "Ripples of Undeath", "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
-    "Tymaret Calls the Dead", "Underworld Coinsmith"]
+    "Teleportation Circle", "Tymaret Calls the Dead", "Underworld Coinsmith"]
 pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
-    "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
+    "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion", "Teleportation Circle"]
 
 [mulligan]
 fast_mana = true
