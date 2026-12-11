@@ -26,6 +26,7 @@ Decimate | [fixture] Extra opposing Elesh body changes AI choices or their bookk
 Defy Death | [fixture] This nonpermanent control returns Grave Titan, whose Zombie ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Dragon Tempest | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control with flying enters, it gains haste until end of turn.
 Dragon's Hoard | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a Dragon you control enters, put a gold counter on this artifact.
+Dread Presence | [fixture] No Swamp enters after this permanent is installed; its Swamp-landfall trigger is not exercised, so neither Elesh suppression nor doubling of it is observed (open: not tested, not accepted).
 Druid Class | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Duress | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Elas il-Kor, Sadistic Pilgrim | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, you gain 1 life.
