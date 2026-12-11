@@ -622,6 +622,22 @@ fn token_copy_of_kozilek_dying_under_hushbringer_still_shuffles() {
 }
 
 #[test]
+fn token_copy_of_darksteel_is_replaced_and_still_shuffles_its_owners_library() {
+    // the replacement applies to a token too: it never reaches a graveyard, and "shuffle it into its owner's library"
+    // still shuffles that library (the token ceases to exist there)
+    let mut g = tbl();
+    let d = perm(&mut g, P0, "Darksteel Colossus");
+    let t = zones::token_copy_of(&mut g, P1, d, &[]).unwrap()[0];
+    fill_gy(&mut g, P1, 2);
+    let (lib, rng) = (g.player(P1).library.clone(), g.rng.clone());
+    zones::die(&mut g, t, "sac").unwrap();
+    assert!(!g.perm(t).on_bf);
+    assert_eq!(g.player(P1).gy.len(), 2, "no graveyard arrival: {:?}", g.log);
+    assert_eq!(g.player(P1).library.len(), lib.len(), "the token is not a card: nothing is added to the library");
+    assert_ne!(g.rng, rng, "the library was shuffled");
+}
+
+#[test]
 fn legend_rule_on_a_second_kozilek_shuffles() {
     let mut g = tbl();
     let k = perm(&mut g, P0, KOZILEK);
