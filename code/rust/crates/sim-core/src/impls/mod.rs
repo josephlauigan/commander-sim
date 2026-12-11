@@ -63,6 +63,7 @@ pub mod lili_last_hope; // --- marchesa (2026-12-03): Liliana, the Last Hope
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_cards; // --- mikaeus: Volrath's Stronghold, Dread Presence, Priest of Yawgmoth
+pub mod mikaeus_recursion; // --- mikaeus: Recurring Nightmare, Feign Death
 pub mod mikaeus_trisk; // --- Mikaeus + Triskelion in the combo catalogue (Sephiroth's loop 0, read for any deck)
 pub mod mine;
 pub mod model_gaps_a2; // --- model-gaps-a2: Lotho and the other cards the audit rated below Full
@@ -301,6 +302,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     near_death::register(&mut r, db)?; // --- tymna_thrasios: Near-Death Experience (scaffold)
     triskaidekaphile::register(&mut r, db)?; // --- tymna_thrasios: Triskaidekaphile (scaffold)
     mikaeus_cards::register(&mut r, db)?; // --- mikaeus: Volrath's Stronghold, Dread Presence
+    mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)
