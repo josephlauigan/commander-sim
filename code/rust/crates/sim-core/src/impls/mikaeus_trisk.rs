@@ -10,7 +10,10 @@
 //! it). The Nightmare returns Priest of Gix (BBB) in place of a nontoken creature X; Pawn of Ulamog makes a Spawn when X
 //! dies and Ashnod's Altar turns it into {C}{C}; the Nightmare is cast again ({2}{B}), returns X in place of Priest, and
 //! the next pair starts. A pair makes 3 + 2 + 2 mana and costs 3 + 3, so it is one mana ahead: the loop runs as long as
-//! the player likes, and with a death payoff out (or Gray Merchant of Asphodel as the returned creature) it kills.
+//! the player likes only while that holds at today's prices (`loop_pays_for_itself`: a tax like Thalia's makes it finite,
+//! and the line is not read), with Priest, X and the Nightmare all the player's own cards (a borrowed card goes to its
+//! owner's graveyard or hand, where the next half could not use it), and with a death payoff out (or Gray Merchant of
+//! Asphodel as the returned creature) it kills.
 //!   - Played step by step the loop would spend 6-10 work ticks a pair for 30-60 pairs, so the AI plays it as a
 //!     catalogue line: the first activation is real (`nightmare_loop_first`: the target is chosen before the costs, the
 //!     opponents may answer the ability and the graveyard), then the recast (one Spawn into the Altar, the Nightmare
@@ -72,6 +75,22 @@ const PAWN: &str = "Pawn of Ulamog";
 const ALTAR: &str = "Ashnod's Altar";
 const GRAY_MERCHANT: &str = "Gray Merchant of Asphodel";
 
+/// mana a pair makes: Priest of Gix's {B}{B}{B} when it enters, and two sacrifices (X, then Priest), each of which Pawn
+/// of Ulamog turns into a Spawn that Ashnod's Altar turns into {C}{C}
+const LOOP_PRIEST_MANA: u32 = 3;
+const LOOP_ALTAR_MANA: u32 = 2;
+const LOOP_SACRIFICES_PER_PAIR: u32 = 2;
+/// a pair casts the Nightmare once for each half
+const LOOP_RECASTS_PER_PAIR: u32 = 2;
+
+/// does a pair make at least as much mana as its recasts cost, at today's prices (a tax such as Thalia's makes the line
+/// finite: it runs out of mana, not of pairs)? `nm` is the Nightmare on the battlefield.
+fn loop_pays_for_itself(g: &Game, p: PlayerId, nm: PermId) -> bool {
+    let (generic, pips) = cost_of(g, p, g.perm(nm).card());
+    let cost = (generic + pips.chars().count() as u32) * LOOP_RECASTS_PER_PAIR;
+    LOOP_PRIEST_MANA + LOOP_ALTAR_MANA * LOOP_SACRIFICES_PER_PAIR >= cost
+}
+
 /// which half of the loop starts it
 enum Start {
     /// Priest of Gix in the graveyard, `x` on the battlefield: sacrifice x, return Priest
@@ -93,6 +112,7 @@ fn start_in_gy(g: &Game, p: PlayerId, payoff: bool) -> Option<PermId> {
             let x = g.perm(m);
             !x.token
                 && !x.is_cmd
+                && x.orig == p // a borrowed creature goes to its owner's graveyard: this Nightmare could not return it
                 && x.cd.is_some_and(|c| {
                     let d = g.db.get(c);
                     let drains = DRAIN_PAYOFFS.contains(&&*d.name) || d.tag(Tag::Bartist) || d.tag(Tag::Drain);
@@ -122,7 +142,8 @@ fn start_of(g: &Game, p: PlayerId) -> Option<Start> {
         return Some(Start::PriestInGy(x));
     }
     let priest = on_bf(g, p, PRIEST)?;
-    if g.perm(priest).is_cmd || no_sac(g, priest) || !can_pay(g, p, 0, "B", false) {
+    // a borrowed Priest would be sacrificed into its owner's graveyard, where this Nightmare could not return it
+    if g.perm(priest).is_cmd || g.perm(priest).orig != p || no_sac(g, priest) || !can_pay(g, p, 0, "B", false) {
         return None;
     }
     let cards: Vec<CardId> = g
@@ -151,7 +172,12 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(nm), Some(pawn), Some(altar)) = (on_bf(g, p, NIGHTMARE), on_bf(g, p, PAWN), on_bf(g, p, ALTAR)) else {
         return NOT_READY();
     };
-    if !nightmare_can_activate(g, p, nm) || crate::cardcode::ability_locked(g, altar, p) {
+    // the card goes back to its owner's hand each time, so it has to be p's own to be recast
+    if !nightmare_can_activate(g, p, nm)
+        || g.perm(nm).orig != p
+        || crate::cardcode::ability_locked(g, altar, p)
+        || !loop_pays_for_itself(g, p, nm)
+    {
         return NOT_READY();
     }
     if start_of(g, p).is_none() {

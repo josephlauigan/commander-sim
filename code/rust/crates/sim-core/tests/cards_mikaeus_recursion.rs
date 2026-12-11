@@ -390,7 +390,12 @@ fn l8_pawn_is_checked_in_ready_and_not_named_in_the_groups() {
 #[test]
 fn l9_with_mikaeus_out_and_a_non_human_creature_it_is_still_ready_and_wins() {
     let (mut g, _nm) = loop_board();
+    // the board's Dark Confidant is a Human (Mikaeus's undying skips it): swap it for a creature that is not
+    let human = perms_named(&g, P0, "Dark Confidant")[0];
+    sim_core::engine::zones::exile_perm(&mut g, human).unwrap();
+    let elves = perm(&mut g, P0, "Llanowar Elves");
     perm(&mut g, P0, MIKAEUS);
+    assert!(!g.db.get(g.perm(elves).card()).tag(sim_core::tag::Tag::Human));
     assert!(combos::ready(&g, P0, loop_ix()));
     assert!(combos::attempt(&mut g, P0, loop_ix() as i64).unwrap());
     assert_eq!(g.winner, Some(P0));

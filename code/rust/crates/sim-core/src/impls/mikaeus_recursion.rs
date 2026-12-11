@@ -24,7 +24,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -43,6 +43,10 @@ pub const FEIGN: &str = "Feign Death";
 /// until end of turn, read by `sheoldred::returns_when_dies`: "when this creature dies, return it tapped with a +1/+1
 /// counter on it"
 pub const FEIGN_KW: &str = "ret_dies_feign";
+/// one key for each Feign Death on the creature: every cast grants its own triggered ability (CR 113.2c), but a grant
+/// is stored as a set of keys, so a second one needs a key of its own. More than this many on one creature in one turn
+/// are not told apart (proposed limit M1-L11).
+const FEIGN_KWS: [&str; 4] = [FEIGN_KW, "ret_dies_feign2", "ret_dies_feign3", "ret_dies_feign4"];
 
 // ------------------------------------------------------------------ the AI's numbers (all PROVISIONAL)
 /// a returned creature card is worth its `card_worth` over this (the Birthing Pod scale)
@@ -255,21 +259,32 @@ fn nightmare_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// battlefield (it fizzles otherwise).
 fn feign_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t)) {
-        super::sheoldred::grant_eot(g, t, FEIGN_KW);
+        let have = g.perm(t).eot_kw.clone();
+        let key = FEIGN_KWS.iter().copied().find(|k| !have.contains(k)).unwrap_or(FEIGN_KW);
+        super::sheoldred::grant_eot(g, t, key);
         crate::glog!(g, "    Feign Death on {}", g.perm(t).name);
     }
     Ok("gy")
 }
 
 /// the granted trigger, called first thing in `sheoldred::returns_when_dies`: `x` is the permanent as it died. True if it
-/// returned.
+/// returned. Each Feign Death on the creature is its own trigger: the table may answer one and the next still returns it.
 pub fn feign_returns(g: &mut Game, x: &Perm, _cause: Sym) -> Res<bool> {
-    let Some(cd) = x.cd else { return Ok(false) };
+    // the card that returns is the physical one: a clone that copied something comes back as the clone card (CR 707.8)
+    let Some(cd) = x.phys.or(x.cd) else { return Ok(false) };
     if x.token || repl::no_graveyard(g, x.orig) || !g.player(x.orig).alive {
         return Ok(false);
     }
     // the trigger belongs to whoever controlled the creature as it died; it can be answered like any trigger
-    if !trigger_window(g, x.owner, Some(x.id), "Feign Death: return it tapped with a +1/+1 counter", Some(6.0))? {
+    let grants = FEIGN_KWS.iter().filter(|k| x.eot_kw.contains(k)).count();
+    let mut resolved = false;
+    for _ in 0..grants {
+        if trigger_window(g, x.owner, Some(x.id), "Feign Death: return it tapped with a +1/+1 counter", Some(6.0))? {
+            resolved = true;
+            break; // the card is back: the others find nothing to return
+        }
+    }
+    if !resolved {
         return Ok(false);
     }
     // a commander is still on its way to the graveyard: its owner chooses between leaving it there for the return and the
@@ -292,12 +307,37 @@ pub fn feign_returns(g: &mut Game, x: &Perm, _cause: Sym) -> Res<bool> {
         return Ok(false);
     }
     // not an undying return: the AI's "undie once" rule does not see it (`undying` stays false)
-    let n = enter(g, x.orig, cd, Enter { plus: 1, ..Enter::default() })?;
-    g.perm_mut(n).tapped = true;
+    let n = enter_tapped(g, x.orig, cd, Enter { plus: 1, ..Enter::default() })?;
     g.perm_mut(n).is_cmd = x.is_cmd;
     g.player_mut(x.orig).stat("feign_return", 1);
     crate::glog!(g, "    {} returns to the battlefield tapped with a +1/+1 counter (Feign Death)", x.name);
     Ok(true)
+}
+
+/// `enter`, with the permanent already tapped when its enters triggers look at it ("return it tapped": a replacement,
+/// CR 614.1c). `zones::enter` has no tapped flag, but it asks every hooked permanent's `enters_tapped` replacement
+/// before any enters trigger, so a stand-in Feign Death permanent, on the battlefield only for this call, answers it for
+/// the card that is coming back (`feign_enters_tapped`).
+fn enter_tapped(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    let Some(feign) = g.db.id(FEIGN) else { return enter(g, p, cd, how) };
+    let stand_in = g.new_perm(p, Some(feign), "Token", 0, 0);
+    let s = g.perm_mut(stand_in);
+    s.phys = Some(cd); // the card it vouches for
+    s.on_bf = true;
+    g.hooks.push(stand_in);
+    let r = enter(g, p, cd, how);
+    g.hooks.retain(|&h| h != stand_in);
+    g.perm_mut(stand_in).on_bf = false;
+    let n = r?;
+    g.perm_mut(n).tapped = true; // (a no-op, unless a trigger of its own untapped it: it entered tapped all the same)
+    Ok(n)
+}
+
+/// the `enters_tapped` replacement of the stand-in permanent `enter_tapped` makes: only the card it vouches for
+fn feign_enters_tapped(g: &Game, src: Src, _p: PlayerId, m: Option<PermId>) -> bool {
+    let Some(m) = m.filter(|&m| m != src) else { return false };
+    let y = g.perm(m);
+    g.perm(src).phys.is_some() && y.phys.or(y.cd) == g.perm(src).phys
 }
 
 fn held(g: &Game, p: PlayerId) -> Option<CardId> {
@@ -320,7 +360,12 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// {B} Feign Death on m: paid and cast through the normal counter window. The result of the cast.
 fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "B", false) || !pay_spell(g, p, c, 0, "B", false)? {
+    // the price with every tax and reduction (Thalia's {1} on a noncreature spell), not the printed {B}
+    let (generic, pips) = cost_of(g, p, c);
+    if !castable(g, p, c, "hand")
+        || !can_pay_spell(g, p, c, generic, &pips, false)
+        || !pay_spell(g, p, c, generic, &pips, false)?
+    {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
@@ -373,5 +418,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, FEIGN)?;
     c.resolve = Some(feign_resolve);
     c.prio = Some(|_, _, _| 0); // a response only (`feign_protect`, `feign_wipe`)
+    c.enters_tapped = Some(feign_enters_tapped); // only ever on the stand-in permanent of `enter_tapped`
     Ok(())
 }
