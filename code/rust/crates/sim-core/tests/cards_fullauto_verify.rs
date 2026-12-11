@@ -65,6 +65,8 @@ fn baleful_strix_flying_deathtouch_and_exactly_one_etb_draw() {
     ai_cast(&mut g, P0, "Baleful Strix");
     let m = perms_named(&g, P0, "Baleful Strix")[0];
     assert_eq!((g.perm(m).pow, g.perm(m).tgh), (1, 1));
+    assert!(sim_core::engine::values::is_artifact_perm(&g, m) && g.is_creature(m), "artifact creature");
+    assert!(g.db.get(g.perm(m).cd.unwrap()).has_subtype("bird"), "Bird");
     assert!(dsl::has_kw(&g, m, "flying") && dsl::has_kw(&g, m, "deathtouch"));
     assert_eq!(g.player(P0).hand.len(), 1, "one draw, with the cast card gone");
     zones::bounce(&mut g, m).unwrap();
@@ -84,10 +86,14 @@ fn death_edict(name: &str) {
     zones::die(&mut g, mine, "sac").unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(!g.perm(a).on_bf && !g.perm(b).on_bf, "each opponent sacrifices once");
+    // Negative check that can fail: another player's creature dying must not make anyone sacrifice.
     let mine = token(&mut g, P0, 1);
     let theirs = token(&mut g, P1, 1);
+    let bystander = token(&mut g, P2, 1);
     zones::die(&mut g, theirs, "sac").unwrap();
+    stack::settle_stack(&mut g).unwrap();
     assert!(g.perm(mine).on_bf, "opponent's death does not trigger your edict");
+    assert!(g.perm(bystander).on_bf, "a third player's creature is not sacrificed by an opponent's death");
 
     let mut g = game();
     perm(&mut g, P0, name);
@@ -287,6 +293,58 @@ fn grave_pact_each_other_player_sacrifices_by_their_choice() {
     death_edict("Grave Pact");
 }
 
+/// An Austere Command-style wipe (enchantments and creatures) destroys the edict enchantment and the controller's
+/// creatures together. `enchantment_last` puts the enchantment after the creatures in the battlefield order, the case the
+/// engine already handles; with the enchantment first its listener is gone before the creatures die.
+fn edict_enchantment_in_a_wipe(name: &str, enchantment_last: bool) {
+    let mut g = game();
+    let enchantment = if enchantment_last { None } else { Some(perm(&mut g, P0, name)) };
+    token(&mut g, P0, 1);
+    token(&mut g, P0, 1);
+    let enchantment = enchantment.unwrap_or_else(|| perm(&mut g, P0, name));
+    // Indestructible bodies survive the wipe, so only the edict triggers can remove them.
+    for p in [P1, P2] {
+        for _ in 0..3 {
+            perm(&mut g, p, "Darksteel Colossus");
+        }
+    }
+    g.batch += 1;
+    let prev = g.cur_batch.replace(g.batch);
+    g.resolving += 1;
+    sim_core::engine::removal::wipe_victim(&mut g, P2, "austere2", P0, None, &["ench", "cre"], None).unwrap();
+    g.cur_batch = prev;
+    g.resolving -= 1;
+    stack::flush_triggers(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(enchantment).on_bf && creatures(&g, P0) == 0, "the wipe destroys {name} and the creatures");
+    // CR 603.10a: leaves-the-battlefield triggers look back, so both creatures dying with {name} each trigger it.
+    for p in [P1, P2] {
+        assert_eq!(creatures(&g, p), 1, "{name}: two creatures died with it, so player {p:?} sacrifices two of three");
+    }
+}
+
+#[test]
+fn grave_pact_triggers_when_a_wipe_destroys_the_creatures_before_it() {
+    edict_enchantment_in_a_wipe("Grave Pact", true);
+}
+
+#[test]
+#[ignore = "source defect T2-10: a wipe that destroys the enchantment before the creatures drops their Grave Pact triggers (fire_inner listeners; shares T2-1/T2-8)"]
+fn grave_pact_triggers_when_a_wipe_destroys_it_together_with_the_creatures() {
+    edict_enchantment_in_a_wipe("Grave Pact", false);
+}
+
+#[test]
+fn dictate_of_erebos_triggers_when_a_wipe_destroys_the_creatures_before_it() {
+    edict_enchantment_in_a_wipe("Dictate of Erebos", true);
+}
+
+#[test]
+#[ignore = "source defect T2-10: a wipe that destroys the enchantment before the creatures drops their Dictate triggers (fire_inner listeners; shares T2-1/T2-8)"]
+fn dictate_of_erebos_triggers_when_a_wipe_destroys_it_together_with_the_creatures() {
+    edict_enchantment_in_a_wipe("Dictate of Erebos", false);
+}
+
 #[test]
 #[ignore = "source defect: graveyard target is chosen after the response window"]
 fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
@@ -312,8 +370,13 @@ fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
         } else {
             ai_cast(&mut g, P0, "Raise Dead");
         }
-        let chosen = if human { small } else { big };
-        assert_eq!(g.player(P0).hand, vec![chosen]);
+        // Oracle: a creature card from your own graveyard; which one the AI picks is its own preference.
+        let hand = g.player(P0).hand.clone();
+        assert_eq!(hand.len(), 1);
+        assert!(
+            if human { hand[0] == small } else { hand[0] == small || hand[0] == big },
+            "own creature card (human={human})"
+        );
         assert!(g.player(P0).gy.contains(&artifact) && g.player(P1).gy.contains(&other));
         if let Some(h) = h {
             assert_eq!(h.asked_kind("target").len(), 1);

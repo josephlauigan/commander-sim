@@ -504,10 +504,6 @@ dsl = []
 status = "Full"
 note = "Oracle verified (cards_fullauto_verify): costs {B}, adds exactly {B}{B}{B}; AI and person casts preserve the mana colour."
 
-["Dictate of Erebos"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify): flash permits casting during an opponent's combat; each creature you control dying makes each opponent sacrifice one creature, with the person choosing their sacrifice."
-
 ["Doom Whisperer"]
 # --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
 dsl = []
@@ -519,10 +515,6 @@ paths_ok = "compiled: the spell side (destroy target creature or planeswalker); 
 ["Fleshbag Marauder"]
 status = "Full"
 note = "Oracle verified (cards_fullauto_verify): enters makes each player sacrifice one creature, including itself; each person chooses their own sacrifice."
-
-["Grave Pact"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify): each creature you control dying makes each other player sacrifice one creature; each person chooses their own sacrifice, and opponents' deaths do not trigger it."
 
 ["Zombie Infestation"]
 # --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
