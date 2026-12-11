@@ -341,7 +341,24 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     let binned = if to_gy {
         crate::engine::zones::surveil_bin(g, p, &away) // heard in the graveyard once the library is whole
     } else {
-        g.player_mut(p).library.splice(0..0, away);
+        // "put any number of them on the bottom of your library in any order" (CR 701.22a): while two or more are left
+        // the person picks the one that goes lowest; listed in their current order, so answering 0 each time keeps the
+        // order this had before
+        let mut left = away;
+        let mut bottom: Vec<CardId> = vec![];
+        while left.len() >= 2 {
+            let labels: Vec<String> = left.iter().map(|&c| card_label(g, c)).collect();
+            let k = choose_one(
+                g,
+                p,
+                "choose",
+                "Order the cards put on the bottom: which goes to the very bottom now?",
+                &labels,
+            )?;
+            bottom.push(left.remove(k));
+        }
+        bottom.extend(left);
+        g.player_mut(p).library.splice(0..0, bottom); // index 0 is the very bottom
         vec![]
     };
     // the kept cards go back "in any order": the person picks which goes on top while two or more are left, the cards are

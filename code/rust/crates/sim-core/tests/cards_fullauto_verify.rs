@@ -406,7 +406,6 @@ fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
 }
 
 #[test]
-#[ignore = "source defect: person cannot order both cards sent to the bottom by scry 2"]
 fn read_the_bones_scry_two_then_draw_two_and_lose_two() {
     let mut g = game();
     fund(&mut g, P0);

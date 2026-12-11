@@ -4029,6 +4029,10 @@ dsl = []
 status = "Full"
 note = "before combat: untap and take the best opposing creature until end of turn (haste) and attack with it; it is tapped when it goes back"
 
+["Read the Bones"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): scry 2, then draw two cards and lose 2 life. A person chooses keep or bottom for each card, the order of the cards kept on top, and now the order of the cards put on the bottom (any order); the AI's scry is unchanged."
+
 ["Reassembling Skeleton"]
 tags = "pow=1 warrior"
 dsl = []

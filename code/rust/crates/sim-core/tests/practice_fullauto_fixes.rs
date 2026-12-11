@@ -207,3 +207,45 @@ fn raise_dead_cannot_be_cast_without_a_creature_card_in_the_graveyard() {
     gy(&mut g, P0, "Llanowar Elves");
     assert!(sim_core::human::specs::problem(&g, P0, c).is_none());
 }
+
+// ------------------------------------------------------------------ Read the Bones: the bottom order (T2-5)
+
+fn scry_two(bottom_a: bool, bottom_b: bool, to_gy: bool, order_pick: usize) -> (Vec<sim_core::ids::CardId>, usize) {
+    let mut g = game();
+    let lib = ["Mountain", "Forest", "Swamp", "Island"].map(|n| card(&g, n)).to_vec();
+    g.player_mut(P0).library = lib; // the top is the end: Island, Swamp
+    let mut seen = 0;
+    let h = person(&mut g, P0, move |r| {
+        if r.prompt.starts_with("Scry:") || r.prompt.starts_with("Surveil:") {
+            seen += 1;
+            Answer::Pick(usize::from(if seen == 1 { bottom_a } else { bottom_b }))
+        } else if r.prompt.to_lowercase().contains("order") {
+            Answer::Pick(order_pick)
+        } else {
+            first(r)
+        }
+    });
+    sim_core::human::choices::scry(&mut g, P0, 2, to_gy).unwrap();
+    let orders = h.asked().iter().filter(|r| r.prompt.to_lowercase().contains("order the cards put")).count();
+    (g.player(P0).library.clone(), orders)
+}
+
+#[test]
+fn two_cards_bottomed_by_a_scry_are_ordered_by_the_person() {
+    let (a, asked_a) = scry_two(true, true, false, 0);
+    let (b, asked_b) = scry_two(true, true, false, 1);
+    assert_ne!(a, b);
+    assert_eq!((asked_a, asked_b), (1, 1));
+    // answering 0 keeps today's library: the two scried cards (Island, then Swamp) go under it in that order
+    let g = game();
+    let [m, f, s, i] = ["Mountain", "Forest", "Swamp", "Island"].map(|n| card(&g, n));
+    assert_eq!(a, vec![i, s, m, f]);
+    assert_eq!(b, vec![s, i, m, f]);
+}
+
+#[test]
+fn one_card_bottomed_or_a_surveil_to_the_graveyard_is_not_ordered() {
+    assert_eq!(scry_two(true, false, false, 1).1, 0);
+    assert_eq!(scry_two(false, true, false, 1).1, 0);
+    assert_eq!(scry_two(true, true, true, 1).1, 0, "surveil: the graveyard is not ordered");
+}
