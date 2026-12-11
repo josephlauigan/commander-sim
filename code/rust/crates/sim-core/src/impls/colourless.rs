@@ -16,12 +16,12 @@
 //!   reads `monument_count`: a triggered mana ability, once per tap, never multiplied by Nyxbloom); "Whenever you cast a
 //!   colorless spell, you gain 2 life" (`monument_cast`, a registry `cast` hook).
 
-use crate::cards::{CardDb, CardDef};
-use crate::engine::mana::{Source, Unit};
+use crate::cards::{CardDb, CardDef, Types};
+use crate::engine::mana::{Source, Unit, exigent_grant};
 use crate::engine::pool::{Kind, Restr};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
-use crate::ids::{CardId, PlayerId};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::tag::Tag;
 
@@ -55,32 +55,105 @@ pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
     }
 }
 
+/// The lands tagged `c=A` ("any colour of the identity") that also have a {C} ability of their own (Cavern of Souls,
+/// Spire of Industry, Gemstone Caverns, the Haven and Maelstrom of the Spirit Dragon, a fetch that makes {C}...): from
+/// Scryfall's `produced_mana`, which lists {C} for each. Every other `c=A` land (Mana Confluence, City of Brass, Exotic
+/// Orchard, Command Tower, Reflecting Pool...) makes mana of any colour only, never {C}.
+const ANY_COLOUR_AND_C_LANDS: [&str; 22] = [
+    "Abstergo Entertainment",
+    "Aether Hub",
+    "Avengers Tower",
+    "Blighted Woodland",
+    "Cavern of Souls",
+    "Gemstone Caverns",
+    "Grand Coliseum",
+    "Haven of the Spirit Dragon",
+    "Krosan Verge",
+    "Maelstrom of the Spirit Dragon",
+    "Myriad Landscape",
+    "Nykthos, Shrine to Nyx",
+    "Secluded Courtyard",
+    "Shattered Landscape",
+    "Spire of Industry",
+    "Starting Town",
+    "Talon Gates of Madara",
+    "Tarnished Citadel",
+    "Terminal Moraine",
+    "The Mycosynth Gardens",
+    "Three Tree City",
+    "Voldaren Estate",
+];
+
+/// Does the land card `cd` make {C}? Every land does but one tagged `c=A` that makes mana of any colour only.
+fn land_has_c_ability(g: &Game, cd: CardId) -> bool {
+    let d = g.db.get(cd);
+    d.tags.str(Tag::C) != Some("A") || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
+}
+
+/// The rock or dork that makes the mana of permanent `m`'s ability: Marvin's is the creature it copies.
+fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
+    crate::engine::mana::mana_card(g, m)
+}
+
 /// Is the mana of unit `w` really {C}, when tapped or sacrificed? A unit whose colour set is empty is colourless mana
 /// except where the engine used the player's colour identity for "any colour" (empty in a colourless-identity deck):
-/// - a land or the restricted land ability: yes (a land that makes any colour but is no colourless source (Mana Confluence)
-///   keeps today's reading, proposed limit E3-L1);
+/// - a land or the restricted land ability: yes when the land has a {C} ability of its own (`land_has_c_ability`: a Wastes,
+///   a Temple, Cavern of Souls) or Emrakul's grant gave it {C}{C}; no for a land that makes any colour only (Mana
+///   Confluence, City of Brass, Exotic Orchard);
 /// - a permanent with a card: its rock tag colour (`rock = n:X`) or dork tag is exactly "C" (Sol Ring, Ur-Golem's Eye,
-///   Basalt Monolith, Mana Vault); a token made with a mana ability of its own, its `Manatok` colours name 'C';
+///   Basalt Monolith, Mana Vault); Marvin reads the creature it copies; a token made with a mana ability of its own, its
+///   `Manatok` colours name 'C'; a card with neither tag by name (`tagless_perm_colourless`: Voltaic Key, Jeweled Amulet);
 /// - an Eldrazi Scion or Spawn token: yes ({C});
 /// - floating mana: `Kind::C` only (a ritual's "any colour" is `Kind::Any`);
 /// - a Treasure, a hand card, Priest of Yawgmoth, a land sacrificed (Rain of Filth), Quirion Ranger, Wirewood Symbiote:
 ///   never.
 pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
     match w.src {
-        Source::Land(_) | Source::RestrLand(_) => w.cols.is_empty(),
-        Source::Perm(m) => match g.perm(m).cd {
+        Source::Land(l) | Source::RestrLand(l) => {
+            w.cols.is_empty() && (exigent_grant(g, l) || land_has_c_ability(g, g.perm(l).card()))
+        }
+        Source::Perm(m) => match mana_card_of(g, m) {
             Some(c) => {
                 let t = &g.db.get(c).tags;
                 match (t.str(Tag::Rock), t.str(Tag::Dork)) {
                     (Some(rock), _) => rock.split_once(':').map_or("C", |(_, col)| col) == "C",
                     (None, Some(dork)) => dork == "C",
-                    _ => false,
+                    _ => tagless_perm_colourless(g, m, &g.db.get(c).name),
                 }
             }
             None => matches!(g.perm(m).data.get(DataKey::Manatok), Some(Val::Str(s)) if s.contains('C')),
         },
         Source::Scion(_) => true,
         Source::Pool(k) => k.kind == Kind::C,
+        _ => false,
+    }
+}
+
+/// A permanent with a mana unit but no `rock` or `dork` tag, with an empty colour set. Voltaic Key ({1},{T}: untap an
+/// artifact) makes the net mana of the best rock it untaps: {C} when every best rock makes {C} (Sol Ring, Mana Vault).
+/// Jeweled Amulet's unit has an empty colour set only when its noted type is {C}. Any other card: not colourless.
+fn tagless_perm_colourless(g: &Game, m: PermId, name: &str) -> bool {
+    match name {
+        "Jeweled Amulet" => true,
+        "Voltaic Key" => {
+            let rocks: Vec<(u32, bool)> = g
+                .player(g.perm(m).owner)
+                .perms
+                .iter()
+                .filter(|&&x| x != m)
+                .filter_map(|&x| {
+                    let d = g.db.get(g.perm(x).cd?);
+                    if !d.types.has(Types::ARTIFACT) {
+                        return None;
+                    }
+                    let rock = d.tags.str(Tag::Rock)?;
+                    let (n, col) = rock.split_once(':').unwrap_or((rock, "C"));
+                    Some((n.parse().ok()?, col == "C"))
+                })
+                .collect();
+            let best = rocks.iter().map(|r| r.0).max().unwrap_or(0);
+            best > 0 && rocks.iter().filter(|r| r.0 == best).all(|r| r.1)
+        }
         _ => false,
     }
 }

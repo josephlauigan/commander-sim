@@ -962,8 +962,13 @@ fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize,
     let elsewhere = |c: char| -> u32 {
         (0..u.len()).filter(|&j| j != i && u[j].cols.has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
     };
+    // Mana of any colour in a colourless-identity deck has an empty colour set (the identity is empty), but it is not
+    // {C}: a Lotus's two leftover mana float as `Kind::Any`, which pays no {C} pip. Real {C} (`makes_colourless`) floats as {C}.
+    let any_colour =
+        g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     for (cols, n) in leftover_groups(w, used[i], pips, elsewhere) {
-        g.player_mut(p).mana.add_key(Key { restr, kind: Kind::of_leftover(cols), keep: Keep::Step }, n);
+        let kind = if any_colour && cols.is_empty() { Kind::Any } else { Kind::of_leftover(cols) };
+        g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
     }
 }
 
@@ -2068,7 +2073,7 @@ fn marvin_donor(g: &Game, p: PlayerId, marvin: PermId) -> Option<(Unit, crate::i
 }
 
 /// the card whose mana ability permanent m taps for: its own, or (Marvin) the creature whose ability it uses
-fn mana_card(g: &Game, m: PermId) -> Option<crate::ids::CardId> {
+pub(crate) fn mana_card(g: &Game, m: PermId) -> Option<crate::ids::CardId> {
     let cd = g.perm(m).cd?;
     if &*g.db.get(cd).name != crate::impls::newcards_b::MARVIN {
         return Some(cd);

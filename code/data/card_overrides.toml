@@ -9463,7 +9463,7 @@ note = "enters: the AI kills the best opposing creature -5/-5 can handle when it
 ["Gilded Lotus"]
 tags = "rock=3:A oneclr"
 status = "Full"
-note = "{T}: three mana of any one colour (colourless in the colourless Karn deck)"
+note = "{T}: three mana of any one colour. In a colourless-identity deck (Karn Reforged, Ulamog) it is still mana of any colour: it pays generic and no {C} pip, and what a payment leaves of it floats as mana of any colour, never {C} (engine::mana float_leftover, impls/colourless.rs makes_colourless)"
 
 ["Urza's Mine"]
 status = "Full"

@@ -203,6 +203,19 @@ impl ManaPool {
         }
     }
 
+    /// may the Temple's {C}{C} (colourless Eldrazi spells and abilities) and the Shrine's (colourless spells) be spent on
+    /// what is being paid for now
+    fn restricted_ok(&self, g: &Game) -> (bool, bool) {
+        let eldrazi_ok = match self.spending {
+            Some(Spending::Card(c)) => crate::impls::colourless::colourless_eldrazi(g.db.get(c)),
+            Some(Spending::Perm(m)) => crate::engine::chars::colors(g, m).is_empty() && has_type(g, m, "eldrazi"),
+            None => false,
+        };
+        let cless_ok =
+            matches!(self.spending, Some(Spending::Card(c)) if crate::impls::colourless::colourless_spell(g.db.get(c)));
+        (eldrazi_ok, cless_ok)
+    }
+
     /// may the artifact-only mana (Karn) pay for what is being paid for now: anything but a nonartifact spell
     fn art_ok(&self, g: &Game) -> bool {
         match self.spending {
@@ -225,13 +238,7 @@ impl ManaPool {
         let spell_ok = matches!(self.spending, Some(Spending::Card(_)));
         // Eldrazi Temple's and the Shrine's restricted {C}: colourless Eldrazi spells (or an ability of a colourless Eldrazi),
         // colourless spells; Karn's colourless mana pays {C} pips too (it is {C}) wherever it may be spent at all
-        let eldrazi_ok = match self.spending {
-            Some(Spending::Card(c)) => crate::impls::colourless::colourless_eldrazi(g.db.get(c)),
-            Some(Spending::Perm(m)) => crate::engine::chars::colors(g, m).is_empty() && has_type(g, m, "eldrazi"),
-            None => false,
-        };
-        let cless_ok =
-            matches!(self.spending, Some(Spending::Card(c)) if crate::impls::colourless::colourless_spell(g.db.get(c)));
+        let (eldrazi_ok, cless_ok) = self.restricted_ok(g);
         let (mut eldrazi, mut cless) = (self.eldrazi, self.cless);
         let art_ok = self.art_ok(g);
         let mut art = self.art;
@@ -338,19 +345,25 @@ impl ManaPool {
     }
 
     /// in words, what the pool lacks for this cost (for the error message)
-    pub fn missing(&self, generic: u32, pips: &str) -> String {
+    pub fn missing(&self, g: &Game, generic: u32, pips: &str) -> String {
         let mut m = self.m;
         let mut spell = if matches!(self.spending, Some(Spending::Card(_))) { self.spell } else { 0 };
+        // the Temple's and Shrine's restricted {C}{C} count when what is being paid for may spend them (as `plan` does)
+        let (eldrazi_ok, cless_ok) = self.restricted_ok(g);
+        let (mut eldrazi, mut cless) =
+            (if eldrazi_ok { self.eldrazi } else { 0 }, if cless_ok { self.cless } else { 0 });
         let mut short = vec![];
         for c in pips.chars() {
             match idx(c) {
+                _ if c == 'C' && eldrazi > 0 => eldrazi -= 1,
+                _ if c == 'C' && cless > 0 => cless -= 1,
                 Some(i) if m[i] > 0 => m[i] -= 1,
                 _ if c != 'C' && spell > 0 => spell -= 1,
                 _ if c != 'C' && m[6] > 0 => m[6] -= 1, // "any colour" mana is never {C}
                 _ => short.push(format!("{{{c}}}")),
             }
         }
-        let left: u32 = m.iter().sum::<u32>() + spell;
+        let left: u32 = m.iter().sum::<u32>() + spell + eldrazi + cless;
         if generic > left {
             short.insert(0, format!("{{{}}}", generic - left));
         }
@@ -403,12 +416,12 @@ pub fn cost_text(generic: u32, pips: &str) -> String {
     if s.is_empty() { "{0}".into() } else { s }
 }
 
-fn problem(pool: &ManaPool, generic: u32, pips: &str) -> String {
+fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
     format!(
         "It costs {}; your mana pool {}. Missing {}.",
         cost_text(generic, pips),
         pool.has_text(),
-        pool.missing(generic, pips)
+        pool.missing(g, generic, pips)
     )
 }
 
@@ -416,7 +429,7 @@ fn problem(pool: &ManaPool, generic: u32, pips: &str) -> String {
 pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
-    (!pool.can_pay(g, p, generic, pips)).then(|| problem(&pool, generic, pips))
+    (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, &pool, generic, pips))
 }
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
@@ -432,7 +445,7 @@ pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<S
     if pool.can_pay(g, p, generic, pips) {
         return None;
     }
-    Some(problem(&pool, generic, pips))
+    Some(problem(g, &pool, generic, pips))
 }
 
 /// Pay a cost from p's pool and the engine's floating mana (rituals). Returns None, or the reason it can't.
@@ -444,7 +457,7 @@ pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Opt
         pool.spending = g.pay_for.map(Spending::Card);
     }
     let ok = pool.pay(g, p, generic, pips);
-    let why = if ok { None } else { Some(problem(&pool, generic, pips)) };
+    let why = if ok { None } else { Some(problem(g, &pool, generic, pips)) };
     pool.spending = prev;
     g.player_mut(p).pool = pool;
     why
@@ -623,7 +636,10 @@ pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> R
     if let Some(kt) = restricted_type(g, u.src)
         && let Some(col) = colour
             .or_else(|| {
-                matches!(u.src, Source::Perm(_)).then(|| unit_colours(g, &u)).and_then(|cols| cols.chars().next())
+                // the first colour of the identity it makes (a colourless identity has none: the refusal below)
+                matches!(u.src, Source::Perm(_))
+                    .then(|| unit_colours(g, &u))
+                    .and_then(|cols| cols.chars().find(|&c| c == 'C' || g.player(p).ident.has(c)))
             })
             .filter(|&c| c != 'C')
     {
@@ -933,7 +949,7 @@ fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: boo
         if pool.can_pay(g, p, generic, pips) {
             return true;
         }
-        let lacking: Vec<char> = pool.missing(generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
+        let lacking: Vec<char> = pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
         let pick = lacking
             .iter()
             .find_map(|&c| srcs.iter().position(|s| s.colours.contains(c)).map(|i| (i, c)))
@@ -969,7 +985,7 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
             return Ok(true);
         }
         let lacking: Vec<char> =
-            g.player(p).pool.missing(generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
+            g.player(p).pool.missing(g, generic, pips).chars().filter(|c| c.is_alphabetic()).collect();
         let srcs = sources(g, p);
         let pick = lacking
             .iter()

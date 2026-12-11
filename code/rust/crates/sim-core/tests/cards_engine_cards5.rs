@@ -506,7 +506,7 @@ fn klauth_person_reserves_flexible_mana_for_colours_the_plain_pool_lacks() {
     pool.spell = 1;
     pool.spending = Some(hm::Spending::Card(card(&g, GOLD)));
     assert!(!pool.can_pay(&g, P0, 0, "C"));
-    assert_eq!(pool.missing(0, "C"), "{C}");
+    assert_eq!(pool.missing(&g, 0, "C"), "{C}");
 }
 
 #[test]

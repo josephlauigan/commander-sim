@@ -25,7 +25,7 @@ fn colours_and_generic() {
     pool(&mut g, P0, &[('B', 2)]);
     let pl = g.player(P0).pool.clone();
     assert!(!pl.can_pay(&g, P0, 2, "BB"));
-    assert_eq!(pl.missing(2, "BB"), "{2}");
+    assert_eq!(pl.missing(&g, 2, "BB"), "{2}");
     pool(&mut g, P0, &[('C', 2)]);
     assert!(pool_pay(&mut g, P0, 2, "BB"));
     assert_eq!(pool_total(&g, P0), 0);

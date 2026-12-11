@@ -515,3 +515,78 @@ fn ur_golems_eye_makes_two_c() {
     perm(&mut g, P0, "Forsaken Monument");
     assert_eq!(amt_of(&g, Source::Perm(eye)), 3, "Monument: one more {{C}} per tap");
 }
+
+// ================================================================== round 2: the adversarial review's findings
+/// a land that makes mana of any colour only (Mana Confluence, City of Brass, Exotic Orchard) is no {C} source; Wastes and
+/// Cavern of Souls (a {C} ability of its own) still are
+#[test]
+fn any_colour_only_lands_pay_no_c_pip_but_wastes_and_cavern_do() {
+    for name in ["Mana Confluence", "City of Brass", "Exotic Orchard", "Command Tower"] {
+        let mut g = tbl();
+        lands(&mut g, P0, name, 2, false);
+        assert!(!payable(&g, "Kozilek's Command"), "{name} makes mana of any colour, never {{C}}");
+        assert!(payable(&g, "Sol Ring"), "{name} still pays generic mana");
+    }
+    for name in ["Wastes", "Cavern of Souls", "Spire of Industry"] {
+        let mut g = tbl();
+        lands(&mut g, P0, name, 2, false);
+        assert!(payable(&g, "Kozilek's Command"), "{name} has a {{C}} ability");
+    }
+}
+
+/// Emrakul's grant gives any land "{T}: Add {C}{C}": a Mana Confluence with it pays {C}{C}
+#[test]
+fn emrakuls_grant_makes_an_any_colour_land_pay_c_pips() {
+    let mut g = tbl();
+    let l = lands(&mut g, P0, "Mana Confluence", 1, false)[0];
+    assert!(!payable(&g, "Kozilek's Command"));
+    g.perm_mut(l).data.set(DataKey::ExigentGrant, Val::List(vec![Val::Player(P0), Val::Int(0)]));
+    assert!(payable(&g, "Kozilek's Command"), "the granted {{C}}{{C}} is real {{C}}");
+}
+
+/// what Gilded Lotus leaves floating is mana of any colour, in a colourless deck: it pays no {C} pip, and Sol Ring's
+/// {C}{C} floats as {C}
+#[test]
+fn a_lotus_leftover_floats_as_any_colour_not_c() {
+    let mut g = tbl();
+    perm(&mut g, P0, "Gilded Lotus");
+    let sol = hand(&mut g, P0, &["Sol Ring"])[0];
+    let (gn, pips) = cost_of(&g, P0, sol);
+    assert!(pay_spell(&mut g, P0, sol, gn, &pips, false).unwrap());
+    let any: u32 = g.player(P0).mana.iter().filter(|m| m.key.kind == Kind::Any).map(|m| m.amt).sum();
+    assert_eq!((any, floating(&g, Restr::None)), (2, 0), "two mana of any colour, no {{C}}");
+    // a Sol Ring tapped for {C}{C} to pay {1} floats one {C}
+    let mut g = tbl();
+    perm(&mut g, P0, "Sol Ring");
+    let c = hand(&mut g, P0, &["Lotus Petal"])[0];
+    assert!(pay_spell(&mut g, P0, c, 1, "", false).unwrap());
+    assert_eq!(floating(&g, Restr::None), 1);
+}
+
+/// the AI's Void Mirror estimate: a {C} pip is no coloured mana, a coloured pip is
+#[test]
+fn the_void_mirror_estimate_counts_a_c_pip_as_colourless() {
+    let mut g = tbl();
+    perm(&mut g, P1, "Void Mirror");
+    lands(&mut g, P0, "Wastes", 4, false);
+    perm(&mut g, P0, "Mox Diamond");
+    let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
+    assert!(!cast::castable(&g, P0, c, "hand"), "{{C}}{{C}} is colourless mana: Void Mirror counters it");
+}
+
+/// Voltaic Key untapping a Sol Ring makes {C}: it pays a {C} pip, and the mana is colourless; untapping a coloured rock does not
+#[test]
+fn voltaic_keys_untap_mana_follows_the_rock_it_untaps() {
+    let mut g = tbl();
+    perm(&mut g, P0, "Sol Ring");
+    let key = perm(&mut g, P0, "Voltaic Key");
+    let u = mana::mana_units(&g, P0, false);
+    let k = unit_of(&u, Source::Perm(key)).expect("the Key makes net mana");
+    assert!(sim_core::impls::colourless::makes_colourless(&g, &k), "Sol Ring's second tap is {{C}}");
+    let mut g = tbl();
+    perm(&mut g, P0, "Gilded Lotus");
+    let key = perm(&mut g, P0, "Voltaic Key");
+    let u = mana::mana_units(&g, P0, false);
+    let k = unit_of(&u, Source::Perm(key)).expect("the Key makes net mana");
+    assert!(!sim_core::impls::colourless::makes_colourless(&g, &k), "Gilded Lotus's second tap is coloured mana");
+}
