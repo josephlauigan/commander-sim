@@ -278,3 +278,47 @@ fn a_spell_with_no_x_in_its_cost_that_reads_x_still_gets_the_stand_in_three() {
     assert_eq!(dsl::x_fallbacks(), 1);
     assert_eq!(g.player(P0).hand.len(), 1 + 1 + 3, "itself, one card and X = 3 cards");
 }
+
+// ------------------------------------------------------------------ Ulamog's Dreadsire's ward (T2-9)
+
+#[test]
+fn the_dreadsire_ward_counts_only_permanents_with_a_mana_value_of_one_or_more() {
+    let mut g = game();
+    let dread = perm(&mut g, P0, "Ulamog's Dreadsire");
+    assert!(sim_core::engine::ward::has_ward(&g, dread));
+    let affordable = |g: &Game| sim_core::engine::ward::ward_affordable(g, P1, dread, 0, "");
+    // nothing to give: no permanent, a plain token, a land and abstract Treasures are not enough
+    assert!(!affordable(&g));
+    token(&mut g, P1, 1);
+    lands(&mut g, P1, "Wastes", 1, false);
+    g.player_mut(P1).treasures = 2;
+    assert!(!affordable(&g), "a plain token, a land and Treasures have no mana value of 1 or more");
+    // a token copy of a card with mana value 1 or more counts (CR 707.2)
+    let copy = perm(&mut g, P1, "Sol Ring");
+    g.perm_mut(copy).token = true;
+    assert!(affordable(&g));
+    // the owner is never blocked
+    assert!(sim_core::engine::ward::ward_affordable(&g, P0, dread, 0, ""));
+}
+
+#[test]
+fn a_dreadsire_that_lost_its_abilities_has_no_ward() {
+    let mut g = game();
+    let dread = perm(&mut g, P0, "Ulamog's Dreadsire");
+    g.perm_mut(dread).neutered = true;
+    assert!(!sim_core::engine::ward::has_ward(&g, dread));
+    assert!(sim_core::engine::ward::pay_ward(&mut g, P1, dread).unwrap(), "no ward to pay");
+}
+
+#[test]
+fn an_ai_pays_the_dreadsire_ward_with_its_cheapest_permanent_or_the_effect_is_countered() {
+    let mut g = game();
+    let dread = perm(&mut g, P0, "Ulamog's Dreadsire");
+    assert!(!sim_core::engine::ward::pay_ward(&mut g, P1, dread).unwrap(), "nothing to sacrifice: countered");
+    let ring = perm(&mut g, P1, "Sol Ring");
+    let walker = perm(&mut g, P1, "Karn, the Great Creator");
+    assert!(sim_core::engine::ward::pay_ward(&mut g, P1, dread).unwrap());
+    assert!(g.perm(walker).on_bf, "the planeswalker is worth more");
+    assert!(!g.perm(ring).on_bf);
+    assert!(sim_core::engine::ward::pay_ward(&mut g, P0, dread).unwrap(), "own spells never pay ward");
+}

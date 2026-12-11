@@ -319,3 +319,35 @@ fn a_person_names_the_player_for_stroke_of_genius_then_x_and_may_cancel_at_the_t
     assert!(g.player(P0).hand.contains(&c));
     assert_eq!(g.player(P0).pool.total(), 6, "nothing paid");
 }
+
+// ------------------------------------------------------------------ Ulamog's Dreadsire's ward, a person (T2-9)
+
+#[test]
+fn a_person_chooses_which_permanent_pays_the_dreadsire_ward_or_lets_it_be_countered() {
+    for decline in [false, true] {
+        let mut g = game();
+        let dread = perm(&mut g, P0, "Ulamog's Dreadsire");
+        let elves = perm(&mut g, P1, "Llanowar Elves");
+        let ring = perm(&mut g, P1, "Sol Ring");
+        let h = person(&mut g, P1, move |r| {
+            if r.prompt.to_lowercase().contains("ward") {
+                if decline {
+                    Answer::Decline
+                } else {
+                    Answer::Pick(r.choices.iter().position(|s| s.contains("Sol Ring")).unwrap())
+                }
+            } else {
+                first(r)
+            }
+        });
+        let paid = sim_core::engine::ward::pay_ward(&mut g, P1, dread).unwrap();
+        assert_eq!(paid, !decline);
+        assert_eq!((g.perm(elves).on_bf, g.perm(ring).on_bf), (true, decline), "decline={decline}");
+        let asks = h.asked();
+        let ask = asks.iter().find(|r| r.prompt.to_lowercase().contains("ward")).expect("asked");
+        assert_eq!(ask.choices.iter().filter(|s| s.contains("Sol Ring") || s.contains("Llanowar Elves")).count(), 2);
+        // the owner is never asked
+        assert!(sim_core::engine::ward::pay_ward(&mut g, P0, dread).unwrap());
+        assert_eq!(h.asked().len(), asks.len());
+    }
+}

@@ -621,7 +621,6 @@ fn pitiless_plunderer_another_owned_creature_including_tokens_makes_one_treasure
 }
 
 #[test]
-#[ignore = "source defect: MV>=1 sacrifice ward is entirely absent for AI and person"]
 fn ulamogs_dreadsire_vigilance_tap_token_and_nonzero_mana_value_ward() {
     let mut g = game();
     fund(&mut g, P0);
