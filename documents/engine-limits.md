@@ -578,8 +578,9 @@ sheoldred (9):
   `cardgen audit --mine`.
 - CM-blackgate - The Black Gate (Partial): the land utility ability is ignored. Decks: sheoldred. Status: open; plan items 2c and 3b.
   Source: `cardgen audit --mine`.
-- CM-dread - Dread Presence (Partial): body only; the Swamp trigger (draw and lose 1, or 2 damage and 2 life) is unparsed, so the sim plays a vanilla 3/3. Decks: sheoldred (in for Ob Nixilis, the Fallen 2026-12-07). Status: open; ticket (not yet accepted: goes to JD in the below-Full list). Source: `cardgen audit --mine`.
-- CM-priest - Priest of Yawgmoth (Approximate): regex-tagged "dork". Decks: sheoldred (moved from gix 2026-12-06). Status: open; plan item 3b. Source:
+- CM-dread - Dread Presence: FIXED in the Mikaeus cards PR (Full; the Swamp trigger is modelled, modal, event-time). Decks: mikaeus. Proposed limits PL-6 (AI thresholds), PL-7 (a token copy of a Swamp is judged as its trigger is handled), not accepted. Status: fixed on branch engine-mikaeus-cards-2026-12-11, remove this line after merge.
+- CM-priest - Priest of Yawgmoth: FIXED in the Mikaeus cards PR (Full; the old free "dork" tag was a free-mana bug; sacrifice-as-mana is a new mana source). Decks: mikaeus. Proposed limits (none accepted): PL-1 the AI never sacrifices an artifact as a death-trigger outlet; PL-2 the AI sacrifices only a spare artifact of mana value 2 or more, one per Priest; PL-3/PL-8 the automatic payment never sacrifices, a ward or tax offers one sacrifice at a time and the look-ahead can overcount a shared artifact. Status: fixed on branch engine-mikaeus-cards-2026-12-11, remove this line after merge.
+- CM-priest-grant - proposed ticket: effects that make creatures tap for mana skip a creature only if it has a `Source::Perm` unit, so a Priest of Yawgmoth could also get a granted unit and tap twice (Rishkar impls/fixes.rs:649, the Elf grant impls/rules2.rs:943, Tyvar impls/t12_lathril.rs:655, Relic of Legends impls/mine.rs:4613, Trostani's sunblast_prio impls/trostani_misc.rs:171; Enduring Vitality is fixed). No owned list has both. Status: open; proposed, not accepted.
   `cardgen audit --mine`.
 
 emet_selch (15):
@@ -668,7 +669,7 @@ scion (3), karn_reforged (8), gix (6):
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.. Status: accepted by JD (earlier, no date). Source:
   documents/audit/gix/FINDINGS.md:45-46.
-- CM-volrath - Volrath's Stronghold (Partial): the audit's land-utility label; the {1}{B}, {T} reanimate-to-library ability is not offered in the driven practice moments. Decks: gix (moved from emet_selch 2026-12-07). Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
+- CM-volrath - Volrath's Stronghold: FIXED in the Mikaeus cards PR (Full; the {1}{B}, {T} ability is offered to a person and the AI at the end of turn). Decks: mikaeus. Proposed limits PL-5 (its target is chosen on activation and rechecked at resolution, not tracked as a stack target), PL-6 (AI rule thresholds), PL-9 (a Rings copy's target is chosen at activation), not accepted. Status: fixed on branch engine-mikaeus-cards-2026-12-11, remove this line after merge.
 
 ## AI-only limits
 

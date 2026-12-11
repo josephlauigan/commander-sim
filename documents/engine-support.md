@@ -51,7 +51,7 @@ Deck document: `decklists/pool/retired/gix_discard.md`.
   priorities (mana first, Gix on curve, the cheap outlets and payoffs before the late ones), the keep rule (lands plus an
   outlet or a payoff) and the tutor wishes; none of them has been measured.
 - **Engine status of the list (`code/scripts/cardgen audit --mine`).** Of the 76 unique cards (Swamp included), six are below
-  Full: Varragoth, Bloodsky Sire (Partial); Volrath's Stronghold (Partial: its {1}{B}, {T} ability is not modelled); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Recurring Nightmare (Unmodeled: a Scryfall stub record, its ability unparsed); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
+  Full: Varragoth, Bloodsky Sire (Partial); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Recurring Nightmare (Unmodeled: a Scryfall stub record, its ability unparsed); Liliana, the Last Hope is Full since PR #456. Two more are Full-auto (compiled, not hand-verified, so below Full under the project rule): Grave Pact and Fleshbag Marauder.
 - **Varragoth, Bloodsky Sire is Partial (body only).** His record in `code/data/cards.json` models the 2/3 deathtouch body; Boast
   (the tutor to the top of the library) is not built, so a simulated game never searches with him.
 - **Liliana, the Last Hope is Full (PR #456):** her +1 (-2/-1
@@ -194,7 +194,7 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ### Cards added 2026-12-07 (engine facts, after the verdict)
 
-- **Dread Presence is Partial** (body only): the Swamp trigger is not modelled, so the sim plays a vanilla 3/3 and a paired run can't measure the card's job. Ticket CM-dread in `documents/engine-limits.md`.
+- **Dread Presence is Full** (Mikaeus cards PR): the Swamp trigger is modelled, modal and event-time. Proposed limits PL-6 and PL-7 in `documents/engine-limits.md`, not accepted.
 - **Boseiju, Who Shelters All is Full (mana only)**: the record gives {C} and "enters tapped", but not the 2 life paid per tap or the can't-be-countered clause, so the sim taps it for free. A paired run overstates the land slightly; practice play is the same.
 
 ## Emiel the Blessed
@@ -302,5 +302,5 @@ Deck document: `decklists/JD/thraximundar_edicts.md`.
 Deck document: `decklists/JD/mikaeus_aristocrats.md`.
 
 - **Simulator:** deck key `mikaeus` (tiers t4 and t5; `allow_banned = ["Recurring Nightmare"]`); plan file `code/data/plans/mikaeus.toml` (not written: engine work comes later); findings in `documents/audit/mikaeus/FINDINGS.md`. No sims have been run.
-- **Engine status of the list (2026-12-11).** Of the 79 unique cards, 11 are below Full. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. Full-auto: Dark Ritual, Pitiless Plunderer. Partial: Dread Presence, The Black Gate, Volrath's Stronghold. Unmodeled: Feign Death, Recurring Nightmare.
+- **Engine status of the list (2026-12-11).** Of the 79 unique cards, 11 are below Full. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Tombstone Stairwell. Full-auto: Dark Ritual, Pitiless Plunderer. Partial: The Black Gate. Full since the Mikaeus cards PR: Dread Presence, Priest of Yawgmoth, Volrath's Stronghold. Unmodeled: Feign Death, Recurring Nightmare.
 - **Recurring Nightmare (Unmodeled, accepted by JD 2026-12-09 for Gix and 2026-12-11 for Mikaeus):** the activated ability is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar (CM-nightmare in `documents/engine-limits.md`). The Rule 0 line lives in the guide.
