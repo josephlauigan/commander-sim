@@ -306,6 +306,7 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
             "warrior" => x.warrior || has_type(g, m, "warrior"),
             "commander" => x.is_cmd, // "commander creatures you control" (Bastion Protector)
             s if s.starts_with("non-") => !has_type(g, m, &s[4..]), // --- Tiers 4/5 (urdragon): Crux of Fate
+            "colorless" => crate::engine::chars::colors(g, m).is_empty(), // "colorless creatures you control" (Forsaken Monument)
             _ => has_type(g, m, st),
         };
         if !ok {
@@ -392,6 +393,7 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         let has = |t: &str| d.has_subtype(t) || (changeling && creature_type(t));
         let ok = match st.strip_prefix("non-") {
             Some(t) => !has(t),
+            None if st == "colorless" => d.colors.is_empty() && !d.land, // not a creature type: a colourless nonland card
             None => has(st),
         };
         if !ok {

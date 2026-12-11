@@ -40204,8 +40204,8 @@
   {
    "name": "Eldrazi Confluence",
    "types": "I",
-   "generic": 4,
-   "pips": "",
+   "generic": 2,
+   "pips": "CC",
    "tags": {
     "rem": "shrink3",
     "tgt": "c"
@@ -40380,7 +40380,6 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "amt": "2",
     "c": "C"
    },
    "pow": 0,
@@ -43392,8 +43391,8 @@
   {
    "name": "Endbringer",
    "types": "C",
-   "generic": 6,
-   "pips": "",
+   "generic": 5,
+   "pips": "C",
    "tags": {
     "pow": "5",
     "bomb": "5"
@@ -52038,10 +52037,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Whenever you tap a permanent for {C}, add an additional {C}.",
-    "Whenever you cast a colorless spell, you gain 2 life."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -76301,8 +76297,8 @@
   {
    "name": "Kozilek's Command",
    "types": "I",
-   "generic": 2,
-   "pips": "",
+   "generic": 0,
+   "pips": "CC",
    "tags": {
     "tokx": true,
     "rem": "exile",
@@ -76488,8 +76484,8 @@
   {
    "name": "Kozilek, the Great Distortion",
    "types": "C",
-   "generic": 10,
-   "pips": "",
+   "generic": 8,
+   "pips": "CC",
    "tags": {
     "leg": true,
     "pow": "12",
@@ -85173,8 +85169,8 @@
   {
    "name": "Matter Reshaper",
    "types": "C",
-   "generic": 3,
-   "pips": "",
+   "generic": 2,
+   "pips": "C",
    "tags": {
     "pow": "3",
     "tgh": "2"
@@ -108199,8 +108195,8 @@
   {
    "name": "Reality Smasher",
    "types": "C",
-   "generic": 5,
-   "pips": "",
+   "generic": 4,
+   "pips": "C",
    "tags": {
     "pow": "5",
     "bomb": "5",
@@ -121488,7 +121484,6 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "amt": "2",
     "c": "C"
    },
    "pow": 0,
@@ -141463,8 +141458,8 @@
   {
    "name": "Thought-Knot Seer",
    "types": "C",
-   "generic": 4,
-   "pips": "",
+   "generic": 3,
+   "pips": "C",
    "tags": {
     "pow": "4"
    },
@@ -154552,8 +154547,8 @@
   {
    "name": "Warping Wail",
    "types": "I",
-   "generic": 2,
-   "pips": "",
+   "generic": 1,
+   "pips": "C",
    "tags": {
     "rem": "exile",
     "tgt": "c",
@@ -160737,8 +160732,8 @@
   {
    "name": "Zhulodok, Void Gorger",
    "types": "C",
-   "generic": 6,
-   "pips": "",
+   "generic": 5,
+   "pips": "C",
    "tags": {
     "leg": true,
     "pow": "7",
