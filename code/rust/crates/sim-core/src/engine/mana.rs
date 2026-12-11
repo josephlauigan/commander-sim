@@ -36,6 +36,9 @@ pub enum Source {
     Symbiote(PermId, PermId, PermId),
     /// --- card-models-2: Rain of Filth's "Sacrifice this land: Add {B}" (a land of p's, tapped or not), used last
     SacLand(PermId),
+    /// Priest of Yawgmoth (the first), sacrificing artifact (the second): "{T}, Sacrifice an artifact: Add an amount of
+    /// {B} equal to the sacrificed artifact's mana value" (`impls::mikaeus_cards`)
+    Priest(PermId, PermId),
 }
 
 impl Source {
@@ -434,6 +437,15 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 };
                 u.push(Unit { src: Source::Perm(m), cols, amt, shape });
             }
+        } else if &*d.name == crate::impls::mikaeus_cards::PRIEST
+            && !x.neutered
+            && !crate::engine::combat::tap_sick(g, m)
+            && (manual || !crate::human::is_human(g, p))
+        {
+            // a person is offered one unit per artifact they could sacrifice; the AI one for the artifact it can spare
+            for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual) {
+                u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), mv));
+            }
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
             if let Some(unit) = marvin_mana(g, p, m) {
                 u.push(unit);
@@ -475,7 +487,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // each untapped creature pays for {1} or one coloured pip
         for &m in &pl.perms {
             let x = g.perm(m);
-            if g.is_creature(m) && !x.tapped && !x.phased && !u.iter().any(|w| w.src == Source::Perm(m)) {
+            if g.is_creature(m)
+                && !x.tapped
+                && !x.phased
+                && !u.iter().any(|w| w.src == Source::Perm(m) || matches!(w.src, Source::Priest(pm, _) if pm == m))
+            {
                 u.push(Unit::free(Source::Perm(m), ident, 1));
             }
         }
@@ -483,7 +499,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     if !g.keep_untapped.is_empty() {
         // a combo piece that must stay untapped is no mana source, by its own ability or another's (Relic of Legends,
         // Enduring Vitality add theirs through `extra_mana`)
-        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) if g.keep_untapped.contains(&m)));
+        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.keep_untapped.contains(&m)));
     }
     u
 }
@@ -577,12 +593,12 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
         return vec![];
     }
     if hooks::total_count(g, Event::NoCreatureMana, p) != 0 {
-        u.retain(|w| !matches!(w.src, Source::Perm(m) if g.is_creature(m)));
+        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Priest(m, _) if g.is_creature(m)));
     }
     // --- Tiers 4/5 (chulane-kinnan): Nyxbloom Ancient triples what a tapped permanent makes (before Kinnan's extra)
     let nyx = crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p);
     let triple = |w: &mut Unit| {
-        if nyx > 1 && crate::impls::t45_chulane_kinnan::tapped_source(w.src) {
+        if nyx > 1 && (crate::impls::t45_chulane_kinnan::tapped_source(w.src) || matches!(w.src, Source::Priest(..))) {
             w.amt *= nyx;
         }
     };
@@ -590,7 +606,7 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     let bonus = hooks::total_count(g, Event::NonlandManaBonus, p);
     if bonus != 0 {
         for w in &mut u {
-            if matches!(w.src, Source::Perm(_) | Source::Treasure) {
+            if matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure) {
                 w.amt = (w.amt as i32 + bonus).max(0) as u32;
             }
         }
@@ -654,9 +670,10 @@ const WUBRG: [char; 5] = ['W', 'U', 'B', 'R', 'G'];
 
 /// How many of each unit pay `generic` + `pips` (None if they can't), and which coloured pips each paid for.
 /// Python's `plan_pay`, with the same tie-breaking (the first best unit wins).
-/// a unit paid with only when nothing else can: a Treasure, a land sacrificed (Rain of Filth)
+/// a unit paid with only when nothing else can: a Treasure, a land sacrificed (Rain of Filth), an artifact sacrificed
+/// (Priest of Yawgmoth)
 fn last_resort(s: Source) -> bool {
-    matches!(s, Source::Treasure | Source::SacLand(_))
+    matches!(s, Source::Treasure | Source::SacLand(_) | Source::Priest(..))
 }
 
 /// May a unit that is `Shape::One` or `Each`, which has paid pips `col` already, pay one more pip of colour `c`
@@ -853,7 +870,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
             let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
-            if used[i] < w.amt && matches!(w.src, Source::Land(_) | Source::Perm(_)) && !on_demand {
+            if used[i] < w.amt && matches!(w.src, Source::Land(_) | Source::Perm(_) | Source::Priest(..)) && !on_demand
+            {
                 float_leftover(g, p, &u, &used, i, &col[i]);
             }
         }
@@ -1076,7 +1094,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // painlands
             }
         }
-        Source::Perm(m) => {
+        Source::Perm(m) | Source::Priest(m, _) => {
             mana_rider(g, w.src, w);
             g.perm_mut(m).tapped = true;
             crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
@@ -1090,6 +1108,9 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             }
             if !col.is_empty() && mana_card(g, m).is_some_and(|c| g.db.get(c).tag(Tag::Pain)) {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // Talismans
+            }
+            if let Source::Priest(_, a) = w.src {
+                crate::impls::mikaeus_cards::priest_sacrifice(g, p, a)?; // the artifact is part of the cost
             }
         }
     }

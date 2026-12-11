@@ -37910,10 +37910,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Whenever a Swamp you control enters, choose one —",
-    "• You draw a card and you lose 1 life."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -103547,7 +103544,6 @@
     "human": true,
     "pow": "1",
     "tgh": "2",
-    "dork": "B",
     "noatk": true
    },
    "pow": 1,
@@ -153668,9 +153664,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "{1}{B}, {T}: Put target creature card from your graveyard on top of your library."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 0,
     "land": true,

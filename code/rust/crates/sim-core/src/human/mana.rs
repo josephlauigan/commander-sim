@@ -425,6 +425,9 @@ pub struct SourceInfo {
     /// Secluded Courtyard: the creature type its mana is restricted to
     pub restricted: Option<Sym>,
     pub treasure: bool,
+    /// tapping it sacrifices a permanent (Priest of Yawgmoth): never tapped for you by the automatic payment, and a
+    /// Priest's entries are alternatives (one tap, one artifact)
+    pub sacrifice: bool,
     /// a pair (a Karoo, a Signet): tapping it makes one mana of each of its colours, so there is nothing to choose
     pub pair: bool,
     /// the index among p's lands / permanents, for the browser
@@ -490,6 +493,7 @@ fn source_name(g: &Game, src: Source) -> String {
         Source::Perm(m) | Source::Scion(m) | Source::Quirion(_, m) | Source::Symbiote(_, m, _) => {
             g.perm(m).name.to_string()
         }
+        Source::Priest(m, a) => format!("{} (sacrifice {})", g.perm(m).name, g.perm(a).name),
         Source::HandCard(c) => g.db.get(c).name.to_string(),
         _ => "a mana source".into(),
     }
@@ -514,6 +518,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             amount: u.amt,
             restricted: None,
             treasure: false,
+            sacrifice: matches!(u.src, Source::Priest(..)),
             pair: u.shape == Shape::Each,
             land: None,
             perm: None,
@@ -526,7 +531,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         match u.src {
             Source::Treasure => d.treasure = true,
             Source::Land(l) => d.land = pl.lands.iter().position(|&x| x == l),
-            Source::Perm(m) | Source::Scion(m) => d.perm = pl.perms.iter().position(|&x| x == m),
+            Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) => d.perm = pl.perms.iter().position(|&x| x == m),
             _ => {}
         }
         out.push(d);
@@ -672,7 +677,7 @@ pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> R
 fn unit_label(g: &Game, src: Source) -> String {
     match src {
         Source::Treasure => "a Treasure".into(),
-        Source::Land(_) | Source::Perm(_) => source_name(g, src),
+        Source::Land(_) | Source::Perm(_) | Source::Priest(..) => source_name(g, src),
         _ => "a mana source".into(),
     }
 }
@@ -681,8 +686,17 @@ fn unit_label(g: &Game, src: Source) -> String {
 pub fn available(g: &Game, p: PlayerId) -> u32 {
     // a land with Emrakul's grant is listed twice (the granted {C}{C} and its own ability) but taps once: its largest amount
     let mut by_land: Vec<(usize, u32)> = vec![];
+    // a Priest of Yawgmoth taps once, for one artifact: only its largest entry counts
+    let mut by_priest: Vec<(usize, u32)> = vec![];
     let mut total = gathered(g, p).total();
     for s in sources(g, p) {
+        if let (true, Some(m)) = (s.sacrifice, s.perm) {
+            match by_priest.iter_mut().find(|e| e.0 == m) {
+                Some(e) => e.1 = e.1.max(s.amount),
+                None => by_priest.push((m, s.amount)),
+            }
+            continue;
+        }
         match s.land {
             Some(l) => match by_land.iter_mut().find(|e| e.0 == l) {
                 Some(e) => e.1 = e.1.max(s.amount),
@@ -691,7 +705,7 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
             None => total += s.amount,
         }
     }
-    total + by_land.iter().map(|e| e.1).sum::<u32>()
+    total + by_land.iter().map(|e| e.1).sum::<u32>() + by_priest.iter().map(|e| e.1).sum::<u32>()
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -758,7 +772,7 @@ fn pay_cost_inner(
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
     let mut pool = gathered(g, p);
     let mut srcs = sources(g, p);
-    srcs.retain(|s| s.restricted.is_none());
+    srcs.retain(|s| s.restricted.is_none() && !s.sacrifice);
     for _ in 0..64 {
         if pool.can_pay(g, p, generic, pips) {
             return true;
@@ -801,9 +815,11 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
         let pick = lacking
             .iter()
             .find_map(|&c| {
-                srcs.iter().find(|s| s.colours.contains(c) && s.restricted.is_none()).map(|s| (s.id, Some(c)))
+                srcs.iter()
+                    .find(|s| s.colours.contains(c) && s.restricted.is_none() && !s.sacrifice)
+                    .map(|s| (s.id, Some(c)))
             })
-            .or_else(|| srcs.iter().find(|s| s.restricted.is_none()).map(|s| (s.id, None)));
+            .or_else(|| srcs.iter().find(|s| s.restricted.is_none() && !s.sacrifice).map(|s| (s.id, None)));
         let Some((id, colour)) = pick else { return Ok(false) };
         if tap(g, p, id as i64, colour)?.is_some() {
             return Ok(false);

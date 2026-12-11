@@ -10814,3 +10814,16 @@ tags = ""
 dsl = [] # the compiler read only "destroy all creatures"; destroying artifacts and ending the turn (exiling the stack, skipping combat and the end step, cleanup) are not in the language
 status = "Unmodeled"
 note = "no effect: destroy all artifacts and creatures is not modelled and \"End the turn\" is not modelled in the engine (no end-the-turn effect exists), so the sim AI never casts it; engine work on hold (JD 2026-12-08). The card is in the Emiel list on strategy; a paired sim cannot measure it"
+
+["Volrath's Stronghold"]
+status = "Full"
+note = "legendary land: {T}: Add {C}. {1}{B}, {T}: put target creature card from your graveyard on top of your library. A person activates it from the land's abilities (the creature card is chosen as the ability is activated, a Rings of Brighthearth copy chooses again; it does nothing if the card has left the graveyard by then). The AI uses it in the end-of-turn window with {1}{B} spare from other sources (not from the Stronghold itself), for the most expensive creature card in its graveyard with mana value 3 or more that it could cast next turn (at most one more than its lands; card worth breaks a tie; PROVISIONAL, impls/mikaeus_cards.rs STRONGHOLD_MIN_MV). No abilities under Blood Moon or Pithing Needle"
+
+["Dread Presence"]
+status = "Full"
+note = "3/3 for {3}{B}. Whenever a Swamp you control enters (a land that is a Swamp by its types, Urborg's included, Blood Moon's excluded; a land that was already there when Dread Presence came in is not counted), choose one: you draw a card and you lose 1 life; or Dread Presence deals 2 damage to any target and you gain 2 life (impls/mikaeus_cards.rs, on the land-enters event, written converted: the mode and the target are chosen as the trigger goes on the stack and checked again as it resolves, so a gone target gives no life either). A person chooses the mode and the target; the damage is Dread Presence's even if it has left the battlefield by then. Panharmonicon and Elesh Norn, Mother of Machines act on it as on any enters trigger. AI (PROVISIONAL, impls/mikaeus_cards.rs DREAD_MIN_LIFE=6): 2 damage when it kills a creature worth taking or an opponent at 2 life or less, or when its own life is below 6 or its library is empty; otherwise it draws and loses 1 life"
+
+["Priest of Yawgmoth"]
+pool_remove_tags = ["dork"]
+status = "Full"
+note = "1/2 Human Cleric. {T}, Sacrifice an artifact: Add an amount of {B} equal to the sacrificed artifact's mana value; a mana ability with the sacrifice as part of its cost (engine/mana.rs Source::Priest, impls/mikaeus_cards.rs): a person taps it from their mana sources, one entry per artifact they could sacrifice (a token or a cost-0 artifact makes no mana but is still sacrificed), and the automatic payment never taps it for them; the AI's mana planner has one unit, for the cheapest artifact it can spare (not a mana source, sacrifice outlet or kept engine piece, mana value 2 or more; PROVISIONAL, PRIEST_MIN_MV and PRIEST_KEEP) and uses it last. It was a plain {B} dork (no sacrifice, free mana) before. Not modelled: the AI never sacrifices an artifact to it as a death-trigger outlet"

@@ -819,6 +819,12 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     if d.tag(Tag::Desert) && &*d.name == "Scavenger Grounds" {
         out.push(ability("{2}, {T}, sacrifice a Desert: exile all graveyards", grounds));
     }
+    if &*d.name == crate::impls::mikaeus_cards::STRONGHOLD && !engine::mana::moon_land(g, l) {
+        out.push(ability(
+            "{1}{B}, {T}: put target creature card from your graveyard on top of your library",
+            stronghold,
+        ));
+    }
     if &*d.name == "Minas Tirith" && !engine::mana::moon_land(g, l) {
         out.push(ability(
             "{1}{W}, {T}: draw a card (only if you attacked with two or more creatures this turn)",
@@ -826,6 +832,47 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
         ));
     }
     out
+}
+
+/// Volrath's Stronghold: {1}{B}, {T}: put target creature card from your graveyard on top of your library. The creature card
+/// is chosen as the ability is activated (cancel: nothing is paid); it must still be in the graveyard as the ability
+/// resolves. A Rings of Brighthearth copy chooses again (cancel keeps the original's target). The AI's use is
+/// `impls::mikaeus_cards::stronghold_options`.
+fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
+    use crate::impls::mikaeus_cards::{stronghold_put, stronghold_targets};
+    if let Some(why) = land_tap_ok(g, l) {
+        return Ok(Some(why));
+    }
+    let cands = stronghold_targets(g, p);
+    if cands.is_empty() {
+        return Ok(Some("You have no creature card in your graveyard.".into()));
+    }
+    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+        return Ok(Some(format!("Can't activate Volrath's Stronghold. {why}")));
+    }
+    let prompt = "Volrath's Stronghold: which creature card goes on top of your library?";
+    let Some(c) = super::gaps_t2::pick_card(g, p, &cands, prompt, Some("cancel"))? else { return Ok(None) };
+    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold") {
+        return Ok(Some(why));
+    }
+    g.perm_mut(l).tapped = true;
+    crate::glog!(g, "  {} activates Volrath's Stronghold: {} on top of the library", g.player(p).name, name(g, c));
+    let cd = g.perm(l).card();
+    let what = format!("{} on top of the library", name(g, c));
+    stack::ability_run_w(g, p, None, Some(cd), &what, None, None, 0.0, |g, is_copy| {
+        let mut t = c;
+        if is_copy {
+            // "you may choose a new target for the copy"
+            let now = stronghold_targets(g, p);
+            let prompt = "Volrath's Stronghold (copy): which creature card goes on top of your library?";
+            if let Some(n) = super::gaps_t2::pick_card(g, p, &now, prompt, Some("keep the target"))? {
+                t = n;
+            }
+        }
+        stronghold_put(g, p, t);
+        Ok(())
+    })?;
+    Ok(None)
 }
 
 /// Minas Tirith: {1}{W}, {T}: draw a card. Activate only if you attacked with two or more creatures this turn. Always
