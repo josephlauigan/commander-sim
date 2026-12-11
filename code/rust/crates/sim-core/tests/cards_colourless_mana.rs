@@ -583,7 +583,7 @@ fn the_void_mirror_estimate_counts_a_c_pip_as_colourless() {
     perm(&mut g, P0, "Mox Diamond");
     let c = hand(&mut g, P0, &["Kozilek's Command"])[0];
     assert!(cast::castable(&g, P0, c, "hand"), "without a Void Mirror the AI casts it");
-    // control: a coloured pip is coloured mana, the Mirror does not counter it
+    // Wastes only: every mana is {C}, so the Mirror counters it
     let mut g = tbl();
     perm(&mut g, P1, "Void Mirror");
     lands(&mut g, P0, "Wastes", 4, false);
