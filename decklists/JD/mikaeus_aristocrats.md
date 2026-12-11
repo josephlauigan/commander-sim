@@ -52,7 +52,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Engines and value (7):** Necropotence, Phyrexian Arena, Night's Whisper, Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
 - **Tutors (6):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
 - **Removal (10):** Bitter Triumph, Infernal Grasp, Terror, Feed the Swarm, Overkill, Snuff Out, Deadly Rollick, Fell the Profane, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
-- **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, Arcane Signet, Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
+- **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
 - **Loop and finishers (7):** Mikaeus, K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Eldrazi Monument, Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper, Dread Presence (draws or deals 2 for each Swamp).
 - **Protection and reach (2):** Feign Death (the target returns with a +1/+1 counter when it dies this turn), Deadly Rollick (free with a commander).
 
@@ -155,7 +155,7 @@ Bracket 4. Tell the table before the game:
 
 **Enchantments (8).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Necropotence, Phyrexian Arena, Recurring Nightmare, Sanguine Bond, Tombstone Stairwell
 
-**Artifacts (10).** Arcane Signet, Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Phyrexian Altar, Skullclamp, Sol Ring
+**Artifacts (10).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
 **Sorceries (7).** Bone Shards, Demonic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Night's Whisper, Profane Tutor
 
@@ -165,7 +165,6 @@ Bracket 4. Tell the table before the game:
 
 ```
 1 Ancient Tomb
-1 Arcane Signet
 1 Ashnod's Altar
 1 Barren Moor
 1 Bastion of Remembrance
@@ -234,6 +233,7 @@ Bracket 4. Tell the table before the game:
 1 Takenuma, Abandoned Mire
 1 Terror
 1 The Black Gate
+1 The Soul Stone
 1 Tombstone Stairwell
 1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor

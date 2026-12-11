@@ -26,6 +26,12 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ### Engine facts (after the verdict; not part of it)
 `code/scripts/cardgen audit --mine` on 2026-12-11: of the 79 unique cards, 11 are below Full: Recurring Nightmare and Feign Death (Unmodeled); Dread Presence, The Black Gate and Volrath's Stronghold (Partial); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth and Tombstone Stairwell (Approximate); Dark Ritual and Pitiless Plunderer (Full-auto). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
 
+## 2026-12-11 (later): Arcane Signet => The Soul Stone (JD's choice, not simulated)
+- **Job:** a two-mana rock. Same job, mana value 2 to 2, land for land: no role count changes.
+- **Gained:** an indestructible rock (it survives Nevinyrral's-style sweeps and artifact removal) and a late recursion engine ({6}{B}, exile a creature: a creature card returns every upkeep).
+- **Lost:** Signet's colour fixing, which a mono-black deck does not use.
+- **Evidence:** none; the swap is a rules and mana judgement, not a sim result.
+
 ## Limits and open items
 - No plan file (`code/data/plans/mikaeus.toml`) yet; engine work comes later (Commit C).
 - Recurring Nightmare is banned in Commander; the deck plays it by house rule and names it at Rule 0.

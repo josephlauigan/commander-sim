@@ -212,7 +212,7 @@ confirmed = "2026-12-09"
 have = [
   "Alpharael, Dreaming Acolyte",
   "Arcane Denial",
-  { card = "Arcane Signet", copies = 4 },
+  { card = "Arcane Signet", copies = 3 },
   "Barad-dûr",
   "Barrin, Master Wizard",
   { card = "Bitter Triumph", copies = 3 },
@@ -300,7 +300,7 @@ missing = []
 [deck.tymna_esior]
 confirmed = "2026-12-09"
 have = [
-  { card = "Arcane Signet", copies = 4 },
+  { card = "Arcane Signet", copies = 3 },
   "Archon of Sun's Grace",
   "Caves of Koilos",
   "Cemetery Tampering",
@@ -407,7 +407,7 @@ missing = [
 confirmed = "2026-12-09"
 have = [
   "Animate Dead",
-  { card = "Arcane Signet", copies = 4 },
+  { card = "Arcane Signet", copies = 3 },
   "Arzakon",
   "Bloodsoaked Insight // Sanguine Morass",
   "Call the Spirit Dragons",
@@ -777,10 +777,10 @@ proxy = [
 missing = []
 
 [deck.mikaeus]
+# 2026-12-11 (JD, later): Arcane Signet (his copy, `have`; it leaves no spare record) out for The Soul Stone (his copy, `have`; a mono-black deck gets nothing from Signet's colour fixing). The Signet copy count is now 3.
 # 2026-12-11 (JD): the gix box becomes the mikaeus deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
   { card = "Ancient Tomb", copies = 2 },
-  { card = "Arcane Signet", copies = 4 },
   "Ashnod's Altar",
   "Barren Moor",
   "Bastion of Remembrance",
@@ -828,6 +828,7 @@ have = [
   "Sorin, Imperious Bloodlord",
   "Terror",
   "The Black Gate",
+  "The Soul Stone",
   "Tombstone Stairwell",
   "Urborg, Tomb of Yawgmoth",
   { card = "Viscera Seer", copies = 2 },
