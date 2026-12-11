@@ -33,6 +33,8 @@ pub struct Filter {
     pub max_pow: Option<i32>,
     pub min_pow: Option<i32>,
     pub nontoken: Option<bool>,
+    /// "a creature token" (Sheoldred's Edict): tokens only
+    pub token: Option<bool>,
     /// "target tapped creature" (Peerless Ropemaster)
     pub tapped: Option<bool>,
     /// (the printed colours, any of them: read for cards in a library, hand or graveyard, not for permanents)

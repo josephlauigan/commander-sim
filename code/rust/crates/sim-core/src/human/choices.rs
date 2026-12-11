@@ -424,10 +424,17 @@ pub fn describe_mode(ms: &[Effect]) -> String {
         let filter = match (&e.what, &e.to) {
             (Some(s), _) => s.filter.as_ref(),
             (None, Some(To::Sel(s))) => s.filter.as_ref(),
+            (None, _) if e.kind == "sacrifice" => e.filter.as_ref(), // "a player sacrifices (nontoken creature)"
             _ => None,
         };
         if let Some(t) = filter.and_then(|f| f.kind.as_ref()).filter(|t| !t.is_empty()) {
-            w += &format!(" ({})", t.replace('_', " "));
+            let t = t.replace('_', " ");
+            // a sacrifice mode names the tokens it takes or spares, so a person can tell the modes apart
+            match filter {
+                Some(f) if e.kind == "sacrifice" && f.nontoken == Some(true) => w += &format!(" (nontoken {t})"),
+                Some(f) if e.kind == "sacrifice" && f.token == Some(true) => w += &format!(" ({t} token)"),
+                _ => w += &format!(" ({t})"),
+            }
         }
         out.push(w);
     }

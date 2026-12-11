@@ -132,3 +132,99 @@ fn the_ai_raise_dead_returns_a_creature_card_of_its_own() {
     assert_eq!(g.player(P0).hand, vec![own]);
     assert!(g.player(P0).gy.contains(&art) && g.player(P1).gy.contains(&theirs));
 }
+
+// ------------------------------------------------------------------ the token filter and the sacrifice-mode value (T2-6)
+
+fn filter(json: serde_json::Value) -> Result<dsl::model::Filter, serde_json::Error> {
+    serde_json::from_value(json)
+}
+
+#[test]
+fn a_token_filter_parses_and_an_unknown_field_is_still_rejected() {
+    let f = filter(json!({"type": "creature", "token": true})).unwrap();
+    assert_eq!(f.token, Some(true));
+    assert!(filter(json!({"type": "creature", "tokens": true})).is_err());
+}
+
+#[test]
+fn the_token_filter_keeps_tokens_and_matches_no_card() {
+    let mut g = game();
+    let tok = token(&mut g, P1, 1);
+    let real = perm(&mut g, P1, "Llanowar Elves");
+    let only_tokens = filter(json!({"type": "creature", "token": true})).unwrap();
+    let no_tokens = filter(json!({"type": "creature", "nontoken": true})).unwrap();
+    assert!(dsl::matches(&g, P1, tok, Some(&only_tokens), None));
+    assert!(!dsl::matches(&g, P1, real, Some(&only_tokens), None));
+    assert!(!dsl::matches(&g, P1, tok, Some(&no_tokens), None));
+    assert!(dsl::matches(&g, P1, real, Some(&no_tokens), None));
+    assert!(!dsl::card_matches_except(&g, card(&g, "Llanowar Elves"), Some(&only_tokens), None), "a card is no token");
+}
+
+fn edict_modes(g: &Game) -> Vec<Vec<dsl::model::Effect>> {
+    let c = card(g, "Sheoldred's Edict");
+    g.db.get(c)
+        .abilities
+        .iter()
+        .find_map(|a| match a {
+            dsl::model::Ability::Spell { effects } => effects.first().map(|e| e.modes.clone()),
+            _ => None,
+        })
+        .expect("a modal spell")
+}
+
+#[test]
+fn a_mode_no_opponent_can_obey_is_worth_nothing_and_more_opponents_are_worth_more() {
+    let mut g = game();
+    let c = card(&g, "Sheoldred's Edict");
+    let modes = edict_modes(&g);
+    assert_eq!(modes.len(), 3);
+    let value = |g: &Game, i: usize| dsl::mode_value(g, P0, &modes[i], Some(c), &DslCtx::default(), black());
+    for i in 0..3 {
+        assert_eq!(value(&g, i), 0.0, "mode {i}: nobody has a match");
+    }
+    token(&mut g, P1, 1);
+    assert_eq!(value(&g, 0), 0.0, "a token is no nontoken creature");
+    assert!(value(&g, 1) > 0.0, "a creature token");
+    assert_eq!(value(&g, 2), 0.0);
+    let one = value(&g, 1);
+    token(&mut g, P2, 1);
+    assert!(value(&g, 1) > one, "two opponents beat one");
+    perm(&mut g, P1, "Karn, the Great Creator");
+    assert!(value(&g, 2) > 0.0, "a planeswalker");
+}
+
+#[test]
+fn a_mode_with_another_kind_of_effect_is_valued_as_before_in_every_compiled_modal_card() {
+    let g = game();
+    let mut seen = 0;
+    for i in 0..g.db.len() {
+        let c = sim_core::ids::CardId(i as u16);
+        for a in g.db.get(c).abilities.iter() {
+            let dsl::model::Ability::Spell { effects } = a else { continue };
+            for e in effects.iter().filter(|e| e.kind == "modal") {
+                for ms in &e.modes {
+                    let sac_only = !ms.is_empty()
+                        && ms.iter().all(|x| {
+                            x.kind == "sacrifice"
+                                && matches!(
+                                    x.who.as_deref(),
+                                    Some("each_opponent" | "target_opponent" | "target_player")
+                                )
+                                && x.filter.as_ref().is_none_or(|f| f.kind.as_deref() != Some("land"))
+                        });
+                    if sac_only {
+                        continue;
+                    }
+                    seen += 1;
+                    assert_eq!(
+                        dsl::mode_value(&g, P0, ms, Some(c), &DslCtx::default(), black()),
+                        dsl::value_of(&g, P0, ms, Some(c)),
+                        "{}",
+                        g.db.get(c).name
+                    );
+                }
+            }
+        }
+    }
+    assert!(seen > 10, "{seen} modes checked");
+}

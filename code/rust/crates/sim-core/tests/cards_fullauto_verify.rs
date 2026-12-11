@@ -469,7 +469,6 @@ fn read_the_bones_scry_two_then_draw_two_and_lose_two() {
 }
 
 #[test]
-#[ignore = "source defects: token-only filter missing, indistinguishable mode labels, AI always chooses first mode"]
 fn sheoldreds_edict_all_three_modes_respect_token_and_type_filters() {
     let mut failures = vec![];
     for human in [true, false] {

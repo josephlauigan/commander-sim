@@ -289,6 +289,9 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
     if f.nontoken == Some(true) && x.token {
         return false;
     }
+    if f.token == Some(true) && !x.token {
+        return false;
+    }
     if f.attacking == Some(true) && !g.in_combat.contains(&m) {
         return false; // Tier 3 (aurelia): "attacking creatures you control" (Blade Historian)
     }
@@ -364,8 +367,8 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
     if f.other == Some(true) && except == Some(c) {
         return false;
     }
-    if f.tapped == Some(true) || f.attacking == Some(true) {
-        return false;
+    if f.tapped == Some(true) || f.attacking == Some(true) || f.token == Some(true) {
+        return false; // (a card is no token)
     }
     if f.nonlegendary == Some(true) && d.tag(Tag::Leg) {
         return false;
@@ -1460,7 +1463,7 @@ fn run(
                 }
             } else {
                 let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, value_of(g, p, ms, spell))).collect();
+                    e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
                 order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
                 for &(i, _) in order.iter().take(k) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
@@ -2250,6 +2253,47 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 v += ms.iter().take(e.choose.unwrap_or(1) as usize).copied().psum();
             }
             _ => v += eff_value(d) * if matches!(d, "draw" | "treasure" | "clue" | "add_mana") { n } else { 1.0 },
+        }
+    }
+    v
+}
+
+/// PROVISIONAL (T3, untuned by any sim): what the AI counts for a mode whose effects are all "an opponent sacrifices"
+/// (`who` each_opponent / target_opponent / target_player, a non-land filter): each opponent with something the filter
+/// matches is worth SAC_MODE_HIT, plus SAC_MODE_LOSS_W x the value of their least valuable match (they choose). A mode
+/// no opponent can obey is worth 0. Any other mode: `value_of`, unchanged (card_value and cast priority do not change)
+const SAC_MODE_HIT: f64 = 2.0;
+const SAC_MODE_LOSS_W: f64 = 0.1;
+
+pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, ctx: &DslCtx, cols: Colors) -> f64 {
+    let sac_only = !ms.is_empty()
+        && ms.iter().all(|e| {
+            e.kind == "sacrifice"
+                && matches!(e.who.as_deref(), Some("each_opponent" | "target_opponent" | "target_player"))
+                && e.filter.as_ref().is_none_or(|f| f.kind.as_deref() != Some("land"))
+        });
+    if !sac_only {
+        return value_of(g, p, ms, spell);
+    }
+    let mut v = 0.0;
+    for e in ms {
+        let mut f = e.filter.clone().unwrap_or(Filter { kind: Some("creature".into()), ..Filter::default() });
+        f.controller = None;
+        for q in players_from(g, p, e.who.as_deref(), ctx, cols) {
+            if q == p {
+                continue;
+            }
+            let worst = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| matches(g, q, m, Some(&f), None) && !crate::engine::values::no_sac(g, m))
+                .map(|m| pval(g, m))
+                .min_by(|a, b| a.total_cmp(b));
+            if let Some(w) = worst {
+                v += SAC_MODE_HIT + SAC_MODE_LOSS_W * w;
+            }
         }
     }
     v

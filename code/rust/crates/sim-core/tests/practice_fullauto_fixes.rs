@@ -249,3 +249,39 @@ fn one_card_bottomed_or_a_surveil_to_the_graveyard_is_not_ordered() {
     assert_eq!(scry_two(false, true, false, 1).1, 0);
     assert_eq!(scry_two(true, true, true, 1).1, 0, "surveil: the graveyard is not ordered");
 }
+
+// ------------------------------------------------------------------ Sheoldred's Edict (T2-6)
+
+#[test]
+fn sheoldreds_edict_shows_three_distinct_modes() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let h = person(&mut g, P0, |r| if r.prompt.contains("choose a mode") { Answer::Pick(0) } else { first(r) });
+    token(&mut g, P1, 1);
+    assert_eq!(human_cast(&mut g, P0, "Sheoldred's Edict", "hand"), None);
+    let asked = h.asked();
+    let ask = asked.iter().find(|r| r.prompt.contains("choose a mode")).expect("mode choice");
+    assert_eq!(
+        ask.choices,
+        vec![
+            "a player sacrifices (nontoken creature)",
+            "a player sacrifices (creature token)",
+            "a player sacrifices (planeswalker)",
+        ]
+    );
+}
+
+#[test]
+fn a_person_victim_of_the_token_mode_is_offered_only_tokens() {
+    let mut g = game();
+    fund(&mut g, P0);
+    let real = perm(&mut g, P1, "Ulamog's Dreadsire");
+    let tok = token(&mut g, P1, 20);
+    person(&mut g, P0, |r| if r.prompt.contains("choose a mode") { Answer::Pick(1) } else { first(r) });
+    let victim = person(&mut g, P1, first);
+    assert_eq!(human_cast(&mut g, P0, "Sheoldred's Edict", "hand"), None);
+    assert!(g.perm(real).on_bf && !g.perm(tok).on_bf);
+    let asked = victim.asked();
+    let ask = asked.iter().find(|r| r.prompt.contains("sacrifice which")).expect("the victim chooses");
+    assert!(ask.choices.iter().all(|s| !s.contains("Ulamog's Dreadsire")), "{:?}", ask.choices);
+}

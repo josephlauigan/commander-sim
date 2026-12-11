@@ -4429,6 +4429,16 @@ dsl = []
 status = "Full"
 note = "exiles an opposing nonland permanent until it leaves; +1/+0, lifelink and ward {2}"
 
+["Sheoldred's Edict"]
+# --- T3 (2026-12-11): mode 2 is "a creature token"; the compiler has no token filter yet (ticket T3-TOKEN-COMPILE)
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "creature", nontoken = true }, n = 1 }],
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "creature", token = true }, n = 1 }],
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "planeswalker" }, n = 1 }],
+] }] }]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): choose one: each opponent sacrifices a nontoken creature, a creature token or a planeswalker of their choice; a person sees three distinct modes (nontoken creature, creature token, planeswalker) and a victim who is a person is offered only the matching permanents; the AI takes the mode some opponent can obey, by mode_value (PROVISIONAL constants SAC_MODE_HIT, SAC_MODE_LOSS_W)."
+
 ["Sheoldred, Whispering One"]
 status = "Full"
 note = "swampwalk; your upkeep reanimation, opponents' upkeep edict"

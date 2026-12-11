@@ -120393,7 +120393,8 @@
           "do": "sacrifice",
           "who": "each_opponent",
           "filter": {
-           "type": "creature"
+           "type": "creature",
+           "token": true
           },
           "n": 1
          }
@@ -120420,7 +120421,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
