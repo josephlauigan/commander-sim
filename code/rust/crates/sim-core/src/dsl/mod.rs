@@ -427,7 +427,8 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
                 // target; otherwise nobody (CR 608.2b: no new target is chosen)
                 let legal = g.player(q).alive
                     && (w == "target_player" || q != p)
-                    && (q == p || !crate::engine::values::player_hexproof_from(g, q, cols));
+                    && (q == p || !crate::engine::values::player_hexproof_from(g, q, cols))
+                    && !g.player(q).ring_prot; // protection from everything (Teferi's Protection, The One Ring)
                 return if legal { vec![q] } else { vec![] };
             }
             let ok: Vec<PlayerId> =

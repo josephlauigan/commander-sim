@@ -128,9 +128,13 @@ fn modal_target_player_spells_do_not_hang_or_double_ask() {
         let mut g = game();
         fund(&mut g, P0);
         token(&mut g, P1, 1);
+        perm(&mut g, P1, "Sol Ring"); // a legal target for every mode's own target
+        pool(&mut g, P0, &[('U', 20), ('B', 20), ('C', 20), ('R', 20)]);
+        g.player_mut(P0).mana.add(Kind::R, 20);
         let h = person(&mut g, P0, first);
         let c = hand(&mut g, P0, &[name])[0];
-        let _ = sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap();
+        let r = sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap();
+        assert_eq!(r, None, "{name}: cast");
         stack::settle_stack(&mut g).unwrap();
         let n = h.asked_kind("target").iter().filter(|q| q.choices.iter().any(|s| s.contains("(player,"))).count();
         assert!(n <= 1, "{name}: {n} player asks");
@@ -148,9 +152,7 @@ fn the_ai_never_hands_an_opponent_cards_with_a_target_player_draw_spell() {
         fund(&mut g, P0);
         let before: Vec<usize> = g.players.iter().map(|p| p.hand.len()).collect();
         let c = hand(&mut g, P0, &[name])[0];
-        if !brain::do_cast(&mut g, P0, c, None).unwrap() {
-            continue;
-        }
+        assert!(brain::do_cast(&mut g, P0, c, None).unwrap(), "{name}: the AI casts it");
         stack::settle_stack(&mut g).unwrap();
         let after: Vec<usize> = g.players.iter().map(|p| p.hand.len()).collect();
         assert_eq!(after[1], before[1], "{name}: an opponent drew");
@@ -459,10 +461,9 @@ fn the_ai_main_phase_edict_with_only_a_walker_takes_the_walker() {
     lands(&mut g, P0, "Swamp", 4, false);
     let w = perm(&mut g, P1, "Jace, the Mind Sculptor");
     let c = hand(&mut g, P0, &["Sheoldred's Edict"])[0];
-    ai_main(&mut g, P0);
-    if !g.player(P0).hand.contains(&c) {
-        assert!(!g.perm(w).on_bf, "cast but took nothing");
-    }
+    assert!(brain::do_cast(&mut g, P0, c, None).unwrap(), "the AI casts the edict");
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(w).on_bf, "cast but took nothing");
 }
 
 /// Stroke cast by a person with X = 0 draws nothing and costs only {2}{U}
@@ -507,4 +508,5 @@ fn a_copy_of_stroke_of_genius_with_no_ctx_does_not_panic() {
     let c = take(&mut g, P0, "Stroke of Genius");
     sim_core::engine::cast::cast_spell_copy(&mut g, P0, c, None).unwrap();
     stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), 0, "X is 0: nothing drawn");
 }

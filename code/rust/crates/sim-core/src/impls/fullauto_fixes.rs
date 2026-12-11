@@ -5,7 +5,8 @@
 //! - Ulamog's Dreadsire's "Ward—Sacrifice a permanent with mana value 1 or greater" (`engine::ward::pay_ward` and the checks
 //!   next to it call in here, as for Valgavoth): a person chooses what to sacrifice or lets the spell or ability be
 //!   countered; the AI pays with its least valuable such permanent when that is worth less than the Dreadsire, and
-//!   `ward_affordable` keeps it from aiming at one it cannot pay for.
+//!   the AI's removal (`removal::legal_targets`) and `ward_affordable` users skip one it cannot pay for; compiled targeted
+//!   effects can still aim at it (proposed limit T3-WARD-DSL, open for JD, not accepted).
 
 use crate::cards::CardDb;
 use crate::engine::values::{no_sac, pval};

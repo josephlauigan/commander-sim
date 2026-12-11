@@ -91,6 +91,12 @@ fn an_edict_aimed_at_a_player_who_lost_before_it_resolved_does_nothing_and_still
     let ctx = sim_core::state::Ctx { face: Some(P1), ..Default::default() };
     dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
     assert!(g.perm(a).on_bf && g.perm(b).on_bf, "no re-pick of another player");
+    // positive control: the same spell aimed at a player still in the game takes that player's creature
+    let mut g = game();
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    dsl::resolve_spell(&mut g, P0, c, &sim_core::state::Ctx { face: Some(P1), ..Default::default() }).unwrap();
+    assert!(!g.perm(a).on_bf && g.perm(b).on_bf, "control");
 }
 
 #[test]
@@ -103,6 +109,25 @@ fn an_edict_aimed_at_a_hexproof_opponent_does_nothing() {
     let ctx = sim_core::state::Ctx { face: Some(P2), ..Default::default() };
     dsl::resolve_spell(&mut g, P0, c, &ctx).unwrap();
     assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+    // positive control: without the hexproof the named player sacrifices
+    let mut g = game();
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    dsl::resolve_spell(&mut g, P0, c, &sim_core::state::Ctx { face: Some(P2), ..Default::default() }).unwrap();
+    assert!(g.perm(a).on_bf && !g.perm(b).on_bf, "control");
+}
+
+#[test]
+fn a_named_player_who_gained_protection_from_everything_in_response_is_not_affected() {
+    let mut g = game();
+    let (a, b) = (token(&mut g, P1, 1), token(&mut g, P2, 1));
+    let c = hand(&mut g, P0, &["Diabolic Edict"])[0];
+    g.player_mut(P2).ring_prot = true; // Teferi's Protection / The One Ring
+    dsl::resolve_spell(&mut g, P0, c, &sim_core::state::Ctx { face: Some(P2), ..Default::default() }).unwrap();
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+    assert!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P2)), black()).is_empty());
+    g.player_mut(P2).ring_prot = false;
+    assert_eq!(dsl::players_from(&g, P0, Some("target_player"), &ctx_face(Some(P2)), black()), vec![P2], "control");
 }
 
 #[test]
