@@ -203,7 +203,6 @@ fn metamorph_ai_options(g: &Game) -> Vec<PermId> {
 /// "You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in
 /// addition to its other types." Declining (or nothing to copy) is a 0/0 Metamorph as itself: it dies as it enters.
 fn metamorph_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
-    let exc = CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() };
     let chosen = if crate::human::is_human(g, p) {
         let cands = metamorph_options(g);
         let prompt = "Phyrexian Metamorph: enter as a copy of which artifact or creature?";
@@ -217,6 +216,10 @@ fn metamorph_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
         return Some(CopyOf { cd: c, exc: CopyExc { pt: Some((0, 0)), ..CopyExc::default() } });
     };
     crate::glog!(g, "    Phyrexian Metamorph enters as a copy of {}", g.perm(t).name);
+    // the copiable values are the chosen permanent's, with its own copy exceptions (a token's power and toughness, colour
+    // and types, CR 707.9b), and an artifact in addition; what only lasts a while (`revert_to`) is not a copiable value
+    let o = g.perm(t).exc;
+    let exc = CopyExc { add_types: o.add_types.union(Types::ARTIFACT), revert_to: None, ..o };
     Some(CopyOf { cd: g.perm(t).cd?, exc })
 }
 

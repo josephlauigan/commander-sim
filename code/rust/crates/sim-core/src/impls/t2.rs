@@ -1472,6 +1472,14 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// the Pod's cost ({1}{G/P}) can be paid with creature m kept out of the payment (it is sacrificed too)
+fn pod_payable_without(g: &mut Game, p: PlayerId, cost: u32, m: PermId) -> bool {
+    g.perm_mut(m).phased = true;
+    let ok = can_pay_phyrexian(g, p, cost, "G", "G");
+    g.perm_mut(m).phased = false;
+    ok
+}
+
 /// sacrifice a creature for one with MV one higher, when it upgrades
 fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     // the AI's activation; a person activates it from the permanent's abilities and picks the fodder and the card
@@ -1480,12 +1488,10 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         return Ok(vec![]);
     }
     // the Pod is a noncreature artifact: summoning sickness (CR 302.6) restricts only a creature's {T} ability
-    if g.perm(src).tapped
-        || crate::engine::combat::tap_sick(g, src)
-        || !can_pay_phyrexian(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1), "G", "G")
-    {
+    if g.perm(src).tapped || crate::engine::combat::tap_sick(g, src) {
         return Ok(vec![]);
     }
+    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1);
     let fod: Vec<PermId> = g
         .player(p)
         .perms
@@ -1496,6 +1502,9 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
     let lib = searchable(g, p);
     let mut best: Option<(f64, PermId, CardId)> = None;
     for m in fod {
+        if !pod_payable_without(g, p, cost, m) {
+            continue; // the fodder is sacrificed too: the cost has to be payable without it (Priest of Yawgmoth)
+        }
         let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
         let up: Vec<CardId> = lib
             .iter()
@@ -1525,15 +1534,16 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (m, c) = unpack(arg);
     let (m, c) = (PermId(m), CardId(c as u16));
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1); // Forensic Gadgeteer: {1}{G/P} costs {G/P}
-    if !on(g, p, m)
-        || !g.player(p).library.contains(&c)
-        || g.perm(src).tapped
-        || !can_pay_phyrexian(g, p, cost, "G", "G")
-    {
+    if !on(g, p, m) || !g.player(p).library.contains(&c) || g.perm(src).tapped || !pod_payable_without(g, p, cost, m) {
         return Ok(false);
     }
-    // {1}{G/P}: the colour, or 2 life when it can't be paid and the life total allows it (the mana first, then the life)
-    if pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
+    // {1}{G/P}: the colour, or 2 life when it can't be paid and the life total allows it (the mana first, then the life).
+    // The creature sacrificed as part of the cost is kept out of the payment (an artifact creature is Priest of
+    // Yawgmoth's fodder too: one permanent pays one sacrifice cost)
+    g.perm_mut(m).phased = true;
+    let paid = pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod");
+    g.perm_mut(m).phased = false;
+    if paid?.is_none() || !on(g, p, m) {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

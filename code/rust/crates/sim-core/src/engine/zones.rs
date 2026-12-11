@@ -1378,6 +1378,8 @@ struct Entry {
     has_dsl: bool,
     was_cast: bool,
     not_creature: bool,
+    /// whether it enters tapped, when `enter_together` settled that before any entrant was placed (None: `place_entry` asks)
+    tapped: Option<bool>,
 }
 
 /// Card cd enters the battlefield under p's control: its as-it-enters effects, then its enter triggers (on the
@@ -1404,7 +1406,8 @@ pub fn apnap_players(g: &Game) -> Vec<PlayerId> {
 }
 
 /// Cards enter the battlefield at the same moment (CR 603.6a: Exhume's returns, Living Death's): (the controller, the card,
-/// how) for each. Every card is made first (its replacement effects and copies: none sees another entrant, CR 614.12),
+/// how) for each. Every card is made first, in APNAP order of the controllers (CR 101.4; its replacement effects and
+/// copies: none sees another entrant, CR 614.12, and whether it enters tapped is asked before any is placed),
 /// then every one is placed on the battlefield (so each one's enters triggers see all the others, CR 603.2e), then the
 /// enters events fire in APNAP order of the controllers, and last a creature with no toughness dies (the state-based
 /// action, CR 704.5f, after every entrant's events). The triggers are held while it runs: at top level the state-based
@@ -1414,31 +1417,40 @@ pub fn enter_together(g: &mut Game, items: &[(PlayerId, CardId, Enter)]) -> Res<
     let top = g.resolving == 0;
     g.resolving += 1;
     let r = (|| -> Res<Vec<PermId>> {
-        let mut made = vec![];
-        for &(p, cd, how) in items {
-            made.push(make_entry(g, p, cd, how)?);
+        // every choice and replacement is made in APNAP order of the controllers (CR 101.4), each controller's entrants in
+        // the order given
+        let seats = apnap_players(g);
+        let mut order: Vec<usize> = (0..items.len()).collect();
+        order.sort_by_key(|&i| seats.iter().position(|&q| q == items[i].0).unwrap_or(99));
+        let mut made: Vec<Option<Made>> = items.iter().map(|_| None).collect();
+        for &i in &order {
+            let (p, cd, how) = items[i];
+            made[i] = Some(make_entry(g, p, cd, how)?);
         }
-        for mm in &made {
-            if let Made::On(e) = mm {
+        // whether each enters tapped is settled before any is placed: an entrant is no replacement effect for the others
+        // (CR 614.12: the battlefield before the event, plus its own abilities)
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
+                let t = entry_taps(g, e);
+                if let Some(Made::On(e)) = &mut made[i] {
+                    e.tapped = Some(t);
+                }
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
                 place_entry(g, e)?;
             }
         }
-        let seats = apnap_players(g);
-        let mut order: Vec<usize> = (0..made.len()).collect();
-        let seat_of = |i: usize| match &made[i] {
-            Made::On(e) => seats.iter().position(|&q| q == e.p).unwrap_or(99),
-            Made::Gone(_) => 99,
-        };
-        order.sort_by_key(|&i| seat_of(i)); // stable: each controller's entrants keep their order
-        for i in order {
-            if let Made::On(e) = &made[i]
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
                 && !g.over
             {
                 entry_events(g, e, true)?;
             }
         }
-        for mm in &made {
-            if let Made::On(e) = mm
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
                 && g.perm(e.m).on_bf
                 && g.db.get(e.cd).creature
                 && !e.not_creature
@@ -1451,8 +1463,9 @@ pub fn enter_together(g: &mut Game, items: &[(PlayerId, CardId, Enter)]) -> Res<
         Ok(made
             .iter()
             .map(|mm| match mm {
-                Made::Gone(m) => *m,
-                Made::On(e) => e.m,
+                Some(Made::Gone(m)) => *m,
+                Some(Made::On(e)) => e.m,
+                None => unreachable!("every item was made"),
             })
             .collect())
     })();
@@ -1556,7 +1569,31 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
             x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
         }
     }
-    Ok(Made::On(Entry { m, p, cd, from_gy, has_dsl, was_cast: how.was_cast, not_creature: how.not_creature }))
+    Ok(Made::On(Entry {
+        m,
+        p,
+        cd,
+        from_gy,
+        has_dsl,
+        was_cast: how.was_cast,
+        not_creature: how.not_creature,
+        tapped: None,
+    }))
+}
+
+/// whether the entrant enters tapped, asked as if only it (and its own abilities) joined the battlefield (see `enter_together`)
+fn entry_taps(g: &mut Game, e: &Entry) -> bool {
+    let live = g.registry.get(e.cd).is_some_and(|i| i.live());
+    g.perm_mut(e.m).on_bf = true;
+    if live {
+        g.hooks.push(e.m);
+    }
+    let t = repl::enters_tapped(g, e.p, Some(e.m));
+    if live {
+        g.hooks.pop();
+    }
+    g.perm_mut(e.m).on_bf = false;
+    t
 }
 
 /// `enter`'s second step: the permanent is on the battlefield, tapped if a replacement says so, with its as-it-enters
@@ -1576,7 +1613,7 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
         g.hooks.push(m);
     }
     // a replacement effect: it is already tapped as it enters, before any enters trigger sees it
-    if repl::enters_tapped(g, p, Some(m)) {
+    if e.tapped.unwrap_or_else(|| repl::enters_tapped(g, p, Some(m))) {
         g.perm_mut(m).tapped = true;
     }
     let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
