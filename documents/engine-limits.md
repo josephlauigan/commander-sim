@@ -1,7 +1,7 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, ulamog,
-trostani, tymna_esior, thraximundar, karn_reforged, mikaeus, emet_selch), or is listed in the last section because it reaches
+emiel, tymna_esior, thraximundar, karn_reforged, mikaeus, emet_selch), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed.
@@ -9,8 +9,8 @@ named below. This file is the place to add or change a line the day a limit is a
 **2026-12-11 reshuffle.** The keys sheoldred, gix and karn_gilded left `my_decks.toml` (retired test seats now: their lists, plan files and FINDINGS are kept) and ulamog, thraximundar and mikaeus took their places. In the entries below a retired key still names the retired seat. Entries were not re-audited card by card for the new keys: where an entry names a card that now sits in ulamog, thraximundar or mikaeus, the new deck reaches it too (Mikaeus's list holds the Gix engine, the sacrifice and drain package and Recurring Nightmare; Thraximundar's holds the edicts, Grave Pact, Tergrid and Hexing Squelcher; Ulamog's holds the Eldrazi, Urza lands and Karn Liberated). A card-by-card remap of the "Decks:" fields is a follow-up.
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
-(`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; emet_selch, thraximundar and
-trostani t3-t4, karn_reforged, ulamog and mikaeus t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
+(`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; emet_selch and
+thraximundar t3-t4, karn_reforged, emiel, ulamog and mikaeus t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 

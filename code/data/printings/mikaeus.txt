@@ -25,6 +25,7 @@
 1 Feign Death (afr) 103
 1 Fell the Profane // Fell Mire (mh3) 244
 1 Geier Reach Sanitarium (emn) 203
+1 Gix, Yawgmoth Praetor (mb2) 245
 1 Gray Merchant of Asphodel (thb) 99
 1 Grim Servant (mh3) 97
 1 Grim Tutor (me3) 69

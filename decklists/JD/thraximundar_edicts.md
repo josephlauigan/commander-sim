@@ -9,7 +9,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 > - **Commander:** Thraximundar ({4}{U}{B}{R}, 6/6 haste).
 > - **Bracket:** 3. Three Game Changers (Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright), no two-card infinite combo (the
 >   Spellbook file lists none), no extra turns, no mass land destruction.
-> - **The engine:** edicts and sacrifice triggers remove the table's best creature while we keep a clear board; each sacrifice by any
+> - **The engine:** edicts and sacrifice triggers remove the table's best creature while we keep a clear board; each creature sacrifice by any
 >   player puts a +1/+1 counter on Thraximundar.
 > - **Edicts (10):** Innocent Blood, Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Cornered by Black Mages, Fleshbag
 >   Marauder, Merciless Executioner, Plaguecrafter, Liliana of the Veil.
@@ -31,7 +31,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 
 **Thraximundar** ({4}{U}{B}{R}, 6/6, legendary Zombie Assassin). *Haste. Whenever Thraximundar attacks, defending player sacrifices a creature of their choice. Whenever a player sacrifices a creature, you may put a +1/+1 counter on Thraximundar.*
 
-- **Every sacrifice is a counter,** ours or theirs: edict spells, Fleshbag Marauder and our own sacrifice outlets all grow him.
+- **Every creature sacrifice is a counter,** ours or theirs: edict spells, Fleshbag Marauder and our own sacrifice outlets all grow him. Sacrificing a Treasure, a Food or another noncreature permanent does not.
 - **Haste makes the first attack the turn he lands,** so a cast that resolves is already an edict.
 - **He costs seven and needs all three colours,** so the deck casts him as the late play and leans on the edicts early. Command Tower, Arcane Signet and Path of Ancestry make any colour of the identity.
 - **If he is removed:** he is a commander, so he returns for {2} more each time; the edict package works without him.
@@ -39,8 +39,8 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 ### The packages
 
 - **Edicts and each-player sacrifice (10):** see "At a glance".
-  - **Aimed at one or each opponent:** Chainer's Edict (target player; flashback {5}{B}{B}), Diabolic Edict (instant), Sheoldred's Edict (each opponent: a nontoken creature, a token or a planeswalker), Liliana's Triumph (instant, each opponent), Cornered by Black Mages (target opponent; leaves a 0/1 Wizard that pings when we cast a noncreature spell).
-  - **Each player sacrifices:** Innocent Blood, Fleshbag Marauder, Merciless Executioner, Plaguecrafter (a planeswalker or creature), Liliana of the Veil's -2 (target player). We sacrifice too, so keep a token or a spare body.
+  - **Aimed at one or each opponent:** Chainer's Edict (target player; flashback {5}{B}{B}), Diabolic Edict (instant), Sheoldred's Edict (each opponent: a nontoken creature, a token or a planeswalker), Liliana's Triumph (instant, each opponent), Cornered by Black Mages (target opponent; leaves a 0/1 Wizard that pings when we cast a noncreature spell), Liliana of the Veil's -2 (a targeted edict: target player sacrifices a creature; we do not).
+  - **Each player sacrifices:** Innocent Blood, Fleshbag Marauder, Merciless Executioner, Plaguecrafter (a planeswalker or creature). We sacrifice too, so keep a token or a spare body.
   - An edict is best when the table has one creature: cast it after a removal spell on the others, or before they play a second.
 - **Punishers and engines (6):** Grave Pact, Dictate of Erebos (flash), Butcher of Malakir (flying, triggers on its own death too), Tergrid (menace; puts any nontoken permanent an opponent sacrifices or discards onto our side), Priest of Forgotten Gods ({T}, sacrifice two other creatures, instant speed: target players each lose 2 life and sacrifice a creature, we add {B}{B} and draw), Massacre Wurm (-2/-2 sweep, 2 life for each creature that dies).
 - **Sacrifice fodder and outlets (6):** Viscera Seer, Ashnod's Altar, Diabolic Intent (sacrifice a creature, tutor), Baleful Strix, Orcish Bowmasters (amasses an Orc Army), Grave Titan (two Zombies at entry and each attack).

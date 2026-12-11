@@ -154,7 +154,7 @@ fn test_the_lobby_and_joining() {
     assert_eq!((a["game"]["you"].as_str(), b["game"]["you"].as_str()), (Some("karn_reforged"), Some("emet_selch")));
     let mut humans: Vec<&str> = a["game"]["humans"].as_array().unwrap().iter().map(|x| x.as_str().unwrap()).collect();
     humans.sort();
-    assert_eq!(humans, ["karn_reforged", "emet_selch"]);
+    assert_eq!(humans, ["emet_selch", "karn_reforged"]);
     assert_eq!(friend.post("/api/new", json!({"deck": "karn_reforged", "tier": "t2"})).status, 403);
     assert_eq!(friend.post("/api/quit", json!({})).status, 403);
     assert_eq!(friend.post("/api/save", json!({})).status, 403);

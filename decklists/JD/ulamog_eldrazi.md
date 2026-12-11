@@ -9,7 +9,7 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 > - **Commander:** Ulamog, the Infinite Gyre ({11}, 10/10, indestructible).
 > - **Bracket:** 4. Five Game Changers (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring); two infinite lines (see
 >   "Bracket and Rule 0"); one borrowed turn (Emrakul, the Promised End); targeted land destruction only.
-> - **The engine:** 36 artifacts (17 of them mana) and 15 nonbasic lands plus 17 Wastes make {C}; five cost reducers make the
+> - **The engine:** 36 noncreature artifacts (17 of them mana) and 15 nonbasic lands plus 17 Wastes make {C}; five cost reducers make the
 >   {10}-{13} Eldrazi castable by turn 5-6 (an estimate, not simulated).
 > - **Reducers:** Eye of Ugin and Urza's Incubator (Eldrazi) and Ugin, the Ineffable (any colourless spell) take {2} each,
 >   Conduit of Ruin takes {2} off the first creature spell each turn, Herald's Horn {1}.
@@ -57,8 +57,8 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 - **Non-Eldrazi threats (4):** Wurmcoil Engine, Duplicant (exile a nontoken creature), Ugin, the Spirit Dragon ({8}) and Karn Liberated ({7}).
 - **Interaction (11):** All Is Dust, Kozilek's Command, Warping Wail, Eldrazi Confluence, Nevinyrral's Disk, Pithing Needle, Karn Liberated, Ugin, the Spirit Dragon, Strip Mine, Wasteland, Ghost Quarter; details under "Interaction".
 - **Card flow and tutors (8):** Skullclamp, Sensei's Divining Top, Mystic Forge (cast artifacts and colourless spells from the top of the library), Mind's Eye, Idol of Oblivion (draws only on a turn we made a token; {8}: a 10/10), Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin and Bonders' Enclave (draws while a creature with power 4 or more is out).
-- **Protection (5):** Swiftfoot Boots (hexproof and haste), Lightning Greaves (shroud and haste), Whispersilk Cloak (shroud, unblockable), Mithril Coat (flash, indestructible; its enter trigger attaches only to a legendary creature we control) and The One Ring (protection from everything until our next turn when we cast it; it draws more each turn and costs life).
-- **Late engines (3):** Sculpting Steel (enters as a copy of the best artifact on the table), Eldrazi Monument (+1/+1, flying and indestructible, but it sacrifices a creature each upkeep, then itself), Spawnsire of Ulamog ({4}: two Spawn; {20}: cast any number of Eldrazi from outside the game).
+- **Protection (5):** Swiftfoot Boots (hexproof and haste), Lightning Greaves (shroud and haste), Whispersilk Cloak (shroud, unblockable), Mithril Coat (flash, indestructible; its enter trigger attaches only to a legendary creature we control) and The One Ring (protection from everything for us, the player, until our next turn when we cast it; it draws more each turn and costs life).
+- **Late engines (3):** Sculpting Steel (enters as a copy of the best artifact on the table), Eldrazi Monument (+1/+1, flying and indestructible, but at the beginning of our upkeep we sacrifice a creature, or the Monument itself if we cannot), Spawnsire of Ulamog ({4}: two Spawn; {20}: cast any number of Eldrazi from outside the game).
 
 ### How the deck wins
 
@@ -70,7 +70,7 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 
 ### Game plan
 
-- **Turns 1-2:** a mana artifact (Sol Ring, Mox Diamond, Lotus Petal, a Mind Stone or Thought Vessel) and a land; Urza's Mine, Tower and Power Plant together make {C}{C}{C}{C}{C}{C}.
+- **Turns 1-2:** a mana artifact (Sol Ring, Mox Diamond, Lotus Petal, a Mind Stone or Thought Vessel) and a land; Urza's Mine, Tower and Power Plant together make seven mana ({C}{C}{C}{C}{C}{C}{C}).
 - **Turns 3-4:** the reducers (Eye of Ugin, Urza's Incubator naming Eldrazi, Herald's Horn naming Eldrazi) and a fetch (Expedition Map for Eye of Ugin); cheap Eldrazi (Thought-Knot Seer to see the hand, Reality Smasher for a hasty attacker).
 - **Turn 5+:** a big Eldrazi. Keep Swiftfoot Boots or Lightning Greaves ready for haste, and pay with Cavern of Souls (naming Eldrazi) for a creature spell that must not be countered.
 - **Cast the cheapest game-winning trigger first** against open blue mana: Conduit of Ruin (tutor), Artisan of Kozilek, Desolation Twin. The trigger works even if the spell is countered.
@@ -85,9 +85,9 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 
 ### What to tutor for
 
-- **Eye of Ugin's {7}** (a colourless creature to hand): Conduit of Ruin or the cheapest Eldrazi that wins now; Kozilek, Butcher of Truth to refill the hand; Ulamog, the Infinite Gyre when the commander is in the command zone and a permanent must go.
+- **Eye of Ugin's {7}** (a colourless creature to hand): Conduit of Ruin or the cheapest Eldrazi that wins now; Kozilek, Butcher of Truth to refill the hand; Ulamog, the Infinite Gyre when he is in the library and a permanent must go (Eye searches the library only: a commander in the command zone is cast, or fetched by Command Beacon).
 - **Conduit of Ruin** (cast trigger, colourless creature with mana value 7 or more on top of the library): Ulamog, the Defiler or Kozilek, then draw it next turn.
-- **The One Ring** gives protection from everything until your next turn when you cast it: play it on the turn before a big spell, or with the big spell, so the table cannot answer in between.
+- **The One Ring** gives us (the player, not our permanents or spells) protection from everything until our next turn when we cast it: opponents' damage and targeted spells and abilities against us fail, but our spells can still be countered and our permanents answered. It draws more each turn and costs life.
 - **Expedition Map and Wayfarer's Bauble:** Eye of Ugin (Map), the Urza land you lack, Command Beacon, a Wastes (Bauble).
 
 ### Protecting the engine
@@ -121,9 +121,9 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 
 32 land slots: Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Eldrazi Temple, Eye of Ugin, Ghost Quarter, Mishra's Foundry, Reliquary Tower, Shrine of the Forsaken Gods, Strip Mine, Urza's Mine, Urza's Power Plant, Urza's Tower, Wasteland and 17 Wastes.
 
-- **All lands make {C}** except Eye of Ugin (no mana) and Cavern of Souls (coloured only for a creature spell of its type). The 17 Wastes are basic: Wayfarer's Bauble, Burnished Hart and Solemn Simulacrum fetch them.
+- **All lands make {C}** except Eye of Ugin (no mana); Cavern of Souls makes {C} for anything, and one mana of any colour only for a creature spell of its type. The 17 Wastes are basic: Wayfarer's Bauble, Burnished Hart and Solemn Simulacrum fetch them.
 - **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Mox Diamond, Mox Opal, Lotus Petal, Fellwar Stone, Coalition Relic and Gilded Lotus cannot pay a {C} symbol.
-- **Urza lands:** Mine, Tower and Power Plant together make {C}{C}{C}{C}{C}{C}; each alone makes {C}.
+- **Urza lands:** Mine, Tower and Power Plant together make seven mana ({C}{C} from Mine, {C}{C}{C} from Tower, {C}{C} from Power Plant); each alone makes {C}.
 - **Eldrazi Temple and Shrine of the Forsaken Gods** make {C}{C} (Temple for Eldrazi spells and abilities, Shrine for colourless spells with seven or more lands). Ancient Tomb makes {C}{C} for 2 damage.
 - **Utility:** Eye of Ugin (tutor, cost reduction), Command Beacon (commander to hand), Bonders' Enclave and Mishra's Foundry (a manland), Reliquary Tower (no maximum hand size), Strip Mine, Wasteland and Ghost Quarter (land destruction).
 
@@ -151,7 +151,7 @@ Bracket 4. Tell the table before the game:
 
 **Planeswalkers (3).** Karn Liberated, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (36).** Basalt Monolith, Coalition Relic, Eldrazi Monument, Everflowing Chalice, Expedition Map, Fellwar Stone, Forsaken Monument, Gilded Lotus, Grim Monolith, Hedron Archive, Herald's Horn, Idol of Oblivion, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mind's Eye, Mithril Coat, Mox Diamond, Mox Opal, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (36, noncreature).** Basalt Monolith, Coalition Relic, Eldrazi Monument, Everflowing Chalice, Expedition Map, Fellwar Stone, Forsaken Monument, Gilded Lotus, Grim Monolith, Hedron Archive, Herald's Horn, Idol of Oblivion, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mind's Eye, Mithril Coat, Mox Diamond, Mox Opal, Mystic Forge, Nevinyrral's Disk, Pithing Needle, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 

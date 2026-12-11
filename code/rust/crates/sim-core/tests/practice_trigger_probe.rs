@@ -1008,6 +1008,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
+    "ulamog: Herald's Horn (Start)", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): the upkeep "look at the top card, you may reveal it and put it into your hand" resolves without asking the person; cause not investigated, open for JD (not accepted).
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
@@ -1056,6 +1057,50 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "mikaeus: Recurring Nightmare",
+        "found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return ability does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Artisan of Kozilek",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Conduit of Ruin",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (search for a colourless creature of mana value 7 or more) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Emrakul, the Promised End",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (control of the target opponent's next turn) does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Kozilek, the Great Distortion",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial: its discard-to-counter ability is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Matter Reshaper",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its dies trigger (reveal the top card, put it onto the battlefield or into the hand) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Mind's Eye",
+        "found 2026-12-11 (JD put it in the Ulamog list): Unmodeled: its pay-{1}-to-draw trigger on each opponent draw does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Oblivion Sower",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile the top four cards of an opponent's library, put the lands onto the battlefield) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Reality Smasher",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its counter-unless-discard trigger is unparsed, and the probe drives no moment in which an opponent's spell targets it; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Thought-Knot Seer",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its leaves-the-battlefield trigger (the target opponent draws a card) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "ulamog: Ulamog, the Ceaseless Hunger",
+        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile two target permanents) and attack trigger are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
     (
         "tymna_esior: Court of Cunning",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",

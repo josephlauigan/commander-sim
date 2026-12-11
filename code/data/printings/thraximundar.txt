@@ -6,6 +6,7 @@
 1 Cabal Coffers (mh2) 325
 1 Coalition Relic (dmc) 180
 1 Command Tower (sld) 1697
+1 Conjurer's Closet (inr) 321
 1 Counterspell (wc00) tvdl61b
 1 Cursed Mirror (mh3) 279
 1 Demonic Tutor (sta) 90
@@ -16,6 +17,7 @@
 1 Go for the Throat (j25) 447
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
+1 Hexing Squelcher (ecl) 317
 1 Infernal Grasp (mar) 18
 7 Island (mdd) 294
 1 Jet Medallion (mh3) 346

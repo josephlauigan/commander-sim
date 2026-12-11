@@ -516,8 +516,6 @@ dsl = []
 ["Bone Miser"]
 # --- gix (A2): its discard triggers are hand-written (impls/discard_engine.rs); the autotag `tok tokp` would make a Zombie when it enters
 pool_remove_tags = ["tok", "tokp"]
-# 2026-12-11: the gix key left the live decks, so the card no longer counts as one of "your decks" and pool_remove_tags is not applied; `tags` states what the card keeps (the retired gix seat still plays it)
-tags = "wizard pow=4"
 
 ["Blood Artist"]
 status = "Full"
