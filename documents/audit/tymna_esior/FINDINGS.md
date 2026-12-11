@@ -11,6 +11,17 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-11 (latest): five placement pairs, the Rhystic Study and Smothering Tithe taxes out (JD's choice; list change only, not simulated)
+**Goal:** the reshuffle takes two Game Changers out of the deck and moves boxes' copies; the Replenish plan is unchanged. The pinned Felidar Retreat => The Wind Crystal plan is dropped (2026-12-11); Teleportation Circle takes the Felidar Retreat slot.
+Out => In, by package:
+- **Land for land (Adarkar Wastes => Glacial Fortress).** A slot-for-slot swap (land for land, W/U both, same mana value, no count the plan relies on changes). The painland's 1 life is no longer paid; Glacial Fortress enters tapped unless we control a Plains or an Island.
+- **Taxes and draw (Rhystic Study => Esper Sentinel; Smothering Tithe => Gleaming Splendor).** Both Game Changers leave. Job lost: the {1} tax on every opposing spell and the {2} tax on every draw. Gained: a one-mana artifact creature that taxes the first noncreature spell each turn and draws, and a two-mana enchantment that makes a Treasure on an opponent's second draw and lets us draw for {2}{W}.
+- **Finisher support (Bloodthirsty Conqueror => Elesh Norn, Mother of Machines).** Job lost: a five-mana flying drain body that turned the table's life loss into our life gain for the Test of Endurance. Gained: our enters triggers happen twice and the table's do not happen (Overlords, Solitude, Skyclave Apparition, Archon of Sun's Grace).
+- **Board enchantment (Felidar Retreat => Teleportation Circle).** Job lost: the landfall token or counters. Gained: an end-step blink of an artifact or creature (Solitude, Skyclave Apparition, an Overlord).
+- **Skyclave Apparition and Caves of Koilos:** the same cards, proxy to `have` (ownership only).
+- **Counts after (before):** 100 cards, 28 lands (28), 14 Game Changers (16), enchantments 26 (27), pips white 43 across 31 cards, black 22 across 19, blue 20 across 15.
+- **Engine facts (after the verdict).** Statuses of the five incoming cards: `code/scripts/cardgen find --name NAME --full`.
+
 ## 2026-12-09 (later, latest): Teferi, Hero of Dominaria => Dance of the Dead (JD's choice on Opus's recommendation; list change only, not simulated)
 
 JD asked whether Dance of the Dead fits any of his decks, then chose the Tymna/Esior pair from Opus's ranking. No command, seed, game count or noise band: nothing was simulated, so nothing below is a measured effect. Opus consults 2026-12-09: `/tmp/handoff/opus-dance-of-the-dead.md` (which decks), `/tmp/handoff/opus-dance-cut.md` (the cut, ranked from 19 cards JD pasted from this list). Dance of the Dead: Commander `legal`, identity B (inside WUB), not a Game Changer, not in the list. Teferi, Hero of Dominaria was in `tymna_thrasios` in `data/decks.json` on origin/main 9a3a798e. **A package change, not slot for slot:** a five-mana planeswalker from the independent midrange package becomes a two-mana reanimation Aura (role family card advantage and removal to reanimation; two counts the plan relies on move).

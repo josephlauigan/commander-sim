@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-09",
+  "fetched": "2026-12-11",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "507f63ca7e2a051b6ed8deb3e1f6667f7d8b26283b30014ab8bdf063b22d5d36",
+  "request_sha256": "793d86e9127b4d9e053ce3a3837d3fbaea70fd2f7985ca66acbed90ce9b6b75a",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -38,71 +38,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 378632,
+      "popularity": 379207,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "314-6191",
-      "cards": [
-        {
-          "name": "Vito, Thorn of the Dusk Rose",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 99299,
-      "missing": [
-        "Vito, Thorn of the Dusk Rose"
-      ]
-    },
-    {
-      "id": "690-6191",
-      "cards": [
-        {
-          "name": "Sanguine Bond",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 83131,
-      "missing": [
-        "Sanguine Bond"
       ]
     },
     {
@@ -131,40 +69,9 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 80770,
+      "popularity": 80885,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "5755-6191",
-      "cards": [
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 66472,
-      "missing": [
-        "Enduring Tenacity"
       ]
     },
     {
@@ -189,40 +96,9 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 57584,
+      "popularity": 57663,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "110-6191",
-      "cards": [
-        {
-          "name": "Marauding Blight-Priest",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 51546,
-      "missing": [
-        "Marauding Blight-Priest"
       ]
     },
     {
@@ -252,7 +128,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 48075,
+      "popularity": 48164,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -288,39 +164,9 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 47276,
+      "popularity": 47335,
       "missing": [
         "Displacer Kitten"
-      ]
-    },
-    {
-      "id": "4740-6191",
-      "cards": [
-        {
-          "name": "Aetherflux Reservoir",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have at least 51 life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 39610,
-      "missing": [
-        "Aetherflux Reservoir"
       ]
     },
     {
@@ -347,7 +193,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38819,
+      "popularity": 38861,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -380,7 +226,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 27858,
+      "popularity": 27866,
       "missing": [
         "Displacer Kitten"
       ]
@@ -416,7 +262,7 @@
       "mana": "{1}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27783,
+      "popularity": 27805,
       "missing": [
         "Displacer Kitten"
       ]
@@ -445,40 +291,9 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 26691,
+      "popularity": 26734,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "5867-6191",
-      "cards": [
-        {
-          "name": "Starscape Cleric",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 24132,
-      "missing": [
-        "Starscape Cleric"
       ]
     },
     {
@@ -512,7 +327,7 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17803,
+      "popularity": 17824,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -541,7 +356,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14083,
+      "popularity": 14091,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -573,7 +388,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13580,
+      "popularity": 13601,
       "missing": [
         "Walking Ballista"
       ]
@@ -603,40 +418,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12030,
+      "popularity": 12036,
       "missing": [
         "Secret Arcade // Dusty Parlor"
-      ]
-    },
-    {
-      "id": "4789-6191",
-      "cards": [
-        {
-          "name": "Cliffhaven Vampire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10455,
-      "missing": [
-        "Cliffhaven Vampire"
       ]
     },
     {
@@ -661,7 +445,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10383,
+      "popularity": 10402,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -688,7 +472,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10311,
+      "popularity": 10331,
       "missing": [
         "Master Transmuter"
       ]
@@ -717,67 +501,9 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10191,
+      "popularity": 10221,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "2939-6191",
-      "cards": [
-        {
-          "name": "Defiant Bloodlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 8820,
-      "missing": [
-        "Defiant Bloodlord"
-      ]
-    },
-    {
-      "id": "1025-4682",
-      "cards": [
-        {
-          "name": "Stasis",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Smothering Tithe",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8677,
-      "missing": [
-        "Stasis"
       ]
     },
     {
@@ -804,9 +530,38 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8344,
+      "popularity": 8354,
       "missing": [
         "Ad Nauseam"
+      ]
+    },
+    {
+      "id": "372-3605",
+      "cards": [
+        {
+          "name": "Abdel Adrian, Gorion's Ward",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Dance of the Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8133,
+      "missing": [
+        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -833,40 +588,9 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7944,
+      "popularity": 7969,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "92-6191",
-      "cards": [
-        {
-          "name": "Vizkopa Guildmage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "{1}{W}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 7935,
-      "missing": [
-        "Vizkopa Guildmage"
       ]
     },
     {
@@ -896,40 +620,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7471,
+      "popularity": 7477,
       "missing": [
         "Mind Over Matter"
-      ]
-    },
-    {
-      "id": "4912-6191",
-      "cards": [
-        {
-          "name": "Epicure of Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5986,
-      "missing": [
-        "Epicure of Blood"
       ]
     },
     {
@@ -957,40 +650,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4941,
+      "popularity": 4948,
       "missing": [
         "Enchanted Evening"
       ]
     },
     {
-      "id": "6191-7286",
+      "id": "3605-5276",
       "cards": [
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Leonin Relic-Warder",
           "zones": [
-            "B"
+            "G"
           ]
         },
         {
-          "name": "South Wind Avatar",
+          "name": "Dance of the Dead",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 4911,
+      "popularity": 4348,
       "missing": [
-        "South Wind Avatar"
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -1015,7 +704,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4330,
+      "popularity": 4335,
       "missing": [
         "Knowledge Pool"
       ]
@@ -1042,7 +731,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3427,
+      "popularity": 3430,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -1069,9 +758,38 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3362,
+      "popularity": 3364,
       "missing": [
         "Drafna, Founder of Lat-Nam"
+      ]
+    },
+    {
+      "id": "249-5141",
+      "cards": [
+        {
+          "name": "Zethi, Arcane Blademaster",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Your life total can't change during your opponents' turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{W} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2149,
+      "missing": [
+        "Zethi, Arcane Blademaster"
       ]
     },
     {
@@ -1107,35 +825,6 @@
       ]
     },
     {
-      "id": "249-5141",
-      "cards": [
-        {
-          "name": "Zethi, Arcane Blademaster",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "E"
-          ]
-        }
-      ],
-      "results": [
-        "Your life total can't change during your opponents' turns"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{W} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2145,
-      "missing": [
-        "Zethi, Arcane Blademaster"
-      ]
-    },
-    {
       "id": "141-5144",
       "cards": [
         {
@@ -1157,7 +846,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2081,
+      "popularity": 2080,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -1184,7 +873,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2012,
+      "popularity": 2011,
       "missing": [
         "Omen Machine"
       ]
@@ -1214,7 +903,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1967,
+      "popularity": 1968,
       "missing": [
         "Requiem Monolith"
       ]
@@ -1247,7 +936,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1718,
+      "popularity": 1716,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -1303,7 +992,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1507,
+      "popularity": 1516,
       "missing": [
         "Demonic Pact"
       ]
@@ -1332,9 +1021,39 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1490,
+      "popularity": 1492,
       "missing": [
         "Spellbinder"
+      ]
+    },
+    {
+      "id": "1770-3542",
+      "cards": [
+        {
+          "name": "Palinchron",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Elesh Norn, Mother of Machines",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least six mana-producing lands, two of which can produce at least {U}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1291,
+      "missing": [
+        "Palinchron"
       ]
     },
     {
@@ -1359,9 +1078,36 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1101,
+      "popularity": 1100,
       "missing": [
         "Meticulous Excavation"
+      ]
+    },
+    {
+      "id": "205-2963",
+      "cards": [
+        {
+          "name": "Azor, the Lawbringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teleportation Circle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1045,
+      "missing": [
+        "Azor, the Lawbringer"
       ]
     },
     {
@@ -1394,7 +1140,7 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 968,
+      "popularity": 969,
       "missing": [
         "Lethal Vapors"
       ]
@@ -1425,7 +1171,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 813,
+      "popularity": 811,
       "missing": [
         "Flumph"
       ]
@@ -1452,7 +1198,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 802,
+      "popularity": 801,
       "missing": [
         "Balancing Act"
       ]
@@ -1481,9 +1227,38 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 691,
+      "popularity": 695,
       "missing": [
         "Second Chance"
+      ]
+    },
+    {
+      "id": "3605-4413",
+      "cards": [
+        {
+          "name": "Kederekt Leviathan",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Dance of the Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Return all nonland permanents to owner's hand each turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 565,
+      "missing": [
+        "Kederekt Leviathan"
       ]
     },
     {
@@ -1508,7 +1283,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 386,
+      "popularity": 387,
       "missing": [
         "Vedalken Mastermind"
       ]
@@ -1564,7 +1339,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 336,
+      "popularity": 349,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1591,7 +1366,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 333,
+      "popularity": 335,
       "missing": [
         "Umbilicus"
       ]
@@ -1618,7 +1393,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 312,
+      "popularity": 311,
       "missing": [
         "Blood Clock"
       ]
@@ -1645,7 +1420,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 306,
+      "popularity": 308,
       "missing": [
         "Keeper of the Nine Gales"
       ]
@@ -1699,7 +1474,7 @@
       "mana": "{6} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 120,
+      "popularity": 122,
       "missing": [
         "Heidar, Rimewind Master"
       ]

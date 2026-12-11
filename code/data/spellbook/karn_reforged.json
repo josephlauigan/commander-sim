@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-11",
   "deck": "karn_reforged",
   "commanders": [
     "Karn, Legacy Reforged"
   ],
-  "request_sha256": "f3bfc699185d55a0e8012ab4ffe58f3779ceecb327b318ba5e7a8adb589d5414",
+  "request_sha256": "844147e9e477f38b720b567ab5f4f57f0d4a7dd0bceff3bd66003448597f78f8",
   "identity": "C",
   "included": [
     {
@@ -39,7 +39,33 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 61614
+      "popularity": 62108
+    },
+    {
+      "id": "4131-4235",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 55817
     },
     {
       "id": "985-2604-5078",
@@ -71,7 +97,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24225
+      "popularity": 24437
     },
     {
       "id": "3263-5089",
@@ -95,7 +121,103 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23282
+      "popularity": 23421
+    },
+    {
+      "id": "578-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least three artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 12588
+    },
+    {
+      "id": "617-4235-4563",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Everflowing Chalice has 4 or more charge counters on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12450
+    },
+    {
+      "id": "578-617-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "2 or more artifacts in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9119
     },
     {
       "id": "422-1050-2636-3263",
@@ -131,11 +253,73 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 3758
+      "popularity": 3775
+    },
+    {
+      "id": "3911-4235-4563",
+      "cards": [
+        {
+          "name": "Galvanic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "At least six charge counters on Everflowing Chalice.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 172
     }
   ],
   "included_by_changing_commanders": [],
   "almost_included": [
+    {
+      "id": "4131-4547",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 69620,
+      "missing": [
+        "Forsaken Monument"
+      ]
+    },
     {
       "id": "985-2146-5078",
       "cards": [
@@ -166,7 +350,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 39671,
+      "popularity": 39963,
       "missing": [
         "Cloud Key"
       ]
@@ -202,7 +386,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 27805,
+      "popularity": 28094,
       "missing": [
         "Glaring Fleshraker"
       ]
@@ -237,7 +421,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26040,
+      "popularity": 26225,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -266,7 +450,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19532,
+      "popularity": 19680,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -301,7 +485,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 16888,
+      "popularity": 17062,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -336,45 +520,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14316,
+      "popularity": 14423,
       "missing": [
         "Semblance Anvil"
-      ]
-    },
-    {
-      "id": "617-4235-4563",
-      "cards": [
-        {
-          "name": "Voltaic Key",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rings of Brighthearth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Everflowing Chalice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite mana artifacts you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Everflowing Chalice has 4 or more charge counters on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12333,
-      "missing": [
-        "Rings of Brighthearth"
       ]
     },
     {
@@ -407,9 +555,80 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10776,
+      "popularity": 10894,
       "missing": [
         "Echoes of Eternity"
+      ]
+    },
+    {
+      "id": "617-1766-4235-4547",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 10348,
+      "missing": [
+        "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "4131-4684",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mesmeric Orb",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10338,
+      "missing": [
+        "Mesmeric Orb"
       ]
     },
     {
@@ -437,7 +656,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10141,
+      "popularity": 10192,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -472,9 +691,132 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9401,
+      "popularity": 9460,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "2585-4235-4547",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 8089,
+      "missing": [
+        "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "617-2364-4235-4547",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 7687,
+      "missing": [
+        "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "661-1651-2645-4131",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sculpting Steel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "\n",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5779,
+      "missing": [
+        "Clock of Omens"
       ]
     },
     {
@@ -507,9 +849,85 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5321,
+      "popularity": 5372,
       "missing": [
         "The Immortal Sun"
+      ]
+    },
+    {
+      "id": "617-1283-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chromatic Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana",
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5347,
+      "missing": [
+        "Chromatic Orrery"
+      ]
+    },
+    {
+      "id": "132-2645-5034",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5243,
+      "missing": [
+        "Myr Welder"
       ]
     },
     {
@@ -536,9 +954,137 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4814,
+      "popularity": 4870,
       "missing": [
         "Blade of Selves"
+      ]
+    },
+    {
+      "id": "661-1651-1766-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sculpting Steel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4613,
+      "missing": [
+        "Clock of Omens"
+      ]
+    },
+    {
+      "id": "661-1651-2364-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sculpting Steel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite card draw",
+        "Infinite mana creatures you control can produce",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "\n",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 4407,
+      "missing": [
+        "Clock of Omens"
+      ]
+    },
+    {
+      "id": "617-4235-6893",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Eternity Elevator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "The Eternity Elevator has twenty or more charge counters on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4191,
+      "missing": [
+        "The Eternity Elevator"
       ]
     },
     {
@@ -565,9 +1111,84 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4108,
+      "popularity": 4148,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "578-1978",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Voltaic Construct",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4123,
+      "missing": [
+        "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "1651-2645-4131-4563",
+      "cards": [
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Everflowing Chalice has at least five charge counters on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3843,
+      "missing": [
+        "Clock of Omens"
       ]
     },
     {
@@ -604,9 +1225,160 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3638,
+      "popularity": 3639,
       "missing": [
         "Krark-Clan Ironworks"
+      ]
+    },
+    {
+      "id": "661-1651-2585-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sculpting Steel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "\n",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 3416,
+      "missing": [
+        "Clock of Omens"
+      ]
+    },
+    {
+      "id": "132-2645-4131",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3383,
+      "missing": [
+        "Myr Welder"
+      ]
+    },
+    {
+      "id": "578-7282",
+      "cards": [
+        {
+          "name": "Chrome Dome",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite copies of artifacts you control with haste",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have three or more artifact cards in hand.",
+      "mana": "{5}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3163,
+      "missing": [
+        "Chrome Dome"
+      ]
+    },
+    {
+      "id": "1978-4131-5089",
+      "cards": [
+        {
+          "name": "Voltaic Construct",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3065,
+      "missing": [
+        "Voltaic Construct"
       ]
     },
     {
@@ -639,9 +1411,48 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2856,
+      "popularity": 2872,
       "missing": [
         "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "132-1766-2645",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2197,
+      "missing": [
+        "Myr Welder"
       ]
     },
     {
@@ -674,7 +1485,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1901,
+      "popularity": 1921,
       "missing": [
         "Voltaic Construct"
       ]
@@ -709,9 +1520,168 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1786,
+      "popularity": 1797,
       "missing": [
         "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "132-2364-2645",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Mana Vault",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1794,
+      "missing": [
+        "Myr Welder"
+      ]
+    },
+    {
+      "id": "1651-2585-2645-4563",
+      "cards": [
+        {
+          "name": "Clock of Omens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Everflowing Chalice has at least six charge counters on it.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1792,
+      "missing": [
+        "Clock of Omens"
+      ]
+    },
+    {
+      "id": "617-2776-4235",
+      "cards": [
+        {
+          "name": "Doubling Cube",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{10}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1761,
+      "missing": [
+        "Doubling Cube"
+      ]
+    },
+    {
+      "id": "132-578-2645",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Myr Welder does not have summoning sickness.\nYou have at least one artifact card in hand.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1732,
+      "missing": [
+        "Myr Welder"
       ]
     },
     {
@@ -748,9 +1718,69 @@
       "mana": "{1}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1717,
+      "popularity": 1724,
       "missing": [
         "Krark-Clan Ironworks"
+      ]
+    },
+    {
+      "id": "4131-4944",
+      "cards": [
+        {
+          "name": "Crackdown Construct",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1591,
+      "missing": [
+        "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "578-2816",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinitely large creature until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Metalworker. Metalworker does not have summoning sickness. You have at least two artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1554,
+      "missing": [
+        "Umbral Mantle"
       ]
     },
     {
@@ -783,9 +1813,185 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1425,
+      "popularity": 1445,
       "missing": [
         "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "132-2585-2645",
+      "cards": [
+        {
+          "name": "Myr Welder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1303,
+      "missing": [
+        "Myr Welder"
+      ]
+    },
+    {
+      "id": "152-578",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cogwork Assembler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least four artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1055,
+      "missing": [
+        "Cogwork Assembler"
+      ]
+    },
+    {
+      "id": "186-4131-5089",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Heartstone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Basalt Monolith does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 923,
+      "missing": [
+        "Heartstone"
+      ]
+    },
+    {
+      "id": "617-2593-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Astral Cornucopia",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 849,
+      "missing": [
+        "Astral Cornucopia"
+      ]
+    },
+    {
+      "id": "198-617-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Empowered Autogenerator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Empowered Autogenerator has at least three charge counters on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 726,
+      "missing": [
+        "Empowered Autogenerator"
       ]
     },
     {
@@ -810,7 +2016,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 716,
+      "popularity": 721,
       "missing": [
         "Ancestral Statue"
       ]
@@ -866,7 +2072,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 325,
+      "popularity": 335,
       "missing": [
         "Umbilicus"
       ]
@@ -893,9 +2099,39 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 306,
+      "popularity": 311,
       "missing": [
         "Blood Clock"
+      ]
+    },
+    {
+      "id": "578-5200",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least two artifact cards in hand.\nSword of the Paruns attached to Metalworker",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 310,
+      "missing": [
+        "Sword of the Paruns"
       ]
     },
     {
@@ -928,9 +2164,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 299,
+      "popularity": 302,
       "missing": [
         "Stone Calendar"
+      ]
+    },
+    {
+      "id": "2645-8398",
+      "cards": [
+        {
+          "name": "Ring of Unity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 265,
+      "missing": [
+        "Ring of Unity"
       ]
     },
     {
@@ -961,16 +2230,16 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 252,
+      "popularity": 250,
       "missing": [
         "Kill Switch"
       ]
     },
     {
-      "id": "3911-4235-4563",
+      "id": "617-4235-4306",
       "cards": [
         {
-          "name": "Galvanic Key",
+          "name": "Voltaic Key",
           "zones": [
             "B"
           ]
@@ -982,24 +2251,24 @@
           ]
         },
         {
-          "name": "Everflowing Chalice",
+          "name": "Nyx Lotus",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite mana artifacts you control can produce"
+        "Infinite mana artifacts you control can produce",
+        "Infinite mana among colors with which you have devotion"
       ],
       "requires": [],
-      "prerequisites": "At least six charge counters on Everflowing Chalice.",
+      "prerequisites": "Your devotion to any color is at least four.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 168,
+      "popularity": 203,
       "missing": [
-        "Rings of Brighthearth"
+        "Nyx Lotus"
       ]
     },
     {
@@ -1024,7 +2293,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 38,
+      "popularity": 39,
       "missing": [
         "Obelisk of Undoing"
       ]

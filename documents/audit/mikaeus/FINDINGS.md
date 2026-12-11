@@ -1,0 +1,32 @@
+# Mikaeus, the Unhallowed (key `mikaeus`): findings (living file)
+
+The deck's living list of strengths and weaknesses and what was tested.
+
+**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 33 lands (22 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; `allow_banned = ["Recurring Nightmare"]`, JD's house waiver, accepted 2026-12-09 for the Gix deck and 2026-12-11 for this one). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]` is PROVISIONAL and unconfirmed; four cards are proxies JD is printing.
+
+## Plan (what the deck is meant to do)
+- **Engine:** cheap bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog) and free outlets (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant). Mikaeus gives other non-Humans +1/+1 and undying.
+- **Wins:** the drain loops, Gray Merchant, the life-gain drains (Vito, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror), Bolas's Citadel's ten-permanent drain.
+- **Rule 0:** four infinite lines named in the guide (Yawgmoth with Mikaeus; Reassembling Skeleton with the Altars; Recurring Nightmare with Priest of Gix, Pawn of Ulamog and Ashnod's Altar, moved from the Gix deck with its accepted limit; the life-gain drain pairs). Commander Spellbook data: `code/data/spellbook/mikaeus.json`.
+
+## Strengths and weaknesses
+Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## Tested
+
+### The registered list (2026-12-11): NOT simulated
+**Goal:** a mono-black Bracket 4 sacrifice and drain deck commanded by Mikaeus, the Unhallowed, from the Gix list and the Sheoldred drain package.
+**What came from where (package by package):**
+- **The Gix list (70 cards kept):** Gix, Yawgmoth, Recurring Nightmare, the death payoffs, the outlets, Skullclamp, Tombstone Stairwell, Eldrazi Monument, Mikaeus himself (now the commander). The list loses its discard-payoff package (Archfiend of Ifnir, Bone Miser, Containment Construct, Cryptcaller Chariot, Faith of the Devoted, Bog Witch, Zombie Infestation, Urborg Syphon-Mage, Hypnotic Specter, Rankle, Varragoth, Beseech the Mirror, Susurian Voidborn) and the edict half (Grave Pact, Liliana of the Veil, Tergrid, Priest of Forgotten Gods, Fleshbag Marauder, Fatal Push, Massacre Wurm, Grave Titan, Diabolic Intent, Orcish Bowmasters, Mox Diamond, Lightning Greaves, The One Ring, Desert of the Glorified). Job lost: the discard engine; the edict half goes to the Thraximundar and Ulamog decks.
+- **The Sheoldred list (25 cards):** Sheoldred, the Apocalypse; Bloodthirsty Conqueror; Bloodletter of Aclazotz; Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; K'rrik, Son of Yawgmoth; Crypt Ghast; Dread Presence; Priest of Yawgmoth; Phyrexian Arena; Night's Whisper; Infernal Grasp; Snuff Out; Overkill; Deadly Rollick; Feign Death; Profane Tutor; Dark Ritual; Jet Medallion; Arcane Signet; Ancient Tomb; Geier Reach Sanitarium; The Black Gate. Job gained: the life-gain drain package and removal.
+- **Out of the final list:** Cabal Ritual, Cruel Tutor and Undying Malice (proxies). **Gix in:** JD's copy.
+**Counts:** 100 cards, 33 lands (22 Swamp), eight Game Changers, Bracket 4.
+**Recurring Nightmare:** the house waiver and its accepted limit and Rule 0 loop moved from `gix` to `mikaeus` (engine limit CM-nightmare in `documents/engine-limits.md`).
+
+### Engine facts (after the verdict; not part of it)
+`code/scripts/cardgen audit --mine` on 2026-12-11: of the 79 unique cards, 11 are below Full: Recurring Nightmare and Feign Death (Unmodeled); Dread Presence, The Black Gate and Volrath's Stronghold (Partial); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth and Tombstone Stairwell (Approximate); Dark Ritual and Pitiless Plunderer (Full-auto). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
+
+## Limits and open items
+- No plan file (`code/data/plans/mikaeus.toml`) yet; engine work comes later (Commit C).
+- Recurring Nightmare is banned in Commander; the deck plays it by house rule and names it at Rule 0.
+- Ownership is PROVISIONAL and unconfirmed.

@@ -6,6 +6,18 @@ The deck's living list of strengths and weaknesses and what was tested.
 proxies allowed, reworked 2026-11-14; commander Scion of the Ur-Dragon since 2026-11-30 (22 Dragons in the 99 counting changeling Morophon, The Ur-Dragon among them (22 until Tiamat left on 2026-12-07, 21 until Dragonlord Silumgar joined on 2026-12-09); seven fetches, seven basics, four triomes, no original duals or shock lands). **Tiers:** t5 (`data/my_decks.toml`). Simulated: the 2026-11-23 baseline and the paired runs (see the entries below). The findings of the
 retired Ur-Dragon decks are in `audit/retired/urdragon/`.
 
+## 2026-12-11 (latest): five placement pairs, Thraximundar and Rhystic Study out (JD's choice; list change only, not simulated)
+**Goal:** the reshuffle takes Thraximundar to its own deck and moves four boxes' copies; the Dragon plan is unchanged.
+Out => In, by package:
+- **Backup threat and reanimation target (Thraximundar => Yoshimaru, Ever Faithful).** Job lost: a hasty seven-mana edict body that Reanimate, Animate Dead or Entomb could return. Gained: a one-mana legendary creature that grows with each legendary permanent (Scion, Kolaghan, the legendary Dragons). The Entomb and Gamble discard no longer finds a non-Dragon backup.
+- **Card draw (Rhystic Study => Lotho, Corrupt Shirriff).** Rhystic Study was a Game Changer. Job lost: card draw against the table. Gained: a two-mana Treasure engine that fixes for Scion's five colours.
+- **Tutor (Vampiric Tutor => Gandalf the White).** Vampiric Tutor was a Game Changer. Job lost: a one-mana tutor to the top of the library. Gained: a five-mana flash body that gives flash to legendary and artifact spells and doubles their enters triggers.
+- **Six-drop Dragon (Dragonlord Silumgar => Dragonlord Kolaghan).** Job lost: stealing the table's best creature or planeswalker. Gained: haste for the team (a reanimated or Sneak Attacked Dragon, and Scion, attack at once) and a 6/5 hasty flier.
+- **Mana (Reflecting Pool => Leyline of the Guildpact).** Job lost: a land that repeats a colour another land makes. Gained: every land taps for any colour while Leyline is out (and Scion of Draco costs {2}); each Dragon counts as every colour for Call the Spirit Dragons. The land count goes from 33 to 32 land cards; coloured sources: white 16, blue 16, black 17, red 23, green 17 (each one lower).
+- **Swords to Plowshares:** the same card, proxy to `have` (ownership only).
+- **Counts after (before):** 100 cards, 32 lands (33), five Game Changers (seven: Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble remain).
+- **Engine facts (after the verdict).** The five incoming cards' statuses: `code/scripts/cardgen find --name NAME --full`.
+
 ## 2026-12-09 (latest): Emrakul, the Aeons Torn => Dragonlord Silumgar (JD's choice; list change only, not simulated)
 
 JD asked to take Emrakul out. Opus's consult (`/tmp/handoff/opus-scion-emrakul.md`) ranked Dragonlord Kolaghan first, Lightning Greaves second and Dragonlord Atarka third; JD first chose Kolaghan, then asked about Dragonlord Silumgar instead and chose it. Opus did not weigh Silumgar against Kolaghan; the comparison below is the coordinator's, from the guide, FINDINGS and the card text. No command, seed, game count or noise band: nothing was simulated, so nothing below is a measured effect. Dragonlord Silumgar: Commander `legal`, identity UB (inside WUBRG), not a Game Changer, not in the list; Emrakul, the Aeons Torn was in `scion` in `data/decks.json` on origin/main 155de3eb. **A package change, not slot for slot** (a non-Dragon finisher becomes a Dragon that steals a creature or planeswalker).

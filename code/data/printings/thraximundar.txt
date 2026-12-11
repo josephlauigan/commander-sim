@@ -1,0 +1,43 @@
+1 An Offer You Can't Refuse (fdn) 311
+1 Arcane Signet (lcc) 104
+1 Baleful Strix (blc) 86
+1 Bitter Triumph (sch) 42
+1 Brainstorm (slz) 255
+1 Cabal Coffers (mh2) 325
+1 Coalition Relic (dmc) 180
+1 Command Tower (sld) 1697
+1 Counterspell (wc00) tvdl61b
+1 Cursed Mirror (mh3) 279
+1 Demonic Tutor (sta) 90
+1 Diabolic Intent (pls) 42
+1 Diabolic Tutor (sld) 1592
+1 Fatal Push (fca) 9
+1 Fleshbag Marauder (cmr) 648
+1 Go for the Throat (j25) 447
+1 Grave Pact (cmm) 639
+1 Grave Titan (sld) 223
+1 Infernal Grasp (mar) 18
+7 Island (mdd) 294
+1 Jet Medallion (mh3) 346
+1 Liliana of the Veil (pdmu) 97p
+1 Luxury Suite (msc) 252
+1 Mana Confluence (sld) 1012a
+1 Massacre Wurm (m21) 316
+5 Mountain (tdm) 290
+1 Night's Whisper (plst) EMA-100
+1 Orcish Bowmasters (hoc) 19
+1 Path of Ancestry (brc) 192
+1 Phyrexian Arena (fdn) 322
+1 Phyrexian Metamorph (2xm) 341
+1 Priest of Forgotten Gods (rvr) 90
+1 Snuff Out (mb2) 187
+1 Sol Ring (fic) 357
+1 Spire of Industry (brc) 203
+1 Stroke of Genius (soc) 203
+8 Swamp (mdd) 296
+1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
+1 The Fire Crystal (fin) 337
+1 Thraximundar (sld) 142
+1 Toxic Deluge (mh3) 412
+1 Underground River (wc98) bs362
+1 Urborg, Tomb of Yawgmoth (tsr) 287

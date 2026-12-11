@@ -9,7 +9,7 @@ Before proposing, testing, modeling or buy-advising a card, check all three and 
 
 1. **Commander legality.** `legalities.commander` must be `legal` (in `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it.
-2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Sheoldred and Gix are mono-B; karn_gilded is WUBRG; karn_reforged is colourless; Trostani is G/W).
+2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Thraximundar is U/B/R; Ulamog and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list.** Fetch `origin/main` first and check that the card going out is in the deck's
    `cards` in `code/data/decks.json`. FINDINGS files can name cards that have since left.
 
@@ -26,8 +26,8 @@ Each deck plays only the opponent tiers listed for it in `code/data/my_decks.tom
 | --- | --- |
 | scion | t5 |
 | tymna_esior | t5-t6 |
-| sheoldred, emet_selch | t3-t4 |
-| karn_gilded, karn_reforged, emiel, gix | t4-t5 |
+| thraximundar, emet_selch | t3-t4 |
+| ulamog, karn_reforged, emiel, mikaeus | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside
 them is refused. Report averages over the deck's own tiers and label them ("over t3-t4"). `--any-tier` lifts the

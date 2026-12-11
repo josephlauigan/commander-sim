@@ -1,0 +1,1140 @@
+{
+  "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
+  "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
+  "fetched": "2026-12-11",
+  "deck": "thraximundar",
+  "commanders": [
+    "Thraximundar"
+  ],
+  "request_sha256": "da8b3d918c93a5bec8f42dfd3885c437da6426d8fe7ca2f390e752adcad90ce1",
+  "identity": "UBR",
+  "included": [],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "513-5034--46",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 379207,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1561-3862",
+      "cards": [
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Near-infinite card draw for target opponent",
+        "Near-infinite damage",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a library size which is larger than or equal to their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 48164,
+      "missing": [
+        "Peer into the Abyss"
+      ]
+    },
+    {
+      "id": "542-5034",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 38861,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "4812-4846",
+      "cards": [
+        {
+          "name": "Worldgorger Dragon",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 16099,
+      "missing": [
+        "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "703-5291",
+      "cards": [
+        {
+          "name": "Astral Dragon",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cursed Mirror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite copies of noncreature permanents you control",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Cursed Mirror cannot be copying a creature.",
+      "mana": "{6}{U}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 11564,
+      "missing": [
+        "Astral Dragon"
+      ]
+    },
+    {
+      "id": "2292-2732--248",
+      "cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "zones": [
+            "B",
+            "E"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Clone Effect"
+      ],
+      "prerequisites": "Both clone effects are on the battlefield as copies of Prowling Geistcatcher.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3441,
+      "missing": [
+        "Prowling Geistcatcher"
+      ]
+    },
+    {
+      "id": "479-7100",
+      "cards": [
+        {
+          "name": "Triskaidekaphile",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stroke of Genius",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have 13 or fewer cards in hand.",
+      "mana": "{15}{U} at most",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 2737,
+      "missing": [
+        "Triskaidekaphile"
+      ]
+    },
+    {
+      "id": "2034-2732--248",
+      "cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "zones": [
+            "B",
+            "E"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Clone Effect"
+      ],
+      "prerequisites": "Both clone effects are on the battlefield as copies of Prowling Geistcatcher.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2710,
+      "missing": [
+        "Prowling Geistcatcher"
+      ]
+    },
+    {
+      "id": "3362-5291",
+      "cards": [
+        {
+          "name": "Bladewing the Risen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cursed Mirror",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2305,
+      "missing": [
+        "Bladewing the Risen"
+      ]
+    },
+    {
+      "id": "2034-3968-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grave Titan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2252,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "2034-3862-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You do not control an Army.",
+      "mana": "{2}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2228,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "4413-4812",
+      "cards": [
+        {
+          "name": "Kederekt Leviathan",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Return all nonland permanents to owner's hand each turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2115,
+      "missing": [
+        "Kederekt Leviathan"
+      ]
+    },
+    {
+      "id": "3862-6804",
+      "cards": [
+        {
+          "name": "Requiem Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw for target opponent",
+        "Near-infinite +1/+1 counters on a creature token"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent controls an indestructible creature, or you have a way to give an opponent's creature indestructible.\nYou have a way to deal damage to the indestructible creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1968,
+      "missing": [
+        "Requiem Monolith"
+      ]
+    },
+    {
+      "id": "2034-2143",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1338,
+      "missing": [
+        "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "2034-4733-5038",
+      "cards": [
+        {
+          "name": "Overseer of the Damned",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dictate of Erebos",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1067,
+      "missing": [
+        "Overseer of the Damned"
+      ]
+    },
+    {
+      "id": "2292-4733-5038",
+      "cards": [
+        {
+          "name": "Overseer of the Damned",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dictate of Erebos",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 588,
+      "missing": [
+        "Overseer of the Damned"
+      ]
+    },
+    {
+      "id": "2084-3734",
+      "cards": [
+        {
+          "name": "Mirror-Mad Phantasm",
+          "zones": [
+            "H",
+            "B",
+            "C",
+            "E",
+            "G"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "Phyrexian Metamorph is a copy of Mirror-Mad Phantasm.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 438,
+      "missing": [
+        "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "3362-3734",
+      "cards": [
+        {
+          "name": "Bladewing the Risen",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Phyrexian Metamorph",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 298,
+      "missing": [
+        "Bladewing the Risen"
+      ]
+    },
+    {
+      "id": "1061-6633",
+      "cards": [
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least nine permanents and/or have the city's blessing.",
+      "mana": "{6}{U}{U}{R}{R} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 272,
+      "missing": [
+        "Timestream Navigator"
+      ]
+    },
+    {
+      "id": "2034-4640",
+      "cards": [
+        {
+          "name": "Oathkeeper, Takeno's Daisho",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You conrtol a nontoken Samurai and/or a nontoken creature with changeling.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 256,
+      "missing": [
+        "Oathkeeper, Takeno's Daisho"
+      ]
+    },
+    {
+      "id": "2723-3734",
+      "cards": [
+        {
+          "name": "Blazing Sunsteel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Blazing Sunsteel and Phyrexian Metamorph attached to an indestructible creature you control.\nYou have a way to deal damage to the indestructible creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 240,
+      "missing": [
+        "Blazing Sunsteel"
+      ]
+    },
+    {
+      "id": "147-1269-2034",
+      "cards": [
+        {
+          "name": "Exhume",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dualcaster Mage",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have a creature card in your graveyard.",
+      "mana": "{2}{B}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 228,
+      "missing": [
+        "Dualcaster Mage"
+      ]
+    },
+    {
+      "id": "1269-2034-4867",
+      "cards": [
+        {
+          "name": "Cormela, Glamour Thief",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Exhume",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite blue mana that can only be spent to cast instant and sorcery spells",
+        "Infinite colorless mana",
+        "Infinite red mana that can only be spent to cast instant and sorcery spells"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 194,
+      "missing": [
+        "Cormela, Glamour Thief"
+      ]
+    },
+    {
+      "id": "147-1269-2292",
+      "cards": [
+        {
+          "name": "Exhume",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dualcaster Mage",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a creature card in your graveyard.",
+      "mana": "{2}{B}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 176,
+      "missing": [
+        "Dualcaster Mage"
+      ]
+    },
+    {
+      "id": "2034-3734-4375",
+      "cards": [
+        {
+          "name": "Technomancer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill",
+        "Infinite colorless mana",
+        "Put all artifact creature cards with mana value 2 or less from your library onto the battlefield",
+        "Put all artifact creature cards with mana value 2 or less from your graveyard onto the battlefield"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 107,
+      "missing": [
+        "Technomancer"
+      ]
+    },
+    {
+      "id": "2084-5291",
+      "cards": [
+        {
+          "name": "Mirror-Mad Phantasm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cursed Mirror",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{U}{R}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 66,
+      "missing": [
+        "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "2034-3289-3490",
+      "cards": [
+        {
+          "name": "Thraximundar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animation Module",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 52,
+      "missing": [
+        "Animation Module"
+      ]
+    },
+    {
+      "id": "141-1269-2034",
+      "cards": [
+        {
+          "name": "Exhume",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Naru Meha, Master Wizard",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have a creature card in your graveyard.",
+      "mana": "{3}{U}{U}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 43,
+      "missing": [
+        "Naru Meha, Master Wizard"
+      ]
+    },
+    {
+      "id": "2292-5291-6981",
+      "cards": [
+        {
+          "name": "Perigee Beckoner",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cursed Mirror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 22,
+      "missing": [
+        "Perigee Beckoner"
+      ]
+    },
+    {
+      "id": "2034-5291-6981",
+      "cards": [
+        {
+          "name": "Perigee Beckoner",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cursed Mirror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 20,
+      "missing": [
+        "Perigee Beckoner"
+      ]
+    },
+    {
+      "id": "141-1269-2292",
+      "cards": [
+        {
+          "name": "Exhume",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Naru Meha, Master Wizard",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a creature card in your graveyard.",
+      "mana": "{3}{U}{U}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 17,
+      "missing": [
+        "Naru Meha, Master Wizard"
+      ]
+    },
+    {
+      "id": "2034-3734-6981",
+      "cards": [
+        {
+          "name": "Perigee Beckoner",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 10,
+      "missing": [
+        "Perigee Beckoner"
+      ]
+    },
+    {
+      "id": "2292-3734-6981",
+      "cards": [
+        {
+          "name": "Perigee Beckoner",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9,
+      "missing": [
+        "Perigee Beckoner"
+      ]
+    },
+    {
+      "id": "3259-3968-6633",
+      "cards": [
+        {
+          "name": "Breath of Fury",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grave Titan",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent cannot block creatures you control.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8,
+      "missing": [
+        "Breath of Fury"
+      ]
+    },
+    {
+      "id": "2292-3734-4375",
+      "cards": [
+        {
+          "name": "Technomancer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill",
+        "Put all artifact creature cards with mana value 2 or less from your library onto the battlefield",
+        "Put all artifact creature cards with mana value 2 or less from your graveyard onto the battlefield"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3,
+      "missing": [
+        "Technomancer"
+      ]
+    }
+  ]
+}

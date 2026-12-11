@@ -2,12 +2,12 @@
 # plays and the colour identity of the seat, and `tiers`: the opponent tiers it is simulated against (matched power; see CLAUDE.md "Opponent tiers"). `format` (optional, default "commander") names a table in data/formats.toml. Extracted once from the old Python code; this file is now the source.
 # Ban waivers (optional, per deck; Commander house rules JD plays): `allow_banned = ["Card Name", ...]` lets only those named cards past the banned-list check (cardgen validate fails if a named card is not in the deck; a card that is not legal at all, the colour identity and the size are still checked); `ignore_bans` set to true skips the banned-list check of the deck's format for the whole deck. Nothing else is waived.
 
-[sheoldred]
-file = "JD/sheoldred_drain.md"
-name = "Sheoldred"
-commander = "Sheoldred, the Apocalypse"
-ident = "B"
-tiers = ["t3", "t4"]
+[ulamog]
+file = "JD/ulamog_eldrazi.md"
+name = "Ulamog"
+commander = "Ulamog, the Infinite Gyre"
+ident = "C"
+tiers = ["t4", "t5"]
 
 [emet_selch]
 file = "JD/emet_selch_spells.md"
@@ -32,12 +32,12 @@ commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 
-[karn_gilded]
-file = "JD/karn_gilded_artifacts.md"
-name = "Karn, Gilded Guardian"
-commander = "Karn, Gilded Guardian"
-ident = "WUBRG"
-tiers = ["t4", "t5"]
+[thraximundar]
+file = "JD/thraximundar_edicts.md"
+name = "Thraximundar"
+commander = "Thraximundar"
+ident = "UBR"
+tiers = ["t3", "t4"]
 
 [karn_reforged]
 file = "JD/karn_reforged_ramp.md"
@@ -53,10 +53,10 @@ commander = "Emiel the Blessed"
 ident = "WG"
 tiers = ["t4", "t5"]
 
-[gix]
-file = "JD/gix_discard.md"
-name = "Gix"
-commander = "Gix, Yawgmoth Praetor"
+[mikaeus]
+file = "JD/mikaeus_aristocrats.md"
+name = "Mikaeus"
+commander = "Mikaeus, the Unhallowed"
 ident = "B"
 tiers = ["t4", "t5"]
 allow_banned = ["Recurring Nightmare"]

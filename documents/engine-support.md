@@ -37,11 +37,13 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## Gix
 
-Deck document: `decklists/JD/gix_discard.md`.
+**Retired 2026-12-11.** The key `gix` is a retired test seat (not in `my_decks.toml`); the Gix engine, the sacrifice and drain package and Recurring Nightmare moved to the Mikaeus deck (see "Mikaeus" below).
+
+Deck document: `decklists/pool/retired/gix_discard.md`.
 
 ### Header row
 
-- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `code/data/plans/gix.toml`; findings in `documents/audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `code/data/plans/gix.toml`; findings in `documents/audit/retired/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
@@ -85,11 +87,13 @@ Deck document: `decklists/JD/gix_discard.md`.
 
 ## Karn, Gilded Guardian
 
-Deck document: `decklists/JD/karn_gilded_artifacts.md`.
+**Retired 2026-12-11.** The key `karn_gilded` is a retired test seat; its cards went to the Thraximundar and Ulamog decks and the spare pile.
+
+Deck document: `decklists/pool/retired/karn_gilded_artifacts.md`.
 
 ### Header row
 
-- Key `karn_gilded`, tiers t4-t5; plan `code/data/plans/karn_gilded.toml`; findings `documents/audit/karn_gilded/FINDINGS.md`
+- Key `karn_gilded`, tiers t4-t5; plan `code/data/plans/karn_gilded.toml`; findings `documents/audit/retired/karn_gilded/FINDINGS.md`
 
 ### Section "Limits"
 
@@ -176,7 +180,9 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Sheoldred
 
-Deck document: `decklists/JD/sheoldred_drain.md`.
+**Retired 2026-12-11.** The key `sheoldred` is a retired test seat; its packages went to the Thraximundar and Mikaeus decks.
+
+Deck document: `decklists/pool/retired/sheoldred_drain.md`.
 
 ### Header row
 
@@ -275,3 +281,26 @@ Deck document: `decklists/JD/scion_dragons.md`.
 ### Clause removed from the commander section
 
 The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
+
+## Ulamog, the Infinite Gyre
+
+Deck document: `decklists/JD/ulamog_eldrazi.md`.
+
+- **Simulator:** deck key `ulamog` (tiers t4 and t5); plan file `code/data/plans/ulamog.toml` (not written: engine work comes later); findings in `documents/audit/ulamog/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (`code/scripts/cardgen audit --mine`, 2026-12-11).** Of the 84 unique cards, 26 are below Full. Approximate: Desolation Twin, Eldrazi Monument, Ur-Golem's Eye, Void Winnower. Full-auto: Ulamog's Dreadsire. Partial: Artisan of Kozilek, Conduit of Ruin, Emrakul, the Promised End, Endbringer, Eye of Ugin (land utility ignored), Forsaken Monument, It That Betrays, Kozilek, Butcher of Truth, Kozilek, the Great Distortion, Matter Reshaper, Oblivion Sower, Reality Smasher, Spawnsire of Ulamog, Thought-Knot Seer, Ulamog's Crusher, Ulamog, the Ceaseless Hunger, Ulamog, the Defiler, Ulamog, the Infinite Gyre, Warping Wail, Zhulodok, Void Gorger. Unmodeled: Mind's Eye. Most Eldrazi are body-only, so a paired sim cannot measure their cast triggers or annihilator; these are engine facts and not part of any card verdict.
+- **Open gaps (Commit C):** the cast triggers and annihilator of the Eldrazi, Eye of Ugin's cost reduction and tutor, Conduit of Ruin's reduction, Forsaken Monument's extra {C}, and Mind's Eye. Census and probe allow rows hold them until they are built.
+
+## Thraximundar
+
+Deck document: `decklists/JD/thraximundar_edicts.md`.
+
+- **Simulator:** deck key `thraximundar` (tiers t3 and t4; the key was the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/thraximundar.toml` (not written: engine work comes later); findings in `documents/audit/thraximundar/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 17 are below Full. Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages. Unmodeled: Exhume.
+
+## Mikaeus
+
+Deck document: `decklists/JD/mikaeus_aristocrats.md`.
+
+- **Simulator:** deck key `mikaeus` (tiers t4 and t5; `allow_banned = ["Recurring Nightmare"]`); plan file `code/data/plans/mikaeus.toml` (not written: engine work comes later); findings in `documents/audit/mikaeus/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (2026-12-11).** Of the 79 unique cards, 11 are below Full. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. Full-auto: Dark Ritual, Pitiless Plunderer. Partial: Dread Presence, The Black Gate, Volrath's Stronghold. Unmodeled: Feign Death, Recurring Nightmare.
+- **Recurring Nightmare (Unmodeled, accepted by JD 2026-12-09 for Gix and 2026-12-11 for Mikaeus):** the activated ability is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar (CM-nightmare in `documents/engine-limits.md`). The Rule 0 line lives in the guide.

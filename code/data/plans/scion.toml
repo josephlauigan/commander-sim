@@ -37,8 +37,7 @@
 # line stays alive). Not done: releasing the hold for a better copy target.
 deck = "scion"
 default = "plan"
-engines = ["Rhystic Study", "Niv-Mizzet, the Firemind"]
-engines_ahead = ["Rhystic Study"]
+engines = ["Niv-Mizzet, the Firemind"]
 
 # The deck wins in combat with hasty fliers: the pool's attack (0.6) a little higher, caution as the pool's.
 [style]
@@ -83,12 +82,7 @@ when = ["out:Ganax, Astral Hunter & not out:Terror of the Peaks"]
 card = "Ganax, Astral Hunter"
 when = ["out:Draconic Visitor & not out:Terror of the Peaks"]
 
-# Existing tutor rows: an early draw engine, a damage engine, or a free-drop payoff.
-[[wish]]
-cards = ["Rhystic Study"]
-when = ["turn<=3"]
-score = 80
-
+# Existing tutor rows: a damage engine or a free-drop payoff (the Rhystic Study row left with the card on 2026-12-11).
 [[wish]]
 cards = ["Terror of the Peaks", "Goldspan Dragon"]
 when = ["lands+mana-perms>=5"]
@@ -103,13 +97,6 @@ score = 74
 
 # The damage engines (each Dragon entering or attacking is a burst), the draw engines, and the Treasure and ping Dragons.
 # a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below).
-# Rhystic Study's 78 replaces its tithe rating.
-[[prio]]
-cards = ["Rhystic Study"]
-when = ["turn<=6"]
-value = 78
-else = 62
-
 [[prio]]
 cards = ["Cosmic Cube", "Niv-Mizzet, the Firemind"]
 value = 66
@@ -154,7 +141,7 @@ fastmana = ["Sol Ring", "Mana Crypt"]
 visits = []
 tomb = ["Ancient Tomb"]
 dorks = ["Llanowar Elves", "Delighted Halfling"]
-bigs = ["Thraximundar", "Morophon, the Boundless", "Smaug the Impenetrable",
+bigs = ["Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
 # Dragons worth returning, binning or copying (the guide's list; Tiamat is left out, her search needs a cast).
@@ -162,7 +149,7 @@ returners = ["Reanimate", "Animate Dead", "Phyrexian Delver", "Rivaz of the Claw
 rean_targets = ["Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
 plays = ["Sol Ring", "Mana Crypt", "Arcane Signet", "Talisman of Curiosity", "Llanowar Elves",
-    "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor", "Vampiric Tutor", "Rhystic Study",
+    "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco", "Demonic Tutor",
     "Terror of the Peaks", "Goldspan Dragon", "Glorybringer", "Thundermaw Hellkite",
     "Smaug the Magnificent",
     "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa",

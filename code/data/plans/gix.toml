@@ -14,7 +14,10 @@
 # PROVISIONAL: every priority, wish and the keep rule below is NOT MEASURED (no sim has run on this list; the baseline goes in
 # audit/gix/FINDINGS.md). There is no [[line]]: the deck has no combo line. Card behaviour (the discard payoffs, the outlets,
 # Gix's draw trigger and his {4}{B}{B}{B} ability) is CARD CODE, not a plan row.
+# 2026-12-11: the deck was retired (JD; the Gix box became the Mikaeus deck) and the key left the simulator and practice catalog: the guide is decklists/pool/retired/, and this
+# plan stays only because the card, AI and plan tests seat the key as a testkit seat (`retired = true`).
 deck = "gix"
+retired = true
 default = "plan"
 # card engines the tutors want once no line wants a card: the discard payoffs with the most cards behind them
 engines = ["Archfiend of Ifnir", "Bone Miser", "Tergrid, God of Fright // Tergrid's Lantern"]

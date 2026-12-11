@@ -1,0 +1,33 @@
+# Thraximundar (key `thraximundar`; the same key named the Emet-Selch lineage 2026-12-03 to 2026-12-05): findings (living file)
+
+The deck's living list of strengths and weaknesses and what was tested.
+
+**List:** `decklists/JD/thraximundar_edicts.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 35 lands (15 nonbasic, 8 Swamp, 7 Island, 5 Mountain: the basic split is PROVISIONAL), three Game Changers (Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright). Bracket 3. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.thraximundar]` is PROVISIONAL and unconfirmed; 11 cards are proxies JD is printing.
+
+## Plan (what the deck is meant to do)
+- **Engine:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Merciless Executioner, Cornered by Black Mages, Liliana of the Veil) while counterspells (Counterspell, Mana Drain, Swan Song, An Offer You Can't Refuse) and Hexing Squelcher protect the one spell that matters.
+- **Wins:** Thraximundar (haste, an edict on each attack, a counter per sacrifice), Grave Pact or Dictate of Erebos with an outlet, Archon of Cruelty, Grave Titan, Butcher of Malakir, Massacre Wurm.
+- **Rule 0:** no two-card infinite combo (the Spellbook file `code/data/spellbook/thraximundar.json` lists none); the Grave Pact or Dictate of Erebos sacrifice lock is named.
+
+## Strengths and weaknesses
+Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## Tested
+
+### The registered list (2026-12-11): NOT simulated
+**Goal:** a Grixis Bracket 3 edict and counterspell deck with Thraximundar as commander.
+**What came from where (package by package):**
+- **Scion (one):** Thraximundar. Scion loses its hasty edict backup (`documents/audit/scion/FINDINGS.md`, 2026-12-11).
+- **The Gix list (nine): Grave Pact, Liliana of the Veil, Tergrid, Priest of Forgotten Gods, Fleshbag Marauder, Fatal Push, Massacre Wurm, Grave Titan, Diabolic Intent.** The Mikaeus deck takes the rest of the Gix list.
+- **The Sheoldred list (eleven): Toxic Deluge, Go for the Throat, Infernal Grasp, Snuff Out, Bitter Triumph, Phyrexian Arena, Night's Whisper, Diabolic Tutor, Jet Medallion, Cabal Coffers, Urborg, Tomb of Yawgmoth.**
+- **Conjurer's Closet and Hexing Squelcher (JD's copies):** in. **Ponder:** out of the final list (a proxy).
+- **A blue-and-red base:** Counterspell, Mana Drain, Swan Song, An Offer You Can't Refuse, Baleful Strix, Phyrexian Metamorph, Cursed Mirror, Orcish Bowmasters, the Talismans, the check lands and shocks, and eleven printed proxies (Merciless Executioner, Cornered by Black Mages, Dictate of Erebos, Ashnod's Altar, Damnation, Animate Dead, Reanimate, Exhume, Entomb, Archon of Cruelty, Drowned Catacomb).
+**Counts:** 100 cards, 35 lands, three Game Changers, Bracket 3.
+**Job lost in the decks the cards left (Out):** the Gix list loses its edict and removal half; the Sheoldred list loses its removal, card flow and Coffers; the Scion deck loses Thraximundar.
+
+### Engine facts (after the verdict; not part of it)
+`code/scripts/cardgen audit --mine` on 2026-12-11: of the 83 unique cards, 17 are below Full: Cornered by Black Mages (Partial); Exhume (Unmodeled: "each player puts a creature card from their graveyard onto the battlefield" is unparsed); Hexing Squelcher, Impulse and Phyrexian Metamorph (Approximate); Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict and Stroke of Genius (Full-auto, compiled from Oracle text and not hand-verified, so below Full). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
+
+## Limits and open items
+- No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
+- Ownership is PROVISIONAL and unconfirmed; the basic-land split (8 Swamp, 7 Island, 5 Mountain) is a default to confirm.

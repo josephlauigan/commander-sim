@@ -81,6 +81,16 @@ cast in 99.1% of games, median own turn 4.0; mana-short on 12.3% of turns 1-4; t
 - Possible tickets: the t5 Urza opponent has no plan file, so its Winter Orb, Static Orb, Back to Basics and Unwinding Clock may never be cast (unconfirmed);
   Karn, Gilded Guardian may share the Sword tag gap (unconfirmed).
 
+## 2026-12-11: the Eldrazi package leaves for the Ulamog deck; an artifact finisher package replaces it (JD's choice; list change only, not simulated)
+**Goal:** keep the deck a Karn artifact plan with real late finishers while the titans and their reducers move to the new Ulamog deck.
+Out => In, by package:
+- **Titans and reducers (nine cards out):** Ulamog, the Defiler; Ulamog, the Infinite Gyre; Kozilek, Butcher of Truth; Emrakul, the Exigent Doom; Void Winnower; Zhulodok, Void Gorger; Kozilek's Command; Urza's Incubator; Eye of Ugin. Job lost: colourless annihilator finishers cast with lands and rocks, an instant-speed exile, and Eye of Ugin's colourless-creature tutor. In: Myr Battlesphere, Darksteel Colossus, Portal to Phyrexia, Spine of Ish Sah, Panharmonicon, Staff of Domination, Buried Ruin, Ghost Quarter. Job gained: finishers that are artifacts, so Karn's mana pays for them and Darksteel Forge protects them.
+- **Equipment (Buster Sword => Hammer of Nazahn, Kaldra Compleat).** Job lost: the free cast on combat damage. Gained: free attachment of each Equipment cast after Hammer, and a living-weapon germ that exiles what it damages.
+- **Land (one Wastes => Ugin's Labyrinth).** Wastes 9 => 8; the Labyrinth imprints a colourless card of mana value 7 or more for {C}{C}. JD's copy, already in his list.
+- **All Is Dust:** the old copy leaves and a new copy comes in (the card stays; ownership only).
+- **Counts after (before):** 100 cards, 30 lands (29), six Game Changers (six), seven planeswalkers (seven). One land-destruction land is added (Ghost Quarter, with Wasteland).
+- **Engine facts (after the verdict).** Statuses of the new cards: `code/scripts/cardgen find --name NAME --full`.
+
 ## 2026-11-27: stax removed (JD: "remove the stax aspect of the karn deck - that is not a playstyle I like, so like defense grid and winter orb")
 - **Out (job lost):** Winter Orb (a stax lock that only stops lands untapping; cast in 0-0.9% of the games it was drawn in the baseline, and it chokes the deck's own Urza lands and Workshop) and Defense Grid (counter protection on the turn Karn lands; it taxes everyone's spells outside their own turn; it was cast in 16.6% of t4 games in the baseline, so not dead, but its +5.8 win rate when cast is among the deck's ten lowest at t4, correlation only; the loss is its job, counter protection on the turn Karn lands, which the sim does not measure).
 - **In (job gained):** two Wastes (lands 26 -> 28; the Opus mana model put Karn by turn 4 at about 45% instead of 41%, an estimate). Nothing else changed.

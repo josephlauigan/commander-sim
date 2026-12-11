@@ -1,7 +1,10 @@
 # JD's coloured-artifact, blink and mill deck. Existing rows retained only.
 # Mill priorities are assigned to later engine work; no new rows here except the last one (Demonic Consultation at 0; Tainted Pact left the list on 2026-12-05).
 # There is NO [[prio]] row for Karn here, on purpose: his card-code prio decides (impls/karn_gilded.rs), and a plan row would override it; Reaper King has one (below).
+# 2026-12-11: the deck was retired (JD; the Karn, Gilded Guardian box became the Thraximundar deck) and the key left the simulator and practice catalog: the guide is decklists/pool/retired/, and this
+# plan stays only because the card, AI and plan tests seat the key as a testkit seat (`retired = true`).
 deck = "karn_gilded"
+retired = true
 default = "plan"
 # card engines the tutors want once no line wants a card: the five-colour artifacts that make Karn's draw big, the doublers
 # and the card-flow engines

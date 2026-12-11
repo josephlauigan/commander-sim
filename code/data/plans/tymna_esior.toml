@@ -72,7 +72,7 @@ value = 86
 else = 46
 
 [[prio]]
-cards = ["The One Ring", "Mystic Remora", "Rhystic Study"]
+cards = ["The One Ring", "Mystic Remora"]
 when = ["turn<=6"]
 value = 78
 else = 62
@@ -91,7 +91,7 @@ cards = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bo
 value = 72
 
 [[prio]]
-cards = ["Archangel of Thune", "Bloodthirsty Conqueror"]
+cards = ["Archangel of Thune"]
 value = 68
 
 [[hold]]
@@ -104,17 +104,17 @@ protects = ["commander", "The One Ring"]
 # need a graveyard or a board, so they are not `pieces`.
 [sets]
 tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Idyllic Tutor", "Imperial Seal"]
-engines = ["The One Ring", "Mystic Remora", "Rhystic Study"]
+engines = ["The One Ring", "Mystic Remora"]
 enchantments = ["Cemetery Tampering", "Court of Cunning", "Court of Grace", "Doomwake Giant", "Elspeth Conquers Death",
-    "Enduring Innocence", "Felidar Retreat", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
+    "Enduring Innocence", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
     "Overlord of the Balemurk", "Overlord of the Floodpits", "Overlord of the Mistmoors", "Polluted Cistern // Dim Oubliette",
-    "Rhystic Study", "Ripples of Undeath", "Smothering Tithe", "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
+    "Ripples of Undeath", "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
     "Tymaret Calls the Dead", "Underworld Coinsmith"]
 pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
-    "Bloodthirsty Conqueror", "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
+    "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
-    "Felidar Retreat", "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
+    "Overlord of the Mistmoors", "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
 
 [mulligan]
 fast_mana = true

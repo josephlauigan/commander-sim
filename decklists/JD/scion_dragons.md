@@ -7,13 +7,13 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-batt
 ## At a glance
 
 > - **Commander:** Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier). The Ur-Dragon is a normal card in the 99.
-> - **Bracket:** 4, against Tier 5. Seven Game Changers and a mandatory Dragon-token loop.
+> - **Bracket:** 4, against Tier 5. Five Game Changers and a mandatory Dragon-token loop.
 > - **The plan:** reach Scion early with cost reducers, then spend its {2} to bin a Dragon and copy it, or to fill the graveyard
 >   for the return spells. Every Dragon that enters can trigger Terror of the Peaks, Miirym and Lathliss.
 > - **Packages:** cost reducers (Urza's Incubator, Dragonspeaker Shaman, Morophon), reanimation (Entomb, Reanimate, Animate
 >   Dead, Phyrexian Delver), protection (Call the Spirit Dragons, Fierce Guardianship).
 > - **Wins:** hasty Dragons in combat, Dragon-enters damage. Backups: Tinker or Sneak Attack into Blightsteel Colossus,
->   Call's counters, Hellkite Tyrant, Thraximundar.
+>   Call's counters, Hellkite Tyrant.
 > - ⚠️ **Weak to:**
 >   - exile, bounce and -X/-X sweepers (Call the Spirit Dragons stops only destroy and damage);
 >   - graveyard exile, which switches off the bin step and every return spell;
@@ -59,14 +59,14 @@ Protection from the deck:
 - **Call the Spirit Dragons** ({W}{U}{B}{R}{G}, enchantment): your Dragons are indestructible, so destroy wipes (Damnation,
   Supreme Verdict, Wrath of God), damage wipes (Blasphemous Act), combat damage and destroy removal leave them.
   - It does not stop exile, bounce (Cyclonic Rift), -X/-X (Toxic Deluge), edicts or sacrifice, or protect non-Dragons (mana
-    creatures, Kiki-Jiki, Isshin, Thraximundar); enchantment removal answers it.
+    creatures, Kiki-Jiki, Isshin); enchantment removal answers it.
   - It is not a Dragon: no Incubator or Shaman discount, and Maelstrom's mana cannot pay for it. Cast Scion first, then Call
     before the big Dragon drop.
   - **Counters:** at your upkeep, per colour, a +1/+1 counter on a Dragon you control of that colour. With no other coloured
     Dragon out, all five go on Scion (+5/+5 each of your upkeeps, kept through its {2}). Colourless Dragons (Morophon, Scion of Draco, Summon: Bahamut)
     take none.
   - **The win:** counters on five different Dragons, one per colour (Scion and The Ur-Dragon cover all five but count once
-    each). Black is narrow: Ancient Brass Dragon, Smaug the Impenetrable, Scion, The Ur-Dragon. A late backup.
+    each). Black is narrow: Ancient Brass Dragon, Smaug the Impenetrable, Dragonlord Kolaghan, Scion, The Ur-Dragon. A late backup.
 
 #### Getting Scion out and making Dragons cheaper
 
@@ -103,11 +103,10 @@ What to bin:
   Glorybringer, Goldspan Dragon and Smaug the Impenetrable (haste), Summon: Bahamut (destroys a nonland permanent).
 - **The Ur-Dragon** (nine mana) is the biggest swing; **Ancient Brass Dragon** saves seven and its first hit returns more.
 - **Any returning nontoken Dragon** triggers Terror of the Peaks, Ganax, Lathliss and Miirym.
-- **Thraximundar** (see Fair wins and backups): a non-Dragon, so bin it with Entomb or Gamble.
 
 Life budget (Reanimate and Delver cost the returned card's mana value):
 - **Five-drops** (Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Ganax) cost 5; **seven-drops**
-  (Smaug the Impenetrable, Morophon, Ancient Brass Dragon, Thraximundar) 7; **The Ur-Dragon and Summon: Bahamut** 9.
+  (Smaug the Impenetrable, Morophon, Ancient Brass Dragon) 7; **The Ur-Dragon and Summon: Bahamut** 9.
 - **Animate Dead and Ancient Brass Dragon's return cost no life:** use Animate Dead on nine-drops under about 20 life.
 - **The mana base costs life:** fetchlands (1), Ancient Tomb (2 a tap), City of Brass (1 a tap), Sulfurous Springs,
   Talisman of Curiosity (1) and Mana Crypt (3 on a lost flip). Count it before Reanimate.
@@ -163,20 +162,12 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
     Entomb and Gamble's discard included): it enters via Tinker, Sneak Attack or The Ur-Dragon's attack trigger.
   - If it waits a turn, only Heroic Intervention (in response) or Fierce Guardianship saves it from exile or bounce.
   - Tinker also finds Urza's Incubator, Cosmic Cube, Scion of Draco and Meteor Golem.
-- **Thraximundar** ({4}{U}{B}{R}, 6/6 haste, legendary Zombie Assassin): each attack makes the defender sacrifice a creature
-  (two with Isshin), and it gets a +1/+1 counter whenever any player sacrifices one.
-  - It arrives by cast, return (Reanimate, Animate Dead, Delver, Ancient Brass Dragon's d20 on 7 or more), Sneak Attack, The
-    Ur-Dragon's attack trigger, or free from Cosmic Cube (attacker power 7 or more). Haste: each line attacks that turn.
-  - Entomb or Gamble's discard bins it (Scion's {2} finds only Dragons).
-  - Terror deals 6 as it enters; Scion of Draco gives it hexproof, lifelink and first strike.
-  - ⚠️ **Limits:** no evasion, so a spare creature absorbs the edict, and the deck's Crux of Fate kills it in the non-Dragon
-    mode. Scion's {2}, Eminence, Miirym, Lathliss, Ganax and the reducers (Morophon, Incubator, Shaman, Rivaz) treat it as a non-Dragon.
 
 ### The Dragons
 
 - **Cost 4:** Smaug the Magnificent (early hasty flier, a Treasure every upkeep); Kyodai, Soul of Kamigawa.
 - **Cost 5, the core:** Terror of the Peaks, Goldspan Dragon, Glorybringer, Thundermaw Hellkite, Kura, Dragonlord Ojutai.
-- **Cost 6:** Dragonlord Silumgar ({4}{U}{B}, 3/5 flying, deathtouch; legendary): when it enters, gain control of target creature or planeswalker for as long as you control it. It is removal and a threat in one card: it steals the opposing combo commander or best creature (Urza, Kinnan, Zur or Yawgmoth are the deck's usual losses), and Reanimate or Animate Dead brings it back for the steal again. If it leaves the battlefield the stolen permanent returns to its owner, so keep it alive or steal something you can use at once. Kiki-Jiki cannot copy it (legendary); Scion's {2} copy does not trigger the steal (nothing enters). A black Dragon for Call the Spirit Dragons' five-colour win.
+- **Cost 6:** Dragonlord Kolaghan ({4}{B}{R}, 6/5 flying, haste; legendary): other creatures you control have haste, so a reanimated or Sneak Attacked Dragon (and Scion) attacks the turn it arrives. Whenever an opponent casts a creature or planeswalker spell with the same name as a card in their graveyard, they lose 10 life. A black Dragon for Call the Spirit Dragons' five-colour win; Kiki-Jiki cannot copy it (legendary).
 - **Cost 7:** Smaug the Impenetrable (hasty, indestructible so it survives a destroy wipe, turns noncombat damage dealt to it
   into Treasures), Morophon, Ancient Brass Dragon.
 - **Cost 9, the finishers:** Summon: Bahamut and The Ur-Dragon (10/10 flier with Eminence and the attack draw).
@@ -187,23 +178,27 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 - **Relic of Sauron** ({4}): two mana in any mix of blue, black and red (fixes what the elves lack). Later {3} and a tap draws
   two and discards one; its own mana cannot pay.
 - **Rivaz of the Claw:** two mana for Dragon spells.
+- **Leyline of the Guildpact** ({G/W}{G/U}{B/G}{R/G}, enchantment; it starts on the battlefield from the opening hand): each nonland permanent we control is all five colours and each land is every basic land type, so every land taps for any colour and Scion needs only its {W}{U}{B}{R}{G} from lands we already have. Every Dragon is also every colour for Call the Spirit Dragons' counters.
+- **Lotho, Corrupt Shirriff** ({W}{B}, 2/1): whenever a player casts their second spell each turn, we lose 1 life and make a Treasure. A cheap Treasure engine (any colour) that also fixes for Scion.
+- **Gandalf the White** ({3}{W}{W}, 4/5 flash): we may cast legendary and artifact spells as though they had flash (Scion, Kolaghan, Morophon, Smaug the Impenetrable, Cosmic Cube, the Moxen), and a trigger caused by a legendary permanent or an artifact entering or leaving triggers an additional time (Ganax's Treasure for a legendary Dragon, Terror of the Peaks's damage for a legendary creature).
+- **Yoshimaru, Ever Faithful** ({W}, 1/1, legendary): a +1/+1 counter whenever another legendary permanent enters under our control (most of the Dragons and Scion). A one-mana body for Terror of the Peaks and Kiki-Jiki fodder.
 - **Nibelheim Aflame** ({2}{R}{R}, sorcery): a creature you control deals damage equal to its power to each other creature.
   Flashback {5}{R}{R}: also discard your hand and draw four, then exile it.
   - ⚠️ **It hits your own creatures.** A power-4 source (Scion, Goldspan Dragon, Glorybringer) kills every other creature of
     toughness 4 or less: the mana creatures, Shaman, Kiki-Jiki, Isshin, Meteor Golem and the other Dragons. Toughness 5 or more
     survives: Thundermaw Hellkite, Draconic Visitor, Hellkite Tyrant, Lathliss, Miirym, Morophon, Dragonlord Dromoka,
-    Thraximundar, Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Dragonlord Silumgar, Blightsteel Colossus. Scion copying The Ur-Dragon
+    Ancient Brass Dragon, Summon: Bahamut, The Ur-Dragon, Dragonlord Kolaghan, Blightsteel Colossus. Scion copying The Ur-Dragon
     is a 10-power source.
   - **Protection:** Smaug the Impenetrable, Heroic Intervention in response, or Call (Dragons only) keep creatures through it.
 - **Gamble** ({R}, sorcery, Game Changer): search for any card into hand, then discard at random, then shuffle. It finds
   Reanimate, Animate Dead, Sneak Attack, Entomb, Fierce Guardianship or Urza's Incubator, not only Dragons.
   - ⚠️ **The random discard is a cost.** The found card is already in hand: with no other card, it discards what it found.
-    Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Thraximundar is a reanimation target.
+    Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Dragon is a reanimation target.
 
 ### Game plan
 
 - **Turns 3-4:** Dragonspeaker Shaman or Urza's Incubator first, then the cheap Dragons (Smaug the Magnificent, Kyodai) and an
-  engine (Rhystic Study, The Theorist). Keep mana for Fierce Guardianship.
+  engine (Ganax, Lotho, The Theorist). Keep mana for Fierce Guardianship.
 - **Turn 5 on:** Scion once you have all five colours, then its {2} before combat each turn it helps: a hasty Dragon to attack,
   or a graveyard Dragon for a return spell. Mind the life budget.
 - **Hold up or go?** Go when the table has no sweeper in sight and you hold protection, or an opponent is about to win. Against
@@ -217,15 +212,15 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
   past the fourth, the seven-drops, then situational answers.
 - **Only seven-drops goes back,** even with mana.
 - **Mox Tantalite:** suspend it turn 1; do not count it before turn 4.
-- **A tutor (Demonic Tutor, Vampiric Tutor, Gamble) and two mana sources is a keep.**
+- **A tutor (Demonic Tutor, Gamble) and two mana sources is a keep.**
 - **Return spells with no way to bin a Dragon are weak** (Entomb finds one for {B}; Scion's {2} needs Scion out). Count black
   sources (Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}).
 
 ### What to tutor for
 
-- **Seven mana and no Dragon:** Terror of the Peaks or Goldspan Dragon, with Demonic Tutor, Gamble or Vampiric Tutor (to the top).
+- **Seven mana and no Dragon:** Terror of the Peaks or Goldspan Dragon, with Demonic Tutor or Gamble.
 - **Opponent holds a destroy or damage wipe:** Call the Spirit Dragons (same tutors), before the wipe.
-- **Opponent about to wipe:** Fierce Guardianship, with Vampiric Tutor (or Gamble with three or more other cards in hand); hold it.
+- **Opponent about to wipe:** Fierce Guardianship, with Gamble (three or more other cards in hand, since it discards at random); hold it.
 - **Scion out and a return spell in hand:** the Dragon to return (Terror of the Peaks, Thundermaw Hellkite, Goldspan Dragon, or
   The Ur-Dragon with Animate Dead), via Scion's {2} (Dragons only) or Entomb (any card).
 - **A Dragon in hand and no return spell:** Reanimate or Animate Dead, with Gamble or Demonic Tutor.
@@ -251,25 +246,24 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 ## Mana
 
-- **33 land cards: seven basics, 25 other lands and Bloodsoaked Insight // Sanguine Morass** (a sorcery playable as a tapped
-  {B}/{R} land). Coloured sources: white 17, blue 17, black 18, red 24, green 18.
+- **32 land cards: seven basics, 24 other lands and Bloodsoaked Insight // Sanguine Morass** (a sorcery playable as a tapped
+  {B}/{R} land). Coloured sources: white 16, blue 16, black 17, red 23, green 17.
   - A fetchland counts for every colour it can fetch from this list; Command Tower, City of Brass, Path of Ancestry, Exotic
-    Orchard, Reflecting Pool and Temple of the Dragon Queen count for all five; Sanguine Morass by its land side.
+    Orchard and Temple of the Dragon Queen count for all five; Sanguine Morass by its land side.
   - Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out (its any-colour mana is for
     Dragon and Omen spells only).
-- **Scion needs all five colours at once.** The five-colour lands (Command Tower, City of Brass, Path of Ancestry, Reflecting
-  Pool, which only repeats a colour another land could make, and Temple of the Dragon Queen, which makes the colour chosen as
+- **Scion needs all five colours at once.** The five-colour lands (Command Tower, City of Brass, Path of Ancestry and Temple of the Dragon Queen, which makes the colour chosen as
   it enters) and the fetches that reach all five are the way there. The four triomes (Ketria, Savai, Jetmir's Garden,
   Xander's Lounge) add three colours each.
 - **Basic land types are scarce:** only the seven basics and the four triomes carry one, and the seven fetchlands find exactly
   those (five to eight targets each). Scion of Draco needs a Plains, Island, Swamp, Mountain and Forest type among your lands:
-  fetch the type you lack.
+  fetch the type you lack. **Leyline of the Guildpact** gives every land all five basic land types: every land then taps for any of the five colours and Scion of Draco costs {2}.
 - **Enter tapped:** the four triomes, Sanguine Morass, Field of the Dead and Path of Ancestry. Conditionally untapped:
   Rootbound Crag (a Mountain or Forest), Sulfur Falls (an Island or Mountain), Minas Tirith (a legendary creature) and
   Temple of the Dragon Queen (reveal a Dragon from hand as it enters, or control one).
 - **Mox Tantalite** (any colour; suspend 3 for {0}): suspend on turn 1 for mana from turn 4 (turn 2, turn 5); it can supply
   Scion's missing colour. Mox Jasper needs a Dragon, so it cannot cast the first one.
-- **Black for the reanimation package:** 18 land sources, plus Arcane Signet, Relic of Sauron and the Moxen.
+- **Black for the reanimation package:** 17 land sources, plus Arcane Signet, Relic of Sauron and the Moxen.
 - ⚠️ **Under Blood Moon** every nonbasic makes only {R}. The seven basics (2 Forest, 2 Mountain, Island, Plains, Swamp) keep
   their colours: crack a fetchland for a basic in response and lean on them, the rocks and the dorks; cast Dromoka to dodge counterspells.
 
@@ -277,7 +271,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 ## Bracket and Rule 0
 
-- **Game Changers (7):** Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble, Rhystic Study, Vampiric Tutor.
+- **Game Changers (5):** Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble
 - **Disclose:** the Dockside Extortionist, Mana Crypt and Tinker ban waivers, and the mandatory Dragon-token loop.
 - **Buys:** none; every card not owned is proxied.
 
@@ -301,17 +295,17 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (35).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Ojutai, Dragonlord Silumgar, Dragonspeaker Shaman, Ganax, Astral Hunter, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thraximundar, Thundermaw Hellkite
+**Creatures (37).** Ancient Brass Dragon, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Goldspan Dragon, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Meteor Golem, Miirym, Sentinel Wyrm, Morophon, the Boundless, Niv-Mizzet, the Firemind, Phyrexian Delver, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
 
 **Artifacts (9).** Arcane Signet, Cosmic Cube, Mana Crypt, Mox Jasper, Mox Tantalite, Relic of Sauron, Sol Ring, Talisman of Curiosity, Urza's Incubator
 
-**Enchantments (6).** Animate Dead, Call the Spirit Dragons, Elven Chorus, Rhystic Study, Rhythm of the Wild, Sneak Attack
+**Enchantments (6).** Animate Dead, Call the Spirit Dragons, Elven Chorus, Leyline of the Guildpact, Rhythm of the Wild, Sneak Attack
 
-**Instants (7).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares, Vampiric Tutor
+**Instants (6).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares
 
 **Sorceries (7).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate, Tinker
 
-**Lands (32).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Reflecting Pool, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
+**Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
 
 **Planeswalkers (3).** Arzakon, Sarkhan, Dragonsoul, The Theorist, Jace Beleren
 
@@ -337,8 +331,8 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Dockside Extortionist
 1 Draconic Visitor
 1 Dragonlord Dromoka
+1 Dragonlord Kolaghan
 1 Dragonlord Ojutai
-1 Dragonlord Silumgar
 1 Dragonspeaker Shaman
 1 Elven Chorus
 1 Entomb
@@ -348,6 +342,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Flooded Strand
 1 Gamble
 1 Ganax, Astral Hunter
+1 Gandalf the White
 1 Glorybringer
 1 Goldspan Dragon
 1 Hellkite Tyrant
@@ -359,7 +354,9 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Kura, the Boundless Sky
 1 Kyodai, Soul of Kamigawa
 1 Lathliss, Dragon Queen
+1 Leyline of the Guildpact
 1 Llanowar Elves
+1 Lotho, Corrupt Shirriff
 1 Maelstrom of the Spirit Dragon
 1 Mana Crypt
 1 Marsh Flats
@@ -377,9 +374,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Polluted Delta
 1 Ragavan, Nimble Pilferer
 1 Reanimate
-1 Reflecting Pool
 1 Relic of Sauron
-1 Rhystic Study
 1 Rhythm of the Wild
 1 Rivaz of the Claw
 1 Rootbound Crag
@@ -403,14 +398,13 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Terror of the Peaks
 1 The Theorist, Jace Beleren
 1 The Ur-Dragon
-1 Thraximundar
 1 Thundermaw Hellkite
 1 Tinker
 1 Urza's Incubator
-1 Vampiric Tutor
 1 Windswept Heath
 1 Wooded Foothills
 1 Xander's Lounge
+1 Yoshimaru, Ever Faithful
 2 Forest
 1 Island
 2 Mountain

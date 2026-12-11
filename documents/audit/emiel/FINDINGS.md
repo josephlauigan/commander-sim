@@ -15,6 +15,15 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### The reshuffle placement pairs (2026-12-11): NOT simulated
+**Goal:** move the boxes' physical copies between decks without changing the plan. Out => In (JD's choice; ownership data in `code/data/ownership.toml`, PROVISIONAL where JD has not confirmed):
+- **Removal (slot for slot):** Swords to Plowshares => Path to Exile. Same job (one-mana exile), same mana value, no count changes; the controller gets a basic land tapped instead of life. Job lost: none in role; the table gains a land.
+- **Ramp (package pair):** Arcane Signet => The Mind Stone. The Mind Stone is an indestructible {W} rock that survives Ultima and, harnessed ({5}{W}), blinks a permanent at each end step. Job lost: the Signet's {G} option. The four rocks become Sol Ring, Moss Diamond, Talisman of Unity and The Mind Stone.
+- **Tutor (package pair):** Green Sun's Zenith => Birthing Pod. Tutors go from five to four plus the Pod; Game Changers stay six (Aura Shards, Enlightened Tutor, Natural Order, Seedborn Muse, Teferi's Protection, Worldly Tutor). Job lost: the instant-speed X-cost fetch for Dionus, Elvish Archdruid, Priest of Titania or Craterhoof Behemoth. Job gained: a repeatable step-up creature tutor that replays enters triggers.
+- **Akroma's Will:** the same card, proxy to `have` (ownership only).
+- **Counts after (before):** 100 cards, 34 lands (34), six Game Changers (six), artifacts 5 (4).
+- **Engine facts (after the verdict; not part of it).** Birthing Pod and The Mind Stone: `code/scripts/cardgen find --name NAME --full` reports each card's status; Path to Exile is the standard exile record.
+
 ### The Emiel the Blessed list (2026-12-08): NOT simulated
 JD's list: the commander is Emiel the Blessed (Trostani, Selesnya's Voice moved into the 99), Bracket 4, tiers t4 and t5, 21 cards changed (`decklists/CHANGELOG.md` has each pair, the package-level change and the ownership). The engine support for Village Bell-Ringer, Eyeless Watcher and Kozilek's Predator was a separate PR (merged first). **No game of this list has been simulated**, so nothing below is a result: it is the swap breakdown, the list's counts and what a paired run could and could not measure. The paired run of the new list against the old Trostani list needs JD's approval and runs under the coordinator, on the deck's own tiers (t4 and t5).
 
