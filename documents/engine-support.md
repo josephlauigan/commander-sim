@@ -295,7 +295,7 @@ Deck document: `decklists/JD/ulamog_eldrazi.md`.
 Deck document: `decklists/JD/thraximundar_edicts.md`.
 
 - **Simulator:** deck key `thraximundar` (tiers t3 and t4; the key was the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/thraximundar.toml` (not written: engine work comes later); findings in `documents/audit/thraximundar/FINDINGS.md`. No sims have been run.
-- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 17 are below Full. Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages. Unmodeled: Exhume.
+- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 15 are below Full (after the T1 PR; Exhume and Impulse are Full). Approximate: Hexing Squelcher. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages (T1-L1, T1-L10: the Wizard's ping never goes on the stack; a person is not asked which opponent), Phyrexian Metamorph (T1-L7, T1-L9: a person cannot copy a cardless token or an artifact land); both open for JD (not accepted).
 
 ## Mikaeus
 
