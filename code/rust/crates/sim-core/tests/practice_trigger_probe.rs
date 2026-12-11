@@ -1041,10 +1041,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
-        "emiel: Birthing Pod (Activate(0))",
-        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see documents/audit/karn_gilded/FINDINGS.md)",
-    ),
-    (
         "scion: Goldspan Dragon (Combat)",
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),

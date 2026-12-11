@@ -231,10 +231,6 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "emiel: Birthing Pod",
-        "the ability sacrifices a creature of yours and needs a creature one mana value higher in the library: the probe's table has none, so nothing is offered in its state (the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair, not a free choice: a known practice limit of the Pod, see documents/audit/karn_gilded/FINDINGS.md)",
-    ),
-    (
         "emiel: The Mind Stone",
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
