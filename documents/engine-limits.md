@@ -96,7 +96,7 @@ Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX
   open. The probe cannot see a person path for them. Source: `practice_trigger_probe.rs:1083-1136`.
 
 Choices made by the AI for the person (`practice_choice_probe.rs` TO_FIX, lines 261-264):
-- PC-feign - Feign Death: its return-on-death effect and target choice are unparsed, so a person is asked nothing. Decks: sheoldred
+- PC-feign - FIXED in the Mikaeus recursion PR (Feign Death is Full: a person chooses its target). Original text: its return-on-death effect and target choice were unparsed, so a person was asked nothing. Decks: sheoldred
   (Unmodeled). Status: open; ticket (plan item 3a). Source: `practice_choice_probe.rs:262`.
 - PC-malice - Undying Malice: the same gap as Feign Death. Decks: sheoldred (Unmodeled). Status: open; ticket (plan item 3a).
   Source: `practice_choice_probe.rs:263`.
@@ -564,7 +564,7 @@ Counts from `code/scripts/cardgen audit --mine` on origin/main (2026-12-06): 40 
 before it is accepted.
 
 sheoldred (9):
-- CM-feign - Feign Death (Unmodeled): the return-on-death effect and target are unparsed. Decks: sheoldred. Status: open; plan item 3a.
+- CM-feign - FIXED in the Mikaeus recursion PR (Feign Death is Full; returns through sheoldred::returns_when_dies). Remove this line after merge. Original: the return-on-death effect and target were unparsed. Decks: sheoldred. Status: open; plan item 3a.
   Source: `practice_choice_probe.rs:262`.
 - CM-malice - Undying Malice (Unmodeled): same as Feign Death. Decks: sheoldred. Status: open; plan item 3a. Source:
   `practice_choice_probe.rs:263`.
@@ -663,7 +663,7 @@ scion (3), karn_reforged (8), gix (6):
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
   Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: none of JD's (left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4).
   Source: documents/engine-support.md (Gix).
-- CM-nightmare - Recurring Nightmare (Unmodeled): a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: mikaeus (moved from gix 2026-12-11; in gix since 2026-12-09). Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11 (the same limit and Rule 0 loop). Source: documents/engine-support.md (Mikaeus).
+- CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed, the house waiver stays). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: mikaeus (moved from gix 2026-12-11; in gix since 2026-12-09). Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11 (the same limit and Rule 0 loop). Source: documents/engine-support.md (Mikaeus).
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: gix (moved from emet_selch 2026-12-06). Status:
   accepted by JD 2026-12-01. Source: `cardgen audit --mine`.
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
@@ -851,4 +851,4 @@ rename PR). "Decks" is the Emiel list unless it says more. Tests: `cards_emiel_c
   itself does (seating, save format, request and view shapes) without hashing games that depend on deck lists and the AI, or regenerate the
   fixture automatically; keep `legacy_save` (the backward-compatibility proof) loaded either way. Until then nothing proves that Commander
   practice is unchanged by a practice PR: run `-- --ignored` on a practice change. The fixture predates the 2026-12-09 deck-key rename (`tymna_thrasios` => `tymna_esior`): only its key text was renamed, its hashes were not regenerated, and it is regenerated on the base commit as its header says. Status: ticket, not started (JD: "a proper rework later").
-
+- M1-L1 to M1-L10 - proposed limits of the Mikaeus recursion PR, none accepted (details in the PR text): undying always resolves before Feign Death (needs a zones.rs change after the Eldrazi PR); Feign Death returns as part of the death, no window to exile the card; AI Nightmare value activations at most one a turn; AI casts Feign Death only in response to removal or a destroy or damage wipe; Pawn of Ulamog not named in the loop's groups (it is already a global piece through the Teysa line, so this is cheap to flip); AI runs loop 3 only when it kills; no person shortcut for the loop; AI never sacrifices a death-payoff as the other creature; AI commander with Feign Death always stays in the graveyard; until-end-of-turn grants clear at the next step_start. Plunderer variant of the loop not built (JD question Q1).

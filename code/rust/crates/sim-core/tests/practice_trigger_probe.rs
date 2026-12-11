@@ -1058,10 +1058,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
-        "mikaeus: Recurring Nightmare",
-        "found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return ability does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Artisan of Kozilek",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),

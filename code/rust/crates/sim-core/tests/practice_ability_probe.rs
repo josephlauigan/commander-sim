@@ -211,7 +211,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
-    "mikaeus: Recurring Nightmare", // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return reanimation ability does not exist, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Idol of Oblivion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state (the {T} draw needs a token created this turn, and the {8} sacrifice makes the 10/10 Eldrazi); cause not investigated; open for JD (not accepted).
     "ulamog: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
