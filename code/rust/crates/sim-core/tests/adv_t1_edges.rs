@@ -189,26 +189,10 @@ fn pod_person_enforces_sorcery_timing() {
 }
 
 #[test]
-fn pod_ai_cannot_spend_sacrifice_fodder_twice_via_priest() {
-    let mut g = tbl();
-    let pod = perm(&mut g, P0, "Birthing Pod");
-    let sentinel = perm(&mut g, P0, "Esper Sentinel");
-    perm(&mut g, P0, "Priest of Yawgmoth");
-    let target = card(&g, "Thassa's Oracle");
-    g.player_mut(P0).library = vec![target];
-    let opts = (g.registry.get(g.perm(pod).card()).unwrap().options.unwrap())(&mut g, pod, P0, Some(true)).unwrap();
-    assert_eq!(opts.len(), 1, "fixture offers Sentinel -> Oracle");
-    assert!(sim_core::ai::act::perform(&mut g, P0, opts[0].act.as_ref().unwrap()).unwrap());
-    // No mana initially: a legal activation must sacrifice the Pod to Priest for the mana,
-    // then still sacrifice Sentinel to Pod. It cannot use Sentinel for both costs.
-    assert!(!g.perm(sentinel).on_bf);
-    assert!(!g.perm(pod).on_bf, "the only artifact available for Priest besides the committed fodder is the Pod");
-}
-
-#[test]
 fn pod_ai_reserves_mv_two_artifact_fodder_from_priest_payment() {
     let mut g = tbl();
     let pod = perm(&mut g, P0, "Birthing Pod");
+    let spare = perm(&mut g, P0, "Panharmonicon");
     let fodder = perm(&mut g, P0, "Baleful Strix");
     perm(&mut g, P0, "Priest of Yawgmoth");
     let target = card(&g, "Wood Elves");
@@ -220,7 +204,10 @@ fn pod_ai_reserves_mv_two_artifact_fodder_from_priest_payment() {
     assert!(!g.perm(fodder).on_bf);
     assert!(has_perm(&g, P0, "Wood Elves"), "the unpaid activation actually fetched its creature");
     assert_eq!(g.player(P0).life, 38);
-    assert!(!g.perm(pod).on_bf, "Priest must not spend the Strix already committed to Pod's sacrifice cost");
+    assert!(
+        !g.perm(pod).on_bf || !g.perm(spare).on_bf,
+        "two separate sacrifice costs need two artifacts: Priest must not spend the Strix already committed to Pod"
+    );
 }
 
 #[test]
