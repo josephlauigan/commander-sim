@@ -238,3 +238,58 @@ fn crusher_cancel_is_still_a_cancel() {
     person(&mut g, P0, move |_| q.lock().unwrap().next().unwrap_or(Answer::Cancel));
     assert!(human_attack(&mut g, P0, 1).is_err(), "the person left the turn: not forced into an attack");
 }
+
+// ======================================================== countered in the response window (a person counters with Force of Will)
+/// P0 (a person) holds Force of Will and a blue card to pitch; P1 plays the ulamog deck and casts `from` ("hand" or "cmd")
+/// `name`: true if it was countered
+fn countered(g: &mut Game, name: &str, from: &'static str) -> bool {
+    let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if &*r.kind == "priority" {
+            return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h);
+    let c = if from == "cmd" { g.player(P1).cmd } else { hand(g, P1, &[name])[0] };
+    !cast::cast_card(g, P1, c, from, Ctx::default()).unwrap_or(true)
+}
+
+fn counter_table() -> Game {
+    let mut g = table(&["tymna_esior", "ulamog", "seph", "kefka"]);
+    g.log = Some(vec![]);
+    g.active = Some(P1);
+    hand(&mut g, P0, &["Force of Will", "Brainstorm"]);
+    g
+}
+
+fn fill_gy(g: &mut Game, p: PlayerId, n: usize) {
+    for _ in 0..n {
+        let c = g.player_mut(p).library.pop().unwrap();
+        g.player_mut(p).gy.push(c);
+    }
+}
+
+#[test]
+fn ulamog_countered_commander_shuffles_graveyard_and_goes_to_command_zone() {
+    let mut g = counter_table();
+    fill_gy(&mut g, P1, 4);
+    let lib = g.player(P1).library.len();
+    let u = g.player(P1).cmd;
+    assert!(countered(&mut g, ULAMOG, "cmd"), "{:?}", g.log);
+    assert!(g.player(P1).gy.is_empty(), "the graveyard was shuffled into the library: {:?}", g.player(P1).gy);
+    assert_eq!(g.player(P1).library.len(), lib + 4);
+    assert!(g.player(P1).cmd_zone_of(u), "the commander is in the command zone, not the graveyard or the library");
+    assert!(g.trig_queue.is_empty(), "nothing is left waiting");
+}
+
+#[test]
+fn kozilek_countered_shuffles() {
+    let mut g = counter_table();
+    fill_gy(&mut g, P1, 3);
+    assert!(countered(&mut g, KOZILEK, "hand"), "{:?}", g.log);
+    let k = sim_core::testkit::card(&g, KOZILEK);
+    assert!(g.player(P1).gy.is_empty(), "countered: it reached the graveyard and shuffled it away");
+    assert!(g.player(P1).library.contains(&k));
+    assert!(g.trig_queue.is_empty());
+}

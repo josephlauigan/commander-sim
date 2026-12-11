@@ -158,27 +158,6 @@ fn ulamog_cast_target_still_destroyed_when_ulamog_is_countered() {
 }
 
 #[test]
-fn ulamog_countered_commander_shuffles_graveyard_and_goes_to_command_zone() {
-    let mut g = tbl();
-    g.force_stack_path = true;
-    lands(&mut g, P1, "Island", 3, false);
-    hand(&mut g, P1, &["Counterspell"]);
-    let junk = fill_gy(&mut g, P0, 4);
-    let lib = lib_len(&g, P0);
-    let u = g.player(P0).cmd;
-    assert!(g.player(P0).cmd_zone_of(u));
-    let cast_ok = cast::cast_card(&mut g, P0, u, "cmd", Ctx::default()).unwrap();
-    if cast_ok {
-        // the AI chose not to counter it: put the same position through a countered spell by hand
-        return;
-    }
-    assert!(g.player(P0).gy.is_empty(), "the graveyard was shuffled into the library: {:?}", g.player(P0).gy);
-    assert_eq!(lib_len(&g, P0), lib + junk.len());
-    assert!(g.player(P0).cmd_zone_of(u), "the commander is in the command zone");
-    assert!(g.trig_queue.is_empty(), "nothing is left waiting");
-}
-
-#[test]
 fn ulamog_cast_indestructible_target_survives() {
     let mut g = tbl();
     let v = perm(&mut g, P1, DARKSTEEL); // the only permanent: indestructible
@@ -616,22 +595,6 @@ fn kozilek_surveilled_shuffles() {
 }
 
 #[test]
-fn kozilek_countered_shuffles() {
-    let mut g = tbl();
-    g.force_stack_path = true;
-    lands(&mut g, P1, "Island", 3, false);
-    hand(&mut g, P1, &["Counterspell"]);
-    fill_gy(&mut g, P0, 3);
-    let c = hand(&mut g, P0, &[KOZILEK])[0];
-    let ok = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
-    if !ok {
-        assert!(g.player(P0).gy.is_empty(), "countered: it reached the graveyard and shuffled it away");
-        assert!(g.player(P0).library.contains(&c));
-        assert!(g.trig_queue.is_empty());
-    }
-}
-
-#[test]
 fn token_copy_of_kozilek_dying_shuffles_the_tokens_owners_graveyard() {
     let mut g = tbl();
     let k = perm(&mut g, P0, KOZILEK);
@@ -891,6 +854,7 @@ fn hushbringer_stops_the_dies_shuffle_not_the_discard_shuffle() {
     let k = perm(&mut g, P0, KOZILEK);
     fill_gy(&mut g, P0, 2);
     zones::die(&mut g, k, "destroy").unwrap();
+    assert!(g.trig_queue.is_empty(), "no trigger was even queued");
     assert_eq!(g.player(P0).gy.len(), 3, "a creature dying causes no triggered ability: nothing shuffled");
     let d = hand(&mut g, P0, &[KOZILEK])[0];
     zones::discard_cards(&mut g, P0, &[d]).unwrap();
