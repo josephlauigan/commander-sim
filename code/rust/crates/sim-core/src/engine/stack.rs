@@ -27,9 +27,19 @@ use crate::tag::Tag;
 
 // ------------------------------------------------------------------ the trigger queue
 /// triggered abilities that just triggered: on the stack now, or once the spell resolving has finished
-pub fn queue_triggers(g: &mut Game, mut entries: Vec<Trigger>) -> Res {
+pub fn queue_triggers(g: &mut Game, entries: Vec<Trigger>) -> Res {
     if entries.is_empty() {
         return Ok(());
+    }
+    queue_triggers_no_flush(g, entries);
+    if g.resolving == 0 { flush_triggers(g) } else { Ok(()) }
+}
+
+/// `queue_triggers` without the flush: for a mover that moves several things first (a mill of ten) and flushes at its
+/// end (`flush_if_idle`).
+pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
+    if entries.is_empty() {
+        return;
     }
     for t in &mut entries {
         t.cast_etb = g.last_cast_etb;
@@ -50,7 +60,14 @@ pub fn queue_triggers(g: &mut Game, mut entries: Vec<Trigger>) -> Res {
     }
     entries.extend(extra);
     g.trig_queue.extend(entries);
-    if g.resolving == 0 { flush_triggers(g) } else { Ok(()) }
+}
+
+/// Put what `queue_triggers_no_flush` queued on the stack, when nothing is resolving.
+pub fn flush_if_idle(g: &mut Game) -> Res {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 /// The permanent whose leaving a trigger is for: what a `Dies`, `Leaves`, `Sacrifice` or compiled "dies" trigger hears.
@@ -332,6 +349,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::Dsl { p, src, card, idx, ctx } => crate::dsl::run_trigger(g, *p, *src, *card, *idx, ctx),
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
         TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
+        TrigAct::GyShuffle { ctl, owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *ctl, *owner, *c),
     };
     g.last_cast_etb = prev;
     r
@@ -482,13 +500,14 @@ fn act_kind(t: &Trigger) -> String {
         TrigAct::Dsl { .. } => "Dsl".into(),
         TrigAct::Scourge { .. } => "Scourge".into(),
         TrigAct::Madness { .. } => "Madness".into(),
+        TrigAct::GyShuffle { .. } => "GyShuffle".into(),
     }
 }
 
 /// `"<source> [<kind>]"`: how the audit lists name a trigger
 fn audit_label(g: &Game, t: &Trigger) -> String {
     let name = match (&t.act, t.src) {
-        (TrigAct::Madness { c, .. }, _) => g.db.get(*c).name.to_string(),
+        (TrigAct::Madness { c, .. } | TrigAct::GyShuffle { c, .. }, _) => g.db.get(*c).name.to_string(),
         (_, src) => src_name(g, src),
     };
     format!("{name} [{}]", act_kind(t))
@@ -892,7 +911,8 @@ fn resolve_batch(g: &mut Game, batch: Vec<Trigger>) -> Res {
         let id = next_id(g);
         let card = t.src.and_then(|m| g.perm(m).cd);
         let from = match &t.act {
-            TrigAct::Madness { c, .. } => g.db.get(*c).name.to_string(), // no source permanent: the card is the source
+            // no source permanent: the card is the source
+            TrigAct::Madness { c, .. } | TrigAct::GyShuffle { c, .. } => g.db.get(*c).name.to_string(),
             _ => src_name(g, t.src),
         };
         let mut name = format!("{from}: {}", t.name.unwrap_or("trigger"));
@@ -1321,6 +1341,94 @@ pub fn trigger_window_card(g: &mut Game, p: PlayerId, cd: CardId, name: &str) ->
     let full = format!("{}: {name}", g.db.get(cd).name);
     let it = new_item(g, p, Some(cd), Ctx::default(), "trigger", 3.0, StackKind::Trigger, full);
     stack_window(g, p, it)
+}
+
+/// A cast trigger that chooses its target as it goes on the stack (CR 601.2c, 603.3d, 608.2b) and has no source
+/// permanent: Ulamog, the Infinite Gyre's "destroy target permanent", Artisan of Kozilek's "return target creature card".
+/// `cardcode::self_cast` calls it from `on_cast`; that is not a queued hook, so `PUSH_CHOICE` and the choose pass do not
+/// apply. The target is chosen first (a person is asked before anyone has priority), then the trigger is put on the
+/// stack with the choice shown on its item and everyone gets priority, then every target is checked again. `None`: no
+/// legal target (the trigger is not put on the stack), it was countered, or its targets are gone. `may`: a person is
+/// asked yes or no after the recheck (CR 608.2d); the AI's own code decides.
+#[allow(clippy::too_many_arguments)]
+pub fn target_window_card(
+    g: &mut Game,
+    p: PlayerId,
+    cd: CardId,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+    may: bool,
+) -> Res<Option<TrigChoice>> {
+    if g.trig_probe {
+        g.trig_probe = false;
+        return Err(Stop::Probe(Probe::at(p, None, name, imp.unwrap_or(3.0))));
+    }
+    // a spell cast while an outer hook's stored choice waits must not take it (`window_choosing` takes it)
+    let prev = g.trig_choice.take();
+    let r = target_window_card_inner(g, p, cd, name, imp, spec, ai, may);
+    g.trig_choice = prev;
+    r
+}
+
+#[allow(clippy::too_many_arguments)]
+fn target_window_card_inner(
+    g: &mut Game,
+    p: PlayerId,
+    cd: CardId,
+    name: &str,
+    imp: Option<f64>,
+    spec: &Spec,
+    ai: AiPick,
+    may: bool,
+) -> Res<Option<TrigChoice>> {
+    let card_name = g.db.get(cd).name.to_string();
+    let who = if g.probe_audit.is_some() { format!("{card_name} [{name}]") } else { String::new() };
+    let Some(mut ch) = spec.choose(g, p, ai, &who)? else {
+        crate::glog!(g, "    {card_name}: {name}: no legal target, it is not put on the stack");
+        return Ok(None);
+    };
+    let (ok, mirror) = if g.over || !abilities_answered(g, Some(p)) {
+        (true, None)
+    } else if g.trig_current.is_some() {
+        // as `trigger_window_card`: inside a trigger's own window the item is the one already on the stack
+        let ok = trigger_window(g, p, None, name, imp)?;
+        crate::t6stats::flow_source(g, p, Some(cd));
+        (ok, None)
+    } else {
+        crate::t6stats::flow_source(g, p, Some(cd));
+        let full = format!("{card_name}: {name} -> {}", ch.describe(g, p));
+        let it = new_item(
+            g,
+            p,
+            Some(cd),
+            Ctx { target: ch.first_perm(), face: ch.first_player(), ..Ctx::default() },
+            "trigger",
+            imp.unwrap_or(3.0),
+            StackKind::Trigger,
+            full,
+        );
+        let out = stack_window_item(g, p, it)?;
+        (!out.countered, Some((out.ctx.target, out.ctx.face)))
+    };
+    if !ok {
+        return Ok(None);
+    }
+    if let Some((perm, face)) = mirror {
+        ch.sync_mirror(perm, face); // a responder may have re-aimed it
+    }
+    if !spec.recheck(g, &mut ch) {
+        crate::glog!(g, "    {card_name}: {name}: its targets are gone; it does nothing");
+        return Ok(None);
+    }
+    if may && crate::human::is_human(g, p) {
+        let prompt = format!("{card_name}: {name} ({})?", ch.describe(g, p));
+        if !crate::human::choices::yes_no(g, p, &prompt)? {
+            return Ok(None);
+        }
+    }
+    Ok(Some(ch))
 }
 
 /// `may_window` for a trigger whose source is a card, not a permanent (Jocasta returning from the graveyard)
@@ -2734,6 +2842,9 @@ pub fn settle_stack(g: &mut Game) -> Res {
             let c = it.card.unwrap();
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
             if g.player(p).is_commander(c) {
+                if !(it.zone == "gy" || it.ctx.exile_after || g.db.get(c).land) {
+                    crate::engine::zones::gy_arrival(g, p, o, c, false); // its graveyard trigger, then the command zone
+                }
                 g.player_mut(p).set_cmd_zone(c, true);
             } else if it.zone == "gy" || it.ctx.exile_after {
                 g.player_mut(o).exile.push(c);
