@@ -51,3 +51,11 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **What the deck loses:** a free instant kill of a nonblack creature; one of two free removal spells for a combo turn.
 - **Open for JD:** ownership and printing of Corpse Dance (Reserved List); acceptance of the sixth disclosed infinite line.
 - **Engine facts (after the verdict):** Corpse Dance has no engine record (unknown, treated as below Full); a build needs buyback, the top-creature-card check, haste, the delayed exile and AI timing. A paired sim cannot measure it until built.
+
+## 2026-12-11 (later): Night's Whisper => Hypnotic Specter (JD's choice, not simulated)
+- **Pair:** a package, not slot for slot (a draw spell out, an evasive body in; mana value 2 to 3). Opus review (2026-12-11): do not add, about 60% confident; its own cut was Phyrexian Arena, JD chose Night's Whisper (an owned card; `copies` is now 2 in the Emet-Selch and Thraximundar sections).
+- **What the deck gains:** a non-Human flier that is loop fodder and a body for Bontu and the free outlets; a random discard when it connects.
+- **What the deck loses:** a cheap draw spell (draw engines 6 left: Necropotence, Phyrexian Arena, Dark Confidant, Skullclamp, Bolas's Citadel, Gix).
+- **Counts:** creatures 29 to 30, sorceries 7 to 6, Game Changers 8 (unchanged).
+- **Open for JD:** Hypnotic Specter's ownership and printing (recorded `proxy`, PROVISIONAL).
+- **Engine facts (after the verdict):** Hypnotic Specter is Full (the discard fires on combat damage only).

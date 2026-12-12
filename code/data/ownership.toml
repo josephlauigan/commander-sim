@@ -230,7 +230,7 @@ have = [
   { card = "Dark Ritual", copies = 2 },
   "Deadly Dispute",
   "Diabolic Intent",
-  { card = "Diabolic Tutor", copies = 2 },
+  "Diabolic Tutor",
   "Dimir Signet",
   "Dismember",
   "Dissection Practice",
@@ -246,7 +246,7 @@ have = [
   "Liliana the Repentant",
   "Mindbreak Trap",
   "Mystic Sanctuary",
-  { card = "Night's Whisper", copies = 3 },
+  { card = "Night's Whisper", copies = 2 },
   "Ophiomancer",
   { card = "Path of Ancestry", copies = 4 },
   "Propaganda",
@@ -507,6 +507,7 @@ proxy = [
 missing = []
 
 [deck.thraximundar]
+# 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
   "An Offer You Can't Refuse",
@@ -522,7 +523,6 @@ have = [
   "Crumbling Necropolis",
   "Cursed Mirror",
   "Diabolic Edict",
-  { card = "Diabolic Tutor", copies = 2 },
   "Dragonskull Summit",
   { card = "Fact or Fiction", copies = 2 },
   { card = "Fatal Push", copies = 2 },
@@ -540,7 +540,7 @@ have = [
   "Luxury Suite",
   "Mana Confluence",
   "Massacre Wurm",
-  { card = "Night's Whisper", copies = 3 },
+  { card = "Night's Whisper", copies = 2 },
   "Orcish Bowmasters",
   { card = "Path of Ancestry", copies = 4 },
   "Phyrexian Arena",
@@ -563,6 +563,7 @@ have = [
   "Thraximundar",
   "Toxic Deluge",
   { card = "Underground River", copies = 3 },
+  "Varragoth, Bloodsky Sire",
   { card = "Viscera Seer", copies = 2 },
 ]
 proxy = [
@@ -779,6 +780,7 @@ proxy = [
 missing = []
 
 [deck.mikaeus]
+# 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
 # 2026-12-11 (JD, later): Snuff Out (`proxy`; out of the deck, no home) out for Corpse Dance (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; it is on the Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): commander change: Bontu the Glorified (new commander; recorded `proxy`, PROVISIONAL until JD gives his ownership and printing lists; no printings line yet) in for Dread Presence (`proxy`; out of the deck, no home). Mikaeus, the Unhallowed (`have`) moves from the command zone to the 99.
 # 2026-12-11 (JD, later): Arcane Signet (his copy, `have`; it leaves no spare record) out for The Soul Stone (his copy, `have`; a mono-black deck gets nothing from Signet's colour fixing). The Signet copy count is now 3.
@@ -813,7 +815,6 @@ have = [
   "Mikaeus, the Unhallowed",
   "Mirkwood Bats",
   "Necropotence",
-  { card = "Night's Whisper", copies = 3 },
   "Overkill",
   "Pawn of Ulamog",
   "Phyrexian Altar",
@@ -855,6 +856,7 @@ proxy = [
   "Feign Death",
   "Fell the Profane // Fell Mire",
   "Grim Tutor",
+  "Hypnotic Specter",
   "Imperial Seal",
   "Infernal Grasp",
   "Jet Medallion",

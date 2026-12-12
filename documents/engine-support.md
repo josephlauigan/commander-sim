@@ -296,7 +296,7 @@ Deck document: `decklists/JD/ulamog_eldrazi.md`.
 Deck document: `decklists/JD/thraximundar_edicts.md`.
 
 - **Simulator:** deck key `thraximundar` (tiers t3 and t4; the key was the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/thraximundar.toml` (not written: engine work comes later); findings in `documents/audit/thraximundar/FINDINGS.md`. No sims have been run.
-- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 17 are below Full. Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages. Unmodeled: Exhume.
+- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 18 are below Full (Varragoth, Bloodsky Sire in for Diabolic Tutor, 2026-12-11 later). Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages, Varragoth, Bloodsky Sire (body only; the boast is not built). Unmodeled: Exhume.
 - **Open gaps (Commit C):** Chainer's Edict, Diabolic Edict and Cornered by Black Mages do not ask a person for the target player or opponent; The other probe rows are listed in the census and probe allow rows. Open for JD (not accepted).
 
 ## Mikaeus

@@ -77,7 +77,7 @@ person activation):
   person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
   (a card-code walker with a person's choices; Full). Source:
   `practice_ability_probe.rs:224`.
-- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: gix (Partial). Status: open;
+- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: thraximundar (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
 
 Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX, lines 1010-1016):
@@ -655,7 +655,7 @@ scion (3), karn_reforged (8), gix (6):
   `cardgen audit --mine`.
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
-- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: gix. Status: open; plan item 3a. Source:
+- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: thraximundar (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD
   2026-12-01. Source: `cardgen audit --mine`.

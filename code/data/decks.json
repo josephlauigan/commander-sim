@@ -427,6 +427,7 @@
     "Gray Merchant of Asphodel",
     "Grim Servant",
     "Grim Tutor",
+    "Hypnotic Specter",
     "Imperial Seal",
     "Infernal Grasp",
     "Jadar, Ghoulcaller of Nephalia",
@@ -438,7 +439,6 @@
     "Mikaeus, the Unhallowed",
     "Mirkwood Bats",
     "Necropotence",
-    "Night's Whisper",
     "Overkill",
     "Pawn of Ulamog",
     "Phyrexian Altar",
@@ -638,7 +638,6 @@
     "Demonic Tutor",
     "Diabolic Edict",
     "Diabolic Intent",
-    "Diabolic Tutor",
     "Dictate of Erebos",
     "Dragonskull Summit",
     "Drowned Catacomb",
@@ -712,6 +711,7 @@
     "Toxic Deluge",
     "Underground River",
     "Urborg, Tomb of Yawgmoth",
+    "Varragoth, Bloodsky Sire",
     "Viscera Seer",
     "Watery Grave"
    ]

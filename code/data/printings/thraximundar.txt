@@ -11,7 +11,6 @@
 1 Cursed Mirror (mh3) 279
 1 Demonic Tutor (sta) 90
 1 Diabolic Intent (pls) 42
-1 Diabolic Tutor (sld) 1592
 1 Fatal Push (fca) 9
 1 Fleshbag Marauder (cmr) 648
 1 Go for the Throat (j25) 447

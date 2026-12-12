@@ -44,7 +44,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 ### The packages
 
-- **Bodies and tokens (11):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Reassembling Skeleton, Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Bloodline Keeper (a 2/2 flying Vampire per tap), Grim Servant, Mirkwood Bats, Dark Confidant.
+- **Bodies and tokens (12):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Reassembling Skeleton, Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Bloodline Keeper (a 2/2 flying Vampire per tap), Grim Servant, Mirkwood Bats, Dark Confidant, Hypnotic Specter (a 2/2 flier; each opponent it damages discards a card at random).
   - **Bitterblossom** and **Bitterbloom Bearer** make a 1/1 flier each upkeep for 1 life; with Mirkwood Bats each token drains.
   - **Gravecrawler** and **Reassembling Skeleton** come back from the graveyard (Gravecrawler needs another Zombie; the Skeleton costs {1}{B}). Skullclamp (+1/-1) kills a toughness-1 body on equip and draws two, but only while its toughness before the Clamp is 1: with Mikaeus out (+1/+1) or a +1/+1 counter on it, the Skeleton or Gravecrawler survives the equip and needs an outlet.
   - **Jadar** makes a 2/2 decayed Zombie at our end step when we have none.
@@ -55,7 +55,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Death payoffs (8):** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance (a Human token, then each of our deaths drains), Mirkwood Bats (each token made or sacrificed), Gray Merchant of Asphodel, Pitiless Plunderer (a Treasure for each other creature that dies), Pawn of Ulamog (a Spawn on a nontoken death).
 - **Life-gain drains (7):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
   - Sanguine Bond or Vito with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
-- **Engines and value (7):** Necropotence, Phyrexian Arena, Night's Whisper, Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
+- **Engines and value (6):** Necropotence, Phyrexian Arena, Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
 - **Tutors (6):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
 - **Removal (9):** Bitter Triumph, Infernal Grasp, Terror, Feed the Swarm, Overkill, Deadly Rollick, Fell the Profane, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
@@ -159,7 +159,7 @@ Bracket 4. Tell the table before the game:
 
 **Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, The Black Gate, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
 
-**Creatures (29).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Priest of Gix, Priest of Yawgmoth, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (30).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Priest of Gix, Priest of Yawgmoth, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Planeswalkers (2).** Liliana the Last Hope, Sorin Imperious Bloodlord
 
@@ -167,7 +167,7 @@ Bracket 4. Tell the table before the game:
 
 **Artifacts (10).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
-**Sorceries (7).** Bone Shards, Demonic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Night's Whisper, Profane Tutor
+**Sorceries (6).** Bone Shards, Demonic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Profane Tutor
 
 **Instants (10).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Feign Death, Fell the Profane // Fell Mire, Infernal Grasp, Overkill, Terror, Vampiric Tutor
 
@@ -210,6 +210,7 @@ Bracket 4. Tell the table before the game:
 1 Gray Merchant of Asphodel
 1 Grim Servant
 1 Grim Tutor
+1 Hypnotic Specter
 1 Imperial Seal
 1 Infernal Grasp
 1 Jadar, Ghoulcaller of Nephalia
@@ -221,7 +222,6 @@ Bracket 4. Tell the table before the game:
 1 Mikaeus, the Unhallowed
 1 Mirkwood Bats
 1 Necropotence
-1 Night's Whisper
 1 Overkill
 1 Pawn of Ulamog
 1 Phyrexian Altar
