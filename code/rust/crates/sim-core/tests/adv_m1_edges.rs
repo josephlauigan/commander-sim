@@ -15,7 +15,7 @@ const PAWN: &str = "Pawn of Ulamog";
 const ALTAR: &str = "Ashnod's Altar";
 
 fn tbl() -> Game {
-    let mut g = table(&["mikaeus", "seph"]);
+    let mut g = table(&["bontu", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -277,7 +277,7 @@ fn ai_loop_fixture_finishes_within_four_turns_and_work_budget() {
 
 #[test]
 fn feign_response_hooks_are_state_neutral_when_card_is_absent() {
-    for keys in [["mikaeus", "seph"], ["sheoldred", "yshtola"], ["thraximundar", "emiel"]] {
+    for keys in [["bontu", "seph"], ["sheoldred", "yshtola"], ["thraximundar", "emiel"]] {
         let mut g = table(&keys);
         let m = perm(&mut g, P0, "Grave Titan");
         hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);

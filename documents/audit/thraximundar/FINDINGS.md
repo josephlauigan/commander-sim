@@ -30,7 +30,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Limits and open items
 - No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
-- Ownership is PROVISIONAL and unconfirmed; the basic-land split (8 Swamp, 7 Island, 5 Mountain) is a default to confirm.
+- Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded). Also: the basic-land split (8 Swamp, 7 Island, 5 Mountain) is a default to confirm.
 
 ## 2026-12-11 (later): Diabolic Tutor => Varragoth, Bloodsky Sire (JD's choice, not simulated)
 - **Pair:** slot for slot (a tutor for a tutor, mana value 4 to 3, {B}{B} to {B}). Opus review (2026-12-11): add, medium confidence. Diabolic Tutor is an owned card (`have`), cut for a true upgrade by JD's decision; the proxy-first alternative was Exhume.

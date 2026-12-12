@@ -1,22 +1,84 @@
 1 All Is Dust (mm2) 1
-1 Ancient Tomb (plst) TMP-315
+1 Ancient Tomb (tmp) 315
+1 Artisan of Kozilek (arc) 123
+1 Basalt Monolith (3ed) 235
 1 Bonders' Enclave (fic) 376
+1 Burnished Hart (blc) 266
+1 Cavern of Souls (ltc) 362
+1 Coalition Relic (fut) 161
+1 Command Beacon (trc) 520
+1 Conduit of Ruin (bfz) 4
+1 Desolation Twin (bfz) 6
+1 Duplicant (mrd) 165
+1 Eldrazi Confluence (m3c) 32
+1 Eldrazi Monument (m3c) 290
+1 Eldrazi Temple (m3c) 339
 1 Emrakul, the Exigent Doom (fra) 1
+1 Emrakul, the Promised End (inr) 330
+1 Endbringer (ogw) 3
+1 Everflowing Chalice (ddf) 60
+1 Expedition Map (lcc) 112
 1 Eye of Ugin (mm2) 242
+1 Fellwar Stone (4ed) 319
+1 Forsaken Monument (trc) 491
+1 Gilded Lotus (mrd) 175
 1 Grim Monolith (ulg) 126
+1 Hedron Archive (cmm) 952
+1 Herald's Horn (trc) 493
+1 Idol of Oblivion (tdc) 319
+1 It That Betrays (cmm) 805
+1 Karn Liberated (2xm) 333
 1 Kozilek, Butcher of Truth (roe) 6
+1 Kozilek, the Great Distortion (cmm) 2
 1 Kozilek's Command (mh3) 11
+1 Lightning Greaves (sld) 2558
 1 Lotus Petal (plst) TMP-294
+1 Mana Vault (4ed) 334
+1 Matter Reshaper (cmm) 806
 1 Mind Stone (dmr) 385
-1 Mithril Coat (ltr) 245
+1 Mind's Eye (msc) 288
+1 Mishra's Foundry (bro) 378
+1 Mithril Coat (hoc) 43
 1 Mox Diamond (sth) 138
+1 Mox Opal (2xm) 362
+1 Mystic Forge (brr) 99
+1 Nevinyrral's Disk (ced) 267
+1 Oblivion Sower (ddp) 41
+1 Pithing Needle (2x2) 397
+1 Reality Smasher (ogw) 7
 1 Reliquary Tower (sld) 7104
-1 Sol Ring (fdc) 286
+1 Sculpting Steel (mrd) 238
+1 Sensei's Divining Top (2x2) 398
+1 Shrine of the Forsaken Gods (m3c) 376
+1 Skullclamp (sld) 1663
+1 Sol Ring (sld) 2467
+1 Solemn Simulacrum (m21) 319
+1 Spawnsire of Ulamog (roe) 11
+1 Strip Mine (4ed) 363
 1 Swiftfoot Boots (brr) 58
 1 The One Ring (ltr) 451
 1 Thought Vessel (sld) 2561
+1 Thought-Knot Seer (plst) OGW-9
+1 Thran Dynamo (cmm) 658
+1 Ugin, the Ineffable (sld) 1243
+1 Ugin, the Spirit Dragon (m21) 285
+1 Ulamog, the Ceaseless Hunger (cmm) 5
 1 Ulamog, the Defiler (mh3) 476
 1 Ulamog, the Infinite Gyre (2x2) 577
+1 Ulamog's Crusher (m3c) 161
+1 Ulamog's Dreadsire (m3c) 38
+1 Ur-Golem's Eye (dst) 155
 1 Urza's Incubator (uds) 142
+1 Urza's Mine (2xm) 370
+1 Urza's Power Plant (2xm) 371
+1 Urza's Tower (2xm) 372
 1 Void Winnower (sld) 2122
-1 Zhulodok, Void Gorger (cmm) 704
+1 War Room (soc) 422
+1 Warping Wail (cmm) 812
+1 Wasteland (ema) 248
+17 Wastes (eoc) 191
+1 Wayfarer's Bauble (plst) 5DN-165
+1 Whispersilk Cloak (dst) 160
+1 Worn Powerstone (lcc) 120
+1 Wurmcoil Engine (sld) 1661
+1 Zhulodok, Void Gorger (cmm) 779

@@ -28,7 +28,7 @@ const MIKAEUS: &str = "Mikaeus, the Unhallowed";
 const LOOP: &str = "Recurring Nightmare + Priest of Gix";
 
 fn tbl() -> Game {
-    let mut g = table(&["mikaeus", "seph"]);
+    let mut g = table(&["bontu", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g
@@ -306,7 +306,7 @@ fn l4_a_countered_recast_stops_the_line_with_one_real_activation_done() {
     // whether the AI counters is a roll: over a few seeds it does at least once, and then the line stops
     let mut countered = 0;
     for seed in 0..16u64 {
-        let mut g = table_with(&["mikaeus", "seph"], seed, 40);
+        let mut g = table_with(&["bontu", "seph"], seed, 40);
         g.active = Some(P0);
         g.step = Step::Main1;
         let nm = perm(&mut g, P0, NM);
@@ -345,7 +345,7 @@ fn l5_a_stifle_on_the_first_activation_stops_it() {
 fn l6_removing_a_key_piece_in_the_permanent_window_stops_it() {
     let mut stopped = 0;
     for seed in 0..8u64 {
-        let mut g = table_with(&["mikaeus", "seph"], seed, 40);
+        let mut g = table_with(&["bontu", "seph"], seed, 40);
         g.active = Some(P0);
         g.step = Step::Main1;
         perm(&mut g, P0, NM);

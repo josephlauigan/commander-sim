@@ -351,3 +351,9 @@ JD asked about Metalworker, approved the plan and said "let opus pick the cuts";
 - **Open for JD (Opus's side notes):** the keep rule "Skullclamp plus Ornithopter" does not draw (Ornithopter is 0/2 and survives the Clamp); `ownership.toml` lists Kuldotha Forgemaster as `proxy` while the 2026-12-05 entry says JD owns it.
 
 KB: `code/scripts/cardgen find --name NAME --full` for Metalworker, Mind Stone, Unstable Obelisk, Voltaic Key, Galvanic Key and Rings of Brighthearth (data 2026-11-22, roles rules-only; role tags not used).
+
+## 2026-12-11 (later): one Wastes => Talon Gates of Madara (JD's choice, not simulated)
+- **Pair:** Wastes => Talon Gates of Madara. Land for land (30 lands). Legal, colourless identity; the cut is in the list. Not slot for slot in one respect: Sword of the Animist and Wayfarer's Bauble now find one of seven Wastes, not eight (a count the guide names; the guide says seven).
+- **What it does:** {T}: {C}; {1}, {T}: any colour; {4}: put it from hand onto the battlefield; when it enters, up to one target creature phases out (a way to dodge removal). It is the deck's only land that fixes colour.
+- **Ownership:** `have` (JD's list of 2026-12-11).
+- **Engine facts (after the verdict):** `cardgen find` reports no engine status (data/cards.json is stale); treat Talon Gates of Madara as below Full until `cardgen export` is run and the status is read. A paired sim cannot measure its phase-out or the {4} put-onto-battlefield until it is modelled.

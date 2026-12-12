@@ -216,9 +216,9 @@ const TO_FIX: &[&str] = &[
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "bontu: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
-    "mikaeus: The Black Gate",     // engine4-small: no person activation in the driven state.
+    "bontu: The Black Gate",     // engine4-small: no person activation in the driven state.
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
@@ -235,7 +235,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "mikaeus: Reassembling Skeleton",
+        "bontu: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (

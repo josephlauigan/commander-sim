@@ -48,7 +48,7 @@
 1 Overwhelming Stampede (m11) 189
 1 Parallel Lives (wot) 83
 1 Path of Ancestry (brc) 192
-1 Path to Exile (cmm) 626
+1 Path to Exile (blc) 147
 12 Plains (3ed) 293
 1 Prayer of Binding (dmu) 28
 1 Priest of Titania (mh3) 286

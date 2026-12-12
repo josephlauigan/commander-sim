@@ -172,7 +172,7 @@ also exported to `code/data/decks.json`). The eight live decks:
 - thraximundar t3-t4 (Thraximundar Grixis edicts list, Bracket 3, registered 2026-12-11; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck);
 - karn_reforged t4-t5;
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
-- mikaeus t4-t5 (Bontu the Glorified mono-black sacrifice and drain list, registered 2026-12-11; Mikaeus, the Unhallowed was its commander until the same day and is in the 99).
+- bontu t4-t5 (Bontu the Glorified mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`; the key was `mikaeus` until 2026-12-11 later, and `--deck mikaeus` is now refused; Mikaeus, the Unhallowed was its commander until the same day and is in the 99).
 
 Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):

@@ -1,13 +1,13 @@
-# Bontu the Glorified (key `mikaeus`): findings (living file)
+# Bontu the Glorified (key `bontu`; it was `mikaeus` until 2026-12-11 later): findings (living file)
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Bontu the Glorified since 2026-12-11 later; it was Mikaeus, the Unhallowed, who is now in the 99) plus 99: 33 lands (22 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; `allow_banned = ["Recurring Nightmare"]`, JD's house waiver, accepted 2026-12-09 for the Gix deck and 2026-12-11 for this one). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]` is PROVISIONAL and unconfirmed; four cards are proxies JD is printing.
+**List:** `decklists/JD/bontu_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Bontu the Glorified since 2026-12-11 later; it was Mikaeus, the Unhallowed, who is now in the 99) plus 99: 33 lands (22 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; `allow_banned = ["Recurring Nightmare"]`, JD's house waiver, accepted 2026-12-09 for the Gix deck and 2026-12-11 for this one). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]` is PROVISIONAL and unconfirmed; four cards are proxies JD is printing.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog) and free outlets (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant). Mikaeus gives other non-Humans +1/+1 and undying.
 - **Wins:** the drain loops, Gray Merchant, the life-gain drains (Vito, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror), Bolas's Citadel's ten-permanent drain.
-- **Rule 0:** six infinite lines named in the guide (Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie came with the commander change, and Corpse Dance with Priest of Gix and Ashnod's Altar with the Corpse Dance swap; the other four are Yawgmoth with Mikaeus; Reassembling Skeleton with the Altars; Recurring Nightmare with Priest of Gix, Pawn of Ulamog and Ashnod's Altar, moved from the Gix deck with its accepted limit; the life-gain drain pairs). Commander Spellbook data: `code/data/spellbook/mikaeus.json`.
+- **Rule 0:** six infinite lines named in the guide (Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie came with the commander change, and Corpse Dance with Priest of Gix and Ashnod's Altar with the Corpse Dance swap; the other four are Yawgmoth with Mikaeus; Reassembling Skeleton with the Altars; Recurring Nightmare with Priest of Gix, Pawn of Ulamog and Ashnod's Altar, moved from the Gix deck with its accepted limit; the life-gain drain pairs). Commander Spellbook data: `code/data/spellbook/bontu.json`.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
@@ -21,7 +21,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **The Sheoldred list (25 cards):** Sheoldred, the Apocalypse; Bloodthirsty Conqueror; Bloodletter of Aclazotz; Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; K'rrik, Son of Yawgmoth; Crypt Ghast; Dread Presence; Priest of Yawgmoth; Phyrexian Arena; Night's Whisper; Infernal Grasp; Snuff Out; Overkill; Deadly Rollick; Feign Death; Profane Tutor; Dark Ritual; Jet Medallion; Arcane Signet; Ancient Tomb; Geier Reach Sanitarium; The Black Gate. Job gained: the life-gain drain package and removal.
 - **Out of the final list:** Cabal Ritual, Cruel Tutor and Undying Malice (proxies). **Gix in:** JD's copy.
 **Counts:** 100 cards, 33 lands (22 Swamp), eight Game Changers, Bracket 4.
-**Recurring Nightmare:** the house waiver and its accepted limit and Rule 0 loop moved from `gix` to `mikaeus` (engine limit CM-nightmare in `documents/engine-limits.md`).
+**Recurring Nightmare:** the house waiver and its accepted limit and Rule 0 loop moved from `gix` to the Bontu deck (engine limit CM-nightmare in `documents/engine-limits.md`).
 
 ### Engine facts (after the verdict; not part of it)
 `code/scripts/cardgen audit --mine` on 2026-12-11: of the 79 unique cards, 11 are below Full: Recurring Nightmare and Feign Death (Unmodeled); The Black Gate (Partial); Bontu the Glorified (no record, unknown, treated as below Full); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Priest of Yawgmoth and Volrath's Stronghold became Full in the Mikaeus cards PR (Dread Presence left the list); Dark Ritual and Pitiless Plunderer (Full-auto). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
@@ -33,9 +33,9 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Evidence:** none; the swap is a rules and mana judgement, not a sim result.
 
 ## Limits and open items
-- No plan file (`code/data/plans/mikaeus.toml`) yet; engine work comes later (Commit C).
+- No plan file (`code/data/plans/bontu.toml`) yet; engine work comes later (Commit C).
 - The deck has no banned card since 2026-12-11 (later): Recurring Nightmare left (see the entry below).
-- Ownership is PROVISIONAL and unconfirmed.
+- Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded).
 
 ## 2026-12-11 (later): commander change, Bontu the Glorified for Mikaeus (JD's choice, not simulated)
 - **Change:** the commander is Bontu the Glorified ({2}{B}, indestructible, {1}{B} sacrifice outlet and drain). Mikaeus, the Unhallowed moves into the 99; Dread Presence is out.
@@ -72,3 +72,6 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Counts:** sacrifice outlets 12 => 12 (6 free), recursion 6 => 6, draw engines 6 => 6, Rule 0 infinite lines 6 => 6, devotion 66 => 66, enchantments 8 => 7, artifacts 10 => 11, average mana value 2.848 => 2.833, 33 lands, 8 Game Changers.
 - **Ownership:** Nim Deathmantle and Infernal Tribute are recorded `proxy`, PROVISIONAL (JD has not said whether he owns them; no printings lines yet). Recurring Nightmare (`have`, wc98 bs72) leaves with no home and no spare record. Phyrexian Arena was a proxy here; his real copy stays in the Thraximundar deck.
 - **Engine facts (after the verdict):** Nim Deathmantle is Full. Infernal Tribute is Full-auto (compiled from Oracle text, not hand-verified, so below Full under the project rule; `cardgen audit --cards`). Recurring Nightmare was Unmodeled (CM-nightmare); the deck no longer has it. Below-Full count unchanged at 11 (Tribute for Nightmare). No sim can measure these pairs until the deck's plan file and the below-Full cards are built.
+
+## 2026-12-11 (later): engine status after the key rename
+- Of the 79 unique cards, 9 are below Full (`cardgen audit --mine` after the key rename, 2026-12-11 later). Unmodeled: Corpse Dance, Feign Death. Partial: Bontu the Glorified, The Black Gate, Volrath's Stronghold. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. That audit ran while `data/cards.json` was stale (`cardgen find` says four card names differ from the data files: run `cardgen export`, which JD approves first), so its statuses for the new cards are not reliable; the hand recount in `documents/engine-support.md` (Mikaeus section) is the better figure until the export is run. No sims for this deck until the open gaps are built.

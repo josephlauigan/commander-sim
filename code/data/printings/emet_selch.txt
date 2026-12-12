@@ -22,7 +22,7 @@
 1 Dark Ritual (3ed) 99
 1 Deadly Dispute (sld) 2091
 1 Diabolic Intent (mp2) 22
-1 Diabolic Tutor (m14) 95
+1 Diabolic Tutor (sld) 1592
 1 Dimir Signet (rav) 260
 1 Dismember (tsr) 322
 1 Dissection Practice (sos) 79
@@ -82,4 +82,4 @@
 1 Victimize (mh3) 413
 1 Vohar, Vodalian Desecrator (dmu) 226
 1 Woe Strider (clb) 774
-1 Yawgmoth's Will (wc99) js171
+1 Yawgmoth's Will (usg) 171

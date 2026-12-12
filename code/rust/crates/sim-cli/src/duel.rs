@@ -292,7 +292,7 @@ mod tests {
         let sim = sim();
         let cmd = &sim.engine.formats["commander"];
         for me in
-            ["thraximundar", "karn_reforged", "ulamog", "emet_selch", "scion", "tymna_esior", "emiel", "mikaeus"]
+            ["thraximundar", "karn_reforged", "ulamog", "emet_selch", "scion", "tymna_esior", "emiel", "bontu"]
         {
             for tier in ["t3", "t5", "t6"] {
                 let keys = sim.opponents(tier, cmd);

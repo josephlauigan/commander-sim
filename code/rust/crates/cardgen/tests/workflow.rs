@@ -312,10 +312,10 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
     assert_eq!(
         mine,
         [
+            ("bontu", "commander"),
             ("emet_selch", "commander"),
             ("emiel", "commander"),
             ("karn_reforged", "commander"),
-            ("mikaeus", "commander"),
             ("scion", "commander"),
             ("thraximundar", "commander"),
             ("tymna_esior", "commander"),

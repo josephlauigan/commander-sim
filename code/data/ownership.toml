@@ -112,50 +112,51 @@
 # 2026-12-09 (JD): Tymna/Esior: Teferi, Hero of Dominaria (`proxy` here; it leaves the deck) out for Dance of the Dead (`proxy`: JD owns none). JD's choice on Opus's recommendation, not simulated.
 # 2026-12-09 (JD): Karn, Gilded Guardian: Flickerwisp (`proxy` here; it leaves the deck) out for Phyrexian Metamorph (his copy, `have`). JD's choice on Opus's recommendation, not simulated.
 # 2026-12-09 (JD, from his deck lists with Have, proxy and Getting marks and printings): all eight decks' ownership statuses, copies and printings re-recorded from his lists (Getting is recorded as `missing`); every deck is confirmed 2026-12-09. Karn Reforged's list in his export has Ugin's Labyrinth for one Wastes; the repo list is unchanged until JD says so.
+# 2026-12-11 (JD, later): pasted the lists of all eight decks with Have and proxy marks and printings; every `[deck.*]` section and every printings file is re-recorded from them and all eight decks are confirmed 2026-12-11 (`copies` is the number of decks that have the card; basic lands, snow basics included, are never listed). Status changes against the earlier records: Bontu deck: Bontu the Glorified, Corpse Dance, Hypnotic Specter, Imperial Seal, Infernal Tribute, Jet Medallion and Vito are `have`; Ancient Tomb, Dark Ritual, Deadly Rollick, Eldrazi Monument and Gravecrawler are `proxy`. Ulamog: Eldrazi Monument, Thought Vessel and Worn Powerstone are `have`; Basalt Monolith, Karn Liberated, Lightning Greaves, Mana Vault and Wurmcoil Engine are `proxy`. Tymna/Esior: Entomb and Mana Confluence are `have`, Test of Endurance is `have` (new), Force of Negation is `proxy`. Karn Reforged: one Wastes out for Talon Gates of Madara (`have`; JD's own swap, now in his list), Lotus Petal `have`; All Is Dust, Buried Ruin, Spine of Ish Sah and Staff of Domination `proxy`. Thraximundar: Jet Medallion, Luxury Suite and Mana Confluence are `proxy`. Emet-Selch: Torment of Hailfire is `have`. Scion and Emiel: no status changes (Scion's Entomb now has `copies = 2`). Snow-Covered Forest and Snow-Covered Mountain are basics and so not listed. Recurring Nightmare, Phyrexian Arena and the other cards out of the Bontu deck keep no record there.
 # 2026-12-11 (JD): four-deck reshuffle. The Sheoldred, Karn, Gilded Guardian and Gix boxes are dissolved: their `[deck.*]` sections are removed (the keys leave `data/decks.json` `mine`, so the checker would reject them) and three new sections take their place (`ulamog` for sheoldred, `thraximundar` for karn_gilded, `mikaeus` for gix; `thraximundar` was also the Emet-Selch key from 2026-12-03 to 2026-12-05). Each owned copy is one `have` entry in one live deck: a copy that moves is recorded in its new deck only, from JD's move plan; the statuses of the new stack follow the per-card move plan (the cards he is printing are `proxy`, the others `have` or `proxy` as the plan marks them); owned cards of the dissolved boxes with no place in a new list leave the records (no spares file). `copies` is recomputed over the eight live decks. The new sections are not confirmed. PROVISIONAL (JD did not answer): the extra copy counts All Is Dust 2, Mana Vault 2, Whispersilk Cloak 2, Ancient Tomb 2, Night's Whisper 3, Viscera Seer 2, Chaos Warp 2, Read the Bones 2, Talisman of Dominance 2, Fact or Fiction 2 and Sulfur Falls 2. Placements: the 16 owned Karn, Gilded Guardian cards that replace proxies elsewhere are `have`, plus Dragonlord Kolaghan, which was not in that deck and which JD separately confirmed owning (Emiel: Akroma's Will, Path to Exile, The Mind Stone, Birthing Pod; Scion: Swords to Plowshares, Leyline of the Guildpact, Yoshimaru, Lotho, Gandalf the White, Dragonlord Kolaghan; Tymna/Esior: Skyclave Apparition, Caves of Koilos, Glacial Fortress, Gleaming Splendor, Esper Sentinel, Elesh Norn, Mother of Machines, Teleportation Circle). Karn, Legacy Reforged: Ugin's Labyrinth (`have`) replaces one Wastes; Buster Sword leaves the records. Mikaeus: Recurring Nightmare's `allow_banned` waiver moves from gix (JD accepts the Unmodeled limit and the Rule 0 loop). Printing lines for new cards wait for JD (the 36 cards he is printing are `proxy`).
 version = 1
 updated = "2026-12-11"
 
 [deck.ulamog]
+confirmed = "2026-12-11"
 # 2026-12-11 (JD, later): Ghost Quarter (`proxy`; it stays in the Karn Reforged deck) out for War Room (`proxy`, PROVISIONAL: JD has not said whether he has a second copy besides the Karn Reforged one).
 # 2026-12-11 (JD): the sheoldred box becomes the ulamog deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
-  { card = "All Is Dust", copies = 2 },
+  "All Is Dust",
   "Artisan of Kozilek",
-  { card = "Basalt Monolith", copies = 2 },
   "Bonders' Enclave",
   "Desolation Twin",
+  "Eldrazi Monument",
   "Emrakul, the Exigent Doom",
   "Endbringer",
   "Everflowing Chalice",
   "Eye of Ugin",
   { card = "Fellwar Stone", copies = 2 },
   "Hedron Archive",
-  { card = "Karn Liberated", copies = 2 },
-  "Kozilek, Butcher of Truth",
   "Kozilek's Command",
-  { card = "Lightning Greaves", copies = 2 },
-  { card = "Mana Vault", copies = 2 },
+  "Kozilek, Butcher of Truth",
   "Mind Stone",
   "Oblivion Sower",
   "Reality Smasher",
   "Reliquary Tower",
   "Spawnsire of Ulamog",
   "Swiftfoot Boots",
+  "Thought Vessel",
+  "Ulamog's Crusher",
   "Ulamog, the Defiler",
   "Ulamog, the Infinite Gyre",
-  "Ulamog's Crusher",
   "Ur-Golem's Eye",
   { card = "Urza's Incubator", copies = 2 },
   "Void Winnower",
   "Warping Wail",
   "Wayfarer's Bauble",
   { card = "Whispersilk Cloak", copies = 2 },
-  "Wurmcoil Engine",
+  "Worn Powerstone",
   "Zhulodok, Void Gorger",
 ]
 proxy = [
   "Ancient Tomb",
+  "Basalt Monolith",
   "Burnished Hart",
   "Cavern of Souls",
   "Coalition Relic",
@@ -163,7 +164,6 @@ proxy = [
   "Conduit of Ruin",
   "Duplicant",
   "Eldrazi Confluence",
-  "Eldrazi Monument",
   "Eldrazi Temple",
   "Emrakul, the Promised End",
   "Expedition Map",
@@ -173,8 +173,11 @@ proxy = [
   "Herald's Horn",
   "Idol of Oblivion",
   "It That Betrays",
+  "Karn Liberated",
   "Kozilek, the Great Distortion",
+  "Lightning Greaves",
   "Lotus Petal",
+  "Mana Vault",
   "Matter Reshaper",
   "Mind's Eye",
   "Mishra's Foundry",
@@ -192,24 +195,24 @@ proxy = [
   "Solemn Simulacrum",
   "Strip Mine",
   "The One Ring",
-  "Thought Vessel",
   "Thought-Knot Seer",
   "Thran Dynamo",
   "Ugin, the Ineffable",
   "Ugin, the Spirit Dragon",
-  "Ulamog, the Ceaseless Hunger",
   "Ulamog's Dreadsire",
+  "Ulamog, the Ceaseless Hunger",
   "Urza's Mine",
   "Urza's Power Plant",
   "Urza's Tower",
   "War Room",
   "Wasteland",
-  "Worn Powerstone",
+  "Wurmcoil Engine",
 ]
 missing = []
 
+
 [deck.emet_selch]
-confirmed = "2026-12-09"
+confirmed = "2026-12-11"
 have = [
   "Alpharael, Dreaming Acolyte",
   "Arcane Denial",
@@ -227,7 +230,7 @@ have = [
   "Cut Down",
   "Damnation",
   "Dark Matter Manipulator",
-  { card = "Dark Ritual", copies = 2 },
+  "Dark Ritual",
   "Deadly Dispute",
   "Diabolic Intent",
   "Diabolic Tutor",
@@ -261,6 +264,7 @@ have = [
   "Snapcaster Mage",
   "Stitcher's Supplier",
   { card = "Talisman of Dominance", copies = 2 },
+  "Torment of Hailfire",
   "Treno, Dark City",
   { card = "Underground River", copies = 3 },
   "Unearth",
@@ -291,15 +295,15 @@ proxy = [
   "Sol Ring",
   "Sunken Hollow",
   "Takenuma, Abandoned Mire",
-  "Torment of Hailfire",
   "Toxic Deluge",
   "Underworld Dreams",
   "Vohar, Vodalian Desecrator",
 ]
 missing = []
 
+
 [deck.tymna_esior]
-confirmed = "2026-12-09"
+confirmed = "2026-12-11"
 have = [
   { card = "Arcane Signet", copies = 3 },
   "Archon of Sun's Grace",
@@ -318,12 +322,12 @@ have = [
   "Elesh Norn, Mother of Machines",
   "Elspeth Conquers Death",
   "Enduring Innocence",
+  { card = "Entomb", copies = 2 },
   "Ephemerate",
   "Esior, Wardwing Familiar",
   "Esper Sentinel",
   { card = "Exotic Orchard", copies = 3 },
   "Fierce Guardianship",
-  "Force of Negation",
   "Force of Will",
   "Gifts Ungiven",
   "Glacial Fortress",
@@ -332,6 +336,7 @@ have = [
   "Grim Tutor",
   "Illusions of Grandeur",
   "Leyline of Hope",
+  "Mana Confluence",
   "Mystic Remora",
   "Mystical Tutor",
   "Replenish",
@@ -345,6 +350,7 @@ have = [
   { card = "Swords to Plowshares", copies = 2 },
   "Talisman of Hierarchy",
   "Teleportation Circle",
+  "Test of Endurance",
   "The Cruelty of Gix",
   "The Eldest Reborn",
   "The Restoration of Eiganjo // Architect of Restoration",
@@ -365,13 +371,12 @@ proxy = [
   "Darkslick Shores",
   "Diabolic Intent",
   "Enlightened Tutor",
-  "Entomb",
   "Flooded Strand",
+  "Force of Negation",
   "Hall of Heliod's Generosity",
   "Idyllic Tutor",
   "Imperial Seal",
   "Ishgard, the Holy See // Faith & Grief",
-  "Mana Confluence",
   "Mana Vault",
   "Marsh Flats",
   "Morphic Pool",
@@ -390,23 +395,22 @@ proxy = [
   "Spire of Industry",
   "Starfield of Nyx",
   "Talisman of Dominance",
-  "Teferi, Time Raveler",
   "Teferi's Protection",
+  "Teferi, Time Raveler",
   "The One Ring",
   "Unmarked Grave",
   "Urborg, Tomb of Yawgmoth",
   "Vault of Champions",
 ]
-missing = [
-  "Test of Endurance",
-]
+missing = []
+
 
 # 2026-12-06: deck key urdragon renamed to scion; ownership unchanged.
 # 2026-12-09 (JD): Karn, Legacy Reforged: Coalition Relic, Duplicant and Scroll Rack (proxies here) out for Basalt Monolith, Karn Liberated and Rings of Brighthearth. JD owns all three, but the copies are recorded `have` in the Tymna/Esior deck (`tymna_thrasios`) until that list change merges, so they are `proxy` here, PROVISIONAL: flip them to `have` when it merges.
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.scion]
+confirmed = "2026-12-11"
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
-confirmed = "2026-12-09"
 have = [
   "Animate Dead",
   { card = "Arcane Signet", copies = 3 },
@@ -426,7 +430,7 @@ have = [
   "Dragonlord Ojutai",
   "Dragonspeaker Shaman",
   "Elven Chorus",
-  "Entomb",
+  { card = "Entomb", copies = 2 },
   { card = "Exotic Orchard", copies = 3 },
   "Field of the Dead",
   "Gamble",
@@ -506,7 +510,9 @@ proxy = [
 ]
 missing = []
 
+
 [deck.thraximundar]
+confirmed = "2026-12-11"
 # 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
@@ -534,11 +540,8 @@ have = [
   "Impulse",
   "Infernal Grasp",
   "Innocent Blood",
-  "Jet Medallion",
   "Liliana of the Veil",
   "Liliana's Triumph",
-  "Luxury Suite",
-  "Mana Confluence",
   "Massacre Wurm",
   { card = "Night's Whisper", copies = 2 },
   "Orcish Bowmasters",
@@ -583,6 +586,9 @@ proxy = [
   "Entomb",
   "Exhume",
   "Fellwar Stone",
+  "Jet Medallion",
+  "Luxury Suite",
+  "Mana Confluence",
   "Mana Drain",
   "Merciless Executioner",
   "Mind Stone",
@@ -595,15 +601,14 @@ proxy = [
 ]
 missing = []
 
+
 [deck.karn_reforged]
-confirmed = "2026-12-09"
+confirmed = "2026-12-11"
 have = [
-  { card = "All Is Dust", copies = 2 },
-  { card = "Ancient Tomb", copies = 2 },
-  { card = "Basalt Monolith", copies = 2 },
+  "Ancient Tomb",
+  "Basalt Monolith",
   "Batterskull",
   "Blightsteel Colossus",
-  "Buried Ruin",
   "Dark Depths",
   "Darksteel Citadel",
   "Darksteel Colossus",
@@ -613,15 +618,16 @@ have = [
   "Galvanic Key",
   "Grim Monolith",
   "Hall of Echoes",
-  { card = "Karn Liberated", copies = 2 },
+  "Karn Liberated",
+  "Karn's Bastion",
   "Karn, Legacy Reforged",
   "Karn, Living Legacy",
   "Karn, Scion of Urza",
   "Karn, the Great Creator",
-  "Karn's Bastion",
-  { card = "Lightning Greaves", copies = 2 },
+  "Lightning Greaves",
   "Liquimetal Torque",
-  { card = "Mana Vault", copies = 2 },
+  "Lotus Petal",
+  "Mana Vault",
   "Metalworker",
   "Mithril Coat",
   "Molecule Man",
@@ -640,19 +646,18 @@ have = [
   "Sculpting Steel",
   "Sensei's Divining Top",
   { card = "Sol Ring", copies = 5 },
-  "Spine of Ish Sah",
-  "Staff of Domination",
   "Steel Hellkite",
   "Sword of Feast and Famine",
+  "Talon Gates of Madara",
   "Tezzeret, Cruel Captain",
   "The Mightstone and Weakstone",
   "The One Ring",
   "Thespian's Stage",
   "Thran Dynamo",
   "Thran Weaponry",
+  "Ugin's Labyrinth",
   "Ugin, the Ineffable",
   "Ugin, the Spirit Dragon",
-  "Ugin's Labyrinth",
   "Umezawa's Jitte",
   "Unwinding Clock",
   "Urza's Factory",
@@ -665,6 +670,8 @@ have = [
   { card = "Whispersilk Cloak", copies = 2 },
 ]
 proxy = [
+  "All Is Dust",
+  "Buried Ruin",
   "Cavern of Souls",
   "Command Beacon",
   "Everflowing Chalice",
@@ -675,7 +682,6 @@ proxy = [
   "Inventors' Fair",
   "Kaldra Compleat",
   "Kuldotha Forgemaster",
-  "Lotus Petal",
   "Mishra's Workshop",
   "Mox Diamond",
   "Myr Battlesphere",
@@ -684,6 +690,8 @@ proxy = [
   "Portal to Phyrexia",
   "Skullclamp",
   "Solemn Simulacrum",
+  "Spine of Ish Sah",
+  "Staff of Domination",
   "Swiftfoot Boots",
   "Sword of Fire and Ice",
   "Sword of the Animist",
@@ -695,8 +703,9 @@ proxy = [
 ]
 missing = []
 
+
 [deck.emiel]
-confirmed = "2026-12-09"
+confirmed = "2026-12-11"
 have = [
   "Akroma's Will",
   "Austere Command",
@@ -779,7 +788,10 @@ proxy = [
 ]
 missing = []
 
-[deck.mikaeus]
+
+[deck.bontu]
+confirmed = "2026-12-11"
+# 2026-12-11 (JD, later): the key `mikaeus` is renamed `bontu` (the deck is the Bontu deck; its file is `bontu_aristocrats.md`). Earlier comments below and above name the old key.
 # 2026-12-11 (JD, later): Recurring Nightmare (`have`, printing wc98 bs72; banned in Commander, so JD no longer wants a banned card in the deck) out of the deck, no home and no spare record; Nim Deathmantle (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet) in for it; Phyrexian Arena (`proxy`; his real copy stays in the Thraximundar deck) out for Infernal Tribute (recorded `proxy`, PROVISIONAL; Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
 # 2026-12-11 (JD, later): Snuff Out (`proxy`; out of the deck, no home) out for Corpse Dance (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; it is on the Reserved List; no printings line yet).
@@ -787,7 +799,6 @@ missing = []
 # 2026-12-11 (JD, later): Arcane Signet (his copy, `have`; it leaves no spare record) out for The Soul Stone (his copy, `have`; a mono-black deck gets nothing from Signet's colour fixing). The Signet copy count is now 3.
 # 2026-12-11 (JD): the gix box becomes the mikaeus deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
-  { card = "Ancient Tomb", copies = 2 },
   "Ashnod's Altar",
   "Barren Moor",
   "Bastion of Remembrance",
@@ -796,20 +807,22 @@ have = [
   "Bitterblossom",
   "Blood Artist",
   "Bone Shards",
+  "Bontu the Glorified",
   "Cabal Coffers",
   "Carrion Feeder",
+  "Corpse Dance",
   "Dark Confidant",
-  { card = "Dark Ritual", copies = 2 },
-  "Deadly Rollick",
-  "Eldrazi Monument",
   "Falkenrath Noble",
   { card = "Feed the Swarm", copies = 2 },
   "Geier Reach Sanitarium",
   "Gix, Yawgmoth Praetor",
-  "Gravecrawler",
   "Gray Merchant of Asphodel",
   "Grim Servant",
+  "Hypnotic Specter",
+  "Imperial Seal",
+  "Infernal Tribute",
   "Jadar, Ghoulcaller of Nephalia",
+  "Jet Medallion",
   "K'rrik, Son of Yawgmoth",
   "Liliana, the Last Hope",
   "Marauding Blight-Priest",
@@ -837,35 +850,35 @@ have = [
   "Tombstone Stairwell",
   "Urborg, Tomb of Yawgmoth",
   { card = "Viscera Seer", copies = 2 },
+  "Vito, Thorn of the Dusk Rose",
   "Volrath's Stronghold",
   "Yawgmoth, Thran Physician",
   "Zulaport Cutthroat",
 ]
 proxy = [
+  "Ancient Tomb",
   "Bloodletter of Aclazotz",
   "Bloodline Keeper // Lord of Lineage",
   "Bloodthirsty Conqueror",
   "Bolas's Citadel",
-  "Bontu the Glorified",
   "Castle Locthwain",
   "Chrome Mox",
-  "Corpse Dance",
   "Crypt Ghast",
+  "Dark Ritual",
+  "Deadly Rollick",
   "Demonic Tutor",
+  "Eldrazi Monument",
   "Exquisite Blood",
   "Feign Death",
   "Fell the Profane // Fell Mire",
+  "Gravecrawler",
   "Grim Tutor",
-  "Hypnotic Specter",
-  "Imperial Seal",
   "Infernal Grasp",
-  "Infernal Tribute",
-  "Jet Medallion",
   "Mana Vault",
   "Nim Deathmantle",
   "Sol Ring",
   "Takenuma, Abandoned Mire",
   "Vampiric Tutor",
-  "Vito, Thorn of the Dusk Rose",
 ]
 missing = []
+

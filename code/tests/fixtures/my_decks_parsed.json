@@ -578,6 +578,7 @@
 "Sword of Feast and Famine",
 "Sword of Fire and Ice",
 "Sword of the Animist",
+"Talon Gates of Madara",
 "Tezzeret, Cruel Captain",
 "The Mightstone and Weakstone",
 "The One Ring",
@@ -599,7 +600,6 @@
 "Walking Ballista",
 "War Room",
 "Wasteland",
-"Wastes",
 "Wastes",
 "Wastes",
 "Wastes",
@@ -713,7 +713,7 @@
 "Witch Enchanter // Witch-Blessed Meadow",
 "Worldly Tutor"
 ],
-"mikaeus": [
+"bontu": [
 "Ancient Tomb",
 "Arcane Signet",
 "Ashnod's Altar",

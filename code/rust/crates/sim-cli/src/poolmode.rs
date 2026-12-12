@@ -978,7 +978,7 @@ mod tier_tests {
             ("thraximundar", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
             ("karn_reforged", &["t4", "t5"], None),
             ("emiel", &["t4", "t5"], None),
-            ("mikaeus", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
+            ("bontu", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {
@@ -1054,7 +1054,7 @@ mod tier_tests {
             ("thraximundar".to_string(), v(&["t3", "t4"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("emiel".to_string(), v(&["t4", "t5"])),
-            ("mikaeus".to_string(), v(&["t4", "t5"])),
+            ("bontu".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
@@ -1066,14 +1066,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "scion", "karn_reforged", "emiel", "mikaeus"]
+            ["ulamog", "scion", "karn_reforged", "emiel", "bontu"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "mikaeus"]
+            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "bontu"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

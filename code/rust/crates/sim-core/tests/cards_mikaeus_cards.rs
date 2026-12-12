@@ -22,7 +22,7 @@ const DREAD: &str = "Dread Presence";
 const PRIEST: &str = "Priest of Yawgmoth";
 
 fn tbl() -> Game {
-    let mut g = table(&["mikaeus", "seph"]);
+    let mut g = table(&["bontu", "seph"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g

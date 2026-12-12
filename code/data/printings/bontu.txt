@@ -1,3 +1,4 @@
+1 Ancient Tomb (tmp) 315
 1 Ashnod's Altar (chr) 92
 1 Barren Moor (ons) 312
 1 Bastion of Remembrance (iko) 73
@@ -5,61 +6,74 @@
 1 Bitterbloom Bearer (ecl) 88
 1 Bitterblossom (wot) 72
 1 Blood Artist (2x2) 352
-1 Bloodletter of Aclazotz (lci) 92
+1 Bloodletter of Aclazotz (sld) 2502
 1 Bloodline Keeper // Lord of Lineage (inr) 461
-1 Bloodthirsty Conqueror (fdn) 426
+1 Bloodthirsty Conqueror (fdn) 318
+1 Bolas's Citadel (fca) 7
 1 Bone Shards (mh2) 395
+1 Bontu the Glorified (mp2) 20
 1 Cabal Coffers (mh2) 325
 1 Carrion Feeder (sld) 1114
 1 Castle Locthwain (fdc) 299
+1 Chrome Mox (2xm) 240
+1 Corpse Dance (tmp) 116
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
+1 Dark Ritual (sta) 89
 1 Deadly Rollick (cmm) 695
-1 Demonic Tutor (cmm) 150
-1 Eldrazi Monument (m3c) 290
+1 Demonic Tutor (cmm) 696
+1 Eldrazi Monument (sld) 603
 1 Exquisite Blood (sld) 206
-1 Falkenrath Noble (j25) 441
-1 Feed the Swarm (soa) 29
+1 Falkenrath Noble (isd) 100
+1 Feed the Swarm (mar) 16
 1 Feign Death (afr) 103
 1 Fell the Profane // Fell Mire (mh3) 244
 1 Geier Reach Sanitarium (emn) 203
 1 Gix, Yawgmoth Praetor (mb2) 245
+1 Gravecrawler (plst) DDQ-59
 1 Gray Merchant of Asphodel (thb) 99
 1 Grim Servant (mh3) 97
-1 Grim Tutor (me3) 69
+1 Grim Tutor (s99) 79
+1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
+1 Infernal Grasp (mar) 18
+1 Infernal Tribute (wth) 73
 1 Jadar, Ghoulcaller of Nephalia (mid) 315
+1 Jet Medallion (cmm) 610
 1 K'rrik, Son of Yawgmoth (sld) 1204
 1 Liliana, the Last Hope (2x2) 333
-1 Mana Vault (2x2) 308
+1 Mana Vault (2ed) 260
 1 Marauding Blight-Priest (znr) 112
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mirkwood Bats (ltr) 421
 1 Necropotence (5ed) 182
+1 Nim Deathmantle (2x2) 561
 1 Overkill (fin) 109
 1 Pawn of Ulamog (c17) 120
 1 Phyrexian Altar (2x2) 396
 1 Phyrexian Tower (usg) 322
+1 Pitiless Plunderer (rix) 81
 1 Polluted Mire (usg) 323
-1 Priest of Gix (plst) DDE-7
+1 Priest of Gix (usg) 150
 1 Priest of Yawgmoth (atq) 19
 1 Profane Tutor (mh2) 401
 1 Ravenous Chupacabra (rix) 82
-1 Reassembling Skeleton (plst) M19-116
+1 Reassembling Skeleton (m19) 116
 1 Sanguine Bond (tsr) 330
 1 Sheoldred, the Apocalypse (dmu) 436
 1 Skullclamp (fic) 355
-1 Sol Ring (sld) 2560
+1 Sol Ring (fdc) 286
 1 Sorin, Imperious Bloodlord (sld) 1244
 22 Swamp (mdd) 296
 1 Takenuma, Abandoned Mire (neo) 416
+1 Terror (dmr) 103
 1 The Black Gate (hoc) 47
 1 The Soul Stone (spm) 66
 1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375
-1 Vampiric Tutor (dmr) 108
+1 Vampiric Tutor (soa) 100
 1 Viscera Seer (soc) 229
 1 Vito, Thorn of the Dusk Rose (j25) 71
 1 Volrath's Stronghold (sth) 143
 1 Yawgmoth, Thran Physician (fca) 11
-1 Zulaport Cutthroat (bfz) 126
+1 Zulaport Cutthroat (ea2) 11
