@@ -27,7 +27,7 @@ Decimate | [fixture] Extra opposing Elesh body changes AI choices or their bookk
 Defy Death | [fixture] This nonpermanent control returns Grave Titan, whose Zombie ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Dragon Tempest | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control with flying enters, it gains haste until end of turn.
 Dragon's Hoard | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a Dragon you control enters, put a gold counter on this artifact.
-Dread Presence | [deferred] Its Swamp-enters trigger is unmodelled (Partial, body only; CM-dread in documents/engine-limits.md): no trigger runs without Elesh either.
+Dread Presence | [fixture] The census fixture does not exercise this card's Swamp-landfall trigger (no Swamp enters after it is installed). Opponent Elesh Norn suppression and your own Elesh Norn doubling of it are tested by adv_m2_rules::elesh_suppresses_or_doubles_dread_while_panharmonicon_ignores_plain_lands.
 Druid Class | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Duress | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Elas il-Kor, Sadistic Pilgrim | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, you gain 1 life.
@@ -37,6 +37,7 @@ Emeria Angel | [fixture] No land enters after this permanent is installed; its l
 Emeria Shepherd | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Emiel the Blessed | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, you may pay {G/W}. If you do, put a +1/+1 counter on it. If it's a Unicorn, put two +1/+1 counters on it instead. ({G/W} can be paid with either {G} or {W}.)
 Evolution Sage | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
+Exhume | [fixture] Correct rules behaviour, not a limit: Exhume's own text has no enters clause (SETUP), but it puts a creature card from each graveyard onto the battlefield, and an opposing Elesh Norn, Mother of Machines correctly blanks the enters triggers of the returned creatures, so the two runs differ.
 Faithless Looting | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Felidar Retreat | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Flesh Duplicate | [fixture] As-enters copy replacement may choose the added Elesh body; live versus inert same-body control agrees. Copy choice is not being blanked.

@@ -13,7 +13,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, CopyOf, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -641,6 +641,11 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if etgh(g, m) <= 0 && !g.perm(m).army {
         return die(g, m, "sba");
     }
+    creature_entered_rest(g, p, m)
+}
+
+/// `creature_entered` without the 0-toughness death (`enter_together` does that after every entrant's events)
+fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
         if has(g, p, Tag::Crusade) {
             let n = find(g, p, Tag::Crusade).len() as i32 * (1 + hooks::enter_copies(g, p, Some(m)) as i32);
@@ -1464,9 +1469,129 @@ impl Default for Enter {
     }
 }
 
+/// What the first step of an entry made: the permanent, before it is on the battlefield.
+enum Made {
+    /// Mox Diamond put onto the battlefield with no land card to discard: it went to the graveyard, and this stand-in
+    /// (never on the battlefield) is what `enter` returns
+    Gone(PermId),
+    On(Entry),
+}
+
+/// An entry between its steps (`make_entry`, `place_entry`, `entry_events`): `cd` is the card it is (the copied card, for
+/// a copy).
+struct Entry {
+    m: PermId,
+    p: PlayerId,
+    cd: CardId,
+    from_gy: bool,
+    has_dsl: bool,
+    was_cast: bool,
+    not_creature: bool,
+    /// whether it enters tapped, when `enter_together` settled that before any entrant was placed (None: `place_entry` asks)
+    tapped: Option<bool>,
+}
+
 /// Card cd enters the battlefield under p's control: its as-it-enters effects, then its enter triggers (on the
-/// stack once the spell resolving has finished). Python's `enter`.
+/// stack once the spell resolving has finished). Python's `enter`. Three steps: `make_entry` (the replacement effects: a
+/// copy, counters), `place_entry` (it is on the battlefield) and `entry_events` (what it triggers); `enter_together` runs
+/// each step for every card before the next, for cards that enter at the same time.
 pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    let e = match make_entry(g, p, cd, how)? {
+        Made::Gone(m) => return Ok(m),
+        Made::On(e) => e,
+    };
+    place_entry(g, &e)?;
+    entry_events(g, &e, false)?;
+    held_triggers_go(g, e.m)
+}
+
+/// The seats in APNAP order (CR 101.4): the active player, then each other seat in turn order; every seat in seat order
+/// when no one is active.
+pub fn apnap_players(g: &Game) -> Vec<PlayerId> {
+    match g.active {
+        Some(a) => std::iter::once(a).chain(g.after(a)).collect(),
+        None => g.players.iter().map(|q| q.id).collect(),
+    }
+}
+
+/// Cards enter the battlefield at the same moment (CR 603.6a: Exhume's returns, Living Death's): (the controller, the card,
+/// how) for each. Every card is made first, in APNAP order of the controllers (CR 101.4; its replacement effects and
+/// copies: none sees another entrant, CR 614.12, and whether it enters tapped is asked before any is placed),
+/// then every one is placed on the battlefield (so each one's enters triggers see all the others, CR 603.2e), then the
+/// enters events fire in APNAP order of the controllers, and last a creature with no toughness dies (the state-based
+/// action, CR 704.5f, after every entrant's events). The triggers are held while it runs: at top level the state-based
+/// actions are checked and the triggers go on the stack at the end (as `token_copy_of`), inside a spell or ability the
+/// flush at its end does it. The permanents, in the order of `items`.
+pub fn enter_together(g: &mut Game, items: &[(PlayerId, CardId, Enter)]) -> Res<Vec<PermId>> {
+    let top = g.resolving == 0;
+    g.resolving += 1;
+    let r = (|| -> Res<Vec<PermId>> {
+        // every choice and replacement is made in APNAP order of the controllers (CR 101.4), each controller's entrants in
+        // the order given
+        let seats = apnap_players(g);
+        let mut order: Vec<usize> = (0..items.len()).collect();
+        order.sort_by_key(|&i| seats.iter().position(|&q| q == items[i].0).unwrap_or(99));
+        let mut made: Vec<Option<Made>> = items.iter().map(|_| None).collect();
+        for &i in &order {
+            let (p, cd, how) = items[i];
+            made[i] = Some(make_entry(g, p, cd, how)?);
+        }
+        // whether each enters tapped is settled before any is placed: an entrant is no replacement effect for the others
+        // (CR 614.12: the battlefield before the event, plus its own abilities)
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
+                let t = entry_taps(g, e);
+                if let Some(Made::On(e)) = &mut made[i] {
+                    e.tapped = Some(t);
+                }
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
+                place_entry(g, e)?;
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
+                && !g.over
+            {
+                entry_events(g, e, true)?;
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
+                && g.perm(e.m).on_bf
+                && g.db.get(e.cd).creature
+                && !e.not_creature
+                && etgh(g, e.m) <= 0
+                && !g.perm(e.m).army
+            {
+                die(g, e.m, "sba")?;
+            }
+        }
+        Ok(made
+            .iter()
+            .map(|mm| match mm {
+                Some(Made::Gone(m)) => *m,
+                Some(Made::On(e)) => e.m,
+                None => unreachable!("every item was made"),
+            })
+            .collect())
+    })();
+    g.resolving -= 1;
+    let ids = r?;
+    if top {
+        crate::engine::life::check_state(g)?;
+        if !g.trig_queue.is_empty() && !g.over {
+            crate::engine::stack::flush_triggers(g)?;
+        }
+    }
+    Ok(ids)
+}
+
+/// `enter`'s first step: the replacement effects that make the permanent (Mox Diamond, "enters as a copy of ...",
+/// counters, the copy's exceptions). It is not on the battlefield yet.
+fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     g.tick()?;
     let from_gy = crate::impls::t12_brago_meren::from_gy(g, cd); // --- Tiers 1/2 (brago-meren): Twilight Diviner
     let mut cd = cd;
@@ -1475,43 +1600,23 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         if !mox_discard(g, p)? {
             g.player_mut(p).gy.push(cd);
             crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
-            return Ok(g.new_perm(p, Some(cd), "Token", 0, 0)); // never on the battlefield
+            return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0))); // never on the battlefield
         }
     }
     // "enters as a copy of ...": a replacement effect, applied as the permanent is created (no 0/0 stand-in, no
     // enters triggers of the clone itself: the copied card's are the ones that fire)
     let mut phys = None;
     let mut exc = how.exc;
-    let copy = if let Some(f) = g.registry.get(cd).and_then(|i| i.enter_copy) {
-        f(g, p, cd)
-    } else if g.db.get(cd).tag(Tag::Clone) {
-        // Phyrexian Metamorph: copy the best creature or artifact on the battlefield
-        let cands: Vec<PermId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&x| {
-                let y = g.perm(x);
-                y.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    !g.player(y.owner).is_commander(c)
-                        && (g.is_creature(x) || d.types.has(crate::cards::Types::ARTIFACT))
-                        && !d.tag(Tag::Clone)
-                })
-            })
-            .collect();
-        max_by(&cands, |x| pval(g, x)).map(|b| CopyOf { cd: g.perm(b).cd.unwrap(), exc: CopyExc::default() })
-    } else {
-        None
-    };
+    let copy = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd));
     if let Some(c) = copy {
         phys = Some(cd);
         cd = c.cd;
         exc = exc.or(Some(c.exc));
         // --- urdragon: the copied card may itself say "as this enters, you may have it become a copy" (Sculpting Steel
         // copying Cursed Mirror; a token copy of Cursed Mirror): that replacement applies too, in addition
-        if let Some(c2) = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd)) {
+        if phys != Some(cd) // (a Metamorph that chose to stay itself is not asked again)
+            && let Some(c2) = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd))
+        {
             cd = c2.cd;
             let (a, b) = (exc.unwrap_or_default(), c2.exc);
             exc = Some(CopyExc { haste: a.haste || b.haste, revert_to: b.revert_to.or(a.revert_to), ..a });
@@ -1573,20 +1678,51 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
             x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
         }
     }
-    x.on_bf = true;
-    if has_dsl {
+    Ok(Made::On(Entry {
+        m,
+        p,
+        cd,
+        from_gy,
+        has_dsl,
+        was_cast: how.was_cast,
+        not_creature: how.not_creature,
+        tapped: None,
+    }))
+}
+
+/// whether the entrant enters tapped, asked as if only it (and its own abilities) joined the battlefield (see `enter_together`)
+fn entry_taps(g: &mut Game, e: &Entry) -> bool {
+    let live = g.registry.get(e.cd).is_some_and(|i| i.live());
+    g.perm_mut(e.m).on_bf = true;
+    if live {
+        g.hooks.push(e.m);
+    }
+    let t = repl::enters_tapped(g, e.p, Some(e.m));
+    if live {
+        g.hooks.pop();
+    }
+    g.perm_mut(e.m).on_bf = false;
+    t
+}
+
+/// `enter`'s second step: the permanent is on the battlefield, tapped if a replacement says so, with its as-it-enters
+/// choices made (naming a type) and the counters it entered with counted.
+fn place_entry(g: &mut Game, e: &Entry) -> Res {
+    let (m, p, cd) = (e.m, e.p, e.cd);
+    g.perm_mut(m).on_bf = true;
+    if e.has_dsl {
         g.dsl_on = true;
     }
     g.player_mut(p).perms.push(m);
     g.bf_ver += 1;
-    if from_gy {
+    if e.from_gy {
         crate::impls::t12_brago_meren::mark_from_gy(g, m); // --- Tiers 1/2 (brago-meren)
     }
     if g.registry.get(cd).is_some_and(|i| i.live()) {
         g.hooks.push(m);
     }
     // a replacement effect: it is already tapped as it enters, before any enters trigger sees it
-    if repl::enters_tapped(g, p, Some(m)) {
+    if e.tapped.unwrap_or_else(|| repl::enters_tapped(g, p, Some(m))) {
         g.perm_mut(m).tapped = true;
     }
     let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
@@ -1598,7 +1734,14 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     g.entered.retain(|e| e.0 == st);
     g.entered.push((st, m));
     crate::impls::t45_krenko::note_entered(g, p, &[m]); // --- Tiers 4/5 (krenko): Hobgoblin Bandit Lord
-    let creature = g.db.get(cd).creature && !how.not_creature;
+    Ok(())
+}
+
+/// `enter`'s third step: what the entry triggers (Hushbringer and Tidebinder, the creature's own enters effects, the
+/// hooks that hear it). `together`: the 0-toughness death waits for `enter_together`'s last pass.
+fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
+    let (m, p, cd) = (e.m, e.p, e.cd);
+    let creature = g.db.get(cd).creature && !e.not_creature;
     // (Hushbringer silences what the creature entering triggers, not how it enters: `enter_silenced`; there is no enters
     // trigger for Tishana's Tidebinder to counter then)
     let quiet = g.skip_etb || (creature && !repl::hushed(g) && cardcode::tidebinder_response(g, p, m)?);
@@ -1613,25 +1756,29 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         {
             f(g, m, p, m)?;
         }
-        return held_triggers_go(g, m);
+        return Ok(());
     }
     if creature {
-        creature_entered(g, p, m)?;
+        if together {
+            creature_entered_rest(g, p, m)?;
+        } else {
+            creature_entered(g, p, m)?;
+        }
     }
     if g.perm(m).on_bf {
         do_etb(g, p, m)?;
     }
     if g.dsl_on && g.perm(m).on_bf {
-        let fired = crate::dsl::Fired { perm: Some(m), owner: Some(p), was_cast: how.was_cast, ..Default::default() };
+        let fired = crate::dsl::Fired { perm: Some(m), owner: Some(p), was_cast: e.was_cast, ..Default::default() };
         crate::dsl::fire(g, "etb", fired)?;
     }
     if !g.hooks.is_empty() && g.perm(m).on_bf {
-        g.last_cast_etb = how.was_cast;
+        g.last_cast_etb = e.was_cast;
         let r = fire_trigger(g, Event::Etb, Call::Etb { p, m });
         g.last_cast_etb = false;
         r?;
     }
-    held_triggers_go(g, m)
+    Ok(())
 }
 
 /// the end of an entry at top level: what it queued without flushing (Wildwood Scourge's trigger for counters it entered with,

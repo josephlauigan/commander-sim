@@ -38,9 +38,10 @@ Defy Death | [fixture] This spell is SETUP by its own Oracle text, but its blink
 Doomwake Giant | [nonlinear] Repeated counters or -X/-X kill different toughness bands on successive instances; removal, graveyard and death-trigger life metrics are nonlinear.
 Dragon Tempest | [idempotent] The standard cast entrant is a non-Dragon flier; tempest_etb grants the same haste keyword again, and no Dragon-damage clause is exercised.
 Dragon's Hoard | [fixture] No standard observer entrant is a Dragon; the Dragon-enter guard is not exercised.
-Dread Presence | [deferred] Its Swamp-enters trigger is unmodelled (Partial, body only; CM-dread in documents/engine-limits.md): no trigger runs without Elesh either.
+Dread Presence | [fixture] The census fixture does not exercise this card's Swamp-landfall trigger (no Swamp enters after it is installed). Opponent Elesh Norn suppression and your own Elesh Norn doubling of it are tested by adv_m2_rules::elesh_suppresses_or_doubles_dread_while_panharmonicon_ignores_plain_lands.
 Elvish Warmaster | [fixture] No standard observer entrant is an Elf; the another-Elf guard is not exercised.
 Endurance | [exhausted] The first chosen graveyard is emptied; the extra instance can affect a different player's graveyard, so the original player's graveyard metrics do not repeat (graveyard target selection).
+Exhume | [fixture] Correct rules behaviour, not a limit: its own entry is not an enters trigger (nothing for a doubler to repeat), and the creatures it returns come from the fixture's graveyards, which hold no creature with an enters trigger the doublers could repeat in this census.
 Galadhrim Brigade | [fixture] The cast pays no squad cost, so the entry hook has zero squad tokens to create.
 Geralf's Messenger | [nonlinear] The extra drain re-evaluates threat and selects another opponent; the original opponent's life metric is not decremented twice.
 Ghostly Flicker | [fixture] This spell is SETUP by its own Oracle text, but its blink/reanimation payload creates real creature entries whose triggers the doublers correctly copy.

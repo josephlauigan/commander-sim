@@ -1041,10 +1041,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
-        "emiel: Birthing Pod (Activate(0))",
-        "an activated ability that sacrifices a creature of yours: the probe's table has no creature of yours and no library target, so nothing is offered in its state; the person path is the card's `options` hook, which offers one computed sacrifice-and-fetch pair (a known practice limit of the Pod, see documents/audit/karn_gilded/FINDINGS.md)",
-    ),
-    (
         "scion: Goldspan Dragon (Combat)",
         "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
     ),
@@ -1057,10 +1053,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
-    (
-        "mikaeus: Recurring Nightmare",
-        "found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return ability does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
     (
         "ulamog: Artisan of Kozilek",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
@@ -1163,15 +1155,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
     ),
     (
-        "mikaeus: Volrath's Stronghold",
-        "not modelled yet: a Partial record with its {1}{B}, {T} graveyard-to-library ability unparsed, so the driven moments never offer it (its engine work adds it)",
-    ),
-    (
         "emet_selch: Dralnu, Lich Lord",
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("mikaeus: Dread Presence", "not modelled yet: its Swamp-enters trigger (draw and lose 1, or 2 damage and 2 life) is unparsed (Partial, body only; CM-dread in documents/engine-limits.md), so no choice fires in the driven moments"),
+    ("mikaeus: Dread Presence", "the driven moments never play a Swamp after it, so its modal trigger does not fire there; the person path is covered by practice_mikaeus_cards.rs"),
     ("mikaeus: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
