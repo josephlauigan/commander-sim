@@ -32,6 +32,7 @@ pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shu
 pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
 pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
 pub mod fixes;
+pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
 pub mod garland;
 pub mod garland_cards;
@@ -182,6 +183,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     combos::register(&mut r, db)?;
     topdeck::register(&mut r, db)?;
     fixes::register(&mut r, db)?;
+    fullauto_fixes::register(&mut r, db)?;
     lands::register(&mut r, db)?;
     partials::register(&mut r, db)?;
     rules::register(&mut r, db)?;

@@ -121,6 +121,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if crate::engine::ward::sac_ward_blocks(g, p, m) {
                 continue; // Ward—Sacrifice N permanents (Emrakul, the Exigent Doom): p has fewer than N to give
             }
+            if crate::impls::fullauto_fixes::mv_ward_blocks(g, p, m) {
+                continue; // Ulamog's Dreadsire's ward: p has nothing with mana value 1 or more to sacrifice
+            }
             if let Some(s) = st
                 && (protected_from(g, m, s.colors) || crate::impls::tymna_cards::hexproof_from(g, m, s.colors))
             {

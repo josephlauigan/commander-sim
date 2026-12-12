@@ -678,6 +678,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 }
             }
         };
+        if x == 0 && hook_x.is_some() && !d.perm {
+            return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
+        }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
         if !can_pay_for(g, p, c, gx, &px, cv) || !pay_spell(g, p, c, gx, &px, cv)? {
             return Ok(false);

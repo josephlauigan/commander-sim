@@ -86,6 +86,10 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if !crate::impls::t12_kaalia_sythis::sac_ward(g, actor, m)? {
         return countered(g);
     }
+    // --- ulamog: Ulamog's Dreadsire's "Ward—Sacrifice a permanent with mana value 1 or greater"
+    if !crate::impls::fullauto_fixes::mv_sac_ward(g, actor, m)? {
+        return countered(g);
+    }
     // "Ward—Sacrifice N permanents" (SAC_WARDS)
     if let Some(n) = sac_ward_n(g, m)
         && !pay_sac_ward(g, actor, m, n)?
@@ -109,6 +113,7 @@ pub fn has_ward(g: &Game, m: PermId) -> bool {
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
+        || crate::impls::fullauto_fixes::has_mv_sac_ward(g, m)
         || sac_ward_n(g, m).is_some()
 }
 
@@ -127,7 +132,9 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
         return false;
     }
-    !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m) && !sac_ward_blocks(g, actor, m)
+    !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
+        && !sac_ward_blocks(g, actor, m)
+        && !crate::impls::fullauto_fixes::mv_ward_blocks(g, actor, m)
 }
 
 // ================================================================== Ward—Sacrifice N permanents

@@ -41,6 +41,9 @@ pub enum Ask {
     /// card(s) in your graveyard -> `ctx.cards` (creature cards, or planeswalkers too; at most `max_cmc` if set).
     /// `n` are chosen; fewer than `min` available means the spell can't be cast.
     Gy { n: usize, min: usize, max_cmc: Option<u32>, pw: bool },
+    /// one target creature card in your own graveyard -> `ctx.cards[0]`, asked as a target (kind "target"); none means the
+    /// spell can't be cast (Raise Dead)
+    GyTarget,
     /// a mode, chosen at cast time: (label, `ctx.mode`)
     Mode(&'static [(&'static str, &'static str)]),
     /// additional cost: sacrifice a creature (not the target); `ctx.x` = 1 if it was modified
@@ -93,6 +96,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         }
         "Damnable Pact" => &[Ask::Target(Tk::Player), Ask::X],
         "Rewrite Regrets" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(6), pw: true }],
+        "Raise Dead" => &[Ask::GyTarget],
         "Helping Hand" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(3), pw: false }],
         "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }, Ask::Sac],
         "Daydream" => &[Ask::Target(Tk::OwnCreature)],
@@ -206,7 +210,7 @@ fn modified(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// Why card c (with a spec) can't be cast right now, if so; checked before the person is asked anything.
 pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let d = g.db.get(c);
-    let asks = spec(&d.name)?;
+    let Some(asks) = spec(&d.name) else { return generic_problem(g, p, c) };
     for a in asks {
         match *a {
             Ask::Target(Tk::Player) if players(g).is_empty() => {
@@ -217,6 +221,9 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
             }
             Ask::Gy { min, max_cmc, pw, .. } if gy_cands(g, p, max_cmc, pw).len() < min => {
                 return Some(format!("{} needs {min} creature cards in your graveyard.", d.name));
+            }
+            Ask::GyTarget if gy_cands(g, p, None, false).is_empty() => {
+                return Some(format!("{} has no legal target right now.", d.name));
             }
             Ask::Sac | Ask::SacModified if my_creatures(g, p, None).is_empty() => {
                 return Some(format!("{} needs a creature to sacrifice as you cast it, and you control none.", d.name));
@@ -243,11 +250,70 @@ fn labels_of(g: &Game, p: PlayerId, t: &[Target]) -> Vec<String> {
     t.iter().map(|&x| legal::describe_target(g, p, x)).collect()
 }
 
+/// T3 (2026-12-11): "target player" / "target opponent" in a compiled spell's own (top-level, not inside a mode) effects:
+/// the person names the player as the spell is cast (CR 601.2c). A card with a `spec` row or a modal spell is not here.
+pub fn target_player_effect(g: &Game, c: CardId) -> Option<&'static str> {
+    use crate::dsl::model::Ability;
+    g.db.get(c).abilities.iter().find_map(|a| match a {
+        Ability::Spell { effects } => effects.iter().find_map(|e| match e.who.as_deref() {
+            Some("target_player") if e.kind != "modal" => Some("target_player"),
+            Some("target_opponent") if e.kind != "modal" => Some("target_opponent"),
+            _ => None,
+        }),
+        _ => None,
+    })
+}
+
+/// the players a person may name for `who` (seat order): alive, not protected from everything (Ring, life lock) and not
+/// hexproof from the spell's colours; you too for "target player", never for "target opponent"
+fn target_player_cands(g: &Game, p: PlayerId, c: CardId, who: &str) -> Vec<PlayerId> {
+    let cols = g.db.get(c).colors;
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .map(|q| q.id)
+        .filter(|&q| {
+            (q == p && who == "target_player")
+                || (q != p
+                    && legal::player_targetable(g, q)
+                    && !crate::engine::values::player_hexproof_from(g, q, cols))
+        })
+        .collect()
+}
+
+/// `problem` for a card with no `spec` row: a compiled target-player spell with nobody to name
+fn generic_problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    let who = target_player_effect(g, c)?;
+    target_player_cands(g, p, c, who).is_empty().then(|| format!("{} has no legal target right now.", g.db.get(c).name))
+}
+
+/// `choose_pre` for a card with no `spec` row: a compiled target-player spell asks for the player (kind "target", with
+/// cancel) unless one is already named (`ctx.face`)
+fn generic_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
+    let Some(who) = target_player_effect(g, c) else { return Ok(Pre::Ok(Costs::default())) };
+    if ctx.face.is_some() {
+        return Ok(Pre::Ok(Costs::default()));
+    }
+    let name = g.db.get(c).name.to_string();
+    let ps = target_player_cands(g, p, c, who);
+    if ps.is_empty() {
+        return Ok(Pre::Problem(format!("{name} has no legal target right now.")));
+    }
+    let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
+    let what = if who == "target_opponent" { "opponent" } else { "player" };
+    let pr = format!("{name}: choose a target ({what})");
+    let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
+        return Ok(Pre::Cancel);
+    };
+    ctx.face = Some(ps[k]);
+    Ok(Pre::Ok(Costs::default()))
+}
+
 /// Ask what must be chosen before paying. Fills `ctx`; returns the costs to pay once the mana is paid.
 pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
     let d = g.db.get(c);
     let name = d.name.to_string();
-    let Some(asks) = spec(&name) else { return Ok(Pre::Ok(Costs::default())) };
+    let Some(asks) = spec(&name) else { return generic_pre(g, p, c, ctx) };
     if let Some(why) = problem(g, p, c) {
         return Ok(Pre::Problem(why));
     }
@@ -288,6 +354,17 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     };
                     ctx.cards.push(left.remove(k));
                 }
+            }
+            Ask::GyTarget => {
+                // a target of the spell: chosen as it is cast, before anyone can respond (CR 601.2c); the prompt keeps
+                // Raise Dead's "return which card" wording
+                let cs = gy_cands(g, p, None, false);
+                let labels: Vec<String> = cs.iter().map(|&x| choices::card_label(g, x)).collect();
+                let pr = format!("{name}: return which card from your graveyard to your hand? (target creature card)");
+                let Some(k) = choices::choose(g, p, "target", &pr, &labels, Some("cancel"), None)? else {
+                    return Ok(Pre::Cancel);
+                };
+                ctx.cards.push(cs[k]);
             }
             Ask::Mode(modes) => {
                 let labels: Vec<String> = modes.iter().map(|m| m.0.to_string()).collect();
