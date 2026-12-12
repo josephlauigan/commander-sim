@@ -7,7 +7,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog) and free outlets (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant). Mikaeus gives other non-Humans +1/+1 and undying.
 - **Wins:** the drain loops, Gray Merchant, the life-gain drains (Vito, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror), Bolas's Citadel's ten-permanent drain.
-- **Rule 0:** five infinite lines named in the guide (the fifth, Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie, came with the commander change; the other four are Yawgmoth with Mikaeus; Reassembling Skeleton with the Altars; Recurring Nightmare with Priest of Gix, Pawn of Ulamog and Ashnod's Altar, moved from the Gix deck with its accepted limit; the life-gain drain pairs). Commander Spellbook data: `code/data/spellbook/mikaeus.json`.
+- **Rule 0:** six infinite lines named in the guide (Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie came with the commander change, and Corpse Dance with Priest of Gix and Ashnod's Altar with the Corpse Dance swap; the other four are Yawgmoth with Mikaeus; Reassembling Skeleton with the Altars; Recurring Nightmare with Priest of Gix, Pawn of Ulamog and Ashnod's Altar, moved from the Gix deck with its accepted limit; the life-gain drain pairs). Commander Spellbook data: `code/data/spellbook/mikaeus.json`.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
@@ -43,3 +43,11 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **What the deck loses:** a commander that is always available for Loop 1 (Mikaeus now has to be drawn or tutored); the anthem for flyers and the undying of the 99 until he is cast.
 - **Rule 0:** one added line (Loop 5, Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie); no Spellbook entry; no Game Changer change.
 - **Engine facts (after the verdict):** Bontu has no engine record (unknown, treated as below Full); a paired sim cannot measure the commander until it is built. Ownership and printing of Bontu are open (recorded `proxy`, PROVISIONAL).
+
+## 2026-12-11 (later): Snuff Out => Corpse Dance (JD's choice, not simulated)
+- **Pair:** a package, not slot for slot (removal out, instant recursion in; mana value 4 to 3, no land change). Opus review (2026-12-11): add, about 70% confident; Snuff Out was the weakest job and a proxy (it cannot target the black creatures half the t4-t5 pool plays, costs 4 life, and Deadly Rollick is free with Bontu out).
+- **Counts:** removal 10 to 9; recursion 5 to 6; infinite lines 5 to 6; Game Changers 8 (unchanged).
+- **Rule 0:** Corpse Dance with Priest of Gix and Ashnod's Altar breaks even on mana each pass and wins with a death payoff; one of Pawn of Ulamog, Pitiless Plunderer or Jet Medallion makes mana each pass, which Bontu turns into a drain. Instant speed; graveyard order matters.
+- **What the deck loses:** a free instant kill of a nonblack creature; one of two free removal spells for a combo turn.
+- **Open for JD:** ownership and printing of Corpse Dance (Reserved List); acceptance of the sixth disclosed infinite line.
+- **Engine facts (after the verdict):** Corpse Dance has no engine record (unknown, treated as below Full); a build needs buyback, the top-creature-card check, haste, the delayed exile and AI timing. A paired sim cannot measure it until built.
