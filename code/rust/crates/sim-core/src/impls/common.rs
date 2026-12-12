@@ -3630,6 +3630,19 @@ fn limit(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     casts_matching(g, caster, pred) < n
 }
 
+/// is a spell like card `c` limited to a number a turn by a permanent on the battlefield (Rule of Law, Eidolon of Rhetoric,
+/// Archon of Emeria, Ethersworn Canonist, Deafening Silence)? A line that casts it again and again can't run under one.
+pub fn spell_count_limited(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    g.players.iter().flat_map(|q| q.perms.iter().copied()).any(|m| {
+        let x = g.perm(m);
+        x.on_bf
+            && !x.phased
+            && !x.neutered
+            && x.cd.is_some_and(|k| LIMITS.iter().any(|&(n, _, pred)| *g.db.get(k).name == *n && pred(d)))
+    })
+}
+
 /// Drannith Magistrate (Full): opponents can't cast from anywhere but their hand
 fn drannith(g: &Game, src: Src, caster: PlayerId, _c: CardId, zone: Sym) -> bool {
     caster == owner(g, src) || zone == "hand"
