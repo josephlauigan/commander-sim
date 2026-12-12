@@ -301,7 +301,7 @@ proxy = [
 ]
 missing = []
 
-
+# 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does.
 [deck.tymna_esior]
 confirmed = "2026-12-11"
 have = [
@@ -363,6 +363,7 @@ have = [
 ]
 proxy = [
   "Archangel of Thune",
+  "Attunement",
   "Baleful Strix",
   "City of Brass",
   "Concealed Courtyard",
@@ -373,6 +374,7 @@ proxy = [
   "Enlightened Tutor",
   "Flooded Strand",
   "Force of Negation",
+  "Frantic Search",
   "Hall of Heliod's Generosity",
   "Idyllic Tutor",
   "Imperial Seal",
@@ -380,15 +382,14 @@ proxy = [
   "Mana Vault",
   "Marsh Flats",
   "Morphic Pool",
+  "Opalescence",
   "Orcish Bowmasters",
   "Otawara, Soaring City",
   "Overlord of the Balemurk",
   "Overlord of the Floodpits",
   "Overlord of the Mistmoors",
-  "Polluted Cistern // Dim Oubliette",
   "Polluted Delta",
   "Raffine's Tower",
-  "Ripples of Undeath",
   "Sea of Clouds",
   "Seachrome Coast",
   "Solitude",
@@ -398,7 +399,6 @@ proxy = [
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "The One Ring",
-  "Unmarked Grave",
   "Urborg, Tomb of Yawgmoth",
   "Vault of Champions",
 ]
