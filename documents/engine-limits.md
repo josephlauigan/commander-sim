@@ -77,7 +77,7 @@ person activation):
   person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
   (a card-code walker with a person's choices; Full). Source:
   `practice_ability_probe.rs:224`.
-- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: gix (Partial). Status: open;
+- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: thraximundar (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
 
 Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX, lines 1010-1016):
@@ -656,14 +656,14 @@ scion (3), karn_reforged (8), gix (6):
   `cardgen audit --mine`.
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
-- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: gix. Status: open; plan item 3a. Source:
+- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: thraximundar (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD
   2026-12-01. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
   Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: none of JD's (left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4).
   Source: documents/engine-support.md (Gix).
-- CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed, the house waiver stays). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: mikaeus (moved from gix 2026-12-11; in gix since 2026-12-09). Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11 (the same limit and Rule 0 loop). Source: documents/engine-support.md (Mikaeus).
+- CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed; the card has left the Bontu deck and its house waiver is gone). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: none in the live lists since 2026-12-11 (later): it left the Bontu deck (key mikaeus; moved there from gix 2026-12-11) when JD stopped wanting a banned card in it; the retired gix seat still has it. Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11; no longer applies to a live deck. Source: documents/engine-support.md (Mikaeus).
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: gix (moved from emet_selch 2026-12-06). Status:
   accepted by JD 2026-12-01. Source: `cardgen audit --mine`.
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.

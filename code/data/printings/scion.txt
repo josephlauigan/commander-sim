@@ -13,7 +13,6 @@
 1 Cosmic Cube (msh) 312
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
-1 Demonic Tutor (cmm) 150
 1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
@@ -25,7 +24,7 @@
 1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
-2 Forest (dmr) 411
+1 Forest (dmr) 411
 1 Gamble (dmr) 433
 1 Ganax, Astral Hunter (clb) 504
 1 Gandalf the White (ltr) 442
@@ -51,7 +50,7 @@
 1 Miirym, Sentinel Wyrm (clb) 284
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
-2 Mountain (mdd) 298
+1 Mountain (mdd) 298
 1 Mox Jasper (tdm) 325
 1 Mox Tantalite (sld) 1073
 1 Nibelheim Aflame (fin) 339

@@ -26,8 +26,17 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 **Job lost in the decks the cards left (Out):** the Gix list loses its edict and removal half; the Sheoldred list loses its removal, card flow and Coffers; the Scion deck loses Thraximundar.
 
 ### Engine facts (after the verdict; not part of it)
-`code/scripts/cardgen audit --mine` on 2026-12-11: of the 83 unique cards, 17 are below Full: Cornered by Black Mages (Partial); Exhume (Unmodeled: "each player puts a creature card from their graveyard onto the battlefield" is unparsed); Hexing Squelcher, Impulse and Phyrexian Metamorph (Approximate); Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict and Stroke of Genius (Full-auto, compiled from Oracle text and not hand-verified, so below Full). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
+`code/scripts/cardgen audit --mine` on 2026-12-11: of the 83 unique cards, 17 were below Full; with Varragoth, Bloodsky Sire in for Diabolic Tutor (2026-12-11 later) it is 18: Cornered by Black Mages and Varragoth, Bloodsky Sire (Partial; only the body is modelled, the boast is not built); Exhume (Unmodeled: "each player puts a creature card from their graveyard onto the battlefield" is unparsed); Hexing Squelcher, Impulse and Phyrexian Metamorph (Approximate); Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict and Stroke of Genius (Full-auto, compiled from Oracle text and not hand-verified, so below Full). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
 
 ## Limits and open items
 - No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
 - Ownership is PROVISIONAL and unconfirmed; the basic-land split (8 Swamp, 7 Island, 5 Mountain) is a default to confirm.
+
+## 2026-12-11 (later): Diabolic Tutor => Varragoth, Bloodsky Sire (JD's choice, not simulated)
+- **Pair:** slot for slot (a tutor for a tutor, mana value 4 to 3, {B}{B} to {B}). Opus review (2026-12-11): add, medium confidence. Diabolic Tutor is an owned card (`have`), cut for a true upgrade by JD's decision; the proxy-first alternative was Exhume.
+- **What the deck gains:** a repeatable tutor every turn Varragoth attacks (boast {1}{B}), a deathtouch body, sacrifice value under Grave Pact. The boast pays even if a blocker kills it.
+- **What the deck loses:** a one-shot 4-mana tutor that goes to hand and cannot be killed by creature removal or by the deck's own Damnation and Toxic Deluge.
+- **Counts:** creatures 14 to 15, sorceries 14 to 13, tutor spells 3 to 2 plus one repeatable; Game Changers 3 (unchanged); average mana value 2.688 to 2.672.
+- **Rule 0:** the Bracket 3 tutor line now names Varragoth's boast as a repeatable tutor; no Spellbook combo uses it.
+- **Open for JD:** Varragoth's printing and ownership confirmation (recorded `have`, PROVISIONAL).
+- **Engine facts (after the verdict):** Varragoth is Partial (body only; boast unmodeled); a paired sim would play a vanilla 2/3 deathtouch and say nothing about the tutor. Tickets PA-varragoth and CM-varragoth now name the thraximundar deck.
