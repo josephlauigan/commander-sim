@@ -853,6 +853,9 @@ fn protect_main(
         if crate::impls::t3_korvold::rebirth_protect(g, owner, m, kind)? {
             return Ok(false); // Malakir Rebirth (Tier 3 Tergrid): the removal goes through, the creature comes back tapped
         }
+        if crate::impls::mikaeus_recursion::feign_protect(g, owner, m, kind)? {
+            return Ok(false); // Feign Death: the removal goes through, the creature comes back tapped with a +1/+1 counter
+        }
         if crate::impls::t45_chulane_kinnan::protect(g, owner, m, kind, actor, spell)? {
             return Ok(true); // --- Tiers 4/5 (chulane-kinnan): Spellskite redirects, Nezahal exiles itself
         }
@@ -905,6 +908,7 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
             return Ok(Some(r)); // Ultimate Magic: Holy
         }
         crate::impls::t12_lightpaws::wipe_response(g, q, kind, caster)?; // --- Tiers 1/2 (lightpaws): Flickerform
+        crate::impls::mikaeus_recursion::feign_wipe(g, q, kind, caster)?; // Feign Death on the creature that matters most
         let r = pool::wipe_response(g, q, kind, caster)?;
         return Ok(r);
     }

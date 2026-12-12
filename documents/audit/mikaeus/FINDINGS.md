@@ -24,7 +24,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 **Recurring Nightmare:** the house waiver and its accepted limit and Rule 0 loop moved from `gix` to `mikaeus` (engine limit CM-nightmare in `documents/engine-limits.md`).
 
 ### Engine facts (after the verdict; not part of it)
-`code/scripts/cardgen audit --mine` on 2026-12-11: of the 79 unique cards, 11 are below Full: Recurring Nightmare and Feign Death (Unmodeled); The Black Gate and Volrath's Stronghold (Partial); Bontu the Glorified (no record, unknown, treated as below Full); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth and Tombstone Stairwell (Approximate); Dark Ritual and Pitiless Plunderer (Full-auto). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
+`code/scripts/cardgen audit --mine` on 2026-12-11: of the 79 unique cards, 11 are below Full: Recurring Nightmare and Feign Death (Unmodeled); The Black Gate (Partial); Bontu the Glorified (no record, unknown, treated as below Full); Eldrazi Monument, Jadar, Ghoulcaller of Nephalia and Tombstone Stairwell (Approximate); Priest of Yawgmoth and Volrath's Stronghold became Full in the Mikaeus cards PR (Dread Presence left the list); Dark Ritual and Pitiless Plunderer (Full-auto). They are open gaps for a later engine commit; no sims for this deck until they are modelled.
 
 ## 2026-12-11 (later): Arcane Signet => The Soul Stone (JD's choice, not simulated)
 - **Job:** a two-mana rock. Same job, mana value 2 to 2, land for land: no role count changes.

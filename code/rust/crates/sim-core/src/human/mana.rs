@@ -425,6 +425,9 @@ pub struct SourceInfo {
     /// Secluded Courtyard: the creature type its mana is restricted to
     pub restricted: Option<Sym>,
     pub treasure: bool,
+    /// tapping it sacrifices a permanent (Priest of Yawgmoth): never tapped for you by the automatic payment, and a
+    /// Priest's entries are alternatives (one tap, one artifact)
+    pub sacrifice: bool,
     /// a pair (a Karoo, a Signet): tapping it makes one mana of each of its colours, so there is nothing to choose
     pub pair: bool,
     /// the index among p's lands / permanents, for the browser
@@ -490,6 +493,9 @@ fn source_name(g: &Game, src: Source) -> String {
         Source::Perm(m) | Source::Scion(m) | Source::Quirion(_, m) | Source::Symbiote(_, m, _) => {
             g.perm(m).name.to_string()
         }
+        Source::Priest(m, a) => {
+            format!("{} (sacrifice {})", g.perm(m).name, crate::impls::mikaeus_cards::sac_name(g, a))
+        }
         Source::HandCard(c) => g.db.get(c).name.to_string(),
         _ => "a mana source".into(),
     }
@@ -514,6 +520,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
             amount: u.amt,
             restricted: None,
             treasure: false,
+            sacrifice: matches!(u.src, Source::Priest(..)),
             pair: u.shape == Shape::Each,
             land: None,
             perm: None,
@@ -526,7 +533,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         match u.src {
             Source::Treasure => d.treasure = true,
             Source::Land(l) => d.land = pl.lands.iter().position(|&x| x == l),
-            Source::Perm(m) | Source::Scion(m) => d.perm = pl.perms.iter().position(|&x| x == m),
+            Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) => d.perm = pl.perms.iter().position(|&x| x == m),
             _ => {}
         }
         out.push(d);
@@ -672,7 +679,7 @@ pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> R
 fn unit_label(g: &Game, src: Source) -> String {
     match src {
         Source::Treasure => "a Treasure".into(),
-        Source::Land(_) | Source::Perm(_) => source_name(g, src),
+        Source::Land(_) | Source::Perm(_) | Source::Priest(..) => source_name(g, src),
         _ => "a mana source".into(),
     }
 }
@@ -683,6 +690,9 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
     let mut by_land: Vec<(usize, u32)> = vec![];
     let mut total = gathered(g, p).total();
     for s in sources(g, p) {
+        if s.sacrifice {
+            continue; // (Priests of Yawgmoth: below)
+        }
         match s.land {
             Some(l) => match by_land.iter_mut().find(|e| e.0 == l) {
                 Some(e) => e.1 = e.1.max(s.amount),
@@ -691,7 +701,23 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
             None => total += s.amount,
         }
     }
-    total + by_land.iter().map(|e| e.1).sum::<u32>()
+    // each Priest of Yawgmoth taps once, for one artifact, and an artifact is sacrificed once: the largest distinct
+    // artifacts, one for each Priest
+    let mut priests: Vec<PermId> = vec![];
+    let mut fodder: Vec<(crate::impls::mikaeus_cards::Sac, u32)> = vec![];
+    for u in human_sources(g, p) {
+        if let Source::Priest(m, f) = u.src {
+            if !priests.contains(&m) {
+                priests.push(m);
+            }
+            if !fodder.iter().any(|e| e.0 == f) {
+                fodder.push((f, u.amt));
+            }
+        }
+    }
+    fodder.sort_by_key(|e| std::cmp::Reverse(e.1));
+    let priest_mana: u32 = fodder.iter().take(priests.len()).map(|e| e.1).sum();
+    total + by_land.iter().map(|e| e.1).sum::<u32>() + priest_mana
 }
 
 /// `choices::pay_tax`'s body: an opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to
@@ -732,13 +758,18 @@ fn pay_cost_inner(
     prompt: Option<String>,
 ) -> Res<bool> {
     let name = g.player(p).name;
-    if !can_tap_to_pay(g, p, generic, pips) {
+    if !can_tap_inner(g, p, generic, pips, false) && !can_tap_inner(g, p, generic, pips, true) {
         crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
         return Ok(false);
     }
     if let Some(q) = prompt
         && !super::choices::yes_no(g, p, &q)?
     {
+        return Ok(false);
+    }
+    // a sacrifice for mana (Priest of Yawgmoth) is the person's own choice: asked before any land is tapped, and only
+    // when the automatic tapping could not pay without it
+    if !can_tap_inner(g, p, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
         return Ok(false);
     }
     if !tap_to_pay(g, p, generic, pips)? {
@@ -754,11 +785,45 @@ fn pay_cost_inner(
     Ok(true)
 }
 
-/// Whether the automatic tapping policy can pay, without tapping sources or spending mana.
+/// A payment the automatic tapping could not finish alone: the person may sacrifice for mana (Priest of Yawgmoth: it is
+/// never done for them, CR 605.3a lets them activate it as they are asked to pay), one question for each sacrifice, until
+/// the automatic tapping can pay the rest. Nothing is tapped for the payment yet, so a refusal (false) leaves the lands
+/// as they were; the mana of a sacrifice already made stays in the pool.
+fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
+    for _ in 0..64 {
+        if can_tap_inner(g, p, generic, pips, false) {
+            return Ok(true);
+        }
+        let srcs: Vec<SourceInfo> =
+            sources(g, p).into_iter().filter(|s| s.sacrifice && s.amount > 0 && s.restricted.is_none()).collect();
+        if srcs.is_empty() {
+            return Ok(false);
+        }
+        let labels: Vec<String> =
+            srcs.iter().map(|s| format!("{}: {}", s.name, "{B}".repeat(s.amount.min(12) as usize))).collect();
+        let prompt =
+            format!("{what}: you still need to pay {}. Sacrifice an artifact for mana?", cost_text(generic, pips));
+        let Some(k) = super::choices::choose(g, p, "choose", &prompt, &labels, Some("don't sacrifice"), None)? else {
+            return Ok(false);
+        };
+        if tap(g, p, srcs[k].id as i64, None)?.is_some() {
+            return Ok(false);
+        }
+    }
+    Ok(can_tap_inner(g, p, generic, pips, false))
+}
+
+/// Whether the automatic tapping policy can pay, without tapping sources or spending mana (a sacrifice is never part
+/// of it).
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
+    can_tap_inner(g, p, generic, pips, false)
+}
+
+/// `can_tap_to_pay`, with `sacrifice`: also counting what the person could sacrifice for mana (as a look ahead)
+fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
     let mut pool = gathered(g, p);
     let mut srcs = sources(g, p);
-    srcs.retain(|s| s.restricted.is_none());
+    srcs.retain(|s| s.restricted.is_none() && (sacrifice || !s.sacrifice) && (!s.sacrifice || s.amount > 0));
     for _ in 0..64 {
         if pool.can_pay(g, p, generic, pips) {
             return true;
@@ -772,6 +837,9 @@ pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
         let s = srcs.remove(i);
         if s.land.is_some() {
             srcs.retain(|t| t.land != s.land); // the other ability of a land tapped once (Emrakul's grant)
+        }
+        if s.sacrifice {
+            srcs.retain(|t| !(t.sacrifice && t.perm == s.perm)); // a Priest taps once
         }
         if s.pair {
             let sets = s.amount / s.colours.len() as u32;
@@ -801,13 +869,88 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
         let pick = lacking
             .iter()
             .find_map(|&c| {
-                srcs.iter().find(|s| s.colours.contains(c) && s.restricted.is_none()).map(|s| (s.id, Some(c)))
+                srcs.iter()
+                    .find(|s| s.colours.contains(c) && s.restricted.is_none() && !s.sacrifice)
+                    .map(|s| (s.id, Some(c)))
             })
-            .or_else(|| srcs.iter().find(|s| s.restricted.is_none()).map(|s| (s.id, None)));
+            .or_else(|| srcs.iter().find(|s| s.restricted.is_none() && !s.sacrifice).map(|s| (s.id, None)));
         let Some((id, colour)) = pick else { return Ok(false) };
         if tap(g, p, id as i64, colour)?.is_some() {
             return Ok(false);
         }
     }
     Ok(pool_can_pay(g, p, generic, pips))
+}
+
+// ------------------------------------------------------------------ Phyrexian symbols of a cost that is not a spell
+/// The ways p can pay `gn` generic and `pips` when the symbols `phy` (their colours; each is {X/P}) are paid with their
+/// colour or 2 life (CR 107.4f): [(life paid, pips left to pay with mana)], each way one you can afford now. The life needs
+/// a total of at least that much (CR 119.4) that can change (CR 119.8). `spend`: the card whose spell this is (its
+/// restricted mana counts), None for an ability's cost. `legal::phyrexian_ways` is this for a spell.
+pub fn phyrexian_ways_cost(
+    g: &Game,
+    p: PlayerId,
+    gn: u32,
+    pips: &str,
+    phy: &str,
+    spend: Option<CardId>,
+) -> Vec<(i32, String)> {
+    let phy: Vec<char> = phy.chars().collect();
+    let mut out = vec![];
+    for k in 0..=phy.len() {
+        let mut left = pips.to_string();
+        for &col in &phy[..k] {
+            if let Some(i) = left.find(col) {
+                left.remove(i);
+            }
+        }
+        if k > 0 && !crate::engine::mana::can_pay_life(g, p, 2 * k as i32) {
+            continue;
+        }
+        let problem = match spend {
+            Some(c) => card_cost_problem(g, p, c, gn, &left),
+            None => cost_problem(g, p, gn, &left),
+        };
+        if problem.is_none() {
+            out.push((2 * k as i32, left));
+        }
+    }
+    out
+}
+
+/// A person pays an activation's `gn` generic and `pips` whose symbols `phy` are Phyrexian: with two or more ways to pay
+/// it, "pay {G/P} with mana or life?" (cancel: nothing is paid); with one it takes that way, with none nothing is paid. The
+/// mana comes out of the pool first and the life after it, so a payment that fails costs no life (CR 602.2b). Some(life
+/// paid), or None when nothing was paid. `engine::mana::pay_phyrexian` calls this for a person's seat.
+pub fn pay_phyrexian_ask(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
+    let ways = phyrexian_ways_cost(g, p, gn, pips, phy, None);
+    if ways.is_empty() {
+        return Ok(None);
+    }
+    let mut k = 0;
+    if ways.len() > 1 {
+        let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
+        let labels: Vec<String> = ways
+            .iter()
+            .map(|(paid, _)| {
+                let mana_part: String = phy.chars().skip((*paid / 2) as usize).map(|y| format!("{{{y}}}")).collect();
+                let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
+                [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
+            })
+            .collect();
+        let prompt = format!("{what}: pay {sym} with mana or life?");
+        let Some(j) = super::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = j;
+    }
+    let (life, left) = ways[k].clone();
+    if pay_from_pool(g, p, gn, &left).is_some() {
+        return Ok(None);
+    }
+    if life > 0 {
+        crate::engine::life::lose_life(g, p, life, Some(p), "other", None)?;
+        crate::glog!(g, "  {} pays {} life for {}'s Phyrexian mana", g.player(p).name, life, what);
+    }
+    Ok(Some(life))
 }

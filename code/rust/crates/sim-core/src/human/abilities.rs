@@ -6,7 +6,7 @@
 //! Python lists `(label, fn)`; here an `Ability<T>` (T is the `PermId` or `PermId` the ability belongs to). `act`
 //! returns `Ok(None)` when it was carried out (or the person cancelled) and `Ok(Some(why))` when it can't be done.
 
-use super::{Target, choices, legal, mana};
+use super::{Target, cards, choices, legal, mana};
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -174,6 +174,158 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 g.player_mut(p).hand.push(c);
             }
             crate::glog!(g, "  {} uses Tortured Existence: {} for {}", g.player(p).name, name(g, d), name(g, c));
+            Ok(())
+        },
+    )?;
+    Ok(None)
+}
+
+/// Recurring Nightmare: "Sacrifice a creature, Return this enchantment to its owner's hand: Return target creature card
+/// from your graveyard to the battlefield. Activate only as a sorcery." The target is chosen first (CR 602.2b, 601.2c),
+/// then the costs are paid (601.2h): the creature to sacrifice is still on the battlefield when the target is chosen, so
+/// it is never the target. A cancelled question changes nothing.
+pub fn nightmare(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    use crate::impls::mikaeus_recursion as mr;
+    if let Some(why) = legal::sorcery_timing(g, p) {
+        return Ok(Some(why.replace("do that", "activate Recurring Nightmare")));
+    }
+    if !g.perm(m).on_bf || g.perm(m).owner != p || crate::cardcode::ability_locked(g, m, p) {
+        return Ok(Some("Recurring Nightmare's ability can't be activated right now.".into()));
+    }
+    let tg = mr::nightmare_targets(g, p);
+    if tg.is_empty() {
+        return Ok(Some("There is no creature card in your graveyard to return.".into()));
+    }
+    let fodder = mr::nightmare_fodder(g, p);
+    if fodder.is_empty() {
+        return Ok(Some("You control no creature to sacrifice.".into()));
+    }
+    let labels: Vec<String> = tg.iter().map(|&c| choices::card_label(g, c)).collect();
+    let prompt = "Recurring Nightmare: return which creature card from your graveyard?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None); // the target first, then the costs
+    };
+    let prompt = "Recurring Nightmare: sacrifice which creature? (cost)";
+    let Some(f) = cards::pick_perm(g, p, "choose", prompt, &fodder, Some("cancel"))? else {
+        return Ok(None); // nothing has been paid yet
+    };
+    let cd = g.perm(m).card();
+    if !mr::nightmare_pay(g, p, m, f)? {
+        return Ok(Some("Can't pay Recurring Nightmare's cost.".into()));
+    }
+    let c = tg[k];
+    crate::glog!(g, "  {} activates Recurring Nightmare: sacrifices a creature for {}", g.player(p).name, name(g, c));
+    stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(cd),
+        &format!("return {} to the battlefield", name(g, c)),
+        None,
+        None,
+        0.0,
+        |g, is_copy| {
+            let mut c = c;
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now = mr::nightmare_targets(g, p);
+                let labels: Vec<String> = now.iter().map(|&x| choices::card_label(g, x)).collect();
+                let prompt = "Recurring Nightmare (copy): return which creature card?";
+                if let Some(j) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
+                    c = now[j];
+                }
+            }
+            // an opponent's graveyard hate (Tormod's Crypt and the like) gets its answer before the card returns
+            let value = crate::ai::reanimate::bval(g, p, c);
+            if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, value, p)? {
+                return Ok(());
+            }
+            mr::nightmare_resolve(g, p, c)?;
+            Ok(())
+        },
+    )?;
+    Ok(None)
+}
+
+/// Birthing Pod: "{1}{G/P}, {T}, Sacrifice a creature: Search your library for a creature card with mana value equal to 1 plus
+/// the sacrificed creature's mana value, put that card onto the battlefield, then shuffle. Activate only as a sorcery."
+/// The person picks the creature to sacrifice (any creature they control: a token and the commander too), pays {1}{G/P}
+/// with {G} or 2 life (one question, and cancel leaves nothing paid), then taps and sacrifices; the search as it resolves
+/// shows every creature card whose mana value is that creature's plus one (its last known, 0 for a token with no card),
+/// and they may find nothing (CR 701.19b). The shuffle comes after the card enters.
+pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if let Some(why) = legal::sorcery_timing(g, p) {
+        return Ok(Some(why.replace("do that", "activate Birthing Pod")));
+    }
+    if !g.perm(m).on_bf || g.perm(m).owner != p || crate::cardcode::ability_locked(g, m, p) {
+        return Ok(Some("Birthing Pod's ability can't be activated right now.".into()));
+    }
+    if let Some(why) = tap_ok(g, m, true) {
+        return Ok(Some(why));
+    }
+    let fodder: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&x| {
+            let y = g.perm(x);
+            y.on_bf && !y.phased && g.is_creature(x) && !engine::values::no_sac(g, x)
+        })
+        .collect();
+    if fodder.is_empty() {
+        return Ok(Some("You control no creature to sacrifice.".into()));
+    }
+    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1); // Forensic Gadgeteer: {1}{G/P} costs {G/P}
+    if !engine::mana::can_pay_phyrexian(g, p, cost, "G", "G") {
+        return Ok(Some("Can't activate Birthing Pod. {1}{G/P} needs {G} or 2 life, and {1} besides.".into()));
+    }
+    let prompt = "Birthing Pod: sacrifice which creature? (cost)";
+    let Some(f) = cards::pick_perm(g, p, "choose", prompt, &fodder, Some("cancel"))? else {
+        return Ok(None); // nothing has been paid yet
+    };
+    let mv = g.perm(f).cd.map_or(0, |c| g.db.get(c).cmc); // its last known mana value (CR 608.2h)
+    if engine::mana::pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
+        return Ok(None); // cancelled, or the mana is not there: nothing is paid, the creature stays
+    }
+    if !g.perm(f).on_bf {
+        return Ok(None); // it left during the payment: the sacrifice can't be paid, so the ability isn't activated
+    }
+    g.perm_mut(m).tapped = true;
+    zones::die(g, f, "sac")?;
+    crate::glog!(g, "  {} activates Birthing Pod: sacrifices a creature of mana value {}", g.player(p).name, mv);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &format!("search for a creature card with mana value {}", mv + 1),
+        None,
+        None,
+        0.0,
+        |g, _| {
+            let mut cands: Vec<CardId> = vec![];
+            for c in zones::searchable(g, p) {
+                let d = g.db.get(c);
+                if d.creature && d.cmc == mv + 1 && !cands.iter().any(|&x| g.db.get(x).name == d.name) {
+                    cands.push(c);
+                }
+            }
+            cands.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
+            let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
+            let prompt = format!("Birthing Pod: find which creature card with mana value {}?", mv + 1);
+            if !cands.is_empty()
+                && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
+            {
+                let c = cands[k];
+                let lib = &mut g.player_mut(p).library;
+                if let Some(at) = lib.iter().position(|&x| x == c) {
+                    lib.remove(at);
+                    crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
+                    zones::enter(g, p, c, zones::Enter::default())?;
+                }
+            }
+            engine::tutors::shuffle_library(g, p);
             Ok(())
         },
     )?;
@@ -679,6 +831,18 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
             tortured,
         ));
     }
+    if &*d.name == "Recurring Nightmare" {
+        out.push(ability(
+            "Sacrifice a creature, return Recurring Nightmare to its owner's hand: return target creature card from your graveyard to the battlefield (sorcery speed)",
+            nightmare,
+        ));
+    }
+    if &*d.name == "Birthing Pod" && !g.perm(m).neutered {
+        out.push(ability(
+            "{1}{G/P}, {T}, Sacrifice a creature: search for a creature card with mana value 1 more (sorcery speed)",
+            birthing_pod,
+        ));
+    }
     out.extend(loop_abilities(g, p, m));
     // Basalt Monolith + Rings of Brighthearth: the infinite-mana shortcut on each piece
     if matches!(&*d.name, "Basalt Monolith" | "Rings of Brighthearth") && basalt_loop_ready(g, p).is_some() {
@@ -819,6 +983,12 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     if d.tag(Tag::Desert) && &*d.name == "Scavenger Grounds" {
         out.push(ability("{2}, {T}, sacrifice a Desert: exile all graveyards", grounds));
     }
+    if &*d.name == crate::impls::mikaeus_cards::STRONGHOLD && !engine::mana::moon_land(g, l) {
+        out.push(ability(
+            "{1}{B}, {T}: put target creature card from your graveyard on top of your library",
+            stronghold,
+        ));
+    }
     if &*d.name == "Minas Tirith" && !engine::mana::moon_land(g, l) {
         out.push(ability(
             "{1}{W}, {T}: draw a card (only if you attacked with two or more creatures this turn)",
@@ -826,6 +996,68 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
         ));
     }
     out
+}
+
+/// Volrath's Stronghold: {1}{B}, {T}: put target creature card from your graveyard on top of your library. The creature card
+/// is chosen as the ability is activated (cancel: nothing is paid); it must still be in the graveyard as the ability
+/// resolves. A Rings of Brighthearth copy chooses again (cancel keeps the original's target). The AI's use is
+/// `impls::mikaeus_cards::stronghold_options`.
+fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
+    use crate::impls::mikaeus_cards::{stronghold_put, stronghold_targets};
+    if let Some(why) = land_tap_ok(g, l) {
+        return Ok(Some(why));
+    }
+    let cands = stronghold_targets(g, p);
+    if cands.is_empty() {
+        return Ok(Some("You have no creature card in your graveyard.".into()));
+    }
+    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+        return Ok(Some(format!("Can't activate Volrath's Stronghold. {why}")));
+    }
+    let prompt = "Volrath's Stronghold: which creature card goes on top of your library?";
+    let Some(c) = super::gaps_t2::pick_card(g, p, &cands, prompt, Some("cancel"))? else { return Ok(None) };
+    // Rings of Brighthearth: the person says whether to pay {2} for each copy and, as a copy is put on the stack, chooses
+    // its target (CR 707.10c) before anyone has priority on it ("you may choose a new target for the copy")
+    let rings = stack::rings_of(g, p).len();
+    let mut copy_targets: Vec<Option<CardId>> = vec![];
+    let mut auto = None;
+    if rings > 0 {
+        // {1}{B} for the ability and {2} for each copy: from the pool and the untapped sources (Rings' payment taps
+        // them), not the Stronghold itself, which the ability taps
+        g.perm_mut(l).tapped = true;
+        let spare = mana::available(g, p);
+        g.perm_mut(l).tapped = false;
+        let affordable = (spare.saturating_sub(2) / 2).min(rings as u32) as usize;
+        let copy = affordable > 0
+            && super::choices::yes_no(
+                g,
+                p,
+                "Rings of Brighthearth: pay {2} to copy Volrath's Stronghold's ability (you may choose a new target for the copy)?",
+            )?;
+        auto = Some(copy);
+        if copy {
+            let prompt = "Volrath's Stronghold (copy): which creature card goes on top of your library?";
+            for _ in 0..affordable {
+                copy_targets.push(super::gaps_t2::pick_card(g, p, &cands, prompt, Some("keep the target"))?);
+            }
+        }
+    }
+    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold") {
+        return Ok(Some(why));
+    }
+    g.perm_mut(l).tapped = true;
+    crate::glog!(g, "  {} activates Volrath's Stronghold: {} on top of the library", g.player(p).name, name(g, c));
+    let cd = g.perm(l).card();
+    let what = format!("{} on top of the library", name(g, c));
+    let mut copy_targets = copy_targets.into_iter();
+    stack::with_rings_auto(auto, || {
+        stack::ability_run_w(g, p, None, Some(cd), &what, None, None, 0.0, |g, is_copy| {
+            let t = if is_copy { copy_targets.next().flatten().unwrap_or(c) } else { c };
+            stronghold_put(g, p, t);
+            Ok(())
+        })
+    })?;
+    Ok(None)
 }
 
 /// Minas Tirith: {1}{W}, {T}: draw a card. Activate only if you attacked with two or more creatures this turn. Always
