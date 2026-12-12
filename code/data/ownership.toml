@@ -117,6 +117,7 @@ version = 1
 updated = "2026-12-11"
 
 [deck.ulamog]
+# 2026-12-11 (JD, later): Ghost Quarter (`proxy`; it stays in the Karn Reforged deck) out for War Room (`proxy`, PROVISIONAL: JD has not said whether he has a second copy besides the Karn Reforged one).
 # 2026-12-11 (JD): the sheoldred box becomes the ulamog deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
   { card = "All Is Dust", copies = 2 },
@@ -167,7 +168,6 @@ proxy = [
   "Emrakul, the Promised End",
   "Expedition Map",
   "Forsaken Monument",
-  "Ghost Quarter",
   "Gilded Lotus",
   "Grim Monolith",
   "Herald's Horn",
@@ -202,6 +202,7 @@ proxy = [
   "Urza's Mine",
   "Urza's Power Plant",
   "Urza's Tower",
+  "War Room",
   "Wasteland",
   "Worn Powerstone",
 ]
@@ -404,6 +405,7 @@ missing = [
 # 2026-12-09 (JD): Karn, Legacy Reforged: Coalition Relic, Duplicant and Scroll Rack (proxies here) out for Basalt Monolith, Karn Liberated and Rings of Brighthearth. JD owns all three, but the copies are recorded `have` in the Tymna/Esior deck (`tymna_thrasios`) until that list change merges, so they are `proxy` here, PROVISIONAL: flip them to `have` when it merges.
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.scion]
+# 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
 confirmed = "2026-12-09"
 have = [
   "Animate Dead",
@@ -470,6 +472,7 @@ have = [
   "Sulfurous Springs",
   "Summon: Bahamut",
   { card = "Swords to Plowshares", copies = 2 },
+  "Tainted Pact",
   "Talisman of Curiosity",
   "The Theorist, Jace Beleren",
   "The Ur-Dragon",
@@ -483,7 +486,6 @@ proxy = [
   "Ancient Tomb",
   "Arid Mesa",
   "Blightsteel Colossus",
-  "Demonic Tutor",
   "Fierce Guardianship",
   "Flooded Strand",
   "Ganax, Astral Hunter",

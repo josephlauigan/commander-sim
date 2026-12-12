@@ -13,7 +13,6 @@
 1 Cosmic Cube (msh) 312
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
-1 Demonic Tutor (cmm) 150
 1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376

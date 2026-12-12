@@ -472,3 +472,10 @@ JD's decision after asking which of his decks Return to Dust fits (he first chos
 - **To check in the first run:** how often the AI casts Return to Dust and against what, whether {W}{W} is a problem at 16 white land sources, and how the deck fares against destroy wipes without the Coat.
 
 KB: find --name "Return to Dust" --full --legal any; find --name "Mithril Coat" --full --legal any; find --name "Chaos Warp" --full --legal any (data 2026-11-22, roles rules-only; role tags unreviewed).
+
+## 2026-12-11 (later): Demonic Tutor => Tainted Pact (JD's choice, not simulated)
+- **Job:** a tutor to hand for {1}{B}. Same job, mana value 2 for 2: slot for slot. Game Changers 5 to 4 (Demonic Tutor out), one proxy fewer.
+- **Why it works here:** only Forest and Mountain repeat (two of each), so Tainted Pact stops only on those (Opus review 2026-12-11): one particular card 53% to 60%, any one of three about 83%, a Dragon about 99%. Exiled cards are gone for Scion's {2}, Entomb, Reanimate and Tinker; the guide says to ask for a category and stop 25 to 30 cards deep.
+- **What the deck loses:** Demonic Tutor's exile-free exact search; the setup searches (Incubator on turn 2, Tinker plus Blightsteel) now cost library cards. A decking tail exists in long The Theorist games.
+- **Proposed, not made:** Snow-Covered Forest and Snow-Covered Mountain for the two basic pairs (no repeated names, so an exact tutor). Open for JD (ownership, and whether to buy or proxy).
+- **Engine facts (after the verdict):** Tainted Pact is modelled only for the Thassa's Oracle and karn_gilded lines; as a tutor it needs a plan row and AI rules, so a paired sim cannot measure it.

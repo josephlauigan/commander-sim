@@ -7,7 +7,7 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-batt
 ## At a glance
 
 > - **Commander:** Scion of the Ur-Dragon ({W}{U}{B}{R}{G}, 4/4 flier). The Ur-Dragon is a normal card in the 99.
-> - **Bracket:** 4, against Tier 5. Five Game Changers and a mandatory Dragon-token loop.
+> - **Bracket:** 4, against Tier 5. Four Game Changers and a mandatory Dragon-token loop.
 > - **The plan:** reach Scion early with cost reducers, then spend its {2} to bin a Dragon and copy it, or to fill the graveyard
 >   for the return spells. Every Dragon that enters can trigger Terror of the Peaks, Miirym and Lathliss.
 > - **Packages:** cost reducers (Urza's Incubator, Dragonspeaker Shaman, Morophon), reanimation (Entomb, Reanimate, Animate
@@ -194,6 +194,15 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   Reanimate, Animate Dead, Sneak Attack, Entomb, Fierce Guardianship or Urza's Incubator, not only Dragons.
   - ⚠️ **The random discard is a cost.** The found card is already in hand: with no other card, it discards what it found.
     Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Dragon is a reanimation target.
+- **Tainted Pact** ({1}{B}, instant): exile cards from the top of the library one at a time; you may put one into hand unless it has the
+  same name as a card already exiled this way, and you must stop with nothing if a second card of the same name is exiled. Only
+  Forest and Mountain repeat in this list (two of each), so it is close to a tutor: it finds one card in the list about 53% to 60% of
+  the time, any one of three about 83%, and a Dragon almost always.
+  - ⚠️ **Every card you pass is exiled for good.** Ask for a category, not one card (a cost reducer, a return spell, a protection spell,
+    a Dragon); stop 25 to 30 cards deep; never cast it for a card that is not in the library. Scion's {2}, Entomb, Reanimate and Tinker
+    need those cards in the library: bin the Dragons you cannot lose with Scion's {2} or Entomb first. With The Theorist in play, keep
+    the search short: the library runs out.
+  - **At instant speed:** find Fierce Guardianship in response to a wipe, or search at an opponent's end step.
 
 ### Game plan
 
@@ -212,18 +221,18 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
   past the fourth, the seven-drops, then situational answers.
 - **Only seven-drops goes back,** even with mana.
 - **Mox Tantalite:** suspend it turn 1; do not count it before turn 4.
-- **A tutor (Demonic Tutor, Gamble) and two mana sources is a keep.**
+- **A tutor (Gamble, Tainted Pact) and two mana sources is a keep.**
 - **Return spells with no way to bin a Dragon are weak** (Entomb finds one for {B}; Scion's {2} needs Scion out). Count black
   sources (Delver {3}{B}{B}, Ancient Brass Dragon {5}{B}{B}).
 
 ### What to tutor for
 
-- **Seven mana and no Dragon:** Terror of the Peaks or Goldspan Dragon, with Demonic Tutor or Gamble.
+- **Seven mana and no Dragon:** Terror of the Peaks or Goldspan Dragon, with Gamble or Tainted Pact.
 - **Opponent holds a destroy or damage wipe:** Call the Spirit Dragons (same tutors), before the wipe.
 - **Opponent about to wipe:** Fierce Guardianship, with Gamble (three or more other cards in hand, since it discards at random); hold it.
 - **Scion out and a return spell in hand:** the Dragon to return (Terror of the Peaks, Thundermaw Hellkite, Goldspan Dragon, or
   The Ur-Dragon with Animate Dead), via Scion's {2} (Dragons only) or Entomb (any card).
-- **A Dragon in hand and no return spell:** Reanimate or Animate Dead, with Gamble or Demonic Tutor.
+- **A Dragon in hand and no return spell:** Reanimate or Animate Dead, with Gamble or Tainted Pact.
 - **A creature with the table's best card:** Swords to Plowshares, Path to Exile or Chaos Warp, with any tutor.
 
 ### Interaction
@@ -271,8 +280,8 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 ## Bracket and Rule 0
 
-- **Game Changers (5):** Ancient Tomb, Demonic Tutor, Field of the Dead, Fierce Guardianship, Gamble
-- **Disclose:** the Dockside Extortionist, Mana Crypt and Tinker ban waivers, and the mandatory Dragon-token loop.
+- **Game Changers (4):** Ancient Tomb, Field of the Dead, Fierce Guardianship, Gamble
+- **Disclose:** the Dockside Extortionist, Mana Crypt and Tinker ban waivers, the mandatory Dragon-token loop, and Tainted Pact as a near-tutor (only Forest and Mountain repeat, so it stops only on those).
 - **Buys:** none; every card not owned is proxied.
 
 ### Deployment, copies and token engines
@@ -301,9 +310,9 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Enchantments (6).** Animate Dead, Call the Spirit Dragons, Elven Chorus, Leyline of the Guildpact, Rhythm of the Wild, Sneak Attack
 
-**Instants (6).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares
+**Instants (7).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares, Tainted Pact
 
-**Sorceries (7).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Demonic Tutor, Gamble, Nibelheim Aflame, Reanimate, Tinker
+**Sorceries (6).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Gamble, Nibelheim Aflame, Reanimate, Tinker
 
 **Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 2 Forest, 1 Island, 2 Mountain, 1 Plains, 1 Swamp
 
@@ -327,7 +336,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Cosmic Cube
 1 Crux of Fate
 1 Delighted Halfling
-1 Demonic Tutor
 1 Dockside Extortionist
 1 Draconic Visitor
 1 Dragonlord Dromoka
@@ -393,6 +401,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Sulfurous Springs
 1 Summon: Bahamut
 1 Swords to Plowshares
+1 Tainted Pact
 1 Talisman of Curiosity
 1 Temple of the Dragon Queen
 1 Terror of the Peaks
