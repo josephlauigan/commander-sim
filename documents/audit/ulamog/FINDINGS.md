@@ -29,3 +29,9 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ## Limits and open items
 - No plan file (`code/data/plans/ulamog.toml`) yet; engine work comes later (Commit C).
 - Ownership is PROVISIONAL and unconfirmed (JD has not confirmed the section).
+
+## 2026-12-11 (later): Ghost Quarter => War Room (JD's choice, not simulated)
+- **Job:** a colourless utility land, land for land. War Room draws a card for {3} and {T}, at no life (the commander is colourless); Ghost Quarter was a land-destruction land.
+- **What the deck loses:** the third land-destruction land (Strip Mine and Wasteland remain); the clean answer to a nonbasic utility land that costs no life.
+- **Ownership:** War Room recorded `proxy`, PROVISIONAL (it is also in the Karn Reforged list; JD has not said whether this is a second copy).
+- **Engine facts (after the verdict):** War Room is Full ({3},{T}, life = commander colours, draw).
