@@ -11,7 +11,7 @@ use sim_core::engine::{pool::Kind, stack};
 use std::sync::Arc;
 
 fn game() -> Game {
-    let mut g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let mut g = table(&["thraximundar", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
