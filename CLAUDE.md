@@ -165,17 +165,18 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
 also exported to `code/data/decks.json`). The eight live decks:
-- sheoldred t3-t4 (band 2);
-- emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` until 12/05 and `marchesa` until 12/03, and `--deck thraximundar` and `--deck marchesa` are now refused);
+- ulamog t4-t5 (Ulamog, the Infinite Gyre colourless Eldrazi ramp list, registered 2026-12-11);
+- emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` 12/03-12/05 and `marchesa` until 12/03, and `--deck marchesa` is now refused);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
-- karn_gilded t4-t5;
+- thraximundar t3-t4 (Thraximundar Grixis edicts list, Bracket 3, registered 2026-12-11; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck);
 - karn_reforged t4-t5;
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
-- gix t4-t5 (Gix discard engine with evasive backup, registered 12/01).
+- mikaeus t4-t5 (Bontu the Glorified mono-black sacrifice and drain list, registered 2026-12-11; Mikaeus, the Unhallowed was its commander until the same day and is in the 99).
 
 Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
+- sheoldred was t3-t4 (band 2), gix was t4-t5 (registered 12/01) and karn_gilded was t4-t5: all three retired 2026-12-11 (JD; the four-deck reshuffle; their lists remain as test seats);
 - yshtola was t5 (band 1);
 - arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` are now refused; the key itself was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`, and `--deck arzakon` gets only the generic unknown-deck error);
 - yoshimaru was t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaced thrasios);
@@ -214,7 +215,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Yoshimaru/Tymna is W/B; Sheoldred is mono-B).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Thraximundar is U/B/R; Ulamog and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

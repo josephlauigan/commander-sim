@@ -13,13 +13,17 @@ use std::fs;
 /// the deck's cards (commanders included): decks.json, or for a retired deck its import list
 fn deck_cards(key: &str, retired: bool) -> BTreeSet<String> {
     if retired {
-        // the retired guides of the `thrasios`, `cloud`, `yshtola` and `yoshimaru` keys have their own file names
+        // the retired guides of the `thrasios`, `cloud`, `yshtola`, `yoshimaru`, `sheoldred`, `gix` and `karn_gilded`
+        // keys have their own file names
         let file = match key {
             "tymna_thrasios_retired" => "tymna-thrasios-artifact-combo",
             "thrasios" => "tymna-thrasios-doomsday",
             "cloud" => "cloud-midgar-equipment",
             "yshtola" => "yshtola-esper-drain",
             "yoshimaru" => "yoshimaru-tymna-blink",
+            "sheoldred" => "sheoldred_drain",
+            "gix" => "gix_discard",
+            "karn_gilded" => "karn_gilded_artifacts",
             _ => key,
         };
         let p = sim_core::layout::decklists(&sim_core::layout::code_root_of_data(&data_dir()))

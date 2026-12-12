@@ -272,17 +272,20 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &["emet_selch: Hazel's Nocturne"];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
+    "thraximundar: Chainer's Edict", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): resolves without asking the person for the target player; cause not investigated, open for JD (not accepted).
+    "thraximundar: Cornered by Black Mages", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): Partial: resolves without asking the person for the target opponent; cause not investigated, open for JD (not accepted).
+    "thraximundar: Diabolic Edict", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): resolves without asking the person for the target player; cause not investigated, open for JD (not accepted).
+    "ulamog: Thought-Knot Seer", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its enters trigger (reveal an opponent's hand, exile a nonland card from it) is unparsed, so the person is asked neither the opponent nor the card; cause not investigated, open for JD (not accepted).
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "emet_selch: Drown in the Loch", // Unmodeled since the 2026-12-07 override: the card has no effect, so no mode or target is asked of a person until its engine work (CM-drown).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
-    "sheoldred: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
-    "sheoldred: Undying Malice", // Unmodeled: its return-on-death effect and target choice are unparsed.
+    "mikaeus: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
 ];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "karn_reforged: Eye of Ugin",
+        "ulamog: Eye of Ugin",
         "the search is an activated ability, not an enter effect, and the card is not modelled yet (the Karn engine work adds the tutor and its person path)",
     ),
     (
@@ -298,7 +301,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
     (
-        "sheoldred: Mithril Coat",
+        "ulamog: Mithril Coat",
         "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
 ];

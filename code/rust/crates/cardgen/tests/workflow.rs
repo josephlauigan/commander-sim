@@ -314,12 +314,12 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
         [
             ("emet_selch", "commander"),
             ("emiel", "commander"),
-            ("gix", "commander"),
-            ("karn_gilded", "commander"),
             ("karn_reforged", "commander"),
+            ("mikaeus", "commander"),
             ("scion", "commander"),
-            ("sheoldred", "commander"),
-            ("tymna_esior", "commander")
+            ("thraximundar", "commander"),
+            ("tymna_esior", "commander"),
+            ("ulamog", "commander")
         ]
     );
 }

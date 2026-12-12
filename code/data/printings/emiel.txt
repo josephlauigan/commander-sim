@@ -1,10 +1,10 @@
-1 Akroma's Will (soa) 1
-1 Arcane Signet (slz) 336
+1 Akroma's Will (soa) 66
 1 Aura Shards (inv) 233
 1 Austere Command (spg) 160
 1 Awakening Zone (roe) 176
 1 Badgermole Cub (tla) 167
 1 Birds of Paradise (dmr) 439
+1 Birthing Pod (nph) 104
 1 Black Panther, Wakandan King (mar) 87
 1 Bloom Tender (ecl) 390
 1 Boseiju, Who Endures (neo) 412
@@ -37,7 +37,6 @@
 1 Generous Gift (cmr) 620
 1 Genesis Hydra (otc) 193
 1 Grand Abolisher (cmm) 625
-1 Green Sun's Zenith (2x2) 150
 1 Guardian Project (rvr) 433
 1 Hardbristle Bandit (otj) 168
 1 Heroic Intervention (sld) 1872
@@ -49,6 +48,7 @@
 1 Overwhelming Stampede (m11) 189
 1 Parallel Lives (wot) 83
 1 Path of Ancestry (brc) 192
+1 Path to Exile (cmm) 626
 12 Plains (3ed) 293
 1 Prayer of Binding (dmu) 28
 1 Priest of Titania (mh3) 286
@@ -61,12 +61,12 @@
 1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
-1 Swords to Plowshares (sld) 1627
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
 1 Teferi's Protection (2x2) 32
 1 Temple Garden (trk) 301
 1 Thalia, the Survivor (fra) 205
+1 The Mind Stone (msh) 21
 1 Tireless Tracker (inr) 318
 1 Topiary Lecturer (sos) 165
 1 Trostani, Selesnya's Voice (sld) 2429

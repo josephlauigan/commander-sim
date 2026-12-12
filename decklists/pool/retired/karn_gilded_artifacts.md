@@ -1,5 +1,8 @@
 # Karn, Gilded Guardian — Artifacts, Blink and Mill
 
+**Retired 2026-12-11 (JD).** The deck is dismantled in the four-deck reshuffle: the Karn, Gilded Guardian box became the Thraximundar deck (`decklists/JD/thraximundar_edicts.md`); 17 of its owned cards went into the Emiel, Scion and Tymna/Esior decks as replacements for proxies. This guide moved here from `decklists/JD/` on 2026-12-11. The `karn_gilded` key left the simulator and practice catalog the same day and stays only as a testkit seat of its card code and deck AI (`testkit::retired_decks`), seated with this guide's Import list, which is the deck's last list in `data/decks.json` order (name, identity and card order kept: the tests read it with `include_str!`, so editing or moving this file changes or breaks them). Findings: `documents/audit/retired/karn_gilded/FINDINGS.md`; plan file `data/plans/karn_gilded.toml` (`retired = true`).
+
+
 A five-colour artifact deck that turns Karn's enters-the-battlefield draws into opposing library depletion.
 
 ---
@@ -454,6 +457,7 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Imperial Seal
 1 Infinite Guideline Station
 1 Iron Man, Armored Avenger
+4 Island
 1 Jace, Wielder of Mysteries
 1 Jace, the Mind Sculptor
 1 Jidoor, Aristocratic Capital // Overture
@@ -467,11 +471,13 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Mana Confluence
 1 Marsh Flats
 1 Mistrise Village
+1 Mountain
 1 Mystical Tutor
 1 Orcish Bowmasters
 1 Path of Ancestry
 1 Path to Exile
 1 Phyrexian Metamorph
+3 Plains
 1 Polluted Delta
 1 Psychic Corrosion
 1 Raffine's Tower
@@ -489,6 +495,7 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Sphinx's Tutelage
 1 Spire of Industry
 1 Stroke of Genius
+2 Swamp
 1 Swords to Plowshares
 1 Teferi's Protection
 1 Teferi's Tutelage
@@ -507,8 +514,4 @@ replacements and the self-deck backup with Demonic Consultation.
 1 Wrath of God
 1 Yoshimaru, Ever Faithful
 1 Zagoth Triome
-4 Island
-1 Mountain
-3 Plains
-2 Swamp
 ```

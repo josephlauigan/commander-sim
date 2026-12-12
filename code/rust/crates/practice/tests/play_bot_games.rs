@@ -151,20 +151,20 @@ fn play(deck: &str, tier: &str, seed: u64) {
 }
 
 #[test]
-fn sheoldred_t3() {
-    play("sheoldred", "t3", 1);
+fn emet_selch_t3() {
+    play("emet_selch", "t3", 1);
 }
 #[test]
 fn urdragon_t5() {
     play("scion", "t5", 1);
 }
 #[test]
-fn karn_gilded_t3() {
-    play("karn_gilded", "t3", 1);
+fn karn_reforged_t3() {
+    play("karn_reforged", "t3", 1);
 }
 #[test]
-fn sheoldred_t4() {
-    play("sheoldred", "t4", 2);
+fn emet_selch_t4() {
+    play("emet_selch", "t4", 2);
 }
 // The decks the bot games didn't cover (2026-11-04): each on one of its own tiers (`data/my_decks.toml`)
 #[test]
@@ -172,10 +172,10 @@ fn thanos_t5() {
     play("tymna_esior", "t5", 1);
 }
 #[test]
-fn karn_gilded_t4() {
-    play("karn_gilded", "t4", 1);
+fn karn_reforged_t4() {
+    play("karn_reforged", "t4", 1);
 }
 #[test]
-fn karn_gilded_t6() {
-    play("karn_gilded", "t6", 1);
+fn karn_reforged_t6() {
+    play("karn_reforged", "t6", 1);
 }

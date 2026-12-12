@@ -7280,6 +7280,53 @@
    "spell_prio": false
   },
   {
+   "name": "Artisan of Kozilek",
+   "types": "C",
+   "generic": 9,
+   "pips": "",
+   "tags": {
+    "pow": "10",
+    "tgh": "9",
+    "bomb": "9"
+   },
+   "pow": 10,
+   "tgh": 9,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "annihilator"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, you may return target creature card from your graveyard to the battlefield.",
+    "Annihilator 2"
+   ],
+   "derived": {
+    "cmc": 9,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Arwen's Gift",
    "types": "S",
    "generic": 3,
@@ -16628,7 +16675,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -25863,6 +25910,50 @@
    "spell_prio": false
   },
   {
+   "name": "Conduit of Ruin",
+   "types": "C",
+   "generic": 6,
+   "pips": "",
+   "tags": {
+    "pow": "5",
+    "bomb": "5",
+    "tut": "cre"
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "The first creature spell you cast each turn costs {2} less to cast."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Conduit of Worlds",
    "types": "A",
    "generic": 2,
@@ -26853,6 +26944,58 @@
     "instant": false,
     "sorcery": false,
     "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Cornered by Black Mages",
+   "types": "S",
+   "generic": 1,
+   "pips": "BB",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "sacrifice",
+       "who": "target_opponent",
+       "filter": {
+        "type": "creature"
+       },
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\""
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
    },
    "phyrexian": "",
    "hybrid": [],
@@ -30686,6 +30829,53 @@
    "spell_prio": false
   },
   {
+   "name": "Darksteel Colossus",
+   "types": "AC",
+   "generic": 11,
+   "pips": "",
+   "tags": {
+    "pow": "11",
+    "bomb": "9",
+    "trample": true
+   },
+   "pow": 11,
+   "tgh": 11,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "indestructible",
+    "trample"
+   ],
+   "subtypes": [
+    "golem"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "If ~ would be put into a graveyard from anywhere, reveal ~ and shuffle it into its owner's library instead."
+   ],
+   "derived": {
+    "cmc": 11,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Darksteel Forge",
    "types": "A",
    "generic": 9,
@@ -33563,6 +33753,49 @@
    "python_hooks": [
     "land_options"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Desolation Twin",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "pow": "10",
+    "bomb": "9",
+    "tok": "1",
+    "tokp": "10"
+   },
+   "pow": 10,
+   "tgh": 10,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -36885,6 +37118,68 @@
    "spell_prio": false
   },
   {
+   "name": "Dragonlord Kolaghan",
+   "types": "C",
+   "generic": 4,
+   "pips": "BR",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "5",
+    "bomb": "6",
+    "fly": true,
+    "haste": true
+   },
+   "pow": 6,
+   "tgh": 5,
+   "bomb": 6,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "keyword",
+     "keyword": "haste",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": true
+     }
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "flying",
+    "haste"
+   ],
+   "subtypes": [
+    "dragon",
+    "elder"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BR",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Whenever an opponent casts a creature or planeswalker spell with the same name as a card in their graveyard, that player loses 10 life."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Dragonlord Ojutai",
    "types": "C",
    "generic": 3,
@@ -40083,6 +40378,45 @@
    "spell_prio": false
   },
   {
+   "name": "Eldrazi Temple",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "amt": "2",
+    "c": "C"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Eldritch Evolution",
    "types": "S",
    "generic": 1,
@@ -43059,6 +43393,84 @@
    "spell_prio": false
   },
   {
+   "name": "Endbringer",
+   "types": "C",
+   "generic": 6,
+   "pips": "",
+   "tags": {
+    "pow": "5",
+    "bomb": "5"
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "damage",
+       "n": 1,
+       "to": {
+        "sel": "any_target"
+       }
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    },
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "2",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Untap ~ during each other player's untap step.",
+    "{C}, {T}: Target creature can't attack or block this turn."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Endless Atlas",
    "types": "A",
    "generic": 2,
@@ -45093,6 +45505,44 @@
     "instant": false,
     "sorcery": false,
     "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Exhume",
+   "types": "S",
+   "generic": 1,
+   "pips": "B",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Each player puts a creature card from their graveyard onto the battlefield."
+   ],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
    },
    "phyrexian": "",
    "hybrid": [],
@@ -51549,6 +51999,60 @@
     "cmc": 1,
     "land": false,
     "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Forsaken Monument",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "anthem",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": false,
+      "subtype": "colorless"
+     },
+     "pow": 2,
+     "tgh": 2
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Whenever you tap a permanent for {C}, add an additional {C}.",
+    "Whenever you cast a colorless spell, you gain 2 life."
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
     "instant": false,
     "sorcery": false,
     "perm": true
@@ -70108,6 +70612,52 @@
    "spell_prio": false
   },
   {
+   "name": "It That Betrays",
+   "types": "C",
+   "generic": 12,
+   "pips": "",
+   "tags": {
+    "pow": "11",
+    "bomb": "9"
+   },
+   "pow": 11,
+   "tgh": 11,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "annihilator"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Annihilator 2",
+    "Whenever an opponent sacrifices a nontoken permanent, put that card onto the battlefield under your control."
+   ],
+   "derived": {
+    "cmc": 12,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Ixhel, Scion of Atraxa",
    "types": "C",
    "generic": 1,
@@ -75924,6 +76474,53 @@
     "When you cast ~, draw four cards.",
     "Annihilator 4",
     "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
+   ],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Kozilek, the Great Distortion",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "12",
+    "bomb": "9",
+    "ctr": "any"
+   },
+   "pow": 12,
+   "tgh": 12,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "menace"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, if you have fewer than seven cards in hand, draw cards equal to the difference."
    ],
    "derived": {
     "cmc": 10,
@@ -84581,6 +85178,49 @@
    "spell_prio": false
   },
   {
+   "name": "Matter Reshaper",
+   "types": "C",
+   "generic": 3,
+   "pips": "",
+   "tags": {
+    "pow": "3",
+    "tgh": "2"
+   },
+   "pow": 3,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When ~ dies, reveal the top card of your library. You may put that card onto the battlefield if it's a permanent card with mana value 3 or less. Otherwise, put that card into your hand."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Matterbending Mage",
    "types": "C",
    "generic": 2,
@@ -86626,6 +87266,44 @@
     "resolve"
    ],
    "spell_prio": true
+  },
+  {
+   "name": "Mind's Eye",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Whenever an opponent draws a card, you may pay {1}. If you do, draw a card."
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
   },
   {
    "name": "Mindblade Render",
@@ -94812,6 +95490,50 @@
     "etb",
     "leaves"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Oblivion Sower",
+   "types": "C",
+   "generic": 6,
+   "pips": "",
+   "tags": {
+    "pow": "5",
+    "tgh": "8",
+    "bomb": "5"
+   },
+   "pow": 5,
+   "tgh": 8,
+   "bomb": 5,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -107472,6 +108194,54 @@
     "instant": true,
     "sorcery": false,
     "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Reality Smasher",
+   "types": "C",
+   "generic": 5,
+   "pips": "",
+   "tags": {
+    "pow": "5",
+    "bomb": "5",
+    "haste": true,
+    "trample": true
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "haste",
+    "trample"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Whenever ~ becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card."
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
    },
    "phyrexian": "",
    "hybrid": [],
@@ -120723,6 +121493,45 @@
    "spell_prio": false
   },
   {
+   "name": "Shrine of the Forsaken Gods",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "amt": "2",
+    "c": "C"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Siege-Gang Commander",
    "types": "C",
    "generic": 3,
@@ -125977,6 +126786,79 @@
    "unparsed": [],
    "derived": {
     "cmc": 5,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Spawnsire of Ulamog",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "pow": "7",
+    "tgh": "11",
+    "bomb": "7"
+   },
+   "pow": 7,
+   "tgh": 11,
+   "bomb": 7,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "4"
+     },
+     "effects": [
+      {
+       "do": "token",
+       "n": 2,
+       "pow": 0,
+       "tgh": 1,
+       "keywords": [],
+       "attacking": false,
+       "warrior": false,
+       "types": [
+        "eldrazi",
+        "spawn"
+       ],
+       "color": ""
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "annihilator"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Annihilator 1",
+    "{4}: Create two 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"   [partly: they have \"sacrifice this token: add {c}.\"]",
+    "{20}: Cast any number of Eldrazi spells from among cards you own outside the game without paying their mana costs."
+   ],
+   "derived": {
+    "cmc": 10,
     "land": false,
     "creature": true,
     "instant": false,
@@ -140589,6 +141471,49 @@
    "spell_prio": false
   },
   {
+   "name": "Thought-Knot Seer",
+   "types": "C",
+   "generic": 4,
+   "pips": "",
+   "tags": {
+    "pow": "4"
+   },
+   "pow": 4,
+   "tgh": 4,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When ~ enters, target opponent reveals their hand. You choose a nonland card from it and exile that card.",
+    "When ~ leaves the battlefield, target opponent draws a card."
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Thoughtcast",
    "types": "S",
    "generic": 4,
@@ -145756,6 +146681,49 @@
    "spell_prio": false
   },
   {
+   "name": "Ugin's Labyrinth",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "C"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "imprint"
+   ],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Imprint — When ~ enters, you may exile a colorless card with mana value 7 or greater from your hand.",
+    "{T}: Return the exiled card to its owner's hand."
+   ],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Ugin, the Ineffable",
    "types": "P",
    "generic": 6,
@@ -145835,6 +146803,168 @@
    "python_hooks": [
     "options"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Ulamog's Crusher",
+   "types": "C",
+   "generic": 8,
+   "pips": "",
+   "tags": {
+    "pow": "8",
+    "bomb": "8"
+   },
+   "pow": 8,
+   "tgh": 8,
+   "bomb": 8,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "annihilator"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Annihilator 2",
+    "This creature attacks each combat if able."
+   ],
+   "derived": {
+    "cmc": 8,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Ulamog's Dreadsire",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "pow": "10",
+    "bomb": "9",
+    "vig": true
+   },
+   "pow": 10,
+   "tgh": 10,
+   "bomb": 9,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "token",
+       "n": 1,
+       "pow": 10,
+       "tgh": 10,
+       "keywords": [],
+       "attacking": false,
+       "warrior": false,
+       "types": [
+        "eldrazi"
+       ],
+       "color": ""
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "vigilance",
+    "ward"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Ulamog, the Ceaseless Hunger",
+   "types": "C",
+   "generic": 10,
+   "pips": "",
+   "tags": {
+    "leg": true,
+    "pow": "10",
+    "bomb": "9"
+   },
+   "pow": 10,
+   "tgh": 10,
+   "bomb": 9,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "indestructible"
+   ],
+   "subtypes": [
+    "eldrazi"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When you cast ~, exile two target permanents.",
+    "Whenever ~ attacks, defending player exiles the top twenty cards of their library."
+   ],
+   "derived": {
+    "cmc": 10,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -147789,6 +148919,44 @@
     "cmc": 2,
     "land": false,
     "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Ur-Golem's Eye",
+   "types": "A",
+   "generic": 4,
+   "pips": "",
+   "tags": {
+    "rock": "2:C"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": false,
     "instant": false,
     "sorcery": false,
     "perm": true
@@ -153383,6 +154551,96 @@
     "instant": false,
     "sorcery": false,
     "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Warping Wail",
+   "types": "I",
+   "generic": 2,
+   "pips": "",
+   "tags": {
+    "rem": "exile",
+    "tgt": "c",
+    "ctr": "ise"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "modal",
+       "choose": 1,
+       "modes": [
+        [
+         {
+          "do": "exile",
+          "what": {
+           "sel": "target",
+           "filter": {
+            "type": "creature"
+           },
+           "upto": false
+          }
+         }
+        ],
+        [
+         {
+          "do": "counter_spell",
+          "filter": {
+           "type": "instant_or_sorcery"
+          }
+         }
+        ],
+        [
+         {
+          "do": "token",
+          "n": 1,
+          "pow": 1,
+          "tgh": 1,
+          "keywords": [],
+          "attacking": false,
+          "warrior": false,
+          "types": [
+           "eldrazi",
+           "scion"
+          ],
+          "color": ""
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "• it has \"sacrifice this token: add {c}.\""
+   ],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
    },
    "phyrexian": "",
    "hybrid": [],

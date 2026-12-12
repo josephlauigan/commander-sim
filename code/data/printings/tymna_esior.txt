@@ -1,9 +1,7 @@
-1 Adarkar Wastes (dmu) 377
 1 Arcane Signet (cmr) 297
 1 Archangel of Thune (sld) 2430
 1 Archon of Sun's Grace (pthb) 3p
 1 Baleful Strix (blc) 86
-1 Bloodthirsty Conqueror (fdn) 318
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202
@@ -22,19 +20,22 @@
 1 Donate (uds) 31
 1 Doomwake Giant (jou) 66
 1 Dovin's Veto (p30a) 27
+1 Elesh Norn, Mother of Machines (one) 416
 1 Elspeth Conquers Death (plst) THB-13
 1 Enduring Innocence (dsk) 6
 1 Enlightened Tutor (dmr) 412
 1 Entomb (mp2) 23
 1 Ephemerate (sta) 5
 1 Esior, Wardwing Familiar (cmr) 557
+1 Esper Sentinel (mh2) 328
 1 Exotic Orchard (ltc) 307
-1 Felidar Retreat (znr) 292
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
 1 Force of Negation (2x2) 346
 1 Force of Will (dmr) 418
 1 Gifts Ungiven (2x2) 347
+1 Glacial Fortress (msc) 248
+1 Gleaming Splendor (hob) 239
 1 Grand Abolisher (cmm) 625
 1 Grim Tutor (m21) 315
 1 Hall of Heliod's Generosity (h1r) 39
@@ -63,13 +64,11 @@
 1 Restoration Angel (khc) 31
 1 Resurgent Belief (mh2) 443
 1 Return to Dust (slz) 8
-1 Rhystic Study (wot) 71
 1 Ripples of Undeath (mh3) 455
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
 1 Silence (sld) 7003
-1 Skyclave Apparition (soc) 173
-1 Smothering Tithe (cmm) 57
+1 Skyclave Apparition (blc) 154
 1 Sol Ring (sld) 2093
 1 Solitude (h2r) 3
 1 Spire of Industry (drc) 172
@@ -79,8 +78,9 @@
 1 Swords to Plowshares (ice) 54
 1 Talisman of Dominance (drc) 141
 1 Talisman of Hierarchy (h1r) 36
-1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (mar) 51
+1 Teferi, Time Raveler (sld) 252
+1 Teleportation Circle (afr) 39
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90

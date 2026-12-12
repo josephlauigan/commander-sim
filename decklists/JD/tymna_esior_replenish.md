@@ -7,7 +7,7 @@ A W/U/B partner deck for four-player, 40-life Commander that fills its graveyard
 ## At a glance
 
 > - **Commanders:** Tymna the Weaver ({1}{W}{B}, lifelink) and Esior, Wardwing Familiar ({1}{U}, 1/3 flier), partners; W/U/B together.
-> - **Bracket:** four-seat Commander at 40 life; 16 Game Changers: Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Fierce Guardianship, Force of Will, Gifts Ungiven, Imperial Seal, Mana Vault, Mystical Tutor, Orcish Bowmasters, Rhystic Study, Smothering Tithe, Teferi's Protection, The One Ring, Vampiric Tutor.
+> - **Bracket:** four-seat Commander at 40 life; 14 Game Changers: Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Fierce Guardianship, Force of Will, Gifts Ungiven, Imperial Seal, Mana Vault, Mystical Tutor, Orcish Bowmasters, Teferi's Protection, The One Ring, Vampiric Tutor.
 > - **The plan:** fill the graveyard with enchantments (Sagas, self-mill, fillers), then return them with Replenish and Resurgent Belief (all at once) and Starfield of Nyx (one each upkeep). Each enchantment that returns triggers the payoffs.
 > - **The finish:** Test of Endurance wins at your upkeep with 50 or more life. Illusions of Grandeur gives +20, Donate hands it to an opponent, and Teferi's Protection holds your life total and phases your board out.
 > - **The backup:** an independent midrange package (fliers, removal, counters, board-making enchantments) needs no graveyard, so the deck always has a play.
@@ -23,13 +23,13 @@ A W/U/B partner deck for four-player, 40-life Commander that fills its graveyard
 
 **Commanders.** Esior is a two-mana 1/3 flier that makes opposing spells aimed at your commanders cost {3} more; while a commander of yours is on the battlefield, Fierce Guardianship is free. Tymna is a lifelink body that draws you cards after combat.
 
-**Enchantments and Replenish.** 27 cards in the deck are enchantments (20 plain enchantments and 7 enchantment creatures). Sagas that finish and are sacrificed (The Eldest Reborn, Elspeth Conquers Death, The Cruelty of Gix, Tymaret Calls the Dead, Three Blind Mice), self-mill (Ripples of Undeath, Cemetery Tampering, Overlord of the Balemurk, Court of Cunning, Polluted Cistern) and fillers (Entomb, Unmarked Grave, Overlord of the Floodpits, which discards) put them in the graveyard. Replenish ({3}{W}) returns every enchantment card at once; Resurgent Belief (suspend {1}{W}) does the same two upkeeps later; Starfield of Nyx returns one each upkeep. Each enchantment that returns triggers Underworld Coinsmith, Archon of Sun's Grace and Doomwake Giant, Leyline of Hope and Archangel of Thune make the life count, and a returned Saga gets a lore counter, so its chapter I triggers again.
+**Enchantments and Replenish.** 26 cards in the deck are enchantments (19 plain enchantments and 7 enchantment creatures). Sagas that finish and are sacrificed (The Eldest Reborn, Elspeth Conquers Death, The Cruelty of Gix, Tymaret Calls the Dead, Three Blind Mice), self-mill (Ripples of Undeath, Cemetery Tampering, Overlord of the Balemurk, Court of Cunning, Polluted Cistern) and fillers (Entomb, Unmarked Grave, Overlord of the Floodpits, which discards) put them in the graveyard. Replenish ({3}{W}) returns every enchantment card at once; Resurgent Belief (suspend {1}{W}) does the same two upkeeps later; Starfield of Nyx returns one each upkeep. Each enchantment that returns triggers Underworld Coinsmith, Archon of Sun's Grace and Doomwake Giant, Leyline of Hope and Archangel of Thune make the life count, and a returned Saga gets a lore counter, so its chapter I triggers again.
 
-**The finish.** Test of Endurance wins at your upkeep with 50 or more life. Illusions of Grandeur gives +20 life when it enters; Donate hands it to an opponent so the 20 life lost when it leaves is theirs; Teferi's Protection, cast in your end step, stops your life total from changing and phases your board out until just before your upkeep. Archangel of Thune, Bloodthirsty Conqueror, Underworld Coinsmith, Archon of Sun's Grace and Leyline of Hope add life along the way; Polluted Cistern drains opponents, and Bloodthirsty Conqueror turns each point they lose into life for you.
+**The finish.** Test of Endurance wins at your upkeep with 50 or more life. Illusions of Grandeur gives +20 life when it enters; Donate hands it to an opponent so the 20 life lost when it leaves is theirs; Teferi's Protection, cast in your end step, stops your life total from changing and phases your board out until just before your upkeep. Archangel of Thune, Underworld Coinsmith, Archon of Sun's Grace and Leyline of Hope add life along the way, and Polluted Cistern drains opponents.
 
-**Independent midrange.** Restoration Angel, Skyclave Apparition, Solitude, Baleful Strix, Orcish Bowmasters, Archangel of Thune and Bloodthirsty Conqueror, with the board-making enchantments (Court of Grace, Felidar Retreat, the Overlords, Enduring Innocence, Spirited Companion), need no graveyard and no enchantment on the table. Flying creatures (Esior, the Angels, Baleful Strix) get combat damage through to an opponent, which turns on Tymna's draw.
+**Independent midrange.** Restoration Angel, Skyclave Apparition, Solitude, Baleful Strix, Orcish Bowmasters, Archangel of Thune and Elesh Norn, Mother of Machines (our enters triggers happen twice and the table's do not happen), with the board-making enchantments (Court of Grace, Teleportation Circle, the Overlords, Enduring Innocence, Spirited Companion), need no graveyard and no enchantment on the table. Flying creatures (Esior, the Angels, Baleful Strix) get combat damage through to an opponent, which turns on Tymna's draw.
 
-**Protection.** Counterspell, Force of Will, Force of Negation, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Teferi, Time Raveler and Ephemerate protect the sorcery-speed Replenish turn; Swords to Plowshares, Return to Dust, Cyclonic Rift, Mystic Remora and Rhystic Study answer and tax the table.
+**Protection.** Counterspell, Force of Will, Force of Negation, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Teferi, Time Raveler and Ephemerate protect the sorcery-speed Replenish turn; Swords to Plowshares, Return to Dust, Cyclonic Rift, Mystic Remora and Mystic Remora and Esper Sentinel answer and tax the table.
 
 ### The commanders
 
@@ -49,14 +49,14 @@ Both commanders have partner and start in the command zone. Each costs {2} more 
 
 - **Graveyard fuel, Sagas** (goal: enchantment cards in the graveyard that also do something on the way). The Eldest Reborn (each opponent sacrifices a creature or planeswalker, discards, then you reanimate a creature or planeswalker), Elspeth Conquers Death (exile an opponent's permanent with mana value 3 or more, tax noncreature spells, reanimate a creature or planeswalker), The Cruelty of Gix (hand disruption, a tutor for a card, or a reanimation), Tymaret Calls the Dead (mills three cards in each of chapters I and II), Three Blind Mice (tokens), The Restoration of Eiganjo (fetches a Plains, lets you discard a card to return a permanent card with mana value 2 or less, then ends as a 3/4 creature, Architect of Restoration; the discard fills the graveyard, but the Saga itself does not unless that creature dies).
 - **Graveyard fuel, self-mill and fillers.** Ripples of Undeath (mill three each turn, a card to hand for {1} and 3 life), Cemetery Tampering (mill three each upkeep, and a free card at twenty cards in the graveyard), Overlord of the Balemurk (impending for {1}{B}: mill four and a non-Avatar creature or a planeswalker to hand, so it cannot return an Overlord), Court of Cunning (monarch; each upkeep mill yourself two, ten if you are the monarch), Polluted Cistern // Dim Oubliette (opponents lose life when your library fills your graveyard; Dim Oubliette mills three and returns a creature), Entomb (any card) and Unmarked Grave (a nonlegendary card) put a card there, Overlord of the Floodpits (draw two, discard one), Gifts Ungiven (two of four cards go to the graveyard).
-- **Reanimation.** Dance of the Dead ({1}{B} Aura, enchant creature card in a graveyard) puts a creature card from any graveyard onto the battlefield tapped under your control, with +1/+1; it does not untap on its own, and you pay {1}{B} in your upkeep to untap it. If the Aura leaves the battlefield, the creature is sacrificed. It is also an enchantment, so every return effect below brings it back, and it reanimates again when it does. Entomb or Unmarked Grave plus Dance is a turn-two or turn-three reanimation; aim it at a creature whose value is static or an enters trigger (Archangel of Thune, Archon of Sun's Grace, Bloodthirsty Conqueror, Doomwake Giant, an evoked Solitude, an opponent's best creature), not at one that must attack or tap. The Eldest Reborn, Elspeth Conquers Death and The Cruelty of Gix also reanimate, at five mana.
+- **Reanimation.** Dance of the Dead ({1}{B} Aura, enchant creature card in a graveyard) puts a creature card from any graveyard onto the battlefield tapped under your control, with +1/+1; it does not untap on its own, and you pay {1}{B} in your upkeep to untap it. If the Aura leaves the battlefield, the creature is sacrificed. It is also an enchantment, so every return effect below brings it back, and it reanimates again when it does. Entomb or Unmarked Grave plus Dance is a turn-two or turn-three reanimation; aim it at a creature whose value is static or an enters trigger (Archangel of Thune, Archon of Sun's Grace, Elesh Norn, Mother of Machines, Doomwake Giant, an evoked Solitude, an opponent's best creature), not at one that must attack or tap. The Eldest Reborn, Elspeth Conquers Death and The Cruelty of Gix also reanimate, at five mana.
 - **Return.** Replenish, Resurgent Belief and Starfield of Nyx put enchantments on the battlefield. Hall of Heliod's Generosity ({1}{W}, {T}) puts an enchantment card from the graveyard on top of your library; Ishgard, the Holy See's Faith & Grief ({3}{W}{W}) returns up to two artifact or enchantment cards to your hand, and the land can be played afterwards. Idyllic Tutor finds an enchantment.
-- **Enchantment payoffs.** Underworld Coinsmith (1 life per enchantment, and {W}{B}, pay 1 life: each opponent loses 1), Archon of Sun's Grace (a 2/2 flying Pegasus per enchantment), Doomwake Giant (-1/-1 on opposing creatures per enchantment), Leyline of Hope (+1 life per gain), Archangel of Thune (+1/+1 counters on all your creatures per life gain), Court of Grace (monarch; a Spirit or Angel each upkeep), Felidar Retreat (landfall: a Cat Beast or counters), Starfield of Nyx (enchantments become creatures with five or more).
-- **The finish.** Test of Endurance, Illusions of Grandeur, Donate and Teferi's Protection, helped by Bloodthirsty Conqueror (with Polluted Cistern's drain), Coinsmith, Archon of Sun's Grace, Archangel of Thune and Leyline of Hope.
-- **Independent midrange.** Restoration Angel, Skyclave Apparition, Solitude, Baleful Strix, Orcish Bowmasters, Archangel of Thune, Bloodthirsty Conqueror; Court of Grace, Felidar Retreat, Overlord of the Mistmoors (two flying Insects), Enduring Innocence and Spirited Companion.
-- **Protection and counters.** Counterspell, Force of Will, Force of Negation, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Ephemerate, Teferi, Time Raveler, Swords to Plowshares, Return to Dust, Cyclonic Rift, Mystic Remora and Rhystic Study.
+- **Enchantment payoffs.** Underworld Coinsmith (1 life per enchantment, and {W}{B}, pay 1 life: each opponent loses 1), Archon of Sun's Grace (a 2/2 flying Pegasus per enchantment), Doomwake Giant (-1/-1 on opposing creatures per enchantment), Leyline of Hope (+1 life per gain), Archangel of Thune (+1/+1 counters on all your creatures per life gain), Court of Grace (monarch; a Spirit or Angel each upkeep), Teleportation Circle (at our end step, exile and return an artifact or creature: Solitude, Skyclave Apparition, Archon of Sun's Grace, an Overlord), Gleaming Splendor (a Treasure when an opponent draws a second card each turn; {2}{W}: two target players each draw a card), Starfield of Nyx (enchantments become creatures with five or more).
+- **The finish.** Test of Endurance, Illusions of Grandeur, Donate and Teferi's Protection, helped by Polluted Cistern's drain, Coinsmith, Archon of Sun's Grace, Archangel of Thune and Leyline of Hope.
+- **Independent midrange.** Restoration Angel, Skyclave Apparition, Solitude, Baleful Strix, Orcish Bowmasters, Archangel of Thune, Elesh Norn, Mother of Machines; Court of Grace, Teleportation Circle, Overlord of the Mistmoors (two flying Insects), Enduring Innocence and Spirited Companion.
+- **Protection and counters.** Counterspell, Force of Will, Force of Negation, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Ephemerate, Teferi, Time Raveler, Swords to Plowshares, Return to Dust, Cyclonic Rift, Mystic Remora and Esper Sentinel (draws a card when an opponent casts their first noncreature spell each turn unless they pay {X} for its power).
 - **Tutors.** Demonic Tutor, Vampiric Tutor, Enlightened Tutor, Mystical Tutor, Grim Tutor, Idyllic Tutor, Imperial Seal, Diabolic Intent, Gifts Ungiven (see "What to tutor for").
-- **Mana and cards.** Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance; The One Ring, Rhystic Study, Mystic Remora and Smothering Tithe draw cards or make mana.
+- **Mana and cards.** Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance; The One Ring, Mystic Remora, Esper Sentinel and Gleaming Splendor draw cards or make mana.
 
 ### How the deck wins
 
@@ -79,14 +79,14 @@ Both commanders have partner and start in the command zone. Each costs {2} more 
 - **Replenish after Donate:** if the opponent sacrifices Illusions of Grandeur (or loses it), it lands in your graveyard and Replenish returns it for another +20.
 - **Do not keep Illusions of Grandeur yourself:** if it leaves while you control it you lose 20 life, and the cumulative upkeep climbs by {2} each turn.
 
-**The midrange backup.** The deck always has plays without the graveyard: Skyclave Apparition, Solitude, Swords to Plowshares and Return to Dust clear the threat; Restoration Angel, Baleful Strix and the Angels hold the sky; Court of Grace, Felidar Retreat and the impending Overlords make a board; Bloodthirsty Conqueror and Archangel of Thune gain life from damage dealt.
+**The midrange backup.** The deck always has plays without the graveyard: Skyclave Apparition, Solitude, Swords to Plowshares and Return to Dust clear the threat; Restoration Angel, Baleful Strix and the Angels hold the sky; Court of Grace, Teleportation Circle and the impending Overlords make a board; Elesh Norn, Mother of Machines doubles their enters triggers, and Archangel of Thune gains life from damage dealt.
 
 **When you are stopped.** Against a table with enchantment removal, keep Test of Endurance in hand until the turn you can protect it, and hold Illusions of Grandeur and Donate until it is out. If Replenish is countered or an opponent stops the graveyard, Resurgent Belief returns every enchantment card two upkeeps later, and Starfield of Nyx, Hall of Heliod's Generosity and Faith & Grief rebuild one or two cards at a time; Return to Dust, Skyclave Apparition and Cyclonic Rift answer a permanent that stops the graveyard.
 
 ### Game plan
 
 1. **Turns 1-2: tutors, mana and Esior.** Sol Ring, Mana Vault, Chrome Mox (exile a card you do not need), a Talisman or Arcane Signet; Esior on turn 2 for the free Fierce Guardianship; Vampiric Tutor or Imperial Seal when a plan piece is the target.
-2. **Turns 2-3: engines.** Rhystic Study, Mystic Remora, Ripples of Undeath, Cemetery Tampering, Smothering Tithe, Tymna; Entomb or Unmarked Grave for a Saga or an Overlord once Replenish is in reach.
+2. **Turns 2-3: engines.** Esper Sentinel, Mystic Remora, Gleaming Splendor, Ripples of Undeath, Cemetery Tampering, Tymna; Entomb or Unmarked Grave for a Saga or an Overlord once Replenish is in reach.
 3. **Turns 3-5: the graveyard and the board.** Sagas, Court of Cunning, Overlord of the Balemurk and Overlord of the Floodpits (impending), Underworld Coinsmith, Archon of Sun's Grace, Court of Grace. Keep a counter up when you pass.
 4. **Turns 4-6: Replenish** with Grand Abolisher, Silence or counters behind it; Teferi, Time Raveler first when the table has instant-speed answers.
 5. **The finish:** Test of Endurance, then Illusions of Grandeur, Donate and Teferi's Protection (see above). If Test of Endurance is not ready, the midrange board wins on damage and the counters from Archangel of Thune.
@@ -109,10 +109,10 @@ Keep a hand with three or four lands (or two lands and a Sol Ring, Mana Vault or
 - **Silence** ({W}) stops opposing spells for the turn: keep it for Replenish or the Donate turn. **Teferi, Time Raveler** limits opponents to sorcery timing; his -3 bounces an artifact, creature or enchantment and draws a card.
 - **Counters:** Counterspell and Force of Will counter any spell; Fierce Guardianship, Force of Negation and Dovin's Veto counter noncreature spells (Dovin's Veto cannot be countered). Force of Will (pay 1 life and exile a blue card) and Force of Negation (exile a blue card, only when it is not your turn) can be cast for free: count the blue cards in your hand before the war.
 - **Teferi's Protection** is the sweeper answer and the finish: keep it for the end of the Test turn, or for a sweeper when the table is about to cast one.
-- **Starfield of Nyx** turns Test of Endurance, Rhystic Study, Smothering Tithe and the other enchantments into creatures at five or more enchantments, and those creatures die to a sweeper. Cast it with Teferi's Protection or counters up, or when the table has no sweeper.
+- **Starfield of Nyx** turns Test of Endurance, Gleaming Splendor, Mystic Remora and the other enchantments into creatures at five or more enchantments, and those creatures die to a sweeper. Cast it with Teferi's Protection or counters up, or when the table has no sweeper.
 - **Ephemerate** protects a creature from removal and blinks an enters trigger (Restoration Angel, Baleful Strix, Spirited Companion, Orcish Bowmasters, Solitude); it rebounds next upkeep.
 - **Answers:** Swords to Plowshares and Solitude exile a creature (the player gains life); Skyclave Apparition exiles a nonland, nontoken permanent you do not control with mana value 4 or less; Return to Dust exiles one artifact or enchantment, and a second if you cast it in your main phase; Cyclonic Rift returns one nonland permanent you do not control to its owner's hand, or each of them overloaded ({6}{U}).
-- **Draw engines:** Rhystic Study draws when an opponent casts any spell unless they pay {1}, and Mystic Remora when an opponent casts a noncreature spell unless they pay {4}; Smothering Tithe makes a Treasure when they draw without paying {2}. Mystic Remora's cumulative upkeep grows by {1} each upkeep: stop paying when it is too expensive.
+- **Draw engines:** Mystic Remora draws when an opponent casts a noncreature spell unless they pay {4}; Esper Sentinel draws when an opponent casts their first noncreature spell each turn unless they pay {X} (its power); Gleaming Splendor makes a Treasure when an opponent draws a second card in a turn. Mystic Remora's cumulative upkeep grows by {1} each upkeep: stop paying when it is too expensive.
 
 ### Common mistakes
 
@@ -132,18 +132,18 @@ Keep a hand with three or four lands (or two lands and a Sol Ring, Mana Vault or
 
 28 lands: 6 basics (2 Island, 3 Plains, 1 Swamp), 3 fetchlands (Flooded Strand, Marsh Flats, Polluted Delta) and 19 other nonbasic lands. Seven artifacts make mana: Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance.
 
-- **Colour sources (lands):** white 16, blue 15, black 14 directly; with the three fetchlands, which find a basic Plains, Island or Swamp or Raffine's Tower, white 18, blue 17, black 16. Direct: white 16 (Adarkar Wastes, Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Exotic Orchard, Ishgard, Mana Confluence, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Vault of Champions and 3 Plains), blue 15 (Adarkar Wastes, City of Brass, Command Tower, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Otawara, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River and 2 Island), black 14 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Raffine's Tower, Spire of Industry, Underground River, Urborg, Vault of Champions and 1 Swamp). Spire of Industry makes a colour only while you control an artifact, and Exotic Orchard only the colours an opposing land could make. Hall of Heliod's Generosity makes only {C}.
+- **Colour sources (lands):** white 16, blue 15, black 14 directly; with the three fetchlands, which find a basic Plains, Island or Swamp or Raffine's Tower, white 18, blue 17, black 16. Direct: white 16 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Exotic Orchard, Glacial Fortress, Ishgard, Mana Confluence, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Vault of Champions and 3 Plains), blue 15 (City of Brass, Command Tower, Darkslick Shores, Exotic Orchard, Glacial Fortress, Mana Confluence, Morphic Pool, Otawara, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River and 2 Island), black 14 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Raffine's Tower, Spire of Industry, Underground River, Urborg, Vault of Champions and 1 Swamp). Spire of Industry makes a colour only while you control an artifact, and Exotic Orchard only the colours an opposing land could make. Hall of Heliod's Generosity makes only {C}.
 - **Artifact sources:** white 3 (Arcane Signet, Chromatic Lantern, Talisman of Hierarchy), blue 3 (Arcane Signet, Chromatic Lantern, Talisman of Dominance), black 4 (those two plus both Talismans); Chrome Mox makes the colours of the card it exiles. Urborg, Tomb of Yawgmoth makes every land a Swamp, so every land taps for {B}.
-- **Pips (front face, 70 nonland cards):** white 42 across 30 cards, black 23 across 19, blue 22 across 17. White is the heaviest colour: 12 cards need {W}{W} (Archangel of Thune, Archon of Sun's Grace, Court of Grace, Elspeth Conquers Death, Enduring Innocence, Grand Abolisher, Leyline of Hope, Overlord of the Mistmoors, Return to Dust, Skyclave Apparition, Solitude, Test of Endurance), against 5 with {U}{U} and 4 with {B}{B}.
+- **Pips (front face, 70 nonland cards):** white 43 across 31 cards, black 22 across 19, blue 20 across 15. White is the heaviest colour: 12 cards need {W}{W} (Archangel of Thune, Archon of Sun's Grace, Court of Grace, Elspeth Conquers Death, Enduring Innocence, Grand Abolisher, Leyline of Hope, Overlord of the Mistmoors, Return to Dust, Skyclave Apparition, Solitude, Test of Endurance), against 5 with {U}{U} and 3 with {B}{B}.
 - **Scarcest:** counting lands (fetchlands included) and artifacts, white has 21 sources (18 + 3), blue 20 (17 + 3) and black 20 (16 + 4, plus Urborg), so blue and black tie for the fewest. White is the scarcest for what it has to pay (42 pips) and blue is needed for {U}{U} on Counterspell, Court of Cunning and the Overlord of the Floodpits. Double pips come later: a model of the land base (not the engine) puts {B}{B} by turn 3 at about 76% and {U}{U} by turn 3 at about 80%. Keep a white source in every hand, then a blue one.
-- **Life from lands:** the three fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Adarkar Wastes, Caves of Koilos and Underground River (1 per coloured mana), Spire of Industry (1 per coloured mana), the Talismans (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn: tap the painlands for {C} where you can and tap City of Brass and Mana Confluence last.
+- **Life from lands:** the three fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Caves of Koilos and Underground River (1 per coloured mana), Spire of Industry (1 per coloured mana), the Talismans (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn: tap the painlands for {C} where you can and tap City of Brass and Mana Confluence last.
 - **Tapped lands:** Ishgard, the Holy See and Raffine's Tower always (Ishgard makes {W}; its Faith & Grief side is a late recovery spell, and you can still play the land afterwards). Sea of Clouds, Vault of Champions and Morphic Pool enter untapped while two or more opponents remain; Seachrome Coast, Concealed Courtyard and Darkslick Shores enter untapped while you control two or fewer other lands, so a fourth land or later can enter tapped. **Otawara, Soaring City** makes {U} and can be discarded ({3}{U}, {1} less for each legendary creature you control) to return an artifact, creature, enchantment or planeswalker to its owner's hand. **Hall of Heliod's Generosity** makes only {C} and returns an enchantment card to the top of your library.
 
 ---
 
 ## Format and Rule 0
 
-Tell the table before the game: the deck wins with Test of Endurance (50 or more life at your upkeep, reached with Illusions of Grandeur, Donate and Teferi's Protection) or with a board of fliers; it has 16 Game Changers, nine tutors, Replenish (every enchantment card in your graveyard returns at once), no extra turns and no mass land destruction. Test of Endurance sits on the table for a full turn cycle and can be answered by enchantment removal; the finishing sequence is Illusions of Grandeur, then Donate, then Teferi's Protection in your end step.
+Tell the table before the game: the deck wins with Test of Endurance (50 or more life at your upkeep, reached with Illusions of Grandeur, Donate and Teferi's Protection) or with a board of fliers; it has 14 Game Changers, nine tutors, Replenish (every enchantment card in your graveyard returns at once), no extra turns and no mass land destruction. Test of Endurance sits on the table for a full turn cycle and can be answered by enchantment removal; the finishing sequence is Illusions of Grandeur, then Donate, then Teferi's Protection in your end step.
 
 ---
 
@@ -151,11 +151,11 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 
 **Commanders (2).** Tymna the Weaver, Esior, Wardwing Familiar
 
-**Creatures (16).** Archangel of Thune, Archon of Sun's Grace, Baleful Strix, Bloodthirsty Conqueror, Doomwake Giant, Enduring Innocence, Grand Abolisher, Orcish Bowmasters, Overlord of the Balemurk, Overlord of the Floodpits, Overlord of the Mistmoors, Restoration Angel, Skyclave Apparition, Solitude, Spirited Companion, Underworld Coinsmith
+**Creatures (17).** Archangel of Thune, Archon of Sun's Grace, Baleful Strix, Doomwake Giant, Elesh Norn, Mother of Machines, Enduring Innocence, Esper Sentinel, Grand Abolisher, Orcish Bowmasters, Overlord of the Balemurk, Overlord of the Floodpits, Overlord of the Mistmoors, Restoration Angel, Skyclave Apparition, Solitude, Spirited Companion, Underworld Coinsmith
 
 **Artifacts (8).** Arcane Signet, Chromatic Lantern, Chrome Mox, Mana Vault, Sol Ring, Talisman of Dominance, Talisman of Hierarchy, The One Ring
 
-**Enchantments (20).** Cemetery Tampering, Court of Cunning, Court of Grace, Dance of the Dead, Elspeth Conquers Death, Felidar Retreat, Illusions of Grandeur, Leyline of Hope, Mystic Remora, Polluted Cistern // Dim Oubliette, Rhystic Study, Ripples of Undeath, Smothering Tithe, Starfield of Nyx, Test of Endurance, The Cruelty of Gix, The Eldest Reborn, The Restoration of Eiganjo // Architect of Restoration, Three Blind Mice, Tymaret Calls the Dead
+**Enchantments (19).** Cemetery Tampering, Court of Cunning, Court of Grace, Dance of the Dead, Elspeth Conquers Death, Gleaming Splendor, Illusions of Grandeur, Leyline of Hope, Mystic Remora, Polluted Cistern // Dim Oubliette, Ripples of Undeath, Starfield of Nyx, Teleportation Circle, Test of Endurance, The Cruelty of Gix, The Eldest Reborn, The Restoration of Eiganjo // Architect of Restoration, Three Blind Mice, Tymaret Calls the Dead
 
 **Planeswalkers (1).** Teferi, Time Raveler
 
@@ -163,17 +163,15 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 
 **Sorceries (9).** Demonic Tutor, Diabolic Intent, Donate, Grim Tutor, Idyllic Tutor, Imperial Seal, Replenish, Resurgent Belief, Unmarked Grave
 
-**Lands (28).** Adarkar Wastes, Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Flooded Strand, Hall of Heliod's Generosity, Ishgard, the Holy See // Faith & Grief, Mana Confluence, Marsh Flats, Morphic Pool, Otawara, Soaring City, Polluted Delta, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River, Urborg, Tomb of Yawgmoth, Vault of Champions, 2 Island, 3 Plains, 1 Swamp
+**Lands (28).** Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Flooded Strand, Glacial Fortress, Hall of Heliod's Generosity, Ishgard, the Holy See // Faith & Grief, Mana Confluence, Marsh Flats, Morphic Pool, Otawara, Soaring City, Polluted Delta, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River, Urborg, Tomb of Yawgmoth, Vault of Champions, 2 Island, 3 Plains, 1 Swamp
 
 ## Import list (100)
 
 ```
-1 Adarkar Wastes
 1 Arcane Signet
 1 Archangel of Thune
 1 Archon of Sun's Grace
 1 Baleful Strix
-1 Bloodthirsty Conqueror
 1 Caves of Koilos
 1 Cemetery Tampering
 1 Chromatic Lantern
@@ -192,19 +190,22 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Donate
 1 Doomwake Giant
 1 Dovin's Veto
+1 Elesh Norn, Mother of Machines
 1 Elspeth Conquers Death
 1 Enduring Innocence
 1 Enlightened Tutor
 1 Entomb
 1 Ephemerate
 1 Esior, Wardwing Familiar
+1 Esper Sentinel
 1 Exotic Orchard
-1 Felidar Retreat
 1 Fierce Guardianship
 1 Flooded Strand
 1 Force of Negation
 1 Force of Will
 1 Gifts Ungiven
+1 Glacial Fortress
+1 Gleaming Splendor
 1 Grand Abolisher
 1 Grim Tutor
 1 Hall of Heliod's Generosity
@@ -231,13 +232,11 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Restoration Angel
 1 Resurgent Belief
 1 Return to Dust
-1 Rhystic Study
 1 Ripples of Undeath
 1 Sea of Clouds
 1 Seachrome Coast
 1 Silence
 1 Skyclave Apparition
-1 Smothering Tithe
 1 Sol Ring
 1 Solitude
 1 Spire of Industry
@@ -248,6 +247,7 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Talisman of Hierarchy
 1 Teferi's Protection
 1 Teferi, Time Raveler
+1 Teleportation Circle
 1 Test of Endurance
 1 The Cruelty of Gix
 1 The Eldest Reborn

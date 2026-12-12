@@ -1,14 +1,201 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-11",
   "deck": "emiel",
   "commanders": [
-    "Trostani, Selesnya's Voice"
+    "Emiel the Blessed"
   ],
-  "request_sha256": "992ad03f8780f29fcb9ca566927b2dec0f2be8bf9429919dfcb7383576971f91",
+  "request_sha256": "260dbc2f370396c1ba09b885121ace764beae692d20f1a9e7741615786ac8fe4",
   "identity": "GW",
-  "included": [],
+  "included": [
+    {
+      "id": "2059-4499",
+      "cards": [
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Creatures you control can tap to produce at least {4}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5217
+    },
+    {
+      "id": "4499-6111",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dionus, Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana Elves you control can produce",
+        "Infinite untap of Elves you control",
+        "Infinite +1/+1 counters on certain creatures"
+      ],
+      "requires": [],
+      "prerequisites": "Elves you control can tap to produce at least {3}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 447
+    },
+    {
+      "id": "108-2557-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 143
+    },
+    {
+      "id": "2038-2557-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 123
+    },
+    {
+      "id": "108-4499-4772",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 101
+    },
+    {
+      "id": "2038-4499-4772",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 83
+    }
+  ],
   "included_by_changing_commanders": [],
   "almost_included": [
     {
@@ -33,40 +220,201 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 56962,
+      "popularity": 57663,
       "missing": [
         "Felidar Guardian"
       ]
     },
     {
-      "id": "1274-3693",
+      "id": "1376-2645",
       "cards": [
         {
-          "name": "Heliod, Sun-Crowned",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
+          "name": "Priest of Titania",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
+        "Infinite card draw",
         "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite green mana"
       ],
       "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
-      "mana": "{1}{W}",
+      "prerequisites": "Priest of Titania does not have summoning sickness. There are at least five Elves on the battlefield.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 54346,
+      "popularity": 38753,
       "missing": [
-        "Walking Ballista"
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "2645-3151",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite green mana"
+      ],
+      "requires": [],
+      "prerequisites": "Elvish Archdruid does not have summoning sickness. You control at least five Elves.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 35120,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "4772-5702--143",
+      "cards": [
+        {
+          "name": "Springheart Nantuko",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite tapped land tokens"
+      ],
+      "requires": [
+        "Card that Earthbends"
+      ],
+      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
+      "mana": "{2}{G} plus enough mana to animate the land",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 24666,
+      "missing": [
+        "Springheart Nantuko"
+      ]
+    },
+    {
+      "id": "1376-2816",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Priest of Titania",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinitely large creature until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Priest of Titania. Priest of Titania does not have summoning sickness. There are at least three Elves on the battlefield.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 23139,
+      "missing": [
+        "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "2816-3151",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinitely large creature until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Elvish Archdruid. Elvish Archdruid does not have summoning sickness. You control at least three Elves.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 20155,
+      "missing": [
+        "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "2557-5702--143",
+      "cards": [
+        {
+          "name": "Springheart Nantuko",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite tapped land tokens"
+      ],
+      "requires": [
+        "Card that Earthbends"
+      ],
+      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
+      "mana": "{2}{G} plus enough mana to animate the land",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 19743,
+      "missing": [
+        "Springheart Nantuko"
       ]
     },
     {
@@ -100,70 +448,42 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17685,
+      "popularity": 17824,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
-      "id": "2919-3693",
+      "id": "2645-5168",
       "cards": [
         {
-          "name": "Archangel of Thune",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
+          "name": "Bloom Tender",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain",
         "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite lifegain",
+        "Infinite card draw",
+        "Infinite mana creatures you control can produce",
+        "Infinite colored mana"
       ],
       "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "prerequisites": "Bloom Tender does not have summoning sickness. You control a permanent of each color.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13314,
+      "popularity": 15547,
       "missing": [
-        "Walking Ballista"
-      ]
-    },
-    {
-      "id": "3779-6323",
-      "cards": [
-        {
-          "name": "Swords to Plowshares",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Jumbo Cactuar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "Jumbo Cactuar does not have summoning sickness.",
-      "mana": "{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 12700,
-      "missing": [
-        "Jumbo Cactuar"
+        "Staff of Domination"
       ]
     },
     {
@@ -192,9 +512,45 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12098,
+      "popularity": 12199,
       "missing": [
         "Basking Broodscale"
+      ]
+    },
+    {
+      "id": "2404-4499-7008",
+      "cards": [
+        {
+          "name": "Badgermole Cub",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gaea's Cradle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinite mana lands you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "{1}{G}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 10690,
+      "missing": [
+        "Gaea's Cradle"
       ]
     },
     {
@@ -219,39 +575,9 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10190,
+      "popularity": 10402,
       "missing": [
         "Icewind Stalwart"
-      ]
-    },
-    {
-      "id": "4740-5089",
-      "cards": [
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Aetherflux Reservoir",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10116,
-      "missing": [
-        "Karn, the Great Creator"
       ]
     },
     {
@@ -279,100 +605,9 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9795,
+      "popularity": 9899,
       "missing": [
         "Scurry Oak"
-      ]
-    },
-    {
-      "id": "1274-1495",
-      "cards": [
-        {
-          "name": "Heliod, Sun-Crowned",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Triskelion",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 6399,
-      "missing": [
-        "Triskelion"
-      ]
-    },
-    {
-      "id": "2744-3197",
-      "cards": [
-        {
-          "name": "Herd Baloth",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Cathars' Crusade",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{G}{G}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 5987,
-      "missing": [
-        "Herd Baloth"
-      ]
-    },
-    {
-      "id": "1274-2290",
-      "cards": [
-        {
-          "name": "Spike Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heliod, Sun-Crowned",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Spike feeder has at least two +1/+1 counters on it.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 5970,
-      "missing": [
-        "Spike Feeder"
       ]
     },
     {
@@ -400,53 +635,52 @@
       "mana": "{8}{W}{W}",
       "bracket": "C",
       "legal": true,
-      "popularity": 5937,
+      "popularity": 6058,
       "missing": [
         "Storm Herd"
       ]
     },
     {
-      "id": "2290-2919",
+      "id": "2744-3197",
       "cards": [
         {
-          "name": "Spike Feeder",
+          "name": "Herd Baloth",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Archangel of Thune",
+          "name": "Cathars' Crusade",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
+        "Infinite creature tokens",
         "Infinite +1/+1 counters on creatures you control"
       ],
       "requires": [],
-      "prerequisites": "Spike Feeder has at least two +1/+1 counters on it.",
-      "mana": "",
+      "prerequisites": "",
+      "mana": "{3}{G}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5414,
+      "popularity": 6038,
       "missing": [
-        "Spike Feeder"
+        "Herd Baloth"
       ]
     },
     {
-      "id": "2059-4499",
+      "id": "847-2059",
       "cards": [
         {
-          "name": "Village Bell-Ringer",
+          "name": "Gilraen, Dúnedain Protector",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Emiel the Blessed",
+          "name": "Village Bell-Ringer",
           "zones": [
             "B"
           ]
@@ -456,13 +690,137 @@
         "Infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {4}.",
+      "prerequisites": "Gilraen does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5155,
+      "popularity": 5974,
       "missing": [
-        "Village Bell-Ringer"
+        "Gilraen, Dúnedain Protector"
+      ]
+    },
+    {
+      "id": "1376-5200",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Priest of Titania",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite green mana"
+      ],
+      "requires": [],
+      "prerequisites": "Priest of Titania does not have summoning sickness. There are at least four Elves on the battlefield.\nSword of the Paruns attached to Priest of Titania",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5712,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "3151-5200",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite green mana"
+      ],
+      "requires": [],
+      "prerequisites": "Elvish Archdruid does not have summoning sickness. You control at least four Elves.\nSword of the Paruns attached to Elvish Archdruid",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5301,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "570-2645",
+      "cards": [
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Faeburrow Elder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite card draw",
+        "Infinite mana creatures you control can produce",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Faeburrow Elder does not have summoning sickness. You control a permanent of each color.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4189,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "215-6111",
+      "cards": [
+        {
+          "name": "Dionus, Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana Elves you control can produce",
+        "Infinite untap of Elves you control",
+        "Infinite +1/+1 counters on certain creatures"
+      ],
+      "requires": [],
+      "prerequisites": "Elves you control can tap to produce at least {4}{G}{G}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3669,
+      "missing": [
+        "Temur Sabertooth"
       ]
     },
     {
@@ -489,41 +847,73 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2578,
+      "popularity": 2585,
       "missing": [
         "Enduring Scalelord"
       ]
     },
     {
-      "id": "1495-2919",
+      "id": "570-876-4499",
       "cards": [
         {
-          "name": "Archangel of Thune",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Triskelion",
+          "name": "Faeburrow Elder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite mana of colors among permanents you control"
       ],
       "requires": [],
-      "prerequisites": "Triskelion has at least one +1/+1 counter on it.\nYou have a way to give Triskelion lifelink.",
+      "prerequisites": "There are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2411,
+      "missing": [
+        "Lightning Greaves"
+      ]
+    },
+    {
+      "id": "215-2059",
+      "cards": [
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Creatures you control can tap to produce at least {3}{G}{W}.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2121,
+      "popularity": 2194,
       "missing": [
-        "Triskelion"
+        "Temur Sabertooth"
       ]
     },
     {
@@ -547,46 +937,84 @@
         "Infinite mana nonland permanents you control can produce"
       ],
       "requires": [],
-      "prerequisites": "Nonland permanent card(s) you own that can produce at least {4} exiled by Abdel Adrian.",
+      "prerequisites": "Abdel Adrian has exiled nonland permanent card(s) you own that can produce at least {4} on the turn they enter.",
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1939,
+      "popularity": 1957,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
-      "id": "1090-4344-5144",
+      "id": "2557-4772-7858",
       "cards": [
         {
-          "name": "Lumbering Battlement",
+          "name": "Hollowhenge Overlord",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Restoration Angel",
+          "name": "Parallel Lives",
           "zones": [
-            "E"
+            "B"
           ]
         },
         {
-          "name": "Ephemerate",
+          "name": "Doubling Season",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Near-infinite creature tokens"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{W}",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1707,
+      "popularity": 1920,
       "missing": [
-        "Lumbering Battlement"
+        "Hollowhenge Overlord"
+      ]
+    },
+    {
+      "id": "108-2557-4013",
+      "cards": [
+        {
+          "name": "Eldrazi Displacer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{C}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1899,
+      "missing": [
+        "Eldrazi Displacer"
       ]
     },
     {
@@ -617,9 +1045,137 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1665,
+      "popularity": 1727,
       "missing": [
         "Staff of Domination"
+      ]
+    },
+    {
+      "id": "1090-4344-5144",
+      "cards": [
+        {
+          "name": "Lumbering Battlement",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Restoration Angel",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Ephemerate",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1716,
+      "missing": [
+        "Lumbering Battlement"
+      ]
+    },
+    {
+      "id": "5168-5200",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1633,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "2038-2557-4013",
+      "cards": [
+        {
+          "name": "Eldrazi Displacer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{C}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1520,
+      "missing": [
+        "Eldrazi Displacer"
+      ]
+    },
+    {
+      "id": "1328-5141",
+      "cards": [
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Spellbinder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Your life total can't change during your opponents' turns"
+      ],
+      "requires": [],
+      "prerequisites": "Spellbinder attached to a creature that can attack this turn and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1492,
+      "missing": [
+        "Spellbinder"
       ]
     },
     {
@@ -648,39 +1204,45 @@
       "mana": "{2} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 1396,
+      "popularity": 1449,
       "missing": [
         "Umbral Mantle"
       ]
     },
     {
-      "id": "132-4740",
+      "id": "108-4013-4772",
       "cards": [
         {
-          "name": "Aetherflux Reservoir",
+          "name": "Eldrazi Displacer",
           "zones": [
-            "E"
+            "B"
           ]
         },
         {
-          "name": "Myr Welder",
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "You have a way to give Myr Welder lifelink.\nYour life total is at least 51.\nMyr Welder does not have summoning sickness.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "",
+      "mana": "{2}{C}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1145,
+      "popularity": 1171,
       "missing": [
-        "Myr Welder"
+        "Eldrazi Displacer"
       ]
     },
     {
@@ -705,77 +1267,72 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1107,
+      "popularity": 1112,
       "missing": [
         "Spawnsire of Ulamog"
       ]
     },
     {
-      "id": "4241-4740",
+      "id": "2143-2557",
       "cards": [
         {
-          "name": "Karn, Silver Golem",
+          "name": "Spawnsire of Ulamog",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Aetherflux Reservoir",
+          "name": "Parallel Lives",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.",
-      "mana": "{1}",
-      "bracket": "S",
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 978,
+      "popularity": 1059,
       "missing": [
-        "Karn, Silver Golem"
+        "Spawnsire of Ulamog"
       ]
     },
     {
-      "id": "1545-2919-4186",
+      "id": "2038-4013-4772",
       "cards": [
         {
-          "name": "Archangel of Thune",
+          "name": "Eldrazi Displacer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Trostani, Selesnya's Voice",
+          "name": "Kozilek's Predator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Scurry Oak",
+          "name": "Doubling Season",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite creature tokens",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "",
+      "mana": "{2}{C}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 881,
+      "popularity": 922,
       "missing": [
-        "Scurry Oak"
+        "Eldrazi Displacer"
       ]
     },
     {
@@ -800,84 +1357,36 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 873,
+      "popularity": 883,
       "missing": [
         "Brood Monitor"
       ]
     },
     {
-      "id": "1071-2988-4740",
+      "id": "70-5141",
       "cards": [
         {
-          "name": "Aetherflux Reservoir",
+          "name": "Balancing Act",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Purity",
+          "name": "Teferi's Protection",
           "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rhox Faithmender",
-          "zones": [
-            "B"
+            "H"
           ]
         }
       ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "Your life total is at least 51.",
-      "mana": "",
-      "bracket": "E",
+      "prerequisites": "",
+      "mana": "{4}{W}{W}{W}",
+      "bracket": "R",
       "legal": true,
-      "popularity": 771,
+      "popularity": 801,
       "missing": [
-        "Purity"
-      ]
-    },
-    {
-      "id": "1274-1545-4186",
-      "cards": [
-        {
-          "name": "Heliod, Sun-Crowned",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Scurry Oak",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 723,
-      "missing": [
-        "Scurry Oak"
+        "Balancing Act"
       ]
     },
     {
@@ -911,79 +1420,68 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 668,
+      "popularity": 708,
       "missing": [
         "Kwia Vigorbloom"
       ]
     },
     {
-      "id": "1545-2919-5641",
+      "id": "2059-4013",
       "cards": [
         {
-          "name": "Basking Broodscale",
+          "name": "Village Bell-Ringer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Archangel of Thune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Trostani, Selesnya's Voice",
+          "name": "Eldrazi Displacer",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite colorless mana",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "You have a way to put a +1/+1 counter on Basking Broodscale.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 451,
-      "missing": [
-        "Basking Broodscale"
-      ]
-    },
-    {
-      "id": "4499-6111",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {3}.",
+      "prerequisites": "Creatures you control can tap to produce at least {3}{C}.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 445,
+      "popularity": 584,
       "missing": [
-        "Dionus, Elvish Archdruid"
+        "Eldrazi Displacer"
+      ]
+    },
+    {
+      "id": "570-5200",
+      "cards": [
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Faeburrow Elder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 558,
+      "missing": [
+        "Sword of the Paruns"
       ]
     },
     {
@@ -1011,9 +1509,39 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 435,
+      "popularity": 450,
       "missing": [
         "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "1952-2059",
+      "cards": [
+        {
+          "name": "Livio, Oathsworn Sentinel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Livio does not have summoning sickness.",
+      "mana": "{4}{W}{W} from creature sources",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 447,
+      "missing": [
+        "Livio, Oathsworn Sentinel"
       ]
     },
     {
@@ -1038,124 +1566,75 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 431,
+      "popularity": 432,
       "missing": [
         "Workhorse"
       ]
     },
     {
-      "id": "1545-2919-3197",
+      "id": "570-1995",
       "cards": [
         {
-          "name": "Archangel of Thune",
+          "name": "Faeburrow Elder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Herd Baloth",
+          "name": "Gauntlets of Light",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite creature tokens",
-        "Infinite +1/+1 counters on creatures you control"
+        "Infinite non-white mana of colors among permanents you control",
+        "Infinite mana of colors among permanents you control"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
+      "prerequisites": "Gauntlets of Light attached to Faeburrow Elder.\nFaeburrow Elder does not have summoning sickness.\nThere are at least four colors among permanents you control.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 370,
+      "popularity": 415,
       "missing": [
-        "Herd Baloth"
+        "Gauntlets of Light"
       ]
     },
     {
-      "id": "1274-1545-3197",
+      "id": "4249-4499-7008",
       "cards": [
         {
-          "name": "Heliod, Sun-Crowned",
+          "name": "Badgermole Cub",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Herd Baloth",
+          "name": "Nykthos, Shrine to Nyx",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on a creature"
+        "Infinite green mana",
+        "Infinite mana lands you control can produce"
       ],
       "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
+      "prerequisites": "Your devotion to any color is at least 7.",
+      "mana": "{3}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 325,
+      "popularity": 358,
       "missing": [
-        "Herd Baloth"
-      ]
-    },
-    {
-      "id": "1274-1545-5641",
-      "cards": [
-        {
-          "name": "Basking Broodscale",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heliod, Sun-Crowned",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Trostani, Selesnya's Voice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite creature tokens",
-        "Infinite +1/+1 counters on a creature",
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 314,
-      "missing": [
-        "Basking Broodscale"
+        "Nykthos, Shrine to Nyx"
       ]
     },
     {
@@ -1183,39 +1662,39 @@
       "mana": "{10}{G}{G}{W}{W}",
       "bracket": "P",
       "legal": true,
-      "popularity": 264,
+      "popularity": 289,
       "missing": [
         "Biorhythm"
       ]
     },
     {
-      "id": "3007-4740",
+      "id": "1995-5168",
       "cards": [
         {
-          "name": "Aetherflux Reservoir",
+          "name": "Bloom Tender",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Toymaker",
+          "name": "Gauntlets of Light",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
+        "Infinite non-white mana of colors among permanents you control",
+        "Infinite mana of colors among permanents you control"
       ],
       "requires": [],
-      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.\nYou have at least one card in hand.\nToymaker does not have summoning sickness.",
-      "mana": "{1}",
+      "prerequisites": "Gauntlets of Light attached to Bloom Tender.\nBloom Tender does not have summoning sickness.\nThere are at least four colors among permanents you control.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 234,
+      "popularity": 258,
       "missing": [
-        "Toymaker"
+        "Gauntlets of Light"
       ]
     },
     {
@@ -1242,13 +1721,13 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 151,
+      "popularity": 150,
       "missing": [
         "Aerie Ouphes"
       ]
     },
     {
-      "id": "108-4499-4772",
+      "id": "108-4365-4499",
       "cards": [
         {
           "name": "Emiel the Blessed",
@@ -1263,7 +1742,7 @@
           ]
         },
         {
-          "name": "Doubling Season",
+          "name": "Mondrak, Glory Dominus",
           "zones": [
             "B"
           ]
@@ -1278,13 +1757,49 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 99,
+      "popularity": 94,
       "missing": [
-        "Eyeless Watcher"
+        "Mondrak, Glory Dominus"
       ]
     },
     {
-      "id": "2038-4499-4772",
+      "id": "108-1308-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Anointed Procession",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 93,
+      "missing": [
+        "Anointed Procession"
+      ]
+    },
+    {
+      "id": "1308-2038-4499",
       "cards": [
         {
           "name": "Emiel the Blessed",
@@ -1299,7 +1814,7 @@
           ]
         },
         {
-          "name": "Doubling Season",
+          "name": "Anointed Procession",
           "zones": [
             "B"
           ]
@@ -1314,9 +1829,154 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 82,
+      "popularity": 80,
       "missing": [
-        "Kozilek's Predator"
+        "Anointed Procession"
+      ]
+    },
+    {
+      "id": "2038-4365-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 78,
+      "missing": [
+        "Mondrak, Glory Dominus"
+      ]
+    },
+    {
+      "id": "145-4499-7008",
+      "cards": [
+        {
+          "name": "Badgermole Cub",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Serra's Sanctum",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana",
+        "Infinite mana lands you control can produce",
+        "Infinite white mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least five enchantments.",
+      "mana": "{1}{G}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 75,
+      "missing": [
+        "Serra's Sanctum"
+      ]
+    },
+    {
+      "id": "108-1270-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 61,
+      "missing": [
+        "Ojer Taq, Deepest Foundation // Temple of Civilization"
+      ]
+    },
+    {
+      "id": "1270-2038-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 47,
+      "missing": [
+        "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
     },
     {
@@ -1343,89 +2003,225 @@
       "mana": "{2}{G/W} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 39,
+      "popularity": 40,
       "missing": [
         "Seedcradle Witch"
       ]
     },
     {
-      "id": "1545-2919-7690--165",
+      "id": "2038-3129-4499",
       "cards": [
         {
-          "name": "Archangel of Thune",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Invisible Woman, Sue Storm",
+          "name": "Kozilek's Predator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Trostani, Selesnya's Voice",
+          "name": "Primal Vigor",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on creatures you control",
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
-      "requires": [
-        "Hero Creature"
-      ],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "E",
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
       "legal": true,
-      "popularity": 11,
+      "popularity": 33,
       "missing": [
-        "Invisible Woman, Sue Storm"
+        "Primal Vigor"
       ]
     },
     {
-      "id": "1274-1545-7690--165",
+      "id": "108-4499-6441",
       "cards": [
         {
-          "name": "Invisible Woman, Sue Storm",
+          "name": "Emiel the Blessed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Heliod, Sun-Crowned",
+          "name": "Eyeless Watcher",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Trostani, Selesnya's Voice",
+          "name": "Elspeth, Storm Slayer",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite creature tokens",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
-      "requires": [
-        "Hero Creature"
-      ],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "E",
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
       "legal": true,
-      "popularity": 4,
+      "popularity": 32,
       "missing": [
-        "Invisible Woman, Sue Storm"
+        "Elspeth, Storm Slayer"
+      ]
+    },
+    {
+      "id": "108-3129-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Primal Vigor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 32,
+      "missing": [
+        "Primal Vigor"
+      ]
+    },
+    {
+      "id": "108-4499-6753",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Exalted Sunborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 30,
+      "missing": [
+        "Exalted Sunborn"
+      ]
+    },
+    {
+      "id": "2038-4499-6441",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elspeth, Storm Slayer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 28,
+      "missing": [
+        "Elspeth, Storm Slayer"
+      ]
+    },
+    {
+      "id": "2038-4499-6753",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Exalted Sunborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27,
+      "missing": [
+        "Exalted Sunborn"
       ]
     }
   ]

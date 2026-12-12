@@ -8,7 +8,7 @@ A Selesnya (green-white) Bracket 4 deck that wins by making more creatures and m
 
 > - **Commander:** Emiel the Blessed ({2}{W}{W}, 4/4 Unicorn).
 > - **Bracket:** 4. Six Game Changers (Aura Shards, Enlightened Tutor, Natural Order, Seedborn Muse, Teferi's Protection,
->   Worldly Tutor), five tutors, three infinite lines with the commander, no extra turns, no mass land destruction.
+>   Worldly Tutor), four tutors and Birthing Pod, three infinite lines with the commander, no extra turns, no mass land destruction.
 > - **The engine:** Emiel's {3} exiles and returns another creature you control, so every enters trigger replays. His counter
 >   trigger rewards each creature or token that enters.
 > - **Three loops with Emiel:**
@@ -46,7 +46,7 @@ A Selesnya (green-white) Bracket 4 deck that wins by making more creatures and m
 
 The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the rest (see "Mana").
 
-- **Ramp (15):** Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity, Cultivate, Llanowar Elves, Elvish Mystic, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Turn 2-3 mana for Emiel and the loops, and the mana creatures are the fuel of loops 1 and 3: Priest of Titania and Elvish Archdruid tap for one {G} per Elf (the deck has seven Elves: Llanowar Elves, Elvish Mystic, Bloom Tender, Topiary Lecturer, Priest of Titania, Elvish Archdruid and Dionus), Bloom Tender and Faeburrow Elder tap for a mana of each colour among your permanents (Bloom Tender makes {W} only once a white permanent is out, Faeburrow Elder is green and white by herself). Cultivate is the one piece of ramp a creature sweeper does not reach. Badgermole Cub ({1}{G}, 2/2) is the amplifier and not a mana source by itself: whenever you tap a creature for mana it adds an extra {G}, and its earthbend 1 turns a land you control into a 0/0 haste creature with a +1/+1 counter, a mana creature that taps the turn it is made (it returns tapped if it dies or is exiled). Emiel's {3} blink re-triggers the earthbend. It needs mana creatures, so it is not a turn-1 or turn-2 play by itself, and it adds only {G}, so it does not fix Emiel's {W}{W}.
+- **Ramp (15):** Sol Ring, The Mind Stone, Moss Diamond, Talisman of Unity, Cultivate, Llanowar Elves, Elvish Mystic, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Turn 2-3 mana for Emiel and the loops, and the mana creatures are the fuel of loops 1 and 3: Priest of Titania and Elvish Archdruid tap for one {G} per Elf (the deck has seven Elves: Llanowar Elves, Elvish Mystic, Bloom Tender, Topiary Lecturer, Priest of Titania, Elvish Archdruid and Dionus), Bloom Tender and Faeburrow Elder tap for a mana of each colour among your permanents (Bloom Tender makes {W} only once a white permanent is out, Faeburrow Elder is green and white by herself). Cultivate is the one piece of ramp a creature sweeper does not reach, and The Mind Stone ({1}{W}, {T}: {W}) is indestructible, so it survives Ultima. Once harnessed ({5}{W}, {T}), it blinks another nonland permanent you control at each of your end steps, a second Emiel-style replay each turn. Badgermole Cub ({1}{G}, 2/2) is the amplifier and not a mana source by itself: whenever you tap a creature for mana it adds an extra {G}, and its earthbend 1 turns a land you control into a 0/0 haste creature with a +1/+1 counter, a mana creature that taps the turn it is made (it returns tapped if it dies or is exiled). Emiel's {3} blink re-triggers the earthbend. It needs mana creatures, so it is not a turn-1 or turn-2 play by itself, and it adds only {G}, so it does not fix Emiel's {W}{W}.
 - **Loop pieces (4):** Village Bell-Ringer, Eyeless Watcher, Kozilek's Predator, Dionus. With Emiel out they are the three infinite lines (see "How the deck wins"). Bell-Ringer, the Watcher and the Predator are the pieces of loops 1 and 2, Dionus of loop 3.
 - **Token engines (6):** Doubling Season, Parallel Lives, Awakening Zone, Call of the Conclave, Felidar Retreat, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive.
   - Awakening Zone makes a 0/1 Eldrazi Spawn each upkeep: a body for Trostani and Aura Shards, {C} when sacrificed.
@@ -54,9 +54,9 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
   - Cathars' Crusade: every creature that enters puts a counter on each creature.
   - Genesis Hydra, cast for a large {X}, reveals the top X cards and puts a nonland permanent of mana value X or less onto the battlefield. With infinite mana it reveals the library and Craterhoof Behemoth comes out.
   - Wildwood Scourge grows with every counter placed on a non-Hydra creature.
-- **Tutors (5):** Worldly Tutor, Enlightened Tutor, Natural Order, Green Sun's Zenith, Eladamri's Call (see "What to tutor for").
+- **Tutors (5):** Worldly Tutor, Enlightened Tutor, Natural Order, Eladamri's Call, Birthing Pod (see "What to tutor for"). **Birthing Pod** ({3}{G/P}, sorcery-speed): {1}{G/P}, {T}, sacrifice a creature: put a creature with mana value one higher from the library onto the battlefield. A token (value 0) fetches a one-drop and a dork steps up one value per activation; each fetched creature replays its enters trigger, and Emiel's counter trigger sees each creature that enters.
 - **Value and bodies (11):** Trostani, Black Panther, Conclave Mentor, Seedborn Muse, Serra Angel, Tireless Tracker, Satyr Wayfinder, Wall of Omens, Sylvan Library, Guardian Project, Malevolent Rumble. Seedborn Muse untaps your permanents in each opponent's untap step, so the blink, Gavony Township and populate are available every turn cycle.
-- **Removal (8):** Swords to Plowshares, Generous Gift, Prayer of Binding, Song of the Dryads, Darksteel Mutation, Aura Shards, Austere Command, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is the second sweeper (see "Removal on your own turn" and "Protecting the engine"). Aura Shards destroys an artifact or enchantment whenever a creature enters under your control, so a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb or Aluren; Witch Enchanter, counted with the lands, and Boseiju are the other artifact and enchantment answers.
+- **Removal (8):** Path to Exile, Generous Gift, Prayer of Binding, Song of the Dryads, Darksteel Mutation, Aura Shards, Austere Command, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is the second sweeper (see "Removal on your own turn" and "Protecting the engine"). Aura Shards destroys an artifact or enchantment whenever a creature enters under your control, so a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb or Aluren; Witch Enchanter, counted with the lands, and Boseiju are the other artifact and enchantment answers.
 - **Protection and tax (10):** Heroic Intervention, Flawless Maneuver, Akroma's Will, Teferi's Protection, Ephemerate, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Thalia, the Survivor, Sphere of Safety.
   - Grand Abolisher is the only card that interacts with a counterspell: on your turn opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments.
 
@@ -117,7 +117,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 
 - ✅ **Keep:** two or three lands (or a land and a mana creature), a way to reach Emiel by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
 - ❌ **Ship:** only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
-- ⚠️ **{W}{W} for Emiel is the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Hardbristle Bandit, Faeburrow Elder, Arcane Signet and Talisman of Unity make {W}. Keep a white source with a green dork.
+- ⚠️ **{W}{W} for Emiel is the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Hardbristle Bandit, Faeburrow Elder, The Mind Stone and Talisman of Unity make {W}. Keep a white source with a green dork.
 - ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Trostani, Black Panther, Thalia, the Survivor and Prayer of Binding.
 
 ### What to tutor for
@@ -127,8 +127,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 - **Natural Order** (sacrifice a green creature; a green creature onto the battlefield): Kozilek's Predator, Dionus, Elvish Archdruid, Seedborn Muse, or Craterhoof Behemoth on a wide board.
   - Not Eyeless Watcher (devoid, so colourless: not fetchable, nor a green creature to sacrifice) and not Village Bell-Ringer (white).
   - Sacrifice a spare green creature: Elvish Mystic or Call of the Conclave's Centaur. Eldrazi tokens are colourless; Soldiers, Humans and Cats are white.
-- **Green Sun's Zenith** ({X}{G}): Kozilek's Predator (X=4), Dionus (X=4), Elvish Archdruid (X=3), Priest of Titania (X=2), Seedborn Muse (X=5), Craterhoof Behemoth (X=8). Not Village Bell-Ringer or Eyeless Watcher.
-- ⚠️ **Natural Order and Green Sun's Zenith never fetch Genesis Hydra or Wildwood Scourge:** they enter with X = 0 and die.
+- ⚠️ **Natural Order never fetches Genesis Hydra or Wildwood Scourge:** they enter with X = 0 and die.
 - **Eladamri's Call** ({G}{W}, instant, any creature to hand): at an opponent's end step, then flash in Village Bell-Ringer to start line 1 on their turn.
 - No tutor finds Overwhelming Stampede.
 
@@ -141,15 +140,15 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 
 ### Interaction on opponents' turns
 
-Keep {W} up from turn 3 (Swords, Ephemerate, Enlightened Tutor) and {1}{G} once the engine is out (Heroic Intervention, Worldly Tutor). Cast protection with the removal still on the stack; it lasts until end of turn only.
+Keep {W} up from turn 3 (Path to Exile, Ephemerate, Enlightened Tutor) and {1}{G} once the engine is out (Heroic Intervention, Worldly Tutor). Cast protection with the removal still on the stack; it lasts until end of turn only.
 
 - ⚠️ **The one hole: a counterspell on the stack.** Only Grand Abolisher on your own turn answers it. Thalia, the Survivor taxes noncreature spells by {1}, which Force of Will and Pact of Negation still pay.
   - The loops are creature spells and activated abilities, which Fierce Guardianship, Force of Negation and Swan Song cannot hit. Natural Order, Doubling Season, Parallel Lives and Overwhelming Stampede can be countered by every counterspell in the pool: cast a creature spell first, wait for the opponent to tap out, or cast them with Grand Abolisher out.
 
 **Removal at instant speed**
 
-- **Swords to Plowshares** ({W}): exiles a creature; best on a small-power creature (its controller gains life equal to its power) and on the commander that runs the table.
-- **Generous Gift** ({2}{W}): destroys any target permanent (its controller gets a 3/3 Elephant); for an enchantment or artifact engine or a planeswalker; on a creature prefer Swords or Song of the Dryads.
+- **Path to Exile** ({W}): exiles a creature; its controller may fetch a basic land onto the battlefield tapped. Best on the commander that runs the table or a creature worth more than their land.
+- **Generous Gift** ({2}{W}): destroys any target permanent (its controller gets a 3/3 Elephant); for an enchantment or artifact engine or a planeswalker; on a creature prefer Path to Exile or Song of the Dryads.
 - **Prayer of Binding** ({3}{W}, flash enchantment): exiles up to one nonland permanent an opponent controls until it leaves, and you gain 2. It counts for Sphere of Safety.
 - **Boseiju, Who Endures** (channel {1}{G}, an ability, so a counterspell cannot stop it): destroys an opponent's artifact, enchantment or nonbasic land; keep it in hand against Blood Moon, Aluren, Sanguine Bond, Exquisite Blood and Intruder Alarm.
 
@@ -161,7 +160,7 @@ Keep {W} up from turn 3 (Swords, Ephemerate, Enlightened Tutor) and {1}{G} once 
 - **Witch Enchanter** ({3}{W} creature): destroys an artifact or enchantment an opponent controls as it enters. Keep it in hand as a spell against a table with such a plan.
 - **Darksteel Mutation** ({1}{W} Aura, sorcery speed): the creature becomes a 0/1 indestructible Insect artifact creature with no other abilities.
 - **Austere Command** ({4}{W}{W}): a sweeper that hits your board too; cast it only when behind.
-- **Ultima** ({3}{W}{W}, sorcery): destroy all artifacts and creatures, then end the turn. It is symmetric: Emiel, your mana creatures, tokens and your four rocks (Sol Ring, Arcane Signet, Moss Diamond, Talisman of Unity) die.
+- **Ultima** ({3}{W}{W}, sorcery): destroy all artifacts and creatures, then end the turn. It is symmetric: Emiel, your mana creatures, tokens your rocks (Sol Ring, Moss Diamond, Talisman of Unity) and Birthing Pod die; The Mind Stone is indestructible and stays.
   - Enchantments, planeswalkers and ordinary lands stay (Doubling Season, Parallel Lives, Cathars' Crusade, Aura Shards, Felidar Retreat, Elspeth, Castle Ardenvale, Gavony Township), so you rebuild first.
   - No combat, second main phase or end step follows, and it exiles everything else on the stack: attack first, cast it last in main phase 2.
   - It needs {W}{W}: the deck has 21 white sources and the green dorks make only {G}.
@@ -185,7 +184,7 @@ Keep {W} up from turn 3 (Swords, Ephemerate, Enlightened Tutor) and {1}{G} once 
 1. Casting the key noncreature spell (Natural Order, Doubling Season, Parallel Lives, Overwhelming Stampede) into open blue mana without Grand Abolisher. Make them cast a spell first, or play the creature piece.
 2. Blinking Genesis Hydra or Wildwood Scourge (they return with no counters and die) or a token (gone for good). Blink Bell-Ringer, Eyeless Watcher, Kozilek's Predator, Satyr Wayfinder, Wall of Omens or Tireless Tracker.
 3. Starting the Watcher or Predator loop without Doubling Season or Parallel Lives: each loop loses {1} and ends.
-4. Fetching Genesis Hydra, Wildwood Scourge or Eyeless Watcher with Natural Order or Green Sun's Zenith (see "What to tutor for").
+4. Fetching Genesis Hydra, Wildwood Scourge or Eyeless Watcher with Natural Order (see "What to tutor for").
 5. Paying Emiel's {G/W} for every Scion and Spawn when you need {G}{G}{G} for Craterhoof Behemoth.
 6. Tapping creatures for mana the turn they enter. Eldrazi tokens can be sacrificed at once, and Bell-Ringer untaps but does not end summoning sickness.
 7. Casting Austere Command when ahead or without checking your board: the mana value 3 or less mode kills your dorks (Genesis Hydra and Wildwood Scourge are mana value 2 and 1 on the battlefield) and the 4 or greater mode kills Emiel and Trostani.
@@ -203,9 +202,9 @@ Keep {W} up from turn 3 (Swords, Ephemerate, Enlightened Tutor) and {1}{G} once 
 
 - **Sources:** 20 lands make {G} (12 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands).
 - **Ramp on top (14):** nine mana creatures (Elvish Mystic, Llanowar Elves, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid), four rocks and Cultivate.
-  - Rocks: Sol Ring, Arcane Signet, Moss Diamond (enters tapped, {G} only) and Talisman of Unity ({G} or {W} for 1 damage to you).
+  - Rocks: Sol Ring, The Mind Stone ({W} only), Moss Diamond (enters tapped, {G} only) and Talisman of Unity ({G} or {W} for 1 damage to you).
 - **Count both colours.** Emiel needs {W}{W}, Trostani {G}{G}{W}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
-  - The green dorks make {G} only. White comes from lands, Birds, Hardbristle Bandit, Faeburrow Elder, Arcane Signet and Talisman of Unity.
+  - The green dorks make {G} only. White comes from lands, Birds, Hardbristle Bandit, Faeburrow Elder, The Mind Stone and Talisman of Unity.
   - Bloom Tender makes {W} only once a white permanent is out.
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
@@ -221,7 +220,7 @@ Bracket 4. Tell the table before the game:
 - **Three infinite lines**, tutorable from turn 3: Emiel plus Village Bell-Ringer with mana creatures; Emiel plus Eyeless Watcher or Kozilek's Predator with Doubling Season or Parallel Lives; Emiel plus Dionus with Elves.
 - **How it wins:** with Craterhoof Behemoth or Overwhelming Stampede, after a loop or on a wide board.
 - **Sweepers:** Austere Command and Ultima are the only ones, cast only when behind or with protection.
-- **Not in the deck:** extra turns and mass land destruction. Six Game Changers and five tutors (see "At a glance").
+- **Not in the deck:** extra turns and mass land destruction. Six Game Changers and four tutors (see "At a glance").
 
 ---
 
@@ -236,22 +235,22 @@ Bracket 4. Tell the table before the game:
 
 **Enchantments (12).** Aura Shards, Awakening Zone, Cathars' Crusade, Darksteel Mutation, Doubling Season, Felidar Retreat, Guardian Project, Parallel Lives, Prayer of Binding, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (4).** Arcane Signet, Moss Diamond, Sol Ring, Talisman of Unity
+**Artifacts (5).** Birthing Pod, Moss Diamond, Sol Ring, Talisman of Unity, The Mind Stone
 
-**Sorceries (8).** Austere Command, Call of the Conclave, Cultivate, Green Sun's Zenith, Malevolent Rumble, Natural Order, Overwhelming Stampede, Ultima
+**Sorceries (7).** Austere Command, Call of the Conclave, Cultivate, Malevolent Rumble, Natural Order, Overwhelming Stampede, Ultima
 
-**Instants (10).** Akroma's Will, Eladamri's Call, Enlightened Tutor, Ephemerate, Flawless Maneuver, Generous Gift, Heroic Intervention, Swords to Plowshares, Teferi's Protection, Worldly Tutor
+**Instants (10).** Akroma's Will, Eladamri's Call, Enlightened Tutor, Ephemerate, Flawless Maneuver, Generous Gift, Heroic Intervention, Path to Exile, Teferi's Protection, Worldly Tutor
 
 ## Import list (100)
 
 ```
 1 Akroma's Will
-1 Arcane Signet
 1 Aura Shards
 1 Austere Command
 1 Awakening Zone
 1 Badgermole Cub
 1 Birds of Paradise
+1 Birthing Pod
 1 Black Panther, Wakandan King
 1 Bloom Tender
 1 Boseiju, Who Endures
@@ -283,7 +282,6 @@ Bracket 4. Tell the table before the game:
 1 Generous Gift
 1 Genesis Hydra
 1 Grand Abolisher
-1 Green Sun's Zenith
 1 Guardian Project
 1 Hardbristle Bandit
 1 Heroic Intervention
@@ -295,6 +293,7 @@ Bracket 4. Tell the table before the game:
 1 Overwhelming Stampede
 1 Parallel Lives
 1 Path of Ancestry
+1 Path to Exile
 1 Prayer of Binding
 1 Priest of Titania
 1 Restoration Angel
@@ -306,12 +305,12 @@ Bracket 4. Tell the table before the game:
 1 Sphere of Safety
 1 Sunpearl Kirin
 1 Sunpetal Grove
-1 Swords to Plowshares
 1 Sylvan Library
 1 Talisman of Unity
 1 Teferi's Protection
 1 Temple Garden
 1 Thalia, the Survivor
+1 The Mind Stone
 1 Tireless Tracker
 1 Topiary Lecturer
 1 Trostani, Selesnya's Voice

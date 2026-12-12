@@ -56,6 +56,9 @@ impl Inputs {
         // cards of the retired omnath deck (2026-10-25) that no other list plays: their card code and tests stay, so
         // they keep their card data and tag edits (Karplusan's pain, Silhana's dork=G; Shatterskull is double-faced)
         played.extend(["Karplusan Forest", "Silhana Starfletcher", "Shatterskull Smashing"].map(String::from));
+        // Bone Miser: played only by the retired gix seat since the four-deck reshuffle (2026-12-11); its pool_remove_tags
+        // override applies only to a played card, so it stays in `played`
+        played.insert("Bone Miser".to_string());
         let mut extra: BTreeSet<String> = self.my.iter().map(|d| d.commander.clone()).collect();
         extra.extend(self.my.iter().filter_map(|d| d.commander2.clone()));
         extra.extend(self.pool.iter().map(|d| d.commander.clone()));

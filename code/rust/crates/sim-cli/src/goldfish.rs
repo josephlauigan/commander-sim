@@ -601,19 +601,19 @@ mod tests {
     fn the_deck_keys_are_yours_and_the_tier_6_pool() {
         let mut sim = sim();
         assert_eq!(deck_keys(&sim, "t6").unwrap().len(), 6);
-        assert_eq!(deck_keys(&sim, "karn_gilded,t6,karn_gilded").unwrap().len(), 7);
+        assert_eq!(deck_keys(&sim, "karn_reforged,t6,karn_reforged").unwrap().len(), 7);
         // tymna_esior plays Cali Commander: a goldfish of it is played at its own table, alone or among others
         assert_eq!(deck_keys(&sim, "tymna_esior").unwrap(), ["tymna_esior"]);
-        assert_eq!(deck_keys(&sim, "karn_gilded,tymna_esior,t6").unwrap().len(), 8);
+        assert_eq!(deck_keys(&sim, "karn_reforged,tymna_esior,t6").unwrap().len(), 8);
         assert!(deck_keys(&sim, "krenko-mono-red-goblins").is_err());
         assert!(deck_keys(&sim, "").is_err());
         // at a Commander table (`--format commander`) it is refused, alone or among decks that are fine
         sim.set_format("commander").unwrap();
-        for spec in ["tymna_esior", "karn_gilded,tymna_esior", "tymna_esior,t6"] {
+        for spec in ["tymna_esior", "karn_reforged,tymna_esior", "tymna_esior,t6"] {
             let e = deck_keys(&sim, spec).unwrap_err();
             assert!(e.contains("Cali Commander") && e.starts_with("--goldfish: tymna_esior"), "{spec}: {e}");
         }
-        assert_eq!(deck_keys(&sim, "karn_gilded,t6").unwrap().len(), 7);
+        assert_eq!(deck_keys(&sim, "karn_reforged,t6").unwrap().len(), 7);
     }
 
     /// a Commander goldfish is the deck then three inert seats at 40 life, whatever the seed; a Cali goldfish is the deck

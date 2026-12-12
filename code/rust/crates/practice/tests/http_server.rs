@@ -15,8 +15,8 @@ macro_rules! srv {
     };
 }
 
-fn new_karn_gilded(c: &mut Client, seed: u64) -> Value {
-    let r = c.new_game("karn_gilded", "t2", seed);
+fn new_karn_reforged(c: &mut Client, seed: u64) -> Value {
+    let r = c.new_game("karn_reforged", "t2", seed);
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
     r.json()
 }
@@ -53,14 +53,14 @@ fn test_the_page_sets_a_seat_cookie() {
 fn test_hint() {
     let s = srv!();
     let mut c = s.client();
-    new_karn_gilded(&mut c, 4);
+    new_karn_reforged(&mut c, 4);
     wait_for(&mut c, 0, is_request);
     let r = c.post("/api/hint", json!({}));
     assert_eq!(r.status, 200);
     assert!(r.json().get("text").is_some()); // mulligan: no hint for it yet
     c.post(
         "/api/new",
-        json!({"deck": "karn_gilded", "tier": "t2", "seed": 4, "ai": "adaptive", "images": false, "tools": {"hint": false}}),
+        json!({"deck": "karn_reforged", "tier": "t2", "seed": 4, "ai": "adaptive", "images": false, "tools": {"hint": false}}),
     );
     wait_for(&mut c, 0, is_request);
     let r = c.post("/api/hint", json!({}));
@@ -84,7 +84,7 @@ fn test_no_decision_waiting_for_a_hint() {
 fn test_review_waits_for_the_end() {
     let s = srv!();
     let mut c = s.client();
-    new_karn_gilded(&mut c, 4);
+    new_karn_reforged(&mut c, 4);
     wait_for(&mut c, 0, is_request);
     let r = c.get("/api/review");
     assert_eq!(r.status, 409);
@@ -96,7 +96,7 @@ fn test_review_waits_for_the_end() {
 fn test_save_list_and_load() {
     let s = srv!();
     let mut c = s.client();
-    new_karn_gilded(&mut c, 4);
+    new_karn_reforged(&mut c, 4);
     let mull = wait_for(&mut c, 0, is_request);
     c.answer(mull["id"].as_u64().unwrap(), json!("keep"));
     let nxt = wait_for(&mut c, mull["id"].as_u64().unwrap(), is_request);
@@ -152,7 +152,7 @@ fn test_the_game_saves_itself_at_each_of_your_decisions() {
         }
         panic!("no autosave with {answers} answers");
     };
-    new_karn_gilded(&mut c, 4);
+    new_karn_reforged(&mut c, 4);
     let mull = wait_for(&mut c, 0, is_request);
     assert_eq!(autosaved(0)["seed"], 4);
     c.answer(mull["id"].as_u64().unwrap(), json!("keep"));
@@ -162,7 +162,7 @@ fn test_the_game_saves_itself_at_each_of_your_decisions() {
     assert!(listed["saves"].as_array().unwrap().iter().all(|x| x["name"] != "autosave.json")); // not among your saved games
     assert_eq!(
         (listed["autosave"]["deck"].as_str(), listed["autosave"]["seed"].as_u64()),
-        (Some("karn_gilded"), Some(4))
+        (Some("karn_reforged"), Some(4))
     );
     // the app closed by iOS: the game is gone, its autosave isn't (loading replaces the running game, as a restart does)
     assert!(s.save_file("autosave.json").is_some());
@@ -193,7 +193,7 @@ fn test_card_images_are_served() {
 fn test_the_loading_screen_comes_first() {
     let s = srv!();
     let mut c = s.client();
-    c.post("/api/new", json!({"deck": "karn_gilded", "tier": "t1", "seed": 3, "ai": "adaptive", "images": false}));
+    c.post("/api/new", json!({"deck": "karn_reforged", "tier": "t1", "seed": 3, "ai": "adaptive", "images": false}));
     let seen = c.stream(0, None).until(120, |e| matches!(e["kind"].as_str(), Some("images" | "request" | "log")));
     assert_eq!(seen.last().unwrap()["kind"], "images");
     c.quit();
@@ -205,7 +205,7 @@ fn test_catching_up_sends_only_the_last_table() {
     // last table (one event with a "view")
     let s = srv!();
     let mut c = s.client();
-    new_karn_gilded(&mut c, 4);
+    new_karn_reforged(&mut c, 4);
     let (_, last) = play(&mut c, 6, false);
     let mut late = c.stream(0, None);
     let evs = late.until(60, |e| e["id"].as_u64() == Some(last));
@@ -229,7 +229,7 @@ fn test_options() {
     decks.sort();
     assert_eq!(
         decks,
-        ["emet_selch", "emiel", "gix", "karn_gilded", "karn_reforged", "scion", "sheoldred", "tymna_esior"]
+        ["emet_selch", "emiel", "karn_reforged", "mikaeus", "scion", "thraximundar", "tymna_esior", "ulamog"]
     );
     let tiers: Vec<&str> = d["tiers"].as_array().unwrap().iter().map(|x| x["key"].as_str().unwrap()).collect();
     assert_eq!(tiers, ["t0", "t1", "t2", "t3", "t4", "t5", "t6"]);
@@ -247,14 +247,14 @@ fn test_bad_new_game() {
     let r = c.post("/api/new", json!({"deck": "nobody", "tier": "t1"}));
     assert_eq!(r.status, 400);
     assert!(r.error().starts_with("deck: one of"), "{}", r.error());
-    let r = c.post("/api/new", json!({"deck": "sheoldred", "tier": "t9"}));
+    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t9"}));
     assert_eq!((r.status, r.error().starts_with("tier: one of")), (400, true));
-    let r = c.post("/api/new", json!({"deck": "sheoldred", "tier": "t1", "opponents": ["isshin"], "images": false}));
+    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "opponents": ["isshin"], "images": false}));
     assert_eq!(r.status, 400);
     assert!(r.error().contains("pick three"), "{}", r.error());
-    assert_eq!(c.post("/api/new", json!({"deck": "sheoldred", "tier": "t1", "seat": "first"})).status, 400);
-    assert_eq!(c.post("/api/new", json!({"deck": "sheoldred", "tier": "t1", "opponents": "isshin"})).status, 400);
-    let r = c.post("/api/new", json!({"deck": "sheoldred", "tier": "t1", "seats": [1, 2]}));
+    assert_eq!(c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "seat": "first"})).status, 400);
+    assert_eq!(c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "opponents": "isshin"})).status, 400);
+    let r = c.post("/api/new", json!({"deck": "emet_selch", "tier": "t1", "seats": [1, 2]}));
     assert_eq!((r.status, r.error()), (400, "seats: four deck keys in turn order".to_string()));
 }
 
@@ -290,13 +290,13 @@ fn test_picked_opponents_seat_and_tools() {
         .collect();
     let r = c.post(
         "/api/new",
-        json!({"deck": "karn_gilded", "tier": "t1", "opponents": t1, "seat": 2, "ai": "adaptive", "images": false,
+        json!({"deck": "karn_reforged", "tier": "t1", "opponents": t1, "seat": 2, "ai": "adaptive", "images": false,
                                       "tools": {"hint": false}}),
     );
     assert_eq!(r.status, 200);
     let seats: Vec<String> =
         r.json()["seats"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
-    assert_eq!(seats[1], "karn_gilded");
+    assert_eq!(seats[1], "karn_reforged");
     let mut others: Vec<String> = seats[..1].iter().chain(&seats[2..]).cloned().collect();
     others.sort();
     let mut want = t1.clone();
@@ -311,10 +311,10 @@ fn test_picked_opponents_seat_and_tools() {
 fn test_auto_pass() {
     let s = srv!();
     let mut c = s.client();
-    assert_eq!(c.post("/api/new", json!({"deck": "karn_gilded", "tier": "t2", "autopass": "never"})).status, 400);
+    assert_eq!(c.post("/api/new", json!({"deck": "karn_reforged", "tier": "t2", "autopass": "never"})).status, 400);
     c.post(
         "/api/new",
-        json!({"deck": "karn_gilded", "tier": "t2", "seed": 3, "ai": "adaptive", "images": false, "autopass": "all"}),
+        json!({"deck": "karn_reforged", "tier": "t2", "seed": 3, "ai": "adaptive", "images": false, "autopass": "all"}),
     );
     wait_for(&mut c, 0, is_request);
     assert_eq!(c.state()["game"]["autopass"], "all");
@@ -328,8 +328,8 @@ fn test_auto_pass() {
 fn test_a_game_from_the_browser() {
     let s = srv!();
     let mut c = s.client();
-    let r = new_karn_gilded(&mut c, 7);
-    assert!(r["seats"].as_array().unwrap().iter().any(|x| x == "karn_gilded"));
+    let r = new_karn_reforged(&mut c, 7);
+    assert!(r["seats"].as_array().unwrap().iter().any(|x| x == "karn_reforged"));
     assert_eq!(r["seed"], 7);
     let mull = wait_for(&mut c, 0, is_request);
     assert_eq!(mull["request"]["kind"], "mulligan");
@@ -345,7 +345,7 @@ fn test_a_game_from_the_browser() {
     let view = &state["view"];
     let players = view["players"].as_array().unwrap();
     let me = players.iter().find(|p| p["you"] == true).unwrap();
-    assert_eq!(me["key"], "karn_gilded");
+    assert_eq!(me["key"], "karn_reforged");
     assert!(me.get("hand").is_some());
     assert!(players.iter().filter(|p| p["you"] != true).all(|p| p.get("hand").is_none())); // their hands are counts only
     for k in ["game", "busy", "host", "lan", "lobby", "view", "pending", "images", "last_event", "proposal"] {
@@ -359,7 +359,7 @@ fn test_a_game_from_the_browser() {
 fn test_events_have_increasing_ids_and_known_kinds() {
     let s = srv!();
     let mut c = s.client();
-    new_karn_gilded(&mut c, 7);
+    new_karn_reforged(&mut c, 7);
     let mut st = c.stream(0, None);
     assert_eq!(st.status, 200);
     assert!(st.content_type.contains("text/event-stream"), "{}", st.content_type);

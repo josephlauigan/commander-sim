@@ -295,7 +295,7 @@ fn a_tier_with_too_few_decks_is_an_error_not_a_short_table() {
             continue;
         }
         let a =
-            SeatArgs { deck: "karn_gilded", tier, partner: None, seed: 1, seat: None, opponents: None, seats: None };
+            SeatArgs { deck: "karn_reforged", tier, partner: None, seed: 1, seat: None, opponents: None, seats: None };
         let old = old_choose_seats(&e, &a).unwrap();
         let new = choose_seats(&e, &a);
         eprintln!("{tier}: {} decks; old seated {} ; new: {new:?}", keys.len(), old.len());
@@ -343,7 +343,7 @@ fn choose_seats_without_a_format_is_the_decks_own_table() {
 #[test]
 fn old_seatings_are_accepted_back_as_exact_seats() {
     let e = sess::cali_engine();
-    for deck in ["karn_gilded", "karn_reforged", "sheoldred", "emet_selch", "scion", "emiel", "gix"] {
+    for deck in ["thraximundar", "karn_reforged", "ulamog", "emet_selch", "scion", "emiel", "mikaeus"] {
         for tier in ["t1", "t3", "t5", "t6"] {
             for seed in 1..=15u64 {
                 let base = SeatArgs { deck, tier, partner: None, seed, seat: None, opponents: None, seats: None };

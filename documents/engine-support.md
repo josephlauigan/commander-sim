@@ -37,11 +37,13 @@ deck document said before 2026-12-03, moved word for word; nothing in it has bee
 
 ## Gix
 
-Deck document: `decklists/JD/gix_discard.md`.
+**Retired 2026-12-11.** The key `gix` is a retired test seat (not in `my_decks.toml`); the Gix engine, the sacrifice and drain package and Recurring Nightmare moved to the Mikaeus deck (see "Mikaeus" below).
+
+Deck document: `decklists/pool/retired/gix_discard.md`.
 
 ### Header row
 
-- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `code/data/plans/gix.toml`; findings in `documents/audit/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
+- **Simulator:** deck key `gix` (tiers t4 and t5); plan file `code/data/plans/gix.toml`; findings in `documents/audit/retired/gix/FINDINGS.md`, history in `decklists/CHANGELOG.md`
 
 ### Section "What the simulator cannot do yet"
 
@@ -85,11 +87,13 @@ Deck document: `decklists/JD/gix_discard.md`.
 
 ## Karn, Gilded Guardian
 
-Deck document: `decklists/JD/karn_gilded_artifacts.md`.
+**Retired 2026-12-11.** The key `karn_gilded` is a retired test seat; its cards went to the Thraximundar and Ulamog decks and the spare pile.
+
+Deck document: `decklists/pool/retired/karn_gilded_artifacts.md`.
 
 ### Header row
 
-- Key `karn_gilded`, tiers t4-t5; plan `code/data/plans/karn_gilded.toml`; findings `documents/audit/karn_gilded/FINDINGS.md`
+- Key `karn_gilded`, tiers t4-t5; plan `code/data/plans/karn_gilded.toml`; findings `documents/audit/retired/karn_gilded/FINDINGS.md`
 
 ### Section "Limits"
 
@@ -176,7 +180,9 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Sheoldred
 
-Deck document: `decklists/JD/sheoldred_drain.md`.
+**Retired 2026-12-11.** The key `sheoldred` is a retired test seat; its packages went to the Thraximundar and Mikaeus decks.
+
+Deck document: `decklists/pool/retired/sheoldred_drain.md`.
 
 ### Header row
 
@@ -275,3 +281,29 @@ Deck document: `decklists/JD/scion_dragons.md`.
 ### Clause removed from the commander section
 
 The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
+
+## Ulamog, the Infinite Gyre
+
+Deck document: `decklists/JD/ulamog_eldrazi.md`.
+
+- **Simulator:** deck key `ulamog` (tiers t4 and t5); plan file `code/data/plans/ulamog.toml` (not written: engine work comes later); findings in `documents/audit/ulamog/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (`code/scripts/cardgen audit --mine`, 2026-12-11).** Of the 84 unique cards, 26 are below Full. Approximate: Desolation Twin, Eldrazi Monument, Ur-Golem's Eye, Void Winnower. Full-auto: Ulamog's Dreadsire. Partial: Artisan of Kozilek, Conduit of Ruin, Emrakul, the Promised End, Endbringer, Eye of Ugin (land utility ignored), Forsaken Monument, It That Betrays, Kozilek, Butcher of Truth, Kozilek, the Great Distortion, Matter Reshaper, Oblivion Sower, Reality Smasher, Spawnsire of Ulamog, Thought-Knot Seer, Ulamog's Crusher, Ulamog, the Ceaseless Hunger, Ulamog, the Defiler, Ulamog, the Infinite Gyre, Warping Wail, Zhulodok, Void Gorger. Unmodeled: Mind's Eye. Most Eldrazi are body-only, so a paired sim cannot measure their cast triggers or annihilator; these are engine facts and not part of any card verdict.
+- **Open gaps (Commit C):** the cast triggers and annihilator of the Eldrazi, Eye of Ugin's cost reduction and tutor, Conduit of Ruin's reduction, Forsaken Monument's extra {C}, and Mind's Eye. Census and probe allow rows hold them until they are built; all open for JD (not accepted).
+- **Eldrazi Temple and Shrine of the Forsaken Gods (record says Full, mana only):** the mana restriction (Temple's {C}{C} pays only for colourless Eldrazi spells and abilities; Shrine's pays only for colourless spells and needs seven or more lands) is not modelled; the record taps for unrestricted {C}{C}. Open for JD (not accepted).
+
+## Thraximundar
+
+Deck document: `decklists/JD/thraximundar_edicts.md`.
+
+- **Simulator:** deck key `thraximundar` (tiers t3 and t4; the key was the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/thraximundar.toml` (not written: engine work comes later); findings in `documents/audit/thraximundar/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (2026-12-11).** Of the 83 unique cards, 18 are below Full (Varragoth, Bloodsky Sire in for Diabolic Tutor, 2026-12-11 later). Approximate: Hexing Squelcher, Impulse, Phyrexian Metamorph. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Cornered by Black Mages, Varragoth, Bloodsky Sire (body only; the boast is not built). Unmodeled: Exhume.
+- **Open gaps (Commit C):** Chainer's Edict, Diabolic Edict and Cornered by Black Mages do not ask a person for the target player or opponent; The other probe rows are listed in the census and probe allow rows. Open for JD (not accepted).
+
+## Mikaeus
+
+Deck document: `decklists/JD/mikaeus_aristocrats.md`.
+
+- **Simulator:** deck key `mikaeus` (tiers t4 and t5; no banned card since 2026-12-11 later); plan file `code/data/plans/mikaeus.toml` (not written: engine work comes later); findings in `documents/audit/mikaeus/FINDINGS.md`. No sims have been run.
+- **Engine status of the list (2026-12-11).** Of the 79 unique cards, 11 are below Full. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. Full-auto: Dark Ritual, Pitiless Plunderer. Partial: The Black Gate, Volrath's Stronghold. No record (unknown, treated as below Full): Bontu the Glorified, the commander since 2026-12-11 (later; Dread Presence left the list), and Corpse Dance (in for Snuff Out, 2026-12-11 later). Full-auto also: Infernal Tribute (in for Phyrexian Arena, 2026-12-11 later; compiled from Oracle text, not hand-verified). Unmodeled: Feign Death. Nim Deathmantle (in for Recurring Nightmare) is Full.
+- **Recurring Nightmare left the Bontu deck on 2026-12-11 (later):** JD no longer wants a banned card in it, and Nim Deathmantle (Full; the Priest of Gix and Ashnod's Altar loop is named in Priest's record) took its slot. CM-nightmare in `documents/engine-limits.md` now has no deck in the live lists. Infernal Tribute is Full-auto (compiled from Oracle text, not hand-verified, so below Full under the project rule): hand-verifying it would check the {2}, sacrifice a nontoken permanent, draw a card ability and the AI's choice of what to feed it.
+- **Open gaps (Commit C):** the Spellbook combos Gravecrawler + Pitiless Plunderer + Viscera Seer and + Carrion Feeder have no catalogue line; Infernal Tribute is Full-auto (not hand-verified). Bontu the Glorified (no record) needs a build for its sacrifice ability and the attack and block condition before the commander plays correctly. Open for JD (not accepted).

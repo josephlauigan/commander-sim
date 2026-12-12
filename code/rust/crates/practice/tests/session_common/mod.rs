@@ -31,7 +31,7 @@ pub fn cali_engine() -> Arc<Engine> {
 }
 
 pub fn opts(ai: &str) -> Options {
-    let mut o = Options::new(engine(), "karn_gilded", "t1");
+    let mut o = Options::new(engine(), "karn_reforged", "t1");
     o.seed = Some(4242);
     o.ai = ai.into();
     o.views = true;

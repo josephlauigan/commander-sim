@@ -5,9 +5,9 @@
 # Stampede for a wide board. The deck has three infinite lines with Emiel (Village Bell-Ringer; Eyeless Watcher or
 # Kozilek's Predator with a doubler; Dionus), but this file has NO `[[line]]` for them: the simulator plays the fair
 # game only (documents/engine-limits.md EM-L5, EM-L6), and the wish rows below only say what the tutors fetch.
-# Natural Order and Green Sun's Zenith must never fetch Genesis Hydra or Wildwood Scourge (put onto the battlefield they
-# enter with X = 0 and die), so neither is named in any row; Eyeless Watcher is devoid (colourless), so those two tutors
-# cannot find it either, and only Worldly Tutor and Eladamri's Call can.
+# Natural Order and Birthing Pod (Green Sun's Zenith left the list 2026-12-11) must never fetch Genesis Hydra or Wildwood
+# Scourge (put onto the battlefield they enter with X = 0 and die), so neither is named in any row; Eyeless Watcher is devoid
+# (colourless), so Natural Order cannot find it, and only Worldly Tutor, Eladamri's Call and Birthing Pod can.
 # PROVISIONAL: the priorities and wishes below have not been measured (the old Trostani baseline in
 # audit/emiel/FINDINGS.md belongs to the retired list). The keep rule and the tutor order are the generic ones plus the
 # rows below. Emiel's, Trostani's and the doublers' behaviour is CARD CODE (impls/t6_legends1.rs, impls/trostani_*.rs,

@@ -134,9 +134,9 @@ fn every_pool_mode_refuses_arzakon_at_a_commander_table() {
 fn goldfish_and_oracle_lists_refuse_arzakon_anywhere() {
     for spec in [
         "tymna_esior",
-        "karn_gilded,tymna_esior",
-        "tymna_esior,karn_gilded",
-        "karn_gilded , tymna_esior",
+        "karn_reforged,tymna_esior",
+        "tymna_esior,karn_reforged",
+        "karn_reforged , tymna_esior",
         "t6,tymna_esior",
         "tymna_esior,tymna_esior",
     ] {
@@ -149,7 +149,7 @@ fn goldfish_and_oracle_lists_refuse_arzakon_anywhere() {
         );
         no_game(&out);
     }
-    let (code, _, err) = sim(&["--mulligan-oracle", "karn_gilded,tymna_esior", "--vs-tier", "--quiet"]);
+    let (code, _, err) = sim(&["--mulligan-oracle", "karn_reforged,tymna_esior", "--vs-tier", "--quiet"]);
     assert_eq!(code, 1);
     assert!(err.contains("Cali Commander"), "{err}");
 }
@@ -171,9 +171,9 @@ fn cards_listing_still_works_for_arzakon() {
         assert!(out.contains("Mana Vault"), "{args:?}: {out}");
     }
     // another deck is unaffected
-    let (code, out, _) = sim(&["--deck", "karn_gilded", "--cards"]);
+    let (code, out, _) = sim(&["--deck", "karn_reforged", "--cards"]);
     assert_eq!(code, 0);
-    assert!(out.contains("karn_gilded:"));
+    assert!(out.contains("karn_reforged:"));
 }
 
 /// `--all-decks` for a tier only tymna_esior plays: no deck left, the deck is named as left out, nothing is played, exit 0
@@ -182,7 +182,7 @@ fn all_decks_t6_leaves_arzakon_out_and_plays_nothing() {
     let (code, out, err) = sim(&["--all-decks", "--pool", "t6", "--quiet", "--games", "1"]);
     eprintln!("exit {code}\nstdout:\n{out}\nstderr:\n{err}");
     assert!(out.contains("leaves out tymna_esior"), "{out}");
-    assert!(!out.contains("leaves out karn_gilded") && !out.contains("leaves out sheoldred"));
+    assert!(!out.contains("leaves out karn_reforged") && !out.contains("leaves out emet_selch"));
     no_game(&out);
 }
 

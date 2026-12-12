@@ -92,6 +92,11 @@ fn karns_artifact_only_mana_pays_the_eight_and_the_card_goes_onto_the_battlefiel
     let victim = token(&mut g, P1, 3);
     let lev = card(&g, "Cityscape Leveler"); // not in the deck: put it in the library for the search to find
     g.player_mut(P0).library.push(lev);
+    // the Eldrazi left the deck in the 2026-12-11 reshuffle: put a Titan (a permanent card) and an instant in the library
+    for n in ["Kozilek, Butcher of Truth", "Kozilek's Command"] {
+        let c = card(&g, n);
+        g.player_mut(P0).library.push(c);
+    }
     // Karn's upkeep mana only: {8} that pays no nonartifact spell
     g.player_mut(P0).pool.art = 8;
     let lib0 = g.player(P0).library.len();

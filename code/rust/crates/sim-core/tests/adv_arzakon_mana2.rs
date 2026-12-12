@@ -33,7 +33,7 @@ fn baseline_lantern(g: &Game, current: Unit) -> Unit {
 fn every_printed_multimana_land_keeps_its_native_payments() {
     let names: Vec<_> =
         db().iter().filter(|d| d.land && d.tags.int(Tag::Amt).unwrap_or(1) >= 2).map(|d| d.name.to_string()).collect();
-    assert_eq!(names.len(), 22);
+    assert_eq!(names.len(), 24);
     for name in names {
         let mut g = game();
         let l = lands(&mut g, P0, &name, 1, false)[0];
