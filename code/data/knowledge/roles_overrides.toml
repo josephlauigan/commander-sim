@@ -5,3 +5,448 @@
 # name = "Example full card name"
 # roles = ["draw", "selection"]
 # note = "Reviewed Oracle interpretation, date and reason."
+#
+# [[patch]] corrects only the roles it names and keeps every other rule role, its evidence and the card's `?` flag:
+# [[patch]]
+# name = "Example full card name"
+# add = ["tokens"]        # roles the rules do not give (appended last; at most four roles in all)
+# remove = ["lifegain"]   # roles the rules do give (not a certain role)
+# note = "Reviewed Oracle interpretation, date and reason."
+# A patch that no longer fits the rules' answer (a role to remove they no longer give, a role to add they already
+# give) is an error, so `roles --rules` tells you when a rule change makes it stale. A card has a patch or an
+# override, not both.
+
+# --- colourless role adoption (JD approved the patch form 2026-12-12). Each entry corrects only the roles named; every
+# other role keeps its rule evidence and the card keeps its `?` flag. Source: the 2026-12-12 colourless role review,
+# two Haiku passes plus a blind Opus audit of every differing ramp/fixing/tokens/lifegain cell.
+[[patch]]
+name = "Aang's Journey"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Akroan Horse"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Altar of the Pantheon"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Anodet Lurker"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Archive Arbiter"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Azor's Gateway // Sanctum of the Sun"
+add = ["ramp"]
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes lifegain."
+
+[[patch]]
+name = "Baldur's Gate"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Blinkmoth Urn"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Bloodforged Battle-Axe"
+remove = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes tokens."
+
+[[patch]]
+name = "Bottle Golems"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Breaker of Creation"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Canoptek Wraith"
+remove = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes fixing."
+
+[[patch]]
+name = "Celestial Prism"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Chrome Mox"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Circuit Mender"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "City of Shadows"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Cloudpost"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Contested Game Ball"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Crossroads Candleguide"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Cryptic Spires"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Darksteel Monolith"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Dungeoneer's Pack"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Eater of Virtue"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Enatu Golem"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Energy Refractor"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Extraplanar Lens"
+add = ["ramp"]
+remove = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp; removes fixing."
+
+[[patch]]
+name = "Eye of Jace"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Filigree Familiar"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Gauntlet of Power"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Gemstone Array"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Gemstone Mine"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Genesis Chamber"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Ginger, Queen of Sweets"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Glimmerpost"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Guardian Automaton"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Guild Globe"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Halo Scarab"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Hierophant's Chalice"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Krosan Verge"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Long-Bodied Grey Dog"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Marut"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Matzalantli, the Great Door // The Core"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Mazemind Tome"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Medic's Kitesail"
+add = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds lifegain."
+
+[[patch]]
+name = "Mirrormind Crown"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Moonsilver Key"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Myriad Landscape"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Mystic Skull // Mystic Monstrosity"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Navigator's Compass"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Nykthos, Shrine to Nyx"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Oasis Gardener"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Onulet"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Peace Strider"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Pili-Pala"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Pit of Offerings"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Plaza of Harmony"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Prismite"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Radiant Fountain"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Radiant Lotus"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Reckoner Bankbuster"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Reservoir Walker"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Rhystic Cave"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Rooftop Percher"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Ruin Processor"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Signpost Scarecrow"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Sojourner's Companion"
+add = ["fixing"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
+
+[[patch]]
+name = "Soldevi Steam Beast"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Spawning Bed"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Spectral Searchlight"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Starfleet Academy"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Stonework Packbeast"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Stridehangar Automaton"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Super-Adaptoid"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "T-45 Power Armor"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "The Warring Triad"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Three Tree City"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Transmutation Font"
+add = ["tokens"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+
+[[patch]]
+name = "Urn of Godfire"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Urza's Workshop"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Victory Chimes"
+add = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
+
+[[patch]]
+name = "Volatile Fault"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Warping Wail"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
+
+[[patch]]
+name = "Watcher of the Wayside"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Wedding Invitation"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "Well-Worn Spatula"
+remove = ["lifegain"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
+
+[[patch]]
+name = "White Lotus Hideout"
+remove = ["ramp"]
+note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
