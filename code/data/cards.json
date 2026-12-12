@@ -37896,10 +37896,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Whenever a Swamp you control enters, choose one —",
-    "• You draw a card and you lose 1 life."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -45519,9 +45516,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Each player puts a creature card from their graveyard onto the battlefield."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,
@@ -48079,10 +48074,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Until end of turn, target creature gains \"When ~ dies, return it to the battlefield tapped under its owner's control with a +1/+1 counter on it.\""
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -103533,7 +103526,6 @@
     "human": true,
     "pow": "1",
     "tgh": "2",
-    "dork": "B",
     "noatk": true
    },
    "pow": 1,
@@ -108989,10 +108981,8 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Sacrifice a creature, Return ~ to its owner's hand: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -153655,9 +153645,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "{1}{B}, {T}: Put target creature card from your graveyard on top of your library."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 0,
     "land": true,

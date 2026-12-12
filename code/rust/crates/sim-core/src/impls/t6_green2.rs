@@ -302,7 +302,7 @@ fn vitality_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
                 && !(m == src && returned_enchantment(g, m))
                 && !x.tapped
                 && !x.sick
-                && !units.iter().any(|u| u.src == Source::Perm(m))
+                && !units.iter().any(|u| u.src == Source::Perm(m) || matches!(u.src, Source::Priest(pm, _) if pm == m))
         })
         .map(|m| Unit::free(Source::Perm(m), Colors::from_letters("WUBRG"), 1))
         .collect()
