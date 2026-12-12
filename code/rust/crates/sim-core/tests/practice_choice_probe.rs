@@ -297,10 +297,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "scion: Maelstrom of the Spirit Dragon",
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
     ),
-    (
-        "ulamog: Mithril Coat",
-        "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
-    ),
 ];
 
 /// the gaps found against the two lists: a gap on neither list is new (fails), a TO_FIX entry no longer found is

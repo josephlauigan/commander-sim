@@ -1070,10 +1070,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its discard-to-counter ability is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Matter Reshaper",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its dies trigger (reveal the top card, put it onto the battlefield or into the hand) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Mind's Eye",
         "found 2026-12-11 (JD put it in the Ulamog list): Unmodeled: its pay-{1}-to-draw trigger on each opponent draw does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
