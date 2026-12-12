@@ -65,7 +65,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 - **Turns 1-2:** a rock (Sol Ring, Talisman), Urza's Incubator as soon as there are three mana (name Zombie: Thraximundar, Fleshbag Marauder and Warren Soultrader each cost {2} less, so the last two cost {B}) or a cheap edict/removal; Brainstorm or Preordain to shape the hand; a land that enters untapped.
 - **Turns 3-4:** Phyrexian Arena or Grave Pact on an empty board; keep {U}{U} for Counterspell or Mana Drain once Thraximundar is the next play.
 - **Turn 5+:** Thraximundar through a counterspell backup, or Archon of Cruelty and Grave Titan from the graveyard with Reanimate.
-- **Keep one edict for the creature that matters:** edicts hit the worst creature the target controls, so first clear the small ones (Fatal Push, a Baleful Strix block, Fleshbag, a Goblin Bombardment ping on an X/1, which is a separate edict from the Pact or Dictate trigger of paying its cost: that trigger resolves before the ping) and then edict.
+- **Keep one edict for the creature that matters:** edicts hit the worst creature the target controls, so first clear the small ones (Fatal Push, a Baleful Strix block, Fleshbag, a Goblin Bombardment ping on an X/1: the Pact or Dictate trigger from paying its cost resolves before the ping, so the ping clears chaff for a later, separate edict, not for that trigger) and then edict.
 - **Wait for one big spell:** counter the table's engine (Mana Drain, Counterspell, Swan Song) and spend the mana on the next turn's edict.
 
 ### Mulligans
@@ -121,7 +121,7 @@ Bracket 3. Tell the table before the game:
 
 - **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
 - **No two-card infinite combos, no extra turns, no mass land destruction;** it wins by attacking with Thraximundar and the finishers; Goblin Bombardment's ping is a noncombat finish, not a combo.
-- **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Goblin Bombardment) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life; there is no loop in this list (Animation Module would close one with it: do not add it).
+- **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Goblin Bombardment) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life; there is no loop in this list (do not add Animation Module: it makes a Servo chain with Thraximundar and Soultrader that is only bounded by your life, rules memory, unchecked).
 - **Urza's Incubator is symmetric:** it makes every player's Zombie creature spells cost {2} less, so say so if the table plays Zombies.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
 
