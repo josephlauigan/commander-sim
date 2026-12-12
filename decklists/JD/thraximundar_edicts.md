@@ -47,7 +47,8 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 - **Counterspells and protection (5):** Counterspell, Mana Drain, Swan Song (counters an enchantment, instant or sorcery; they get a 2/2 Bird), An Offer You Can't Refuse (counters a noncreature spell; they get two Treasures), Hexing Squelcher ({1}{R}: our spells cannot be countered, and our other creatures have ward—pay 2 life). Mana Drain returns the spell's mana value as {C} on our next main phase.
 - **Removal (9):** Snuff Out, Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Chaos Warp (any permanent), Toxic Deluge, Damnation, Massacre Wurm. Snuff Out is free (4 life) with a Swamp.
 - **Reanimation (5):** Animate Dead, Reanimate, Exhume, Entomb, Raise Dead. The targets are Archon of Cruelty, Grave Titan, Massacre Wurm, Butcher of Malakir and Tergrid; Entomb puts one in the graveyard at instant speed. Exhume gives every player a creature from their graveyard: use it when ours is the bigger one.
-- **Card flow and tutors (12):** Brainstorm, Preordain, Impulse, Night's Whisper, Read the Bones, Phyrexian Arena, Fact or Fiction, Stroke of Genius, Demonic Tutor, Diabolic Tutor, Diabolic Intent, Baleful Strix.
+- **Card flow and tutors (11):** Brainstorm, Preordain, Impulse, Night's Whisper, Read the Bones, Phyrexian Arena, Fact or Fiction, Stroke of Genius, Demonic Tutor, Diabolic Intent, Baleful Strix.
+- **Repeatable tutor (1):** Varragoth, Bloodsky Sire ({2}{B}, 2/3 deathtouch). Boast ({1}{B}, only if it attacked this turn, once each turn): target player searches their library for a card and puts it on top, so we draw it next (Brainstorm, Impulse, Read the Bones and Phyrexian Arena draw it sooner). Activate it in the declare-attackers step: the search is paid even if a blocker then kills it, and deathtouch takes the blocker with it. Cast Damnation or Toxic Deluge after boasting, not before. Hexing Squelcher gives it ward and The Fire Crystal haste. It cannot find Thraximundar (he is in the command zone).
 - **Mana (11 artifacts and Cabal Coffers):** Sol Ring, Arcane Signet, Fellwar Stone, Mind Stone, Coalition Relic, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, Cursed Mirror (a {R} source, or a haste copy of a creature for a turn), Jet Medallion (black spells cost {1} less), Ashnod's Altar (sacrifice a creature: {C}{C}). Cabal Coffers with Urborg makes {B} for every land. The Fire Crystal is under value artifacts.
 - **Value artifacts (3):** Phyrexian Metamorph (copy the best creature or artifact), Conjurer's Closet (blink an edict body at the end step: Fleshbag, Executioner, Plaguecrafter, Archon of Cruelty, Grave Titan), The Fire Crystal (red spells cost {1} less, our creatures have haste, and {4}{R}{R}, {T} copies a creature for a turn).
 
@@ -75,7 +76,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 ### What to tutor for
 
 - **Demonic Tutor** ({1}{B}): Grave Pact or Dictate of Erebos when an outlet is out; Archon of Cruelty with Reanimate or Animate Dead in hand; Damnation when behind.
-- **Diabolic Tutor** ({2}{B}{B}) and **Diabolic Intent** (sacrifice a creature): the same targets; Intent also grows Thraximundar.
+- **Diabolic Intent** (sacrifice a creature) and **Varragoth's boast**: the same targets; Intent also grows Thraximundar, and Varragoth repeats each turn it attacks.
 - **Entomb** a finisher (Archon of Cruelty, Grave Titan) at instant speed, then Reanimate or Animate Dead.
 - **Reanimation targets:** against a board of one big creature use Reanimate on theirs; on an empty board use it on Archon of Cruelty.
 
@@ -116,7 +117,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 
 Bracket 3. Tell the table before the game:
 
-- **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Three tutors in all (Demonic Tutor, Diabolic Tutor, Diabolic Intent).
+- **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
 - **No two-card infinite combos, no extra turns, no mass land destruction;** it wins by attacking with Thraximundar and the finishers.
 - **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Viscera Seer, Priest of Forgotten Gods, Ashnod's Altar) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board and ends a game over a few turns; tell the table it is the deck's plan.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
@@ -129,7 +130,7 @@ Bracket 3. Tell the table before the game:
 
 **Lands (35).** Blood Crypt, Cabal Coffers, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned Catacomb, Luxury Suite, Mana Confluence, Path of Ancestry, Spire of Industry, Steam Vents, Sulfur Falls, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 7 Island, 5 Mountain, 8 Swamp
 
-**Creatures (14).** Archon of Cruelty, Baleful Strix, Butcher of Malakir, Fleshbag Marauder, Grave Titan, Hexing Squelcher, Massacre Wurm, Merciless Executioner, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Tergrid God of Fright // Tergrid's Lantern, Viscera Seer
+**Creatures (15).** Archon of Cruelty, Baleful Strix, Butcher of Malakir, Fleshbag Marauder, Grave Titan, Hexing Squelcher, Massacre Wurm, Merciless Executioner, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Viscera Seer
 
 **Planeswalkers (1).** Liliana of the Veil
 
@@ -137,7 +138,7 @@ Bracket 3. Tell the table before the game:
 
 **Artifacts (13).** Arcane Signet, Ashnod's Altar, Coalition Relic, Conjurer's Closet, Cursed Mirror, Fellwar Stone, Jet Medallion, Mind Stone, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, The Fire Crystal
 
-**Sorceries (14).** Chainer's Edict, Cornered by Black Mages, Damnation, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Exhume, Innocent Blood, Night's Whisper, Preordain, Raise Dead, Read the Bones, Reanimate, Toxic Deluge
+**Sorceries (13).** Chainer's Edict, Cornered by Black Mages, Damnation, Demonic Tutor, Diabolic Intent, Exhume, Innocent Blood, Night's Whisper, Preordain, Raise Dead, Read the Bones, Reanimate, Toxic Deluge
 
 **Instants (18).** An Offer You Can't Refuse, Bitter Triumph, Brainstorm, Chaos Warp, Counterspell, Diabolic Edict, Entomb, Fact or Fiction, Fatal Push, Go for the Throat, Impulse, Infernal Grasp, Liliana's Triumph, Mana Drain, Sheoldred's Edict, Snuff Out, Stroke of Genius, Swan Song
 
@@ -168,7 +169,6 @@ Bracket 3. Tell the table before the game:
 1 Demonic Tutor
 1 Diabolic Edict
 1 Diabolic Intent
-1 Diabolic Tutor
 1 Dictate of Erebos
 1 Dragonskull Summit
 1 Drowned Catacomb
@@ -222,6 +222,7 @@ Bracket 3. Tell the table before the game:
 1 Toxic Deluge
 1 Underground River
 1 Urborg, Tomb of Yawgmoth
+1 Varragoth, Bloodsky Sire
 1 Viscera Seer
 1 Watery Grave
 7 Island
