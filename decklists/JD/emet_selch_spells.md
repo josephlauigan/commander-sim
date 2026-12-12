@@ -1,6 +1,6 @@
 # Emet-Selch — Dimir Spells Engine
 
-A Dimir (blue-black) engine that casts its 38 instants and sorceries a second time from the graveyard.
+A Dimir (blue-black) engine that casts its 39 instants and sorceries a second time from the graveyard.
 
 ---
 
@@ -15,7 +15,7 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
 >   Hailfire.
 > - **Ammunition:** Brainstorm, Fact or Fiction, Intuition, Forbidden Alchemy, Unmarked Grave, Alpharael, and the millers
 >   (Liliana the Repentant, Stitcher's Supplier, Dark Matter Manipulator).
-> - **Extra casts:** Snapcaster Mage, Dralnu, Vohar's sacrifice, Yawgmoth's Will. Every route exiles the card, so each
+> - **Extra casts:** Snapcaster Mage, Dralnu, Bösium Strip, Vohar's sacrifice, Yawgmoth's Will. Every route exiles the card, so each
 >   instant or sorcery gets one graveyard cast.
 > - **Wins:** the drain itself (Rona and Underworld Dreams; a big Exsanguinate or Torment of Hailfire), a Yawgmoth's Will turn,
 >   and repeated sweepers that clear the way for Sauron, Sephiroth and Emet-Selch.
@@ -50,8 +50,8 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
 - **Once each turn, so spread the life loss.** A second drain in the same turn adds life loss and nothing else. A full round
   at a four-player table is four recasts. Reliable on an opponent's turn: Underworld Dreams or Ob Nixilis at their draw step,
   Leechridden Swamp at their end step, an instant drain with {B} open. Keep one ready before you pass.
-- **The {2} discount removes generic mana only**, on every graveyard route (his trigger, Snapcaster Mage, Dralnu, Vohar,
-  Yawgmoth's Will, flashback, escape), and on creatures too. Costs from the graveyard:
+- **The {2} discount removes generic mana only**, on every graveyard route (his trigger, Snapcaster Mage, Dralnu, Bösium Strip,
+  Vohar, Yawgmoth's Will, flashback, escape), and on creatures too. Costs from the graveyard:
   - {B}: Toxic Deluge, Go for the Throat, Feed the Swarm, Night's Whisper, Read the Bones, Bitter Triumph, Unmarked Grave,
     Victimize, Yawgmoth's Will, Bloodchief's Thirst
   - {B}{B}: Damnation, Extinguish the Light
@@ -62,7 +62,7 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
   - No generic mana, no discount: Dark Ritual, Cut Down, Fatal Push, Unearth, the one-mana drains, Sign in Blood and Drown
     in the Loch cost what they did.
   - Rona from the graveyard (discard two cards) costs {U}{B}{B}; Woe Strider's escape {1}{B}{B} plus four graveyard cards.
-- **He scales with instants and sorceries:** 20 instants and 18 sorceries, every one ammunition. Cast a spell from hand when it
+- **He scales with instants and sorceries:** 21 instants and 18 sorceries, every one ammunition. Cast a spell from hand when it
   does its job there; it waits in the graveyard for his recast. Intuition, Fact or Fiction, Forbidden Alchemy and Unmarked
   Grave bin ammunition without casting it, so his recast is a free extra copy. Best recasts are cheap ones that do a job
   again: Toxic Deluge, Damnation, Yawgmoth's Will, Night's Whisper, Intuition, a big Exsanguinate.
@@ -75,7 +75,7 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
 
 ### The packages
 
-64 noncommander spells (14 creatures, 4 enchantments, 18 sorceries, 20 instants, 1 planeswalker, 7 artifacts) and 35 lands.
+65 noncommander spells (14 creatures, 3 enchantments, 18 sorceries, 21 instants, 1 planeswalker, 8 artifacts) and 34 lands.
 
 - **Life-loss enablers (5): Underworld Dreams, Ob Nixilis, Rona, Vohar, Leechridden Swamp.** They drain without a graveyard
   spell, on any turn.
@@ -123,7 +123,7 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
     graveyard) are the bulk fillers. Every instant and sorcery is nonlegendary, and Emet-Selch can cast Unmarked Grave from
     the graveyard for {B} to bin the next.
   - **Alpharael, Dreaming Acolyte** ({1}{U}{B}, 2/3 Cleric): draw two, then discard two unless you discard an artifact (the
-    deck has 7); deathtouch on your turn. Discard the instants and sorceries you want recast. Misery Charm returns it.
+    deck has 8); deathtouch on your turn. Discard the instants and sorceries you want recast. Misery Charm returns it.
 - **Removal and answers (16): Cut Down, Bloodchief's Thirst, Go for the Throat, Baleful Mastery, Dismember, Feed the Swarm, Fatal Push, Extinguish
   the Light, Bitter Triumph, Lash of the Balrog, Ritual of the Machine, Drown in the Loch, Arcane Denial, Counterspell,
   Mindbreak Trap, Deadly Dispute.** All are ammunition; cheap removal costs {B} or less from the graveyard.
@@ -148,8 +148,8 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
   - **Toxic Deluge** ({2}{B}, pay X life): -X/-X to all; choose X below 4 to keep Emet-Selch.
   - **Sephiroth** ({4}{U}{B}, 4/4 vigilance): opponents' creatures get -2/-2 until end of turn when it enters, and it grows
     when one dies. A one-sided mini-wipe and a body; Sauron can copy it.
-- **Recast and return (7): Snapcaster Mage, Dralnu, Yawgmoth's Will, Rewrite Regrets, Victimize, Unearth, Braids's Frightful
-  Return.** See "The recast package".
+- **Recast and return (8): Snapcaster Mage, Dralnu, Bösium Strip, Yawgmoth's Will, Rewrite Regrets, Victimize, Unearth,
+  Braids's Frightful Return.** See "The recast package".
 - **Mana (5): Dark Ritual, Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance.** Dark Ritual is net two mana and a
   one-mana ammunition card ({B} from the graveyard).
 - **The fodder kit (5): Ophiomancer, Carrier Thrall, Woe Strider, Altar of Dementia, Skullclamp.** Their sacrifices pay for
@@ -176,28 +176,43 @@ A Dimir (blue-black) engine that casts its 38 instants and sorceries a second ti
   - **Propaganda** ({2}{U}): attackers cost {2} each. It holds a combat table off.
   - **Bolas's Citadel** ({3}{B}{B}{B}, Game Changer): play from the top by paying life equal to mana value. An instant or
     sorcery cast off the top lands in the graveyard as ammunition. Watch the life total.
-- **Plus 35 lands** (see "Mana").
+- **Plus 34 lands** (see "Mana").
 
 ### The recast package
 
-Snapcaster Mage, Dralnu, Vohar and Yawgmoth's Will add ways to cast the graveyard; Victimize, Rewrite Regrets, Unearth and
+Snapcaster Mage, Dralnu, Bösium Strip, Vohar and Yawgmoth's Will add ways to cast the graveyard; Victimize, Rewrite Regrets, Unearth and
 Braids's Frightful Return bring back the creatures that drive the engine.
 
 - **Routes:**
   - Emet-Selch's trigger: once each turn, any player's turn; the only route that casts a sorcery at instant speed.
   - Snapcaster Mage: once, when it enters (flash).
   - Dralnu: {T}, once each turn, from the turn after he arrives; instant speed, but a sorcery only in your main phase.
+  - Bösium Strip: {3}, {T}, then casts from the top of the graveyard this turn; timing as for any spell, so a
+    sorcery only in your main phase.
   - Vohar's sacrifice: {2}, sorcery speed, once.
   - Yawgmoth's Will: the whole graveyard this turn.
   - Forbidden Alchemy's own flashback: {4}{B} with Emet-Selch out.
 - **Every route exiles the card**, so routes spend ammunition faster but never add casts for a card. The limit is what the
   graveyard holds: keep it stocked and spend each card on the route that suits its timing.
-  - A sorcery goes through his trigger at instant speed, or Snapcaster Mage, Dralnu or Vohar in your main phase.
-  - An instant goes through whichever is free: Dralnu at an opponent's end step, Snapcaster Mage in response, the trigger on
-    a drain.
-  - The card must be in the graveyard when the route starts, so a card milled by the same effect is too late.
+  - A sorcery goes through his trigger at instant speed, or Snapcaster Mage, Dralnu, Bösium Strip or Vohar in your main phase.
+  - An instant goes through whichever is free: Dralnu or Bösium Strip at an opponent's end step, Snapcaster Mage in response,
+    the trigger on a drain.
+  - A targeted route (his trigger, Snapcaster Mage, Dralnu, Vohar) needs the card in the graveyard when it starts, so a card milled by the same effect is too late. Bösium Strip does not target: its permission lasts the turn, so a spell that reaches the top of the graveyard after the activation can still be cast.
 - **Snapcaster Mage** ({1}{U}, flash): keep it for instant speed with Arcane Denial ({U}), Extinguish the Light, Cut Down or
   Fatal Push in the graveyard. In main phase it rebuys a sorcery (Toxic Deluge {B}, Damnation {B}{B}, Exsanguinate).
+- **Bösium Strip** ({3} artifact; {3}, {T}: until end of turn you may cast instant and sorcery spells from the top of your
+  graveyard, and a spell cast this way is exiled instead of going to the graveyard).
+  - A second graveyard recast beyond his once-each-turn trigger, and a backup when no opponent loses life that turn. It works
+    without Emet-Selch at full price; with him out each cast costs {2} less. Nothing here is a loop: every cast exiles.
+  - It does not change timing: a sorcery goes only in your own main phase, and on an opponent's turn it recasts instants only.
+  - Only the top card counts, and more than one cast is possible if the next card down is an instant or sorcery too.
+    Cracked fetchlands, nontoken creatures that die, a sacrificed Signet or land, and cards milled or discarded (Liliana the Repentant, Stitcher's Supplier, Dark Matter Manipulator, Vohar's loot, Alpharael, Takenuma's channel) end up on top and can block it; cards that enter the graveyard together are ordered by their owner, so a mill that hits an instant or sorcery can put it on top. Crack
+    fetchlands before the turn's spells. A binner (Intuition, Unmarked Grave, Forbidden Alchemy) sits above the cards it
+    binned: recast it first (cheap with the discount), or let his trigger reach the cards below.
+  - With Yawgmoth's Will it adds nothing that turn, since the Will already allows the whole graveyard; the Strip can cast the
+    Will itself off the top.
+  - It costs {3} to cast and {3} each turn to use, which competes with Exsanguinate's X and holding up counters. Graveyard
+    hate turns it off, and it is one more target for artifact removal.
 - **Dralnu, Lich Lord** ({3}{U}{B}, 3/3). *If damage would be dealt to Dralnu, sacrifice that many permanents instead. {T}: Target instant or sorcery card in your graveyard gains flashback until end of turn; the flashback cost is its mana cost.*
   - A graveyard cast every turn on top of the trigger: an instant at an opponent's end step, a sorcery in your main phase.
   - ⚠️ **The damage clause is the risk:** each point is a permanent sacrificed (tokens first, then lands). Against a damage sweeper
@@ -236,7 +251,7 @@ Braids's Frightful Return bring back the creatures that drive the engine.
 
 - **Her mill is mandatory** and counts everything of yours that enters: cast creatures, returns (Victimize is four cards),
   Sauron's copy, Ob Nixilis, the Jace token, and every creature token. Each entering creature is two cards and about 0.8
-  ammunition (38 of 99, an estimate).
+  ammunition (39 of 99, an estimate).
 - **The exhaust** ({5}{B}, sorcery speed, once per Liliana) returns Rona, Sauron, Sephiroth, Dralnu, Ob Nixilis, or Emet-Selch.
   A return is not a cast, so no tax. Sauron's attack exiles the same card, so a creature card is Sauron's or Liliana's, not
   both. If she dies, Rewrite Regrets returns her with a fresh exhaust.
@@ -390,11 +405,11 @@ Sample hands:
 
 ## Mana
 
-35 lands: Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh
+34 lands: Barad-dûr, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh
 Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma, Abandoned Mire,
 Treno, Dark City, Underground River, 8 Island and 10 Swamp. No red source, no red card.
 
-- **Sources:** 26 lands make {B} (25 without Cabal Coffers) and 20 make {U}, counting fetchlands by what they can find. Four
+- **Sources:** 25 lands make {B} (24 without Cabal Coffers) and 19 make {U}, counting fetchlands by what they can find. Four
   rocks: Arcane Signet and Talisman of Dominance make {U} or {B}, Dimir Signet {U}{B} for {1}, Sol Ring {C}{C}. Talisman and
   Underground River ping you for coloured mana. Dark Ritual is a one-shot {B}{B}{B}.
 - **Black is heavy.** Underworld Dreams ({B}{B}{B}) and Bolas's Citadel ({3}{B}{B}{B}) are the hardest costs; Rona, Ob Nixilis,
@@ -402,7 +417,7 @@ Treno, Dark City, Underground River, 8 Island and 10 Swamp. No red source, no re
 - **Blue is thin.** One {U}: Emet-Selch, Vohar, Rona, Alpharael, Dralnu, Sephiroth, Drown in the Loch, Snapcaster Mage,
   Brainstorm, Intuition, Forbidden Alchemy, Fact or Fiction, Arcane Denial, Propaganda. Two {U}: Mindbreak Trap, Counterspell, Barrin.
   Count sources before you cast Emet-Selch.
-- **Fetchlands:** Bloodstained Mire and Marsh Flats find 12 (10 Swamp, Sunken Hollow, Leechridden Swamp: no Plains in the deck),
+- **Fetchlands:** Marsh Flats finds 12 (10 Swamp, Sunken Hollow, Leechridden Swamp: no Plains in the deck),
   Polluted Delta 21 (those plus 8 Island and Mystic Sanctuary), Scalding Tarn 10 (8 Island, Mystic Sanctuary, Sunken Hollow).
   None finds Takenuma. A fetched basic counts toward Sunken Hollow's two; a fetched Mystic Sanctuary does not.
 - **Mystic Sanctuary:** enters tapped unless you control three or more other Islands; entering untapped, it may put an instant
@@ -431,7 +446,7 @@ and by board. Say before the game that it is a spells engine that drains on ever
 Engines to name at Rule 0:
 
 - **Emet-Selch's recasts:** a graveyard instant or sorcery for {2} less on every life-loss event, once each turn, any player's
-  turn. Snapcaster Mage, Dralnu and Vohar add casts, and Exsanguinate can be cast twice in a turn. A grinding engine, not a loop;
+  turn. Snapcaster Mage, Dralnu, Bösium Strip and Vohar add casts, and Exsanguinate can be cast twice in a turn. A grinding engine, not a loop;
   graveyard hate stops it.
 - **Yawgmoth's Will turn:** one explosive, finite turn that needs a stocked graveyard and Emet-Selch, with Rona draining on each
   cast.
@@ -447,7 +462,7 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Emet-Selch of the Third Seat
 
-**Lands (35).** Barad-dûr, Bloodstained Mire, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
+**Lands (34).** Barad-dûr, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
 
 **Creatures (14).** Alpharael Dreaming Acolyte, Barrin Master Wizard, Carrier Thrall, Dark Matter Manipulator, Dralnu Lich Lord, Liliana the Repentant, Ophiomancer, Rona Sheoldred's Faithful, Sauron the Necromancer, Sephiroth Planet's Heir, Snapcaster Mage, Stitcher's Supplier, Vohar Vodalian Desecrator, Woe Strider
 
@@ -455,7 +470,7 @@ Engines to name at Rule 0:
 
 **Enchantments (3).** Braids's Frightful Return, Propaganda, Underworld Dreams
 
-**Artifacts (7).** Altar of Dementia, Arcane Signet, Bolas's Citadel, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
+**Artifacts (8).** Altar of Dementia, Arcane Signet, Bolas's Citadel, Bösium Strip, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
 
 **Sorceries (18).** Bloodchief's Thirst, Damnation, Diabolic Intent, Diabolic Tutor, Exsanguinate, Feed the Swarm, Lash of the Balrog, Night's Whisper, Read the Bones, Rewrite Regrets, Ritual of the Machine, Sign in Blood, Torment of Hailfire, Toxic Deluge, Unearth, Unmarked Grave, Victimize, Yawgmoth's Will
 
@@ -473,11 +488,11 @@ Engines to name at Rule 0:
 1 Barrin, Master Wizard
 1 Bitter Triumph
 1 Bloodchief's Thirst
-1 Bloodstained Mire
 1 Bojuka Bog
 1 Bolas's Citadel
 1 Braids's Frightful Return
 1 Brainstorm
+1 Bösium Strip
 1 Cabal Coffers
 1 Carrier Thrall
 1 Command Tower
