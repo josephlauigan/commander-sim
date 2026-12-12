@@ -301,7 +301,7 @@ proxy = [
 ]
 missing = []
 
-# 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
+# 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
 confirmed = "2026-12-11"
 have = [
@@ -387,7 +387,7 @@ proxy = [
   "Otawara, Soaring City",
   "Overlord of the Balemurk",
   "Overlord of the Floodpits",
-  "Overlord of the Mistmoors",
+  "Parallax Wave",
   "Pearl Medallion",
   "Polluted Delta",
   "Raffine's Tower",
