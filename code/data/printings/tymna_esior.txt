@@ -15,7 +15,7 @@
 1 Cyclonic Rift (2xm) 339
 1 Dance of the Dead (ice) 118
 1 Darkslick Shores (one) 372
-1 Demonic Tutor (cmm) 696
+1 Demonic Tutor (3ed) 105
 1 Diabolic Intent (ltc) 526
 1 Donate (uds) 31
 1 Doomwake Giant (jou) 66
@@ -61,14 +61,14 @@
 1 Polluted Delta (mh3) 356
 1 Raffine's Tower (snc) 292
 1 Replenish (uds) 15
-1 Restoration Angel (khc) 31
+1 Restoration Angel (2x2) 421
 1 Resurgent Belief (mh2) 443
 1 Return to Dust (slz) 8
 1 Ripples of Undeath (mh3) 455
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
 1 Silence (sld) 7003
-1 Skyclave Apparition (blc) 154
+1 Skyclave Apparition (soc) 173
 1 Sol Ring (sld) 2093
 1 Solitude (h2r) 3
 1 Spire of Industry (drc) 172
@@ -78,8 +78,8 @@
 1 Swords to Plowshares (ice) 54
 1 Talisman of Dominance (drc) 141
 1 Talisman of Hierarchy (h1r) 36
-1 Teferi's Protection (mar) 51
 1 Teferi, Time Raveler (sld) 252
+1 Teferi's Protection (mar) 51
 1 Teleportation Circle (afr) 39
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87

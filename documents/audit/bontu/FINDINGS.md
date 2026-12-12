@@ -35,7 +35,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ## Limits and open items
 - No plan file (`code/data/plans/bontu.toml`) yet; engine work comes later (Commit C).
 - The deck has no banned card since 2026-12-11 (later): Recurring Nightmare left (see the entry below).
-- Ownership is PROVISIONAL and unconfirmed.
+- Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded).
 
 ## 2026-12-11 (later): commander change, Bontu the Glorified for Mikaeus (JD's choice, not simulated)
 - **Change:** the commander is Bontu the Glorified ({2}{B}, indestructible, {1}{B} sacrifice outlet and drain). Mikaeus, the Unhallowed moves into the 99; Dread Presence is out.

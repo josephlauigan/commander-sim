@@ -1,31 +1,37 @@
+1 All Is Dust (fdc) 9
 1 Ancient Tomb (plst) TMP-315
 1 Basalt Monolith (3ed) 235
 1 Batterskull (2xm) 234
 1 Blightsteel Colossus (mbs) 99
+1 Buried Ruin (eoc) 150
 1 Cavern of Souls (ltc) 362
 1 Command Beacon (sld) 470
-1 Dark Depths (2xm) 314
+1 Dark Depths (dmr) 244
 1 Darksteel Citadel (dst) 164
+1 Darksteel Colossus (fdn) 671
 1 Darksteel Forge (2xm) 248
 1 Everflowing Chalice (lcc) 111
 1 Expedition Map (2xm) 359
 1 Fellwar Stone (sld) 2557
 1 Foundry Inspector (brr) 79
 1 Galvanic Key (mrd) 173
+1 Ghost Quarter (ltc) 314
 1 Grim Monolith (ulg) 126
 1 Hall of Echoes (fra) 379
+1 Hammer of Nazahn (c17) 51
 1 Helm of the Host (brr) 19
 1 Inventors' Fair (plst) KLD-247
-1 Karn, Legacy Reforged (mb2) 255
+1 Kaldra Compleat (cmm) 958
 1 Karn Liberated (2xm) 333
+1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Living Legacy (dmu) 372
-1 Karn's Bastion (onc) 156
 1 Karn, Scion of Urza (dom) 1
-1 Karn, the Great Creator (war) 1★
+1 Karn, the Great Creator (sld) 253
+1 Karn's Bastion (onc) 156
 1 Kuldotha Forgemaster (som) 169
 1 Lightning Greaves (sld) 1662
 1 Liquimetal Torque (sld) 2559
-1 Lotus Petal (plst) TMP-294
+1 Lotus Petal (p30m) 2
 1 Mana Vault (4ed) 334
 1 Metalworker (wc00) jf135
 1 Mishra's Workshop (atq) 81
@@ -36,12 +42,15 @@
 1 Mutavault (pgpx) 2018
 1 Mycosynth Golem (slz) 350
 1 Mycosynth Lattice (p23) 3
+1 Myr Battlesphere (som) 180
 1 Mystic Forge (m20) 233
 1 Nevinyrral's Disk (4ed) 338
 1 Ornithopter (dmr) 386
+1 Panharmonicon (2x2) 395
 1 Pithing Needle (2x2) 397
 1 Planar Bridge (2x2) 313
 1 Platinum Angel (10e) 339
+1 Portal to Phyrexia (bro) 240
 1 Quicksilver Amulet (ulg) 130
 1 Rings of Brighthearth (ltc) 352
 1 Rogue's Passage (ddm) 77
@@ -50,11 +59,14 @@
 1 Skullclamp (sld) 1112
 1 Sol Ring (sld) 1696
 1 Solemn Simulacrum (m21) 319
+1 Spine of Ish Sah (blc) 285
+1 Staff of Domination (cmr) 343
 1 Steel Hellkite (fdn) 681
 1 Swiftfoot Boots (fdn) 355
 1 Sword of Feast and Famine (plst) 2XM-296
 1 Sword of Fire and Ice (2xm) 365
 1 Sword of the Animist (ltc) 355
+1 Talon Gates of Madara (m3c) 134
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The Mightstone and Weakstone (bro) 238
 1 The One Ring (ltr) 451
@@ -63,11 +75,12 @@
 1 Thran Weaponry (ulg) 135
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
+1 Ugin's Labyrinth (pmh3) 233p
 1 Umezawa's Jitte (pza) 19
 1 Unstable Obelisk (40k) 260
 1 Unwinding Clock (brr) 61
 1 Urza's Factory (tsp) 280
-1 Urza's Mine (chr) 114a
+1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Saga (mh2) 259
 1 Urza's Tower (2xm) 372
@@ -75,7 +88,7 @@
 1 Walking Ballista (sld) 58
 1 War Room (pcmr) 361p
 1 Wasteland (olgc) 2021A
-8 Wastes (plg25) 2
+7 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
 1 Wurmcoil Engine (sld) 1661

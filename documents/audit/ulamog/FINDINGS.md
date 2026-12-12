@@ -28,7 +28,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Limits and open items
 - No plan file (`code/data/plans/ulamog.toml`) yet; engine work comes later (Commit C).
-- Ownership is PROVISIONAL and unconfirmed (JD has not confirmed the section).
+- Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded).
 
 ## 2026-12-11 (later): Ghost Quarter => War Room (JD's choice, not simulated)
 - **Job:** a colourless utility land, land for land. War Room draws a card for {3} and {T}, at no life (the commander is colourless); Ghost Quarter was a land-destruction land.

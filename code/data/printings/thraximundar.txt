@@ -1,44 +1,83 @@
 1 An Offer You Can't Refuse (fdn) 311
-1 Arcane Signet (lcc) 104
+1 Animate Dead (soc) 207
+1 Arcane Signet (slz) 215
+1 Archon of Cruelty (frc) 47
+1 Ashnod's Altar (cmm) 368
 1 Baleful Strix (blc) 86
 1 Bitter Triumph (sch) 42
-1 Brainstorm (slz) 255
+1 Blood Crypt (ecl) 349
+1 Brainstorm (sld) 2148
+1 Butcher of Malakir (clb) 741
 1 Cabal Coffers (mh2) 325
+1 Chainer's Edict (wc02) cr57
+1 Chaos Warp (fic) 291
 1 Coalition Relic (dmc) 180
 1 Command Tower (sld) 1697
 1 Conjurer's Closet (inr) 321
+1 Cornered by Black Mages (fin) 93
 1 Counterspell (wc00) tvdl61b
+1 Crumbling Necropolis (c13) 283
 1 Cursed Mirror (mh3) 279
+1 Damnation (2x2) 73
 1 Demonic Tutor (sta) 90
-1 Diabolic Intent (pls) 42
+1 Diabolic Edict (tmp) 128
+1 Diabolic Intent (mp2) 22
+1 Dictate of Erebos (plst) JOU-65
+1 Dragonskull Summit (xln) 252
+1 Drowned Catacomb (trc) 525
+1 Entomb (dmr) 304
+1 Exhume (plst) USG-134
+1 Fact or Fiction (cmm) 631
 1 Fatal Push (fca) 9
+1 Fellwar Stone (sld) 2557
 1 Fleshbag Marauder (cmr) 648
 1 Go for the Throat (j25) 447
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Hexing Squelcher (ecl) 317
+1 Impulse (vis) 34
 1 Infernal Grasp (mar) 18
+1 Innocent Blood (ody) 145
 7 Island (mdd) 294
-1 Jet Medallion (mh3) 346
+1 Jet Medallion (mh3) 292
 1 Liliana of the Veil (pdmu) 97p
-1 Luxury Suite (msc) 252
+1 Liliana's Triumph (war) 98
+1 Luxury Suite (zne) 18
 1 Mana Confluence (sld) 1012a
+1 Mana Drain (2x2) 348
 1 Massacre Wurm (m21) 316
-5 Mountain (tdm) 290
-1 Night's Whisper (plst) EMA-100
+1 Merciless Executioner (hoc) 188
+1 Mind Stone (mbc) 76
+5 Mountain (mdd) 298
+1 Night's Whisper (ema) 100
 1 Orcish Bowmasters (hoc) 19
-1 Path of Ancestry (brc) 192
+1 Path of Ancestry (p30a) 25
 1 Phyrexian Arena (fdn) 322
 1 Phyrexian Metamorph (2xm) 341
+1 Plaguecrafter (grn) 82
+1 Preordain (soa) 21
 1 Priest of Forgotten Gods (rvr) 90
+1 Raise Dead (plst) P02-86
+1 Read the Bones (cmm) 182
+1 Reanimate (fic) 282
+1 Sheoldred's Edict (one) 108
 1 Snuff Out (mb2) 187
 1 Sol Ring (fic) 357
 1 Spire of Industry (brc) 203
-1 Stroke of Genius (soc) 203
+1 Steam Vents (unf) 283
+1 Stroke of Genius (moc) 238
+1 Sulfur Falls (isd) 248
 8 Swamp (mdd) 296
+1 Swan Song (sld) 1591
+1 Talisman of Creativity (msc) 218
+1 Talisman of Dominance (mrd) 253
+1 Talisman of Indulgence (mrd) 255
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 The Fire Crystal (fin) 337
 1 Thraximundar (sld) 142
 1 Toxic Deluge (mh3) 412
 1 Underground River (wc98) bs362
-1 Urborg, Tomb of Yawgmoth (tsr) 287
+1 Urborg, Tomb of Yawgmoth (ltc) 375
+1 Varragoth, Bloodsky Sire (fca) 37
+1 Viscera Seer (cmr) 158
+1 Watery Grave (rvr) 301

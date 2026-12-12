@@ -16,6 +16,7 @@
 1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
+1 Dragonlord Kolaghan (sld) 1269
 1 Dragonlord Ojutai (slc) 2015
 1 Dragonspeaker Shaman (pw25) 3
 1 Elven Chorus (hoc) 26
@@ -40,7 +41,7 @@
 1 Kura, the Boundless Sky (neo) 200
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Lathliss, Dragon Queen (fdn) 627
-1 Leyline of the Guildpact (mkm) 217
+1 Leyline of the Guildpact (mkm) 418
 1 Llanowar Elves (4ed) 261
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Maelstrom of the Spirit Dragon (tdm) 326
@@ -74,6 +75,8 @@
 1 Smaug the Impenetrable (hoc) 9
 1 Smaug the Magnificent (hob) 229
 1 Sneak Attack (sld) 2178
+1 Snow-Covered Forest (csp) 155
+1 Snow-Covered Mountain (csp) 154
 1 Sokenzan, Crucible of Defiance (neo) 415
 1 Sol Ring (fdc) 286
 1 Spark Double (rvr) 421
@@ -82,6 +85,7 @@
 1 Summon: Bahamut (fin) 356
 1 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
+1 Tainted Pact (slc) 59
 1 Talisman of Curiosity (pip) 245
 1 Temple of the Dragon Queen (tdc) 104
 1 Terror of the Peaks (pspl) 1
