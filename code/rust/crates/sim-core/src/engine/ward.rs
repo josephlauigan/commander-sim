@@ -189,11 +189,16 @@ pub fn sac_ward_blocks(g: &Game, actor: PlayerId, m: PermId) -> bool {
     g.perm(m).owner != actor && sac_ward_n(g, m).is_some_and(|n| sac_fodder(g, actor).len() < n)
 }
 
-fn fodder_name(g: &Game, actor: PlayerId, f: Fodder) -> String {
+pub fn fodder_name(g: &Game, actor: PlayerId, f: Fodder) -> String {
     match f {
         Fodder::Perm(x) => crate::human::legal::describe_target(g, actor, crate::human::Target::Perm(x)),
         Fodder::Token(k) => format!("a {k} token"),
     }
+}
+
+/// what the AI counts as lost with one token of this kind (a Treasure is worth the most: it is mana)
+pub fn token_worth(kind: &str) -> f64 {
+    WARD_TOKEN_WORTH.iter().find(|w| w.0 == kind).map_or(1.0, |w| w.1)
 }
 
 /// what the AI loses with f: a token's worth, a nonland permanent's `sac_worth`, a land's `WARD_LAND_WORTH`; and the order it
@@ -201,7 +206,7 @@ fn fodder_name(g: &Game, actor: PlayerId, f: Fodder) -> String {
 /// else it comes last at a cost that makes the AI decline)
 fn fodder_rank(g: &Game, actor: PlayerId, f: Fodder, lands_left: usize) -> (u8, f64) {
     match f {
-        Fodder::Token(k) => (0, WARD_TOKEN_WORTH.iter().find(|w| w.0 == k).map_or(1.0, |w| w.1)),
+        Fodder::Token(k) => (0, token_worth(k)),
         Fodder::Perm(x) if g.player(actor).lands.contains(&x) => {
             (2, WARD_LAND_WORTH + if lands_left > WARD_KEEP_LANDS { 0.0 } else { 100.0 })
         }
@@ -274,15 +279,16 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
     Ok(())
 }
 
-/// actor sacrifices everything the ward asked for at once (CR 701.21a: sacrifice; CR 601.2h: the cost is paid as one payment, one event; CR 603.10a: a permanent that
+/// actor sacrifices everything a ward or an annihilator trigger asked for at once (`why` for the log: "for ward", "to
+/// annihilator"; CR 701.21a: sacrifice; CR 601.2h: the cost is paid as one payment, one event; CR 603.10a: a permanent that
 /// leaves with the others sees them leave). One batch of its own, and the triggers wait until all have left. A Blood
 /// Artist or Zulaport Cutthroat counts the deaths that happen while it is still on the battlefield (`zones::die`), so the
 /// permanents that watch others die go last and see all the rest, whatever order they were picked in.
-fn sacrifice_all(g: &mut Game, actor: PlayerId, mut chosen: Vec<Fodder>) -> Res {
+pub fn sacrifice_all(g: &mut Game, actor: PlayerId, mut chosen: Vec<Fodder>, why: &str) -> Res {
     chosen
         .sort_by_key(|f| matches!(f, Fodder::Perm(x) if card_tag(g, *x, Tag::Bartist) || card_tag(g, *x, Tag::Drain)));
     for &f in &chosen {
-        crate::glog!(g, "    {} sacrifices {} for ward", g.player(actor).name, fodder_name(g, actor, f));
+        crate::glog!(g, "    {} sacrifices {} {why}", g.player(actor).name, fodder_name(g, actor, f));
     }
     g.batch += 1;
     let prev_batch = g.cur_batch.replace(g.batch);
@@ -318,13 +324,13 @@ fn pay_sac_ward(g: &mut Game, actor: PlayerId, m: PermId, n: usize) -> Res<bool>
             };
             chosen.push(left.remove(k));
         }
-        sacrifice_all(g, actor, chosen)?;
+        sacrifice_all(g, actor, chosen, "for ward")?;
         return Ok(true);
     }
     let Some((chosen, cost)) = ai_fodder(g, actor, n) else { return Ok(false) };
     if cost >= pval(g, m) {
         return Ok(false);
     }
-    sacrifice_all(g, actor, chosen)?;
+    sacrifice_all(g, actor, chosen, "for ward")?;
     Ok(true)
 }

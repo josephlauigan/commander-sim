@@ -28,6 +28,7 @@ pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the
 pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
 pub mod doomsday;
 pub mod draconic_visitor;
+pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shuffle, Ulamog/Kozilek/Artisan cast triggers, Crusher, Darksteel
 pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
 pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
 pub mod fixes;
@@ -289,6 +290,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     self_mill::register(&mut r, db)?; // --- marchesa: Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
     lili_last_hope::register(&mut r, db)?; // --- marchesa: Liliana, the Last Hope
     exigent_doom::register(&mut r, db)?; // --- karn_reforged: Emrakul, the Exigent Doom
+    eldrazi_core::register(&mut r, db)?; // --- ulamog: annihilator, the graveyard shuffle, the cast triggers, Crusher
     trostani_counters::register(&mut r, db)?; // --- trostani: batch A
     trostani_life::register(&mut r, db)?; // --- trostani: batch B
     trostani_misc::register(&mut r, db)?; // --- trostani: batch C
