@@ -53,9 +53,9 @@ commander = "Emiel the Blessed"
 ident = "WG"
 tiers = ["t4", "t5"]
 
-[mikaeus]
-file = "JD/mikaeus_aristocrats.md"
-name = "Mikaeus"
+[bontu]
+file = "JD/bontu_aristocrats.md"
+name = "Bontu"
 commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]

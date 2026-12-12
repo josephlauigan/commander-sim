@@ -779,7 +779,8 @@ proxy = [
 ]
 missing = []
 
-[deck.mikaeus]
+[deck.bontu]
+# 2026-12-11 (JD, later): the key `mikaeus` is renamed `bontu` (the deck is the Bontu deck; its file is `bontu_aristocrats.md`). Earlier comments below and above name the old key.
 # 2026-12-11 (JD, later): Recurring Nightmare (`have`, printing wc98 bs72; banned in Commander, so JD no longer wants a banned card in the deck) out of the deck, no home and no spare record; Nim Deathmantle (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet) in for it; Phyrexian Arena (`proxy`; his real copy stays in the Thraximundar deck) out for Infernal Tribute (recorded `proxy`, PROVISIONAL; Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
 # 2026-12-11 (JD, later): Snuff Out (`proxy`; out of the deck, no home) out for Corpse Dance (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; it is on the Reserved List; no printings line yet).

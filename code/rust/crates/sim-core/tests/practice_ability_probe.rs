@@ -211,15 +211,15 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
     "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
-    "mikaeus: Recurring Nightmare", // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return reanimation ability does not exist, so a person is offered no activation; open for JD (not accepted).
+    "bontu: Recurring Nightmare", // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Unmodeled: its sacrifice-and-return reanimation ability does not exist, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Idol of Oblivion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state (the {T} draw needs a token created this turn, and the {8} sacrifice makes the 10/10 Eldrazi); cause not investigated; open for JD (not accepted).
     "ulamog: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "karn_reforged: Hall of Echoes", // engine4-practice: no person activation in the driven state.
-    "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "bontu: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
-    "mikaeus: The Black Gate",     // engine4-small: no person activation in the driven state.
+    "bontu: The Black Gate",     // engine4-small: no person activation in the driven state.
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
@@ -227,7 +227,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
     "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
-    "mikaeus: Volrath's Stronghold", // not modelled yet: a Partial record with only {T}: Add {C}; its {1}{B}, {T} graveyard-to-library ability is unparsed, so practice mode offers a person no activation until its engine work.
+    "bontu: Volrath's Stronghold", // not modelled yet: a Partial record with only {T}: Add {C}; its {1}{B}, {T} graveyard-to-library ability is unparsed, so practice mode offers a person no activation until its engine work.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -241,7 +241,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "mikaeus: Reassembling Skeleton",
+        "bontu: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (

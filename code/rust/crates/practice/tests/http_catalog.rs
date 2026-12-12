@@ -25,7 +25,7 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["emet_selch", "emiel", "karn_reforged", "mikaeus", "scion", "thraximundar", "tymna_esior", "ulamog"]
+        ["bontu", "emet_selch", "emiel", "karn_reforged", "scion", "thraximundar", "tymna_esior", "ulamog"]
     );
     assert_eq!(d["emet_selch"]["name"], "Emet-Selch of the Third Seat"); // the deck file's commander line
     assert_eq!(d["emet_selch"]["commander"], "Emet-Selch of the Third Seat"); // the card the engine (and image) uses

@@ -12,9 +12,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
-/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`emiel` was `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `ulamog`, `thraximundar` and `mikaeus` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only)
+/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`emiel` was `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `bontu` was `mikaeus` until 2026-12-11 later and the old key is refused; `ulamog`, `thraximundar` and `bontu` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only)
 pub const MY_DECKS: [&str; 8] =
-    ["ulamog", "emet_selch", "tymna_esior", "scion", "thraximundar", "karn_reforged", "emiel", "mikaeus"];
+    ["ulamog", "emet_selch", "tymna_esior", "scion", "thraximundar", "karn_reforged", "emiel", "bontu"];
 
 fn read(path: &Path) -> Option<String> {
     std::fs::read_to_string(path).ok()

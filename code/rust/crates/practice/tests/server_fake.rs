@@ -233,7 +233,7 @@ fn a_game_through_the_routes() {
         (
             400,
             Some(
-                "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, mikaeus"
+                "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu"
             )
         )
     );
@@ -431,7 +431,7 @@ fn lobby_and_join_with_lan() {
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, mikaeus"
+        "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu"
     );
     assert_eq!(join("guest", &code, "karn_reforged")["ok"], true);
     assert_eq!(join("guest", &code, "karn_reforged")["error"], "There is no game waiting for a second player.");
