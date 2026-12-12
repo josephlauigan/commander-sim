@@ -513,6 +513,7 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD): Exhume (`proxy`) out for Goblin Bombardment (list change only, not simulated). JD has not said whether he owns Goblin Bombardment: recorded `proxy`, PROVISIONAL; move it to `have` if he does.
 # 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
@@ -584,8 +585,8 @@ proxy = [
   "Dictate of Erebos",
   "Drowned Catacomb",
   "Entomb",
-  "Exhume",
   "Fellwar Stone",
+  "Goblin Bombardment",
   "Jet Medallion",
   "Luxury Suite",
   "Mana Confluence",

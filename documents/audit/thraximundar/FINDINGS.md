@@ -32,6 +32,31 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
 - Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded). Also: the basic-land split (8 Swamp, 7 Island, 5 Mountain) is a default to confirm.
 
+## 2026-12-12: Exhume => Goblin Bombardment (JD's choice; list change only, not simulated)
+- **Pair:** Exhume (`proxy`) => Goblin Bombardment ({1}{R} enchantment: "Sacrifice a creature: This enchantment deals 1 damage to any target."). **Not slot for slot:** a reanimation sorcery becomes a free noncreature sacrifice outlet and reach; mana value 2 to 2. Opus review (2026-12-12): worth the slot, about 65% confident; Exhume is the cut it would least regret. Alternatives it ranked below: Fellwar Stone (`proxy`; pure rocks 8 to 7 and red rocks 6 to 5, reanimation stays 5) and Ashnod's Altar (outlet for outlet, which keeps the free outlets at 2 and defeats the point).
+- **Package:** sacrifice fodder and outlets (6 to 7), taking from reanimation (5 to 4).
+- **Job lost:** the {1}{B} mass reanimation that turns a turn-2 Entomb into Archon of Cruelty or Grave Titan. Animate Dead, Reanimate, Raise Dead and Entomb remain (two of them put a creature straight onto the battlefield). Exhume is symmetric: an edict and Grave Pact deck fills the opponents' graveyards with the creatures it made them sacrifice, and Exhume hands each opponent one back (the old guide hedged it with "use it when ours is the bigger one"). It was a proxy and the weakest job in the plan; the Varragoth entry below named it as the proxy-first cut.
+- **Job gained:**
+  - A second noncreature free outlet beside Ashnod's Altar. Grave Pact or Dictate of Erebos plus Bombardment plus any body keeps running after the deck's own Damnation and Toxic Deluge, because the outlet is not a creature (flash in Dictate in response to a sweeper: each death is an edict).
+  - Every activation sacrifices a creature, so it also puts a counter on Thraximundar.
+  - The ping kills X/1 chaff (mana dorks, 1/1 tokens) so the next edict hits the real threat, finishes a planeswalker, and is a noncombat finish under Grave Pact with Grave Titan out.
+- **Counts after (before), commander not counted:** 100 cards, 35 lands, 64 nonland (unchanged); creatures 15 (15); enchantments 5 (4); sorceries 12 (13); curve and average mana value unchanged (total 171, 2.672); pips B 51 (52), R 6 (5); red cards 5 (4: Chaos Warp, Cursed Mirror, Hexing Squelcher, The Fire Crystal, Goblin Bombardment); edicts 10 and punishers and engines 6 (unchanged); sacrifice fodder and outlets 7 (6); free repeatable outlets 3 (2: Viscera Seer, Ashnod's Altar, Goblin Bombardment; Priest of Forgotten Gods is a conditional fourth); noncreature outlets 2 (1); reanimation 4 (5); Game Changers 3 (unchanged).
+- **Red mana:** one {R}, not a turn-2 must-cast. Red is the lightest colour (14 lands make {R}, 6 red rocks, against 20 black lands); The Fire Crystal makes it cost {R}.
+- **Rule 0:** Goblin Bombardment joins the lock's outlet list (Viscera Seer, Priest of Forgotten Gods, Ashnod's Altar); the ping is named a noncombat finish. The "no two-card infinite" line stands: the Spellbook file `code/data/spellbook/thraximundar.json` lists no included combo and none of its near-misses is missing Goblin Bombardment; no loop by hand (no persist or undying creature, no Nim Deathmantle, no Gravecrawler).
+- **Risks:**
+  - Enchantment removal now hits several lock pieces (Grave Pact, Dictate of Erebos, Goblin Bombardment, Animate Dead); Chaos Warp is the only answer back.
+  - Fodder is thin (15 creatures, most of them finishers or edict bodies): three free outlets compete for few bodies, so Bombardment is a lock and reach piece here, not an aristocrats engine.
+  - The sacrifice is a cost, so a creature targeted by exile, theft or bounce can be sacrificed in response for value and a Pact trigger (rules memory, unchecked; this includes Thraximundar himself, who returns to the command zone with the usual tax).
+- **Ownership:** Goblin Bombardment is recorded `proxy`, PROVISIONAL: JD has not said whether he owns it (move it to `have` if he does); no printing line yet. Exhume (`proxy`) leaves the records.
+- **Open for JD:** Goblin Bombardment's ownership and printing (`code/data/printings/thraximundar.txt` still lists the Exhume line, untouched until JD's printings arrive).
+- **KB:** `cardgen find --name NAME --full` for Goblin Bombardment, Exhume, Grave Pact, Dictate of Erebos, Ashnod's Altar, Viscera Seer, Priest of Forgotten Gods, Toxic Deluge, Damnation, Thraximundar, Chaos Warp; counts recomputed from `code/data/decks.json` and `code/data/scryfall_cache.json`.
+
+### Engine facts (after the verdict; not part of it)
+- **Goblin Bombardment is Full.** The AI aims it only at the weakest opponent or a lethal one, never at a creature or planeswalker (accepted 2026-11-30), so a sim will not show the X/1-clearing role.
+- **Exhume is Full, but its numbers are PROVISIONAL** (limits T1-L6 and T1-L14 are open).
+- **No earlier sim says anything about this deck.** The 2026-11-30 Emet-Selch-lineage paired run (both cards in a five-card package, another list, an older engine) had deltas inside noise: it is evidence for nothing here.
+- **No sim is possible yet:** the deck's below-Full cards are built first (see "The registered list" above), so a paired sim could not measure the pair either way.
+
 ## 2026-12-11 (later): Diabolic Tutor => Varragoth, Bloodsky Sire (JD's choice, not simulated)
 - **Pair:** slot for slot (a tutor for a tutor, mana value 4 to 3, {B}{B} to {B}). Opus review (2026-12-11): add, medium confidence. Diabolic Tutor is an owned card (`have`), cut for a true upgrade by JD's decision; the proxy-first alternative was Exhume.
 - **What the deck gains:** a repeatable tutor every turn Varragoth attacks (boast {1}{B}), a deathtouch body, sacrifice value under Grave Pact. The boast pays even if a blocker kills it.
