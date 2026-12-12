@@ -780,6 +780,7 @@ proxy = [
 missing = []
 
 [deck.mikaeus]
+# 2026-12-11 (JD, later): Recurring Nightmare (`have`, printing wc98 bs72; banned in Commander, so JD no longer wants a banned card in the deck) out of the deck, no home and no spare record; Nim Deathmantle (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet) in for it; Phyrexian Arena (`proxy`; his real copy stays in the Thraximundar deck) out for Infernal Tribute (recorded `proxy`, PROVISIONAL; Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
 # 2026-12-11 (JD, later): Snuff Out (`proxy`; out of the deck, no home) out for Corpse Dance (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; it is on the Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): commander change: Bontu the Glorified (new commander; recorded `proxy`, PROVISIONAL until JD gives his ownership and printing lists; no printings line yet) in for Dread Presence (`proxy`; out of the deck, no home). Mikaeus, the Unhallowed (`have`) moves from the command zone to the 99.
@@ -826,7 +827,6 @@ have = [
   "Profane Tutor",
   "Ravenous Chupacabra",
   "Reassembling Skeleton",
-  "Recurring Nightmare",
   "Sanguine Bond",
   "Sheoldred, the Apocalypse",
   { card = "Skullclamp", copies = 2 },
@@ -859,9 +859,10 @@ proxy = [
   "Hypnotic Specter",
   "Imperial Seal",
   "Infernal Grasp",
+  "Infernal Tribute",
   "Jet Medallion",
   "Mana Vault",
-  "Phyrexian Arena",
+  "Nim Deathmantle",
   "Sol Ring",
   "Takenuma, Abandoned Mire",
   "Vampiric Tutor",

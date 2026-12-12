@@ -59,4 +59,3 @@ name = "Mikaeus"
 commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]
-allow_banned = ["Recurring Nightmare"]

@@ -34,7 +34,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Limits and open items
 - No plan file (`code/data/plans/mikaeus.toml`) yet; engine work comes later (Commit C).
-- Recurring Nightmare is banned in Commander; the deck plays it by house rule and names it at Rule 0.
+- The deck has no banned card since 2026-12-11 (later): Recurring Nightmare left (see the entry below).
 - Ownership is PROVISIONAL and unconfirmed.
 
 ## 2026-12-11 (later): commander change, Bontu the Glorified for Mikaeus (JD's choice, not simulated)
@@ -59,3 +59,16 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Counts:** creatures 29 to 30, sorceries 7 to 6, Game Changers 8 (unchanged).
 - **Open for JD:** Hypnotic Specter's ownership and printing (recorded `proxy`, PROVISIONAL).
 - **Engine facts (after the verdict):** Hypnotic Specter is Full (the discard fires on combat damage only).
+
+## 2026-12-11 (later): no banned card: Recurring Nightmare => Nim Deathmantle, Phyrexian Arena => Infernal Tribute (JD's choices, not simulated)
+- **Why:** JD no longer wants a banned card in the deck and accepts the drop in performance. Opus reviews (2026-12-11, `/tmp/handoff/opus-nightmare-bontu.md` and `opus-tribute-bontu.md`): replace Nightmare with Nim Deathmantle (about 65% confident); Infernal Tribute alone in Nightmare's slot is weaker (recursion 6 => 5, the Priest of Gix line rests on Corpse Dance alone); Tribute for Phyrexian Arena beside Deathmantle is about even; JD chose both.
+- **Pairs:** Recurring Nightmare => Nim Deathmantle (slot for slot: repeatable creature recursion; mana value 3 to 2; recursion 6 => 6); Phyrexian Arena => Infernal Tribute (a draw enchantment for a draw enchantment, mana value 3 for 3).
+- **What changes:**
+  - Loop 3 becomes Nim Deathmantle + Priest of Gix + Ashnod's Altar, an instant-speed loop that nets {B} a pass and wins with a death payoff or through Bontu (Spellbook 586-2034-5003; Phyrexian Altar variant 586-4050-5003 breaks even per pass). Rule 0 stays at six infinite lines.
+  - The banned-card line of Rule 0 and `allow_banned = ["Recurring Nightmare"]` are gone.
+  - Deathmantle returns the Humans that Mikaeus's undying never covers (Yawgmoth, Priest of Gix, Zulaport Cutthroat, Pitiless Plunderer) at instant speed, for {4}, and is not stopped by graveyard exile between turns.
+  - Gone with Nightmare: the cheap, almost untouchable return of any creature card at any time from the graveyard, and its sorcery-speed outlet.
+  - Gone with Arena: a free card every turn from turn 3. Tribute costs {2} and a nontoken permanent a use (no tokens), so it competes with Bontu, Corpse Dance and Deathmantle for mana; it costs no life and adds three devotion.
+- **Counts:** sacrifice outlets 12 => 12 (6 free), recursion 6 => 6, draw engines 6 => 6, Rule 0 infinite lines 6 => 6, devotion 66 => 66, enchantments 8 => 7, artifacts 10 => 11, average mana value 2.848 => 2.833, 33 lands, 8 Game Changers.
+- **Ownership:** Nim Deathmantle and Infernal Tribute are recorded `proxy`, PROVISIONAL (JD has not said whether he owns them; no printings lines yet). Recurring Nightmare (`have`, wc98 bs72) leaves with no home and no spare record. Phyrexian Arena was a proxy here; his real copy stays in the Thraximundar deck.
+- **Engine facts (after the verdict):** Nim Deathmantle is Full. Infernal Tribute is Full-auto (compiled from Oracle text, not hand-verified, so below Full under the project rule; `cardgen audit --cards`). Recurring Nightmare was Unmodeled (CM-nightmare); the deck no longer has it. Below-Full count unchanged at 11 (Tribute for Nightmare). No sim can measure these pairs until the deck's plan file and the below-Full cards are built.
