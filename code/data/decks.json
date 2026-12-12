@@ -384,7 +384,7 @@
   {
    "key": "mikaeus",
    "name": "Mikaeus",
-   "commander": "Mikaeus, the Unhallowed",
+   "commander": "Bontu the Glorified",
    "ident": "B",
    "tiers": [
     "t4",
@@ -404,6 +404,7 @@
     "Bloodthirsty Conqueror",
     "Bolas's Citadel",
     "Bone Shards",
+    "Bontu the Glorified",
     "Cabal Coffers",
     "Carrion Feeder",
     "Castle Locthwain",
@@ -413,7 +414,6 @@
     "Dark Ritual",
     "Deadly Rollick",
     "Demonic Tutor",
-    "Dread Presence",
     "Eldrazi Monument",
     "Exquisite Blood",
     "Falkenrath Noble",

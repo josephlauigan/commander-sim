@@ -16,7 +16,6 @@
 1 Dark Confidant (rav) 81
 1 Deadly Rollick (cmm) 695
 1 Demonic Tutor (cmm) 150
-1 Dread Presence (j22) 403
 1 Eldrazi Monument (m3c) 290
 1 Exquisite Blood (sld) 206
 1 Falkenrath Noble (j25) 441
