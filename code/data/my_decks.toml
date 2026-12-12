@@ -56,7 +56,6 @@ tiers = ["t4", "t5"]
 [mikaeus]
 file = "JD/mikaeus_aristocrats.md"
 name = "Mikaeus"
-commander = "Mikaeus, the Unhallowed"
+commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]
-allow_banned = ["Recurring Nightmare"]
