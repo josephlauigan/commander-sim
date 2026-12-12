@@ -55,8 +55,8 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
   - **Emrakul, the Promised End** costs {1} less for each card type in our graveyard: we control an opponent's next turn, then they take an extra turn.
   - **Others:** Ulamog's Dreadsire ({T}: a 10/10 Eldrazi token), It That Betrays (takes a nontoken permanent an opponent sacrifices), Void Winnower (opponents cannot cast even-value spells or block with even-value creatures), Zhulodok, Void Gorger (colourless spells with value 7 or more cascade twice).
 - **Non-Eldrazi threats (4):** Wurmcoil Engine, Duplicant (exile a nontoken creature), Ugin, the Spirit Dragon ({8}) and Karn Liberated ({7}).
-- **Interaction (11):** All Is Dust, Kozilek's Command, Warping Wail, Eldrazi Confluence, Nevinyrral's Disk, Pithing Needle, Karn Liberated, Ugin, the Spirit Dragon, Strip Mine, Wasteland, Ghost Quarter; details under "Interaction".
-- **Card flow and tutors (8):** Skullclamp, Sensei's Divining Top, Mystic Forge (cast artifacts and colourless spells from the top of the library), Mind's Eye, Idol of Oblivion (draws only on a turn we made a token; {8}: a 10/10), Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin and Bonders' Enclave (draws while a creature with power 4 or more is out).
+- **Interaction (10):** All Is Dust, Kozilek's Command, Warping Wail, Eldrazi Confluence, Nevinyrral's Disk, Pithing Needle, Karn Liberated, Ugin, the Spirit Dragon, Strip Mine, Wasteland; details under "Interaction".
+- **Card flow and tutors (8):** Skullclamp, Sensei's Divining Top, Mystic Forge (cast artifacts and colourless spells from the top of the library), Mind's Eye, Idol of Oblivion (draws only on a turn we made a token; {8}: a 10/10), Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin, Bonders' Enclave (draws while a creature with power 4 or more is out) and War Room ({3}, {T}: draw a card; no life, because the commander is colourless).
 - **Protection (5):** Swiftfoot Boots (hexproof and haste), Lightning Greaves (shroud and haste), Whispersilk Cloak (shroud, unblockable), Mithril Coat (flash, indestructible; its enter trigger attaches only to a legendary creature we control) and The One Ring (protection from everything for us, the player, until our next turn when we cast it; it draws more each turn and costs life).
 - **Late engines (3):** Sculpting Steel (enters as a copy of the best artifact on the table), Eldrazi Monument (+1/+1, flying and indestructible, but at the beginning of our upkeep we sacrifice a creature, or the Monument itself if we cannot), Spawnsire of Ulamog ({4}: two Spawn; {20}: cast any number of Eldrazi from outside the game).
 
@@ -95,7 +95,7 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 - **Artifact removal** (Vandalblast, Bane of Progress, Collector Ouphe, Null Rod) is the real risk: keep Swiftfoot Boots or Lightning Greaves on a creature, Mithril Coat on Ulamog, and hold back one mana rock.
 - **Counterspells:** Cavern of Souls (naming Eldrazi) makes an Eldrazi spell uncounterable when its mana pays for it; the cast triggers resolve even if countered; Pithing Needle stops a planeswalker or a manland.
 - **Sweepers on us:** All Is Dust is one-sided; Wurmcoil Engine and the Eldrazi come back through Artisan of Kozilek or a Scion/Spawn rebuild.
-- **Land destruction:** Wasteland, Strip Mine and Ghost Quarter answer a nonbasic utility land or a Urza land; Wastes are basic and safe.
+- **Land destruction:** Wasteland and Strip Mine answer a nonbasic utility land or a Urza land; Wastes are basic and safe.
 
 ### Interaction
 
@@ -104,7 +104,7 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 - **Warping Wail** ({1}{C}, instant): exile a creature with power or toughness 1 or less; or counter a sorcery; or make a Scion.
 - **Eldrazi Confluence** ({2}{C}{C}, instant): choose three, repeats allowed: +3/-3 on a creature; exile a nonland permanent and return it tapped; a 1/1 Scion.
 - **Karn Liberated** ({7}): -3 exiles any permanent, colourless ones too. **Duplicant** ({6}) exiles a nontoken creature.
-- **Land hate:** Strip Mine, Wasteland and Ghost Quarter hit one land each.
+- **Land hate:** Strip Mine and Wasteland hit one land each.
 
 ### Common mistakes
 
@@ -119,13 +119,13 @@ A colourless Bracket 4 deck: 17 mana artifacts and the Urza lands ramp into ten-
 
 ## Mana
 
-32 land slots: Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Eldrazi Temple, Eye of Ugin, Ghost Quarter, Mishra's Foundry, Reliquary Tower, Shrine of the Forsaken Gods, Strip Mine, Urza's Mine, Urza's Power Plant, Urza's Tower, Wasteland and 17 Wastes.
+32 land slots: Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Eldrazi Temple, Eye of Ugin, Mishra's Foundry, Reliquary Tower, Shrine of the Forsaken Gods, Strip Mine, Urza's Mine, Urza's Power Plant, Urza's Tower, War Room, Wasteland and 17 Wastes.
 
 - **All lands make {C}** except Eye of Ugin (no mana); Cavern of Souls makes {C} for anything, and one mana of any colour only for a creature spell of its type. The 17 Wastes are basic: Wayfarer's Bauble, Burnished Hart and Solemn Simulacrum fetch them.
 - **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Mox Diamond, Mox Opal, Lotus Petal, Fellwar Stone, Coalition Relic and Gilded Lotus cannot pay a {C} symbol.
 - **Urza lands:** Mine, Tower and Power Plant together make seven mana ({C}{C} from Mine, {C}{C}{C} from Tower, {C}{C} from Power Plant); each alone makes {C}.
 - **Eldrazi Temple and Shrine of the Forsaken Gods** make {C}{C} (Temple for Eldrazi spells and abilities, Shrine for colourless spells with seven or more lands). Ancient Tomb makes {C}{C} for 2 damage.
-- **Utility:** Eye of Ugin (tutor, cost reduction), Command Beacon (commander to hand), Bonders' Enclave and Mishra's Foundry (a manland), Reliquary Tower (no maximum hand size), Strip Mine, Wasteland and Ghost Quarter (land destruction).
+- **Utility:** Eye of Ugin (tutor, cost reduction), Command Beacon (commander to hand), Bonders' Enclave and Mishra's Foundry (a manland), Reliquary Tower (no maximum hand size), War Room (draw a card for {3} and {T}; no life with a colourless commander), Strip Mine and Wasteland (land destruction).
 
 ---
 
@@ -136,7 +136,7 @@ Bracket 4. Tell the table before the game:
 - **Two infinite lines:** Basalt Monolith with Forsaken Monument makes infinite colourless mana; Sensei's Divining Top with Mystic Forge and Ugin, the Ineffable makes infinite card draw (Commander Spellbook variants 4131-4547 and 985-2604-5078).
 - **How it wins:** annihilator and big Eldrazi, not a combo; the infinite mana is a bonus that casts the hand.
 - **Taking an opponent's turn:** Emrakul, the Promised End controls that turn and then gives that player an extra turn.
-- **Land destruction:** Strip Mine, Wasteland and Ghost Quarter only, one land each; no mass land destruction.
+- **Land destruction:** Strip Mine and Wasteland only, one land each; no mass land destruction.
 - **Five Game Changers** (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring), no tutors except Eye of Ugin and Conduit of Ruin.
 
 ---
@@ -145,7 +145,7 @@ Bracket 4. Tell the table before the game:
 
 **Commander (1).** Ulamog, the Infinite Gyre
 
-**Lands (32).** Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Eldrazi Temple, Eye of Ugin, Ghost Quarter, Mishra's Foundry, Reliquary Tower, Shrine of the Forsaken Gods, Strip Mine, Urza's Mine, Urza's Power Plant, Urza's Tower, Wasteland, 17 Wastes
+**Lands (32).** Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Eldrazi Temple, Eye of Ugin, Mishra's Foundry, Reliquary Tower, Shrine of the Forsaken Gods, Strip Mine, Urza's Mine, Urza's Power Plant, Urza's Tower, War Room, Wasteland, 17 Wastes
 
 **Creatures (24).** Artisan of Kozilek, Burnished Hart, Conduit of Ruin, Desolation Twin, Duplicant, Emrakul the Exigent Doom, Emrakul the Promised End, Endbringer, It That Betrays, Kozilek Butcher of Truth, Kozilek the Great Distortion, Matter Reshaper, Oblivion Sower, Reality Smasher, Solemn Simulacrum, Spawnsire of Ulamog, Thought-Knot Seer, Ulamog's Crusher, Ulamog's Dreadsire, Ulamog the Ceaseless Hunger, Ulamog the Defiler, Void Winnower, Wurmcoil Engine, Zhulodok Void Gorger
 
@@ -183,7 +183,6 @@ Bracket 4. Tell the table before the game:
 1 Eye of Ugin
 1 Fellwar Stone
 1 Forsaken Monument
-1 Ghost Quarter
 1 Gilded Lotus
 1 Grim Monolith
 1 Hedron Archive
@@ -236,6 +235,7 @@ Bracket 4. Tell the table before the game:
 1 Urza's Power Plant
 1 Urza's Tower
 1 Void Winnower
+1 War Room
 1 Warping Wail
 1 Wasteland
 1 Wayfarer's Bauble
