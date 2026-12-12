@@ -21,8 +21,8 @@ turn = 3
 
 # The finish is documentation only, not a [[line]] row: Test of Endurance wins at the controller's upkeep with 50 or more life.
 # Illusions of Grandeur gives +20 on entering and Donate hands it to an opponent; Teferi's Protection, cast in the end step, holds the
-# life total and phases the board out until the untap step. Hard-cast it costs 10 mana in one turn (Illusions 4, Donate 3,
-# Protection 3, Test already out). The engine has no unit for it (Donate is Unmodeled, Illusions Partial, Protection Approximate).
+# life total and phases the board out until the untap step. Hard-cast it costs 14 mana in one turn (Test 4, Illusions 4, Donate 3,
+# Protection 3; 12 with Pearl Medallion out), or 10 when Replenish returns Test and Illusions (8 with Pearl). The engine has no unit for it (Donate is Unmodeled, Illusions Partial, Protection Approximate).
 
 # What the tutors fetch: Replenish once three enchantments are in the graveyard, the pieces of the finish in turn, an engine early.
 [[wish]]
