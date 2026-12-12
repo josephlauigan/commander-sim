@@ -175,6 +175,18 @@ cargo test --release -p sim-cli realism
   `documents/` goes the same way once its PR merges, unless data, source, a ledger or a rule file still cites it.
 - Removed files stay in git history: `git log --diff-filter=D -- <path>`, then `git show <commit>^:<path>`.
 
+## Engine PRs leave the shared docs to one docs sync
+
+(JD, 2026-12-12: six engine PRs, #485-#490, several stacked, conflicted again after every merge, always on the same lines: the deck status paragraphs in `documents/engine-support.md`, the end of `documents/engine-limits.md`, the "Engine facts" counts in `FINDINGS.md`, the tail of `code/data/card_overrides.toml` and the probe-test lists.)
+
+- **When it applies.** An engine or card-code PR is one that changes `code/rust/` or `code/data/card_overrides.toml`. The rule applies when two or more of them will be open at the same time: every PR of the plan, and any such PR opened while another is open. A PR open alone may edit the docs below; if another opens before it merges, only the new one leaves them out.
+- **What they leave out.** Those PRs do not edit `documents/engine-support.md`, `documents/engine-limits.md` or any `documents/audit/<deck>/FINDINGS.md`. The PR text carries it instead: each touched card's engine status, each proposed limit and ticket with its id, any count or drift, and JD's word and date when he accepts a limit. Handoffs and reports are deleted when the PR merges, so the PR text must be complete. During a batch this replaces the line in `engine-limits.md` that the ledger changes the day a limit is proposed, and "update current documentation" in AGENTS.md.
+- **Ids.** A PR's limit and ticket ids use a prefix that is not in `engine-limits.md` on main or in another open PR's text; check both before writing it.
+- **The docs sync.** When the last PR of the batch merges (earlier if JD asks), the coordinator opens one docs-sync PR from main. It enters the merged PRs' statuses, limits, tickets and accepted dates, and recounts every below-Full count with `code/scripts/cardgen audit --mine` on main. It writes "accepted" only where JD's word and date are recorded; everything else is "proposed, not accepted". It is reviewed and tested like any PR.
+- **Shared code files.** In `card_overrides.toml` a PR adds its new entries as one section headed `# --- <branch>`; a card that already has an entry is edited in place, never given a second table. In the `practice_*_probe.rs` lists a PR adds or removes only its own rows.
+- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the full test suite before it merges. A deck-key rename merges after the batch.
+- **Deck-list PRs** (JD's swaps) still add their `decklists/CHANGELOG.md` and `FINDINGS.md` entries, and a sim run is still logged in the deck's `FINDINGS.md` in the same PR. While a batch is open, a list PR leaves the engine-status paragraph and below-Full counts to the docs sync and puts them in its PR text; if it is open when the sync opens, it merges first.
+
 ## Simulation and deck-analysis rules
 
 - Use the loose interaction profile, which is the CLI default. Do not use conservative or multi-profile comparisons
