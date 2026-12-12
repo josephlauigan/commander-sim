@@ -477,5 +477,13 @@ KB: find --name "Return to Dust" --full --legal any; find --name "Mithril Coat" 
 - **Job:** a tutor to hand for {1}{B}. Same job, mana value 2 for 2: slot for slot. Game Changers 5 to 4 (Demonic Tutor out), one proxy fewer.
 - **Why it works here:** only Forest and Mountain repeat (two of each), so Tainted Pact stops only on those (Opus review 2026-12-11): one particular card 53% to 60%, any one of three about 83%, a Dragon about 99%. Exiled cards are gone for Scion's {2}, Entomb, Reanimate and Tinker; the guide says to ask for a category and stop 25 to 30 cards deep.
 - **What the deck loses:** Demonic Tutor's exile-free exact search; the setup searches (Incubator on turn 2, Tinker plus Blightsteel) now cost library cards. A decking tail exists in long The Theorist games.
-- **Proposed, not made:** Snow-Covered Forest and Snow-Covered Mountain for the two basic pairs (no repeated names, so an exact tutor). Open for JD (ownership, and whether to buy or proxy).
+- **Made later the same day (JD's choice):** one Forest and one Mountain out for Snow-Covered Forest and Snow-Covered Mountain (see the entry below).
 - **Engine facts (after the verdict):** Tainted Pact is modelled only for the Thassa's Oracle and karn_gilded lines; as a tutor it needs a plan row and AI rules, so a paired sim cannot measure it.
+
+## 2026-12-11 (later): Forest and Mountain => Snow-Covered Forest and Snow-Covered Mountain (JD's choice, not simulated)
+- **Pairs:** Forest => Snow-Covered Forest and Mountain => Snow-Covered Mountain. Slot for slot, land for land: basic snow lands that keep the Forest and Mountain types, enter untapped and tap for the same colour. Opus review (2026-12-11) recommended snow basics over any nonbasic.
+- **Why:** the list now has no two cards with the same name, so Tainted Pact never stops by itself: it is an exact instant tutor for any card in the library, at the cost of exiling every card above the target (about 43 cards on average for one particular card; 19 to 24 for a group of three or four).
+- **Unchanged:** fetch targets (Wooded Foothills, Arid Mesa, Scalding Tarn, Windswept Heath), Rootbound Crag and Sulfur Falls untapped checks, Scion of Draco's domain count, Blood Moon exposure (still seven basics), colour sources W16 U16 B17 R23 G17, 32 land cards.
+- **Rules to follow (in the guide):** ask for a category, stop 25 to 30 cards deep, never search for a card that is not in the library, bin irreplaceable Dragons first, keep searches short with The Theorist out.
+- **Ownership:** basics are not recorded in `ownership.toml`; JD has not said whether he owns the snow basics (proxy otherwise); no printings line for them yet.
+- **Engine facts (after the verdict):** Snow-Covered Forest and Snow-Covered Mountain are both Full (mana only, per `cardgen audit --cards`). Tainted Pact as a tutor has no plan row or AI rules, so a paired sim cannot measure it.
