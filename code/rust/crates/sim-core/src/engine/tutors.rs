@@ -144,11 +144,18 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
     Ok(())
 }
 
-pub fn shuffle_library(g: &mut Game, p: PlayerId) {
+/// p shuffles their library. A shuffle is not a search: what a search sets off (Archivist of Oghma, Wan Shi Tong)
+/// is `shuffle_library`'s.
+pub fn shuffle_only(g: &mut Game, p: PlayerId) {
     let mut lib = std::mem::take(&mut g.player_mut(p).library);
     g.rng.shuffle(&mut lib);
     g.player_mut(p).library = lib;
     g.player_mut(p).known_top.clear(); // --- ai-fix: B: a shuffle ends what p knew of its top cards
+}
+
+/// p shuffles their library after a search
+pub fn shuffle_library(g: &mut Game, p: PlayerId) {
+    shuffle_only(g, p);
     crate::impls::t45_heliod_zur::searched(g, p); // --- Tiers 4/5 (heliod-zur): Archivist of Oghma
     crate::impls::t6_legends2::searched(g, p); // --- card-models-2: Wan Shi Tong, Librarian
 }

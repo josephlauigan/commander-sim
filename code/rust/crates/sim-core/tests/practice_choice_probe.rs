@@ -272,9 +272,7 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &["emet_selch: Hazel's Nocturne"];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "thraximundar: Chainer's Edict", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): resolves without asking the person for the target player; cause not investigated, open for JD (not accepted).
     "thraximundar: Cornered by Black Mages", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): modelled to its Oracle text by T1 (edict, then the Wizard token), but the caster's choice of target opponent is the engine's (the compiled edict's target_opponent), so a person is not asked which opponent in a table of three or more (T1-L10, ticket Q4, same gap as Chainer's Edict and Diabolic Edict); open for JD (not accepted).
-    "thraximundar: Diabolic Edict", // [deferred] found 2026-12-11 (JD put it in the Thraximundar list): resolves without asking the person for the target player; cause not investigated, open for JD (not accepted).
     "ulamog: Thought-Knot Seer", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its enters trigger (reveal an opponent's hand, exile a nonland card from it) is unparsed, so the person is asked neither the opponent nor the card; cause not investigated, open for JD (not accepted).
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "emet_selch: Drown in the Loch", // Unmodeled since the 2026-12-07 override: the card has no effect, so no mode or target is asked of a person until its engine work (CM-drown).

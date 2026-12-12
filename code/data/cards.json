@@ -7287,7 +7287,8 @@
    "tags": {
     "pow": "10",
     "tgh": "9",
-    "bomb": "9"
+    "bomb": "9",
+    "annihilator": "2"
    },
    "pow": 10,
    "tgh": 9,
@@ -7305,10 +7306,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, you may return target creature card from your graveyard to the battlefield.",
-    "Annihilator 2"
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 9,
     "land": false,
@@ -30841,9 +30839,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "If ~ would be put into a graveyard from anywhere, reveal ~ and shuffle it into its owner's library instead."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 11,
     "land": false,
@@ -76431,7 +76427,8 @@
    "tags": {
     "leg": true,
     "pow": "12",
-    "bomb": "9"
+    "bomb": "9",
+    "annihilator": "4"
    },
    "pow": 12,
    "tgh": 12,
@@ -76449,11 +76446,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, draw four cards.",
-    "Annihilator 4",
-    "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,
@@ -120383,7 +120376,8 @@
           "do": "sacrifice",
           "who": "each_opponent",
           "filter": {
-           "type": "creature"
+           "type": "creature",
+           "token": true
           },
           "n": 1
          }
@@ -120410,7 +120404,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -146788,7 +146782,8 @@
    "pips": "",
    "tags": {
     "pow": "8",
-    "bomb": "8"
+    "bomb": "8",
+    "annihilator": "2"
    },
    "pow": 8,
    "tgh": 8,
@@ -146806,10 +146801,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Annihilator 2",
-    "This creature attacks each combat if able."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 8,
     "land": false,
@@ -147004,7 +146996,8 @@
    "tags": {
     "leg": true,
     "pow": "10",
-    "bomb": "9"
+    "bomb": "9",
+    "annihilator": "4"
    },
    "pow": 10,
    "tgh": 10,
@@ -147023,11 +147016,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, destroy target permanent.",
-    "Annihilator 4",
-    "When ~ is put into a graveyard from anywhere, its owner shuffles their graveyard into their library."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 11,
     "land": false,

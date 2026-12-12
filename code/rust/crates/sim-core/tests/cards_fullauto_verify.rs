@@ -203,7 +203,6 @@ fn targeted_edict(name: &str, flashback: bool) {
 }
 
 #[test]
-#[ignore = "source defect: person cannot choose target player, from hand or flashback"]
 fn chainers_edict_target_player_and_five_bb_flashback() {
     targeted_edict("Chainer's Edict", true);
 }
@@ -232,7 +231,6 @@ fn damnation_destroys_all_creatures_without_regeneration() {
 }
 
 #[test]
-#[ignore = "source defect: person cannot choose target player"]
 fn diabolic_edict_target_player_and_victims_choice() {
     targeted_edict("Diabolic Edict", false);
 }
@@ -346,7 +344,6 @@ fn dictate_of_erebos_triggers_when_a_wipe_destroys_it_together_with_the_creature
 }
 
 #[test]
-#[ignore = "source defect: graveyard target is chosen after the response window"]
 fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
     for human in [false, true] {
         let mut g = game();
@@ -409,7 +406,6 @@ fn raise_dead_returns_only_a_chosen_creature_from_your_graveyard() {
 }
 
 #[test]
-#[ignore = "source defect: person cannot order both cards sent to the bottom by scry 2"]
 fn read_the_bones_scry_two_then_draw_two_and_lose_two() {
     let mut g = game();
     fund(&mut g, P0);
@@ -473,7 +469,6 @@ fn read_the_bones_scry_two_then_draw_two_and_lose_two() {
 }
 
 #[test]
-#[ignore = "source defects: token-only filter missing, indistinguishable mode labels, AI always chooses first mode"]
 fn sheoldreds_edict_all_three_modes_respect_token_and_type_filters() {
     let mut failures = vec![];
     for human in [true, false] {
@@ -536,7 +531,6 @@ fn sheoldreds_edict_all_three_modes_respect_token_and_type_filters() {
 }
 
 #[test]
-#[ignore = "source defects: no player choice, AI does not pay X, X=0 draws three"]
 fn stroke_of_genius_target_player_draws_exactly_paid_x_including_zero() {
     let mut failures = vec![];
     let mut g = game();
@@ -627,7 +621,6 @@ fn pitiless_plunderer_another_owned_creature_including_tokens_makes_one_treasure
 }
 
 #[test]
-#[ignore = "source defect: MV>=1 sacrifice ward is entirely absent for AI and person"]
 fn ulamogs_dreadsire_vigilance_tap_token_and_nonzero_mana_value_ward() {
     let mut g = game();
     fund(&mut g, P0);
