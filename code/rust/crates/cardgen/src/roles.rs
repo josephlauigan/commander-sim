@@ -2256,11 +2256,25 @@ pub struct Override {
     pub roles: Vec<String>,
     pub note: String,
 }
+/// A per-role correction of the rules' answer for one card: `remove` roles must be present, `add` roles absent. Every
+/// other role keeps its rule evidence, and `needs_llm` and `route` are untouched.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Patch {
+    pub name: String,
+    #[serde(default)]
+    pub add: Vec<String>,
+    #[serde(default)]
+    pub remove: Vec<String>,
+    pub note: String,
+}
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Overrides {
     #[serde(default)]
     card: Vec<Override>,
+    #[serde(default)]
+    patch: Vec<Patch>,
 }
 /// The one place that says where the hand overrides live: beside `oracle.json`. Both `roles --rules` and
 /// `Index::load` (for the staleness fingerprint) read this file, so they always agree.
@@ -2328,6 +2342,89 @@ pub fn overrides(index: &Index, text: &str) -> Result<BTreeMap<String, Assignmen
     Ok(out)
 }
 
+/// The per-role patches of `text` as (Oracle id, patch), each naming one deck card with no full override of its own.
+pub fn patches(
+    index: &Index,
+    text: &str,
+    overrides: &BTreeMap<String, Assignment>,
+) -> Result<Vec<(String, Patch)>, String> {
+    let parsed: Overrides = toml::from_str(text).map_err(|e| format!("roles_overrides.toml: {e}"))?;
+    let mut seen = BTreeSet::new();
+    let mut out = vec![];
+    for p in parsed.patch {
+        let uniq = |v: &Vec<String>| v.iter().collect::<BTreeSet<_>>().len() == v.len();
+        if p.note.trim().is_empty()
+            || (p.add.is_empty() && p.remove.is_empty())
+            || !uniq(&p.add)
+            || !uniq(&p.remove)
+            || p.add.iter().any(|r| p.remove.contains(r))
+        {
+            return Err(format!(
+                "invalid patch for {}: need a note, at least one role to add or remove, and no role twice",
+                p.name
+            ));
+        }
+        for r in p.add.iter().chain(&p.remove) {
+            check_role(r)?;
+        }
+        let ids = index.lookup(&p.name);
+        if ids.len() != 1 {
+            return Err(format!("patch '{}' resolves to {} cards; use an unambiguous full name", p.name, ids.len()));
+        }
+        let card = &index.cards[ids[0] as usize];
+        if !is_deck_card(card) {
+            return Err(format!("patch '{}' is not a deck card", p.name));
+        }
+        let id = card.raw.oracle_id.clone();
+        if overrides.contains_key(&id) {
+            return Err(format!("patch '{}' and a full override name the same card", p.name));
+        }
+        if !seen.insert(id.clone()) {
+            return Err(format!("duplicate patch for {}", p.name));
+        }
+        out.push((id, p));
+    }
+    Ok(out)
+}
+
+/// Apply the patches to the rules' assignments. A patch that no longer fits its card (a role to remove that the rules no
+/// longer give, a role to add that they already give, a certain role, more than four roles) is an error, so a rule
+/// change that makes a patch stale is noticed, not silently ignored.
+pub fn apply_patches(map: &mut RoleMap, patches: &[(String, Patch)]) -> Result<(), String> {
+    for (id, p) in patches {
+        let a = map.cards.get_mut(id).ok_or_else(|| format!("patch '{}': no rule assignment for the card", p.name))?;
+        for r in &p.remove {
+            let Some(e) = a.evidence.get(r).filter(|_| a.roles.contains(r)) else {
+                return Err(format!("patch '{}': the rules no longer give '{r}'; drop or update the patch", p.name));
+            };
+            if e.certain {
+                return Err(format!("patch '{}': '{r}' is certain; use a full override", p.name));
+            }
+        }
+        for r in &p.add {
+            if a.roles.contains(r) {
+                return Err(format!("patch '{}': the rules already give '{r}'; drop or update the patch", p.name));
+            }
+        }
+        a.roles.retain(|r| !p.remove.contains(r));
+        for r in &p.remove {
+            a.evidence.remove(r);
+        }
+        for r in &p.add {
+            a.roles.push(r.clone());
+            a.evidence.insert(
+                r.clone(),
+                Evidence { source: Source::Override, certain: false, rule: p.note.clone(), face: None, line: None },
+            );
+        }
+        if a.roles.len() > 4 {
+            return Err(format!("patch '{}': the result has {} roles, at most four are allowed", p.name, a.roles.len()));
+        }
+        a.primary = a.roles.first().cloned().unwrap_or_default();
+    }
+    Ok(())
+}
+
 pub fn generate(index: &Index, overrides_text: &str) -> Result<RoleMap, String> {
     if index.sync_fnv.as_ref().is_some_and(|hash| *hash != index.oracle_fnv) {
         return Err(
@@ -2350,7 +2447,9 @@ pub fn generate(index: &Index, overrides_text: &str) -> Result<RoleMap, String> 
     for c in index.cards.iter().filter(|c| is_deck_card(c)) {
         result.insert(c.raw.oracle_id.clone(), classifier.classify(c)?);
     }
-    result.cards.extend(overrides(index, overrides_text)?);
+    let ovr = overrides(index, overrides_text)?;
+    apply_patches(&mut result, &patches(index, overrides_text, &ovr)?)?;
+    result.cards.extend(ovr);
     Ok(result)
 }
 
@@ -2770,6 +2869,8 @@ pub fn command(project: &Project, args: &[String]) -> Result<(String, bool), Str
         let mut rules = generate(&index, "")?;
         rules.meta.rules_fnv = rules_hash(text.as_bytes());
         let ovr = overrides(&index, &text)?;
+        // a patch corrects the rules' answer, so it is applied before the LLM merge sees the card
+        apply_patches(&mut rules, &patches(&index, &text, &ovr)?)?;
         return crate::llm::run_merge(&index, &taxonomy, &rules, &ovr, &dir, o.model.as_deref(), o.pending, o.no_think)
             .map(|text| (text, true));
     }
@@ -2784,8 +2885,11 @@ pub fn command(project: &Project, args: &[String]) -> Result<(String, bool), Str
             if map.meta.prompt_fnv.is_empty() {
                 return Err("roles.json is a rules-only table; run `cardgen roles --merge` first".into());
             }
-            // Override cards are left out of the merged score, so an override never improves validation either.
-            let excluded: BTreeSet<String> = overrides(&index, &read_overrides(&oracle)?)?.into_keys().collect();
+            // Override and patched cards are left out of the merged score, so a hand change never improves validation either.
+            let text = read_overrides(&oracle)?;
+            let ovr = overrides(&index, &text)?;
+            let mut excluded: BTreeSet<String> = patches(&index, &text, &ovr)?.into_iter().map(|(id, _)| id).collect();
+            excluded.extend(ovr.into_keys());
             (&map, excluded)
         } else {
             (&rules, BTreeSet::new())

@@ -592,7 +592,14 @@ the file documents the `[[card]]`, `name`, `roles`, `note` format. Overrides int
 `roles --validate` scores the rules-only map (the library function scores whichever map it is given); `--stage merged`
 leaves override cards out for the same reason.
 An override's evidence has source `Override`, its note in `rule`, and no face or line, since it need not have a
-regex justification. No initial overrides are installed.
+regex justification.
+A `[[patch]]` entry (`name`, `add`, `remove`, `note`) corrects single roles instead: the card keeps its other rule roles
+with their evidence, `needs_llm` and `route` (so it keeps its `?`), the added roles have source `Override` and the note,
+and the primary is the first role left. It is an error when a role to remove is not in the rules' answer, a role to add
+already is, a removed role is `certain`, or the result has more than four roles, so a rule change that makes a patch
+stale is noticed. A card has a patch or a full override, not both. Patches are applied to the rules before the LLM
+merge, are left out of the merged validation score like overrides, and are part of `rules_fnv`. The colourless role
+review of 2026-12-12 is installed as patches (ramp, fixing, tokens, lifegain).
 
 `find` attaches `roles.json` for a role filter or to enrich JSON when the table is valid. A plain search remains
 available with missing, damaged or stale role data. Plain text/count searches read the leading `meta` object and check `meta.table_fnv` (a hash of the card table
