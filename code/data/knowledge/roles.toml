@@ -342,7 +342,7 @@ definition = "exiles and returns YOUR permanents (flicker) to reuse their enter 
 clauses = []
 no = "ordinary graveyard returns (`recursion`, `reanimate`); exiling an opponent's permanent (`removal`)."
 src = "rules"
-guard = '(?i)exile.*(?:return|put both cards onto the battlefield)|: exile target (?:creature|permanent) you (?:control|own)[.]$|return all cards exiled with it'
+guard = '(?i)exile.*(?:return|put both cards onto the battlefield)|: exile target (?:creature|permanent) you (?:control|own)[.]$'
 keep_rule = true
 llm_add = false
 
@@ -388,6 +388,6 @@ clauses = [
 ]
 no = "flying, menace, shadow, landwalk, trample or 'can't be blocked' printed on the card itself; trample alone."
 src = "rules+llm"
-guard = '''(?i)flying|menace|fear|shadow|horsemanship|can't be blocked|double strike|intimidate|(?:gains?|has|(?<!n't )have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn'''
+guard = '''(?i)flying|menace|fear|shadow|horsemanship|can't be blocked|double strike|intimidate|(?:target(?: (?:dwarf|elf|merfolk))? creature|enchanted creature|equipped creature|other [a-z ]*creatures?|creatures(?: you control)?|all creatures|white creatures|green creatures) (?:gets? [+][0-9]+/[+][0-9]+ and )?(?:gains?|has|have) (?:[a-z]+ )?[a-z]*(?:walk|skulk)\b|creatures with .* can't block this turn'''
 keep_rule = true
 llm_add = false
