@@ -85,7 +85,7 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 - **Counterspells:** Counterspell, Mana Drain, Swan Song and An Offer You Can't Refuse; Hexing Squelcher makes our spells uncounterable and gives our creatures ward—pay 2 life.
 - **Grave Pact, Dictate of Erebos, Goblin Bombardment and Animate Dead die to Disenchant effects,** and one mass enchantment wipe takes several lock pieces at once: Chaos Warp answers a stax enchantment of theirs; hold the second pact for a sweeper.
 - **Goblin Bombardment is a lock and reach piece, not an aristocrats engine:** the deck has 15 creatures, and three free outlets compete for few bodies. Keep the bodies for the lock and the edicts; sacrificing in response to exile, theft or bounce is a cost paid on activation, so a creature that is about to be taken can still be sacrificed for value (rules memory, unchecked).
-- **Sweepers:** Damnation and Toxic Deluge also kill our creatures: cast them when behind and when Grave Pact or Butcher of Malakir is out, each of our dying creatures is an edict. With Grave Pact or Dictate of Erebos, Goblin Bombardment and one body on the table, the lock outlives the sweeper.
+- **Sweepers:** Damnation and Toxic Deluge also kill our creatures: cast them when behind and when Grave Pact or Butcher of Malakir is out, each of our dying creatures is an edict. With Grave Pact or Dictate of Erebos and Goblin Bombardment on the table, those pieces outlive the sweeper (none is a creature), and the lock restarts as soon as you have another body to sacrifice: the sweeper itself kills the bodies, so keep a creature or a way to make one in hand.
 
 ### Interaction on opponents' turns
 
