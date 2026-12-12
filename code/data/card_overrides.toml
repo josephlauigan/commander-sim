@@ -353,6 +353,10 @@ dsl = []
 status = "Full"
 note = ""
 
+["Baleful Strix"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): 1/1 artifact Bird with flying and deathtouch; each entry draws exactly one card, including re-entry."
+
 ["Ballista Squad"]
 dsl = []
 add_tags = ["noatk"]
@@ -501,6 +505,10 @@ note = "Partial while T1-L1 and T1-L10 are open for JD (not accepted). {1}{B}{B}
 # --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
 dsl = []
 
+["Dark Ritual"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): costs {B}, adds exactly {B}{B}{B}; AI and person casts preserve the mana colour."
+
 ["Doom Whisperer"]
 # --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
 dsl = []
@@ -512,6 +520,10 @@ note = "{1}{B} sorcery: each player puts a creature card from their graveyard on
 ["Fell the Profane // Fell Mire"]
 # --- gix (D): the spell side stays compiled; the land face is card code (the Witch-Blessed Meadow pattern)
 paths_ok = "compiled: the spell side (destroy target creature or planeswalker); card code: the land face only (land_cols makes {B}, land_etb marks it LandFace as it enters (under Blood Moon cardcode::land_etb marks it instead), hand_options plays it as a land), which no compiled ability covers (impls/gix_backup.rs)"
+
+["Fleshbag Marauder"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): enters makes each player sacrifice one creature, including itself; each person chooses their own sacrifice."
 
 ["Impulse"]
 status = "Full"
@@ -1087,6 +1099,12 @@ note = "enters tapped; dredge 2 instead of drawing when out of lands in hand"
 ["Danitha Capashen, Paragon"]
 status = "Full"
 note = "first strike, vigilance, lifelink; Aura and Equipment spells you cost {1} less (common.rs danitha cost hook, stacks per Danitha; test danitha_discounts_auras_and_equipment_only_and_stacks)"
+
+["Damnation"]
+dsl = [] # Use the destroy-wipe path, which enforces noregen for the entire wipe.
+add_tags = ["noregen"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): destroys all creatures without regeneration, including existing shields; indestructible creatures and noncreature permanents survive. Uses the destroy-wipe path instead of the compiled destroy effect."
 
 ["Dark Confidant"]
 tags = "human wizard pow=2 tgh=1"
