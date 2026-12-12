@@ -56,7 +56,7 @@ Both commanders have partner and start in the command zone. Each costs {2} more 
 - **Independent midrange.** Restoration Angel, Skyclave Apparition, Solitude, Baleful Strix, Orcish Bowmasters, Archangel of Thune, Elesh Norn, Mother of Machines; Court of Grace, Teleportation Circle, Overlord of the Mistmoors (two flying Insects), Enduring Innocence and Spirited Companion.
 - **Protection and counters.** Counterspell, Force of Will, Force of Negation, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Ephemerate, Teferi, Time Raveler, Swords to Plowshares, Return to Dust, Cyclonic Rift, Mystic Remora and Esper Sentinel (draws a card when an opponent casts their first noncreature spell each turn unless they pay {X} for its power).
 - **Tutors.** Demonic Tutor, Vampiric Tutor, Enlightened Tutor, Mystical Tutor, Grim Tutor, Idyllic Tutor, Imperial Seal, Diabolic Intent, Gifts Ungiven (see "What to tutor for").
-- **Mana and cards.** Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance; The One Ring, Mystic Remora, Esper Sentinel and Gleaming Splendor draw cards or make mana.
+- **Mana and cards.** Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern and Talisman of Hierarchy; Pearl Medallion makes white spells cost {1} less; The One Ring, Mystic Remora, Esper Sentinel and Gleaming Splendor draw cards or make mana.
 
 ### How the deck wins
 
@@ -74,7 +74,7 @@ Both commanders have partner and start in the command zone. Each costs {2} more 
 **The Test of Endurance finish.** At 40 life you need +10; Illusions of Grandeur alone is +20, so you need to be at 30 or more life when it enters.
 
 - **Setup.** Hold all four until the turn you set up the win, so the table cannot forecast it: Test of Endurance ({2}{W}{W}), Illusions of Grandeur ({3}{U}), Donate ({2}{U}) and Teferi's Protection ({2}{W}). Do not put Test of Endurance on the table earlier.
-- **The turn.** Main phase: Illusions of Grandeur (you gain 20), Donate to an opponent (they now owe the cumulative upkeep and the 20 life lost when it leaves), and in your end step Teferi's Protection: your life total cannot change, you have protection from everything and your permanents, Test included, phase out and return before your upkeep. At your upkeep, with 50 or more life, Test of Endurance wins. All of it in one turn is 14 mana hard-cast (Test 4, Illusions 4, Donate 3, Protection 3), or 10 when Replenish (4) returns Test and Illusions from the graveyard and you cast Donate (3) and Protection (3).
+- **The turn.** Main phase: Illusions of Grandeur (you gain 20), Donate to an opponent (they now owe the cumulative upkeep and the 20 life lost when it leaves), and in your end step Teferi's Protection: your life total cannot change, you have protection from everything and your permanents, Test included, phase out and return before your upkeep. At your upkeep, with 50 or more life, Test of Endurance wins. All of it in one turn is 14 mana hard-cast (Test 4, Illusions 4, Donate 3, Protection 3), or 10 when Replenish (4) returns Test and Illusions from the graveyard and you cast Donate (3) and Protection (3). With Pearl Medallion on the battlefield the white spells cost {1} less (Test 3, Protection 2, Replenish 3), so those totals fall by two, to 12 and 8; Illusions of Grandeur and Donate are blue and cost the same.
 - **Order your upkeep triggers.** If The One Ring is out, put The One Ring's trigger on the stack first and Test of Endurance's last, so Test resolves first: the burden counters cost life at upkeep, and Test checks for 50 life again as it resolves.
 - **Keep your life total up** until then: Tymna's draw, The Cruelty of Gix's chapter II (3 life), Vampiric Tutor (2), Imperial Seal (2), Grim Tutor (3) and the lands that cost life all take it down.
 - **Replenish after Donate:** if the opponent sacrifices Illusions of Grandeur (or loses it), it lands in your graveyard and Replenish returns it for another +20.
@@ -133,13 +133,13 @@ Keep a hand with three or four lands (or two lands and a Sol Ring, Mana Vault or
 
 ## Mana
 
-28 lands: 6 basics (2 Island, 3 Plains, 1 Swamp), 3 fetchlands (Flooded Strand, Marsh Flats, Polluted Delta) and 19 other nonbasic lands. Seven artifacts make mana: Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern, Talisman of Hierarchy and Talisman of Dominance.
+28 lands: 6 basics (2 Island, 3 Plains, 1 Swamp), 3 fetchlands (Flooded Strand, Marsh Flats, Polluted Delta) and 19 other nonbasic lands. Six artifacts make mana: Sol Ring, Mana Vault, Chrome Mox, Arcane Signet, Chromatic Lantern and Talisman of Hierarchy. Pearl Medallion ({2}) makes none: white spells you cast cost {1} less, so Replenish, Test of Endurance, Teferi's Protection, Opalescence and Tymna (from the command zone) each cost one less. It reduces only the generic mana of a white spell, so it gives nothing to Esper Sentinel, Silence, Swords to Plowshares or Grand Abolisher, and it does not help blue spells, activated abilities or Resurgent Belief's suspend.
 
 - **Colour sources (lands):** white 16, blue 15, black 14 directly; with the three fetchlands, which find a basic Plains, Island or Swamp or Raffine's Tower, white 18, blue 17, black 16. Direct: white 16 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Exotic Orchard, Glacial Fortress, Ishgard, Mana Confluence, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Vault of Champions and 3 Plains), blue 15 (City of Brass, Command Tower, Darkslick Shores, Exotic Orchard, Glacial Fortress, Mana Confluence, Morphic Pool, Otawara, Raffine's Tower, Sea of Clouds, Seachrome Coast, Spire of Industry, Underground River and 2 Island), black 14 (Caves of Koilos, City of Brass, Command Tower, Concealed Courtyard, Darkslick Shores, Exotic Orchard, Mana Confluence, Morphic Pool, Raffine's Tower, Spire of Industry, Underground River, Urborg, Vault of Champions and 1 Swamp). Spire of Industry makes a colour only while you control an artifact, and Exotic Orchard only the colours an opposing land could make. Hall of Heliod's Generosity makes only {C}.
-- **Artifact sources:** white 3 (Arcane Signet, Chromatic Lantern, Talisman of Hierarchy), blue 3 (Arcane Signet, Chromatic Lantern, Talisman of Dominance), black 4 (those two plus both Talismans); Chrome Mox makes the colours of the card it exiles. Urborg, Tomb of Yawgmoth makes every land a Swamp, so every land taps for {B}.
+- **Artifact sources:** white 3 (Arcane Signet, Chromatic Lantern, Talisman of Hierarchy), blue 2 (Arcane Signet, Chromatic Lantern), black 3 (those two plus Talisman of Hierarchy); Chrome Mox makes the colours of the card it exiles. Urborg, Tomb of Yawgmoth makes every land a Swamp, so every land taps for {B}.
 - **Pips (front face, 70 nonland cards):** white 45 across 32 cards, black 19 across 16, blue 22 across 17. White is the heaviest colour: 13 cards need {W}{W} (Archangel of Thune, Archon of Sun's Grace, Court of Grace, Elspeth Conquers Death, Enduring Innocence, Grand Abolisher, Leyline of Hope, Opalescence, Overlord of the Mistmoors, Return to Dust, Skyclave Apparition, Solitude, Test of Endurance), against 5 with {U}{U} and 3 with {B}{B}.
-- **Scarcest:** counting lands (fetchlands included) and artifacts, white has 21 sources (18 + 3), blue 20 (17 + 3) and black 20 (16 + 4, plus Urborg), so blue and black tie for the fewest. White is the scarcest for what it has to pay (45 pips) and blue is needed for {U}{U} on Counterspell, Court of Cunning and the Overlord of the Floodpits. Double pips come later: a model of the land base (not the engine) puts {B}{B} by turn 3 at about 76% and {U}{U} by turn 3 at about 80%. Keep a white source in every hand, then a blue one.
-- **Life from lands:** the three fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Caves of Koilos and Underground River (1 per coloured mana), Spire of Industry (1 per coloured mana), the Talismans (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn: tap the painlands for {C} where you can and tap City of Brass and Mana Confluence last.
+- **Scarcest:** counting lands (fetchlands included) and artifacts, white has 21 sources (18 + 3), blue 19 (17 + 2) and black 19 (16 + 3, plus Urborg), so blue and black tie for the fewest. White is the scarcest for what it has to pay (45 pips) and blue is needed for {U}{U} on Counterspell, Court of Cunning and the Overlord of the Floodpits. Double pips come later: a model of the land base (not the engine) puts {B}{B} by turn 3 at about 76% and {U}{U} by turn 3 at about 80%. Keep a white source in every hand, then a blue one.
+- **Life from lands:** the three fetchlands (1 each), Mana Confluence and City of Brass (1 per tap), Caves of Koilos and Underground River (1 per coloured mana), Spire of Industry (1 per coloured mana), Talisman of Hierarchy (1 per coloured mana). Mana Vault deals 1 damage in your draw step while it is tapped. Count it before the Test of Endurance turn: tap the painlands for {C} where you can and tap City of Brass and Mana Confluence last.
 - **Tapped lands:** Ishgard, the Holy See and Raffine's Tower always (Ishgard makes {W}; its Faith & Grief side is a late recovery spell, and you can still play the land afterwards). Sea of Clouds, Vault of Champions and Morphic Pool enter untapped while two or more opponents remain; Seachrome Coast, Concealed Courtyard and Darkslick Shores enter untapped while you control two or fewer other lands, so a fourth land or later can enter tapped. **Otawara, Soaring City** makes {U} and can be discarded ({3}{U}, {1} less for each legendary creature you control) to return an artifact, creature, enchantment or planeswalker to its owner's hand. **Hall of Heliod's Generosity** makes only {C} and returns an enchantment card to the top of your library.
 
 ---
@@ -156,7 +156,7 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 
 **Creatures (17).** Archangel of Thune, Archon of Sun's Grace, Baleful Strix, Doomwake Giant, Elesh Norn, Mother of Machines, Enduring Innocence, Esper Sentinel, Grand Abolisher, Orcish Bowmasters, Overlord of the Balemurk, Overlord of the Floodpits, Overlord of the Mistmoors, Restoration Angel, Skyclave Apparition, Solitude, Spirited Companion, Underworld Coinsmith
 
-**Artifacts (8).** Arcane Signet, Chromatic Lantern, Chrome Mox, Mana Vault, Sol Ring, Talisman of Dominance, Talisman of Hierarchy, The One Ring
+**Artifacts (8).** Arcane Signet, Chromatic Lantern, Chrome Mox, Mana Vault, Pearl Medallion, Sol Ring, Talisman of Hierarchy, The One Ring
 
 **Enchantments (19).** Attunement, Cemetery Tampering, Court of Cunning, Court of Grace, Dance of the Dead, Elspeth Conquers Death, Gleaming Splendor, Illusions of Grandeur, Leyline of Hope, Mystic Remora, Opalescence, Starfield of Nyx, Teleportation Circle, Test of Endurance, The Cruelty of Gix, The Eldest Reborn, The Restoration of Eiganjo // Architect of Restoration, Three Blind Mice, Tymaret Calls the Dead
 
@@ -231,6 +231,7 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Overlord of the Balemurk
 1 Overlord of the Floodpits
 1 Overlord of the Mistmoors
+1 Pearl Medallion
 1 Polluted Delta
 1 Raffine's Tower
 1 Replenish
@@ -247,7 +248,6 @@ Tell the table before the game: the deck wins with Test of Endurance (50 or more
 1 Spirited Companion
 1 Starfield of Nyx
 1 Swords to Plowshares
-1 Talisman of Dominance
 1 Talisman of Hierarchy
 1 Teferi's Protection
 1 Teferi, Time Raveler
