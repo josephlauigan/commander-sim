@@ -623,6 +623,16 @@ pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 }
 
 pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, false)
+}
+
+/// `check_cast_gy` for a cast whose mana is still to be made: the price must be payable by tapping p's sources (what
+/// Emet-Selch's trigger does as it resolves, CR 608.2g), not only from the mana already in the pool
+pub fn check_cast_gy_tapping(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, true)
+}
+
+fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<String> {
     let name = nm(g, c).to_string();
     let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
@@ -666,6 +676,9 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         && super::choices::rean_candidates(g, p, k).is_empty()
     {
         return Some(format!("{name} has no creature card to return."));
+    }
+    if tapping {
+        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }

@@ -30,7 +30,7 @@ use crate::cards::CardDb;
 use crate::engine::gycast::{self, GyWay, Way};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, cost_of, pay};
-use crate::engine::stack::{ability_window, queue_triggers, trigger_window};
+use crate::engine::stack::{ability_run_w, queue_triggers, trigger_window};
 use crate::engine::zones::{die, draw};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -62,10 +62,12 @@ fn emet_live(g: &Game, m: PermId) -> bool {
 /// opponent's loss queues the trigger once for the opponents who lose life together (`life::loss_event_key`), while the
 /// permission is unused and a card is there; it comes back here as the sentinel `Life { p: you, n: 0 }` to resolve
 fn emet_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
-    let o = g.perm(src).owner;
-    if q == o && n == 0 {
-        return emet_resolve(g, src);
+    // the sentinel of a trigger already on the stack resolves for the player it was put there for (CR 603.3a), even if the
+    // Emet-Selch has changed controller since
+    if n == 0 && matches!(g.trig_ctl, Some((s, c)) if s == src && c == q) {
+        return emet_resolve(g, src, q);
     }
+    let o = g.perm(src).owner;
     if q == o
         || n <= 0
         || !emet_live(g, src)
@@ -91,8 +93,7 @@ fn emet_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
 /// the trigger resolves (even if the Emet-Selch has left): the player may cast one instant or sorcery card from the
 /// graveyard, ignoring type timing, exiled afterwards. The AI casts the card whose play is worth most when that is more than
 /// `EMET_CAST_MIN`; a person chooses the card, or none (the permission stays unused when nothing is cast)
-fn emet_resolve(g: &mut Game, src: Src) -> Res {
-    let o = g.perm(src).owner;
+fn emet_resolve(g: &mut Game, src: Src, o: PlayerId) -> Res {
     let cands = |g: &Game| gycast::spell_cards(g, o);
     if !g.player(o).alive || cands(g).is_empty() || gycast::used_this_turn(g, src) {
         return Ok(());
@@ -128,7 +129,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     use crate::human::{choices, mana};
     let ok: Vec<CardId> = cands
         .into_iter()
-        .filter(|&c| gycast::with_now(g, o, c, Some(src), |g| crate::human::legal::check_cast_gy(g, o, c).is_none()))
+        .filter(|&c| gycast::with_now(g, o, c, Some(src), |g| crate::human::legal::check_cast_gy_tapping(g, o, c).is_none()))
         .collect();
     if ok.is_empty() {
         crate::glog!(g, "    {} has no instant or sorcery card in the graveyard it can cast now", g.player(o).name);
@@ -400,7 +401,7 @@ fn vohar_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if can_tap(g, src, p) && !g.player(p).library.is_empty() {
         out.push(opt(if post == Some(true) { 0.8 } else { 0.3 }, "Vohar: loot", src, vohar_loot, 0));
     }
-    let sorcery_speed = g.active == Some(p) && g.stack.is_empty();
+    let sorcery_speed = vohar_sorcery_speed(g, p);
     if g.perm(src).on_bf && sorcery_speed && can_pay(g, p, 2, "", false) && !gycast::spell_cards(g, p).is_empty() {
         if crate::human::is_human(g, p) {
             out.push(opt(1.0, "Vohar: {2}, sacrifice: cast an instant or sorcery card from the graveyard", src, vohar_grant, -1));
@@ -416,33 +417,43 @@ fn vohar_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     Ok(out)
 }
 
+/// "Activate only as a sorcery": p's own main phase with nothing on the stack (CR 602.5d)
+fn vohar_sorcery_speed(g: &Game, p: PlayerId) -> bool {
+    g.stack.is_empty() && crate::human::legal::sorcery_timing(g, p).is_none()
+}
+
 /// {T}: draw a card, then discard a card; if an instant or sorcery card was discarded, each opponent loses 1 life and you
-/// gain 1 life
+/// gain 1 life. A copy of the ability (Rings of Brighthearth) does all of it again
 fn vohar_loot(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap(g, src, p) {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "draw, then discard (an instant or sorcery drains 1)", None, None)? {
-        return Ok(true);
-    }
-    draw(g, p, 1, false)?;
-    let before = g.player(p).hand.clone();
-    crate::engine::cast::discard_worst(g, p, 1)?;
-    let gone: Vec<CardId> = before.into_iter().filter(|c| !g.player(p).hand.contains(c)).collect();
-    if gone.iter().any(|&c| g.db.get(c).instant || g.db.get(c).sorcery) {
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(p), "drain", None)?;
+    ability_run_w(g, p, Some(src), None, "draw, then discard (an instant or sorcery drains 1)", None, None, 0.0, |g, _| {
+        draw(g, p, 1, false)?;
+        let mut gone = g.player(p).hand.clone();
+        crate::engine::cast::discard_worst(g, p, 1)?;
+        // what left the hand, counting a card of which another copy stays (the ids of two copies of a card are the same)
+        for &c in &g.player(p).hand.clone() {
+            if let Some(i) = gone.iter().position(|&x| x == c) {
+                gone.remove(i);
+            }
         }
-        gain(g, p, 1)?;
-    }
+        if gone.iter().any(|&c| g.db.get(c).instant || g.db.get(c).sorcery) {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                lose_life(g, q, 1, Some(p), "drain", None)?;
+            }
+            gain(g, p, 1)?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
 /// {2}, sacrifice Vohar: the card named may be cast from the graveyard this turn, exiled instead of reaching the graveyard
 /// (activate only as a sorcery). The card is chosen before the cost is paid and checked again as the ability resolves
 fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
-    if g.perm(src).owner != p || !g.perm(src).on_bf || g.active != Some(p) || !g.stack.is_empty() || !can_pay(g, p, 2, "", false) {
+    if g.perm(src).owner != p || !g.perm(src).on_bf || !vohar_sorcery_speed(g, p) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
     let c = if arg >= 0 {
@@ -458,28 +469,39 @@ fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 2, "", false)?;
     die(g, src, "sac")?; // the sacrifice is a cost
-    if !ability_window(g, p, Some(src), "cast target instant or sorcery card from your graveyard this turn", None, None)? {
-        return Ok(true);
-    }
-    if !gycast::spell_cards(g, p).contains(&c) {
-        return Ok(true); // it left the graveyard in response: nothing happens
-    }
-    let st = g.turn_stamp();
-    let pl = g.player_mut(p);
-    if pl.gy_grant.as_ref().map(|x| x.0) != Some(st) {
-        pl.gy_grant = Some((st, vec![]));
-    }
-    pl.gy_grant.as_mut().unwrap().1.push(c);
-    crate::glog!(g, "    {} may be cast from the graveyard this turn (Vohar)", g.db.get(c).name);
+    // a copy of the ability (Rings of Brighthearth) names a card of its own
+    ability_run_w(g, p, Some(src), None, "cast target instant or sorcery card from your graveyard this turn", None, None, 0.0, |g, copy| {
+        let c = if copy {
+            match person_pick(g, p, "Vohar (the copy): which instant or sorcery card may you cast from your graveyard this turn?")? {
+                Some(c) => c,
+                None => return Ok(()),
+            }
+        } else {
+            c
+        };
+        if !gycast::spell_cards(g, p).contains(&c) {
+            return Ok(()); // it left the graveyard in response: nothing happens
+        }
+        let st = g.turn_stamp();
+        let pl = g.player_mut(p);
+        if pl.gy_grant.as_ref().map(|x| x.0) != Some(st) {
+            pl.gy_grant = Some((st, vec![]));
+        }
+        pl.gy_grant.as_mut().unwrap().1.push(c);
+        crate::glog!(g, "    {} may be cast from the graveyard this turn (Vohar)", g.db.get(c).name);
+        Ok(())
+    })?;
     Ok(true)
 }
 
 /// Bösium Strip: {3}, {T}: until end of turn the top card of the graveyard may be cast while it is an instant or sorcery. The
 /// AI activates it in a main phase when the top card is worth casting (PROVISIONAL `STRIP_ACT_PEN`)
 fn strip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let top = g.player(p).gy.last().copied();
-    let Some(c) = top.filter(|&c| g.db.get(c).instant || g.db.get(c).sorcery) else { return Ok(vec![]) };
     let human = crate::human::is_human(g, p);
+    let top = g.player(p).gy.last().copied();
+    // (the ability has no condition on the top card: a person may activate it now and cast what is on top later; the AI
+    // activates it for a card worth casting)
+    let c = top.filter(|&c| g.db.get(c).instant || g.db.get(c).sorcery);
     if g.perm(src).owner != p || !can_tap_perm(g, src) || g.player(p).strip_turn == Some(g.turn_stamp()) {
         return Ok(vec![]);
     }
@@ -493,6 +515,7 @@ fn strip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || g.active != Some(p) {
         return Ok(vec![]);
     }
+    let Some(c) = c else { return Ok(vec![]) };
     match best_granted(g, p, &[c], 3)? {
         Some((u, _)) if u - gycast::STRIP_ACT_PEN > 0.0 => {
             Ok(vec![opt(u - gycast::STRIP_ACT_PEN, "Bösium Strip: cast the top card of the graveyard", src, strip_go, 0)])
@@ -513,11 +536,11 @@ fn strip_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "", false)?;
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "cast instant and sorcery spells from the top of your graveyard this turn", None, None)? {
-        return Ok(true);
-    }
-    g.player_mut(p).strip_turn = Some(g.turn_stamp());
-    crate::glog!(g, "    {} may cast instants and sorceries from the top of the graveyard this turn (Bösium Strip)", g.player(p).name);
+    ability_run_w(g, p, Some(src), None, "cast instant and sorcery spells from the top of your graveyard this turn", None, None, 0.0, |g, _| {
+        g.player_mut(p).strip_turn = Some(g.turn_stamp());
+        crate::glog!(g, "    {} may cast instants and sorceries from the top of the graveyard this turn (Bösium Strip)", g.player(p).name);
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -561,22 +584,31 @@ fn dralnu_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "target instant or sorcery card gains flashback until end of turn", None, None)? {
-        return Ok(true);
-    }
-    if !gycast::spell_cards(g, p).contains(&c) {
-        return Ok(true);
-    }
-    let st = g.turn_stamp();
-    let pl = g.player_mut(p);
-    if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {
-        pl.fb_grant = Some((st, vec![]));
-    }
-    let cs = &mut pl.fb_grant.as_mut().unwrap().1;
-    if !cs.contains(&c) {
-        cs.push(c);
-    }
-    crate::glog!(g, "    {} gains flashback this turn (Dralnu)", g.db.get(c).name);
+    // a copy of the ability (Rings of Brighthearth) names a card of its own
+    ability_run_w(g, p, Some(src), None, "target instant or sorcery card gains flashback until end of turn", None, None, 0.0, |g, copy| {
+        let c = if copy {
+            match person_pick(g, p, "Dralnu (the copy): which instant or sorcery card gains flashback this turn (its mana cost)?")? {
+                Some(c) => c,
+                None => return Ok(()),
+            }
+        } else {
+            c
+        };
+        if !gycast::spell_cards(g, p).contains(&c) {
+            return Ok(());
+        }
+        let st = g.turn_stamp();
+        let pl = g.player_mut(p);
+        if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {
+            pl.fb_grant = Some((st, vec![]));
+        }
+        let cs = &mut pl.fb_grant.as_mut().unwrap().1;
+        if !cs.contains(&c) {
+            cs.push(c);
+        }
+        crate::glog!(g, "    {} gains flashback this turn (Dralnu)", g.db.get(c).name);
+        Ok(())
+    })?;
     Ok(true)
 }
 

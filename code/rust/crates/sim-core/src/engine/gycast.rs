@@ -491,7 +491,11 @@ pub fn gyp(g: &Game, p: PlayerId, c: CardId) -> Option<Gyp> {
     if d.land || !from_gy(g, p, c) {
         return None;
     }
-    let way = ways(g, p, c).into_iter().find(|w| matches!(w.way, Way::Grant | Way::StripTop | Way::Emet(_)));
+    // while Emet-Selch's trigger resolves for this card, its own permission is the one the cast uses, so the cast spends its
+    // once-each-turn use even when a Strip or Vohar permission covers the card too
+    let all = ways(g, p, c);
+    let way = if emet_now(g, p, c) { all.iter().find(|w| matches!(w.way, Way::Emet(_))).cloned() } else { None }
+        .or_else(|| all.into_iter().find(|w| matches!(w.way, Way::Grant | Way::StripTop | Way::Emet(_))));
     if let Some(w) = way {
         return Some(Gyp::Way(w));
     }
@@ -586,33 +590,34 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
     if k < 2 || cands.is_empty() {
         return Ok(());
     }
-    let top = if crate::human::is_human(g, p) {
-        if cands.len() == 1 {
-            cands[0]
-        } else {
-            let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let prompt = "Bösium Strip: which card goes on top of your graveyard?";
-            cands[crate::human::choices::choose_one(g, p, "choose", prompt, &labels)?]
+    // the whole batch is arranged, top card first: a person chooses each card in turn (the last is what is left), the AI puts
+    // the spells in the order of what their plays are worth and the other cards below them
+    let mut top_first: Vec<CardId> = vec![];
+    if crate::human::is_human(g, p) {
+        let mut rest: Vec<CardId> = tail.iter().rev().copied().collect();
+        while rest.len() > 1 {
+            let labels: Vec<String> = rest.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
+            let j = crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?;
+            top_first.push(rest.remove(j));
         }
+        top_first.extend(rest);
     } else {
-        let mut best: Option<(f64, CardId)> = None;
-        for &c in &cands {
-            if let Some(u) = crate::ai::brain::gy_value(g, p, c)?
-                && best.is_none_or(|b| u > b.0)
-            {
-                best = Some((u, c));
+        let (mut scored, mut others): (Vec<(f64, CardId)>, Vec<CardId>) = (vec![], vec![]);
+        for &c in tail.iter().rev() {
+            let worth = if cands.contains(&c) { crate::ai::brain::gy_value(g, p, c)? } else { None };
+            match worth {
+                Some(u) => scored.push((u, c)),
+                None => others.push(c),
             }
         }
-        let Some((_, c)) = best else { return Ok(()) };
-        c
-    };
-    if g.player(p).gy.last() == Some(&top) {
-        return Ok(());
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable: equal worth keeps the engine's order
+        top_first.extend(scored.into_iter().map(|x| x.1));
+        top_first.extend(others);
     }
+    top_first.reverse(); // the top of the graveyard is the end
     let gy = &mut g.player_mut(p).gy;
-    if let Some(i) = gy[len - k..].iter().position(|&x| x == top) {
-        let c = gy.remove(len - k + i);
-        gy.push(c);
-    }
+    gy.truncate(len - k);
+    gy.extend(top_first);
     Ok(())
 }
