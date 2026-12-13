@@ -18,7 +18,7 @@ engine/stack.rs | cast_counter_spell_from_hand | 2 | resolved-spell | the counte
 engine/stack.rs | settle_stack | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
 engine/turn.rs | upkeep | 2 | own-card | Mystic Remora and the age-counter enchantments (Tag::Eng) sacrifice themselves
 engine/tutors.rs | finish_pile | 1 | ticket | 
-engine/zones.rs | enter | 1 | own-card | Mox Diamond put onto the battlefield with no land to discard: it goes to the graveyard itself
+engine/zones.rs | make_entry | 1 | own-card | Mox Diamond put onto the battlefield with no land to discard: it goes to the graveyard itself
 engine/zones.rs | etb_once | 1 | ticket | 
 engine/zones.rs | mill | 1 | routed | mill: Colossus cards are shuffled back, the rest call gy_arrival
 engine/zones.rs | put_in_gy | 1 | routed | the arrival helper: a Colossus is shuffled into the library, the rest call gy_arrival
