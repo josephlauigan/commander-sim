@@ -5,7 +5,7 @@
 
 use crate::goldfish::GfGame;
 use crate::stats::Counter;
-use sim_core::gf_audit::{AuditOut, BUCKETS, Bucket, ROLES, Role};
+use sim_core::gf_audit::{AuditOut, BUCKETS, Bucket, PlanLineOut, ROLES, Role};
 
 fn pct(k: usize, n: usize) -> f64 {
     100.0 * k as f64 / n.max(1) as f64
@@ -243,6 +243,38 @@ pub fn render(games: &[GfGame]) -> String {
     o += &best_section(games, n, "each seen tutor standing in for one missing piece", |a| a.best_tutors.as_ref());
     // --- ai-planner
     o += &best_section(games, n, "only tutors that can find the missing piece, one each", |a| a.best_legal.as_ref());
+    o += &plan_section(&audits, n); // --- plan-lines report
+    o
+}
+
+/// --- plan-lines report: the plan file's `pieces` rows, when their pieces were held and in play (medians over the
+/// games that got there); nothing for a deck without such rows
+fn plan_section(audits: &[&AuditOut], n: usize) -> String {
+    let Some(first) = audits.iter().find(|a| !a.plan.is_empty()) else { return String::new() };
+    let mut o = format!(
+        "Plan lines [readiness only: pieces held, mana not checked; a row reached is not a kill (kills are counted above); the rows also steer tutors] (code/data/plans/{}.toml):\n",
+        first.plan_key
+    );
+    let one = |label: &str, held: Vec<i64>, play: Vec<i64>| {
+        let med = |mut v: Vec<i64>| median(&mut v).map_or("-".to_string(), |m| format!("{m:.1}"));
+        format!(
+            "  {label}: held {:.1}% of games, median own turn {} | in play {:.1}%, median {}\n",
+            pct(held.len(), n),
+            med(held),
+            pct(play.len(), n),
+            med(play)
+        )
+    };
+    let any = |f: fn(&PlanLineOut) -> Option<u32>| -> Vec<i64> {
+        audits.iter().filter_map(|a| a.plan.iter().filter_map(f).min()).map(i64::from).collect()
+    };
+    o += &one("any row", any(|r| r.held), any(|r| r.in_play));
+    for (i, row) in first.plan.iter().enumerate() {
+        let col = |f: fn(&PlanLineOut) -> Option<u32>| -> Vec<i64> {
+            audits.iter().filter_map(|a| a.plan.get(i).and_then(f)).map(i64::from).collect()
+        };
+        o += &one(&format!("{} ({})", row.name, row.kind), col(|r| r.held), col(|r| r.in_play));
+    }
     o
 }
 
@@ -345,5 +377,12 @@ pub fn render_trace(a: &AuditOut) -> String {
         "  crude best case with legal tutors: {}\n", // --- ai-planner
         a.best_legal.as_ref().map_or("none".into(), |(t, l)| format!("own turn {t} ({l})"))
     );
+    // --- plan-lines report
+    if !a.plan.is_empty() {
+        let t = |x: Option<u32>| x.map_or("-".to_string(), |t| format!("T{t}"));
+        let v: Vec<String> =
+            a.plan.iter().map(|r| format!("{} held {}, in play {}", r.name, t(r.held), t(r.in_play))).collect();
+        o += &format!("  plan lines: {}\n", v.join("; "));
+    }
     o
 }
