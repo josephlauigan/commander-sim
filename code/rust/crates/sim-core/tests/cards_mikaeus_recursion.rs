@@ -29,6 +29,9 @@ const LOOP: &str = "Recurring Nightmare + Priest of Gix";
 
 fn tbl() -> Game {
     let mut g = table(&["bontu", "seph"]);
+    // These scenarios exercise Mikaeus as commander, as before the live list switched to Bontu.
+    let cmd = take(&mut g, P0, MIKAEUS);
+    g.player_mut(P0).cmd = cmd;
     g.active = Some(P0);
     g.step = Step::Main1;
     g

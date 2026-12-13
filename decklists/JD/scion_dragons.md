@@ -195,8 +195,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
     Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Dragon is a reanimation target.
 - **Tainted Pact** ({1}{B}, instant): exile cards from the top of the library one at a time; you may put one into hand unless it has the
   same name as a card already exiled this way, and you must stop with nothing if a second card of the same name is exiled. No two
-  cards in this list share a name (the basics are Forest, Snow-Covered Forest, Mountain, Snow-Covered Mountain, Island, Plains and
-  Swamp), so it never stops by itself: it is an exact instant tutor that always finds a card that is in the library.
+  cards in this list share a name (the basics are Forest, Snow-Covered Forest, Island, Plains and Swamp), so it never stops by itself: it is an exact instant tutor that always finds a card that is in the library.
   - ⚠️ **Every card you pass is exiled for good:** about 43 cards on average to reach one particular card, 19 to 24 for a card from a group of three or four. Ask for a category, not one card (a cost reducer, a return spell, a protection spell,
     a Dragon); stop 25 to 30 cards deep; never cast it for a card that is not in the library. Scion's {2}, Entomb, Reanimate and Tinker
     need those cards in the library: bin the Dragons you cannot lose with Scion's {2} or Entomb first. With The Theorist in play, keep
@@ -254,8 +253,8 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 ## Mana
 
-- **32 land cards: seven basics, 24 other lands and Bloodsoaked Insight // Sanguine Morass** (a sorcery playable as a tapped
-  {B}/{R} land). Coloured sources: white 16, blue 16, black 17, red 23, green 17.
+- **32 land cards: five basics, 26 other lands and Bloodsoaked Insight // Sanguine Morass** (a sorcery playable as a tapped
+  {B}/{R} land). Coloured sources: white 18, blue 18, black 18, red 20, green 18.
   - A fetchland counts for every colour it can fetch from this list; Command Tower, City of Brass, Path of Ancestry, Exotic
     Orchard and Temple of the Dragon Queen count for all five; Sanguine Morass by its land side.
   - Ancient Tomb and Field of the Dead make only {C}; Maelstrom of the Spirit Dragon is left out (its any-colour mana is for
@@ -263,17 +262,18 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 - **Scion needs all five colours at once.** The five-colour lands (Command Tower, City of Brass, Path of Ancestry and Temple of the Dragon Queen, which makes the colour chosen as
   it enters) and the fetches that reach all five are the way there. The four triomes (Ketria, Savai, Jetmir's Garden,
   Xander's Lounge) add three colours each.
-- **Basic land types are scarce:** only the seven basics and the four triomes carry one, and the seven fetchlands find exactly
-  those (five to eight targets each). Scion of Draco needs a Plains, Island, Swamp, Mountain and Forest type among your lands:
-  fetch the type you lack. **Leyline of the Guildpact** gives every land all five basic land types: every land then taps for any of the five colours and Scion of Draco costs {2}.
+- **Basic land types are scarce:** only the five basics, the four triomes and the three Turbulent lands (Moor: Plains Swamp, Shore: Plains Island, Wilderness: Forest Island) carry one, and the seven fetchlands find exactly
+  those (seven to nine targets each). **No basic Mountain is left:** the Mountain type comes only from the four triomes (Ketria, Savai, Jetmir's Garden, Xander's Lounge), which a fetchland finds tapped. Scion of Draco needs a Plains, Island, Swamp, Mountain and Forest type among your lands:
+  fetch the type you lack (a Turbulent land counts for two). **Leyline of the Guildpact** gives every land all five basic land types: every land then taps for any of the five colours and Scion of Draco costs {2}.
 - **Enter tapped:** the four triomes, Sanguine Morass, Field of the Dead and Path of Ancestry. Conditionally untapped:
+  **Turbulent Moor, Shore and Wilderness** (untapped once your opponents together control eight or more lands: almost always tapped on your turns 1 and 2, and usually untapped from turn 4 in a four-player game),
   Rootbound Crag (a Mountain or Forest), Sulfur Falls (an Island or Mountain), Minas Tirith (a legendary creature) and
   Temple of the Dragon Queen (reveal a Dragon from hand as it enters, or control one).
 - **Mox Tantalite** (any colour; suspend 3 for {0}): suspend on turn 1 for mana from turn 4 (turn 2, turn 5); it can supply
   Scion's missing colour. Mox Jasper needs a Dragon, so it cannot cast the first one.
-- **Black for the reanimation package:** 17 land sources, plus Arcane Signet, Relic of Sauron and the Moxen.
-- ⚠️ **Under Blood Moon** every nonbasic makes only {R}. The seven basics (Forest, Snow-Covered Forest, Mountain, Snow-Covered Mountain, Island, Plains, Swamp) keep
-  their colours: crack a fetchland for a basic in response and lean on them, the rocks and the dorks; cast Dromoka to dodge counterspells.
+- **Black for the reanimation package:** 18 land sources, plus Arcane Signet, Relic of Sauron and the Moxen.
+- ⚠️ **Under Blood Moon** every nonbasic makes only {R}. The five basics (Forest, Snow-Covered Forest, Island, Plains, Swamp) keep
+  their colours (the Turbulent lands are nonbasic and make only {R}; there is no basic Mountain, but every nonbasic then makes {R}): crack a fetchland for a basic in response and lean on them, the rocks and the dorks; cast Dromoka to dodge counterspells.
 
 ---
 
@@ -312,7 +312,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Sorceries (6).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Gamble, Nibelheim Aflame, Reanimate, Tinker
 
-**Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sokenzan, Crucible of Defiance, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Windswept Heath, Wooded Foothills, Xander's Lounge, 1 Forest, 1 Snow-Covered Forest, 1 Island, 1 Mountain, 1 Snow-Covered Mountain, 1 Plains, 1 Swamp
+**Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Field of the Dead, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Turbulent Moor, Turbulent Shore, Turbulent Wilderness, Windswept Heath, Wooded Foothills, Xander's Lounge, 1 Forest, 1 Snow-Covered Forest, 1 Island, 1 Plains, 1 Swamp
 
 **Planeswalkers (3).** Arzakon, Sarkhan, Dragonsoul, The Theorist, Jace Beleren
 
@@ -390,7 +390,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Smaug the Impenetrable
 1 Smaug the Magnificent
 1 Sneak Attack
-1 Sokenzan, Crucible of Defiance
 1 Sol Ring
 1 Spark Double
 1 Sulfur Falls
@@ -407,6 +406,9 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 The Ur-Dragon
 1 Thundermaw Hellkite
 1 Tinker
+1 Turbulent Moor
+1 Turbulent Shore
+1 Turbulent Wilderness
 1 Urza's Incubator
 1 Windswept Heath
 1 Wooded Foothills
@@ -415,8 +417,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Forest
 1 Snow-Covered Forest
 1 Island
-1 Mountain
-1 Snow-Covered Mountain
 1 Plains
 1 Swamp
 ```
