@@ -51,6 +51,7 @@ The {2} ability:
 
 Protection from the deck:
 - **Fierce Guardianship** counters a noncreature spell; free while you control a commander (any turn after Scion lands).
+- **Hexing Squelcher** ({1}{R}, 2/2): its own spell and all our spells can't be countered, and it and our other creatures have Ward—Pay 2 life (a tax on targeted removal, which still kills it). It protects the five- and six-mana Dragons and the noncreature pieces (Sneak Attack, Call the Spirit Dragons, Reanimate, Tinker) from counterspells, which Rhythm of the Wild covers only for creature spells and Delighted Halfling only for a legendary spell.
 - **Scion of Draco** gives your creatures vigilance (white), hexproof (blue), lifelink (black), first strike (red) or trample
   (green); Scion of the Ur-Dragon has all five (a copy of a one-colour Dragon, only that colour). **Dragonlord Ojutai** has hexproof while untapped (itself only).
 - **Dragonlord Dromoka** stops every spell on your turn: cast it before the combo or the attack.
@@ -79,7 +80,7 @@ Eminence works only while The Ur-Dragon is out, so the reducers carry the load. 
   is no Dragon, so it triggers no Dragon payoff.
 - **Morophon, the Boundless** ({7}, changeling): Dragon spells cost {W}{U}{B}{R}{G} less, so Scion costs only its tax and The
   Ur-Dragon {4}. The Incubator and Shaman cut only Scion's tax (a first recast costs {W}{U}{B}{R}{G}).
-- **The Fire Crystal** ({2}{R}{R}, legendary artifact): red spells cost {1} less (the generic part only), which takes one off most of the Dragons and the red engines, and our creatures have haste, so Scion, a reanimated Dragon, The Ur-Dragon and the non-red Dragons attack the turn they arrive. Its {4}{R}{R} copy ability is a late extra attack. It is legendary, so Yoshimaru gets a counter and Gandalf and Ganax double with it.
+- **The Fire Crystal** ({2}{R}{R}, legendary artifact): red spells cost {1} less (the generic part only), which takes one off most of the Dragons and the red engines, and our creatures have haste, so Scion, a reanimated Dragon, The Ur-Dragon and the non-red Dragons attack the turn they arrive. Its {4}{R}{R} copy ability is a late extra attack. It is legendary, so Yoshimaru gets a +1/+1 counter (two with Gandalf). Haste overlaps Rhythm of the Wild's riot and Dragonlord Kolaghan, but the Crystal also covers tokens (Lathliss's and Draconic Visitor's 5/5 Dragons, Miirym's copies) and its own copies, and the copy ability re-triggers the enter payoffs (Terror of the Peaks, Ganax, Lathliss, Miirym) when it copies a Dragon. It does nothing the turn it lands except grant haste, and it needs {R}{R}.
 - **Talisman of Curiosity** ({2}): {C}, or {G} or {U} for 1 damage to you; a turn-2 rock into a turn-3 four-drop.
 - **Mana Crypt** ({0}, banned in Commander, JD's house rule): {C}{C}; a coin flip each upkeep loses 3 life (about 1.5 a turn).
   On turn 1 it and a land pay for Urza's Incubator.
@@ -157,7 +158,7 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   opponent damage equal to your other permanents' total mana value, then it is sacrificed. Reanimation saves the nine mana.
 - **Tinker** ({2}{U}, banned in Commander, JD's house rule) into **Blightsteel Colossus** ({12}, 11/11 trample, infect,
   indestructible): needs neither five colours nor the graveyard. Tap an artifact (Sol Ring, Mana Crypt, a Mox), then sacrifice it.
-  - No haste: Rhythm of the Wild (riot), Sneak Attack or a Kiki-Jiki copy gives it haste. Each hit gives an opponent 11 poison
+  - No haste: Rhythm of the Wild (riot), The Fire Crystal, Sneak Attack or a Kiki-Jiki copy gives it haste. Each hit gives an opponent 11 poison
     counters (10 lose), so one opponent per hit. Terror of the Peaks deals 11 as it enters.
   - Drawn naturally it costs {12} (no Dragon discounts). It cannot be binned or reanimated (it is shuffled into the library,
     Entomb and Gamble's discard included): it enters via Tinker, Sneak Attack or The Ur-Dragon's attack trigger.
@@ -180,7 +181,6 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   two and discards one; its own mana cannot pay.
 - **Rivaz of the Claw:** two mana for Dragon spells.
 - **Leyline of the Guildpact** ({G/W}{G/U}{B/G}{R/G}, enchantment; it starts on the battlefield from the opening hand): each nonland permanent we control is all five colours and each land is every basic land type, so every land taps for any colour and Scion needs only its {W}{U}{B}{R}{G} from lands we already have. Every Dragon is also every colour for Call the Spirit Dragons' counters.
-- **Hexing Squelcher** ({1}{R}, 2/2): its own spell and all our spells can't be countered, and it and our other creatures have Ward—Pay 2 life. It protects the five- and six-mana Dragons and the noncreature pieces (Sneak Attack, Call the Spirit Dragons, Reanimate, Tinker) from counterspells, which Rhythm of the Wild covers only for creature spells; as a 2/2 it dies to any removal that does not target it.
 - **Gandalf the White** ({3}{W}{W}, 4/5 flash): we may cast legendary and artifact spells as though they had flash (Scion, Kolaghan, Morophon, Smaug the Impenetrable, Cosmic Cube, the Moxen), and a trigger caused by a legendary permanent or an artifact entering or leaving triggers an additional time (Ganax's Treasure for a legendary Dragon, Terror of the Peaks's damage for a legendary creature).
 - **Yoshimaru, Ever Faithful** ({W}, 1/1, legendary): a +1/+1 counter whenever another legendary permanent enters under our control (most of the Dragons and Scion). A one-mana body for Terror of the Peaks.
 - **Nibelheim Aflame** ({2}{R}{R}, sorcery): a creature you control deals damage equal to its power to each other creature.
