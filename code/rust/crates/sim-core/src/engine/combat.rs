@@ -1775,7 +1775,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                         && !x.phased
                         && (!x.sick || haste_all || has_haste(g, m))
                         && (!x.noatk || epow(g, m) >= 3 || vig_utility(g, p, m)) // pumped dorks attack (casual speed)
-                        && epow(g, m) > 0
+                        && (epow(g, m) > 0 || crate::impls::eldrazi_core::must_attack(g, m)) // CR 508.1d: still has to
                         && !kw(g, m, "defender") // CR 702.3b: a Wall of Omens pumped to power 3 or more still can't attack
                         && !crate::impls::mine::ring_loot_decks(g, p, m)
                 })
@@ -1789,21 +1789,28 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             if atk.is_empty() {
                 break;
             }
+            // "attacks each combat if able" (Ulamog's Crusher): in the declaration whenever it can attack
+            let must: Vec<PermId> =
+                atk.iter().copied().filter(|&m| crate::impls::eldrazi_core::must_attack(g, m)).collect();
             let plan = if ncomb == 1 && !crate::impls::library_out::fblthp_armed_now(g, p) {
                 ai::choose_attack(g, p)?
             } else {
                 None
             }; // the look-ahead's plan (M4)
-            if plan.is_some_and(|x| x.1 == "none") {
+            let none_plan = plan.is_some_and(|x| x.1 == "none");
+            if none_plan && must.is_empty() {
                 break;
             }
             let all_atk = atk.clone();
             let pool = all_atk.clone(); // every creature that could attack (Tymna's spread)
             let d = match plan {
+                _ if none_plan => ai::choose_defender(g, p), // the plan holds everything back but what must attack
                 Some((i, _)) => i,
                 None => ai::choose_defender(g, p),
             };
-            let groups = if plan.is_some_and(|x| x.1 == "all") {
+            let groups = if none_plan {
+                vec![(d, must.clone())]
+            } else if plan.is_some_and(|x| x.1 == "all") {
                 // --- plan-files-3: the plan's stay-home rules (no rules: unchanged)
                 let all_atk = crate::ai::plan_data::stay_home(g, p, all_atk, d);
                 vec![(d, all_atk)] // everything at one player
@@ -1817,7 +1824,11 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 split_attack(g, p, d, &atk, &held)
             };
             let groups = crate::impls::tymna_partners::spread(g, p, groups, &pool); // thrasios, kraum only
-            let groups = crate::impls::library_out::fblthp_groups(g, p, groups, &pool);
+            let mut groups = crate::impls::library_out::fblthp_groups(g, p, groups, &pool);
+            if !none_plan {
+                // a creature that must attack joins the declaration, and an annihilator creature that survives any block
+                crate::impls::eldrazi_core::force_attackers(g, d, &mut groups, &must, &pool);
+            }
             (d, groups)
         };
         let declared: Vec<PermId> = groups.iter().flat_map(|x| x.1.iter().copied()).collect();

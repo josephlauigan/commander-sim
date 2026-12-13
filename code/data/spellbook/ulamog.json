@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-13",
   "deck": "ulamog",
   "commanders": [
     "Ulamog, the Infinite Gyre"
   ],
-  "request_sha256": "9f6aa9482b4244583154ee4963814abdfc4f574d085281953b48a628adfd049d",
+  "request_sha256": "538fa31300f0c5135ef597ac0523e7f8d63e985139c8f8c4843dfe0f6d1a1f24",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 69620
+      "popularity": 69808
     },
     {
       "id": "985-2604-5078",
@@ -45,13 +45,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Ugin, the Ineffable",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ugin, the Ineffable",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -65,7 +65,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24437
+      "popularity": 24496
     }
   ],
   "included_by_changing_commanders": [],
@@ -100,7 +100,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 62108,
+      "popularity": 62266,
       "missing": [
         "Foundry Inspector"
       ]
@@ -129,7 +129,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 55817,
+      "popularity": 55925,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -144,13 +144,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Cloud Key",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Cloud Key",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -164,7 +164,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 39963,
+      "popularity": 40066,
       "missing": [
         "Cloud Key"
       ]
@@ -200,7 +200,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28094,
+      "popularity": 28192,
       "missing": [
         "Glaring Fleshraker"
       ]
@@ -215,13 +215,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Jhoira's Familiar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Jhoira's Familiar",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -235,7 +235,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26225,
+      "popularity": 26267,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -270,7 +270,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17062,
+      "popularity": 17122,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -285,13 +285,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Semblance Anvil",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Semblance Anvil",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -305,7 +305,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14423,
+      "popularity": 14455,
       "missing": [
         "Semblance Anvil"
       ]
@@ -334,7 +334,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10338,
+      "popularity": 10360,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -349,13 +349,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Helm of Awakening",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Helm of Awakening",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -369,7 +369,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9460,
+      "popularity": 9482,
       "missing": [
         "Helm of Awakening"
       ]
@@ -404,7 +404,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8089,
+      "popularity": 8108,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -419,13 +419,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "The Immortal Sun",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "The Immortal Sun",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -439,7 +439,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5372,
+      "popularity": 5392,
       "missing": [
         "The Immortal Sun"
       ]
@@ -468,7 +468,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4148,
+      "popularity": 4167,
       "missing": [
         "Crackdown Construct"
       ]
@@ -497,7 +497,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1591,
+      "popularity": 1598,
       "missing": [
         "Crackdown Construct"
       ]
@@ -524,7 +524,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1338,
+      "popularity": 1341,
       "missing": [
         "Ashnod's Altar"
       ]
@@ -551,7 +551,43 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 571,
+      "popularity": 572,
+      "missing": [
+        "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "2178-5256-5698",
+      "cards": [
+        {
+          "name": "Ulamog's Dreadsire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thornbite Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Altar of Dementia",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mill",
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 363,
       "missing": [
         "Thornbite Staff"
       ]
@@ -578,7 +614,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 335,
+      "popularity": 336,
       "missing": [
         "Umbilicus"
       ]
@@ -605,7 +641,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 311,
+      "popularity": 313,
       "missing": [
         "Blood Clock"
       ]
@@ -620,13 +656,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Stone Calendar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Stone Calendar",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -667,9 +703,44 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 224,
+      "popularity": 225,
       "missing": [
         "Illusionist's Bracers"
+      ]
+    },
+    {
+      "id": "413-2178-5698",
+      "cards": [
+        {
+          "name": "Ulamog's Dreadsire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thornbite Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blasting Station",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 70,
+      "missing": [
+        "Thornbite Staff"
       ]
     },
     {

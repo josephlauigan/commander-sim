@@ -2,11 +2,13 @@
 Aesi, Tyrant of Gyre Strait | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Animate Dead | [deferred] Generic permanent cast returns before the Rean tag resolver; this entry path models no reanimation payload even without Elesh. Dedicated reanimation-plan coverage is outside this census.
 Archon of Sun's Grace | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Constellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.
+Artisan of Kozilek | [fixture] The census credits the creature Artisan's cast trigger returns to the battlefield; that creature's entry is what an opposing Elesh, Vocalist or Panharmonicon correctly changes. Correct rules behaviour, not a limit.
 Aura Shards | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature you control enters, you may destroy target artifact or enchantment.
 Authority of the Consuls | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a creature an opponent controls enters, you gain 1 life.
 Badgermole Cub | [deferred] Earthbend entry is explicitly unmodelled (Partial in card_overrides.toml); only its body and extra mana are implemented.
 Big Score | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Bishop of Wings | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever an Angel you control enters, you gain 4 life.
+Blasting Station | [fixture] Blasting Station is a noncreature artifact and no creature enters after it is installed in this fixture, so its creature-entry untap observer is not exercised; a fixture limit, not a missing trigger.
 Bloodghast | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Brokers Hideout | [deferred] Its entry sacrifice/search is unmodelled on play_land_card: only lr/lrt tags exist; no LandEtb payload runs without Elesh.
 Captain America, Team Leader | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another Hero you control enters, it gains vigilance and haste until end of turn. Put a +1/+1 counter on that Hero and a +1/+1 counter on Captain America.

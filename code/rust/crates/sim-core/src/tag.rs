@@ -15,6 +15,7 @@ pub enum Tag {
     Alsoart,
     Amt,
     Animist,
+    Annihilator,
     Anth,
     Anthem2,
     Anthemnh,
@@ -314,7 +315,7 @@ pub enum TagKind {
     Str,
 }
 
-pub const TAG_COUNT: usize = 298;
+pub const TAG_COUNT: usize = 299;
 
 /// (tag, its name in the Python code and the export, the kind of value it takes), in `Tag` order.
 pub const TAGS: [(Tag, &str, TagKind); TAG_COUNT] = [
@@ -326,6 +327,7 @@ pub const TAGS: [(Tag, &str, TagKind); TAG_COUNT] = [
     (Tag::Alsoart, "alsoart", TagKind::Flag),
     (Tag::Amt, "amt", TagKind::Int),
     (Tag::Animist, "animist", TagKind::Flag),
+    (Tag::Annihilator, "annihilator", TagKind::Str),
     (Tag::Anth, "anth", TagKind::Int),
     (Tag::Anthem2, "anthem2", TagKind::Flag),
     (Tag::Anthemnh, "anthemnh", TagKind::Flag),

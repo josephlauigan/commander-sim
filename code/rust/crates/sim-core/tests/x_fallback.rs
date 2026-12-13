@@ -167,12 +167,27 @@ fn no_compiled_x_falls_back_to_three_in_the_jd_decks_games() {
     assert_eq!(dsl::x_fallbacks(), 0, "a compiled \"X\" amount ran as the stand-in 3");
 }
 
-/// The counter itself works: Grand Crescendo (a Tier 0 card still waiting for the Zurgo agent's code) makes its X
-/// tokens from the stand-in 3.
+/// The counter itself works: Lock and Load's compiled record ("draw X", no {X} in its cost: nothing ever chooses an X for
+/// it) still draws the stand-in 3 and is counted.
 #[test]
 fn the_fallback_counter_sees_a_card_that_still_runs_on_the_stand_in() {
     let mut g = table(&["zurgo-mardu-surge", "kefka"]);
     dsl::x_fallbacks();
-    cast_spell(&mut g, P0, "Grand Crescendo");
+    // (Lock and Load has its own code when it is cast: resolve its compiled record directly)
+    let c = hand(&mut g, P0, &["Lock and Load"])[0];
+    assert!(g.db.get(c).xcount == 0, "a card with no {{X}} in its cost");
+    dsl::resolve_spell(&mut g, P0, c, &Ctx::default()).unwrap();
     assert!(dsl::x_fallbacks() > 0);
+}
+
+/// A spell with {X} in its cost resolves with the X it was cast with (CR 107.3b): Grand Crescendo cast with no X chosen
+/// makes no tokens and does not touch the stand-in counter.
+#[test]
+fn a_cast_with_an_x_cost_and_no_x_chosen_is_x_zero_not_the_stand_in() {
+    let mut g = table(&["zurgo-mardu-surge", "kefka"]);
+    dsl::x_fallbacks();
+    let before = g.player(P0).perms.len();
+    cast_spell(&mut g, P0, "Grand Crescendo");
+    assert_eq!(g.player(P0).perms.len(), before, "X = 0: no tokens");
+    assert_eq!(dsl::x_fallbacks(), 0);
 }
