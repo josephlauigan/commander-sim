@@ -39,10 +39,11 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 **Lurrus** ({1}{W/B}{W/B}, 3/2 lifelink, castable with black alone). *Once during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.*
 
-- **Targets (16):** Skullclamp, Orcish Bowmasters, Priest of Forgotten Gods, Elas il-Kor, Marionette Apprentice, Baleful Strix, Gold-Forged Thopteryx, Walking Ballista (mana value 0 in the graveyard; choose any X when you cast it, rules memory, unchecked), Wayfarer's Bauble, Mind Stone, Sol Ring, Arcane Signet, Fellwar Stone, Jet Medallion, Talisman of Dominance and Talisman of Progress.
+- **Targets (17):** Animate Dead, Skullclamp, Orcish Bowmasters, Priest of Forgotten Gods, Elas il-Kor, Marionette Apprentice, Baleful Strix, Gold-Forged Thopteryx, Walking Ballista (mana value 0 in the graveyard; choose any X when you cast it, rules memory, unchecked), Wayfarer's Bauble, Mind Stone, Sol Ring, Arcane Signet, Fellwar Stone, Jet Medallion, Talisman of Dominance and Talisman of Progress.
 - **The loop, bounded by once a turn:** recast a cheap creature, sacrifice it to Warren Soultrader, Ashnod's Altar, Priest of Forgotten Gods or Commissar Severina Raine, and with Grave Pact or Dictate of Erebos out every opponent sacrifices a creature each turn. Elas il-Kor gains 1 life each time another creature of ours enters (each recast) and drains each opponent for 1 each time another creature of ours dies.
 - **Mind Stone** recast each turn for {2}, cracked for {1}, draws a card, and Marionette Apprentice drains when it goes to the graveyard.
 - **Lurrus is a creature:** he dies to the deck's own Damnation and Toxic Deluge; Gold-Forged Thopteryx gives him ward {2}.
+- **Animate Dead is a Lurrus target:** when the creature it returned is sacrificed or dies, the Aura goes to the graveyard and Lurrus recasts it next turn on any creature card in any graveyard, once a turn; each of those deaths feeds the death payoffs.
 
 ### The packages
 
@@ -66,7 +67,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 - **The sacrifice lock** (see "Bracket and Rule 0"): Grave Pact or Dictate of Erebos with Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar or Commissar Severina Raine makes each sacrifice we choose an edict for every opponent. Tergrid takes the creatures they sacrifice. Lurrus recasts a cheap body every turn to keep it fed.
 - **The drains:** Syr Konrad makes every creature death, theirs and ours, a point of damage, and Elas il-Kor makes each death of one of our creatures a point of life loss; a sweeper (Damnation, Toxic Deluge, Massacre Wurm) with either out is a lot of damage at once.
-- **The finishers:** Grave Titan, Butcher of Malakir and Massacre Wurm, reanimated on turn 3-4 with Entomb and Reanimate or cast; Noxious Gearhulk is both a removal spell and a body.
+- **The finishers:** Grave Titan, Butcher of Malakir and Massacre Wurm, reanimated on turn 3-4 with Entomb and Reanimate or Animate Dead, or cast; Noxious Gearhulk is both a removal spell and a body.
 - **Lifelink attacks:** Noctis, Vampire Nighthawk and Whip of Erebos (every creature lifelinks) win a race and refill the life that Noctis spends.
 - **The fall-back is a fair game:** counter their best spell, kill the first creature, and draw with Phyrexian Arena and Fact or Fiction.
 
@@ -74,7 +75,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 - **Turns 1-2:** a rock (Sol Ring, Mind Stone, Talisman) or Wayfarer's Bauble for a white source, a cheap edict or removal spell, or a body for Lurrus (Orcish Bowmasters, Priest of Forgotten Gods, Elas il-Kor); a land that enters untapped.
 - **Turns 3-4:** Lurrus, then Noctis. From then on recast one cheap permanent with Lurrus each turn; recast an artifact with Noctis when its enter effect is worth the mana and 3 life. Grave Pact on a board with an outlet, and keep {U}{U} for Counterspell or Mana Drain.
-- **Turn 5+:** the lock, or Grave Titan and Noxious Gearhulk from the graveyard with Reanimate. Cast a sweeper when behind and keep a creature or a way to make one in hand.
+- **Turn 5+:** the lock, or Grave Titan and Noxious Gearhulk from the graveyard with Reanimate or Animate Dead. Cast a sweeper when behind and keep a creature or a way to make one in hand.
 - **Keep one edict for the creature that matters:** edicts hit the worst creature the target controls, so first clear the small ones (Fatal Push, a Baleful Strix block, Fleshbag) and then edict.
 - **Wait for one big spell:** counter the table's engine (Mana Drain, Counterspell) and spend the mana on the next turn's edict.
 
@@ -88,13 +89,13 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 - **Demonic Tutor** ({1}{B}): Grave Pact or Dictate of Erebos when an outlet is out; Lurrus when the table has many cheap permanents to return; Noxious Gearhulk when behind; Damnation when behind.
 - **Diabolic Intent** (sacrifice a creature, which is also a Grave Pact or Dictate of Erebos trigger) and **Varragoth's boast:** the same targets.
-- **Entomb** Grave Titan or Noxious Gearhulk at instant speed, then Reanimate; or Entomb an artifact and cast it with Noctis.
+- **Entomb** Grave Titan or Noxious Gearhulk at instant speed, then Reanimate or Animate Dead; or Entomb an artifact and cast it with Noctis.
 
 ### Protecting the engine
 
 - **Counterspells:** Counterspell, Mana Drain and An Offer You Can't Refuse; Gold-Forged Thopteryx gives each legendary permanent we control (Noctis, Lurrus, Elas il-Kor, Commissar Severina Raine, Syr Konrad, Whip of Erebos, Tergrid, Varragoth, Liliana of the Veil, Urborg) ward {2}.
 - **Grave Pact, Dictate of Erebos, Whip of Erebos and Animate Dead die to enchantment removal;** Anguished Unmaking answers a stax enchantment of theirs; hold the second pact for a sweeper.
-- **Graveyard hate** stops Lurrus, Noctis, Entomb and Reanimate: counter it, or use the graveyard before it lands.
+- **Graveyard hate** stops Lurrus, Noctis, Entomb, Reanimate and Animate Dead: counter it, or use the graveyard before it lands.
 - **Sweepers:** Damnation and Toxic Deluge also kill our creatures, Lurrus among them: cast them when behind, and when Grave Pact or Butcher of Malakir is out each of our dying creatures is an edict; with Elas il-Kor or Syr Konrad out each one is also a point of drain. The lock pieces outlive the sweeper (none is a creature), and the lock restarts with the next body.
 
 ### Interaction on opponents' turns
@@ -130,7 +131,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 Bracket 3. Tell the table before the game:
 
 - **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
-- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
+- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Leonin Relic-Warder with Animate Dead (a repeatable death loop: exile the Aura, the creature is sacrificed, the Aura returns and reanimates it, and every death feeds the drains); Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
 - **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Commissar Severina Raine) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life.
 - **Lifegain:** Elas il-Kor and Syr Konrad drain only when creatures die, enter or leave graveyards; there is no lifegain payoff in the list (no Vito, Sanguine Bond or Exquisite Blood), so lifegain does not win the game by itself.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
