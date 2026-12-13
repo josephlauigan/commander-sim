@@ -601,6 +601,23 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
         return Ok(false);
     }
+    // --- gycast: a card in the graveyard cast under a way (Emet-Selch's trigger, Vohar, Bösium Strip): its mana cost through
+    // the pipeline as any spell, what the way adds paid after the mana
+    let gp = if zone == Some("gyp") { crate::engine::gycast::gyp(g, p, c) } else { None };
+    if zone == Some("gyp") && gp.is_none() {
+        return Ok(false);
+    }
+    let gy_way = match &gp {
+        Some(crate::engine::gycast::Gyp::Way(w)) => Some(w.clone()),
+        _ => None,
+    };
+    let discards = match &gy_way {
+        Some(w) => match crate::engine::gycast::extra_ok(g, p, w) {
+            Some(d) => d,
+            None => return Ok(false),
+        },
+        None => vec![],
+    };
     let pl = g.player(p);
     let in_hand = pl.hand.contains(&c);
     if matches!(zone, None | Some("hand")) && !in_hand && !pl.cmd_zone_of(c) {
@@ -610,7 +627,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         return Ok(false);
     }
     let zone: Sym = zone.unwrap_or(if pl.is_commander(c) && !in_hand { "cmd" } else { "hand" });
-    let cast_zone: Sym = if zone == "yawg" { "gy" } else { zone };
+    let cast_zone: Sym = match &gp {
+        Some(gp) => crate::engine::gycast::gyp_zone(gp),
+        None if zone == "yawg" => "gy",
+        None => zone,
+    };
     if g.cast_checks() && !castable(g, p, c, cast_zone) {
         return Ok(false);
     }
@@ -746,6 +767,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         die(g, f, "sac")?;
     }
+    if let Some(w) = &gy_way {
+        crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
+        crate::engine::gycast::commit(w, &mut ctx);
+    }
     cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
     Ok(true)
 }
@@ -801,16 +826,31 @@ fn spell_sources(g: &Game, p: PlayerId) -> Vec<(CardId, &'static str)> {
     if let Some(t) = crate::impls::karn_engines::forge_top_card(g, p) {
         v.push((t, "lib"));
     }
+    // --- gycast: a card in the graveyard p may cast under a permission (`engine::gycast::gyp`: Emet-Selch's trigger, Vohar,
+    // Bösium Strip, a flashback mark, Yawgmoth's Will)
+    v.extend(g.player(p).gy.iter().filter(|&&c| crate::engine::gycast::gyp(g, p, c).is_some()).map(|&c| (c, "gyp")));
     v
 }
 
-/// where c is cast from for removal / wipe code: the hand, or the top of the library under a Mystic Forge
+/// where c is cast from for removal / wipe code: the hand, or the top of the library under a Mystic Forge, or the graveyard
+/// under a permission ("gyp")
 fn source_zone(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
     if g.player(p).hand.contains(&c) {
         Some("hand")
+    } else if crate::impls::karn_engines::forge_top_card(g, p) == Some(c) {
+        Some("lib")
     } else {
-        (crate::impls::karn_engines::forge_top_card(g, p) == Some(c)).then_some("lib")
+        crate::engine::gycast::gyp(g, p, c).map(|_| "gyp")
     }
+}
+
+/// the zone name the cast checks and the cast itself use for a spell source: "gyp" is "mgy" under a way (the spell carries
+/// what the way says) and "gy" under a mark or Yawgmoth's Will (exiled afterwards)
+fn cast_zone_of(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> &'static str {
+    if zone != "gyp" {
+        return zone;
+    }
+    crate::engine::gycast::gyp(g, p, c).map_or("mgy", |gp| crate::engine::gycast::gyp_zone(&gp))
 }
 
 /// brain.removal_options
@@ -824,14 +864,14 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !t.has(Tag::Rem) || d.creature {
             continue;
         }
-        if g.cast_checks() && !castable(g, p, c, zone) {
+        if g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)) {
             continue; // a lock, or Vexing Bauble / Chalice of the Void: cast_removal would refuse it
         }
         let fods = rem_fodder(g, p);
         let extra = if t.has(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
         let (rg, rp, _) = rem_cost(g, p, c);
         // an alternative cost (Snapback, Pyrokinesis: cards exiled from hand) when the mana can't be paid
-        let free = free_removal(g, p, c);
+        let free = zone != "gyp" && free_removal(g, p, c);
         let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
         if !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
             continue;
@@ -874,6 +914,9 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             continue; // outside decks: no removal on trivial targets
         }
         let mut u = v - 3.5;
+        if zone == "gyp" {
+            u -= crate::engine::gycast::EXILED_PEN; // --- gycast: the recast is exiled afterwards, as a flashback is scored
+        }
         if alt {
             u -= 1.5 * altcost::lost(g, p, c, None); // cards given up instead of mana
         }
@@ -1090,15 +1133,32 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let cv = d.tag(Tag::Convoke);
     let fods = rem_fodder(g, p);
     let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
-    let free = free_removal(g, p, c);
+    let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
+    let free = zone != "gyp" && free_removal(g, p, c);
     extra += kick;
     let (mut rg, mut rp, rlife) = rem_cost(g, p, c);
-    let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
+    // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
+    let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
+    if zone == "gyp" && gp.is_none() {
+        return Ok(false);
+    }
+    let gy_way = match &gp {
+        Some(crate::engine::gycast::Gyp::Way(w)) => Some(w.clone()),
+        _ => None,
+    };
+    let discards = match &gy_way {
+        Some(w) => match crate::engine::gycast::extra_ok(g, p, w) {
+            Some(d) => d,
+            None => return Ok(false),
+        },
+        None => vec![],
+    };
+    let cz = cast_zone_of(g, p, c, zone);
     let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
     if !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
         return Ok(false);
     }
-    if g.cast_checks() && !castable(g, p, c, zone) {
+    if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
     let live: Vec<(f64, PermId)> = tg
@@ -1148,7 +1208,12 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    cast_card(g, p, c, zone, Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() })?;
+    let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    if let Some(w) = &gy_way {
+        crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
+        crate::engine::gycast::commit(w, &mut ctx);
+    }
+    cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("removal_cast", 1);
     Ok(true)
 }
@@ -1169,7 +1234,9 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         }
         let (cg, cp) = decks::wipe_cost(g, p, c);
         let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp); // Sunscour: two white cards instead of {5}{W}{W}
-        if (!alt && !can_pay_spell(g, p, c, cg, &cp, false)) || (g.cast_checks() && !castable(g, p, c, zone)) {
+        if (!alt && !can_pay_spell(g, p, c, cg, &cp, false))
+            || (g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)))
+        {
             continue;
         }
         let (ol, ml, victim) = decks::wipe_eval(g, p, kind);
@@ -1192,6 +1259,9 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
                 None => continue,
             }
         }
+        if zone == "gyp" {
+            u -= crate::engine::gycast::EXILED_PEN; // --- gycast: the recast is exiled afterwards, as a flashback is scored
+        }
         if alt {
             u -= 1.5 * altcost::lost(g, p, c, None); // cards given up instead of mana
         }
@@ -1207,11 +1277,28 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
     let (cg, cp) = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
+    // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
+    let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
+    if zone == "gyp" && gp.is_none() {
+        return Ok(false);
+    }
+    let gy_way = match gp {
+        Some(crate::engine::gycast::Gyp::Way(w)) => Some(w),
+        _ => None,
+    };
+    let discards = match &gy_way {
+        Some(w) => match crate::engine::gycast::extra_ok(g, p, w) {
+            Some(d) => d,
+            None => return Ok(false),
+        },
+        None => vec![],
+    };
+    let cz = cast_zone_of(g, p, c, zone);
     let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp);
     if !alt && !can_pay_for(g, p, c, cg, &cp, false) {
         return Ok(false);
     }
-    if g.cast_checks() && !castable(g, p, c, zone) {
+    if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
     if alt {
@@ -1224,7 +1311,12 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    cast_card(g, p, c, zone, Ctx { victim, ..Ctx::default() })?;
+    let mut ctx = Ctx { victim, ..Ctx::default() };
+    if let Some(w) = &gy_way {
+        crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
+        crate::engine::gycast::commit(w, &mut ctx);
+    }
+    cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)
 }
@@ -1445,6 +1537,73 @@ pub fn gandalf_hold(g: &Game, p: PlayerId, s: &Situation, opts: &mut [Opt]) {
     }
 }
 
+/// --- gycast: the generic cast of graveyard card c under a way (`gycast::gyp`): a spell that is not removal, a wipe, a counter or
+/// a special card (those have options of their own that read the same permission). Scored `card_utility` less the 0.5 of an
+/// exiled recast
+fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Option<Opt>> {
+    use crate::engine::gycast::{self, Gyp};
+    let Some(Gyp::Way(w)) = gycast::gyp(g, p, c) else { return Ok(None) };
+    let db = g.db.clone();
+    let d = db.get(c);
+    if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
+        return Ok(None);
+    }
+    if d.has_dsl() && !additional_cost(g, p, c, true)? {
+        return Ok(None);
+    }
+    if !castable(g, p, c, "mgy") || gycast::extra_ok(g, p, &w).is_none() {
+        return Ok(None);
+    }
+    let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };
+    let (cg, cp) = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, cg, &cp, false) {
+        return Ok(None);
+    }
+    Ok(Some(Opt {
+        utility: u - gycast::EXILED_PEN,
+        label: format!("{} (graveyard: {})", d.name, gycast::label(g, &w)),
+        act: Some(Action::Cast { card: c, zone: Some("gyp") }),
+    }))
+}
+
+/// --- gycast: every way the AI has to cast graveyard card c now, under the permission `gycast::gyp` finds (for a card Emet-Selch's
+/// trigger lets it cast, or one Vohar, Bösium Strip or Dralnu would give it, weighed under `gycast::with_now`): the removal,
+/// wipe, generic and X-drain options for that one card. Not recursive: it reads no `main_options`, so a permission's own
+/// activation (Strip, Vohar, Dralnu) never offers itself
+pub fn gy_card_options(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Vec<Opt>> {
+    let is_c = |o: &Opt| {
+        matches!(&o.act, Some(Action::Removal { card, .. } | Action::Wipe { card, .. } | Action::Cast { card, .. })
+            if *card == c)
+    };
+    let mut out: Vec<Opt> = vec![];
+    if g.db.get(c).tag(Tag::Rem) {
+        out.extend(removal_options(g, p, s).into_iter().filter(is_c));
+    }
+    if g.db.get(c).tag(Tag::Wipe) {
+        out.extend(wipe_options(g, p, s, false).into_iter().filter(is_c));
+    }
+    out.extend(gyp_generic(g, p, s, c)?);
+    if matches!(&*g.db.get(c).name, "Exsanguinate" | "Debt to the Deathless") {
+        out.extend(crate::impls::yshtola::x_drain_gy_option(g, p, c));
+    } else if &*g.db.get(c).name == crate::impls::threats::TORMENT {
+        out.extend(crate::impls::threats::torment_gy_option(g, p, c));
+    }
+    Ok(out)
+}
+
+/// --- gycast: the best play with graveyard card c if p could cast it from the graveyard now: under Emet-Selch's trigger resolving
+/// (`src` Some) or weighed as granted by Vohar, Bösium Strip or Dralnu (`src` None). None: nothing to play
+pub fn gy_best(g: &mut Game, p: PlayerId, c: CardId, src: Option<PermId>) -> Res<Option<Opt>> {
+    let s = Situation::new(g, p);
+    let opts = crate::engine::gycast::with_now(g, p, c, src, |g| gy_card_options(g, p, &s, c))?;
+    Ok(opts.into_iter().max_by(|a, b| a.utility.total_cmp(&b.utility)))
+}
+
+/// --- gycast: what the best play with graveyard card c is worth to p if it could cast it from the graveyard now (None: nothing)
+pub fn gy_value(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<f64>> {
+    Ok(gy_best(g, p, c, None)?.map(|o| o.utility))
+}
+
 /// brain.main_options: every legal main-phase play for p right now; the last is "stop" (act None)
 pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let s = Situation::new(g, p);
@@ -1545,6 +1704,10 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
                 act: Some(Action::Cast { card: c, zone: Some("yawg") }),
             });
         }
+    }
+    // --- gycast: the instants and sorceries p may cast from the graveyard under a way (Vohar's grant, Bösium Strip)
+    for c in g.player(p).gy.clone() {
+        opts.extend(gyp_generic(g, p, &s, c)?);
     }
     opts.extend(removal_options(g, p, &s));
     opts.extend(wipe_options(g, p, &s, false));

@@ -1052,7 +1052,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             }
             legal::GyKind::Way => {
                 // --- gycast: Lurrus, Noctis, Rona: which permission, when several apply (they differ in what they add)
-                let ws = engine::gycast::ways(g, p, c);
+                let mut ws = engine::gycast::ways(g, p, c);
+                if engine::gycast::emet_now(g, p, c) {
+                    ws.retain(|w| matches!(w.way, engine::gycast::Way::Emet(_))); // Emet-Selch's trigger is resolving
+                }
                 let k = if ws.len() > 1 {
                     let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
                     pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)

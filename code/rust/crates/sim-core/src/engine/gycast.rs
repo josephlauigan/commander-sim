@@ -6,13 +6,23 @@
 //! carries into its `Ctx`, and `cast::cast_card(.., "mgy", ctx)` puts it on the stack (the card leaves the graveyard
 //! there, a countered spell still used its permission: `cast_card` stamps `DataKey::GyOnce`).
 //!
-//! Ways built in this PR (the permission lists; Emet-Selch's trigger, Vohar, Bösium Strip, Dralnu and the counterspell
-//! casts are the later P2b/P2c PRs):
+//! Ways built in P2a (the permission lists):
 //!  - Lurrus of the Dream-Den: on its controller's turn, once for each Lurrus object, a permanent spell with mana value 2
 //!    or less. The mana value is the spell's: with {X} in the cost it counts the X chosen (the cap `x_cap` keeps it at 2).
 //!    The spell keeps its own timing and goes where any spell goes.
 //!  - Noctis, Prince of Lucis: an artifact spell, paying 3 life in addition; the artifact enters with a finality counter.
 //!  - Rona, Sheoldred's Faithful: Rona herself, discarding two cards in addition.
+//!
+//! P2b adds the ways that cast an instant or sorcery card (the counterspell casts are P2c), each paying the card's mana cost
+//! and exiling the spell where it would reach a graveyard (`GyWay::gy_exile`):
+//!  - Emet-Selch of the Third Seat: while its trigger resolves (`Game::gy_now` with the source), once each turn for each Emet
+//!    (`Way::Emet`; the stamp is written as the spell is cast, so a countered spell used it). The cast ignores type timing.
+//!  - Vohar, Vodalian Desecrator: the card his {2}, sacrifice ability named, this turn (`Player::gy_grant`, `Way::Grant`).
+//!  - Bösium Strip: the instant or sorcery that is the top card of the graveyard, the turn the Strip was activated
+//!    (`Player::strip_turn`, `Way::StripTop`); it chains to the next top, and outlives the Strip.
+//!  - `gyp`: the permission the AI's removal, wipe, generic and X-drain casts use (`brain::spell_sources`): the ways above, a
+//!    Snapcaster Mage / Dralnu mark (`Player::fb_grant`) or Yawgmoth's Will. Lurrus, Noctis and Rona keep their hook options.
+//!  - `order_batch`: the owner of a Strip chooses which of the cards that reach the graveyard together goes on top.
 //!
 //! The same module prices the flashback and escape casts (`flashback_price`): a graveyard cast pays the alternative cost
 //! as the BASE of the pipeline (`cost_of_alt`), so Thalia's tax and Emet-Selch's reduction apply to it (CR 601.2f), where
@@ -45,6 +55,15 @@ pub const FINALITY_PEN: f64 = 0.5;
 pub const FINALITY_PEN_PLAIN: f64 = 0.1;
 /// the AI's price for discarding two cards for Rona (PROVISIONAL)
 pub const RONA_PEN: f64 = 1.0;
+/// the AI's price for a recast that is exiled afterwards, as a printed flashback is scored (`card_utility - 0.5`)
+pub const EXILED_PEN: f64 = 0.5;
+/// the AI casts the card Emet-Selch's trigger lets it cast only when the play is worth more than this (PROVISIONAL)
+pub const EMET_CAST_MIN: f64 = 0.0;
+/// the AI's price for activating Bösium Strip ({3} and the tap, at instant speed), Vohar's {2} and sacrifice (a creature
+/// and a draw engine gone), and Dralnu's {T}, taken off the best play they open (PROVISIONAL)
+pub const STRIP_ACT_PEN: f64 = 1.0;
+pub const VOHAR_ACT_PEN: f64 = 1.5;
+pub const DRALNU_ACT_PEN: f64 = 0.3;
 
 /// who permits the cast; the permanent is the source of a once-each-turn permission or a life payment
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,6 +71,12 @@ pub enum Way {
     Lurrus(PermId),
     Noctis(PermId),
     Rona,
+    /// --- P2b: the card Vohar's ability named, this turn
+    Grant,
+    /// --- P2b: the top card of the graveyard under Bösium Strip's activation of this turn
+    StripTop,
+    /// --- P2b: Emet-Selch's trigger resolving (the source is its Emet-Selch, whose once-each-turn stamp the cast writes)
+    Emet(PermId),
 }
 
 /// one permission to cast one card from its owner's graveyard, with what the cast adds and does
@@ -111,12 +136,12 @@ pub fn used_this_turn(g: &Game, m: PermId) -> bool {
 /// a person's cast is checked by `human::legal::check_cast_gy`)
 pub fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<GyWay> {
     let d = g.db.get(c);
-    if !from_gy(g, p, c) || d.land || !d.perm || !g.player(p).alive {
+    if !from_gy(g, p, c) || d.land || !g.player(p).alive {
         return vec![];
     }
     let mut out = vec![];
     // Lurrus: your turn, once each Lurrus, a permanent spell with mana value 2 or less (X counts as chosen)
-    if g.active == Some(p) && d.cmc <= 2 {
+    if d.perm && g.active == Some(p) && d.cmc <= 2 {
         let x_cap = (d.xcount > 0).then(|| ((2 - d.cmc) / d.xcount) as i32);
         for m in sources(g, p, LURRUS) {
             if !used_this_turn(g, m) {
@@ -133,7 +158,7 @@ pub fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<GyWay> {
         }
     }
     // Noctis: an artifact spell, 3 life in addition, a finality counter
-    if d.types.has(Types::ARTIFACT) && can_pay_life(g, p, 3) {
+    if d.perm && d.types.has(Types::ARTIFACT) && can_pay_life(g, p, 3) {
         for m in sources(g, p, NOCTIS) {
             out.push(GyWay {
                 way: Way::Noctis(m),
@@ -158,6 +183,27 @@ pub fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<GyWay> {
             once: None,
         });
     }
+    // --- P2b: an instant or sorcery card, for its mana cost, exiled instead of reaching a graveyard
+    if d.instant || d.sorcery {
+        let pl = g.player(p);
+        let plain = |way, once| GyWay { way, life: 0, discard: 0, gy_exile: true, finality: false, x_cap: None, once };
+        if matches!(&pl.gy_grant, Some((st, cs)) if *st == g.turn_stamp() && cs.contains(&c)) {
+            out.push(plain(Way::Grant, None));
+        }
+        if pl.strip_turn == Some(g.turn_stamp()) && pl.gy.last() == Some(&c) {
+            out.push(plain(Way::StripTop, None));
+        }
+        if let Some((q, cc, src)) = g.gy_now
+            && q == p
+            && cc == c
+        {
+            match src {
+                Some(m) if !used_this_turn(g, m) => out.push(plain(Way::Emet(m), Some(m))),
+                Some(_) => {}
+                None => out.push(plain(Way::Grant, None)), // weighed as if granted (`with_now`)
+            }
+        }
+    }
     out
 }
 
@@ -169,11 +215,8 @@ pub fn price(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
 }
 
 /// can p pay `gn` and `pips` for casting c (a mana source restricted to this spell counts)
-pub fn affordable(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    g.pay_for = Some(c);
-    let ok = can_pay_spell(g, p, c, gn, pips, false);
-    g.pay_for = None;
-    ok
+pub fn affordable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
+    can_pay_spell(g, p, c, gn, pips, false) // (the spell being paid for is peeked at by `can_pay_spell`)
 }
 
 /// The X the AI casts c with under this way, None when it can't cast it at all: a card with its own choice of X
@@ -181,11 +224,16 @@ pub fn affordable(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> 
 /// pays for up to the cap; an {X} permanent with X = 0 is never cast (it would enter with no counters, a 0/0 or a dead
 /// Chalice). A card without {X} has X = 0.
 pub fn ai_x(g: &Game, p: PlayerId, c: CardId, w: &GyWay) -> Option<i32> {
+    ai_x_capped(g, p, c, w.x_cap)
+}
+
+/// `ai_x` for a cap alone (a permission that is no `GyWay`: a flashback mark, Yawgmoth's Will)
+fn ai_x_capped(g: &Game, p: PlayerId, c: CardId, cap: Option<i32>) -> Option<i32> {
     let d = g.db.get(c);
     if d.xcount == 0 {
         return Some(0);
     }
-    let cap = w.x_cap.unwrap_or(i32::MAX);
+    let cap = cap.unwrap_or(i32::MAX);
     let x = match crate::cardcode::auto_x(g, p, c) {
         Some(Some(x)) => x.min(cap),
         Some(None) => return None,
@@ -196,7 +244,7 @@ pub fn ai_x(g: &Game, p: PlayerId, c: CardId, w: &GyWay) -> Option<i32> {
 
 /// the cheapest affordable way for c now (the fewest mana, then the fewest cards, then the least life), for the AI; the
 /// price is for the X `ai_x` chooses
-pub fn best(g: &mut Game, p: PlayerId, c: CardId) -> Option<GyWay> {
+pub fn best(g: &Game, p: PlayerId, c: CardId) -> Option<GyWay> {
     let mut best: Option<((u32, u32, i32), GyWay)> = None;
     for w in ways(g, p, c) {
         let Some(x) = ai_x(g, p, c, &w) else { continue };
@@ -282,6 +330,9 @@ pub fn label(g: &Game, w: &GyWay) -> String {
         Way::Lurrus(m) => format!("{}, once each turn", card_name(g, m).unwrap_or(LURRUS)),
         Way::Noctis(m) => format!("{}: {} life, finality counter", card_name(g, m).unwrap_or(NOCTIS), w.life),
         Way::Rona => format!("discarding {} cards", w.discard),
+        Way::Grant => "Vohar, Vodalian Desecrator: exiled afterwards".into(),
+        Way::StripTop => "Bösium Strip: the top card, exiled afterwards".into(),
+        Way::Emet(m) => format!("{}: exiled afterwards", card_name(g, m).unwrap_or("Emet-Selch of the Third Seat")),
     }
 }
 
@@ -290,6 +341,9 @@ pub fn permission_name(g: &Game, p: PlayerId, c: CardId) -> &'static str {
     match ways(g, p, c).first().map(|w| w.way) {
         Some(Way::Lurrus(_)) => LURRUS,
         Some(Way::Noctis(_)) => NOCTIS,
+        Some(Way::Grant) => "Vohar, Vodalian Desecrator",
+        Some(Way::StripTop) => "Bösium Strip",
+        Some(Way::Emet(_)) => "Emet-Selch of the Third Seat",
         _ => "discarding two cards",
     }
 }
@@ -352,6 +406,7 @@ pub fn ai_penalty(g: &Game, c: CardId, w: &GyWay) -> f64 {
         Way::Lurrus(_) => LURRUS_SAVE_PEN,
         Way::Noctis(_) => NOCTIS_PEN + if dies_value(g, c) { FINALITY_PEN } else { FINALITY_PEN_PLAIN },
         Way::Rona => RONA_PEN,
+        Way::Grant | Way::StripTop | Way::Emet(_) => EXILED_PEN, // (P2b: the recast is exiled, so it is the card's last use)
     }
 }
 
@@ -378,4 +433,168 @@ pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
         (a, b) => a.or(b),
     }
+}
+
+// ------------------------------------------------------------------ P2b: the permissions that cast an instant or sorcery
+/// run `f` with p's card `c` weighed as if p had permission to cast it from the graveyard now: Emet-Selch's trigger resolving
+/// (`src` Some: the once-each-turn way of that Emet-Selch) or the AI choosing a target for Vohar, Bösium Strip or Dralnu
+/// (`src` None: `Way::Grant`)
+pub fn with_now<R>(g: &mut Game, p: PlayerId, c: CardId, src: Option<PermId>, f: impl FnOnce(&mut Game) -> R) -> R {
+    let prev = g.gy_now.replace((p, c, src));
+    let r = f(g);
+    g.gy_now = prev;
+    r
+}
+
+/// Emet-Selch's trigger is resolving for p and lets it cast c now (a spell cast this way ignores type timing)
+pub fn emet_now(g: &Game, p: PlayerId, c: CardId) -> bool {
+    matches!(g.gy_now, Some((q, cc, Some(_))) if q == p && cc == c)
+}
+
+/// the permission the AI casts a removal, wipe, generic or X-drain spell from the graveyard under
+/// (`brain::spell_sources`, `source_zone`): a way of this file (Emet-Selch's trigger, Vohar, Bösium Strip), a mark that gave the
+/// card flashback (Snapcaster Mage, Dralnu, Flashback: its mana cost, exiled afterwards) or Yawgmoth's Will. Lurrus, Noctis
+/// and Rona are the AI's hook options (`impls::gy_casters`); a printed flashback is `brain::extra_options`
+#[derive(Debug, Clone, PartialEq)]
+pub enum Gyp {
+    Way(GyWay),
+    Mark,
+    Yawg,
+}
+
+pub fn gyp(g: &Game, p: PlayerId, c: CardId) -> Option<Gyp> {
+    let pl = g.player(p);
+    let marked = matches!(&pl.fb_grant, Some((st, cs)) if *st == g.turn_stamp() && cs.contains(&c));
+    // (the cheap test first: most turns no permission of this kind exists)
+    if g.gy_now.is_none() && pl.gy_grant.is_none() && pl.strip_turn.is_none() && !marked && !pl.yawg {
+        return None;
+    }
+    let d = g.db.get(c);
+    if d.land || !from_gy(g, p, c) {
+        return None;
+    }
+    let way = ways(g, p, c).into_iter().find(|w| matches!(w.way, Way::Grant | Way::StripTop | Way::Emet(_)));
+    if let Some(w) = way {
+        return Some(Gyp::Way(w));
+    }
+    if marked && (d.instant || d.sorcery) {
+        return Some(Gyp::Mark);
+    }
+    (pl.yawg && pl.yawg_gy.contains(&c)).then_some(Gyp::Yawg)
+}
+
+/// the zone the cast of a `gyp` spell names: "mgy" for a way (the spell carries what the way says), "gy" for a mark or
+/// Yawgmoth's Will (exiled after, as every flashback cast)
+pub fn gyp_zone(gp: &Gyp) -> &'static str {
+    if matches!(gp, Gyp::Way(_)) { "mgy" } else { "gy" }
+}
+
+/// can the AI pay what the way adds to the cost (its life above the floor it keeps, its discards)? The cards it would
+/// discard, nothing paid; None when it can't. The mana is the caller's
+pub fn extra_ok(g: &Game, p: PlayerId, w: &GyWay) -> Option<Vec<CardId>> {
+    if w.life > 0 && (!can_pay_life(g, p, w.life) || !ai_life_ok(g, p, w)) {
+        return None;
+    }
+    if w.discard == 0 {
+        return Some(vec![]);
+    }
+    ai_discards(g, p, w.discard)
+}
+
+/// the AI pays the way's extra cost, after the mana (`extra_ok` chose the discards)
+pub fn pay_extra(g: &mut Game, p: PlayerId, w: &GyWay, discards: &[CardId]) -> Res {
+    if w.life > 0 {
+        lose_life(g, p, w.life, Some(p), "life", None)?;
+    }
+    discard_cards(g, p, discards)
+}
+
+/// The AI casts c from its graveyard under whatever `gyp` finds, with the X its mana pays for: a way through `ai_cast`; a mark
+/// or Yawgmoth's Will for the card's mana cost, exiled after. False, nothing paid, when it can't now
+pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let Some(gp) = gyp(g, p, c) else { return Ok(false) };
+    if let Gyp::Way(w) = &gp {
+        return ai_cast(g, p, c, w);
+    }
+    let Some(x) = ai_x_capped(g, p, c, None) else { return Ok(false) };
+    let (gn, pips) = price(g, p, c, x);
+    if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
+    let d = g.db.get(c);
+    if d.tag(Tag::Xtutor) {
+        g.last_x = d.xcount.max(1) as i32 * x;
+    }
+    crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, d.name);
+    cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?;
+    Ok(true)
+}
+
+/// the instants and sorceries in p's graveyard
+pub fn spell_cards(g: &Game, p: PlayerId) -> Vec<CardId> {
+    g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).instant || g.db.get(c).sorcery).collect()
+}
+
+/// p controls a Bösium Strip, or activated one this turn: where a card in the graveyard goes in the pile matters to them
+fn strip_relevant(g: &Game, p: PlayerId) -> bool {
+    g.player(p).strip_turn == Some(g.turn_stamp()) || !sources(g, p, crate::impls::gy_casters::STRIP).is_empty()
+}
+
+/// `batch` just reached p's graveyard together (milled, surveilled, discarded, a pile of Fact or Fiction or Intuition): its
+/// owner puts the instant or sorcery they want to cast on top, where Bösium Strip reads it (the cards that arrive at once
+/// are in an order their owner chooses). The AI takes the one whose play is worth most (`brain::gy_card_options`, weighed as
+/// granted); a person is asked when two or more qualify. Only a Strip owner is affected: for everyone else the order is the
+/// engine's (GYC-L2: other `gy.push` sites keep it too)
+pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
+    if batch.len() < 2 || !strip_relevant(g, p) {
+        return Ok(());
+    }
+    // the batch is what is on top of the graveyard now (cards a trigger took out of it are not ordered)
+    let mut rest = batch.to_vec();
+    let mut k = 0;
+    for &c in g.player(p).gy.iter().rev() {
+        let Some(i) = rest.iter().position(|&x| x == c) else { break };
+        rest.remove(i);
+        k += 1;
+    }
+    let len = g.player(p).gy.len();
+    let tail: Vec<CardId> = g.player(p).gy[len - k..].to_vec();
+    let mut cands: Vec<CardId> = vec![];
+    for &c in &tail {
+        if (g.db.get(c).instant || g.db.get(c).sorcery) && !cands.contains(&c) {
+            cands.push(c);
+        }
+    }
+    if k < 2 || cands.is_empty() {
+        return Ok(());
+    }
+    let top = if crate::human::is_human(g, p) {
+        if cands.len() == 1 {
+            cands[0]
+        } else {
+            let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = "Bösium Strip: which card goes on top of your graveyard?";
+            cands[crate::human::choices::choose_one(g, p, "choose", prompt, &labels)?]
+        }
+    } else {
+        let mut best: Option<(f64, CardId)> = None;
+        for &c in &cands {
+            if let Some(u) = crate::ai::brain::gy_value(g, p, c)?
+                && best.is_none_or(|b| u > b.0)
+            {
+                best = Some((u, c));
+            }
+        }
+        let Some((_, c)) = best else { return Ok(()) };
+        c
+    };
+    if g.player(p).gy.last() == Some(&top) {
+        return Ok(());
+    }
+    let gy = &mut g.player_mut(p).gy;
+    if let Some(i) = gy[len - k..].iter().position(|&x| x == top) {
+        let c = gy.remove(len - k + i);
+        gy.push(c);
+    }
+    Ok(())
 }

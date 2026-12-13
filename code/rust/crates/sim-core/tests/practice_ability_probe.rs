@@ -224,7 +224,7 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
-    "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
+    "emet_selch: Dralnu, Lich Lord", // --- gycast-b: the {T} flashback grant is modelled (impls/gy_casters.rs dralnu_options, offered to a person when an instant or sorcery card is in the graveyard); the probe's table has none there, so no activation is listed. PROVISIONAL: not run; if the probe now finds it, this row is "NO LONGER FOUND" and comes off.
 ];
 
 /// listed by the probe but not a gap, each with why

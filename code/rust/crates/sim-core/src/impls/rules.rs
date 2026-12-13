@@ -334,6 +334,7 @@ fn fof(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if top.is_empty() {
         return Ok("gy");
     }
+    let gy0 = g.player(p).gy.len(); // --- gycast: the pile that goes to the graveyard arrives together
     let human_splitter = g.opps(p).find(|&q| g.player(q).alive && crate::human::is_human(g, q));
     if let Some(q) = human_splitter.filter(|_| !crate::human::is_human(g, p)) {
         // the person is the opponent who splits: they divide the five, the AI takes the better pile
@@ -375,6 +376,7 @@ fn fof(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
                 pl.gy.push(x);
             }
         }
+        fof_order(g, p, gy0)?;
         return Ok("gy");
     }
     let w: Vec<f64> = top.iter().map(|&x| card_worth(g, p, x, false).max(0.0)).collect();
@@ -412,6 +414,7 @@ fn fof(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
                 pl.gy.push(x);
             }
         }
+        fof_order(g, p, gy0)?;
         return Ok("gy");
     }
     let pile: Vec<CardId> = (0..top.len()).filter(|&i| (mask >> i & 1 == 1) == take_a).map(|i| top[i]).collect();
@@ -424,7 +427,14 @@ fn fof(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             pl.gy.push(x);
         }
     }
+    fof_order(g, p, gy0)?;
     Ok("gy")
+}
+
+/// --- gycast: the cards Fact or Fiction put into the graveyard (from index `from` on) arrived together: their owner orders them
+fn fof_order(g: &mut Game, p: PlayerId, from: usize) -> Res {
+    let batch: Vec<CardId> = g.player(p).gy[from..].to_vec();
+    crate::engine::gycast::order_batch(g, p, &batch)
 }
 
 // ================================================================== Boros Charm

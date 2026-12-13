@@ -1140,11 +1140,11 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "emet_selch: Emet-Selch of the Third Seat",
-        "Partial: the {2} cost reduction on casts from your graveyard is modelled (--- gycast-a); the opponent-life-loss graveyard-cast trigger is not modelled yet (the next PR, P2b)",
+        "--- gycast-b: the opponent-life-loss graveyard-cast trigger is modelled (impls/gy_casters.rs emet_lose, its person prompt is asked as the trigger resolves, pinned by tests/practice_gycast.rs); the driven moments never make an opponent lose life with an instant or sorcery in the graveyard, so no prompt fires there. PROVISIONAL: not run; a NO LONGER FOUND line takes this row off",
     ),
     (
         "emet_selch: Dralnu, Lich Lord",
-        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
+        "--- gycast-b: its {T} flashback grant is an ability (dralnu_options), not a trigger, and the person is offered it when an instant or sorcery card is in the graveyard; PROVISIONAL: not run, a NO LONGER FOUND line takes this row off",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
     ("bontu: Dread Presence", "the driven moments never play a Swamp after it, so its modal trigger does not fire there; the person path is covered by practice_mikaeus_cards.rs"),

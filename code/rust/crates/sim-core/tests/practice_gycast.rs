@@ -126,3 +126,112 @@ fn rona_is_refused_with_fewer_than_two_cards_and_at_instant_speed() {
     let why = legal::check_cast_gy(&g, P0, rona).expect("refused: sorcery timing, not your turn");
     assert!(why.contains("turn"), "{why}");
 }
+
+// ------------------------------------------------------------------ P2b: Emet-Selch's trigger, Bösium Strip (a person's prompts)
+
+const EMET: &str = "Emet-Selch of the Third Seat";
+const STRIP: &str = "Bösium Strip";
+
+/// P0 is a person who answers Emet-Selch's question with `emet` and counts how often it is asked
+fn emet_seat(g: &mut Game, emet: fn(&Request) -> Answer) -> Arc<std::sync::atomic::AtomicUsize> {
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let a = asked.clone();
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if r.prompt.contains("Emet-Selch of the Third Seat: cast") {
+            a.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            return emet(r);
+        }
+        if &*r.kind == "priority" {
+            return Answer::Action(json!({"do": "pass"}));
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h);
+    asked
+}
+
+fn game3() -> Game {
+    let mut g = table(&["kefka", "seph", "ulamog"]);
+    g.active = Some(P0);
+    g.step = Step::Main1;
+    g.player_mut(P0).hand.clear();
+    g
+}
+
+#[test]
+fn a_person_who_declines_emet_selch_is_asked_once_per_event_and_again_at_the_next_one() {
+    use sim_core::engine::{gycast, life};
+    let mut g = game3();
+    let emet = perm(&mut g, P0, EMET);
+    let ex = grave(&mut g, "Exsanguinate");
+    lands(&mut g, P0, "Swamp", 4, false);
+    let asked = emet_seat(&mut g, |_| Answer::Decline);
+    for q in [P1, P2] {
+        life::lose_life(&mut g, q, 1, Some(P0), "drain", None).unwrap(); // one effect, two opponents
+    }
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1, "one question for the opponents who lose life together");
+    assert!(g.player(P0).gy.contains(&ex), "declined: still in the graveyard");
+    assert!(!gycast::used_this_turn(&g, emet), "declining keeps the once-each-turn permission unused");
+    g.tick().unwrap(); // the engine moves on: a new event
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 2, "asked again");
+}
+
+#[test]
+fn a_person_casts_a_sorcery_with_emet_selch_on_an_opponents_turn_for_its_cost_less_two_and_it_is_exiled() {
+    use sim_core::engine::{gycast, life};
+    let mut g = game3();
+    let emet = perm(&mut g, P0, EMET);
+    let nw = grave(&mut g, "Night's Whisper"); // {1}{B}: {B} with Emet-Selch
+    g.active = Some(P1);
+    pool(&mut g, P0, &[('B', 1)]);
+    let asked = emet_seat(&mut g, |_| Answer::Pick(0));
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(g.player(P0).exile.contains(&nw) && !g.player(P0).gy.contains(&nw), "exiled instead of the graveyard");
+    assert_eq!(pool_total(&g, P0), 0, "{{B}} paid");
+    assert_eq!(g.player(P0).hand.len(), 2, "drew two");
+    assert_eq!(g.player(P0).life, 38, "and lost two");
+    assert!(gycast::used_this_turn(&g, emet));
+}
+
+#[test]
+fn a_person_casts_the_top_of_the_graveyard_chain_under_bosium_strip_and_each_is_exiled() {
+    let mut g = game();
+    let nw = grave(&mut g, "Night's Whisper");
+    let ritual = grave(&mut g, "Dark Ritual"); // the top
+    g.player_mut(P0).strip_turn = Some(g.turn_stamp()); // {3}, {T} was activated: the permission outlives the Strip
+    pool(&mut g, P0, &[('B', 1)]);
+    assert_eq!(legal::check_cast_gy(&g, P0, ritual), None, "the top card");
+    assert!(legal::check_cast_gy(&g, P0, nw).is_some(), "not the top card");
+    // Dark Ritual makes {B}{B}{B}; Night's Whisper is then the top card
+    let h = main(&mut g, P0, vec![gy_cast(1), gy_cast(0)]);
+    for c in [ritual, nw] {
+        assert!(g.player(P0).exile.contains(&c) && !g.player(P0).gy.contains(&c), "exiled; told {:?}", told(&h));
+    }
+    assert_eq!(g.player(P0).hand.len(), 2, "Night's Whisper drew two");
+    assert_eq!(pool_total(&g, P0), 1, "B + BBB - {{1}}{{B}}");
+}
+
+#[test]
+fn a_person_with_a_bosium_strip_chooses_which_milled_card_goes_on_top() {
+    let mut g = game();
+    perm(&mut g, P0, STRIP);
+    let (island, nw, ritual) = (take(&mut g, P0, "Island"), take(&mut g, P0, "Night's Whisper"), take(&mut g, P0, "Dark Ritual"));
+    g.player_mut(P0).library.extend([island, nw, ritual]);
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let a = asked.clone();
+    g.humans.add(
+        P0,
+        Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if r.prompt.contains("Bösium Strip") {
+                a.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                return Answer::Pick(r.choices.iter().position(|x| x.contains("Night's Whisper")).expect("offered"));
+            }
+            Answer::Pick(0)
+        })),
+    );
+    zones::mill(&mut g, P0, 3).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1, "two cards qualify: asked once");
+    assert_eq!(g.player(P0).gy.last(), Some(&nw), "the chosen card is on top");
+}

@@ -454,6 +454,8 @@ fn finish_pile(
         }
     }
     g.player_mut(p).stat("tutored", 1);
+    let binned: Vec<CardId> = pile.iter().copied().filter(|c| !hand.contains(c)).collect();
+    crate::engine::gycast::order_batch(g, p, &binned)?; // --- gycast: the pile that goes to the graveyard arrived together
     for &c in pile.iter().filter(|c| hand.contains(c)) {
         crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules
     }
@@ -461,7 +463,6 @@ fn finish_pile(
         shuffle_library(g, p);
     }
     let names = |v: &[CardId]| v.iter().map(|&c| g.db.get(c).name.to_string()).collect::<Vec<_>>().join(", ");
-    let binned: Vec<CardId> = pile.iter().copied().filter(|c| !hand.contains(c)).collect();
     crate::glog!(
         g,
         "    {} gets {}{}",

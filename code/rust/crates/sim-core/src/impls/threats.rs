@@ -264,15 +264,44 @@ fn torment_x(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
 /// Torment of Hailfire as a Sauron main-phase play: a finisher (it kills an opponent) or a late-game strip of
 /// every opponent's cards and permanents
 fn torment_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) {
+        return Ok(vec![]);
+    }
+    Ok(torment_option(g, c, p, torment_go).into_iter().collect())
+}
+
+/// --- gycast: Torment of Hailfire cast from the graveyard under a permission (`gycast::gyp`): the hand option's twin, scored
+/// less the 0.5 of an exiled recast
+pub fn torment_gy_option(g: &Game, p: PlayerId, c: CardId) -> Option<Opt> {
+    crate::engine::gycast::gyp(g, p, c)?;
+    let mut o = torment_option(g, c, p, torment_gy_go)?;
+    o.utility -= crate::engine::gycast::EXILED_PEN;
+    o.label.push_str(" (graveyard)");
+    Some(o)
+}
+
+fn torment_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    crate::engine::gycast::ai_cast_gyp(g, p, CardId(arg as u16))
+}
+
+fn torment_gy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || g.active != Some(p) {
+        return Ok(vec![]);
+    }
+    Ok(torment_gy_option(g, p, c).into_iter().collect())
+}
+
+/// the option to cast Torment of Hailfire c for the largest X (`go` is the play), the card being where the caller found it
+fn torment_option(g: &Game, c: CardId, p: PlayerId, go: crate::hooks::PlanFn) -> Option<Opt> {
     // --- t3 lines: the Tier 3 Tergrid deck casts it too (Crypt Ghast, Cabal Coffers and Nykthos make a big X), and
     // Y'shtola too (2026-11-04: Cabal Coffers + Urborg package test)
     // and any deck whose plan file lists it in `plays` (the Sheoldred list, 2026-11-26)
     let seat = matches!(g.player(p).key, "yshtola" | crate::impls::t3_lines::TERGRID_KEY)
         || crate::ai::plan_data::plays(g, p, "Torment of Hailfire");
-    if post.is_none() || g.active != Some(p) || !seat || !g.player(p).hand.contains(&c) {
-        return Ok(vec![]);
+    if !seat {
+        return None;
     }
-    let Some(x) = torment_x(g, p, c) else { return Ok(vec![]) };
+    let x = torment_x(g, p, c)?;
     let (mut kills, mut loss, mut worth) = (0, 0, 0.0);
     for q in g.opps(p).collect::<Vec<_>>() {
         if g.player(q).life_locked {
@@ -286,14 +315,14 @@ fn torment_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         worth += w;
     }
     if kills == 0 && (x < 4 || !late(g, p, c)) {
-        return Ok(vec![]);
+        return None;
     }
     let u = 1.5 + 0.1 * loss as f64 + 0.3 * worth + 7.0 * kills as f64;
-    Ok(vec![Opt {
+    Some(Opt {
         utility: u,
         label: format!("Torment of Hailfire (X = {x})"),
-        act: Some(Action::Plan { f: torment_go, arg: c.0 as i64 }),
-    }])
+        act: Some(Action::Plan { f: go, arg: c.0 as i64 }),
+    })
 }
 
 fn torment_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -531,6 +560,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, TORMENT)?;
     c.resolve = Some(torment_resolve);
     c.hand_options = Some(torment_options);
+    c.gy_options = Some(torment_gy_options); // --- gycast
     let c = r.card(db, COMET)?;
     c.resolve = Some(comet_resolve);
     c.hand_options = Some(comet_options);

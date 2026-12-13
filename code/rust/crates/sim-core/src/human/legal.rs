@@ -545,6 +545,12 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     if !pl.gy.contains(&c) || d.land {
         return None;
     }
+    // --- gycast: Emet-Selch's trigger is resolving: its way first (the cast stamps its once-each-turn permission)
+    if engine::gycast::emet_now(g, p, c)
+        && let Some((gn, pips)) = gycast_way_price(g, p, c)
+    {
+        return Some((GyKind::Way, gn, pips));
+    }
     if (pl.yawg && pl.yawg_gy.contains(&c)) || super::gaps_c::emry_permits(g, p, c) {
         // Yawgmoth's Will, or a person's Emry this turn: the normal cost
         let (gn, pips) = engine::mana::cost_of(g, p, c);
@@ -632,6 +638,7 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         ));
     }
     if !instant_speed(g, p, c)
+        && !engine::gycast::emet_now(g, p, c) // --- gycast: Emet-Selch's trigger ignores type timing
         && let Some(why) = sorcery_timing(g, p)
     {
         return Some(why.replace("do that", &format!("cast {name}")));
