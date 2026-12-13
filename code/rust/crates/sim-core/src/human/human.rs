@@ -1341,6 +1341,18 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         life = ways[k].0;
         pips = ways[k].1.clone();
     }
+    if let Some(w) = &gyway
+        && w.life > 0
+        && !engine::mana::can_pay_life(g, p, life + w.life)
+    {
+        // --- gycast: Noctis's life and the Phyrexian symbols' life are paid together; refused before anything is paid
+        return Ok(Some(format!(
+            "Can't cast {cname}. Its Phyrexian mana costs {life} life and {} costs {} more: you can't pay {} life.",
+            engine::gycast::permission_name(g, p, c),
+            w.life,
+            life + w.life
+        )));
+    }
     if d.has_dsl() {
         // the additional cost (Natural Order's sacrifice, Seize the Spoils' discard) is paid before the mana (601.2h:
         // in any order), so the person can still back out of it with nothing paid
@@ -1410,8 +1422,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
         }
         if !tagged_x {
-            // the mana spent on it, which an enters effect reads (Hangarback Walker: X counters from half of it); the
-            // pool payment keeps no such record
+            // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
+            // instead); the pool payment keeps no such record
             g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
         }
         if &*d.name == "Mockingbird" {
