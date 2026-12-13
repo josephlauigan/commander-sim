@@ -524,6 +524,8 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): Commissar Severina Raine (`proxy`; no deck now, no spare record) out for Skullport Merchant (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
+# 2026-12-12 (JD, later): Wayfarer's Bauble (`proxy` here; JD's real copy stays in the Ulamog deck) out for Orzhov Signet (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD, later): Jet Medallion (`proxy` here; his real copy stays in the Bontu deck) out for Lotho, Corrupt Shirriff (his own copy, `have`: it leaves the Scion deck in the Scion PR).
 # 2026-12-12 (JD, later): his own Marionette Apprentice moves into this deck (`have` here, no longer `proxy`); it leaves the Bontu deck, where Feign Death returns (see the Bontu PR).
 # 2026-12-12 (JD, later): Glacial Fortress => Prairie Stream (`proxy` here, PROVISIONAL: JD has not said whether he owns it); Glacial Fortress leaves this deck and stays recorded in the Tymna and Esior deck.
@@ -586,7 +588,6 @@ proxy = [
   "Burnished Hart",
   "Cabal Coffers",
   "Caves of Koilos",
-  "Commissar Severina Raine",
   "Damnation",
   "Demonic Tutor",
   "Diabolic Intent",
@@ -606,9 +607,11 @@ proxy = [
   "Mind Stone",
   "Noctis, Prince of Lucis",
   "Noxious Gearhulk",
+  "Orzhov Signet",
   "Prairie Stream",
   "Reanimate",
   "Skullclamp",
+  "Skullport Merchant",
   "Solemn Simulacrum",
   "Swords to Plowshares",
   "Syr Konrad, the Grim",
@@ -618,7 +621,6 @@ proxy = [
   "Walking Ballista",
   "Warren Soultrader",
   "Watery Grave",
-  "Wayfarer's Bauble",
   "Whip of Erebos",
 ]
 missing = []
