@@ -1051,11 +1051,11 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 const UNPROBED: &[(&str, &str)] = &[
     (
         "bontu: The Soul Stone",
-        "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed)",
+        "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
         "thraximundar: Varragoth, Bloodsky Sire",
-        "Partial, body only: Boast is unmodelled, and the driven moments do not attack; open for JD (not accepted)",
+        "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
         "tymna_esior: Parallax Wave",
@@ -1067,7 +1067,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "ulamog: Phyrexian Portal",
-        "Unmodeled: the opponent's piles and search activation are absent; open for JD (not accepted)",
+        "Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12)",
     ),
     (
         "ulamog: Ring of Three Wishes",

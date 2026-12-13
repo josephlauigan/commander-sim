@@ -28,7 +28,7 @@ use std::fs;
 /// included combos whose cards are all catalogue pieces but that no line plays, in decks that hold them
 /// (deck key, Spellbook variant id): the audit's list, not to model in this PR
 const KNOWN_GAPS: &[(&str, &str)] = &[
-    ("bontu", "586-4050-5003"), // The 2026-12-13 Spellbook refresh adds Priest of Gix + Nim Deathmantle + Phyrexian Altar; no catalogue line covers it, open for JD (not accepted).
+    ("bontu", "586-4050-5003"), // The 2026-12-12 Spellbook refresh (commit 8526047e) adds Priest of Gix + Nim Deathmantle + Phyrexian Altar; no catalogue line covers this Phyrexian Altar variant, open for JD (not accepted). The guide's Loop 3 with Ashnod's Altar IS catalogued (impls/mine.rs, LOOPS "Nim Deathmantle + Ashnod's Altar + Priest of Gix", ~4092), so Loop 3 itself is modelled.
     ("karn_gilded", "1368-1414-4856"), // Catalogue-line gap (no owning package): the same Breach/Petal/Freeze gap already tracked for the other seats.
     ("scion", "618-3908"), // Catalogue-line gap (no owning package): Kiki-Jiki/Spark Double entered this list; no catalogue line for their loop.
     ("scion", "618-3908--112"), // Catalogue-line gap (no owning package): same loop with a template prerequisite in Spellbook.

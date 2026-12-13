@@ -117,6 +117,9 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // the Tymna/Esior list); cause not investigated, open for JD (not accepted).
     // The Ulamog recast package adds Planar Portal, Ring of Three Wishes and Spawnbed Protector;
     // the Noctis list adds Whip of Erebos. Each contributes one compiled zone effect.
+    // Spawnbed Protector's compiled regrow filter is {"type":"creature"} while Oracle says "target Eldrazi creature
+    // card": found in the review of 15d329d1; open for JD (not accepted; engine-support.md already lists "Spawnbed
+    // Protector's target" as left to the engine plan).
     assert_eq!(count, 115);
     assert_eq!(
         changed,
