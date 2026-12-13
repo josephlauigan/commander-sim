@@ -18,7 +18,7 @@ use sim_core::state::Ctx;
 use std::sync::Arc;
 
 fn game() -> Game {
-    let mut g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let mut g = table(&["thraximundar", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -541,7 +541,7 @@ fn seeded_games_digest() {
         ("mine-ordinary", vec!["karn_reforged", "emiel", "scion", "tymna_esior"], true),
         (
             "listeners",
-            vec!["thraximundar", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
+            vec!["thraximundar", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
             false,
         ),
     ];
@@ -676,4 +676,47 @@ fn a_listener_that_returned_in_an_earlier_wipe_sees_a_later_wipe() {
     let (c, d) = (token(&mut g, P0, 1), token(&mut g, P0, 1));
     wipe(&mut g, &[c, d]);
     assert_eq!(queued(&g, back[0]), 2, "it was not created inside the second wipe");
+}
+
+// ---------------------------------------------------------------------------- wipes opened by a trigger
+
+/// The Meathook Massacre's enters trigger and Sunblast Angel's resolve at `resolving` 0 (a trigger holds nothing), so the
+/// wipe must hold it itself: no trigger of the first deaths resolves before the rest of the batch has died (CR 603.3,
+/// 603.10a). P0 owns the Pact and a doomed token; P1 has a doomed token and a creature that lives. By the rules the
+/// Pact's controller's token and P1's token die together, so P1's only creature left is the one that lives, and the
+/// Pact makes P1 sacrifice it. If the trigger resolved between the deaths, P1 would sacrifice its doomed token instead.
+#[test]
+fn meathook_wipe_holds_the_trigger_queue_until_the_whole_batch_has_died() {
+    let mut g = game();
+    perm(&mut g, P0, "Grave Pact");
+    let mine = token(&mut g, P0, 1);
+    let doomed = token(&mut g, P1, 1);
+    let lives = token(&mut g, P1, 6);
+    let (life0, opp0, opp2) = (g.player(P0).life, g.player(P1).life, g.player(P2).life);
+    let c = take(&mut g, P0, "The Meathook Massacre");
+    zones::enter(&mut g, P0, c, zones::Enter { sick: false, x: 2, ..Default::default() }).unwrap();
+    settle(&mut g);
+    assert!(!g.perm(mine).on_bf && !g.perm(doomed).on_bf, "-2/-2 kills both 1/1 tokens");
+    assert_eq!(g.resolving, 0, "the hold is released");
+    assert!(!g.perm(lives).on_bf, "Grave Pact: P1 had only the surviving creature left when the trigger resolved");
+    // Meathook: P0's token died (each opponent loses 1), P1's token and then P1's sacrificed creature died (P0 gains 2)
+    assert_eq!(g.player(P0).life - life0, 2);
+    assert_eq!(opp0 - g.player(P1).life, 1);
+    assert_eq!(opp2 - g.player(P2).life, 1);
+}
+
+#[test]
+fn sunblast_angel_wipe_holds_the_trigger_queue_until_the_whole_batch_has_died() {
+    let mut g = game();
+    perm(&mut g, P0, "Grave Pact");
+    let mine = token(&mut g, P0, 1);
+    let doomed = token(&mut g, P1, 1);
+    let lives = token(&mut g, P1, 6);
+    g.perm_mut(mine).tapped = true;
+    g.perm_mut(doomed).tapped = true;
+    perm(&mut g, P0, "Sunblast Angel");
+    settle(&mut g);
+    assert!(!g.perm(mine).on_bf && !g.perm(doomed).on_bf, "both tapped tokens were destroyed");
+    assert_eq!(g.resolving, 0, "the hold is released");
+    assert!(!g.perm(lives).on_bf, "Grave Pact: P1 had only the untapped creature left when the trigger resolved");
 }

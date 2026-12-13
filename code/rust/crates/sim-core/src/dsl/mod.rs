@@ -882,6 +882,9 @@ fn run(
                 g.batch += 1; // they die at the same time
                 let prev_batch = g.cur_batch.replace(g.batch);
                 let prev = g.destroyer.replace(p); // Karmic Justice: who destroyed them
+                // hold `resolving` as `removal::apply_wipe` does: a wipe opened by a trigger or a loyalty ability (Sunblast
+                // Angel, Elspeth Tirel) would otherwise flush the queue between the batch's deaths (CR 603.3)
+                g.resolving += 1;
                 let r = (|| -> Res {
                     for m in ms {
                         let x = g.perm(m);
@@ -912,7 +915,11 @@ fn run(
                 })();
                 g.cur_batch = prev_batch;
                 g.destroyer = prev;
+                g.resolving -= 1;
                 r?;
+                if g.resolving == 0 && !g.trig_queue.is_empty() {
+                    crate::engine::stack::flush_triggers(g)?;
+                }
             } else {
                 for m in ms {
                     snapshot(g, m, ctx);

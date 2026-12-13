@@ -8,7 +8,7 @@ use sim_core::tag::Tag;
 
 #[test]
 fn compiled_dies_listeners_that_also_have_hand_written_dies_code_or_a_drain_tag() {
-    let g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let g = table(&["thraximundar", "bontu", "ulamog"]);
     let mut both = vec![];
     for d in db().iter().filter(|d| d.perm) {
         let listens = d.abilities.iter().any(|a| {

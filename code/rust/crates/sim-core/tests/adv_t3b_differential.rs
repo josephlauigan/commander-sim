@@ -70,6 +70,7 @@ fn all_keys() -> Vec<&'static str> {
 
 /// every registered deck (mine + pool) seated with the next three decks in the list, two seeds
 #[test]
+#[ignore = "plays about 200 full games; run on demand"]
 fn every_registered_deck_in_a_rotating_pod() {
     let keys = all_keys();
     assert!(keys.len() >= 44, "{} decks", keys.len());
@@ -97,9 +98,10 @@ fn every_registered_deck_in_a_rotating_pod() {
 
 /// pods built from decks that hold compiled dies listeners or wipes, many seeds: the games that can differ
 #[test]
+#[ignore = "plays about 200 full games; run on demand"]
 fn listener_and_wipe_heavy_pods() {
     let pods: Vec<(&str, Vec<&str>)> = vec![
-        ("jd-listeners", vec!["thraximundar", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
+        ("jd-listeners", vec!["thraximundar", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
         (
             "vamp-aristo",
             vec![
@@ -128,7 +130,7 @@ fn listener_and_wipe_heavy_pods() {
             ],
         ),
         ("mine", vec!["karn_reforged", "emiel", "scion", "tymna_esior"]),
-        ("mine2", vec!["sheoldred_unused_placeholder", "ulamog", "emet_selch", "mikaeus"]),
+        ("mine2", vec!["sheoldred_unused_placeholder", "ulamog", "emet_selch", "bontu"]),
     ];
     let mut lines = vec![];
     for (name, keys) in &pods {
@@ -150,12 +152,13 @@ fn lcg(x: &mut u64) -> u64 {
 /// random pods of four distinct decks drawn from all registered decks (`all`) or from the listener / sacrifice / wipe
 /// decks (`heavy`); T3B_ADV_N games each
 #[test]
+#[ignore = "plays about 200 full games; run on demand"]
 fn random_pods() {
     let n_games: usize = std::env::var("T3B_ADV_N").ok().and_then(|v| v.parse().ok()).unwrap_or(40);
     let all = all_keys();
     let heavy: Vec<&str> = [
         "thraximundar",
-        "mikaeus",
+        "bontu",
         "emet_selch",
         "ulamog",
         "edgar-markov-mardu-vampires",

@@ -1483,7 +1483,9 @@ pub struct Game {
     /// --- T3b: permanents created (`new_perm`) while a wipe was resolving, with that wipe's number (`cur_batch`): an undying,
     /// persist or Mikaeus return, a token, a copy. They come into existence after the wipe's deaths, so they do not see them
     /// (CR 603.10a; `dsl::fire_inner` skips them as sources for the wipe's later "dies" events). Cleared with
-    /// `batch_dead_listeners`
+    /// `batch_dead_listeners`. Assumption: nothing enters during a wipe that the rules put before it. A response to the
+    /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
+    /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
     pub batch_entered: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
