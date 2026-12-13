@@ -49,7 +49,6 @@
 1 Miirym, Sentinel Wyrm (clb) 284
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
-1 Mountain (mdd) 298
 1 Mox Jasper (tdm) 325
 1 Mox Tantalite (sld) 1073
 1 Nibelheim Aflame (fin) 339
@@ -74,8 +73,6 @@
 1 Smaug the Magnificent (hob) 229
 1 Sneak Attack (sld) 2178
 1 Snow-Covered Forest (csp) 155
-1 Snow-Covered Mountain (csp) 154
-1 Sokenzan, Crucible of Defiance (neo) 415
 1 Sol Ring (fdc) 286
 1 Spark Double (rvr) 421
 1 Sulfur Falls (msc) 269

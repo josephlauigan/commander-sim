@@ -182,7 +182,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
     let (mut g, p) = game_with(
         "scion",
         &[
-            "Sokenzan, Crucible of Defiance",
+            "Swamp",
             "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
@@ -202,7 +202,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
             && rule.contains("\"dorks\" set: at most 1"),
         "{rule}"
     );
-    assert!(rule.contains("Sokenzan"), "{rule}");
+    assert!(rule.contains("Swamp"), "{rule}");
     assert!(!has(&h, "2 to 5 lands"), "{h}");
     // JD's final list dropped the plan's combo line (no Garth line), so there is no line to name or be short of
     assert!(!has(&h, "Line:"), "{h}");
