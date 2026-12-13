@@ -210,6 +210,13 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
+    "bontu: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted.
+    "emet_selch: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
+    "thraximundar: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack, open for JD (not accepted).
+    "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
+    "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
+    "ulamog: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
+    "ulamog: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent, open for JD (not accepted).
     "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "ulamog: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
@@ -229,6 +236,10 @@ const TO_FIX: &[&str] = &[
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
+    (
+        "karn_reforged: Talon Gates of Madara",
+        "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",
+    ),
     (
         "emiel: The Mind Stone",
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
