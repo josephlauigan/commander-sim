@@ -280,10 +280,11 @@ have = [
   "Woe Strider",
   "Yawgmoth's Will",
 ]
+# 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
 proxy = [
   "Altar of Dementia",
   "Baleful Mastery",
-  "Bloodstained Mire",
+  "Bösium Strip",
   "Cabal Coffers",
   "Counterspell",
   "Drown in the Loch",
