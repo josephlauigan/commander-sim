@@ -8903,13 +8903,13 @@ note = "draws a card and lets the next creature card this turn be cast as though
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "tokx rem=exile tgt=c draw=1"
 status = "Full"
-note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (the {C}{C} in the cost is paid as any two mana, as the card data has no colourless pips)"
+note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, one exile mode only (no return, no +3/-3, no Scion), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "rem=shrink3 tgt=c"
 status = "Full"
-note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (the {C}{C} in the cost is paid as any two mana)"
+note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Get Lost"]
 tags = "rem=destroy tgt=cep"
@@ -9495,7 +9495,7 @@ note = "enters: the AI kills the best opposing creature -5/-5 can handle when it
 ["Gilded Lotus"]
 tags = "rock=3:A oneclr"
 status = "Full"
-note = "{T}: three mana of any one colour (colourless in the colourless Karn deck)"
+note = "{T}: three mana of any one colour. In a colourless-identity deck (Karn Reforged, Ulamog) it is still mana of any colour: it pays generic and no {C} pip, and what a payment leaves of it floats as mana of any colour, never {C} (engine::mana float_leftover, impls/colourless.rs makes_colourless)"
 
 ["Urza's Mine"]
 status = "Full"
@@ -10947,6 +10947,27 @@ note = "When it enters, scry 1. {T}: {C}. The {1},{T}: any colour mode converts 
 paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 tags = "c=C"
 note = "When it enters, surveil 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
+
+# --- engine-colourless-mana-2026-12-12
+
+["Eldrazi Temple"]
+pool_remove_tags = ["amt"]
+status = "Full"
+note = "two abilities: {T}: Add {C}, and {T}: Add {C}{C} spent only on colourless Eldrazi spells (a colourless spell with the Eldrazi type, a changeling too) or on abilities of colourless Eldrazi. The AI taps the land once, for the restricted {C}{C} when it pays for a spell it may (engine::mana::units, Source::RestrLand), else the plain {C}; the leftover floats keeping the restriction; Nyxbloom Ancient triples it, Forsaken Monument adds one {C}; none under Blood Moon, none with Emrakul's grant (it makes an unrestricted {C}{C}), one {C} under Damping Sphere. A person taps either ability from the source list (the restricted one is named for what it may pay) and spends it from the pool for those spells, and for an ability of a colourless Eldrazi (a compiled ability is paid as that permanent's, dsl pay_ability_cost: Spawnsire of Ulamog's {4}). Proposed limits, each open for JD (not accepted): E3-L2 (the AI planner treats the Monument's extra from a restricted tap as restricted), E3-L5 (the AI's Temple pays no ability of a colourless Eldrazi), E3-L6 (total_mana and next_turn_mana count it as one {C}), E3-L7 (under Damping Sphere the restricted ability is not offered), E3-L11 (a look-ahead may spend its restricted leftover on a non-Eldrazi). tests/cards_colourless_mana.rs, tests/practice_colourless_mana.rs"
+
+["Shrine of the Forsaken Gods"]
+pool_remove_tags = ["amt"]
+status = "Full"
+note = "two abilities: {T}: Add {C}, and {T}: Add {C}{C} spent only on colourless spells (an artifact too, never a land) and only while you control seven or more lands. The AI taps the land once, for the restricted {C}{C} when it pays for a colourless spell and has seven lands, else the plain {C}; the leftover floats keeping the restriction; Nyxbloom Ancient triples it, Forsaken Monument adds one {C}; none under Blood Moon, none with Emrakul's grant, one {C} under Damping Sphere. A person taps either ability (the restricted one is listed only with seven lands) and spends it from the pool on colourless spells. Proposed limits, each open for JD (not accepted): E3-L2, E3-L5, E3-L6, E3-L7 and E3-L11, as for Eldrazi Temple. tests/cards_colourless_mana.rs, tests/practice_colourless_mana.rs"
+
+["Forsaken Monument"]
+paths_ok = "compiled: the +2/+2 anthem for colourless creatures you control (the filter reads subtype colorless as a colourless creature); card code (impls/colourless.rs): the life gain when you cast a colourless spell; the extra {C} on a tap is engine::mana::adjust_mana (monument_count)"
+status = "Full"
+note = "colourless creatures you control get +2/+2 (compiled); whenever you tap a permanent for {C} add one more {C}: a triggered mana ability, once per tap, added after Nyxbloom Ancient (never tripled) and beside Kinnan's extra, for a land, mana rock or creature, mana-making token and a Temple or Shrine's restricted tap (the AI planner treats the extra of a restricted tap as restricted too), never for a Treasure, Priest of Yawgmoth, a sacrifice (Scion, Spawn), convoke or a unit that makes nothing (Dark Depths); a person's tap of a colour-or-{C} source for {C} gets it too; whenever you cast a colourless spell (artifacts included, a copy is not cast) you gain 2 life (cast hook, a stack window). Proposed limits, each open for JD (not accepted): E3-L2 (the AI planner treats the extra of a restricted tap as restricted), E3-L3 (the AI planner gives no extra to a source that can make {C} or a colour), E3-L4 (Quirion Ranger, Wirewood Symbiote, Voltaic Key and ExtraMana units get no extra), E3-L5, E3-L6, E3-L7 (one {C} under Damping Sphere) and E3-L11, as for Eldrazi Temple. tests/cards_colourless_mana.rs, tests/practice_colourless_mana.rs"
+
+["Ur-Golem's Eye"]
+status = "Full"
+note = "{T}: Add {C}{C} (rock data); Forsaken Monument adds one {C} per tap and Nyxbloom Ancient triples it; the {C}{C} pays {C} pips. tests/cards_colourless_mana.rs"
 
 # --- engine-batch-dies-2026-12-11
 

@@ -90,7 +90,7 @@ pub fn num(s: &str) -> i64 {
     NUM.iter().find(|(k, _)| *k == s).map(|(_, v)| *v).unwrap_or(1)
 }
 
-/// '{2}{U}{U/P}{X}' -> '2UU' (X dropped, hybrid / Phyrexian take the first colour); '-' for no cost. A monocoloured
+/// '{2}{U}{U/P}{X}' -> '2UU' ({C} stays a 'C' pip, never generic; X dropped, hybrid / Phyrexian take the first colour); '-' for no cost. A monocoloured
 /// hybrid symbol ({2/W}) adds its colour pip (the engine pays {2} for it when it must: `cardinfo::hybrid` lists it as
 /// "W2", and the mana value counts it as 2)
 pub fn conv_cost(mc: &str) -> String {
@@ -104,7 +104,7 @@ pub fn conv_cost(mc: &str) -> String {
         } else if sym == "X" || sym == "Y" {
             continue;
         } else if sym == "C" {
-            gen_ += 1;
+            pips.push('C'); // a real {C} pip: only colourless mana pays it (generic mana value is unchanged: Cd::new counts pips)
         } else {
             let c = py::first(&sym, "/");
             if "WUBRG".contains(c) {

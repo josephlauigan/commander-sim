@@ -32,7 +32,7 @@ fn symbols_that_are_not_a_two_hybrid_are_unchanged() {
     // Phyrexian, Phyrexian hybrid, colourless, snow, X, plain hybrid and a split cost
     assert_eq!(conv_cost("{W/P}"), "W");
     assert_eq!(conv_cost("{G/W/P}"), "G");
-    assert_eq!(conv_cost("{2}{C}{S}"), "3", "{{C}} counts one; snow adds nothing (as before)");
+    assert_eq!(conv_cost("{2}{C}{S}"), "2C", "{{C}} is a real colourless pip (E3a), not generic; snow adds nothing");
     assert_eq!(conv_cost("{X}{X}{G}"), "G");
     assert_eq!(conv_cost("{R/G}{R/G}"), "RR");
     assert_eq!(conv_cost("{1}{W} // {2/U}"), "1W", "only the front face of a split cost");

@@ -22,6 +22,7 @@ pub mod card_models3; // --- card models, part 3 (the pool's last Partial cards,
 pub mod cc_brago; // --- casual combos (brago)
 pub mod cc_teysa; // --- casual combos (teysa)
 pub mod cloud;
+pub mod colourless; // --- E3a: the {C} pip, Eldrazi Temple, Shrine of the Forsaken Gods, Forsaken Monument
 pub mod combos;
 pub mod common;
 pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
@@ -311,6 +312,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     mikaeus_cards::register(&mut r, db)?; // --- mikaeus: Volrath's Stronghold, Dread Presence
     mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
     thrax_spells::register(&mut r, db)?; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
+    colourless::register(&mut r, db)?; // --- E3a: Forsaken Monument
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)
