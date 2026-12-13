@@ -1750,7 +1750,9 @@ pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, Pla
 /// a "dies" event: remember a dying permanent that listens for deaths, with the wipe it leaves in (none: forget them all)
 fn note_batch_death(g: &mut Game, kw: &Fired) {
     let Some(b) = g.cur_batch else {
-        g.batch_dead_listeners.clear(); // no wipe in progress (a nested wipe restores the outer one, never None)
+        // no wipe in progress (a nested wipe restores the outer one, never None)
+        g.batch_dead_listeners.clear();
+        g.batch_entered.clear();
         return;
     };
     let Some(x) = kw.dying else { return };
@@ -1793,6 +1795,14 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
                 if bb == b && g.perm(x).owner == q && !g.perm(x).on_bf && !g.perm(x).neutered && !srcs.contains(&x) {
                     srcs.push(x);
                 }
+            }
+            // Whatever came into existence inside this wipe (a creature returned by undying, persist or Mikaeus, a token)
+            // enters after the creatures die together, so it does not see their deaths: the dead object's look-back above is
+            // the one that counts them (else a returned listener is counted twice). A batch number at or above the current
+            // one is this wipe or one nested in it (numbers only grow); an older wipe's entrants were on the battlefield
+            // before this one began and see it. The dying object itself keeps its own death.
+            if !g.batch_entered.is_empty() {
+                srcs.retain(|&s| Some(s) == kw.dying || !g.batch_entered.iter().any(|&(e, m)| m == s && e >= b));
             }
         }
         for src in srcs {

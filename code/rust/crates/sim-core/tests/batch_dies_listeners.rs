@@ -637,3 +637,43 @@ fn apply_wipe_real_path_matches_the_by_hand_wipe() {
         assert_eq!(queued(&g, butcher), 4, "first={first}: Butcher, two tokens and Elves");
     }
 }
+
+// ---------------------------------------------------------------------------- a listener that returns inside the wipe
+
+/// every permanent ever created with this name (dead or alive)
+fn all_named(g: &Game, name: &str) -> Vec<PermId> {
+    (0..g.perms.len() as u32).map(PermId).filter(|&m| &*g.perm(m).name == name).collect()
+}
+
+#[test]
+fn an_undying_listener_that_returns_inside_the_wipe_sees_the_wipe_once_wherever_it_dies_in_the_order() {
+    // Butcher with undying (Mikaeus) and two tokens die together: the dead Butcher looks back at all three deaths (CR 603.10a);
+    // the Butcher that comes back is a new object that enters after the wipe and sees none of them
+    for pos in 0..3 {
+        let mut g = game();
+        perm(&mut g, P0, "Mikaeus, the Unhallowed");
+        let butcher = perm(&mut g, P0, "Butcher of Malakir");
+        let mut order = vec![token(&mut g, P0, 1), token(&mut g, P0, 1)];
+        order.insert(pos, butcher);
+        wipe(&mut g, &order);
+        let all = all_named(&g, "Butcher of Malakir");
+        assert_eq!(all.iter().filter(|&&m| g.perm(m).on_bf).count(), 1, "pos={pos}: undying returned it in the wipe");
+        let n: usize = all.iter().map(|&m| queued(&g, m)).sum();
+        assert_eq!(n, 3, "pos={pos}: one trigger per death, none for the returned object");
+    }
+}
+
+#[test]
+fn a_listener_that_returned_in_an_earlier_wipe_sees_a_later_wipe() {
+    // the returned Butcher is on the battlefield before the second wipe begins, so it sees that wipe's deaths
+    let mut g = game();
+    perm(&mut g, P0, "Mikaeus, the Unhallowed");
+    let butcher = perm(&mut g, P0, "Butcher of Malakir");
+    wipe(&mut g, &[butcher]);
+    let back: Vec<PermId> = all_named(&g, "Butcher of Malakir").into_iter().filter(|&m| g.perm(m).on_bf).collect();
+    assert_eq!(back.len(), 1);
+    g.trig_queue.clear();
+    let (c, d) = (token(&mut g, P0, 1), token(&mut g, P0, 1));
+    wipe(&mut g, &[c, d]);
+    assert_eq!(queued(&g, back[0]), 2, "it was not created inside the second wipe");
+}
