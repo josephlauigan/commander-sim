@@ -15,6 +15,7 @@ Avengers Quinjet | [exhausted] quinjet_trigger uses the fixture's only Hero in h
 Badgermole Cub | [deferred] Earthbend entry is explicitly unmodelled (Partial in card_overrides.toml); only its body and extra mana are implemented.
 Banishing Light | [exhausted] The first instance consumes its chosen target; the extra instance picks another target or seat, so the first seat's removal metrics do not repeat (queued removal/target selection; Aura links retain both cards).
 Batterskull | [nonlinear] Each living-weapon instance creates a Germ and attaches Batterskull to it; moving it to the second Germ leaves the first 0/0 to die, so the final live-token count stays one.
+Blasting Station | [idempotent] Its may-untap trigger sees an already untapped Station (it is installed untapped); the creature entrants leave it untapped, so the extra instance changes nothing.
 Bloodghast | [fixture] The observer pass installs the source on the battlefield, while its landfall ability operates only from the graveyard (gy_landfall).
 Bloodthirsty Adversary | [exhausted] adversary_etb pays with the available mana on its first instance; repeating the optional payment has fewer resources and eligible spells.
 Bojuka Bog | [exhausted] The first chosen graveyard is emptied; the extra instance can affect a different player's graveyard, so the original player's graveyard metrics do not repeat (graveyard target selection).

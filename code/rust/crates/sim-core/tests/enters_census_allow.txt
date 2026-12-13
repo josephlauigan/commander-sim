@@ -8,6 +8,7 @@ Authority of the Consuls | [fixture] No qualifying subsequent entrant after this
 Badgermole Cub | [deferred] Earthbend entry is explicitly unmodelled (Partial in card_overrides.toml); only its body and extra mana are implemented.
 Big Score | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Bishop of Wings | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever an Angel you control enters, you gain 4 life.
+Blasting Station | [fixture] Blasting Station is a noncreature artifact and no creature enters after it is installed in this fixture, so its creature-entry untap observer is not exercised; a fixture limit, not a missing trigger.
 Bloodghast | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Brokers Hideout | [deferred] Its entry sacrifice/search is unmodelled on play_land_card: only lr/lrt tags exist; no LandEtb payload runs without Elesh.
 Captain America, Team Leader | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another Hero you control enters, it gains vigilance and haste until end of turn. Put a +1/+1 counter on that Hero and a +1/+1 counter on Captain America.
