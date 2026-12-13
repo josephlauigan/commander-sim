@@ -10,7 +10,7 @@ use crate::ai::brain::{Situation, card_utility};
 use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{
-    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft, on_cast, parse_cost,
+    cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft, on_cast,
 };
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
@@ -1346,8 +1346,9 @@ fn led_uses(g: &Game, p: PlayerId, ignore: Option<CardId>) -> Option<(f64, bool)
         }
     }
     for &c in &pl.gy {
-        if let Some(fb) = g.db.get(c).tags.str(Tag::Fb) {
-            let (fg, fp) = parse_cost(fb);
+        if g.db.get(c).tags.str(Tag::Fb).is_some() {
+            // the flashback price with every tax and reduction (`gycast::flashback_price`)
+            let Some((fg, fp)) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
             let need = fg + fp.chars().count() as u32;
             if need > tot && need <= avail {
                 uses.push(3.0);

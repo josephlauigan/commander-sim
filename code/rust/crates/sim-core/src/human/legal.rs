@@ -569,7 +569,9 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
         _ => {}
     }
     if fb.as_deref() == Some("sac3") {
-        return Some((GyKind::Sac3, 0, String::new()));
+        // the flashback cost is the three sacrifices; the mana the pipeline adds to it (a tax) is still paid (601.2f)
+        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, 0, "");
+        return Some((GyKind::Sac3, gn, pips));
     }
     // a flashback cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f); a card with a
     // printed flashback that was also given flashback (Snapcaster Mage) takes the cheaper of the two

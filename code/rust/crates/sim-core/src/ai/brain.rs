@@ -1475,7 +1475,10 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     let mut o = vec![];
     if !g.hooks.is_empty() {
         for (src, imp) in crate::engine::hooks::hooked(g, Event::Options) {
-            if g.perm(src).owner == p && !crate::cardcode::ability_locked(g, src, p) {
+            // (Lurrus's and Noctis's permissions are static abilities: casting is not activating, so no activation lock applies)
+            if g.perm(src).owner == p
+                && (!crate::cardcode::ability_locked(g, src, p) || crate::engine::gycast::static_source(g, src))
+            {
                 o.extend((imp.options.unwrap())(g, src, p, post)?);
             }
         }

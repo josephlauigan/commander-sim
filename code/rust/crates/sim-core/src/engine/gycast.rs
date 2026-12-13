@@ -35,7 +35,7 @@ use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell,
+    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
 };
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
@@ -109,7 +109,7 @@ pub fn from_gy(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 /// p's live permanents with this card name and their abilities on
-fn sources(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
+pub(crate) fn sources(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
     g.player(p)
         .perms
         .iter()
@@ -124,6 +124,12 @@ fn sources(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 /// m is one of p's Noctis, Prince of Lucis with its abilities on (the person's Tergrid's Lantern cast, `impls::gy_casters`)
 pub fn noctis_live(g: &Game, p: PlayerId, m: PermId) -> bool {
     sources(g, p, NOCTIS).contains(&m)
+}
+
+/// m's graveyard permission is a static ability (Lurrus, Noctis): casting a spell is not activating an ability of m, so
+/// Cursed Totem, Pithing Needle, Arrest ... do not stop it (`brain::hook_options` skips `ability_locked` for these)
+pub fn static_source(g: &Game, m: PermId) -> bool {
+    matches!(card_name(g, m), Some(LURRUS | NOCTIS))
 }
 
 /// has this permission been used this turn (Lurrus's once-each-turn stamp)
@@ -268,6 +274,16 @@ pub fn commit(w: &GyWay, ctx: &mut Ctx) {
     ctx.gy_exile |= w.gy_exile;
 }
 
+/// the cast of a spell under a once-each-turn permission uses it (the stamp is written when the spell is cast: a countered
+/// spell still used it). `cast::cast_card` and a person's reanimation cast (`human::cast_rean`, which does not go through
+/// `cast_card`) both call it
+pub fn spend(g: &mut Game, ctx: &Ctx) {
+    if let Some(src) = ctx.gy_once {
+        let st = g.turn_stamp();
+        g.perm_mut(src).data.set(DataKey::GyOnce, Val::Stamp(st));
+    }
+}
+
 /// the cards the AI discards for the way (Rona): the ones it would discard to Demonic Embrace, and never a card worth keeping
 /// (the same worth test), or None when it has none to spare. Nothing is paid here
 fn ai_discards(g: &Game, p: PlayerId, n: u32) -> Option<Vec<CardId>> {
@@ -293,7 +309,9 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     }
     let Some(x) = ai_x(g, p, c, w) else { return Ok(false) };
     let (gn, pips) = price(g, p, c, x);
-    if !affordable(g, p, c, gn, &pips) {
+    // Phyrexian symbols (and K'rrik's {B}) `price` left out of the mana are paid with 2 life each, with the way's own life
+    let phy_life = phyrexian_life(g, p, c, &pips);
+    if !affordable(g, p, c, gn, &pips) || !can_pay_life(g, p, w.life + phy_life) {
         return Ok(false);
     }
     let discards = if w.discard > 0 {
@@ -310,8 +328,8 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
     let name = d.name.clone();
-    if w.life > 0 {
-        lose_life(g, p, w.life, Some(p), "life", None)?;
+    if w.life + phy_life > 0 {
+        lose_life(g, p, w.life + phy_life, Some(p), "life", None)?;
     }
     discard_cards(g, p, &discards)?;
     let mut ctx = Ctx { x, ..Ctx::default() };

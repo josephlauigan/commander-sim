@@ -1169,8 +1169,10 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
 // ======================================================== Sentinel's Eyes: escape
 /// escape {W} and two other graveyard cards
 fn eyes_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    // the escape cost is the base of the cost pipeline: every tax and reduction applies (601.2f)
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
     if post != Some(false)
-        || !can_pay_spell(g, p, c, 0, "W", false)
+        || !can_pay_spell(g, p, c, gn, &pips, false)
         || !g.player(p).perms.iter().any(|&m| g.is_creature(m))
     {
         return Ok(vec![]);
@@ -1201,10 +1203,11 @@ pub(crate) fn exile_fodder(g: &mut Game, p: PlayerId, c: CardId, n: usize) {
 
 fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 0, "W", false) {
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "W");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "W", false)?;
+    pay_spell(g, p, c, gn, &pips, false)?;
     exile_fodder(g, p, c, 2);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));

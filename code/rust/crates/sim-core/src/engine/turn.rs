@@ -1321,6 +1321,10 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
             m.data.remove(DataKey::T45Dragon);
         }
+        // Lurrus likewise: a new turn is a new use, even when the stamp (round, active player) is the same
+        if matches!(m.data.get(DataKey::GyOnce), Some(Val::Stamp(_))) {
+            m.data.remove(DataKey::GyOnce);
+        }
     }
     for q in &mut g.players {
         if q.life_lock_eot {

@@ -1279,6 +1279,40 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             snuff_alt = d.tags.has(Tag::Snuff);
         }
     }
+    // --- gycast: a graveyard permission's X is chosen first and the whole price at that X is paid at once (601.2b, 601.2f):
+    // the X mana is not split from the cost reductions (Emet-Selch's {2} comes off the total), and the way's cap on X applies
+    let mut gy_x: Option<u32> = None;
+    if let Some(w) = &gyway
+        && d.xcount > 0
+        && !free
+    {
+        let per = d.xcount;
+        let cap = w.x_cap.map_or(64, |k| k.clamp(0, 64)) as u32;
+        let cost_at = |g: &Game, x: u32| {
+            let (xg, xp) = engine::gycast::price(g, p, c, x as i32);
+            (xg + tgt_extra.0, format!("{xp}{}", tgt_extra.1))
+        };
+        let mut top = 0;
+        while top < cap {
+            let (xg, xp) = cost_at(g, top + 1);
+            if mana::card_cost_problem(g, p, c, xg, &xp).is_some() {
+                break;
+            }
+            top += 1;
+        }
+        let x = if top > 0 {
+            let xs = choices::amount_choices(top);
+            let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+            let each = if per > 1 { format!(", {per} mana for each before reductions") } else { String::new() };
+            let prompt = format!("{cname}: choose X (the whole price is paid from your pool{each})");
+            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+        } else {
+            0
+        };
+        (gn, pips) = cost_at(g, x);
+        gy_x = Some(x);
+        ctx.x = x as i32;
+    }
     let mut life = 0;
     // (Snuff Out for 4 life: K'rrik's {B} is not paid, so there is no Phyrexian choice, and no question after the
     // life is lost)
@@ -1359,11 +1393,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
         let per = d.xcount.max(1);
-        let mut top = g.player(p).pool.total() / per;
-        if let Some(cap) = gyway.as_ref().and_then(|w| w.x_cap) {
-            top = top.min(cap.max(0) as u32); // Lurrus: the mana value with X counted stays 2 or less
-        }
-        let x = if top > 0 {
+        let top = g.player(p).pool.total() / per;
+        let x = if let Some(x) = gy_x {
+            x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
+        } else if top > 0 {
             // every number up to 24, then round ones and the whole pool (infinite mana)
             let xs = choices::amount_choices(top);
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
@@ -1373,7 +1406,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         } else {
             0
         };
-        mana::pay_card_from_pool(g, p, c, per * x, "");
+        let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
+        mana::pay_card_from_pool(g, p, c, x_paid, "");
         ctx.x = x as i32;
         if d.tags.has(Tag::Xtutor) {
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
@@ -1381,10 +1415,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         if !tagged_x {
             // the mana spent on it, which an enters effect reads (Hangarback Walker: X counters from half of it); the
             // pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32 + per * x;
+            g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
         }
         if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + per * x, &mut ctx)?;
+            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
         }
     }
     specs::pay_costs(g, p, c, &spec_costs)?;
@@ -1471,6 +1505,7 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     pl.spells_this_turn += 1;
     pl.stat(intern("spells_cast"), 1);
     pl.cast_names.insert(c);
+    engine::gycast::spend(g, &ctx); // --- gycast: a Lurrus cast of a reanimation spell uses the permission, countered or not
     cast::on_cast(g, p, c)?;
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
@@ -1480,8 +1515,8 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         ($c:expr) => {
             if let Some(o) = ctx.owner.filter(|_| !in_hand_dest) {
                 g.player_mut(o).gy.push($c) // played free from exile (Urza, Triple Triad): back to its owner's graveyard
-            } else if in_hand_dest {
-                g.player_mut(p).gy.push($c)
+            } else if in_hand_dest || (ctx.gy_once.is_some() && !ctx.gy_exile) {
+                g.player_mut(p).gy.push($c) // (a Lurrus cast: an ordinary spell, not a flashback: it stays in the graveyard)
             } else {
                 g.player_mut(p).exile.push($c)
             }

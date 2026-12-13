@@ -226,7 +226,7 @@ pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
 }
 
 /// m carries a finality counter (`DataKey::Finality`, Noctis, Prince of Lucis): "if a permanent with a finality counter on it
-/// would be put into a graveyard from the battlefield, exile it instead" (CR 122.1i). The counter is on the object, so it
+/// would be put into a graveyard from the battlefield, exile it instead" (CR 122.1h). The counter is on the object, so it
 /// stays through a copy effect and through Noctis leaving
 pub fn finality(g: &Game, m: PermId) -> bool {
     g.perm(m).data.truthy(DataKey::Finality)
@@ -802,8 +802,9 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
     // unearth: "if it would leave the battlefield, exile it instead of putting it anywhere else"
     let zone = if g.perm(m).data.truthy(DataKey::Unearth) { Zone::Exile } else { zone };
     // a finality counter: a permanent that would be put into a graveyard from the battlefield by any route that does not go
-    // through `die` (a direct move) is exiled instead
-    let zone = if zone == Zone::Gy && finality(g, m) { Zone::Exile } else { zone };
+    // through `die` (a direct move) is exiled instead. A Colossus with a counter has two replacements (CR 616.1: its owner
+    // chooses); the engine's fixed policy is the Colossus's, as in `die`: shuffled into the library, below
+    let zone = if zone == Zone::Gy && finality(g, m) && !colossus_replaced(g, m) { Zone::Exile } else { zone };
     if zone == Zone::Exile {
         crate::impls::bulk_white::note_exile(g, m); // Ennis: cards were put into exile this turn
     }
