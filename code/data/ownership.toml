@@ -280,10 +280,11 @@ have = [
   "Woe Strider",
   "Yawgmoth's Will",
 ]
+# 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
 proxy = [
   "Altar of Dementia",
   "Baleful Mastery",
-  "Bloodstained Mire",
+  "Bösium Strip",
   "Cabal Coffers",
   "Counterspell",
   "Drown in the Loch",
@@ -308,7 +309,7 @@ proxy = [
 ]
 missing = []
 
-
+# 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
 confirmed = "2026-12-11"
 have = [
@@ -370,6 +371,7 @@ have = [
 ]
 proxy = [
   "Archangel of Thune",
+  "Attunement",
   "Baleful Strix",
   "City of Brass",
   "Concealed Courtyard",
@@ -380,6 +382,7 @@ proxy = [
   "Enlightened Tutor",
   "Flooded Strand",
   "Force of Negation",
+  "Frantic Search",
   "Hall of Heliod's Generosity",
   "Idyllic Tutor",
   "Imperial Seal",
@@ -387,25 +390,23 @@ proxy = [
   "Mana Vault",
   "Marsh Flats",
   "Morphic Pool",
+  "Opalescence",
   "Orcish Bowmasters",
   "Otawara, Soaring City",
   "Overlord of the Balemurk",
   "Overlord of the Floodpits",
-  "Overlord of the Mistmoors",
-  "Polluted Cistern // Dim Oubliette",
+  "Parallax Wave",
+  "Pearl Medallion",
   "Polluted Delta",
   "Raffine's Tower",
-  "Ripples of Undeath",
   "Sea of Clouds",
   "Seachrome Coast",
   "Solitude",
   "Spire of Industry",
   "Starfield of Nyx",
-  "Talisman of Dominance",
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "The One Ring",
-  "Unmarked Grave",
   "Urborg, Tomb of Yawgmoth",
   "Vault of Champions",
 ]
@@ -520,6 +521,8 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): Mind Stone (`proxy`) out for Urza's Incubator and Viscera Seer (`have`; his second copy stays in the Bontu deck, so its `copies` there is 1 again) out for Warren Soultrader (list change only, not simulated). JD has not said whether he owns a third Urza's Incubator (his two are `have` in the Scion and Ulamog decks) or a Warren Soultrader: both recorded `proxy`, PROVISIONAL; move either to `have` if he does.
+# 2026-12-12 (JD): Exhume (`proxy`) out for Goblin Bombardment (list change only, not simulated). JD has not said whether he owns Goblin Bombardment: recorded `proxy`, PROVISIONAL; move it to `have` if he does.
 # 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
@@ -574,7 +577,6 @@ have = [
   "Toxic Deluge",
   { card = "Underground River", copies = 3 },
   "Varragoth, Bloodsky Sire",
-  { card = "Viscera Seer", copies = 2 },
 ]
 proxy = [
   "Animate Dead",
@@ -591,19 +593,20 @@ proxy = [
   "Dictate of Erebos",
   "Drowned Catacomb",
   "Entomb",
-  "Exhume",
   "Fellwar Stone",
+  "Goblin Bombardment",
   "Jet Medallion",
   "Luxury Suite",
   "Mana Confluence",
   "Mana Drain",
   "Merciless Executioner",
-  "Mind Stone",
   "Preordain",
   "Reanimate",
   "Steam Vents",
   "Swan Song",
   "Urborg, Tomb of Yawgmoth",
+  "Urza's Incubator",
+  "Warren Soultrader",
   "Watery Grave",
 ]
 missing = []
@@ -798,6 +801,7 @@ missing = []
 
 [deck.bontu]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD): Feign Death (`proxy`; out of the deck, no home) out for Marionette Apprentice (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it, move it to `have` if he does; no printings line yet).
 # 2026-12-11 (JD, later): the key `mikaeus` is renamed `bontu` (the deck is the Bontu deck; its file is `bontu_aristocrats.md`). Earlier comments below and above name the old key.
 # 2026-12-11 (JD, later): Recurring Nightmare (`have`, printing wc98 bs72; banned in Commander, so JD no longer wants a banned card in the deck) out of the deck, no home and no spare record; Nim Deathmantle (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet) in for it; Phyrexian Arena (`proxy`; his real copy stays in the Thraximundar deck) out for Infernal Tribute (recorded `proxy`, PROVISIONAL; Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
@@ -856,7 +860,7 @@ have = [
   "The Soul Stone",
   "Tombstone Stairwell",
   "Urborg, Tomb of Yawgmoth",
-  { card = "Viscera Seer", copies = 2 },
+  "Viscera Seer",
   "Vito, Thorn of the Dusk Rose",
   "Volrath's Stronghold",
   "Yawgmoth, Thran Physician",
@@ -876,12 +880,12 @@ proxy = [
   "Demonic Tutor",
   "Eldrazi Monument",
   "Exquisite Blood",
-  "Feign Death",
   "Fell the Profane // Fell Mire",
   "Gravecrawler",
   "Grim Tutor",
   "Infernal Grasp",
   "Mana Vault",
+  "Marionette Apprentice",
   "Nim Deathmantle",
   "Sol Ring",
   "Takenuma, Abandoned Mire",
