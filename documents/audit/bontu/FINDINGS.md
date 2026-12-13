@@ -107,3 +107,6 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## 2026-12-11 (later): engine status after the key rename
 - Of the 79 unique cards, 9 are below Full (`cardgen audit --mine` after the key rename, 2026-12-11 later). Unmodeled: Corpse Dance, Feign Death. Partial: Bontu the Glorified, The Black Gate, Volrath's Stronghold. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Priest of Yawgmoth, Tombstone Stairwell. That audit ran while `data/cards.json` was stale (`cardgen find` says four card names differ from the data files: run `cardgen export`, which JD approves first), so its statuses for the new cards are not reliable; the hand recount in `documents/engine-support.md` (Mikaeus section) is the better figure until the export is run. No sims for this deck until the open gaps are built.
+
+## Recount (docs sync 2026-12-12)
+`code/scripts/cardgen audit --mine` after the Feign Death swap (#504): of the 79 unique cards, 6 are not Full (Unmodeled: Corpse Dance. Partial: Bontu the Glorified, The Black Gate. Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Tombstone Stairwell) and 2 are Full-auto (Pitiless Plunderer, Infernal Tribute), so 8 are below Full. Feign Death is Full. Earlier counts in this file (11 and 9) are dated records.
