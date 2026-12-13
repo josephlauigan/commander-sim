@@ -28,7 +28,7 @@
 1 Impulse (vis) 34
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
-7 Island (mdd) 294
+6 Island (mdd) 294
 1 Jet Medallion (mh3) 292
 1 Liliana of the Veil (pdmu) 97p
 1 Liliana's Triumph (war) 98

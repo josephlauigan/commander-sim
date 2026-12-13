@@ -521,6 +521,7 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): an Island (basic, never recorded) out for Jidoor, Aristocratic Capital // Overture (`proxy` here, PROVISIONAL: JD has not said whether he owns it); the basics are now 8 Swamp, 6 Island, 4 Plains.
 # 2026-12-12 (JD, later): Raise Dead (`have`; it has no home in another deck, so it leaves the records, no spare record) out for Animate Dead (`proxy` here, PROVISIONAL: his copy is `have` in the Ur-Dragon deck). A list change, not simulated.
 # 2026-12-12 (JD, later): mana lightened to 33 lands: Buried Ruin (`proxy`) out for Skullclamp (`proxy` here, PROVISIONAL: his two Skullclamps are `have` in the Bontu and Emet-Selch decks), an Island out for Night's Whisper (`have`: the freed copy that left this deck earlier the same day comes back; `copies = 2` again with the Emet-Selch deck) and a Swamp out for a Plains (basics are never recorded).
 # 2026-12-12 (JD): Noctis, Prince of Lucis replaces Thraximundar as the commander and Lurrus of the Dream-Den joins the 99 (17 nonland pairs and 11 lands; his plan, approved, not simulated; the deck key stays `thraximundar` until the rename PR). Out, `have` (no home in another deck, no spare record): Thraximundar, Cursed Mirror, Hexing Squelcher, The Fire Crystal, Talisman of Creativity, Talisman of Indulgence, Chaos Warp, Night's Whisper, Read the Bones, Crumbling Necropolis, Dragonskull Summit and Sulfur Falls. Out, `proxy`: Animate Dead, Archon of Cruelty, Brainstorm, Cornered by Black Mages, Goblin Bombardment, Merciless Executioner, Preordain, Swan Song, Urza's Incubator, Blood Crypt, Luxury Suite and Steam Vents (Mountains, and basics generally, are never recorded). Chaos Warp and Sulfur Falls (Ur-Dragon) and Read the Bones and Night's Whisper (Emet-Selch) drop `copies = 2`: the second copy left this deck and is in no deck. In, all `proxy`, PROVISIONAL: JD has not said whether he owns them (JD to confirm; real copies recorded `have` in another deck stay there): Noctis, Lurrus, Anguished Unmaking, Swords to Plowshares, Talisman of Progress, Vampire Nighthawk, Elas il-Kor, Whip of Erebos, Commissar Severina Raine, Noxious Gearhulk, Solemn Simulacrum, Walking Ballista, Marionette Apprentice, Burnished Hart, Syr Konrad, Gold-Forged Thopteryx, Mind Stone, Wayfarer's Bauble, Godless Shrine, Hallowed Fountain, Caves of Koilos, Isolated Chapel, Glacial Fortress and Buried Ruin.
@@ -592,6 +593,7 @@ proxy = [
   "Hallowed Fountain",
   "Isolated Chapel",
   "Jet Medallion",
+  "Jidoor, Aristocratic Capital // Overture",
   "Lurrus of the Dream-Den",
   "Mana Confluence",
   "Mana Drain",

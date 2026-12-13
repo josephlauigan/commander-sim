@@ -116,12 +116,13 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 ## Mana
 
-33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Watery Grave, 8 Swamp, 7 Island and 4 Plains.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Watery Grave, 8 Swamp, 6 Island and 4 Plains.
 
-- **Sources by colour:** 19 lands make {B} (8 Swamp and eleven nonbasics, Urborg and Cabal Coffers among them), 15 make {U} (7 Island and eight nonbasics), 12 make {W} (4 Plains and eight nonbasics); Spire of Industry adds one more of each while you control an artifact. Arcane Signet, Coalition Relic, Talisman of Dominance, Talisman of Progress and Wayfarer's Bauble add to it, and Urborg makes every land a Swamp.
-- **Enter tapped:** Path of Ancestry always; Godless Shrine, Hallowed Fountain and Watery Grave unless you pay 2 life; Isolated Chapel unless you control a Plains or a Swamp, Glacial Fortress unless you control a Plains or an Island, Drowned Catacomb unless you control an Island or a Swamp.
+- **Sources by colour:** 19 lands make {B} (8 Swamp and eleven nonbasics, Urborg and Cabal Coffers among them), 15 make {U} (6 Island and nine nonbasics), 12 make {W} (4 Plains and eight nonbasics); Spire of Industry adds one more of each while you control an artifact. Arcane Signet, Coalition Relic, Talisman of Dominance, Talisman of Progress and Wayfarer's Bauble add to it, and Urborg makes every land a Swamp.
+- **Enter tapped:** Path of Ancestry and Jidoor, Aristocratic Capital always; Godless Shrine, Hallowed Fountain and Watery Grave unless you pay 2 life; Isolated Chapel unless you control a Plains or a Swamp, Glacial Fortress unless you control a Plains or an Island, Drowned Catacomb unless you control an Island or a Swamp.
 - **Pain:** Caves of Koilos and Underground River ({C} free, a coloured mana for 1 damage), Mana Confluence 1 life per tap, Talismans 1 damage per coloured mana.
 - **Black-heavy:** Grave Pact {B}{B}{B}, Butcher of Malakir {5}{B}{B}, Massacre Wurm {3}{B}{B}{B}. Urborg makes every land a Swamp (also the opponents'), so Cabal Coffers makes {B} for each land you control and each nonbasic land can pay {B}.
+- **Jidoor, Aristocratic Capital** enters tapped and taps for {U}; its other half, Overture ({4}{U}{U} sorcery, an Adventure), makes target opponent mill half their library, rounded down, and you may play the land from exile afterwards. It is a late-game use for a spare land, it feeds Syr Konrad (1 damage to each opponent for each creature card put into a graveyard from anywhere but the battlefield) and it gives Reanimate and Animate Dead more creatures to take.
 - **Colourless sources:** Spire of Industry ({C}, or any colour for 1 life with an artifact), Underground River and Caves of Koilos ({C}, or a colour for 1 damage).
 
 ---
@@ -131,7 +132,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 Bracket 3. Tell the table before the game:
 
 - **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
-- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Leonin Relic-Warder with Animate Dead (a repeatable death loop: exile the Aura, the creature is sacrificed, the Aura returns and reanimates it, and every death feeds the drains); Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
+- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Bruvac the Grandiloquent, Riverchurn Monument or Fraying Sanity with Jidoor's Overture (infinite mill for an opponent); Leonin Relic-Warder with Animate Dead (a repeatable death loop: exile the Aura, the creature is sacrificed, the Aura returns and reanimates it, and every death feeds the drains); Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
 - **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Commissar Severina Raine) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life.
 - **Lifegain:** Elas il-Kor and Syr Konrad drain only when creatures die, enter or leave graveyards; there is no lifegain payoff in the list (no Vito, Sanguine Bond or Exquisite Blood), so lifegain does not win the game by itself.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
@@ -142,7 +143,7 @@ Bracket 3. Tell the table before the game:
 
 **Commander (1).** Noctis, Prince of Lucis
 
-**Lands (33).** Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 7 Island, 4 Plains, 8 Swamp
+**Lands (33).** Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 6 Island, 4 Plains, 8 Swamp
 
 **Creatures (23).** Baleful Strix, Burnished Hart, Butcher of Malakir, Commissar Severina Raine, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Gold-Forged Thopteryx, Grave Titan, Lurrus of the Dream-Den, Marionette Apprentice, Massacre Wurm, Noxious Gearhulk, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Solemn Simulacrum, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Vampire Nighthawk, Varragoth Bloodsky Sire, Walking Ballista, Warren Soultrader
 
@@ -200,6 +201,7 @@ Bracket 3. Tell the table before the game:
 1 Innocent Blood
 1 Isolated Chapel
 1 Jet Medallion
+1 Jidoor, Aristocratic Capital // Overture
 1 Liliana of the Veil
 1 Liliana's Triumph
 1 Lurrus of the Dream-Den
@@ -240,7 +242,7 @@ Bracket 3. Tell the table before the game:
 1 Watery Grave
 1 Wayfarer's Bauble
 1 Whip of Erebos
-7 Island
+6 Island
 4 Plains
 8 Swamp
 ```

@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "ff8c931c010e3884aed7c2d1b50ce56eb0664e37fc481b6b07cfdd3762305949",
+  "request_sha256": "067341468dad123a75c6505b48bf0d0472c6116b600d608d52193b5774ddeb81",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -135,6 +135,35 @@
       ]
     },
     {
+      "id": "95-6590",
+      "cards": [
+        {
+          "name": "Bruvac the Grandiloquent",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jidoor, Aristocratic Capital // Overture",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mill for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U}{U}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 24950,
+      "missing": [
+        "Bruvac the Grandiloquent"
+      ]
+    },
+    {
       "id": "1819-6003",
       "cards": [
         {
@@ -164,6 +193,35 @@
       ]
     },
     {
+      "id": "6285-6590",
+      "cards": [
+        {
+          "name": "Riverchurn Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jidoor, Aristocratic Capital // Overture",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mill for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "You have not activated Riverchurn Monument's exhaust ability.",
+      "mana": "{6}{U}{U}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 19985,
+      "missing": [
+        "Riverchurn Monument"
+      ]
+    },
+    {
       "id": "372-4812",
       "cards": [
         {
@@ -190,6 +248,35 @@
       "popularity": 17432,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
+      ]
+    },
+    {
+      "id": "464-6590",
+      "cards": [
+        {
+          "name": "Fraying Sanity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jidoor, Aristocratic Capital // Overture",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mill for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "Fraying Sanity is attached to an opponent.",
+      "mana": "{4}{U}{U}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 13844,
+      "missing": [
+        "Fraying Sanity"
       ]
     },
     {
