@@ -2334,7 +2334,25 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
             || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
-        if gy_casters::strip_activate(g, m, q)?
+        // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
+        // plentiful colour, which can be the blue sources of a mixed base): they are held back while it is paid
+        let held = counter_lands(g, q, ctr, c);
+        for &l in &held {
+            g.perm_mut(l).tapped = true;
+        }
+        let spare = !held.is_empty() && can_pay(g, q, 3, "", false);
+        if !spare {
+            for &l in &held {
+                g.perm_mut(l).tapped = false; // not enough besides them: pay as before
+            }
+        }
+        let activated = gy_casters::strip_activate(g, m, q);
+        if spare {
+            for &l in &held {
+                g.perm_mut(l).tapped = false;
+            }
+        }
+        if activated?
             && item(g, top_id).is_some()
             && let Some(ctr) = pick_counter_only(g, q, c, None)
         {
@@ -2342,6 +2360,26 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
         }
     }
     Ok(())
+}
+
+/// --- gycast P2c: the untapped lands the mana cost of counterspell ctr (at spell c, priced as if cast from the graveyard) would
+/// tap by itself; none when that mana can't be paid after the Strip's {3} (the counterspell is then paid by an alternative cost)
+fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermId> {
+    use crate::engine::mana::{self, Source};
+    let (cg, cp) = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), Some(q)));
+    if !can_pay(g, q, cg + 3, &cp, false) {
+        return vec![];
+    }
+    let prev = g.pay_for.replace(ctr);
+    let u = mana::mana_units(g, q, false);
+    let plan = mana::plan_pay(g, &u, cg, &cp);
+    g.pay_for = prev;
+    let Some((used, _)) = plan else { return vec![] };
+    u.iter()
+        .zip(used)
+        .filter(|(_, n)| *n > 0)
+        .filter_map(|(w, _)| if let Source::Land(l) = w.src { Some(l) } else { None })
+        .collect()
 }
 
 /// The importance of `it` as responder q reads it. A Tier 6 caster's Ad Nauseam is a win spell (8) to the Tier 6
@@ -2781,6 +2819,19 @@ pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u
     cast_counter_spell_core(g, q, ctr, target, also, gp)
 }
 
+/// `cast_counter_spell_with` for a counterspell in the graveyard under a permission the caller already found (a person's cast,
+/// which pays before the spell is cast: the permission is the one the costs were paid under)
+pub fn cast_counter_spell_from_gy(
+    g: &mut Game,
+    q: PlayerId,
+    ctr: CardId,
+    target: u32,
+    also: &[CardId],
+    gp: gycast::Gyp,
+) -> Res<bool> {
+    cast_counter_spell_core(g, q, ctr, target, also, Some(gp))
+}
+
 /// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
 /// under permission `gp`. A graveyard cast pays the card's cost while it is still in the graveyard (Emet-Selch's {2} is read
 /// there), writes what the way carries (the once-each-turn stamp, exile instead) into the spell's `Ctx`, and sends the card
@@ -2794,11 +2845,13 @@ fn cast_counter_spell_core(
     also: &[CardId],
     gp: Option<gycast::Gyp>,
 ) -> Res<bool> {
-    let Some(t) = item(g, target).cloned() else { return Ok(false) };
-    if gp.is_none() && !g.player(q).hand.contains(&ctr) {
+    // (a refusal before the payment leaves no trigger waiting: `paying` may have held one for a person's payment)
+    let Some(t) = item(g, target).cloned() else {
+        flush_if_idle(g)?;
         return Ok(false);
-    }
-    if gp.is_some() && !g.player(q).gy.contains(&ctr) {
+    };
+    if (gp.is_none() && !g.player(q).hand.contains(&ctr)) || (gp.is_some() && !g.player(q).gy.contains(&ctr)) {
+        flush_if_idle(g)?;
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);

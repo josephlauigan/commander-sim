@@ -547,3 +547,19 @@ fn emet_selch_does_not_offer_or_tap_for_a_counterspell_a_restriction_forbids() {
     assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0);
     assert!(ls.iter().all(|&l| !g.perm(l).tapped));
 }
+
+#[test]
+fn a_person_pays_a_phyrexian_symbol_with_life_for_a_strip_cast_misstep_they_pay_for_in_mana() {
+    // the {U/P} is dropped from the price when the pool has no blue; the mana route then owes the 2 life
+    let mut g = game();
+    g.active = Some(P1);
+    let m = grave(&mut g, "Mental Misstep");
+    let st = g.turn_stamp();
+    g.player_mut(P0).strip_turn = Some(st);
+    g.player_mut(P0).life = 40;
+    let h = answers_with(&mut g, json!({"do": "cast", "zone": "gy", "card": 0}));
+    let ring = p1_casts(&mut g, "Sol Ring");
+    assert!(g.player(P1).gy.contains(&ring), "countered; told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, 38, "2 life for the {{U/P}}");
+    assert!(g.player(P0).exile.contains(&m));
+}

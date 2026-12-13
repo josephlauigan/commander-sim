@@ -500,3 +500,26 @@ fn a_graveyard_mystic_confluence_is_not_cast_as_a_counter() {
     assert!(!stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "its three modes are chosen by the hand-cast code only (GYC-L11)");
     assert!(in_gy(&g, P0, c) && !countered(&g, id));
 }
+
+#[test]
+fn the_strips_three_leaves_the_blue_sources_the_counterspell_needs() {
+    // 3 Swamps and 2 Islands: the planner pays a generic cost from the most plentiful colour, so without a hold the third of
+    // the Strip's {3} would tap an Island and the Counterspell ({U}{U}) could not be cast
+    for swamps_first in [true, false] {
+        let mut g = game();
+        let strip = perm(&mut g, P0, STRIP);
+        let ctr = grave(&mut g, P0, "Counterspell");
+        hand(&mut g, P0, &["Spell Pierce"]); // a second counter the creature spell makes uncastable: the AI's roll is certain
+        if swamps_first {
+            lands(&mut g, P0, "Swamp", 3, false);
+            lands(&mut g, P0, "Island", 2, false);
+        } else {
+            lands(&mut g, P0, "Island", 2, false);
+            lands(&mut g, P0, "Swamp", 3, false);
+        }
+        let (id, _) = on_stack(&mut g, P1, "Mulldrifter");
+        stack::ai_respond(&mut g, P0).unwrap();
+        assert!(g.perm(strip).tapped, "the Strip was activated");
+        assert!(countered(&g, id) && in_exile(&g, P0, ctr), "and the Counterspell cast at the creature spell");
+    }
+}

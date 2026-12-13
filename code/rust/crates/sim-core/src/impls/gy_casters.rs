@@ -13,7 +13,7 @@
 //!   from your graveyard. If that spell would be put into your graveyard, exile it instead. Do this only once each turn."
 //!   The hook runs at once on each opponent's loss; losses of one event (`life::loss_event_key`) queue it once, and only while
 //!   this Emet-Selch's permission is unused and a spell card is there. The target is chosen as it resolves (the engine's
-//!   at-once hooks have no stack-time target choice: GYC-L2); it resolves even if the Emet-Selch left. The cast ignores type
+//!   at-once hooks have no stack-time target choice: GYC-L6); it resolves even if the Emet-Selch left. The cast ignores type
 //!   timing (`gycast::emet_now`); the price is the spell's mana cost less Emet-Selch's {2}; a decline keeps the permission.
 //! - **Vohar, Vodalian Desecrator**: {T}: loot, and a discarded instant or sorcery drains 1; {2}, sacrifice, as a sorcery: the
 //!   card named (chosen before the cost is paid, checked again as it resolves) may be cast this turn (`Player::gy_grant`).
@@ -595,13 +595,14 @@ pub fn strip_counter(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     }
     let top = *pl.gy.last()?;
     let d = g.db.get(top);
-    if !(d.instant || d.sorcery) || !d.tag(crate::tag::Tag::Ctr) || !can_pay(g, p, 3, "", false) {
+    if !(d.instant || d.sorcery) || !d.tag(crate::tag::Tag::Ctr) {
         return None;
     }
+    // (the Strip is looked for before the payment planner runs: most seats have none)
     let m = gycast::sources(g, p, STRIP)
         .into_iter()
         .find(|&m| can_tap_perm(g, m) && !crate::cardcode::ability_locked(g, m, p))?;
-    Some((m, top))
+    can_pay(g, p, 3, "", false).then_some((m, top))
 }
 
 /// --- gycast P2c: the AI's activation of the Strip in response (its {3} and tap)

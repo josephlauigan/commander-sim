@@ -547,6 +547,9 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     if let Some(why) = legal::check_counter(g, q, c, spell) {
         return Ok(Some(why));
     }
+    // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
+    // the graveyard (Louisoix's Sacrifice) can't take it away
+    let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
     let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
     let can_mana = mana::card_cost_problem(g, q, c, gn, &pips).is_none();
     // --- gycast P2c: under a flashback mark only the mana cost
@@ -586,9 +589,10 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             if let Some(why) = why {
                 return Ok(Some(why));
             }
-            // a Phyrexian symbol the price left out for want of mana is paid with 2 life (Mental Misstep under a mark)
+            // a Phyrexian symbol the price left out for want of mana is paid with 2 life (Mental Misstep from the graveyard,
+            // under any permission; a hand counterspell is priced raw, so it owes nothing here)
             let life = engine::mana::phyrexian_life(g, q, c, &pips);
-            if mana_only && life > 0 {
+            if life > 0 {
                 engine::life::lose_life(g, q, life, Some(q), "other", None)?;
             }
         }
@@ -599,9 +603,13 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         return Ok(Some(why));
     }
     g.free_counter = true; // already paid
-    let r = stack::cast_counter_spell_with(g, q, c, id, &also);
+    let r = match gp {
+        Some(gp) => stack::cast_counter_spell_from_gy(g, q, c, id, &also, gp),
+        None => stack::cast_counter_spell_with(g, q, c, id, &also),
+    };
     g.free_counter = false;
     if !r? {
+        engine::stack::flush_if_idle(g)?; // a trigger the payment queued is not left waiting
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }
     Ok(None)
