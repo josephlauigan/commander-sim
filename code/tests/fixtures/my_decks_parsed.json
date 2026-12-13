@@ -422,7 +422,6 @@
 "Chainer's Edict",
 "Coalition Relic",
 "Command Tower",
-"Commissar Severina Raine",
 "Conjurer's Closet",
 "Counterspell",
 "Damnation",
@@ -467,6 +466,7 @@
 "Noctis, Prince of Lucis",
 "Noxious Gearhulk",
 "Orcish Bowmasters",
+"Orzhov Signet",
 "Path of Ancestry",
 "Phyrexian Arena",
 "Phyrexian Metamorph",
@@ -480,6 +480,7 @@
 "Reanimate",
 "Sheoldred's Edict",
 "Skullclamp",
+"Skullport Merchant",
 "Snuff Out",
 "Sol Ring",
 "Solemn Simulacrum",
@@ -506,7 +507,6 @@
 "Walking Ballista",
 "Warren Soultrader",
 "Watery Grave",
-"Wayfarer's Bauble",
 "Whip of Erebos"
 ],
 "karn_reforged": [
