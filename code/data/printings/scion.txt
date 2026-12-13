@@ -13,7 +13,6 @@
 1 Cosmic Cube (msh) 312
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
-1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Kolaghan (sld) 1269
@@ -43,7 +42,6 @@
 1 Lathliss, Dragon Queen (fdn) 627
 1 Leyline of the Guildpact (mkm) 418
 1 Llanowar Elves (4ed) 261
-1 Lotho, Corrupt Shirriff (hoc) 34
 1 Maelstrom of the Spirit Dragon (tdm) 326
 1 Mana Crypt (2xm) 361
 1 Marsh Flats (mh2) 437

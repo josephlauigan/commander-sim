@@ -418,6 +418,7 @@ missing = []
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.scion]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): The Fire Crystal => in for Dockside Extortionist, Hexing Squelcher in for Lotho, Corrupt Shirriff (list change only, not simulated). The Fire Crystal and Hexing Squelcher are JD's own copies (`have`; they left the Noctis deck, keyed `thraximundar`, in PR #503, so `cardgen ownership --check` warns about two decks until it merges). Lotho moves to the Noctis deck (`have` there, same PR). Dockside Extortionist (`have`) has no deck now and no spare record. Dockside's ban waiver leaves `allow_banned`.
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
 have = [
   "Animate Dead",
@@ -431,7 +432,6 @@ have = [
   "Cosmic Cube",
   "Crux of Fate",
   "Delighted Halfling",
-  "Dockside Extortionist",
   "Draconic Visitor",
   "Dragonlord Dromoka",
   "Dragonlord Kolaghan",
@@ -446,6 +446,7 @@ have = [
   "Glorybringer",
   "Hellkite Tyrant",
   "Heroic Intervention",
+  "Hexing Squelcher",
   "Isshin, Two Heavens as One",
   "Kiki-Jiki, Mirror Breaker",
   "Kura, the Boundless Sky",
@@ -453,7 +454,6 @@ have = [
   "Lathliss, Dragon Queen",
   "Leyline of the Guildpact",
   { card = "Llanowar Elves", copies = 2 },
-  "Lotho, Corrupt Shirriff",
   "Mana Crypt",
   "Meteor Golem",
   "Miirym, Sentinel Wyrm",
@@ -486,6 +486,7 @@ have = [
   { card = "Swords to Plowshares", copies = 2 },
   "Tainted Pact",
   "Talisman of Curiosity",
+  "The Fire Crystal",
   "The Theorist, Jace Beleren",
   "The Ur-Dragon",
   "Thundermaw Hellkite",
