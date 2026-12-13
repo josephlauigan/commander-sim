@@ -1102,10 +1102,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_esior: Ripples of Undeath",
-        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "tymna_esior: Starfield of Nyx",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
