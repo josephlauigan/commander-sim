@@ -703,10 +703,6 @@ note = "2 damage, or 4 kicked ({4} more) when that kills a better target or a pl
 status = "Full"
 note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
 
-["Butcher of Malakir"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flying; each of its controller's creatures dying, itself included, makes each opponent sacrifice one creature of their choice, including creatures that die after it in the same wipe (CR 603.10a); a person chooses their own sacrifice. Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
-
 ["Cabal Coffers"]
 status = "Full"
 note = "{2},{T}: B per Swamp, as net mana (nothing with two Swamps or fewer, or without two other untapped lands for the {2})"
@@ -1284,10 +1280,6 @@ note = "exiles a nonland permanent and every other one with its name (tokens are
 ["Diabolic Edict"]
 status = "Full"
 note = "Oracle verified (cards_fullauto_verify): target player sacrifices a creature of their choice. A person names the target player as the spell is cast (any player, themselves included); the AI's edict takes the threat pick as it resolves. A named player who is no longer a legal target on resolution makes it do nothing (CR 608.2b). Open limits: T3-AI-RES (the AI chooses the player as it resolves, not as it is cast) and T3-EDICT-EMPTY (the AI may cast it into a table with nothing to sacrifice), each open for JD (not accepted)."
-
-["Dictate of Erebos"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flash permits casting during an opponent's combat; each creature you control dying makes each opponent sacrifice one creature, with the person choosing their sacrifice, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
 
 ["Dig Through Time"]
 types = "I"
@@ -2229,10 +2221,6 @@ tags = "rem=exile tgt=nl"
 dsl = []
 status = "Full"
 note = ""
-
-["Grave Pact"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): each creature you control dying makes each other player sacrifice one creature; each person chooses their own sacrifice, and opponents' deaths do not trigger it, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
 
 ["Gravecrawler"]
 tags = "pow=2 tgh=1 noblock"
@@ -3789,10 +3777,6 @@ tags = "pow=3 tgh=4 fly"
 dsl = []
 status = "Full"
 note = "flying; a +1/+1 counter on a creature of yours without flying on entry"
-
-["Pitiless Plunderer"]
-status = "Full"
-note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): a Treasure for each other creature its controller controls that dies, not for its own death or an opponent's creature, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
 
 ["Plaguecrafter"]
 tags = "pow=3 tgh=2"
@@ -10963,3 +10947,21 @@ note = "When it enters, scry 1. {T}: {C}. The {1},{T}: any colour mode converts 
 paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 tags = "c=C"
 note = "When it enters, surveil 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
+
+# --- engine-batch-dies-2026-12-11
+
+["Butcher of Malakir"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flying; each of its controller's creatures dying, itself included, makes each opponent sacrifice one creature of their choice, including creatures that die after it in the same wipe (CR 603.10a); a person chooses their own sacrifice. Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Pitiless Plunderer"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): a Treasure for each other creature its controller controls that dies, not for its own death or an opponent's creature, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Grave Pact"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): each creature you control dying makes each other player sacrifice one creature; each person chooses their own sacrifice, and opponents' deaths do not trigger it, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Dictate of Erebos"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flash permits casting during an opponent's combat; each creature you control dying makes each opponent sacrifice one creature, with the person choosing their sacrifice, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
