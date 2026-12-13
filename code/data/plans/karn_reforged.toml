@@ -1,9 +1,9 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
 # policy (ai/plans.rs `config`). JD's Karn, Legacy Reforged deck (key `karn_reforged`, tiers t4-t5:
 # decklists/JD/karn_reforged_ramp.md, colourless artifact tempo, Commander Bracket 4). The plan: fast mana and cheap
-# artifacts first, Karn on turn 2-3, his upkeep mana spent on equip and artifact spells, equipment on Karn. The list has no
-# infinite line that ends the game; the one
-# modelled combo is Karn, the Great Creator + Mycosynth Lattice. Karn's cast priority and his mana are CARD
+# artifacts first, Karn on turn 2-3, his upkeep mana spent on equip and artifact spells, equipment on Karn. The list has infinite
+# colourless-mana lines (Rings of Brighthearth + Basalt Monolith, Staff of Domination or Voltaic Key + Metalworker; the `[[line]]`
+# rows below say which resolve in the engine and which count readiness only). Karn's cast priority and his mana are CARD
 # CODE (karn_prio, search_bonus, impls/karn.rs): there is NO [commander] or [[prio]] row for Karn here, on purpose, because
 # the card-code priority decides (a plan row would override it).
 # PROVISIONAL: the rows below have not been measured (the baseline is in audit/karn_reforged/FINDINGS.md). The keep rule and the tutor order are the
@@ -18,6 +18,60 @@ engines = ["The One Ring", "Skullclamp", "Mystic Forge"]
 temp = 1.0
 aggression = 0.7
 caution = 0.4
+
+# Win lines, best first: the tutors want the first missing piece (2026-12-13, data only, PROVISIONAL, not measured). Every card
+# below is in the deck's list. Which rows RESOLVE (the engine plays the line) and which only COUNT READINESS (`pieces` rows: the
+# goldfish's "Ready turn" and "Crude best case" see them, no loop is resolved and no kill is made from them):
+# - resolves: the three `combo` rows (catalogue names in impls/combos.rs and impls/t12_windgrace.rs);
+# - readiness only: the two Metalworker rows and the commander-damage row. The Staff, Voltaic Key and Metalworker loops are in the
+#   guide and the Spellbook file but not in the combo catalogue, and the engine's Rings copies run only inside the Monolith loop.
+# Left out on purpose: Voltaic Key / Galvanic Key + Rings + Everflowing Chalice (the Chalice needs 4 or 6 charge counters, so
+# readiness by pieces would overstate it); Sensei's Divining Top + Mystic Forge + Foundry Inspector / Ugin, the Ineffable (a draw
+# loop with no payoff card in the list); Nevinyrral's Disk + Darksteel Forge + Mycosynth Lattice + Unwinding Clock (no result).
+
+# Infinite colourless mana, then any mana sink. The catalogue's sinks are Walking Ballista, Urza, Kinnan and Thassa's Oracle: in this
+# list only Walking Ballista (in hand or on the battlefield; the engine does not count a Staff of Domination draw to the Ballista).
+# Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235 (a `combo` row carries no `spellbook` id: the plan test reads it from
+# `pieces`). Power Artifact is not in the list.
+[[line]]
+name = "Power Artifact / Rings of Brighthearth + Monolith"
+kind = "combo"
+combo = "Power Artifact / Rings of Brighthearth + Monolith"
+
+# Infinite colourless mana with no Rings (Spellbook 578-2645): an untapped Metalworker that is not summoning sick, three artifact
+# cards in hand besides the Staff. Readiness only; `when` omitted (no condition for "artifact cards in hand" without a set of
+# every artifact). The outlet is Walking Ballista, or the Staff's own draw to it.
+[[line]]
+name = "Staff of Domination + Metalworker"
+kind = "combo"
+spellbook = "578-2645"
+pieces = [["Staff of Domination"], ["Metalworker"]]
+
+# Spellbook 578-617-4235: two or more artifact cards in hand, Metalworker not summoning sick. Readiness only.
+[[line]]
+name = "Voltaic Key + Rings of Brighthearth + Metalworker"
+kind = "combo"
+spellbook = "578-617-4235"
+pieces = [["Voltaic Key"], ["Rings of Brighthearth"], ["Metalworker"]]
+
+# Marit Lage (a 20/20 flier, no haste): the catalogue combo, resolved by impls/t12_windgrace.rs.
+[[line]]
+name = "Dark Depths + Thespian's Stage"
+kind = "combo"
+combo = "Dark Depths + Thespian's Stage"
+
+# The lock, not a kill: Karn, the Great Creator stops the opponents' artifact abilities and Mycosynth Lattice makes every land one.
+[[line]]
+name = "Karn, the Great Creator + Mycosynth Lattice"
+kind = "lock"
+combo = "Karn, the Great Creator + Mycosynth Lattice"
+
+# The guide's main plan: Karn carrying a Sword or Batterskull, or unblockable (Whispersilk Cloak). Readiness only, and it counts
+# early (the commander and one piece), so "Ready turn" will mean "Karn can win by commander damage", not the infinite lines above.
+[[line]]
+name = "Karn, Legacy Reforged + Equipment"
+kind = "commander-damage"
+pieces = [["Karn, Legacy Reforged"], ["Sword of Fire and Ice", "Sword of Feast and Famine", "Batterskull", "Whispersilk Cloak"]]
 
 # What the tutors fetch.
 [[wish]]

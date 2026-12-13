@@ -53,6 +53,48 @@ prio = 88
 "Terror of the Peaks" = 80
 "Dragonlord Dromoka" = 72
 
+# Win lines (2026-12-13, JD: data only, no engine work; PROVISIONAL, not simulated). Best first: tutors want the first
+# missing piece, ties go in file order. No catalogue combo (`impls/combos.rs`) fits this list, so every row below is
+# `pieces` only: it makes the tutors (Gamble, Tainted Pact, Tinker, Scion's {2}) and the keep rule count the pieces, but it
+# does not resolve a loop and does not end the game. The Ganax and Smaug loops are the engine's own Draconic Visitor
+# code (card code, not this file); the Blightsteel rows count readiness only (infect needs three hits against three
+# opponents; Tinker has no haste). Names only cards in the list on origin/main (PR #513 changes lands only).
+# Left out: Thassa's Oracle / Demonic Consultation / Tainted Pact (the list plays no Oracle or Consultation),
+# Kiki-Jiki + Spark Double (Spellbook 618-3908 has no result), Hellkite Tyrant's 20-artifact win (not a line to tutor for).
+[[line]]
+name = "Ganax + Draconic Visitor + Terror of the Peaks"
+kind = "combo"
+spellbook = "2972-8168"
+pieces = [["Terror of the Peaks"], ["Ganax, Astral Hunter"], ["Draconic Visitor"]]
+
+[[line]]
+name = "Smaug the Impenetrable + Draconic Visitor + Terror of the Peaks"
+kind = "combo"
+spellbook = "1110-7839-8168"
+pieces = [["Terror of the Peaks"], ["Smaug the Impenetrable"], ["Draconic Visitor"]]
+
+# Scion counts as held from turn 1 here (the command zone counts), so this row is one card from ready until a hasty Dragon
+# is found: that is the route (cast a hasty Dragon the turn it lands). Use `bf:` to mean "Scion is out".
+[[line]]
+name = "Scion + a hasty Dragon"
+kind = "combat"
+pieces = [["Scion of the Ur-Dragon"], ["Glorybringer", "Thundermaw Hellkite", "Dragonlord Kolaghan"]]
+
+[[line]]
+name = "Tinker + Blightsteel Colossus"
+kind = "combat"
+pieces = [["Tinker"], ["Blightsteel Colossus"], ["Sol Ring", "Mana Crypt", "Mox Tantalite", "Arcane Signet", "Talisman of Curiosity"]]
+
+[[line]]
+name = "Sneak Attack + Blightsteel Colossus"
+kind = "combat"
+pieces = [["Sneak Attack"], ["Blightsteel Colossus"]]
+
+[[line]]
+name = "Entomb + Reanimate / Animate Dead + Blightsteel Colossus"
+kind = "combat"
+pieces = [["Entomb"], ["Reanimate", "Animate Dead"], ["Blightsteel Colossus"]]
+
 # Visitor/Ganax are a mandatory loop: deploy or find the missing piece only with a damage outlet.
 [[wish]]
 cards = ["Draconic Visitor"]
