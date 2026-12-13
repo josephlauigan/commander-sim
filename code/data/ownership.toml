@@ -801,8 +801,8 @@ missing = []
 
 [deck.bontu]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): Marionette Apprentice (`proxy`) out for Feign Death (`proxy`, PROVISIONAL again: JD has not said whether he owns one); JD's real Apprentice moves to the Noctis deck (`thraximundar`), so the Noctis PR (branch noctis-2026-12-12) records it there as `have`; until that merges the Apprentice is a proxy here and `have` nowhere on main.
 # 2026-12-12 (JD): Feign Death (`proxy`; out of the deck, no home) out for Marionette Apprentice (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it, move it to `have` if he does; no printings line yet).
-# 2026-12-12 (JD, later): Marionette Apprentice (`proxy`) out for Feign Death (`proxy`, PROVISIONAL again: JD has not said whether he owns one); JD's real Apprentice moves to the Noctis deck (`thraximundar`), so it stays recorded there as `have` and the Apprentice is a proxy in no deck.
 # 2026-12-11 (JD, later): the key `mikaeus` is renamed `bontu` (the deck is the Bontu deck; its file is `bontu_aristocrats.md`). Earlier comments below and above name the old key.
 # 2026-12-11 (JD, later): Recurring Nightmare (`have`, printing wc98 bs72; banned in Commander, so JD no longer wants a banned card in the deck) out of the deck, no home and no spare record; Nim Deathmantle (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet) in for it; Phyrexian Arena (`proxy`; his real copy stays in the Thraximundar deck) out for Infernal Tribute (recorded `proxy`, PROVISIONAL; Reserved List; no printings line yet).
 # 2026-12-11 (JD, later): Night's Whisper (`have`; his copy in this deck, so `copies` is 2 in the Emet-Selch and Thraximundar sections and the freed copy leaves no spare record) out for Hypnotic Specter (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; no printings line yet).
