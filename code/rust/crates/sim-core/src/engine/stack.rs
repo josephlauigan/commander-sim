@@ -3015,7 +3015,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             continue;
         }
         if g.db.get(c).perm && !it.generic {
-            enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+            enter(g, p, c, Enter { was_cast: true, finality: it.ctx.finality, ..Enter::default() })?; // (--- gycast: Noctis)
             continue;
         }
         crate::engine::cast::resolve(g, p, c, &it.ctx, it.zone)?;

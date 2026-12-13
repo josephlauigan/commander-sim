@@ -1232,6 +1232,9 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         {
             continue;
         }
+        if zone == "gyp" && overload_barred(g, p, c, kind) {
+            continue; // flashback and overload are both alternative costs: a marked card is not overloaded (CR 118.9a)
+        }
         let (cg, cp) = decks::wipe_cost(g, p, c);
         let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp); // Sunscour: two white cards instead of {5}{W}{W}
         if (!alt && !can_pay_spell(g, p, c, cg, &cp, false))
@@ -1273,10 +1276,20 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
     out
 }
 
+/// a card in the graveyard cast with a flashback mark (Snapcaster Mage, Dralnu) pays the flashback cost, so the overloaded
+/// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
+/// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
+fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
+    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+}
+
 /// the executor of a wipe option
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
     let (cg, cp) = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
+    if zone == "gyp" && g.db.get(c).tags.str(Tag::Wipe).is_some_and(|k| overload_barred(g, p, c, k)) {
+        return Ok(false);
+    }
     // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
     let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
     if zone == "gyp" && gp.is_none() {

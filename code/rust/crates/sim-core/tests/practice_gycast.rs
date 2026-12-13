@@ -226,14 +226,62 @@ fn a_person_with_a_bosium_strip_chooses_which_milled_card_goes_on_top() {
         Arc::new(ScriptHuman::from_fn(move |r: &Request| {
             if r.prompt.contains("Bösium Strip") {
                 a.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                return Answer::Pick(r.choices.iter().position(|x| x.contains("Night's Whisper")).expect("offered"));
+                return Answer::Pick(r.choices.iter().position(|x| x.contains("Night's Whisper")).unwrap_or(0));
             }
             Answer::Pick(0)
         })),
     );
     zones::mill(&mut g, P0, 3).unwrap();
-    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1, "two cards qualify: asked once");
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 2, "the whole batch is arranged: three cards, two questions");
     assert_eq!(g.player(P0).gy.last(), Some(&nw), "the chosen card is on top");
+}
+
+/// review of P2b, finding 11: the owner arranges the whole milled batch, so a land can go under both spells of a chain
+#[test]
+fn a_person_can_order_a_whole_milled_strip_chain() {
+    let mut g = game();
+    perm(&mut g, P0, STRIP);
+    let nw = take(&mut g, P0, "Night's Whisper");
+    let island = take(&mut g, P0, "Island");
+    let ritual = take(&mut g, P0, "Dark Ritual");
+    g.player_mut(P0).library.extend([ritual, island, nw]); // milled in the order Night's Whisper, Island, Dark Ritual
+    g.humans.add(
+        P0,
+        Arc::new(ScriptHuman::from_fn(|r: &Request| {
+            if &*r.kind == "priority" {
+                return Answer::Action(json!({"do": "pass"}));
+            }
+            let k = r
+                .choices
+                .iter()
+                .position(|s| s.contains("Dark Ritual"))
+                .or_else(|| r.choices.iter().position(|s| s.contains("Night's Whisper")))
+                .unwrap_or(0);
+            Answer::Pick(k)
+        })),
+    );
+    zones::mill(&mut g, P0, 3).unwrap();
+    assert_eq!(g.player(P0).gy.last(), Some(&ritual));
+    g.player_mut(P0).gy.pop(); // the Ritual is cast: what is on top now
+    assert_eq!(g.player(P0).gy.last(), Some(&nw), "the Island is below both spells");
+}
+
+/// review of P2b, finding 1: the mana for Emet-Selch's cast comes from the person's lands as it resolves
+#[test]
+fn emet_can_tap_a_land_for_the_spell_during_resolution() {
+    use sim_core::engine::{gycast, life};
+    let mut g = game3();
+    let emet = perm(&mut g, P0, EMET);
+    let nw = grave(&mut g, "Night's Whisper");
+    lands(&mut g, P0, "Swamp", 1, false);
+    g.active = Some(P1);
+    assert_eq!(pool_total(&g, P0), 0);
+    let asked = emet_seat(&mut g, |_| Answer::Pick(0));
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(g.player(P0).exile.contains(&nw));
+    assert_eq!(g.player(P0).hand.len(), 2);
+    assert!(gycast::used_this_turn(&g, emet));
 }
 
 // ------------------------------------------------------------------ a reanimation spell cast under Lurrus
@@ -435,4 +483,19 @@ fn a_person_counters_the_spell_a_life_loss_came_with_through_emet_selchs_trigger
     assert!(g.player(P0).exile.contains(&ctr) && !g.player(P0).gy.contains(&ctr), "exiled instead of the graveyard");
     assert!(gycast::used_this_turn(&g, emet));
     assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "{{U}}{{U}} tapped");
+}
+
+#[test]
+fn noctis_is_refused_before_anything_is_paid_when_the_phyrexian_life_leaves_too_little() {
+    // at 4 life, paying 2 for {U/P} leaves 2: Noctis's 3 can't be paid, and nothing may have been spent by then
+    let mut g = game();
+    perm(&mut g, P0, NOCTIS);
+    let meta = grave(&mut g, "Phyrexian Metamorph");
+    pool(&mut g, P0, &[('C', 3), ('U', 1)]);
+    g.player_mut(P0).life = 4;
+    main(&mut g, P0, vec![gy_cast(0), by_text("2 life")]);
+    assert_eq!(g.player(P0).life, 4, "no life paid");
+    assert_eq!(pool_total(&g, P0), 4, "no mana paid");
+    assert!(g.player(P0).gy.contains(&meta), "still in the graveyard");
+    assert!(perms_named(&g, P0, "Phyrexian Metamorph").is_empty());
 }

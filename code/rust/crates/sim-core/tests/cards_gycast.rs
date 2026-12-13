@@ -661,3 +661,71 @@ fn twinned_vision_flashback_pays_thalias_tax() {
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
     assert!(!flashback(&mut g), "{{2}}{{U}}{{U}} with Thalia");
 }
+
+// ------------------------------------------------------------------ the final review's fixes
+
+#[test]
+fn krrik_does_not_drop_the_black_pips_of_an_alternative_cost() {
+    // K'rrik's life is counted against the printed mana cost's pips, so a {B} dropped from an escape cost would be free
+    let mut g = game();
+    perm(&mut g, P0, "K'rrik, Son of Yawgmoth");
+    let woe = grave(&mut g, P0, "Woe Strider");
+    lands(&mut g, P0, "Swamp", 4, false); // {3}{B}{B} is five mana
+    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "BB".to_string()));
+}
+
+#[test]
+fn the_look_ahead_enters_a_finality_spell_with_its_counter() {
+    use sim_core::state::{StackItem, StackKind};
+    let mut g = game();
+    let c = take(&mut g, P0, "Sol Ring");
+    g.stack.push(StackItem {
+        id: 1,
+        controller: P0,
+        card: Some(c),
+        ctx: Ctx { finality: true, ..Ctx::default() },
+        zone: "mgy",
+        imp: 0.0,
+        aff: vec![],
+        generic: false,
+        kind: StackKind::Spell,
+        name: "Sol Ring".to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    stack::settle_stack(&mut g).unwrap();
+    let ms = perms_named(&g, P0, "Sol Ring");
+    assert_eq!(ms.len(), 1, "it resolved");
+    assert!(zones::finality(&g, ms[0]), "with its finality counter");
+}
+
+#[test]
+fn lurrus_never_casts_a_reanimation_spell_through_the_ai_path() {
+    // `cast_card` has no reanimation path for a permanent Rean card: cast that way it would be an enchantment that does nothing
+    let mut g = game();
+    perm(&mut g, P0, LURRUS);
+    let anim = grave(&mut g, P0, "Animate Dead");
+    lands(&mut g, P0, "Swamp", 2, false);
+    let w = one_way(&g, anim);
+    assert!(!gycast::ai_cast(&mut g, P0, anim, &w).unwrap(), "refused");
+    assert!(in_gy(&g, P0, anim), "still in the graveyard");
+    assert!(!options(&mut g, P0).iter().any(|o| o.label.contains("Animate Dead")), "not offered");
+}
+
+#[test]
+fn the_card_flashback_pays_thalias_tax() {
+    // Flashback (the card): the AI recasts the best affordable instant or sorcery from its graveyard at its mana cost
+    for taxed in [false, true] {
+        let mut g = game();
+        let bs = grave(&mut g, P0, "Brainstorm");
+        lands(&mut g, P0, "Island", 1, false);
+        if taxed {
+            perm(&mut g, P1, "Thalia, Guardian of Thraben");
+        }
+        cast::flashback_grant(&mut g, P0).unwrap();
+        settle(&mut g);
+        assert_eq!(in_exile(&g, P0, bs), !taxed, "taxed = {taxed}: {{1}}{{U}} with Thalia can't be paid with one Island");
+        assert_eq!(in_gy(&g, P0, bs), taxed);
+    }
+}

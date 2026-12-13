@@ -252,5 +252,169 @@ fn dralnu_gives_an_instant_or_sorcery_flashback_this_turn_and_it_is_cast_for_its
     assert!(gycast::ai_cast_gyp(&mut g, P0, ex).unwrap());
     settle(&mut g);
     assert!(in_exile(&g, P0, ex), "a flashback cast is exiled");
-    assert_eq!(g.player(P2).life, 40 - 9, "X = 9 from nine lands");
+    // {T} costs no mana, and Dralnu is no cost reducer: nine Swamps pay {B}{B} and X = 7
+    assert_eq!(g.player(P2).life, 40 - 7, "nine Swamps pay BB plus X = 7");
+    assert_eq!(g.player(P0).lands.iter().filter(|&&l| g.perm(l).tapped).count(), 9);
+}
+
+// ------------------------------------------------------------------ the adversarial review of P2b (findings 2-8, 10)
+
+/// finding 2: the cast Emet-Selch's trigger authorizes spends Emet-Selch's use, even when a Strip or a Vohar permission
+/// covers the card too
+#[test]
+fn emet_spends_its_use_even_when_the_card_is_the_strip_top_or_granted_by_vohar() {
+    for strip in [true, false] {
+        let mut g = drain_table(5);
+        let emet = perm(&mut g, P0, EMET);
+        let ex = grave(&mut g, P0, EXSANGUINATE);
+        if strip {
+            g.player_mut(P0).strip_turn = Some(g.turn_stamp());
+        } else {
+            g.player_mut(P0).gy_grant = Some((g.turn_stamp(), vec![ex]));
+        }
+        life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+        settle(&mut g);
+        assert!(in_exile(&g, P0, ex), "the trigger actually cast it (strip: {strip})");
+        assert!(gycast::used_this_turn(&g, emet), "and spent Emet-Selch's use (strip: {strip})");
+    }
+}
+
+/// finding 3: Bösium Strip's permission ends with the turn, also before a consecutive extra turn (the same stamp)
+#[test]
+fn strip_permission_expires_before_a_consecutive_extra_turn() {
+    use sim_core::engine::turn;
+    let mut g = game();
+    let ritual = grave(&mut g, P0, "Dark Ritual");
+    g.player_mut(P0).strip_turn = Some(g.turn_stamp());
+    assert!(!gycast::ways(&g, P0, ritual).is_empty());
+    let stamp = g.turn_stamp();
+    g.step = Step::Start;
+    turn::step_start(&mut g, P0).unwrap();
+    assert_eq!(g.turn_stamp(), stamp, "the stamp of a consecutive extra turn is the same");
+    assert_eq!(g.player(P0).strip_turn, None);
+    assert!(gycast::ways(&g, P0, ritual).is_empty());
+}
+
+/// finding 4: a trigger already on the stack stays its first controller's when the Emet-Selch changes hands
+#[test]
+fn pending_emet_trigger_belongs_to_its_original_controller() {
+    use sim_core::engine::control::{self, Duration};
+    let mut g = drain_table(6);
+    let emet = perm(&mut g, P0, EMET);
+    let ex = grave(&mut g, P0, EXSANGUINATE);
+    g.resolving += 1;
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap(); // P1: 4 life
+    g.resolving -= 1;
+    assert_eq!(g.trig_queue.len(), 1);
+    assert!(control::gain_control(&mut g, P1, emet, Duration::EndOfTurn));
+    settle(&mut g);
+    // P0 no longer gets the reducer: six Swamps pay BB and X = 4, still lethal for P1 (4 life)
+    assert!(in_exile(&g, P0, ex), "the trigger resolved for P0");
+    assert!(gycast::used_this_turn(&g, emet));
+}
+
+/// finding 5: a flashback mark pays the flashback cost, so Cyclonic Rift is not overloaded with it (CR 118.9a)
+#[test]
+fn flashback_mark_does_not_authorize_an_overloaded_rift() {
+    let mut g = game();
+    let rift = grave(&mut g, P0, "Cyclonic Rift");
+    let a = perm(&mut g, P1, VOHAR);
+    let b = perm(&mut g, P1, DRALNU);
+    lands(&mut g, P0, "Island", 7, false);
+    g.player_mut(P0).fb_grant = Some((g.turn_stamp(), vec![rift]));
+    assert_eq!(gycast::gyp(&g, P0, rift), Some(Gyp::Mark));
+    let s = brain::Situation::new(&g, P0);
+    assert!(
+        !brain::wipe_options(&g, P0, &s, false).iter().any(|o| o.label.contains("Cyclonic Rift")),
+        "the overloaded wipe is not offered for a marked card"
+    );
+    assert!(!brain::cast_wipe(&mut g, P0, rift, None).unwrap(), "flashback cannot perform the overloaded wipe");
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+    assert!(in_gy(&g, P0, rift));
+}
+
+/// finding 6: Vohar's {2}, sacrifice is a sorcery-speed ability: not offered, and not carried out, outside a main phase
+#[test]
+fn vohar_sacrifice_is_not_offered_during_combat_or_end_step() {
+    for step in [Step::Combat, Step::End] {
+        let mut g = game();
+        perm(&mut g, P0, VOHAR);
+        grave(&mut g, P0, "Dark Ritual");
+        pool(&mut g, P0, &[('C', 2)]);
+        g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+        g.step = step;
+        assert!(opt_with(&mut g, P0, "Vohar: {2}").is_none(), "{step:?}");
+    }
+    // an option made in the first main phase is refused when the phase has moved on
+    let mut g = game();
+    let v = perm(&mut g, P0, VOHAR);
+    grave(&mut g, P0, "Dark Ritual");
+    pool(&mut g, P0, &[('C', 2)]);
+    g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+    let o = opt_with(&mut g, P0, "Vohar: {2}").expect("offered in a main phase");
+    g.step = Step::Combat;
+    assert!(!play(&mut g, P0, &o));
+    assert!(g.perm(v).on_bf, "not sacrificed");
+    assert_eq!(pool_total(&g, P0), 2, "no mana spent");
+}
+
+/// finding 7: a person's Vohar loot is an ability Rings of Brighthearth may copy
+#[test]
+fn vohar_loot_offers_the_rings_copy() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let mut g = game();
+    perm(&mut g, P0, VOHAR);
+    perm(&mut g, P0, "Rings of Brighthearth");
+    pool(&mut g, P0, &[('C', 2)]);
+    let asked = Arc::new(AtomicUsize::new(0));
+    let count = asked.clone();
+    g.humans.add(
+        P0,
+        Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if &*r.kind == "priority" {
+                return Answer::Action(json!({"do": "pass"}));
+            }
+            if r.prompt.starts_with("Rings of Brighthearth: pay {2} to copy") {
+                count.fetch_add(1, Ordering::SeqCst);
+                return Answer::Yes;
+            }
+            if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+        })),
+    );
+    let before = g.player(P0).library.len();
+    let o = opt_with(&mut g, P0, "Vohar: loot").unwrap();
+    assert!(play(&mut g, P0, &o));
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+    assert_eq!(g.player(P0).library.len(), before - 2, "two loot resolutions");
+    assert!(g.trig_copies.is_empty());
+}
+
+/// finding 8: a discarded copy counts although another copy of the card stays in the hand
+#[test]
+fn vohar_detects_a_discard_even_when_another_copy_remains_in_hand() {
+    let mut g = game();
+    perm(&mut g, P0, VOHAR);
+    let c = hand(&mut g, P0, &["Dark Ritual"])[0];
+    let second = take(&mut g, P0, "Dark Ritual");
+    assert_eq!(c, second, "two copies of a card are one id");
+    g.player_mut(P0).library.push(second);
+    let o = opt_with(&mut g, P0, "Vohar: loot").unwrap();
+    assert!(play(&mut g, P0, &o));
+    assert_eq!(g.player(P0).hand.iter().filter(|&&x| x == c).count(), 1);
+    assert_eq!(g.player(P0).gy.iter().filter(|&&x| x == c).count(), 1);
+    assert_eq!((g.player(P1).life, g.player(P2).life, g.player(P0).life), (39, 39, 41));
+}
+
+/// finding 10: Bösium Strip's ability has no condition on the top card: a person may activate it with a land on top
+#[test]
+fn a_person_can_activate_strip_with_a_nonspell_on_top() {
+    let mut g = game();
+    let strip = perm(&mut g, P0, STRIP);
+    grave(&mut g, P0, "Island");
+    pool(&mut g, P0, &[('C', 3)]);
+    g.humans.add(P0, Arc::new(ScriptHuman::new(vec![])));
+    let o = opt_with(&mut g, P0, "Bösium Strip").expect("no restriction on the current top card");
+    assert!(play(&mut g, P0, &o));
+    assert!(g.perm(strip).tapped);
+    assert_eq!(g.player(P0).strip_turn, Some(g.turn_stamp()));
 }
