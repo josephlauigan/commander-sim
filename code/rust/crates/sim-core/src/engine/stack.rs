@@ -9,6 +9,7 @@
 
 use crate::ai;
 use crate::engine::altcost;
+use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
@@ -19,6 +20,7 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
+use crate::impls::gy_casters;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
@@ -2211,6 +2213,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
+        && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
+        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
     {
         return Ok(()); // nothing to respond with
     }
@@ -2227,9 +2231,7 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         if t.controller != q || t.imp < 6.0 {
             return Ok(());
         }
-        if let Some(ctr) = pick_counter(g, q, c) {
-            cast_counter_spell(g, q, ctr, top_id)?;
-        }
+        answer_with_counter(g, q, c, None, top_id)?;
         return Ok(());
     }
     let imp = imp_seen_by(g, q, &top);
@@ -2237,12 +2239,11 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if val <= 0.0 && top.aff.is_empty() {
         return Ok(());
     }
-    let nc = hand.iter().filter(|&&x| g.db.get(x).tag(Tag::Ctr)).count() + usize::from(counter_on_top(g, q).is_some());
-    let key = g.player(q).key;
-    let mut thr = match g.settings.counter_threshold(key) {
-        Some(t) => t as f64,
-        None => ai::counter_threshold(g, q, g.settings.cthresh_default as f64),
-    };
+    let nc = hand.iter().filter(|&&x| g.db.get(x).tag(Tag::Ctr)).count()
+        + usize::from(counter_on_top(g, q).is_some())
+        + gycast::gy_counters(g, q).len()
+        + usize::from(gy_casters::strip_counter(g, q).is_some());
+    let mut thr = ai_counter_threshold(g, q);
     if nc == 0 {
         return Ok(());
     }
@@ -2301,8 +2302,39 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         }
         return Ok(());
     }
+    answer_with_counter(g, q, c, only, top_id)
+}
+
+/// the importance a spell needs before q counters it: the table's setting for q's deck, else the default lowered for decks built
+/// around counterspells
+pub fn ai_counter_threshold(g: &Game, q: PlayerId) -> f64 {
+    match g.settings.counter_threshold(g.player(q).key) {
+        Some(t) => t as f64,
+        None => ai::counter_threshold(g, q, g.settings.cthresh_default as f64),
+    }
+}
+
+/// q has decided to counter the spell c on the stack (item `top_id`): the counterspell it would cast now, from its hand, the
+/// top of its library or its graveyard. --- gycast P2c: with none, a Bösium Strip that turns the counterspell on top of its
+/// graveyard into a castable card ({3} and the tap, at instant speed) is activated first, when the mana pays for both and the
+/// counterspell would then be cast
+fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>, top_id: u32) -> Res {
     if let Some(ctr) = pick_counter_only(g, q, c, only) {
         cast_counter_spell(g, q, ctr, top_id)?;
+        return Ok(());
+    }
+    let Some((m, ctr)) = gy_casters::strip_counter(g, q).filter(|_| only.is_none()) else { return Ok(()) };
+    let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+    let pays = can_pay(g, q, cg + 3, &cp, false) || counter_alt_label(g, q, ctr, Some(c)).is_some();
+    let name = g.db.get(ctr).name.to_string();
+    // (weighed as if the Strip had been activated: the counterspell is the card it would be cast from the graveyard)
+    if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
+        if gy_casters::strip_activate(g, m, q)?
+            && item(g, top_id).is_some()
+            && let Some(ctr) = pick_counter_only(g, q, c, None)
+        {
+            cast_counter_spell(g, q, ctr, top_id)?;
+        }
     }
     Ok(())
 }
@@ -2353,6 +2385,15 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
 /// (generic, pips) a counterspell costs against this spell (Brush Off: {1}{U} against an instant or sorcery;
 /// Wizard's Retort: {1} less while q controls a Wizard)
 pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
+    let (gn, pips) = counter_cost_base(g, ctr, spell, q);
+    // --- gycast P2c: a counterspell cast from its caster's graveyard gets Emet-Selch's {2} (it is still there as it is priced)
+    match q {
+        Some(q) => (gn.saturating_sub(gycast::emet_off(g, q, ctr)), pips),
+        None => (gn, pips),
+    }
+}
+
+fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
     let d = g.db.get(ctr);
     if d.tag(Tag::Brushoff) && spell.is_some_and(|s| g.db.get(s).instant || g.db.get(s).sorcery) {
         return (1, "U".into());
@@ -2417,8 +2458,17 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
     let top = counter_on_top(g, q);
     let mut loose = false; // best is a pitch (Force of Will) or alternative-cost pick: any counter paid in mana beats it
     let cheaper = |best: Option<CardId>, ctr: CardId| best.is_none_or(|b| g.db.get(ctr).cmc < g.db.get(b).cmc);
-    for &ctr in g.player(q).hand.iter().chain(top.iter()) {
-        let zone = if g.player(q).hand.contains(&ctr) { "hand" } else { "lib" };
+    // --- gycast P2c: the counterspells the graveyard lets q cast come first (a tie in mana value goes to the card that is not
+    // taken out of the hand)
+    let gy = gycast::gy_counters(g, q);
+    let cands: Vec<CardId> = gy.iter().map(|x| x.0).chain(g.player(q).hand.iter().copied()).chain(top).collect();
+    for &ctr in &cands {
+        let gp = gy.iter().find(|x| x.0 == ctr).map(|x| &x.1);
+        let zone = match gp {
+            Some(gp) => gycast::gyp_zone(gp),
+            None if g.player(q).hand.contains(&ctr) => "hand",
+            None => "lib",
+        };
         let d = g.db.get(ctr);
         if only.is_some_and(|n| &*d.name != n) {
             continue;
@@ -2448,6 +2498,15 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         }
         // the free modes pay the cost increases (Defense Grid) in mana: `altcost::tax`, 0 when nothing taxes spells
         let taxed_ok = altcost::tax_payable(g, q, ctr);
+        if gp.is_some_and(gycast::counter_mana_only) {
+            // a flashback mark: the mana cost only, no alternative cost
+            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+                best = Some(ctr);
+                loose = false;
+            }
+            continue;
+        }
         if t.has(Tag::Fierce) && commander_out(g, q) && taxed_ok {
             return Some(ctr); // Fierce Guardianship: free with your commander out
         }
@@ -2583,15 +2642,25 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
 
 /// pay counterspell ctr's cost (or its alternative cost) against spell; true if paid
 pub fn pay_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Res<bool> {
+    pay_counter_mode(g, q, ctr, spell, false)
+}
+
+/// `pay_counter`; `mana_only`: the card's mana cost and no alternative cost (a counterspell cast from the graveyard with the
+/// flashback a mark gave it)
+pub fn pay_counter_mode(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
     let prev = g.pay_for.replace(ctr);
-    let result = pay_counter_inner(g, q, ctr, spell);
+    let result = pay_counter_inner(g, q, ctr, spell, mana_only);
     g.pay_for = prev;
     result
 }
 
-fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -> Res<bool> {
+fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId>, mana_only: bool) -> Res<bool> {
     if g.free_counter {
         return Ok(true); // practice mode: paid from the person's pool
+    }
+    if mana_only {
+        let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
+        return crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
@@ -2668,7 +2737,7 @@ pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u
             g.player(q).name,
             g.db.get(ctr).name
         );
-        let r = cast_counter_spell_from_hand(g, q, ctr, target, also);
+        let r = cast_counter_spell_core(g, q, ctr, target, also, None);
         if !matches!(r, Ok(true))
             && let Some(i) = g.player(q).hand.iter().position(|&x| x == ctr)
         {
@@ -2677,21 +2746,59 @@ pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u
         }
         return r;
     }
-    cast_counter_spell_from_hand(g, q, ctr, target, also)
+    // --- gycast P2c: a counterspell the graveyard lets q cast (`gycast::counter_permission`)
+    let gp = if g.player(q).hand.contains(&ctr) { None } else { gycast::counter_permission(g, q, ctr) };
+    cast_counter_spell_core(g, q, ctr, target, also, gp)
 }
 
-fn cast_counter_spell_from_hand(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[CardId]) -> Res<bool> {
+/// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
+/// under permission `gp`. A graveyard cast pays the card's cost while it is still in the graveyard (Emet-Selch's {2} is read
+/// there), writes what the way carries (the once-each-turn stamp, exile instead) into the spell's `Ctx`, and sends the card
+/// to exile where it would reach the graveyard: when it resolves, and when it is countered (unless the counter sends it
+/// elsewhere, `cast::countered_to_zone`)
+fn cast_counter_spell_core(
+    g: &mut Game,
+    q: PlayerId,
+    ctr: CardId,
+    target: u32,
+    also: &[CardId],
+    gp: Option<gycast::Gyp>,
+) -> Res<bool> {
     let Some(t) = item(g, target).cloned() else { return Ok(false) };
-    if !g.player(q).hand.contains(&ctr) {
+    if gp.is_none() && !g.player(q).hand.contains(&ctr) {
         return Ok(false);
     }
-    if !pay_counter(g, q, ctr, t.card)? {
+    if gp.is_some() && !g.player(q).gy.contains(&ctr) {
+        return Ok(false);
+    }
+    if !pay_counter_mode(g, q, ctr, t.card, gp.as_ref().is_some_and(gycast::counter_mana_only))? {
         return Ok(false);
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
+    let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    let zone = match &gp {
+        None => "hand",
+        Some(gp) => {
+            let st = g.turn_stamp();
+            let pl = g.player_mut(q);
+            let i = pl.gy.iter().position(|&c| c == ctr).unwrap();
+            pl.gy.remove(i);
+            pl.gy_left = Some(st); // Living History
+            ctx.gy_exile = true;
+            if let gycast::Gyp::Way(w) = gp {
+                gycast::commit(w, &mut ctx);
+                crate::impls::snapcaster::forget(g, q, ctr); // a new object: no mark, no Vohar grant left for it
+            }
+            gycast::spend(g, &ctx);
+            gycast::gyp_zone(gp)
+        }
+    };
+    if gp.is_none() {
+        let pl = g.player_mut(q);
+        let i = pl.hand.iter().position(|&c| c == ctr).unwrap();
+        pl.hand.remove(i);
+    }
     let pl = g.player_mut(q);
-    let i = pl.hand.iter().position(|&c| c == ctr).unwrap();
-    pl.hand.remove(i);
     pl.spells_this_turn += 1;
     pl.stat("counters_cast", 1);
     pl.cast_names.insert(ctr);
@@ -2704,16 +2811,7 @@ fn cast_counter_spell_from_hand(g: &mut Game, q: PlayerId, ctr: CardId, target: 
     );
     on_cast(g, q, ctr)?;
     let name = g.db.get(ctr).name.to_string();
-    let it = new_item(
-        g,
-        q,
-        Some(ctr),
-        Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() },
-        "hand",
-        t.imp.max(6.0),
-        StackKind::Spell,
-        name,
-    );
+    let it = new_item(g, q, Some(ctr), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
     let out = stack_window_item(g, q, it)?; // --- card-models-2: its target may have been changed (Redirect Lightning)
     if !out.countered {
         if spree {
@@ -2724,7 +2822,9 @@ fn cast_counter_spell_from_hand(g: &mut Game, q: PlayerId, ctr: CardId, target: 
         let chosen =
             (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.cards[..]);
         resolve_counter_x(g, q, ctr, target, chosen)?;
-        if g.db.get(ctr).creature {
+        if gp.is_some() {
+            g.player_mut(q).exile.push(ctr); // exiled instead of the graveyard (an instant or sorcery, never a creature)
+        } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
             g.skip_etb = &*g.db.get(ctr).name == "Venser, Shaper Savant";
             let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
@@ -2733,6 +2833,8 @@ fn cast_counter_spell_from_hand(g: &mut Game, q: PlayerId, ctr: CardId, target: 
         } else {
             g.player_mut(q).gy.push(ctr);
         }
+    } else if gp.is_some() {
+        crate::engine::cast::countered_to_zone(g, q, ctr, zone, &ctx, out.countered_by)?; // exile, or where the counter sends it
     } else {
         g.player_mut(q).gy.push(ctr);
     }
@@ -2905,7 +3007,11 @@ pub fn settle_stack(g: &mut Game) -> Res {
                 x.countered = true;
                 x.countered_by = Some(c);
             }
-            g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+            if it.ctx.gy_exile || it.zone == "gy" {
+                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c); // --- gycast P2c: a counterspell cast from the graveyard
+            } else {
+                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+            }
             continue;
         }
         if g.db.get(c).perm && !it.generic {
@@ -2979,7 +3085,24 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
     let from_top = !g.player(q).hand.contains(&ctr);
     if from_top {
         if counter_on_top(g, q) != Some(ctr) {
-            return Ok(false);
+            // --- gycast P2c: a counterspell cast from the graveyard (exiled instead of reaching it)
+            let Some(gp) = gycast::counter_permission(g, q, ctr) else { return Ok(false) };
+            if !pay_counter_mode(g, q, ctr, spell, gycast::counter_mana_only(&gp))? {
+                return Ok(false);
+            }
+            let pl = g.player_mut(q);
+            let Some(i) = pl.gy.iter().position(|&c| c == ctr) else { return Ok(false) };
+            pl.gy.remove(i);
+            pl.exile.push(ctr);
+            if let gycast::Gyp::Way(w) = &gp {
+                gycast::spend(g, &Ctx { gy_once: w.once, ..Ctx::default() });
+            }
+            g.player_mut(q).spells_this_turn += 1;
+            on_cast(g, q, ctr)?;
+            let pl = g.player_mut(q);
+            pl.stat("counters_cast", 1);
+            pl.cast_names.insert(ctr);
+            return Ok(true);
         }
         g.player_mut(q).library.pop();
         g.player_mut(q).hand.push(ctr);

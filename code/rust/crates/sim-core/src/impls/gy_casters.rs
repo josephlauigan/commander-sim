@@ -38,7 +38,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::partials::at_once;
 use crate::state::{DataKey, Game, Val};
 
-const EMET: &str = "Emet-Selch of the Third Seat";
+pub const EMET: &str = "Emet-Selch of the Third Seat";
 pub const STRIP: &str = "Bösium Strip";
 const VOHAR: &str = "Vohar, Vodalian Desecrator";
 const DRALNU: &str = "Dralnu, Lich Lord";
@@ -105,6 +105,9 @@ fn emet_resolve(g: &mut Game, src: Src) -> Res {
     if crate::human::is_human(g, o) {
         return emet_person(g, src, o, cands(g));
     }
+    if emet_counter(g, o, src)? {
+        return Ok(()); // --- gycast P2c: a counterspell from the graveyard at the spell this life loss came from
+    }
     let mut best: Option<(f64, CardId, Action)> = None;
     for c in cands(g) {
         if best.as_ref().is_some_and(|b| b.1 == c) {
@@ -128,7 +131,15 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     use crate::human::{choices, mana};
     let ok: Vec<CardId> = cands
         .into_iter()
-        .filter(|&c| gycast::with_now(g, o, c, Some(src), |g| crate::human::legal::check_cast_gy(g, o, c).is_none()))
+        .filter(|&c| {
+            gycast::with_now(g, o, c, Some(src), |g| {
+                if g.db.get(c).tag(crate::tag::Tag::Ctr) {
+                    emet_counter_ok(g, o, c) // --- gycast P2c: a counterspell needs a spell to counter, and mana it can tap
+                } else {
+                    crate::human::legal::check_cast_gy(g, o, c).is_none()
+                }
+            })
+        })
         .collect();
     if ok.is_empty() {
         crate::glog!(g, "    {} has no instant or sorcery card in the graveyard it can cast now", g.player(o).name);
@@ -138,6 +149,9 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     let prompt = "Emet-Selch of the Third Seat: cast an instant or sorcery card from your graveyard (exiled afterwards)?";
     let Some(k) = choices::choose(g, o, "choose", prompt, &labels, Some("decline"), None)? else { return Ok(()) };
     let c = ok[k];
+    if g.db.get(c).tag(crate::tag::Tag::Ctr) {
+        return emet_person_counter(g, src, o, c);
+    }
     gycast::with_now(g, o, c, Some(src), |g| {
         // X: the most the sources can pay for, asked before the mana is tapped (the cast then asks again of what is in the pool)
         let per = g.db.get(c).xcount as i32;
@@ -167,6 +181,65 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
         }
         Ok(())
     })
+}
+
+/// --- gycast P2c: can the person cast counterspell c under the trigger: a spell on the stack it can counter, and its cost payable
+/// from what they can tap (an alternative cost when it is not; the cast checks the rest)
+fn emet_counter_ok(g: &Game, o: PlayerId, c: CardId) -> bool {
+    use crate::engine::stack;
+    crate::human::human::counter_cands(g, o, c).iter().filter_map(|it| it.card).any(|sc| {
+        let (gn, pips) = stack::counter_cost(g, c, Some(sc), Some(o));
+        stack::counter_alt_label(g, o, c, Some(sc)).is_some()
+            || crate::human::mana::can_tap_to_pay(g, o, gn, &pips)
+            || crate::human::legal::check_counter(g, o, c, sc).is_none()
+    })
+}
+
+/// --- gycast P2c: a person casts the counterspell they chose under Emet-Selch's trigger: the mana for its cost against the first
+/// spell it can counter (less {2}) is tapped, then the cast is the one a counterspell from the hand makes (`human::human`:
+/// which spell, how to pay, an alternative cost when the mana is short); a refusal keeps the permission unused
+fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
+    gycast::with_now(g, o, c, Some(src), |g| {
+        let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
+        let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o));
+        crate::human::mana::tap_to_pay(g, o, gn, &pips)?;
+        if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
+            crate::glog!(g, "    {}", why);
+        }
+        Ok(())
+    })
+}
+
+/// --- gycast P2c: the AI's counterspell under Emet-Selch's trigger. The trigger is off the stack when it resolves, so a spell
+/// still there is the one an opponent's life payment came with (Force of Will, a Phyrexian cost): the topmost spell of an
+/// opponent that is worth countering (its importance to this seat at least the seat's counter threshold) and that a graveyard
+/// counterspell can answer, cast with the permission set. True if it was cast. PROVISIONAL (no look-ahead, no roll)
+fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
+    use crate::engine::stack;
+    let Some(top) = g
+        .stack
+        .iter()
+        .rev()
+        .find(|it| it.kind == crate::state::StackKind::Spell && it.controller != o && it.card.is_some() && !it.countered)
+        .cloned()
+    else {
+        return Ok(false);
+    };
+    let spell = top.card.unwrap();
+    if !stack::counterable(g, &top) || stack::value_seen_by(g, o, &top) < stack::ai_counter_threshold(g, o) {
+        return Ok(false);
+    }
+    for c in gycast::spell_cards(g, o) {
+        if !g.db.get(c).tag(crate::tag::Tag::Ctr) {
+            continue;
+        }
+        let name = g.db.get(c).name.to_string();
+        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_only(g, o, spell, Some(&name))) == Some(c) {
+            crate::glog!(g, "    {} counters {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(spell).name);
+            return gycast::with_now(g, o, c, Some(src), |g| stack::cast_counter_spell(g, o, c, top.id));
+        }
+    }
+    Ok(false)
 }
 
 // ------------------------------------------------------------------ Lurrus and Noctis (the AI's options)
@@ -505,6 +578,29 @@ fn strip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 fn can_tap_perm(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     x.on_bf && !x.phased && !x.tapped
+}
+
+/// --- gycast P2c: p's Bösium Strip that can be activated now ({3} payable, untapped, abilities on, not yet activated this turn) and
+/// the counterspell on top of the graveyard it would turn into a castable card: the AI activates it in response to a spell
+pub fn strip_counter(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
+    let pl = g.player(p);
+    if pl.strip_turn == Some(g.turn_stamp()) || pl.gy.is_empty() {
+        return None;
+    }
+    let top = *pl.gy.last()?;
+    let d = g.db.get(top);
+    if !(d.instant || d.sorcery) || !d.tag(crate::tag::Tag::Ctr) || !can_pay(g, p, 3, "", false) {
+        return None;
+    }
+    let m = gycast::sources(g, p, STRIP)
+        .into_iter()
+        .find(|&m| can_tap_perm(g, m) && !crate::cardcode::ability_locked(g, m, p))?;
+    Some((m, top))
+}
+
+/// --- gycast P2c: the AI's activation of the Strip in response (its {3} and tap)
+pub fn strip_activate(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
+    strip_go(g, src, p, 0)
 }
 
 fn strip_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {

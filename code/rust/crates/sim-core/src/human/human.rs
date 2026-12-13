@@ -285,6 +285,9 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     if engine::stack::counter_on_top(g, q).is_some_and(|c| g.db.get(c).cmc <= have) {
         return true; // a counterspell on top of the library under a Mystic Forge
     }
+    if engine::gycast::gy_counters(g, q).iter().any(|(c, _)| g.db.get(*c).cmc <= have) {
+        return true; // --- gycast P2c: a counterspell the graveyard lets you cast (a mark, Vohar, the Strip, Yawgmoth's Will)
+    }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
         (legal::instant_speed(g, q, c)
@@ -444,11 +447,11 @@ pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 /// the spell on the stack counterspell c is cast at: the only one it can counter, or the one the person picks. Err: why
 /// there is none (or they cancelled). Mindbreak Trap ("exile any number of target spells") also asks which further
 /// spells to exile, any of the others on the stack, theirs included: the third part is those spells' cards
-fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+/// the spells on the stack counterspell c could be cast at (newest first)
+pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
     let many = g.stack.len() > 1;
     let trap = card_name(g, c) == "Mindbreak Trap";
-    let cands: Vec<&StackItem> = g
-        .stack
+    g.stack
         .iter()
         .rev()
         .filter(|it| it.controller != q || many || trap)
@@ -459,7 +462,12 @@ fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, Card
             let ok = !trap || exile;
             ok && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc)) && (stack::counterable(g, it) || exile)
         })
-        .collect();
+        .collect()
+}
+
+fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+    let trap = card_name(g, c) == "Mindbreak Trap";
+    let cands = counter_cands(g, q, c);
     if cands.is_empty() {
         return Ok(Err(format!("{} can't counter anything on the stack.", card_name(g, c))));
     }
@@ -538,7 +546,10 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     }
     let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
     let can_mana = mana::card_cost_problem(g, q, c, gn, &pips).is_none();
-    let alt = stack::counter_alt_label(g, q, c, Some(spell));
+    // --- gycast P2c: under a flashback mark only the mana cost
+    let mana_only = !g.player(q).hand.contains(&c)
+        && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
+    let alt = if mana_only { None } else { stack::counter_alt_label(g, q, c, Some(spell)) };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
     let pact = g.db.get(c).tag(Tag::Pact);
@@ -734,6 +745,9 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         }
         if let Some(why) = legal::check_cast_gy(g, p, c) {
             return Ok(Some(why));
+        }
+        if g.db.get(c).tag(Tag::Ctr) {
+            return cast_counterspell(g, p, c); // --- gycast P2c: a counterspell cast from the graveyard at a spell
         }
         if cards::gy_override(g, c) {
             return cards::cast_from_gy(g, p, c); // graveyard casts the card code keeps for you

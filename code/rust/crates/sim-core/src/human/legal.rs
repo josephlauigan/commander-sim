@@ -494,7 +494,9 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
 /// can p counter `spell` (on the stack) with ctr from hand now?
 pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Option<String> {
     let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
-    if !g.player(p).hand.contains(&ctr) && !top {
+    // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
+    let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
+    if !g.player(p).hand.contains(&ctr) && !top && gp.is_none() {
         return Some(format!("{} isn't in your hand.", nm(g, ctr)));
     }
     if !g.db.get(ctr).tag(Tag::Ctr) {
@@ -506,15 +508,21 @@ pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Optio
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if g.cast_checks() && !cast::castable(g, p, ctr, if top { "lib" } else { "hand" }) {
+    let zone = match &gp {
+        Some(gp) => engine::gycast::gyp_zone(gp),
+        None if top => "lib",
+        None => "hand",
+    };
+    if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = mana::card_cost_problem(g, p, ctr, gn, &pips);
+    let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
     match problem {
         None => None,
         // every alternative the person's payment offers (Force of Will's pitch, Pact, Mindbreak Trap's {0} ...)
-        Some(_) if engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
+        Some(_) if !mana_only && engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
         Some(why) => Some(format!("Can't cast {}. {why}", nm(g, ctr))),
     }
 }
@@ -634,10 +642,24 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };
     if g.db.get(c).tag(Tag::Ctr) {
-        // named limit: a counterspell given flashback is never cast as a counter (counters are cast from the hand only)
-        return Some(format!(
-            "{name} counters a spell: casting it from the graveyard as a counter is not supported (counters are cast from the hand only)."
-        ));
+        // --- gycast P2c: a counterspell is cast from the graveyard at a spell on the stack (`human::cast_counterspell`)
+        if name == super::confluence::NAME {
+            return Some(format!(
+                "{name} counters a spell: its modes are not supported from the graveyard (casting it as a counter needs the hand)."
+            ));
+        }
+        let cands: Vec<CardId> = super::human::counter_cands(g, p, c).iter().filter_map(|it| it.card).collect();
+        if cands.is_empty() {
+            return Some(format!("{name} counters a spell: there is no spell on the stack it can counter."));
+        }
+        let mut first = None;
+        for sc in cands {
+            match check_counter(g, p, c, sc) {
+                None => return None,
+                Some(why) => first = first.or(Some(why)),
+            }
+        }
+        return first;
     }
     if !instant_speed(g, p, c)
         && !engine::gycast::emet_now(g, p, c) // --- gycast: Emet-Selch's trigger ignores type timing

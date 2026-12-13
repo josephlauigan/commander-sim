@@ -299,3 +299,140 @@ fn lurrus_reduced_x_spell_can_choose_x_one_without_any_mana() {
     assert_eq!(g.perm(ms[0]).plus, 1, "one +1/+1 counter");
     assert_eq!(pool_total(&g, P0), 0);
 }
+
+// ------------------------------------------------------------------ P2c: counterspells cast from the graveyard (a person's prompts)
+
+/// a spell of p's on the stack, as a cast would leave it (out of the hand), for a person to answer or a trigger to find
+fn put_on_stack(g: &mut Game, p: sim_core::ids::PlayerId, name: &str) -> (u32, CardId) {
+    use sim_core::state::{Ctx, StackItem, StackKind};
+    let c = hand(g, p, &[name])[0];
+    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
+    g.player_mut(p).hand.remove(i);
+    let id = g.stack_pushes + 1;
+    g.stack_pushes = id;
+    g.stack.push(StackItem {
+        id,
+        controller: p,
+        card: Some(c),
+        ctx: Ctx::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: name.to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    (id, c)
+}
+
+/// P0 is a person who answers the first priority request with `action` and passes after it; every other prompt takes the first choice
+fn answers_with(g: &mut Game, action: serde_json::Value) -> Arc<ScriptHuman> {
+    let first = Mutex::new(Some(action));
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if &*r.kind == "priority" {
+            return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h.clone());
+    h
+}
+
+/// P1 casts the spell `name` (the AI's own cast, through the stack window): the person answers it
+fn p1_casts(g: &mut Game, name: &str) -> CardId {
+    g.player_mut(P1).hand.clear();
+    let c = hand(g, P1, &[name])[0];
+    g.active = Some(P1);
+    sim_core::engine::cast::cast_card(g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    c
+}
+
+#[test]
+fn a_person_casts_a_marked_counterspell_at_an_opponents_spell_and_it_is_exiled() {
+    let mut g = game();
+    let c = grave(&mut g, "Counterspell");
+    let st = g.turn_stamp();
+    g.player_mut(P0).fb_grant = Some((st, vec![c])); // Snapcaster Mage's mark
+    pool(&mut g, P0, &[('U', 2)]);
+    let h = answers_with(&mut g, json!({"do": "cast", "zone": "gy", "card": 0}));
+    let ring = p1_casts(&mut g, "Sol Ring");
+    assert!(!has_perm(&g, P1, "Sol Ring"), "countered; told {:?}", told(&h));
+    assert!(g.player(P1).gy.contains(&ring), "a countered spell goes to its owner's graveyard");
+    assert!(g.player(P0).exile.contains(&c) && !g.player(P0).gy.contains(&c), "flashback: exiled");
+    assert_eq!(pool_total(&g, P0), 0, "{{U}}{{U}} paid");
+}
+
+#[test]
+fn a_person_casts_memory_lapse_under_vohars_grant_and_the_spell_goes_on_top_of_its_owners_library() {
+    let mut g = game();
+    let lapse = grave(&mut g, "Memory Lapse");
+    let st = g.turn_stamp();
+    g.player_mut(P0).gy_grant = Some((st, vec![lapse]));
+    pool(&mut g, P0, &[('U', 1), ('C', 1)]);
+    let h = answers_with(&mut g, json!({"do": "cast", "zone": "gy", "card": 0}));
+    let ring = p1_casts(&mut g, "Sol Ring");
+    assert!(!has_perm(&g, P1, "Sol Ring"), "countered; told {:?}", told(&h));
+    assert_eq!(g.player(P1).library.last(), Some(&ring), "on top of its owner's library, not the graveyard");
+    assert!(!g.player(P1).gy.contains(&ring));
+    assert!(g.player(P0).exile.contains(&lapse), "Vohar's grant exiles the spell");
+}
+
+#[test]
+fn a_person_pays_force_of_wills_pitch_for_a_counterspell_the_strip_lets_them_cast_but_not_a_mark() {
+    let mut g = game();
+    let fow = grave(&mut g, "Force of Will");
+    let brain = hand(&mut g, P0, &["Brainstorm"])[0];
+    // a flashback mark pays {3}{U}{U} only: refused with no mana (the stack is checked below)
+    let st = g.turn_stamp();
+    g.player_mut(P0).fb_grant = Some((st, vec![fow]));
+    put_on_stack(&mut g, P1, "Sol Ring");
+    let why = legal::check_cast_gy(&g, P0, fow).expect("no pitch under flashback");
+    assert!(why.contains("Can't cast"), "{why}");
+    // the Strip's top card is cast, not flashed back: the pitch is open
+    g.player_mut(P0).fb_grant = None;
+    g.player_mut(P0).strip_turn = Some(st);
+    assert_eq!(legal::check_cast_gy(&g, P0, fow), None);
+    g.stack.clear();
+    let life = g.player(P0).life;
+    let h = answers_with(&mut g, json!({"do": "cast", "zone": "gy", "card": 0}));
+    let ring = p1_casts(&mut g, "Sol Ring");
+    assert!(g.player(P1).gy.contains(&ring), "countered; told {:?}", told(&h));
+    assert_eq!(g.player(P0).life, life - 1, "1 life");
+    assert!(g.player(P0).exile.contains(&brain) && g.player(P0).exile.contains(&fow));
+}
+
+#[test]
+fn a_person_is_told_why_a_graveyard_counterspell_is_refused() {
+    let mut g = game();
+    let negate = grave(&mut g, "Negate"); // noncreature spells only
+    let st = g.turn_stamp();
+    g.player_mut(P0).strip_turn = Some(st);
+    pool(&mut g, P0, &[('U', 1), ('C', 1)]);
+    let why = legal::check_cast_gy(&g, P0, negate).expect("nothing to counter");
+    assert!(why.contains("counters a spell") && why.contains("no spell on the stack"), "{why}");
+    put_on_stack(&mut g, P1, "Mulldrifter");
+    let why = legal::check_cast_gy(&g, P0, negate).expect("a creature spell");
+    assert!(why.contains("no spell on the stack it can counter"), "Negate can't counter a creature spell: {why}");
+    put_on_stack(&mut g, P1, "Lightning Bolt");
+    assert_eq!(legal::check_cast_gy(&g, P0, negate), None, "offered at the Bolt");
+}
+
+#[test]
+fn a_person_counters_the_spell_a_life_loss_came_with_through_emet_selchs_trigger() {
+    use sim_core::engine::{gycast, life};
+    let mut g = game3();
+    let emet = perm(&mut g, P0, EMET);
+    let ctr = grave(&mut g, "Counterspell");
+    lands(&mut g, P0, "Island", 2, false);
+    let (id, _) = put_on_stack(&mut g, P1, "Sol Ring");
+    let asked = emet_seat(&mut g, |_| Answer::Pick(0));
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1, "asked which card to cast");
+    assert!(g.stack.iter().find(|x| x.id == id).unwrap().countered, "the Sol Ring is countered");
+    assert!(g.player(P0).exile.contains(&ctr) && !g.player(P0).gy.contains(&ctr), "exiled instead of the graveyard");
+    assert!(gycast::used_this_turn(&g, emet));
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "{{U}}{{U}} tapped");
+}
