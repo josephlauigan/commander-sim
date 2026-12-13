@@ -10,7 +10,7 @@ use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
@@ -1472,26 +1472,42 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// the Pod's cost ({1}{G/P}) can be paid when creature m is the one sacrificed with it: m can still be tapped for mana,
+/// but a Priest of Yawgmoth's payment can't sacrifice it as well (one permanent pays one sacrifice cost)
+fn pod_payable_without(g: &mut Game, p: PlayerId, cost: u32, m: PermId) -> bool {
+    g.sac_reserved = Some(m);
+    let ok = can_pay_phyrexian(g, p, cost, "G", "G");
+    g.sac_reserved = None;
+    ok
+}
+
 /// sacrifice a creature for one with MV one higher, when it upgrades
 fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let x = g.perm(src);
-    if post.is_none()
-        || x.tapped
-        || x.sick
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1), "G", false)
-    {
+    // the AI's activation; a person activates it from the permanent's abilities and picks the fodder and the card
+    // (`human::abilities::birthing_pod`, D6)
+    if post.is_none() || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
+    // the Pod is a noncreature artifact: summoning sickness (CR 302.6) restricts only a creature's {T} ability
+    if g.perm(src).tapped || crate::engine::combat::tap_sick(g, src) {
+        return Ok(vec![]);
+    }
+    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1);
     let fod: Vec<PermId> = g
         .player(p)
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).token && g.perm(m).cd.is_some() && !g.perm(m).is_cmd)
+        .filter(|&m| {
+            g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased && g.perm(m).cd.is_some() && !g.perm(m).is_cmd
+        })
         .collect();
     let lib = searchable(g, p);
     let mut best: Option<(f64, PermId, CardId)> = None;
     for m in fod {
+        if !pod_payable_without(g, p, cost, m) {
+            continue; // the cost has to be payable when this creature is the one sacrificed (not also a Priest's fodder)
+        }
         let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
         let up: Vec<CardId> = lib
             .iter()
@@ -1521,10 +1537,23 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (m, c) = unpack(arg);
     let (m, c) = (PermId(m), CardId(c as u16));
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 1); // Forensic Gadgeteer: {1}{G/P} costs {G/P}
-    if !on(g, p, m) || !g.player(p).library.contains(&c) || g.perm(src).tapped || !can_pay(g, p, cost, "G", false) {
+    if !on(g, p, m)
+        || g.perm(m).phased
+        || !g.player(p).library.contains(&c)
+        || g.perm(src).tapped
+        || !pod_payable_without(g, p, cost, m)
+    {
         return Ok(false);
     }
-    pay(g, p, cost, "G", false)?;
+    // {1}{G/P}: the colour, or 2 life when it can't be paid and the life total allows it (the mana first, then the life).
+    // The creature sacrificed as part of the cost can pay mana (tapped) but is not also a Priest of Yawgmoth's sacrifice
+    // (an artifact creature is its fodder too: one permanent pays one sacrifice cost)
+    g.sac_reserved = Some(m);
+    let paid = pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod");
+    g.sac_reserved = None;
+    if paid?.is_none() || !on(g, p, m) {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     die(g, m, "sac")?;
     let label = format!("search for {}", g.db.get(c).name);

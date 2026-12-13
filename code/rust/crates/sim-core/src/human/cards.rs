@@ -2335,6 +2335,7 @@ pub fn cast_target(g: &Game, p: PlayerId, c: CardId) -> Res<CastTarget> {
     let prompt = match &*g.db.get(c).name {
         "Take Up the Shield" => "Take Up the Shield: which creature gets a +1/+1 counter, lifelink and indestructible?",
         "Malakir Rebirth // Malakir Mire" => "Malakir Rebirth: which creature returns tapped when it dies this turn?",
+        "Feign Death" => "Feign Death: which creature returns (tapped, with a +1/+1 counter) if it dies this turn?",
         _ => return Ok(CastTarget::NotNeeded),
     };
     let keep =

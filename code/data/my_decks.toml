@@ -25,7 +25,7 @@ ident = "WUB"
 tiers = ["t5", "t6"]
 
 [scion]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker"]
+allow_banned = ["Mana Crypt", "Tinker"]
 file = "JD/scion_dragons.md"
 name = "Scion"
 commander = "Scion of the Ur-Dragon"
@@ -33,10 +33,10 @@ ident = "WUBRG"
 tiers = ["t5"]
 
 [thraximundar]
-file = "JD/thraximundar_edicts.md"
-name = "Thraximundar"
-commander = "Thraximundar"
-ident = "UBR"
+file = "JD/noctis_artifact_recursion.md"
+name = "Noctis"
+commander = "Noctis, Prince of Lucis"
+ident = "WUB"
 tiers = ["t3", "t4"]
 
 [karn_reforged]
@@ -53,10 +53,9 @@ commander = "Emiel the Blessed"
 ident = "WG"
 tiers = ["t4", "t5"]
 
-[mikaeus]
-file = "JD/mikaeus_aristocrats.md"
-name = "Mikaeus"
-commander = "Mikaeus, the Unhallowed"
+[bontu]
+file = "JD/bontu_aristocrats.md"
+name = "Bontu"
+commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]
-allow_banned = ["Recurring Nightmare"]

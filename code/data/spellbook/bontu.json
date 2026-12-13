@@ -1,25 +1,25 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
-  "deck": "mikaeus",
+  "fetched": "2026-12-13",
+  "deck": "bontu",
   "commanders": [
-    "Mikaeus, the Unhallowed"
+    "Bontu the Glorified"
   ],
-  "request_sha256": "b50b7de853b06f7e424c8f324578a4ce8a3430e2069bf65553ef91000a4124bf",
+  "request_sha256": "b10a9e2411330eb2b2ffac3bedd968738eecb7f3dcef5311514e85acf70e6100",
   "identity": "B",
   "included": [
     {
       "id": "690-3966",
       "cards": [
         {
-          "name": "Sanguine Bond",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exquisite Blood",
+          "name": "Sanguine Bond",
           "zones": [
             "B"
           ]
@@ -35,19 +35,19 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 155171
+      "popularity": 155436
     },
     {
       "id": "314-3966",
       "cards": [
         {
-          "name": "Vito, Thorn of the Dusk Rose",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exquisite Blood",
+          "name": "Vito, Thorn of the Dusk Rose",
           "zones": [
             "B"
           ]
@@ -63,19 +63,19 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 130361
+      "popularity": 130622
     },
     {
       "id": "314-6191",
       "cards": [
         {
-          "name": "Vito, Thorn of the Dusk Rose",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Vito, Thorn of the Dusk Rose",
           "zones": [
             "B"
           ]
@@ -91,7 +91,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 99406
+      "popularity": 99660
     },
     {
       "id": "2577-4050",
@@ -115,19 +115,19 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 83626
+      "popularity": 83871
     },
     {
       "id": "690-6191",
       "cards": [
         {
-          "name": "Sanguine Bond",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Sanguine Bond",
           "zones": [
             "B"
           ]
@@ -143,7 +143,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 83230
+      "popularity": 83400
     },
     {
       "id": "1580-2034-4871",
@@ -175,19 +175,19 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 68577
+      "popularity": 68766
     },
     {
       "id": "110-3966",
       "cards": [
         {
-          "name": "Marauding Blight-Priest",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exquisite Blood",
+          "name": "Marauding Blight-Priest",
           "zones": [
             "B"
           ]
@@ -203,19 +203,19 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 63287
+      "popularity": 63411
     },
     {
       "id": "110-6191",
       "cards": [
         {
-          "name": "Marauding Blight-Priest",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Marauding Blight-Priest",
           "zones": [
             "B"
           ]
@@ -231,7 +231,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 51625
+      "popularity": 51753
     },
     {
       "id": "1580-4050-4871",
@@ -243,15 +243,15 @@
           ]
         },
         {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
           "name": "Phyrexian Altar",
           "zones": [
             "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
           ]
         }
       ],
@@ -261,7 +261,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 44530
+      "popularity": 44637
     },
     {
       "id": "2034-2577-4871",
@@ -293,7 +293,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 43869
+      "popularity": 44025
     },
     {
       "id": "2292-2577-4871",
@@ -323,7 +323,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40064
+      "popularity": 40212
     },
     {
       "id": "2438-2577-4871",
@@ -355,7 +355,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 36501
+      "popularity": 36641
     },
     {
       "id": "1580-4050-4314",
@@ -385,7 +385,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24871
+      "popularity": 24926
     },
     {
       "id": "328-628-4279",
@@ -420,7 +420,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 16223
+      "popularity": 16252
     },
     {
       "id": "2842-6215",
@@ -448,7 +448,40 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7042
+      "popularity": 7061
+    },
+    {
+      "id": "586-2034-5003",
+      "cards": [
+        {
+          "name": "Priest of Gix",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite black mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 832
     },
     {
       "id": "323-6215",
@@ -476,7 +509,67 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 471
+      "popularity": 474
+    },
+    {
+      "id": "586-4050-5003",
+      "cards": [
+        {
+          "name": "Priest of Gix",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 468
+    },
+    {
+      "id": "313-586-2034",
+      "cards": [
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Priest of Gix",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 170
     }
   ],
   "included_by_changing_commanders": [],
@@ -507,7 +600,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 78675,
+      "popularity": 78844,
       "missing": [
         "Enduring Tenacity"
       ]
@@ -516,13 +609,13 @@
       "id": "5755-6191",
       "cards": [
         {
-          "name": "Enduring Tenacity",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Enduring Tenacity",
           "zones": [
             "B"
           ]
@@ -538,7 +631,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 66553,
+      "popularity": 66707,
       "missing": [
         "Enduring Tenacity"
       ]
@@ -568,7 +661,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 58636,
+      "popularity": 58759,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -599,7 +692,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 54023,
+      "popularity": 54221,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -635,7 +728,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 52013,
+      "popularity": 52197,
       "missing": [
         "Warren Soultrader"
       ]
@@ -666,7 +759,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 49009,
+      "popularity": 49104,
       "missing": []
     },
     {
@@ -700,7 +793,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 46561,
+      "popularity": 46740,
       "missing": [
         "Warren Soultrader"
       ]
@@ -731,7 +824,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 44179,
+      "popularity": 44279,
       "missing": []
     },
     {
@@ -760,7 +853,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 42907,
+      "popularity": 42994,
       "missing": []
     },
     {
@@ -799,7 +892,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40332,
+      "popularity": 40434,
       "missing": [
         "Warren Soultrader"
       ]
@@ -829,7 +922,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39657,
+      "popularity": 39741,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -850,13 +943,13 @@
           ]
         },
         {
-          "name": "Zulaport Cutthroat",
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Reassembling Skeleton",
+          "name": "Zulaport Cutthroat",
           "zones": [
             "B"
           ]
@@ -870,7 +963,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 38876,
+      "popularity": 38980,
       "missing": [
         "Warren Soultrader"
       ]
@@ -899,7 +992,34 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 34606,
+      "popularity": 34677,
+      "missing": []
+    },
+    {
+      "id": "2034-5003--73",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Creature with Persist or Undying"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 31638,
       "missing": []
     },
     {
@@ -933,7 +1053,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 30173,
+      "popularity": 30270,
       "missing": [
         "Warren Soultrader"
       ]
@@ -964,7 +1084,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29221,
+      "popularity": 29285,
       "missing": [
         "Starscape Cleric"
       ]
@@ -1005,7 +1125,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 27903,
+      "popularity": 27976,
       "missing": [
         "Warren Soultrader"
       ]
@@ -1020,13 +1140,13 @@
           ]
         },
         {
-          "name": "Bolas's Citadel",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Sheoldred, the Apocalypse",
+          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -1042,7 +1162,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 27287,
+      "popularity": 27358,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -1081,7 +1201,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 25113,
+      "popularity": 25175,
       "missing": []
     },
     {
@@ -1118,20 +1238,20 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 25098,
+      "popularity": 25162,
       "missing": []
     },
     {
       "id": "5867-6191",
       "cards": [
         {
-          "name": "Starscape Cleric",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Starscape Cleric",
           "zones": [
             "B"
           ]
@@ -1147,7 +1267,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24164,
+      "popularity": 24233,
       "missing": [
         "Starscape Cleric"
       ]
@@ -1184,7 +1304,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 23533,
+      "popularity": 23610,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -1221,7 +1341,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 22660,
+      "popularity": 22717,
       "missing": [
         "Forsaken Miner"
       ]
@@ -1260,7 +1380,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 18175,
+      "popularity": 18210,
       "missing": []
     },
     {
@@ -1279,13 +1399,13 @@
           ]
         },
         {
-          "name": "Viscera Seer",
+          "name": "Drivnod, Carnage Dominus",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Drivnod, Carnage Dominus",
+          "name": "Viscera Seer",
           "zones": [
             "B"
           ]
@@ -1297,7 +1417,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17369,
+      "popularity": 17395,
       "missing": [
         "Drivnod, Carnage Dominus"
       ]
@@ -1326,7 +1446,7 @@
       "mana": "{4}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17345,
+      "popularity": 17369,
       "missing": [
         "Blood Tribute"
       ]
@@ -1355,7 +1475,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 16785,
+      "popularity": 16842,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -1384,7 +1504,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15329,
+      "popularity": 15365,
       "missing": [
         "Unstoppable Slasher"
       ]
@@ -1421,7 +1541,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 14881,
+      "popularity": 14899,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1436,13 +1556,13 @@
           ]
         },
         {
-          "name": "Plague Belcher",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Plague Belcher",
           "zones": [
             "B"
           ]
@@ -1456,7 +1576,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 13668,
+      "popularity": 13702,
       "missing": [
         "Plague Belcher"
       ]
@@ -1494,7 +1614,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 13607,
+      "popularity": 13650,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -1530,7 +1650,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 13463,
+      "popularity": 13498,
       "missing": [
         "Nether Traitor"
       ]
@@ -1551,13 +1671,13 @@
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Drivnod, Carnage Dominus",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Drivnod, Carnage Dominus",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
@@ -1571,7 +1691,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12713,
+      "popularity": 12733,
       "missing": [
         "Drivnod, Carnage Dominus"
       ]
@@ -1598,7 +1718,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12517,
+      "popularity": 12539,
       "missing": [
         "Walking Ballista"
       ]
@@ -1633,7 +1753,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11987,
+      "popularity": 12059,
       "missing": [
         "Umbral Collar Zealot"
       ]
@@ -1642,13 +1762,13 @@
       "id": "2939-3966",
       "cards": [
         {
-          "name": "Defiant Bloodlord",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Exquisite Blood",
+          "name": "Defiant Bloodlord",
           "zones": [
             "B"
           ]
@@ -1664,7 +1784,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11770,
+      "popularity": 11783,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -1701,7 +1821,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11726,
+      "popularity": 11748,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1737,7 +1857,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11650,
+      "popularity": 11688,
       "missing": [
         "Altar of Dementia"
       ]
@@ -1766,39 +1886,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11005,
+      "popularity": 11035,
       "missing": [
         "Tree of Perdition"
-      ]
-    },
-    {
-      "id": "4141-5342",
-      "cards": [
-        {
-          "name": "Bloodletter of Aclazotz",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Tribute",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifegain",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{B}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 10754,
-      "missing": [
-        "Blood Tribute"
       ]
     },
     {
@@ -1831,9 +1921,39 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10742,
+      "popularity": 10769,
       "missing": [
         "Plague Belcher"
+      ]
+    },
+    {
+      "id": "4141-5342",
+      "cards": [
+        {
+          "name": "Bloodletter of Aclazotz",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Tribute",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10758,
+      "missing": [
+        "Blood Tribute"
       ]
     },
     {
@@ -1866,7 +1986,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9902,
+      "popularity": 9925,
       "missing": [
         "Plague Belcher"
       ]
@@ -1887,13 +2007,13 @@
           ]
         },
         {
-          "name": "Viscera Seer",
+          "name": "The Masamune",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "The Masamune",
+          "name": "Viscera Seer",
           "zones": [
             "B"
           ]
@@ -1905,7 +2025,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9424,
+      "popularity": 9454,
       "missing": [
         "The Masamune"
       ]
@@ -1934,7 +2054,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8963,
+      "popularity": 8992,
       "missing": [
         "Triskelion"
       ]
@@ -1972,7 +2092,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8926,
+      "popularity": 8943,
       "missing": [
         "Ayara, First of Locthwain"
       ]
@@ -1981,13 +2101,13 @@
       "id": "2939-6191",
       "cards": [
         {
-          "name": "Defiant Bloodlord",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Defiant Bloodlord",
           "zones": [
             "B"
           ]
@@ -2003,7 +2123,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8825,
+      "popularity": 8839,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -2036,7 +2156,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8799,
+      "popularity": 8810,
       "missing": [
         "Sifter of Skulls"
       ]
@@ -2071,7 +2191,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8628,
+      "popularity": 8638,
       "missing": [
         "Bloodsoaked Champion"
       ]
@@ -2104,7 +2224,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8586,
+      "popularity": 8623,
       "missing": [
         "Woe Strider"
       ]
@@ -2133,7 +2253,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8549,
+      "popularity": 8554,
       "missing": [
         "Grievous Wound"
       ]
@@ -2164,7 +2284,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8422,
+      "popularity": 8435,
       "missing": [
         "Epicure of Blood"
       ]
@@ -2193,7 +2313,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7863,
+      "popularity": 7868,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -2222,9 +2342,44 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7508,
+      "popularity": 7510,
       "missing": [
         "Shard of the Nightbringer"
+      ]
+    },
+    {
+      "id": "2034-5003-6199",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marionette Apprentice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7420,
+      "missing": [
+        "Marionette Apprentice"
       ]
     },
     {
@@ -2237,13 +2392,13 @@
           ]
         },
         {
-          "name": "Nest of Scarabs",
+          "name": "Bastion of Remembrance",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bastion of Remembrance",
+          "name": "Nest of Scarabs",
           "zones": [
             "B"
           ]
@@ -2259,7 +2414,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7239,
+      "popularity": 7243,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -2292,7 +2447,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7188,
+      "popularity": 7201,
       "missing": [
         "Yahenni, Undying Partisan"
       ]
@@ -2322,7 +2477,7 @@
       "mana": "{2}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 6840,
+      "popularity": 6867,
       "missing": [
         "Jaws of Defeat"
       ]
@@ -2351,7 +2506,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6645,
+      "popularity": 6652,
       "missing": [
         "Rush of Dread"
       ]
@@ -2372,13 +2527,13 @@
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "The Masamune",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "The Masamune",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
@@ -2392,7 +2547,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 6596,
+      "popularity": 6615,
       "missing": [
         "The Masamune"
       ]
@@ -2423,7 +2578,7 @@
       "mana": "{6}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 6589,
+      "popularity": 6607,
       "missing": [
         "Plague of Vermin"
       ]
@@ -2453,7 +2608,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 6453,
+      "popularity": 6465,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -2462,13 +2617,13 @@
       "id": "4912-6191",
       "cards": [
         {
-          "name": "Epicure of Blood",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodthirsty Conqueror",
+          "name": "Epicure of Blood",
           "zones": [
             "B"
           ]
@@ -2484,7 +2639,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5993,
+      "popularity": 6013,
       "missing": [
         "Epicure of Blood"
       ]
@@ -2515,7 +2670,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5789,
+      "popularity": 5799,
       "missing": [
         "Lich's Mastery"
       ]
@@ -2546,7 +2701,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5706,
+      "popularity": 5731,
       "missing": [
         "South Wind Avatar"
       ]
@@ -2573,7 +2728,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5703,
+      "popularity": 5713,
       "missing": [
         "Liliana, Untouched by Death"
       ]
@@ -2588,15 +2743,15 @@
           ]
         },
         {
-          "name": "Bloodsoaked Champion",
-          "zones": [
-            "G"
-          ]
-        },
-        {
           "name": "Phyrexian Altar",
           "zones": [
             "B"
+          ]
+        },
+        {
+          "name": "Bloodsoaked Champion",
+          "zones": [
+            "G"
           ]
         }
       ],
@@ -2606,9 +2761,47 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5655,
+      "popularity": 5658,
       "missing": [
         "Bloodsoaked Champion"
+      ]
+    },
+    {
+      "id": "2034-3121-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marionette Master",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite lifeloss",
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5618,
+      "missing": [
+        "Marionette Master"
       ]
     },
     {
@@ -2644,7 +2837,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5370,
+      "popularity": 5385,
       "missing": [
         "Kokusho, the Evening Star"
       ]
@@ -2686,9 +2879,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5276,
+      "popularity": 5300,
       "missing": [
         "Blight Mound"
+      ]
+    },
+    {
+      "id": "1461-2034-5003",
+      "cards": [
+        {
+          "name": "Wurmcoil Engine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5278,
+      "missing": [
+        "Wurmcoil Engine"
       ]
     },
     {
@@ -2731,7 +2960,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5246,
+      "popularity": 5252,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -2760,7 +2989,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5154,
+      "popularity": 5165,
       "missing": [
         "Quietus Spike"
       ]
@@ -2791,7 +3020,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4926,
+      "popularity": 4953,
       "missing": [
         "South Wind Avatar"
       ]
@@ -2826,9 +3055,46 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4755,
+      "popularity": 4762,
       "missing": [
         "Cult Conscript"
+      ]
+    },
+    {
+      "id": "2034-4840-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4705,
+      "missing": [
+        "Myr Battlesphere"
       ]
     },
     {
@@ -2836,6 +3102,12 @@
       "cards": [
         {
           "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ogre Slumlord",
           "zones": [
             "B"
           ]
@@ -2851,12 +3123,6 @@
           "zones": [
             "B"
           ]
-        },
-        {
-          "name": "Ogre Slumlord",
-          "zones": [
-            "B"
-          ]
         }
       ],
       "results": [],
@@ -2865,7 +3131,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4668,
+      "popularity": 4673,
       "missing": [
         "Ogre Slumlord"
       ]
@@ -2903,7 +3169,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4637,
+      "popularity": 4658,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -2939,9 +3205,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4556,
+      "popularity": 4573,
       "missing": [
         "Blight Mound"
+      ]
+    },
+    {
+      "id": "1913-2034-5003",
+      "cards": [
+        {
+          "name": "Imotekh the Stormlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one nontoken artifact creature.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4304,
+      "missing": [
+        "Imotekh the Stormlord"
       ]
     },
     {
@@ -2972,7 +3274,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3708,
+      "popularity": 3710,
       "missing": [
         "Bloodsoaked Champion"
       ]
@@ -3002,7 +3304,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3599,
+      "popularity": 3611,
       "missing": [
         "Shredder, Shadow Master"
       ]
@@ -3032,7 +3334,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 3484,
+      "popularity": 3487,
       "missing": [
         "Fraying Omnipotence"
       ]
@@ -3040,6 +3342,12 @@
     {
       "id": "1580-2438-4556-4871",
       "cards": [
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
         {
           "name": "Blight Mound",
           "zones": [
@@ -3050,12 +3358,6 @@
           "name": "Reassembling Skeleton",
           "zones": [
             "G"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
           ]
         },
         {
@@ -3075,7 +3377,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3467,
+      "popularity": 3480,
       "missing": [
         "Blight Mound"
       ]
@@ -3105,7 +3407,7 @@
       "mana": "{5}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3305,
+      "popularity": 3314,
       "missing": [
         "Scourge of the Skyclaves"
       ]
@@ -3140,7 +3442,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 3148,
+      "popularity": 3166,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -3169,7 +3471,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3146,
+      "popularity": 3154,
       "missing": [
         "Virtus the Veiled"
       ]
@@ -3184,15 +3486,15 @@
           ]
         },
         {
-          "name": "Cult Conscript",
-          "zones": [
-            "G"
-          ]
-        },
-        {
           "name": "Phyrexian Altar",
           "zones": [
             "B"
+          ]
+        },
+        {
+          "name": "Cult Conscript",
+          "zones": [
+            "G"
           ]
         }
       ],
@@ -3202,7 +3504,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3059,
+      "popularity": 3062,
       "missing": [
         "Cult Conscript"
       ]
@@ -3248,50 +3550,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2975,
+      "popularity": 2980,
       "missing": [
         "Chainer, Dementia Master"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-5075",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ogre Slumlord",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2908,
-      "missing": [
-        "Ogre Slumlord"
       ]
     },
     {
@@ -3327,9 +3588,50 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2903,
+      "popularity": 2909,
       "missing": [
         "Ozox, the Clattering King"
+      ]
+    },
+    {
+      "id": "1580-2438-4871-5075",
+      "cards": [
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ogre Slumlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2908,
+      "missing": [
+        "Ogre Slumlord"
       ]
     },
     {
@@ -3364,7 +3666,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2901,
+      "popularity": 2906,
       "missing": [
         "Chthonian Nightmare"
       ]
@@ -3393,7 +3695,7 @@
       "mana": "{B}{B}{B}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2885,
+      "popularity": 2903,
       "missing": [
         "Pox Plague"
       ]
@@ -3403,6 +3705,12 @@
       "cards": [
         {
           "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Open the Graves",
           "zones": [
             "B"
           ]
@@ -3418,12 +3726,6 @@
           "zones": [
             "B"
           ]
-        },
-        {
-          "name": "Open the Graves",
-          "zones": [
-            "B"
-          ]
         }
       ],
       "results": [],
@@ -3432,7 +3734,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2868,
+      "popularity": 2874,
       "missing": [
         "Open the Graves"
       ]
@@ -3476,7 +3778,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2754,
+      "popularity": 2756,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -3509,7 +3811,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2752,
+      "popularity": 2749,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -3544,7 +3846,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2601,
+      "popularity": 2610,
       "missing": [
         "Animation Module"
       ]
@@ -3590,7 +3892,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2559,
+      "popularity": 2555,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -3627,7 +3929,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2496,
+      "popularity": 2504,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -3662,7 +3964,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2424,
+      "popularity": 2436,
       "missing": [
         "Blasting Station"
       ]
@@ -3699,9 +4001,80 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2276,
+      "popularity": 2286,
       "missing": [
         "Stridehangar Automaton"
+      ]
+    },
+    {
+      "id": "2034-3968-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grave Titan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2260,
+      "missing": [
+        "Grave Titan"
+      ]
+    },
+    {
+      "id": "2034-3862-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You do not control an Army.",
+      "mana": "{2}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2231,
+      "missing": [
+        "Orcish Bowmasters"
       ]
     },
     {
@@ -3743,7 +4116,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2173,
+      "popularity": 2172,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -3776,7 +4149,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2149,
+      "popularity": 2154,
       "missing": [
         "Spawning Pit"
       ]
@@ -3809,7 +4182,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2148,
+      "popularity": 2147,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -3830,13 +4203,13 @@
           ]
         },
         {
-          "name": "Falkenrath Noble",
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Reassembling Skeleton",
+          "name": "Falkenrath Noble",
           "zones": [
             "B"
           ]
@@ -3850,7 +4223,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2117,
+      "popularity": 2119,
       "missing": [
         "Warren Soultrader"
       ]
@@ -3865,6 +4238,12 @@
           ]
         },
         {
+          "name": "Fumulus, the Infestation",
+          "zones": [
+            "B"
+          ]
+        },
+        {
           "name": "Reassembling Skeleton",
           "zones": [
             "G"
@@ -3872,12 +4251,6 @@
         },
         {
           "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Fumulus, the Infestation",
           "zones": [
             "B"
           ]
@@ -3889,7 +4262,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2077,
+      "popularity": 2084,
       "missing": [
         "Fumulus, the Infestation"
       ]
@@ -3898,25 +4271,25 @@
       "id": "1580-2438-4871-4976",
       "cards": [
         {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
           "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Pitiless Plunderer",
+          "name": "Open the Graves",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Open the Graves",
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
           "zones": [
             "B"
           ]
@@ -3930,7 +4303,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2068,
+      "popularity": 2071,
       "missing": [
         "Open the Graves"
       ]
@@ -3963,7 +4336,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2041,
+      "popularity": 2042,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -4002,8 +4375,41 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2035,
+      "popularity": 2039,
       "missing": []
+    },
+    {
+      "id": "243-628-2292",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plague Belcher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2020,
+      "missing": [
+        "Plague Belcher"
+      ]
     },
     {
       "id": "328-3260-4050-4078",
@@ -4046,42 +4452,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2012,
+      "popularity": 2015,
       "missing": [
         "Chainer, Dementia Master"
-      ]
-    },
-    {
-      "id": "243-628-2292",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Plague Belcher",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2010,
-      "missing": [
-        "Plague Belcher"
       ]
     },
     {
@@ -4114,7 +4487,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1997,
+      "popularity": 2006,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -4129,13 +4502,13 @@
           ]
         },
         {
-          "name": "Reassembling Skeleton",
+          "name": "Tormod, the Desecrator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Tormod, the Desecrator",
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
@@ -4176,9 +4549,45 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1965,
+      "popularity": 1972,
       "missing": [
         "Alpharael, Stonechosen"
+      ]
+    },
+    {
+      "id": "2034-5003-8123",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Royal Warden",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens",
+        "Infinite tapped artifact tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1918,
+      "missing": [
+        "Royal Warden"
       ]
     },
     {
@@ -4213,7 +4622,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1914,
+      "popularity": 1912,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -4249,7 +4658,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1876,
+      "popularity": 1878,
       "missing": [
         "Warren Soultrader"
       ]
@@ -4282,7 +4691,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1784,
+      "popularity": 1787,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -4315,7 +4724,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1773,
+      "popularity": 1769,
       "missing": [
         "Desecrated Tomb"
       ]
@@ -4359,9 +4768,77 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1735,
+      "popularity": 1744,
       "missing": [
         "Aetherflux Reservoir"
+      ]
+    },
+    {
+      "id": "2577-4871-6518",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Sibsig Ceremony",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Zombie.",
+      "mana": "{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1734,
+      "missing": [
+        "The Sibsig Ceremony"
+      ]
+    },
+    {
+      "id": "997-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1731,
+      "missing": [
+        "Woe Strider"
       ]
     },
     {
@@ -4403,44 +4880,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1723,
+      "popularity": 1726,
       "missing": [
         "Aetherflux Reservoir"
-      ]
-    },
-    {
-      "id": "2577-4871-6518",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Sibsig Ceremony",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control a Zombie.",
-      "mana": "{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1722,
-      "missing": [
-        "The Sibsig Ceremony"
       ]
     },
     {
@@ -4473,7 +4915,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1698,
+      "popularity": 1705,
       "missing": [
         "Tenacious Dead"
       ]
@@ -4518,7 +4960,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1545,
+      "popularity": 1552,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -4555,7 +4997,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1499,
+      "popularity": 1500,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -4589,7 +5031,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1464,
+      "popularity": 1469,
       "missing": [
         "Liliana, Untouched by Death"
       ]
@@ -4618,7 +5060,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1371,
+      "popularity": 1373,
       "missing": [
         "Scytheclaw"
       ]
@@ -4645,7 +5087,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1338,
+      "popularity": 1341,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -4690,7 +5132,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1293,
+      "popularity": 1295,
       "missing": [
         "Mortuary"
       ]
@@ -4723,7 +5165,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1272,
+      "popularity": 1277,
       "missing": [
         "Heartless Summoning"
       ]
@@ -4756,7 +5198,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1225,
+      "popularity": 1234,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -4765,25 +5207,25 @@
       "id": "1580-2438-4871-6112",
       "cards": [
         {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
           "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Pitiless Plunderer",
+          "name": "Fumulus, the Infestation",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Fumulus, the Infestation",
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
           "zones": [
             "B"
           ]
@@ -4797,7 +5239,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1142,
+      "popularity": 1146,
       "missing": [
         "Fumulus, the Infestation"
       ]
@@ -4830,7 +5272,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1135,
+      "popularity": 1134,
       "missing": [
         "Haunt of the Dead Marshes"
       ]
@@ -4863,7 +5305,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1092,
+      "popularity": 1095,
       "missing": [
         "Tenacious Dead"
       ]
@@ -4878,13 +5320,13 @@
           ]
         },
         {
-          "name": "Reassembling Skeleton",
+          "name": "Skeleton Crew",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Skeleton Crew",
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
@@ -4896,7 +5338,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1080,
+      "popularity": 1081,
       "missing": [
         "Skeleton Crew"
       ]
@@ -4929,7 +5371,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 998,
+      "popularity": 997,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -4968,9 +5410,46 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 949,
+      "popularity": 950,
       "missing": [
         "Endless Cockroaches"
+      ]
+    },
+    {
+      "id": "2034-5003-7133",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doctor Doom",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 926,
+      "missing": [
+        "Doctor Doom"
       ]
     },
     {
@@ -5001,51 +5480,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 927,
+      "popularity": 926,
       "missing": [
         "Bog Initiate"
-      ]
-    },
-    {
-      "id": "2173-2292-2842-5220",
-      "cards": [
-        {
-          "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 908,
-      "missing": [
-        "Mortuary"
       ]
     },
     {
@@ -5074,9 +5511,51 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 907,
+      "popularity": 912,
       "missing": [
         "Nadier's Nightblade"
+      ]
+    },
+    {
+      "id": "2173-2292-2842-5220",
+      "cards": [
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Artist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 911,
+      "missing": [
+        "Mortuary"
       ]
     },
     {
@@ -5112,7 +5591,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 899,
+      "popularity": 908,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -5143,7 +5622,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 894,
+      "popularity": 895,
       "missing": [
         "Vein Ripper"
       ]
@@ -5191,6 +5670,39 @@
       ]
     },
     {
+      "id": "1626-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Headless Rider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 854,
+      "missing": [
+        "Headless Rider"
+      ]
+    },
+    {
       "id": "2292-2738-4314-4871",
       "cards": [
         {
@@ -5226,7 +5738,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 846,
+      "popularity": 850,
       "missing": [
         "Tenacious Dead"
       ]
@@ -5235,7 +5747,13 @@
       "id": "1580-2034-2530-2842",
       "cards": [
         {
-          "name": "Ashnod's Altar",
+          "name": "Carnival of Souls",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Artist",
           "zones": [
             "B"
           ]
@@ -5247,13 +5765,7 @@
           ]
         },
         {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
@@ -5278,12 +5790,6 @@
       "id": "1580-2530-2842-4050",
       "cards": [
         {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
           "name": "Carnival of Souls",
           "zones": [
             "B"
@@ -5291,6 +5797,12 @@
         },
         {
           "name": "Blood Artist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
@@ -5311,20 +5823,14 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 839,
+      "popularity": 838,
       "missing": [
         "Carnival of Souls"
       ]
     },
     {
-      "id": "586-2034-5003",
+      "id": "2034-5003-5075",
       "cards": [
-        {
-          "name": "Priest of Gix",
-          "zones": [
-            "B"
-          ]
-        },
         {
           "name": "Nim Deathmantle",
           "zones": [
@@ -5336,27 +5842,30 @@
           "zones": [
             "B"
           ]
+        },
+        {
+          "name": "Ogre Slumlord",
+          "zones": [
+            "B"
+          ]
         }
       ],
-      "results": [
-        "Infinite black mana",
-        "Infinite colorless mana"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
+      "prerequisites": "You control another nontoken creature.",
+      "mana": "",
       "bracket": "E",
       "legal": true,
       "popularity": 827,
       "missing": [
-        "Nim Deathmantle"
+        "Ogre Slumlord"
       ]
     },
     {
       "id": "1385-1580-2034-2530",
       "cards": [
         {
-          "name": "Ashnod's Altar",
+          "name": "Carnival of Souls",
           "zones": [
             "B"
           ]
@@ -5374,7 +5883,7 @@
           ]
         },
         {
-          "name": "Carnival of Souls",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
@@ -5390,9 +5899,44 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 827,
+      "popularity": 826,
       "missing": [
         "Carnival of Souls"
+      ]
+    },
+    {
+      "id": "2034-5003-5004",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cathodion",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 823,
+      "missing": [
+        "Cathodion"
       ]
     },
     {
@@ -5427,9 +5971,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 813,
+      "popularity": 814,
       "missing": [
         "Forsaken Miner"
+      ]
+    },
+    {
+      "id": "1608-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Triplicate Titan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 795,
+      "missing": [
+        "Triplicate Titan"
       ]
     },
     {
@@ -5469,49 +6046,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 796,
-      "missing": [
-        "Carnival of Souls"
-      ]
-    },
-    {
-      "id": "1385-1580-2530-4050",
-      "cards": [
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 786,
+      "popularity": 795,
       "missing": [
         "Carnival of Souls"
       ]
@@ -5541,9 +6076,51 @@
       "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
       "bracket": "O",
       "legal": true,
-      "popularity": 784,
+      "popularity": 786,
       "missing": [
         "Torgaar, Famine Incarnate"
+      ]
+    },
+    {
+      "id": "1385-1580-2530-4050",
+      "cards": [
+        {
+          "name": "Carnival of Souls",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 784,
+      "missing": [
+        "Carnival of Souls"
       ]
     },
     {
@@ -5576,7 +6153,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 776,
+      "popularity": 775,
       "missing": [
         "Carnifex Demon"
       ]
@@ -5611,7 +6188,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 735,
+      "popularity": 737,
       "missing": [
         "Tatterkite"
       ]
@@ -5638,9 +6215,42 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 730,
+      "popularity": 732,
       "missing": [
         "Ashiok, Wicked Manipulator"
+      ]
+    },
+    {
+      "id": "2034-2648-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Triniform",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 726,
+      "missing": [
+        "Phyrexian Triniform"
       ]
     },
     {
@@ -5671,9 +6281,116 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 703,
+      "popularity": 705,
       "missing": [
         "Tenacious Dead"
+      ]
+    },
+    {
+      "id": "2034-3169-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Genesis Chamber",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Genesis Chamber is untapped.\nYou control at least one nontoken creature.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 698,
+      "missing": [
+        "Genesis Chamber"
+      ]
+    },
+    {
+      "id": "2034-5003-5359",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Threefold Thunderhulk",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite artifact tokens",
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 692,
+      "missing": [
+        "Threefold Thunderhulk"
+      ]
+    },
+    {
+      "id": "2034-5003-5050",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chittering Witch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 683,
+      "missing": [
+        "Chittering Witch"
       ]
     },
     {
@@ -5707,7 +6424,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 673,
+      "popularity": 674,
       "missing": [
         "Summoning Station"
       ]
@@ -5749,7 +6466,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 631,
+      "popularity": 634,
       "missing": [
         "Tenacious Dead"
       ]
@@ -5759,12 +6476,6 @@
       "cards": [
         {
           "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -5780,6 +6491,12 @@
           "zones": [
             "B"
           ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
         }
       ],
       "results": [
@@ -5791,9 +6508,48 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 631,
+      "popularity": 630,
       "missing": [
         "Mortuary"
+      ]
+    },
+    {
+      "id": "1099-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sling-Gang Lieutenant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 619,
+      "missing": [
+        "Sling-Gang Lieutenant"
       ]
     },
     {
@@ -5862,7 +6618,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 607,
+      "popularity": 605,
       "missing": [
         "Bloodthrone Vampire"
       ]
@@ -5903,41 +6659,6 @@
       ]
     },
     {
-      "id": "628-2034-4929",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cryptic Trilobite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 602,
-      "missing": [
-        "Cryptic Trilobite"
-      ]
-    },
-    {
       "id": "628-4050-4907",
       "cards": [
         {
@@ -5967,9 +6688,44 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 599,
+      "popularity": 601,
       "missing": [
         "Tatterkite"
+      ]
+    },
+    {
+      "id": "628-2034-4929",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cryptic Trilobite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 600,
+      "missing": [
+        "Cryptic Trilobite"
       ]
     },
     {
@@ -5988,13 +6744,13 @@
           ]
         },
         {
-          "name": "Viscera Seer",
+          "name": "Roaming Throne",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Roaming Throne",
+          "name": "Viscera Seer",
           "zones": [
             "B"
           ]
@@ -6006,7 +6762,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 575,
+      "popularity": 578,
       "missing": [
         "Roaming Throne"
       ]
@@ -6041,9 +6797,45 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 562,
+      "popularity": 564,
       "missing": [
         "Carnifex Demon"
+      ]
+    },
+    {
+      "id": "2034-3866-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Abhorrent Overlord",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 558,
+      "missing": [
+        "Abhorrent Overlord"
       ]
     },
     {
@@ -6076,7 +6868,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 555,
+      "popularity": 554,
       "missing": [
         "Skirge Familiar"
       ]
@@ -6122,7 +6914,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 526,
+      "popularity": 525,
       "missing": [
         "Mortuary"
       ]
@@ -6131,7 +6923,13 @@
       "id": "1580-2034-2530-3025",
       "cards": [
         {
-          "name": "Ashnod's Altar",
+          "name": "Carnival of Souls",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bastion of Remembrance",
           "zones": [
             "B"
           ]
@@ -6143,13 +6941,7 @@
           ]
         },
         {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bastion of Remembrance",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
@@ -6165,7 +6957,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 509,
+      "popularity": 510,
       "missing": [
         "Carnival of Souls"
       ]
@@ -6246,7 +7038,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 495,
+      "popularity": 494,
       "missing": [
         "Bloodflow Connoisseur"
       ]
@@ -6279,53 +7071,14 @@
       "mana": "{B}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 489,
+      "popularity": 491,
       "missing": [
         "Razorlash Transmogrant"
       ]
     },
     {
-      "id": "586-4050-5003",
-      "cards": [
-        {
-          "name": "Priest of Gix",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 470,
-      "missing": [
-        "Nim Deathmantle"
-      ]
-    },
-    {
       "id": "1580-2530-3025-4050",
       "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
         {
           "name": "Carnival of Souls",
           "zones": [
@@ -6334,6 +7087,12 @@
         },
         {
           "name": "Bastion of Remembrance",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
           "zones": [
             "B"
           ]
@@ -6357,6 +7116,42 @@
       "popularity": 470,
       "missing": [
         "Carnival of Souls"
+      ]
+    },
+    {
+      "id": "4050-4840-5003",
+      "cards": [
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 466,
+      "missing": [
+        "Myr Battlesphere"
       ]
     },
     {
@@ -6390,7 +7185,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 466,
+      "popularity": 464,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -6426,7 +7221,7 @@
       "mana": "{1} if Cryptic Trilobite does not have a +1/+1 counter on it",
       "bracket": "S",
       "legal": true,
-      "popularity": 451,
+      "popularity": 450,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -6461,7 +7256,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 443,
+      "popularity": 446,
       "missing": [
         "Moonshadow"
       ]
@@ -6490,7 +7285,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 434,
+      "popularity": 437,
       "missing": [
         "Lich"
       ]
@@ -6525,7 +7320,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 422,
+      "popularity": 420,
       "missing": [
         "Cryptic Trilobite"
       ]
@@ -6552,7 +7347,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 408,
+      "popularity": 409,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -6587,9 +7382,45 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 406,
+      "popularity": 408,
       "missing": [
         "Moonshadow"
+      ]
+    },
+    {
+      "id": "1483-2034-5003",
+      "cards": [
+        {
+          "name": "Weaponcraft Enthusiast",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 407,
+      "missing": [
+        "Weaponcraft Enthusiast"
       ]
     },
     {
@@ -6625,6 +7456,41 @@
       "popularity": 403,
       "missing": [
         "Summoning Station"
+      ]
+    },
+    {
+      "id": "2034-5003-5296",
+      "cards": [
+        {
+          "name": "Workhorse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Nim Deathmantle attached to Workhorse.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 391,
+      "missing": [
+        "Workhorse"
       ]
     },
     {
@@ -6666,7 +7532,7 @@
       "mana": "{W/B/P}{B/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 391,
+      "popularity": 389,
       "missing": [
         "Pontiff of Blight"
       ]
@@ -6710,7 +7576,7 @@
       "mana": "{W/B/P}{B/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 381,
+      "popularity": 380,
       "missing": [
         "Pontiff of Blight"
       ]
@@ -6743,7 +7609,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 376,
+      "popularity": 377,
       "missing": [
         "Carnifex Demon"
       ]
@@ -6807,9 +7673,42 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 364,
+      "popularity": 363,
       "missing": [
         "Nefarious Lich"
+      ]
+    },
+    {
+      "id": "4050-5003-5050",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chittering Witch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have at least three opponents.",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 361,
+      "missing": [
+        "Chittering Witch"
       ]
     },
     {
@@ -6829,13 +7728,13 @@
           ]
         },
         {
-          "name": "Bolas's Citadel",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -6853,7 +7752,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 351,
+      "popularity": 352,
       "missing": [
         "Mortuary"
       ]
@@ -6874,13 +7773,13 @@
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Roaming Throne",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Roaming Throne",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
@@ -6894,7 +7793,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 342,
+      "popularity": 344,
       "missing": [
         "Roaming Throne"
       ]
@@ -6929,7 +7828,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 335,
+      "popularity": 336,
       "missing": [
         "Chainbreaker"
       ]
@@ -6962,7 +7861,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 333,
+      "popularity": 334,
       "missing": [
         "Embalmer's Tools"
       ]
@@ -7033,7 +7932,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 324,
+      "popularity": 326,
       "missing": [
         "Crystalline Crawler"
       ]
@@ -7060,7 +7959,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 318,
+      "popularity": 320,
       "missing": [
         "Cinderhaze Wretch"
       ]
@@ -7093,51 +7992,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 317,
+      "popularity": 319,
       "missing": [
         "Chainbreaker"
       ]
     },
     {
-      "id": "2173-2438-2842-5220",
+      "id": "237-2034-5003",
       "cards": [
         {
-          "name": "Mortuary",
+          "name": "Nim Deathmantle",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bolas's Citadel",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
+          "name": "Orzhov Enforcer",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "P",
+      "bracket": "E",
       "legal": true,
-      "popularity": 309,
+      "popularity": 311,
       "missing": [
-        "Mortuary"
+        "Orzhov Enforcer"
       ]
     },
     {
@@ -7145,6 +8035,12 @@
       "cards": [
         {
           "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rat King, Pale Piper",
           "zones": [
             "B"
           ]
@@ -7160,9 +8056,111 @@
           "zones": [
             "B"
           ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 310,
+      "missing": [
+        "Rat King, Pale Piper"
+      ]
+    },
+    {
+      "id": "2173-2438-2842-5220",
+      "cards": [
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
         },
         {
-          "name": "Rat King, Pale Piper",
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Artist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 310,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
+      "id": "196-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lord Skitter's Butcher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 306,
+      "missing": [
+        "Lord Skitter's Butcher"
+      ]
+    },
+    {
+      "id": "495-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nested Shambler",
           "zones": [
             "B"
           ]
@@ -7174,9 +8172,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 308,
+      "popularity": 302,
       "missing": [
-        "Rat King, Pale Piper"
+        "Nested Shambler"
       ]
     },
     {
@@ -7189,13 +8187,13 @@
           ]
         },
         {
-          "name": "Chainbreaker",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Chainbreaker",
           "zones": [
             "B"
           ]
@@ -7209,7 +8207,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 290,
+      "popularity": 292,
       "missing": [
         "Chainbreaker"
       ]
@@ -7238,7 +8236,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 287,
+      "popularity": 288,
       "missing": [
         "Ebonblade Reaper"
       ]
@@ -7271,7 +8269,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 284,
+      "popularity": 285,
       "missing": [
         "Moonshadow"
       ]
@@ -7281,6 +8279,12 @@
       "cards": [
         {
           "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
@@ -7296,12 +8300,6 @@
           "zones": [
             "B"
           ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
         }
       ],
       "results": [
@@ -7313,7 +8311,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 284,
+      "popularity": 285,
       "missing": [
         "Mortuary"
       ]
@@ -7346,7 +8344,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 282,
+      "popularity": 283,
       "missing": [
         "Initiates of the Ebon Hand"
       ]
@@ -7381,7 +8379,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 278,
+      "popularity": 279,
       "missing": [
         "Chainbreaker"
       ]
@@ -7416,9 +8414,42 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 275,
+      "popularity": 278,
       "missing": [
         "Crystalline Crawler"
+      ]
+    },
+    {
+      "id": "2034-3058-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Voracious Vermin",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 276,
+      "missing": [
+        "Voracious Vermin"
       ]
     },
     {
@@ -7451,44 +8482,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 269,
+      "popularity": 273,
       "missing": [
         "Workhorse"
-      ]
-    },
-    {
-      "id": "628-3108-4050",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Poppet",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 265,
-      "missing": [
-        "Grim Poppet"
       ]
     },
     {
@@ -7521,9 +8517,44 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 263,
+      "popularity": 265,
       "missing": [
         "Moonshadow"
+      ]
+    },
+    {
+      "id": "628-3108-4050",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Poppet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 265,
+      "missing": [
+        "Grim Poppet"
       ]
     },
     {
@@ -7548,7 +8579,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 256,
+      "popularity": 257,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -7619,7 +8650,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 253,
+      "popularity": 254,
       "missing": [
         "Grim Poppet"
       ]
@@ -7660,6 +8691,107 @@
       ]
     },
     {
+      "id": "2034-4242-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 252,
+      "missing": [
+        "Su-Chi"
+      ]
+    },
+    {
+      "id": "4050-5003-5004",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cathodion",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 252,
+      "missing": [
+        "Cathodion"
+      ]
+    },
+    {
+      "id": "2034-2209-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ancient Stone Idol",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 244,
+      "missing": [
+        "Ancient Stone Idol"
+      ]
+    },
+    {
       "id": "1283-2034-2577",
       "cards": [
         {
@@ -7690,7 +8822,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 231,
+      "popularity": 230,
       "missing": [
         "Chromatic Orrery"
       ]
@@ -7726,9 +8858,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 225,
+      "popularity": 227,
       "missing": [
         "Initiates of the Ebon Hand"
+      ]
+    },
+    {
+      "id": "628-2060-2438",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crystalline Crawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 226,
+      "missing": [
+        "Crystalline Crawler"
       ]
     },
     {
@@ -7771,45 +8939,9 @@
       "mana": "{W/B/P}{B/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 225,
-      "missing": [
-        "Pontiff of Blight"
-      ]
-    },
-    {
-      "id": "628-2060-2438",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Crystalline Crawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
       "popularity": 224,
       "missing": [
-        "Crystalline Crawler"
+        "Pontiff of Blight"
       ]
     },
     {
@@ -7822,12 +8954,6 @@
           ]
         },
         {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
           "name": "Viscera Seer",
           "zones": [
             "B"
@@ -7835,6 +8961,12 @@
         },
         {
           "name": "Bastion of Remembrance",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -7852,6 +8984,41 @@
       "popularity": 223,
       "missing": [
         "Mortuary"
+      ]
+    },
+    {
+      "id": "2034-3621-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi Cave Guard",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 214,
+      "missing": [
+        "Su-Chi Cave Guard"
       ]
     },
     {
@@ -7885,7 +9052,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 202,
+      "popularity": 203,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -7920,42 +9087,9 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 197,
+      "popularity": 201,
       "missing": [
         "Hammerhead, Maggia Boss"
-      ]
-    },
-    {
-      "id": "1283-1580-2034",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chromatic Orrery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 186,
-      "missing": [
-        "Chromatic Orrery"
       ]
     },
     {
@@ -7988,20 +9122,47 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 184,
+      "popularity": 185,
       "missing": [
         "Carnifex Demon"
       ]
     },
     {
-      "id": "1580-2438-4871-7316",
+      "id": "1283-1580-2034",
       "cards": [
         {
           "name": "Reassembling Skeleton",
           "zones": [
-            "G"
+            "B"
           ]
         },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chromatic Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 185,
+      "missing": [
+        "Chromatic Orrery"
+      ]
+    },
+    {
+      "id": "1580-2438-4871-7316",
+      "cards": [
         {
           "name": "Carrion Feeder",
           "zones": [
@@ -8009,13 +9170,19 @@
           ]
         },
         {
-          "name": "Pitiless Plunderer",
+          "name": "Rat King, Pale Piper",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Rat King, Pale Piper",
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
           "zones": [
             "B"
           ]
@@ -8029,7 +9196,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 181,
+      "popularity": 182,
       "missing": [
         "Rat King, Pale Piper"
       ]
@@ -8062,7 +9229,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 180,
+      "popularity": 181,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -8098,28 +9265,28 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 177,
+      "popularity": 178,
       "missing": [
         "Workhorse"
       ]
     },
     {
-      "id": "313-586-2034",
+      "id": "2034-5003-7486",
       "cards": [
         {
-          "name": "Corpse Dance",
+          "name": "Nim Deathmantle",
           "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Priest of Gix",
-          "zones": [
-            "G"
+            "B"
           ]
         },
         {
           "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Moseo, Vein's New Dean",
           "zones": [
             "B"
           ]
@@ -8128,12 +9295,12 @@
       "results": [],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}{B}",
+      "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 169,
+      "popularity": 164,
       "missing": [
-        "Corpse Dance"
+        "Moseo, Vein's New Dean"
       ]
     },
     {
@@ -8176,9 +9343,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 163,
+      "popularity": 164,
       "missing": [
         "Hex Parasite"
+      ]
+    },
+    {
+      "id": "2034-2883-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Twisted Sewer-Witch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 163,
+      "missing": [
+        "Twisted Sewer-Witch"
       ]
     },
     {
@@ -8209,7 +9411,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 161,
+      "popularity": 162,
       "missing": [
         "Grim Poppet"
       ]
@@ -8277,7 +9479,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 151,
+      "popularity": 152,
       "missing": [
         "Cinderhaze Wretch"
       ]
@@ -8310,9 +9512,114 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 147,
+      "popularity": 148,
       "missing": [
         "Cinderhaze Wretch"
+      ]
+    },
+    {
+      "id": "2034-3035-5003",
+      "cards": [
+        {
+          "name": "Nadier, Agent of the Duskenel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Nim Deathmantle attached to Nadier.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 143,
+      "missing": [
+        "Nadier, Agent of the Duskenel"
+      ]
+    },
+    {
+      "id": "2648-4050-5003",
+      "cards": [
+        {
+          "name": "Phyrexian Triniform",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 140,
+      "missing": [
+        "Phyrexian Triniform"
+      ]
+    },
+    {
+      "id": "4050-4242-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 140,
+      "missing": [
+        "Su-Chi"
       ]
     },
     {
@@ -8320,12 +9627,6 @@
       "cards": [
         {
           "name": "Mortuary",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -8341,6 +9642,12 @@
           "zones": [
             "B"
           ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
         }
       ],
       "results": [
@@ -8352,9 +9659,115 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 136,
+      "popularity": 137,
       "missing": [
         "Mortuary"
+      ]
+    },
+    {
+      "id": "2034-3994-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Precursor Golem",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 132,
+      "missing": [
+        "Precursor Golem"
+      ]
+    },
+    {
+      "id": "2034-2138-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lazotep Reaver",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You do not control an Army.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 132,
+      "missing": [
+        "Lazotep Reaver"
+      ]
+    },
+    {
+      "id": "2034-3889-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Callous Bloodmage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 132,
+      "missing": [
+        "Callous Bloodmage"
       ]
     },
     {
@@ -8422,7 +9835,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 120,
+      "popularity": 121,
       "missing": [
         "Cinderhaze Wretch"
       ]
@@ -8460,6 +9873,42 @@
       "popularity": 119,
       "missing": [
         "Soulstinger"
+      ]
+    },
+    {
+      "id": "4050-5003-5296",
+      "cards": [
+        {
+          "name": "Workhorse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Nim Deathmantle attached to Workhorse.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 117,
+      "missing": [
+        "Workhorse"
       ]
     },
     {
@@ -8526,7 +9975,7 @@
       "mana": "{1} if Workhorse does not have a +1/+1 counter on it",
       "bracket": "S",
       "legal": true,
-      "popularity": 108,
+      "popularity": 110,
       "missing": [
         "Workhorse"
       ]
@@ -8535,7 +9984,7 @@
       "id": "323-1580-2034-2530",
       "cards": [
         {
-          "name": "Ashnod's Altar",
+          "name": "Carnival of Souls",
           "zones": [
             "B"
           ]
@@ -8553,7 +10002,7 @@
           ]
         },
         {
-          "name": "Carnival of Souls",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
@@ -8584,13 +10033,13 @@
           ]
         },
         {
-          "name": "Soulstinger",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Soulstinger",
           "zones": [
             "B"
           ]
@@ -8682,6 +10131,39 @@
       ]
     },
     {
+      "id": "2034-2577-4055",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Energy Refractor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 100,
+      "missing": [
+        "Energy Refractor"
+      ]
+    },
+    {
       "id": "2577-4314-4871-5009",
       "cards": [
         {
@@ -8762,6 +10244,47 @@
       ]
     },
     {
+      "id": "586-4871-5003-5256",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Priest of Gix",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Altar of Dementia",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3} to start the combo",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 95,
+      "missing": [
+        "Altar of Dementia"
+      ]
+    },
+    {
       "id": "1126-3047-4871",
       "cards": [
         {
@@ -8798,6 +10321,12 @@
       "id": "323-1580-2530-4050",
       "cards": [
         {
+          "name": "Carnival of Souls",
+          "zones": [
+            "B"
+          ]
+        },
+        {
           "name": "Falkenrath Noble",
           "zones": [
             "B"
@@ -8805,12 +10334,6 @@
         },
         {
           "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carnival of Souls",
           "zones": [
             "B"
           ]
@@ -8846,13 +10369,13 @@
           ]
         },
         {
-          "name": "Grim Poppet",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Grim Poppet",
           "zones": [
             "B"
           ]
@@ -8866,7 +10389,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 88,
+      "popularity": 89,
       "missing": [
         "Grim Poppet"
       ]
@@ -8902,6 +10425,76 @@
       "popularity": 87,
       "missing": [
         "Geth, Thane of Contracts"
+      ]
+    },
+    {
+      "id": "4050-5003-5359",
+      "cards": [
+        {
+          "name": "Threefold Thunderhulk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite colored mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 84,
+      "missing": [
+        "Threefold Thunderhulk"
+      ]
+    },
+    {
+      "id": "1812-2034-2577",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Prismite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 77,
+      "missing": [
+        "Prismite"
       ]
     },
     {
@@ -9006,7 +10599,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 71,
+      "popularity": 72,
       "missing": [
         "Pith Driller"
       ]
@@ -9050,6 +10643,12 @@
       "id": "1417-1580-2438-4871",
       "cards": [
         {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
           "name": "Bridge from Below",
           "zones": [
             "G"
@@ -9059,12 +10658,6 @@
           "name": "Reassembling Skeleton",
           "zones": [
             "G"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
           ]
         },
         {
@@ -9117,9 +10710,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 61,
+      "popularity": 62,
       "missing": [
         "Pith Driller"
+      ]
+    },
+    {
+      "id": "628-2034-7188",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Heirloom Auntie",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 61,
+      "missing": [
+        "Heirloom Auntie"
       ]
     },
     {
@@ -9158,41 +10786,6 @@
       ]
     },
     {
-      "id": "628-2034-7188",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Heirloom Auntie",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 59,
-      "missing": [
-        "Heirloom Auntie"
-      ]
-    },
-    {
       "id": "628-2292-7188",
       "cards": [
         {
@@ -9220,7 +10813,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 58,
+      "popularity": 59,
       "missing": [
         "Heirloom Auntie"
       ]
@@ -9261,8 +10854,152 @@
       ]
     },
     {
+      "id": "3621-4050-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi Cave Guard",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Su-Chi Cave Guard"
+      ]
+    },
+    {
+      "id": "1417-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bridge from Below",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one nontoken creature.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 53,
+      "missing": [
+        "Bridge from Below"
+      ]
+    },
+    {
+      "id": "313-2034-2479",
+      "cards": [
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Magus of the Coffers",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite black mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least 6 swamps.",
+      "mana": "{6}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 52,
+      "missing": [
+        "Magus of the Coffers"
+      ]
+    },
+    {
+      "id": "2034-2054-2577",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Urn of Godfire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 48,
+      "missing": [
+        "Urn of Godfire"
+      ]
+    },
+    {
       "id": "443-1580-2438-4871",
       "cards": [
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
         {
           "name": "Magus of the Bridge",
           "zones": [
@@ -9273,12 +11010,6 @@
           "name": "Reassembling Skeleton",
           "zones": [
             "G"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
           ]
         },
         {
@@ -9331,9 +11062,42 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 44,
+      "popularity": 46,
       "missing": [
         "Heirloom Auntie"
+      ]
+    },
+    {
+      "id": "2292-4242-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 46,
+      "missing": [
+        "Su-Chi"
       ]
     },
     {
@@ -9346,13 +11110,13 @@
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Bloodline Keeper // Lord of Lineage",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodline Keeper // Lord of Lineage",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
@@ -9407,6 +11171,39 @@
       ]
     },
     {
+      "id": "2034-2577-5115",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gemstone Array",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 40,
+      "missing": [
+        "Gemstone Array"
+      ]
+    },
+    {
       "id": "2178-2292-2380",
       "cards": [
         {
@@ -9416,13 +11213,13 @@
           ]
         },
         {
-          "name": "Viscera Seer",
+          "name": "Bloodline Keeper // Lord of Lineage",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodline Keeper // Lord of Lineage",
+          "name": "Viscera Seer",
           "zones": [
             "B"
           ]
@@ -9449,13 +11246,13 @@
           ]
         },
         {
-          "name": "Phyrexian Altar",
+          "name": "Bloodline Keeper // Lord of Lineage",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloodline Keeper // Lord of Lineage",
+          "name": "Phyrexian Altar",
           "zones": [
             "B"
           ]
@@ -9517,12 +11314,6 @@
           ]
         },
         {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
           "name": "Viscera Seer",
           "zones": [
             "B"
@@ -9530,6 +11321,12 @@
         },
         {
           "name": "Falkenrath Noble",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
           "zones": [
             "B"
           ]
@@ -9547,6 +11344,75 @@
       "popularity": 36,
       "missing": [
         "Mortuary"
+      ]
+    },
+    {
+      "id": "443-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Bridge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 35,
+      "missing": [
+        "Magus of the Bridge"
+      ]
+    },
+    {
+      "id": "2034-3895-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Diregraf Horde",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 33,
+      "missing": [
+        "Diregraf Horde"
       ]
     },
     {
@@ -9587,6 +11453,111 @@
       ]
     },
     {
+      "id": "482-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeblight Cullers",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 32,
+      "missing": [
+        "Eyeblight Cullers"
+      ]
+    },
+    {
+      "id": "2034-5003-7699",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dread Drone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 30,
+      "missing": [
+        "Dread Drone"
+      ]
+    },
+    {
+      "id": "2034-2577-4720",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stonework Packbeast",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 30,
+      "missing": [
+        "Stonework Packbeast"
+      ]
+    },
+    {
       "id": "628-2292-7212",
       "cards": [
         {
@@ -9614,7 +11585,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 28,
+      "popularity": 29,
       "missing": [
         "Creakwood Safewright"
       ]
@@ -9649,7 +11620,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28,
+      "popularity": 29,
       "missing": [
         "Creakwood Safewright"
       ]
@@ -9690,45 +11661,39 @@
       ]
     },
     {
-      "id": "323-2173-2438-5220",
+      "id": "313-2034-2236",
       "cards": [
         {
-          "name": "Mortuary",
+          "name": "Witch Engine",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Falkenrath Noble",
+          "name": "Corpse Dance",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
+        "Infinite black mana",
+        "Infinite colorless mana"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "P",
+      "bracket": "E",
       "legal": true,
-      "popularity": 22,
+      "popularity": 24,
       "missing": [
-        "Mortuary"
+        "Witch Engine"
       ]
     },
     {
@@ -9759,9 +11724,84 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 21,
+      "popularity": 23,
       "missing": [
         "Dream Seizer"
+      ]
+    },
+    {
+      "id": "323-2173-2438-5220",
+      "cards": [
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Falkenrath Noble",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 22,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
+      "id": "2034-5003-7745",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Agents of HYDRA",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 21,
+      "missing": [
+        "Agents of HYDRA"
       ]
     },
     {
@@ -9800,6 +11840,74 @@
       ]
     },
     {
+      "id": "1580-4050-8347",
+      "cards": [
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sela, Tal Shiar Paradox",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 19,
+      "missing": [
+        "Sela, Tal Shiar Paradox"
+      ]
+    },
+    {
+      "id": "628-2438-7212",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Creakwood Safewright",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 19,
+      "missing": [
+        "Creakwood Safewright"
+      ]
+    },
+    {
       "id": "628-2292-7215",
       "cards": [
         {
@@ -9830,39 +11938,6 @@
       "popularity": 19,
       "missing": [
         "Gnarlbark Elm"
-      ]
-    },
-    {
-      "id": "1580-4050-8347",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sela, Tal Shiar Paradox",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 18,
-      "missing": [
-        "Sela, Tal Shiar Paradox"
       ]
     },
     {
@@ -9969,38 +12044,36 @@
       ]
     },
     {
-      "id": "628-2438-7212",
+      "id": "2034-5003-7744",
       "cards": [
         {
-          "name": "Mikaeus, the Unhallowed",
+          "name": "Nim Deathmantle",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Carrion Feeder",
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Creakwood Safewright",
+          "name": "Minotaur, Roxxon CEO",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
-      "popularity": 17,
+      "popularity": 16,
       "missing": [
-        "Creakwood Safewright"
+        "Minotaur, Roxxon CEO"
       ]
     },
     {
@@ -10033,9 +12106,110 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
+      "popularity": 15,
+      "missing": [
+        "Dream Seizer"
+      ]
+    },
+    {
+      "id": "628-2438-7865",
+      "cards": [
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dream Seizer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
       "popularity": 14,
       "missing": [
         "Dream Seizer"
+      ]
+    },
+    {
+      "id": "482-4050-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeblight Cullers",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 14,
+      "missing": [
+        "Eyeblight Cullers"
+      ]
+    },
+    {
+      "id": "294-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Iron League Steed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 13,
+      "missing": [
+        "Iron League Steed"
       ]
     },
     {
@@ -10140,41 +12314,6 @@
       ]
     },
     {
-      "id": "628-2438-7865",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dream Seizer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 12,
-      "missing": [
-        "Dream Seizer"
-      ]
-    },
-    {
       "id": "628-2438-7215",
       "cards": [
         {
@@ -10207,6 +12346,309 @@
       "popularity": 12,
       "missing": [
         "Gnarlbark Elm"
+      ]
+    },
+    {
+      "id": "1001-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orzhov Racketeers",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12,
+      "missing": [
+        "Orzhov Racketeers"
+      ]
+    },
+    {
+      "id": "2034-5003-7905",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rhovanion Rampager",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You do not control an Army.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9,
+      "missing": [
+        "Rhovanion Rampager"
+      ]
+    },
+    {
+      "id": "1746-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Accomplished Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "Accomplished Automaton"
+      ]
+    },
+    {
+      "id": "2034-5003-7696",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "HYDRA Troopers",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "There's two or more creature cards in your graveyard.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "HYDRA Troopers"
+      ]
+    },
+    {
+      "id": "107-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ambitious Aetherborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5,
+      "missing": [
+        "Ambitious Aetherborn"
+      ]
+    },
+    {
+      "id": "303-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Debtors' Transport",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3,
+      "missing": [
+        "Debtors' Transport"
+      ]
+    },
+    {
+      "id": "2034-5003-7336",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foot Mystic",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Foot Mystic"
+      ]
+    },
+    {
+      "id": "2034-5003-7939",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cha'DIch Investigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Cha'DIch Investigator"
+      ]
+    },
+    {
+      "id": "2034-4352-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Maulfist Squad",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Maulfist Squad"
       ]
     },
     {
@@ -10243,6 +12685,39 @@
       "popularity": 1,
       "missing": [
         "Scampire"
+      ]
+    },
+    {
+      "id": "2034-5003-7355",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Turtle Blimp",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Turtle Blimp"
       ]
     },
     {
@@ -10308,42 +12783,6 @@
       ]
     },
     {
-      "id": "990-4050-4840",
-      "cards": [
-        {
-          "name": "Recurring Nightmare",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Myr Battlesphere",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one creature.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Myr Battlesphere"
-      ]
-    },
-    {
       "id": "586-4050-5128",
       "cards": [
         {
@@ -10374,171 +12813,6 @@
       "popularity": 0,
       "missing": [
         "Scampire"
-      ]
-    },
-    {
-      "id": "2034-2577-4055",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Energy Refractor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": null,
-      "missing": [
-        "Energy Refractor"
-      ]
-    },
-    {
-      "id": "2034-2054-2577",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Urn of Godfire",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": null,
-      "missing": [
-        "Urn of Godfire"
-      ]
-    },
-    {
-      "id": "1812-2034-2577",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Prismite",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": null,
-      "missing": [
-        "Prismite"
-      ]
-    },
-    {
-      "id": "2034-2577-4720",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Stonework Packbeast",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": null,
-      "missing": [
-        "Stonework Packbeast"
-      ]
-    },
-    {
-      "id": "2034-2577-5115",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gemstone Array",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": null,
-      "missing": [
-        "Gemstone Array"
       ]
     }
   ]

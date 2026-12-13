@@ -161,6 +161,18 @@ when its PR merges, and a swap proposal or design doc under `documents/` likewis
 rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the record). Anything removed is in git history
 (`git log --diff-filter=D -- <path>`). Full rule: `AGENTS.md`, "Commit results, not run output".
 
+## Engine PRs leave the shared docs to one docs sync
+
+(JD, 2026-12-12: six engine PRs, #485-#490, several stacked, conflicted again after every merge, always on the same lines: the deck status paragraphs in `documents/engine-support.md`, the end of `documents/engine-limits.md`, the "Engine facts" counts in `FINDINGS.md`, the tail of `code/data/card_overrides.toml` and the probe-test lists.)
+
+- **When it applies.** An engine or card-code PR is one that changes `code/rust/` or `code/data/card_overrides.toml`. The rule applies when two or more of them will be open at the same time: every PR of the plan, and any such PR opened while another is open. A PR open alone may edit the docs below; if another opens before it merges, only the new one leaves them out.
+- **What they leave out.** Those PRs do not edit `documents/engine-support.md`, `documents/engine-limits.md` or any `documents/audit/<deck>/FINDINGS.md`. The PR text carries it instead: each touched card's engine status, each proposed limit and ticket with its id, any count or drift, and JD's word and date when he accepts a limit. Handoffs and reports are deleted when the PR merges, so the PR text must be complete. During a batch this replaces the line in `engine-limits.md` that the ledger changes the day a limit is proposed, and "update current documentation" in AGENTS.md.
+- **Ids.** A PR's limit and ticket ids use a prefix that is not in `engine-limits.md` on main or in another open PR's text; check both before writing it.
+- **The docs sync.** When the last PR of the batch merges (earlier if JD asks), the coordinator opens one docs-sync PR from main. It enters the merged PRs' statuses, limits, tickets and accepted dates, and recounts every below-Full count with `code/scripts/cardgen audit --mine` on main. It writes "accepted" only where JD's word and date are recorded; everything else is "proposed, not accepted". It is reviewed and tested like any PR.
+- **Shared code files.** In `card_overrides.toml` a PR adds its new entries as one section headed `# --- <branch>`; a card that already has an entry is edited in place, never given a second table. In the `practice_*_probe.rs` lists a PR adds or removes only its own rows.
+- **Branches and merges.** Open each PR against `main`; base it on another PR's branch only when it needs that branch's code, and then it merges after it. PRs merge one at a time. Merge `origin/main` into a branch once, just before it merges, not after every merge. Resolve: keep both sides' new override sections and ledger lines; regenerate `cards.json` and `decks.json` with `cardgen export` instead of hand-merging them; for a probe list, run that probe test and follow its NEW GAP and NO LONGER FOUND lines. Then run the full test suite before it merges. A deck-key rename merges after the batch.
+- **Deck-list PRs** (JD's swaps) still add their `decklists/CHANGELOG.md` and `FINDINGS.md` entries, and a sim run is still logged in the deck's `FINDINGS.md` in the same PR. While a batch is open, a list PR leaves the engine-status paragraph and below-Full counts to the docs sync and puts them in its PR text; if it is open when the sync opens, it merges first.
+
 ## Opponent tiers
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
@@ -169,10 +181,10 @@ also exported to `code/data/decks.json`). The eight live decks:
 - emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` 12/03-12/05 and `marchesa` until 12/03, and `--deck marchesa` is now refused);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
-- thraximundar t3-t4 (Thraximundar Grixis edicts list, Bracket 3, registered 2026-12-11; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck);
+- thraximundar t3-t4 (Noctis, Prince of Lucis Esper artifact-recursion and edicts list, Bracket 3, W/U/B; registered 2026-12-11 with Thraximundar as commander, Noctis since 2026-12-12; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck; a rename to `noctis` is a separate PR);
 - karn_reforged t4-t5;
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
-- mikaeus t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11).
+- bontu t4-t5 (Bontu the Glorified mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`; the key was `mikaeus` until 2026-12-11 later, and `--deck mikaeus` is now refused; Mikaeus, the Unhallowed was its commander until the same day and is in the 99).
 
 Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
@@ -215,7 +227,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Thraximundar is U/B/R; Ulamog and karn_reforged are colourless; Emiel is G/W).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Ulamog and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

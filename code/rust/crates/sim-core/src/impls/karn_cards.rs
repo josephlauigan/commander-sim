@@ -458,9 +458,10 @@ pub fn infect_hit(g: &mut Game, a: PermId, d: PlayerId, dmg: i32) -> Res {
     check_state(g)
 }
 
-/// a card that is shuffled into its owner's library instead of going to a graveyard (Blightsteel Colossus)
+/// a card that is revealed and shuffled into its owner's library instead of going to a graveyard (Blightsteel Colossus,
+/// Darksteel Colossus). The replacement itself is in `zones::put_in_gy`, `zones::to_zone_card` and `zones::die`.
 pub fn shuffles_back(g: &Game, cd: CardId) -> bool {
-    &*g.db.get(cd).name == "Blightsteel Colossus"
+    matches!(&*g.db.get(cd).name, "Blightsteel Colossus" | "Darksteel Colossus")
 }
 
 // ================================================================== Steel Overseer

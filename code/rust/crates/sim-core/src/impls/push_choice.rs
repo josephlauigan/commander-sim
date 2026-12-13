@@ -58,6 +58,8 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Terror of the Peaks", Event::Etb, PushKind::Required, "terror"),
     // "Whenever Smaug attacks, it deals damage equal to the number of Treasures you control to any target."
     ("Smaug the Magnificent", Event::Attack, PushKind::Required, "smaug_attack"),
+    // "Whenever a Swamp you control enters, choose one: draw a card and lose 1 life; or this creature deals 2 damage to any target and you gain 2 life."
+    ("Dread Presence", Event::Etb, PushKind::Modal, "dread_etb"),
 ];
 
 /// Mark each listed hook. The hook must already be registered (this runs late in `impls::registry`) and be a queued

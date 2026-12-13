@@ -276,7 +276,6 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
     "emet_selch: Drown in the Loch", // Unmodeled since the 2026-12-07 override: the card has no effect, so no mode or target is asked of a person until its engine work (CM-drown).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
-    "mikaeus: Feign Death", // Unmodeled: its return-on-death effect and target choice are unparsed.
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -296,10 +295,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "scion: Maelstrom of the Spirit Dragon",
         "an activated ability, not used as it enters (its person path, human/model_gaps.rs, asks which Dragon to find: practice_trigger_probe's Activate pass)",
-    ),
-    (
-        "ulamog: Mithril Coat",
-        "the probe has no legendary creature you control: no legal attach target (practice_gaps_c mithril_coat_attaches_to_the_legendary_creature_you_pick covers the person path)",
     ),
 ];
 

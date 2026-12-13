@@ -1023,6 +1023,9 @@ fn load_verifies_the_table_hash_and_the_overrides_path_is_one_resolver() {
 
 // ------------------------------------------------------------------------------------------- the taxonomy prompt
 
+/// The discard role's guard line and `keep_rule` as written in roles.toml (edit this with the guard).
+const DISCARD_GUARD_KEPT: &str = "guard = '(?i)discard|target player exiles a card from their hand|reveals their hand. you choose'\nkeep_rule = true";
+
 #[test]
 fn taxonomy_prompt_text_hash_and_guards() {
     plain_variant();
@@ -1052,7 +1055,7 @@ fn taxonomy_prompt_text_hash_and_guards() {
     let guard = TAXONOMY.replacen("(?i)counter|exile.*spells?", "(?i)counter|exile.*spells? ", 1);
     assert_eq!(Taxonomy::parse(&guard).unwrap().hash(), t.hash());
     let keep =
-        TAXONOMY.replacen("guard = '(?i)discard'\nkeep_rule = true", "guard = '(?i)discard'\nkeep_rule = false", 1);
+        TAXONOMY.replacen(DISCARD_GUARD_KEPT, DISCARD_GUARD_KEPT.replace("keep_rule = true", "keep_rule = false").as_str(), 1);
     let kept = Taxonomy::parse(&keep).unwrap();
     assert!(!kept.keep_rule("discard") && kept.hash() == t.hash());
     // malformed taxonomies are errors

@@ -12,7 +12,7 @@ use sim_core::state::Ctx;
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["thraximundar", "mikaeus", "ulamog"]);
+    let mut g = table(&["thraximundar", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

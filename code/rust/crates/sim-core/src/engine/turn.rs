@@ -673,7 +673,8 @@ pub fn loam_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     }
     mill(g, p, 3)?;
     let pl = g.player_mut(p);
-    let i = pl.gy.iter().position(|&x| x == c).unwrap();
+    // the mill can shuffle the graveyard into the library (a milled Ulamog or Kozilek): then the Loam is gone and the draw stands
+    let Some(i) = pl.gy.iter().position(|&x| x == c) else { return Ok(false) };
     pl.gy.remove(i);
     pl.hand.push(c);
     crate::glog!(g, "  {} dredges Life from the Loam", g.player(p).name);

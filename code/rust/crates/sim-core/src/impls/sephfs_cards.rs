@@ -268,11 +268,10 @@ fn living_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
     }
     let ms: Vec<PermId> = all_creatures(g).into_iter().map(|x| x.1).collect();
     kill_all(g, ms, "sac")?;
-    for (q, c) in exiled {
-        if g.player(q).alive {
-            enter(g, q, c, Enter::default())?;
-        }
-    }
+    // they enter at the same moment (CR 603.6a): each one's enters triggers see the others
+    let items: Vec<(PlayerId, CardId, Enter)> =
+        exiled.into_iter().filter(|&(q, _)| g.player(q).alive).map(|(q, c)| (q, c, Enter::default())).collect();
+    crate::engine::zones::enter_together(g, &items)?;
     stat(g, p, "sf_wipes", 1);
     Ok("gy")
 }

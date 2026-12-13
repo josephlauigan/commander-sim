@@ -91,8 +91,19 @@ pub fn human_attack(g: &mut Game, p: PlayerId, ncomb: u32) -> Res<Option<Vec<(Pl
         return Ok(Some(r)); // the Helm loop, repeated: no more attack prompts this turn
     }
     let Some(h) = human_of(g, p) else { return Ok(None) };
+    // "attacks each combat if able" (CR 508.1d): a creature that can attack must be declared, unless every opponent's
+    // attack tax would have to be paid to attack it (a cost to attack is never required to be paid)
+    let must: Vec<PermId> = if opps.iter().all(|&q| crate::engine::combat::attack_restrictions(g, p, q).0 > 0) {
+        vec![]
+    } else {
+        cands.iter().copied().filter(|&m| crate::impls::eldrazi_core::must_attack(g, m)).collect()
+    };
     let labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let extra = if ncomb == 1 { String::new() } else { format!(" (combat {ncomb})") };
+    let refuse = |h: &dyn crate::control::Human, g: &Game| {
+        let names: Vec<String> = must.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+        h.tell(p, intern("invalid"), &format!("{} attacks each combat if able: include it.", names.join(", ")));
+    };
     let data = if h.live() { json!({ "refs": choices::table_refs(g, p, &labels) }) } else { json!({}) };
     for _ in 0..5 {
         let req = Request {
@@ -101,7 +112,17 @@ pub fn human_attack(g: &mut Game, p: PlayerId, ncomb: u32) -> Res<Option<Vec<(Pl
             choices: labels.clone(),
             data: data.clone(),
         };
-        let picks = match h.ask(g, p, req) {
+        let answer = h.ask(g, p, req);
+        if !must.is_empty() {
+            // a declaration that leaves out a creature that must attack (no attackers, "none", or a pick set without it)
+            let includes =
+                matches!(&answer, Answer::Picks(v) if must.iter().all(|m| v.iter().any(|&i| cands.get(i) == Some(m))));
+            if !includes && !matches!(answer, Answer::Cancel) {
+                refuse(&*h, g);
+                continue;
+            }
+        }
+        let picks = match answer {
             Answer::Cancel => return Err(Stop::Cancelled),
             Answer::No | Answer::Decline => return Ok(None),
             Answer::Picks(v) if v.is_empty() => return Ok(None),
@@ -179,7 +200,33 @@ pub fn human_attack(g: &mut Game, p: PlayerId, ncomb: u32) -> Res<Option<Vec<(Pl
         super::urdragon::offer_repeat(g, p, &groups)?;
         return Ok(Some(groups));
     }
+    if !must.is_empty() {
+        // five refusals: the creatures that must attack are declared alone, at the AI's choice of defender
+        let d = crate::ai::choose_defender(g, p);
+        crate::glog!(g, "  {} declares only the creatures that must attack, at {}", g.player(p).name, g.player(d).name);
+        return Ok(Some(vec![(d, must)]));
+    }
     Ok(None)
+}
+
+/// The defending person chooses the `k` permanents they sacrifice to an annihilator trigger of `src`, one prompt each
+/// ("(i of k)"), from lands, tokens and their commander too; there is no way to decline (CR 702.86a).
+pub fn annihilator_picks(
+    g: &Game,
+    q: PlayerId,
+    fod: &[crate::engine::ward::Fodder],
+    k: usize,
+    src: &str,
+) -> Res<Vec<crate::engine::ward::Fodder>> {
+    let mut left = fod.to_vec();
+    let mut out = vec![];
+    for i in 0..k.min(fod.len()) {
+        let labels: Vec<String> = left.iter().map(|&f| crate::engine::ward::fodder_name(g, q, f)).collect();
+        let prompt = format!("{src}: annihilator - sacrifice {k} permanents ({} of {k})", i + 1);
+        let j = choices::choose_one(g, q, "choose", &prompt, &labels)?;
+        out.push(left.remove(j));
+    }
+    Ok(out)
 }
 
 /// ask the defending person which creature blocks each attacker; returns the (attacker, blocker) pairs

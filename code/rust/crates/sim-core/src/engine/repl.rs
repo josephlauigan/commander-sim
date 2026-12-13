@@ -612,8 +612,15 @@ pub fn resolving_with(g: &mut Game, f: impl FnOnce(&mut Game) -> crate::flow::Re
 /// trigger), each putting a +1/+1 counter on each creature p controls. One placement for each creature and trigger, so
 /// every counter effect applies to each (Doubling Season, Hardened Scales, Branching Evolution ...).
 pub fn crusade_counters(g: &mut Game, p: PlayerId, triggers: i32) {
-    let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+    // (a creature with no toughness is already dead when the trigger resolves, CR 704.5f: no counter saves it; this
+    // matters for entrants that enter together, whose death check waits for the last of them: `enter_together`)
+    let cs: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (crate::engine::values::etgh(g, m) > 0 || g.perm(m).army))
+        .collect();
     for _ in 0..triggers.max(0) {
         for &m in &cs {
             if g.perm(m).on_bf {

@@ -42,7 +42,11 @@ fn the_reveal_list_matches_the_oracle_text() {
     // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Conduit of Ruin's cast trigger (search for a colourless
     // creature with mana value 7 or more, reveal it, put it on top) is not modelled, so its tutor is not in
     // `tutors::REVEALS`; open for JD (not accepted).
-    const PENDING: &[&str] = &["World Map", "Eye of Ugin", "Conduit of Ruin"];
+    // [deferred] found 2026-12-12 (JD put it in the Ulamog list): Sanctum of Ugin's trigger (whenever you cast a colourless
+    // spell with mana value 7 or greater, sacrifice the land to search for a colourless creature, reveal it, put it into
+    // your hand) is not modelled (the record is mana only), so its tutor is not in `tutors::REVEALS`; open for JD (not
+    // accepted).
+    const PENDING: &[&str] = &["World Map", "Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin"];
     let mut missing = vec![];
     for d in ["mine", "pool"].iter().flat_map(|k| decks[k].as_array().unwrap()) {
         for c in d["cards"].as_array().unwrap().iter().filter_map(Value::as_str) {

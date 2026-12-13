@@ -7,13 +7,13 @@ use crate::cards::Colors;
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
-use crate::engine::stack::{queue_triggers, trigger_window};
+use crate::engine::stack::{flush_gy_shuffles, queue_triggers, queue_triggers_no_flush, trigger_window};
 use crate::engine::values::*;
 use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, CopyOf, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -210,40 +210,86 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
     Ok(())
 }
 
-/// card c goes to owner o's graveyard; Blightsteel Colossus is revealed and shuffled into o's library instead ("if it
-/// would be put into a graveyard from anywhere": milled, discarded or countered; from the battlefield `to_zone_card`)
+/// card c goes to owner o's graveyard. A card that is put into a graveyard from anywhere has its replacement and its
+/// trigger here: Blightsteel and Darksteel Colossus are revealed and shuffled into o's library instead (a replacement:
+/// the card never arrives, CR 614), and the card that arrives (Kozilek, Butcher of Truth; Ulamog, the Infinite Gyre) queues
+/// its "shuffles their graveyard into their library" trigger (`gy_arrival`: the mover flushes it). Used by milling,
+/// discarding and countered spells; from the battlefield `to_zone_card` does the same.
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
     crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
     if crate::impls::karn_cards::shuffles_back(g, c) {
-        crate::glog!(
-            g,
-            "    {} is revealed and shuffled into {}'s library instead",
-            g.db.get(c).name,
-            g.player(o).name
-        );
-        let n = g.player(o).library.len() as u64;
-        let i = g.rng.below(n + 1) as usize;
-        g.player_mut(o).library.insert(i, c);
+        shuffle_into_library(g, o, c);
     } else {
         g.player_mut(o).gy.push(c);
+        gy_arrival(g, o, c, false);
     }
+}
+
+/// Does permanent `m` have the Colossus replacement ("if it would be put into a graveyard from anywhere, reveal it and
+/// shuffle it into its owner's library instead") now? It is the permanent's own ability, so it is gone when the permanent
+/// has lost all abilities (Kenrith's Transformation), and a token copy of a Colossus has it too.
+fn colossus_replaced(g: &Game, m: PermId) -> bool {
+    crate::engine::chars::abilities_on(g, m)
+        && g.perm(m).cd.is_some_and(|c| crate::impls::karn_cards::shuffles_back(g, c))
+}
+
+/// `c` is revealed and shuffled into `o`'s library instead of going to a graveyard (a real shuffle: the order of the
+/// library, and what `o` knew of its top, are gone)
+fn shuffle_into_library(g: &mut Game, o: PlayerId, c: CardId) {
+    crate::glog!(g, "    {} is revealed and shuffled into {}'s library instead", g.db.get(c).name, g.player(o).name);
+    g.player_mut(o).library.push(c);
+    crate::engine::tutors::shuffle_only(g, o);
+}
+
+/// Card `c` was just put into `owner`'s graveyard: a card that says "when this is put into a graveyard from anywhere,
+/// its owner shuffles their graveyard into their library" (Kozilek, Butcher of Truth; Ulamog, the Infinite Gyre) queues
+/// that trigger. The ability is the card's own, in the graveyard (not a leaves-the-battlefield ability, so it does not
+/// look back at what the permanent was: a Metamorph that copied Kozilek is a Metamorph there), and its owner controls it
+/// (CR 603.3a), whoever controlled the permanent. Hushbringer does not stop it: the card's trigger is not a "dies"
+/// ability of a permanent (its ruling names this exception). A `token` (a copy of the card, briefly in the graveyard,
+/// CR 111.7) is not a card, so Dauthi Voidwalker's replacement leaves it alone. It never flushes: it runs inside moves (a
+/// mill of ten), and the mover flushes at its end (`flush_gy_shuffles`). Nothing is queued where the card would not reach
+/// the graveyard: under Rest in Peace, or an opposing Dauthi Voidwalker (a card is exiled instead). Call it after the
+/// unearth and Colossus replacements, before a token's early return and before the commander goes to the command zone
+/// (CR 903.9a).
+pub fn gy_arrival(g: &mut Game, owner: PlayerId, c: CardId, token: bool) {
+    if !crate::impls::eldrazi_core::shuffles_gy(g, c) {
+        return;
+    }
+    if repl::no_graveyard(g, owner) || (!token && crate::impls::eldrazi_core::dauthi_exiles(g, owner)) {
+        return;
+    }
+    let mut t = Trigger::new(owner, None, TrigAct::GyShuffle { owner, c });
+    t.name = Some(crate::sym::intern("its owner shuffles their graveyard into their library")); // the person's ordering menu
+    queue_triggers_no_flush(g, vec![t]);
 }
 
 pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
     if !g.hooks.is_empty() && n > 0 {
         let lib = &g.player(p).library;
-        let cards = lib[lib.len().saturating_sub(n)..].to_vec();
-        fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
+        let top = &lib[lib.len().saturating_sub(n)..];
+        // a card that is shuffled into the library instead (Colossus) never reaches the graveyard: it is not announced
+        let cards: Vec<CardId> =
+            top.iter().copied().filter(|&c| !crate::impls::karn_cards::shuffles_back(g, c)).collect();
+        if !cards.is_empty() || cards.len() == top.len() {
+            fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
+        }
     }
-    for _ in 0..n {
-        let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
+    // One instruction moves the top `n` cards together: the batch is taken (after the announcement, whose hooks may draw
+    // or shuffle) before any of it is shuffled back.
+    let at = g.player(p).library.len().saturating_sub(n);
+    let batch: Vec<CardId> = g.player(p).library[at..].iter().rev().copied().collect();
+    g.player_mut(p).library.truncate(at);
+    let mut back = vec![];
+    for c in batch {
         if crate::impls::karn_cards::shuffles_back(g, c) {
-            put_in_gy(g, p, c); // Blightsteel Colossus: shuffled into the library instead
+            back.push(c); // Blightsteel or Darksteel Colossus: shuffled into the library instead, below
             continue;
         }
         g.player_mut(p).gy.push(c);
         crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
+        gy_arrival(g, p, c, false);
         if is_keyspell(g, c) {
             let pl = g.player_mut(p);
             pl.stat("key_milled", 1);
@@ -252,12 +298,16 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
             }
         }
     }
-    Ok(())
+    for c in back {
+        put_in_gy(g, p, c);
+    }
+    flush_gy_shuffles(g) // a Kozilek milled with the rest shuffles once they have all moved
 }
 
 /// cards p surveils into the graveyard, from the library (not a discard, not a mill), in this order; returns the cards
 /// that reached it (the ones `heard_in_gy` announces). Under Rest in Peace they are exiled instead: the graveyard event
-/// never happens (CR 614.6), so nothing is heard. (Blightsteel Colossus and flashback marks, `put_in_gy`: a ticket.)
+/// never happens (CR 614.6), so nothing is heard. A Colossus is shuffled into the library instead and is not in the
+/// list; a Kozilek or an Ulamog queues its trigger (`heard_in_gy` flushes it). (Flashback marks, `put_in_gy`: a ticket.)
 pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) -> Vec<CardId> {
     if repl::no_graveyard(g, p) {
         for &c in cards {
@@ -265,20 +315,28 @@ pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) -> Vec<CardId> {
         }
         return vec![];
     }
+    let mut reached = vec![];
     for &c in cards {
+        if crate::impls::karn_cards::shuffles_back(g, c) {
+            put_in_gy(g, p, c);
+            continue;
+        }
         g.player_mut(p).gy.push(c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
+        gy_arrival(g, p, c, false);
+        reached.push(c);
     }
-    cards.to_vec()
+    reached
 }
 
 /// cards that just reached p's graveyard from somewhere other than the battlefield: the arrival is heard
 /// (`Event::CardsToGy`: Syr Konrad). Called once the mover has put everything else back (the library in order).
+/// The triggers the arrivals queued (`gy_arrival`) go on the stack now.
 pub fn heard_in_gy(g: &mut Game, p: PlayerId, cards: Vec<CardId>) -> Res {
     if !g.hooks.is_empty() && !cards.is_empty() {
         fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
     }
-    Ok(())
+    flush_gy_shuffles(g)
 }
 
 /// amass n: put +1/+1 counters on p's Army, making a 0/0 Orc Army first if there is none
@@ -583,6 +641,11 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if etgh(g, m) <= 0 && !g.perm(m).army {
         return die(g, m, "sba");
     }
+    creature_entered_rest(g, p, m)
+}
+
+/// `creature_entered` without the 0-toughness death (`enter_together` does that after every entrant's events)
+fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
         if has(g, p, Tag::Crusade) {
             let n = find(g, p, Tag::Crusade).len() as i32 * (1 + hooks::enter_copies(g, p, Some(m)) as i32);
@@ -731,7 +794,35 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
         crate::impls::bulk_white::note_exile(g, m); // Ennis: cards were put into exile this turn
     }
     let x = g.perm(m);
-    if x.token || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Tokpw)) {
+    // Darksteel and Blightsteel Colossus: "if it would be put into a graveyard from anywhere, reveal it and shuffle it
+    // into its owner's library instead" (judged on what the object was, `cd`: a copy of one has it too, unless it has lost
+    // its abilities)
+    let shuffled_back = zone == Zone::Gy && colossus_replaced(g, m);
+    let zone = if shuffled_back { Zone::Lib } else { zone };
+    if zone == Zone::Gy {
+        // "put into a graveyard from anywhere" is the card's own ability, in the graveyard: it is the physical card that
+        // arrives (a Metamorph that copied Kozilek is a Metamorph there), a token keeps what it copied (CR 111.7). A
+        // commander goes on to the command zone below only after the trigger is queued (CR 903.9a)
+        if let Some(ident) = if x.token { x.cd } else { x.phys.or(x.cd) } {
+            gy_arrival(g, x.orig, ident, x.token);
+        }
+    }
+    let x = g.perm(m);
+    let faceless = x.token || x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Tokpw));
+    if shuffled_back && faceless {
+        // a token Colossus is put into its owner's library instead and ceases to exist there: the library is still shuffled
+        let owner = x.orig;
+        crate::glog!(
+            g,
+            "    {} is revealed and shuffled into {}'s library instead",
+            g.perm(m).name,
+            g.player(owner).name
+        );
+        crate::engine::tutors::shuffle_only(g, owner);
+        return;
+    }
+    let x = g.perm(m);
+    if faceless {
         return; // a token with a card face (the Jace token) just ceases to exist
     }
     let owner = x.orig;
@@ -747,6 +838,10 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
             g.player_mut(owner).set_cmd_zone(cd, true); // --- scion: Scion as a copy is still the commander
             return;
         }
+        if shuffled_back {
+            shuffle_into_library(g, owner, cd); // a copy of a Colossus: its own card is shuffled into the library
+            return;
+        }
         let pl = g.player_mut(owner);
         match zone {
             Zone::Exile => pl.exile.push(cd),
@@ -756,7 +851,6 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
         return;
     }
     let cd = x.cd.unwrap();
-    let zone = if zone == Zone::Gy && crate::impls::karn_cards::shuffles_back(g, cd) { Zone::Lib } else { zone }; // Blightsteel Colossus
     if !keep_cmd && g.player(owner).is_commander(cd) {
         if zone == Zone::Hand && crate::impls::cloud::cmd_stays_in_hand(g, owner) {
             g.player_mut(owner).hand.push(cd); // rule 903.9b: the owner may leave the commander in hand (no tax)
@@ -769,6 +863,7 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
         Zone::Gy => g.player_mut(owner).gy.push(cd),
         Zone::Exile => g.player_mut(owner).exile.push(cd),
         Zone::Hand => g.player_mut(owner).hand.push(cd),
+        Zone::Lib if shuffled_back => shuffle_into_library(g, owner, cd),
         Zone::Lib => {
             let n = g.player(owner).library.len() as u64;
             let i = g.rng.below(n + 1) as usize;
@@ -927,6 +1022,19 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         crate::glog!(g, "    {} regenerates", g.perm(m).name);
         return Ok(());
     }
+    // Darksteel and Blightsteel Colossus (CR 614): "if it would be put into a graveyard from anywhere, reveal it and shuffle it
+    // into its owner's library instead". It is never put into a graveyard, so it does not die: no dies trigger, no
+    // creature-to-graveyard event, no Tergrid, and Rest in Peace does not get to exile it (the owner chooses between two
+    // replacements, CR 616.1; the engine applies this one). It does leave the battlefield, and a sacrifice is still a
+    // sacrifice (CR 701.21a), so the leaves and sacrifice triggers happen.
+    if colossus_replaced(g, m) {
+        leave(g, m)?;
+        to_zone_card(g, m, Zone::Gy); // swapped for the library there, and shuffled
+        if cause == "sac" && !g.hooks.is_empty() {
+            fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Perm(m) })?;
+        }
+        return Ok(());
+    }
     let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
     if repl::no_graveyard(g, p) {
         leave(g, m)?; // Rest in Peace: exiled, so it never dies
@@ -950,8 +1058,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         r?;
         if !token {
             to_zone_card(g, m, Zone::Gy);
+        } else if let Some(ident) = g.perm(m).cd {
+            gy_arrival(g, g.perm(m).orig, ident, true); // a token copy of Kozilek: Hushbringer does not stop its trigger
         }
-        return Ok(());
+        return flush_gy_shuffles(g);
     }
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
@@ -1139,6 +1249,10 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     // card once: a second instance of the trigger finds it gone, so the trigger copiers add nothing below
     let x = g.perm(m).clone();
     if x.token {
+        // a token that dies is briefly put into a graveyard (CR 111.7): a token copy of Kozilek shuffles its owner's graveyard
+        if let Some(ident) = x.cd {
+            gy_arrival(g, x.orig, ident, true);
+        }
         return crate::impls::t45_urza_yawgmoth::pest_dies(g, &x); // --- Tiers 4/5 (urza-yawgmoth): Blight Mound
     }
     let cd = x.cd.unwrap();
@@ -1355,9 +1469,129 @@ impl Default for Enter {
     }
 }
 
+/// What the first step of an entry made: the permanent, before it is on the battlefield.
+enum Made {
+    /// Mox Diamond put onto the battlefield with no land card to discard: it went to the graveyard, and this stand-in
+    /// (never on the battlefield) is what `enter` returns
+    Gone(PermId),
+    On(Entry),
+}
+
+/// An entry between its steps (`make_entry`, `place_entry`, `entry_events`): `cd` is the card it is (the copied card, for
+/// a copy).
+struct Entry {
+    m: PermId,
+    p: PlayerId,
+    cd: CardId,
+    from_gy: bool,
+    has_dsl: bool,
+    was_cast: bool,
+    not_creature: bool,
+    /// whether it enters tapped, when `enter_together` settled that before any entrant was placed (None: `place_entry` asks)
+    tapped: Option<bool>,
+}
+
 /// Card cd enters the battlefield under p's control: its as-it-enters effects, then its enter triggers (on the
-/// stack once the spell resolving has finished). Python's `enter`.
+/// stack once the spell resolving has finished). Python's `enter`. Three steps: `make_entry` (the replacement effects: a
+/// copy, counters), `place_entry` (it is on the battlefield) and `entry_events` (what it triggers); `enter_together` runs
+/// each step for every card before the next, for cards that enter at the same time.
 pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    let e = match make_entry(g, p, cd, how)? {
+        Made::Gone(m) => return Ok(m),
+        Made::On(e) => e,
+    };
+    place_entry(g, &e)?;
+    entry_events(g, &e, false)?;
+    held_triggers_go(g, e.m)
+}
+
+/// The seats in APNAP order (CR 101.4): the active player, then each other seat in turn order; every seat in seat order
+/// when no one is active.
+pub fn apnap_players(g: &Game) -> Vec<PlayerId> {
+    match g.active {
+        Some(a) => std::iter::once(a).chain(g.after(a)).collect(),
+        None => g.players.iter().map(|q| q.id).collect(),
+    }
+}
+
+/// Cards enter the battlefield at the same moment (CR 603.6a: Exhume's returns, Living Death's): (the controller, the card,
+/// how) for each. Every card is made first, in APNAP order of the controllers (CR 101.4; its replacement effects and
+/// copies: none sees another entrant, CR 614.12, and whether it enters tapped is asked before any is placed),
+/// then every one is placed on the battlefield (so each one's enters triggers see all the others, CR 603.2e), then the
+/// enters events fire in APNAP order of the controllers, and last a creature with no toughness dies (the state-based
+/// action, CR 704.5f, after every entrant's events). The triggers are held while it runs: at top level the state-based
+/// actions are checked and the triggers go on the stack at the end (as `token_copy_of`), inside a spell or ability the
+/// flush at its end does it. The permanents, in the order of `items`.
+pub fn enter_together(g: &mut Game, items: &[(PlayerId, CardId, Enter)]) -> Res<Vec<PermId>> {
+    let top = g.resolving == 0;
+    g.resolving += 1;
+    let r = (|| -> Res<Vec<PermId>> {
+        // every choice and replacement is made in APNAP order of the controllers (CR 101.4), each controller's entrants in
+        // the order given
+        let seats = apnap_players(g);
+        let mut order: Vec<usize> = (0..items.len()).collect();
+        order.sort_by_key(|&i| seats.iter().position(|&q| q == items[i].0).unwrap_or(99));
+        let mut made: Vec<Option<Made>> = items.iter().map(|_| None).collect();
+        for &i in &order {
+            let (p, cd, how) = items[i];
+            made[i] = Some(make_entry(g, p, cd, how)?);
+        }
+        // whether each enters tapped is settled before any is placed: an entrant is no replacement effect for the others
+        // (CR 614.12: the battlefield before the event, plus its own abilities)
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
+                let t = entry_taps(g, e);
+                if let Some(Made::On(e)) = &mut made[i] {
+                    e.tapped = Some(t);
+                }
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i] {
+                place_entry(g, e)?;
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
+                && !g.over
+            {
+                entry_events(g, e, true)?;
+            }
+        }
+        for &i in &order {
+            if let Some(Made::On(e)) = &made[i]
+                && g.perm(e.m).on_bf
+                && g.db.get(e.cd).creature
+                && !e.not_creature
+                && etgh(g, e.m) <= 0
+                && !g.perm(e.m).army
+            {
+                die(g, e.m, "sba")?;
+            }
+        }
+        Ok(made
+            .iter()
+            .map(|mm| match mm {
+                Some(Made::Gone(m)) => *m,
+                Some(Made::On(e)) => e.m,
+                None => unreachable!("every item was made"),
+            })
+            .collect())
+    })();
+    g.resolving -= 1;
+    let ids = r?;
+    if top {
+        crate::engine::life::check_state(g)?;
+        if !g.trig_queue.is_empty() && !g.over {
+            crate::engine::stack::flush_triggers(g)?;
+        }
+    }
+    Ok(ids)
+}
+
+/// `enter`'s first step: the replacement effects that make the permanent (Mox Diamond, "enters as a copy of ...",
+/// counters, the copy's exceptions). It is not on the battlefield yet.
+fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     g.tick()?;
     let from_gy = crate::impls::t12_brago_meren::from_gy(g, cd); // --- Tiers 1/2 (brago-meren): Twilight Diviner
     let mut cd = cd;
@@ -1366,43 +1600,23 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         if !mox_discard(g, p)? {
             g.player_mut(p).gy.push(cd);
             crate::glog!(g, "    Mox Diamond goes to the graveyard (no land card discarded)");
-            return Ok(g.new_perm(p, Some(cd), "Token", 0, 0)); // never on the battlefield
+            return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0))); // never on the battlefield
         }
     }
     // "enters as a copy of ...": a replacement effect, applied as the permanent is created (no 0/0 stand-in, no
     // enters triggers of the clone itself: the copied card's are the ones that fire)
     let mut phys = None;
     let mut exc = how.exc;
-    let copy = if let Some(f) = g.registry.get(cd).and_then(|i| i.enter_copy) {
-        f(g, p, cd)
-    } else if g.db.get(cd).tag(Tag::Clone) {
-        // Phyrexian Metamorph: copy the best creature or artifact on the battlefield
-        let cands: Vec<PermId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&x| {
-                let y = g.perm(x);
-                y.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    !g.player(y.owner).is_commander(c)
-                        && (g.is_creature(x) || d.types.has(crate::cards::Types::ARTIFACT))
-                        && !d.tag(Tag::Clone)
-                })
-            })
-            .collect();
-        max_by(&cands, |x| pval(g, x)).map(|b| CopyOf { cd: g.perm(b).cd.unwrap(), exc: CopyExc::default() })
-    } else {
-        None
-    };
+    let copy = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd));
     if let Some(c) = copy {
         phys = Some(cd);
         cd = c.cd;
         exc = exc.or(Some(c.exc));
         // --- urdragon: the copied card may itself say "as this enters, you may have it become a copy" (Sculpting Steel
         // copying Cursed Mirror; a token copy of Cursed Mirror): that replacement applies too, in addition
-        if let Some(c2) = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd)) {
+        if phys != Some(cd) // (a Metamorph that chose to stay itself is not asked again)
+            && let Some(c2) = g.registry.get(cd).and_then(|i| i.enter_copy).and_then(|f| f(g, p, cd))
+        {
             cd = c2.cd;
             let (a, b) = (exc.unwrap_or_default(), c2.exc);
             exc = Some(CopyExc { haste: a.haste || b.haste, revert_to: b.revert_to.or(a.revert_to), ..a });
@@ -1464,20 +1678,51 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
             x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
         }
     }
-    x.on_bf = true;
-    if has_dsl {
+    Ok(Made::On(Entry {
+        m,
+        p,
+        cd,
+        from_gy,
+        has_dsl,
+        was_cast: how.was_cast,
+        not_creature: how.not_creature,
+        tapped: None,
+    }))
+}
+
+/// whether the entrant enters tapped, asked as if only it (and its own abilities) joined the battlefield (see `enter_together`)
+fn entry_taps(g: &mut Game, e: &Entry) -> bool {
+    let live = g.registry.get(e.cd).is_some_and(|i| i.live());
+    g.perm_mut(e.m).on_bf = true;
+    if live {
+        g.hooks.push(e.m);
+    }
+    let t = repl::enters_tapped(g, e.p, Some(e.m));
+    if live {
+        g.hooks.pop();
+    }
+    g.perm_mut(e.m).on_bf = false;
+    t
+}
+
+/// `enter`'s second step: the permanent is on the battlefield, tapped if a replacement says so, with its as-it-enters
+/// choices made (naming a type) and the counters it entered with counted.
+fn place_entry(g: &mut Game, e: &Entry) -> Res {
+    let (m, p, cd) = (e.m, e.p, e.cd);
+    g.perm_mut(m).on_bf = true;
+    if e.has_dsl {
         g.dsl_on = true;
     }
     g.player_mut(p).perms.push(m);
     g.bf_ver += 1;
-    if from_gy {
+    if e.from_gy {
         crate::impls::t12_brago_meren::mark_from_gy(g, m); // --- Tiers 1/2 (brago-meren)
     }
     if g.registry.get(cd).is_some_and(|i| i.live()) {
         g.hooks.push(m);
     }
     // a replacement effect: it is already tapped as it enters, before any enters trigger sees it
-    if repl::enters_tapped(g, p, Some(m)) {
+    if e.tapped.unwrap_or_else(|| repl::enters_tapped(g, p, Some(m))) {
         g.perm_mut(m).tapped = true;
     }
     let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
@@ -1489,7 +1734,14 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     g.entered.retain(|e| e.0 == st);
     g.entered.push((st, m));
     crate::impls::t45_krenko::note_entered(g, p, &[m]); // --- Tiers 4/5 (krenko): Hobgoblin Bandit Lord
-    let creature = g.db.get(cd).creature && !how.not_creature;
+    Ok(())
+}
+
+/// `enter`'s third step: what the entry triggers (Hushbringer and Tidebinder, the creature's own enters effects, the
+/// hooks that hear it). `together`: the 0-toughness death waits for `enter_together`'s last pass.
+fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
+    let (m, p, cd) = (e.m, e.p, e.cd);
+    let creature = g.db.get(cd).creature && !e.not_creature;
     // (Hushbringer silences what the creature entering triggers, not how it enters: `enter_silenced`; there is no enters
     // trigger for Tishana's Tidebinder to counter then)
     let quiet = g.skip_etb || (creature && !repl::hushed(g) && cardcode::tidebinder_response(g, p, m)?);
@@ -1504,25 +1756,29 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
         {
             f(g, m, p, m)?;
         }
-        return held_triggers_go(g, m);
+        return Ok(());
     }
     if creature {
-        creature_entered(g, p, m)?;
+        if together {
+            creature_entered_rest(g, p, m)?;
+        } else {
+            creature_entered(g, p, m)?;
+        }
     }
     if g.perm(m).on_bf {
         do_etb(g, p, m)?;
     }
     if g.dsl_on && g.perm(m).on_bf {
-        let fired = crate::dsl::Fired { perm: Some(m), owner: Some(p), was_cast: how.was_cast, ..Default::default() };
+        let fired = crate::dsl::Fired { perm: Some(m), owner: Some(p), was_cast: e.was_cast, ..Default::default() };
         crate::dsl::fire(g, "etb", fired)?;
     }
     if !g.hooks.is_empty() && g.perm(m).on_bf {
-        g.last_cast_etb = how.was_cast;
+        g.last_cast_etb = e.was_cast;
         let r = fire_trigger(g, Event::Etb, Call::Etb { p, m });
         g.last_cast_etb = false;
         r?;
     }
-    held_triggers_go(g, m)
+    Ok(())
 }
 
 /// the end of an entry at top level: what it queued without flushing (Wildwood Scourge's trigger for counters it entered with,
@@ -2764,7 +3020,10 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
         pl.hand.remove(i);
         done.push(c);
         if pl.is_commander(c) {
-            pl.set_cmd_zone(c, true); // a commander in hand (Command Beacon): to the command zone
+            // a commander in hand (Command Beacon): put into the graveyard (its "put into a graveyard" trigger, Ulamog's,
+            // happens), then to the command zone
+            gy_arrival(g, q, c, false);
+            g.player_mut(q).set_cmd_zone(c, true);
             continue;
         }
         if crate::impls::madness::madness_cost(g, c).is_some() {

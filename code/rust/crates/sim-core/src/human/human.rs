@@ -1489,8 +1489,9 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
 
 // ------------------------------------------------------------------ simultaneous triggers
 fn trig_label(g: &Game, t: &crate::hooks::Trigger) -> String {
-    if let crate::hooks::TrigAct::Madness { c, .. } = &t.act {
-        return format!("{}: {}", g.db.get(*c).name, t.name.unwrap_or("None")); // a madness trigger has no source permanent
+    if let crate::hooks::TrigAct::Madness { c, .. } | crate::hooks::TrigAct::GyShuffle { c, .. } = &t.act {
+        // these triggers have no source permanent: the card is the source
+        return format!("{}: {}", g.db.get(*c).name, t.name.unwrap_or("None"));
     }
     let n = match t.src {
         Some(m) => g.perm(m).cd.map(|c| g.db.get(c).name.to_string()).unwrap_or_else(|| g.perm(m).name.to_string()),

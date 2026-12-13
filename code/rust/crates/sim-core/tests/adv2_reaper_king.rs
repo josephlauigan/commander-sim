@@ -586,7 +586,6 @@ fn destroy_trigger_exposes_its_target_before_opponents_respond() {
 }
 
 #[test]
-#[ignore = "BUG: named limit 2; Living Death returns creatures sequentially, so King misses the simultaneous Scarecrow"]
 fn simultaneous_living_death_return_sees_a_scarecrow_entering_with_king() {
     let mut g = game("karn_gilded");
     g.player_mut(P0).gy = vec![card(&g, TILLER), card(&g, KING)];
@@ -618,7 +617,6 @@ fn pod_sacrificing_a_scarecrow_for_another_triggers_only_for_the_entry() {
 }
 
 #[test]
-#[ignore = "BUG: known Pod limit; activation only pays G and never offers the legal two-life Phyrexian payment"]
 fn pod_can_pay_phyrexian_activation_with_life_and_one_colourless_mana() {
     let (mut g, pod) = oracle_position("Esper Sentinel", &["Island"]);
     for l in g.player(P0).lands.clone() {
