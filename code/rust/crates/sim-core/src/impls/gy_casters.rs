@@ -133,13 +133,8 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     let ok: Vec<CardId> = cands
         .into_iter()
         .filter(|&c| {
-            gycast::with_now(g, o, c, Some(src), |g| {
-                if g.db.get(c).tag(crate::tag::Tag::Ctr) {
-                    emet_counter_ok(g, o, c) // --- gycast P2c: a counterspell needs a spell to counter, and mana it can tap
-                } else {
-                    crate::human::legal::check_cast_gy_tapping(g, o, c).is_none()
-                }
-            })
+            // (a counterspell is checked against the spells on the stack by `check_cast_gy_by`: --- gycast P2c)
+            gycast::with_now(g, o, c, Some(src), |g| crate::human::legal::check_cast_gy_tapping(g, o, c).is_none())
         })
         .collect();
     if ok.is_empty() {
@@ -181,18 +176,6 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
             crate::glog!(g, "    {}", why);
         }
         Ok(())
-    })
-}
-
-/// --- gycast P2c: can the person cast counterspell c under the trigger: a spell on the stack it can counter, and its cost payable
-/// from what they can tap (an alternative cost when it is not; the cast checks the rest)
-fn emet_counter_ok(g: &Game, o: PlayerId, c: CardId) -> bool {
-    use crate::engine::stack;
-    crate::human::human::counter_cands(g, o, c).iter().filter_map(|it| it.card).any(|sc| {
-        let (gn, pips) = stack::counter_cost(g, c, Some(sc), Some(o));
-        stack::counter_alt_label(g, o, c, Some(sc)).is_some()
-            || crate::human::mana::can_tap_to_pay(g, o, gn, &pips)
-            || crate::human::legal::check_counter(g, o, c, sc).is_none()
     })
 }
 

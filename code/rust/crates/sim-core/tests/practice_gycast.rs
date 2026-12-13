@@ -401,6 +401,7 @@ fn p1_casts(g: &mut Game, name: &str) -> CardId {
 #[test]
 fn a_person_casts_a_marked_counterspell_at_an_opponents_spell_and_it_is_exiled() {
     let mut g = game();
+    g.active = Some(P1); // the answer is cast on P1's turn: the permission is recorded for that turn
     let c = grave(&mut g, "Counterspell");
     let st = g.turn_stamp();
     g.player_mut(P0).fb_grant = Some((st, vec![c])); // Snapcaster Mage's mark
@@ -416,6 +417,7 @@ fn a_person_casts_a_marked_counterspell_at_an_opponents_spell_and_it_is_exiled()
 #[test]
 fn a_person_casts_memory_lapse_under_vohars_grant_and_the_spell_goes_on_top_of_its_owners_library() {
     let mut g = game();
+    g.active = Some(P1); // the answer is cast on P1's turn: the permission is recorded for that turn
     let lapse = grave(&mut g, "Memory Lapse");
     let st = g.turn_stamp();
     g.player_mut(P0).gy_grant = Some((st, vec![lapse]));
@@ -431,6 +433,7 @@ fn a_person_casts_memory_lapse_under_vohars_grant_and_the_spell_goes_on_top_of_i
 #[test]
 fn a_person_pays_force_of_wills_pitch_for_a_counterspell_the_strip_lets_them_cast_but_not_a_mark() {
     let mut g = game();
+    g.active = Some(P1); // the answer is cast on P1's turn: the permission is recorded for that turn
     let fow = grave(&mut g, "Force of Will");
     let brain = hand(&mut g, P0, &["Brainstorm"])[0];
     // a flashback mark pays {3}{U}{U} only: refused with no mana (the stack is checked below)
@@ -498,4 +501,49 @@ fn noctis_is_refused_before_anything_is_paid_when_the_phyrexian_life_leaves_too_
     assert_eq!(pool_total(&g, P0), 4, "no mana paid");
     assert!(g.player(P0).gy.contains(&meta), "still in the graveyard");
     assert!(perms_named(&g, P0, "Phyrexian Metamorph").is_empty());
+}
+
+#[test]
+fn a_marked_counterspell_cannot_target_vohars_ability() {
+    let mut g = game();
+    let vohar = perm(&mut g, P1, "Vohar, Vodalian Desecrator");
+    let cs = grave(&mut g, "Counterspell");
+    let st = g.turn_stamp();
+    g.player_mut(P0).fb_grant = Some((st, vec![cs]));
+    pool(&mut g, P0, &[('U', 2)]);
+    sim_core::engine::stack::hold_ability(&mut g, P1, vohar, "draw, then discard", 6.0);
+    assert!(sim_core::human::human::counter_cands(&g, P0, cs).is_empty(), "an ability is no spell");
+    let why = legal::check_cast_gy(&g, P0, cs).expect("nothing to counter");
+    assert!(why.contains("no spell on the stack it can counter"), "{why}");
+}
+
+#[test]
+fn emet_selch_does_not_offer_mystic_confluence_from_the_graveyard_and_taps_nothing() {
+    use sim_core::engine::{gycast, life};
+    let mut g = game3();
+    let emet = perm(&mut g, P0, EMET);
+    let c = grave(&mut g, "Mystic Confluence");
+    let ls = lands(&mut g, P0, "Island", 3, false);
+    put_on_stack(&mut g, P1, "Sol Ring");
+    let asked = emet_seat(&mut g, |_| Answer::Pick(0));
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0, "no card it can cast: not asked");
+    assert!(ls.iter().all(|&l| !g.perm(l).tapped), "no mana tapped");
+    assert!(g.player(P0).gy.contains(&c));
+    assert!(!gycast::used_this_turn(&g, emet));
+}
+
+#[test]
+fn emet_selch_does_not_offer_or_tap_for_a_counterspell_a_restriction_forbids() {
+    use sim_core::engine::life;
+    let mut g = game3();
+    perm(&mut g, P0, EMET);
+    perm(&mut g, P1, "Drannith Magistrate"); // opponents can't cast spells from anywhere but their hands
+    grave(&mut g, "Counterspell");
+    let ls = lands(&mut g, P0, "Island", 2, false);
+    put_on_stack(&mut g, P1, "Sol Ring");
+    let asked = emet_seat(&mut g, |_| Answer::Pick(0));
+    life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert!(ls.iter().all(|&l| !g.perm(l).tapped));
 }

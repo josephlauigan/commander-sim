@@ -27,7 +27,7 @@
 //! P2c adds the counterspells: a counterspell in the graveyard that one of those permissions (or Yawgmoth's Will, or a flashback
 //! mark) lets its controller cast is a counter the seat may cast in response (`counter_permission`, `gy_counters`; read by
 //! `stack::pick_counter_only`, cast by `stack::cast_counter_spell_with`). The card never leaves the graveyard before it is paid
-//! for, so Emet-Selch's {2} (`emet_off`, read by `stack::counter_cost`) applies as it does to every other graveyard cast.
+//! for, so Emet-Selch's {2}, and every other tax and reduction (`stack::counter_cost` prices a graveyard counterspell through the cost pipeline), apply as they do to every other graveyard cast.
 //!
 //! The same module prices the flashback and escape casts (`flashback_price`): a graveyard cast pays the alternative cost
 //! as the BASE of the pipeline (`cost_of_alt`), so Thalia's tax and Emet-Selch's reduction apply to it (CR 601.2f), where
@@ -637,6 +637,11 @@ pub fn counter_permission(g: &Game, p: PlayerId, c: CardId) -> Option<Gyp> {
     if !d.tag(Tag::Ctr) || !(d.instant || d.sorcery) {
         return None;
     }
+    // (GYC-L11: Mystic Confluence's three modes are chosen and run by the hand-cast code only; from a graveyard it is not cast
+    // as a counter by anyone, rather than running one of its modes)
+    if &*d.name == crate::human::confluence::NAME {
+        return None;
+    }
     gyp(g, p, c)
 }
 
@@ -656,11 +661,8 @@ pub fn gy_counters(g: &Game, p: PlayerId) -> Vec<(CardId, Gyp)> {
     pl.gy.iter().filter_map(|&c| counter_permission(g, p, c).map(|gp| (c, gp))).collect()
 }
 
-/// the generic mana Emet-Selch takes off a spell p casts from the graveyard: {2} for each of p's Emet-Selch while c is in
-/// p's graveyard (the same reduction as the `cost` hook, read here for the counterspell prices, which are not `cost_of`'s)
-pub fn emet_off(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    if !g.player(p).gy.contains(&c) || !from_gy(g, p, c) {
-        return 0;
-    }
-    2 * sources(g, p, EMET).len() as u32
+/// is some player's Emet-Selch on the battlefield with its abilities on: a table where a life payment inside a cast starts a
+/// trigger (`stack::paying`)
+pub fn emet_at_table(g: &Game) -> bool {
+    g.players.iter().any(|pl| !sources(g, pl.id, EMET).is_empty())
 }

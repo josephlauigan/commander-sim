@@ -460,7 +460,10 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             // ability, a trigger or a spell already countered is not)
             let exile = trap && stack::trap_exilable(g, it) && !it.countered;
             let ok = !trap || exile;
-            ok && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc)) && (stack::counterable(g, it) || exile)
+            // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
+            ok && it.kind == StackKind::Spell
+                && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc))
+                && (stack::counterable(g, it) || exile)
         })
         .collect()
 }
@@ -570,17 +573,30 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
     };
-    if use_alt {
-        if !stack::pay_counter_alt(g, q, c, Some(spell))? {
-            return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
+    // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
+    let paid = stack::paying(g, |g| {
+        if use_alt {
+            if !stack::pay_counter_alt(g, q, c, Some(spell))? {
+                return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
+            }
+        } else {
+            let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
+            let why = mana::pay_card_from_pool(g, q, c, gn, &pips);
+            g.player_mut(q).pool.spending = prev;
+            if let Some(why) = why {
+                return Ok(Some(why));
+            }
+            // a Phyrexian symbol the price left out for want of mana is paid with 2 life (Mental Misstep under a mark)
+            let life = engine::mana::phyrexian_life(g, q, c, &pips);
+            if mana_only && life > 0 {
+                engine::life::lose_life(g, q, life, Some(q), "other", None)?;
+            }
         }
-    } else {
-        let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
-        let why = mana::pay_card_from_pool(g, q, c, gn, &pips);
-        g.player_mut(q).pool.spending = prev;
-        if let Some(why) = why {
-            return Ok(Some(why));
-        }
+        Ok(None)
+    })?;
+    if let Some(why) = paid {
+        engine::stack::flush_if_idle(g)?;
+        return Ok(Some(why));
     }
     g.free_counter = true; // already paid
     let r = stack::cast_counter_spell_with(g, q, c, id, &also);

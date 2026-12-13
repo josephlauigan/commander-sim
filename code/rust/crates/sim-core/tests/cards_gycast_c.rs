@@ -224,7 +224,10 @@ fn emet_selchs_two_less_applies_to_a_counterspell_cast_under_any_permission_and_
     assert_eq!(stack::counter_cost(&g, hand_fow, Some(spell), Some(P0)), (0, "UU".to_string()), "a card in the hand is not reduced");
     let cancel_hand = hand(&mut g, P0, &["Cancel"])[0];
     assert_eq!(stack::counter_cost(&g, cancel_hand, Some(spell), Some(P0)), (1, "UU".to_string()), "{{1}}{{U}}{{U}} in the hand");
+    g.player_mut(P0).hand.retain(|&c| c != cancel_hand); // (a definition id: the same card is not in two zones)
     let cancel_gy = grave(&mut g, P0, "Cancel");
+    assert_eq!(cancel_hand, cancel_gy);
+    assert!(gycast::from_gy(&g, P0, cancel_gy));
     assert_eq!(stack::counter_cost(&g, cancel_gy, Some(spell), Some(P0)), (0, "UU".to_string()), "{{1}}{{U}}{{U}} less {{2}}");
 }
 
@@ -263,6 +266,7 @@ fn countered_graveyard_counter(answer: &str) -> (Game, CardId) {
     hand(&mut g, P1, &[answer]);
     let (id, _) = on_stack(&mut g, P1, "Lightning Bolt");
     assert!(stack::cast_counter_spell(&mut g, P0, ctr, id).unwrap());
+    assert!(!countered(&g, id), "the Bolt survived because P1 actually countered the graveyard counterspell");
     (g, ctr)
 }
 
@@ -355,4 +359,144 @@ fn the_ai_does_not_activate_the_strip_without_the_mana_for_both() {
     stack::ai_respond(&mut g, P0).unwrap();
     assert!(!g.perm(strip).tapped && g.player(P0).strip_turn.is_none());
     assert!(!countered(&g, id) && in_gy(&g, P0, ctr));
+}
+
+// ------------------------------------------------------------------ the adversarial review of P2c
+
+#[test]
+fn a_marked_counter_pays_taxes_and_the_final_minimum() {
+    for tax in ["Trinisphere", "Defense Grid"] {
+        let mut g = game(); // P1's turn: the Grid taxes P0's spell, Trinisphere sets the minimum
+        perm(&mut g, P1, tax);
+        let c = grave(&mut g, P0, "Counterspell");
+        mark(&mut g, c);
+        let ls = lands(&mut g, P0, "Island", 2, false);
+        let (id, spell) = on_stack(&mut g, P1, "Lightning Bolt");
+        assert_eq!(stack::pick_counter(&g, P0, spell), None, "{tax}");
+        assert!(!stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "{tax}");
+        assert!(in_gy(&g, P0, c) && !countered(&g, id), "{tax}");
+        assert_eq!(tapped(&g, &ls), 0, "{tax}");
+    }
+}
+
+#[test]
+fn emet_selchs_two_less_comes_after_a_tax_in_the_graveyard_price() {
+    let mut g = game();
+    perm(&mut g, P0, EMET);
+    perm(&mut g, P1, "Defense Grid");
+    let fow = grave(&mut g, P0, "Force of Will");
+    let st = g.turn_stamp();
+    g.player_mut(P0).gy_grant = Some((st, vec![fow])); // Vohar
+    let (_, spell) = on_stack(&mut g, P1, "Lightning Bolt");
+    assert_eq!(stack::counter_cost(&g, fow, Some(spell), Some(P0)), (4, "UU".to_string()), "{{3}}{{U}}{{U}} + {{3}} - {{2}}");
+}
+
+#[test]
+fn emet_can_counter_the_force_whose_payment_triggered_it() {
+    let mut g = game();
+    let emet = perm(&mut g, P0, EMET);
+    let cs = grave(&mut g, P0, "Counterspell");
+    lands(&mut g, P0, "Island", 2, false);
+    let (bolt_id, _) = on_stack(&mut g, P0, "Lightning Bolt");
+    let fow = hand(&mut g, P1, &["Force of Will", "Brainstorm"])[0];
+    assert!(stack::cast_counter_spell(&mut g, P1, fow, bolt_id).unwrap());
+    assert!(!countered(&g, bolt_id), "Emet's Counterspell stopped Force");
+    assert!(in_exile(&g, P0, cs));
+    assert!(gycast::used_this_turn(&g, emet));
+}
+
+/// P0 casts a graveyard Counterspell at P1's Bolt under `permission`; P1 answers it with `answer`
+fn counter_answered(answer: &str, permission: fn(&mut Game, CardId)) -> (Game, CardId, u32) {
+    let mut g = game();
+    let ctr = grave(&mut g, P0, "Counterspell");
+    permission(&mut g, ctr);
+    lands(&mut g, P0, "Island", 2, false);
+    lands(&mut g, P1, "Plains", 1, false);
+    lands(&mut g, P1, "Island", 1, false);
+    hand(&mut g, P1, &[answer]);
+    let (id, _) = on_stack(&mut g, P1, "Lightning Bolt");
+    assert!(stack::cast_counter_spell(&mut g, P0, ctr, id).unwrap());
+    assert!(!countered(&g, id), "P1 countered the graveyard counterspell");
+    (g, ctr, id)
+}
+
+fn will(g: &mut Game, c: CardId) {
+    g.player_mut(P0).yawg = true;
+    g.player_mut(P0).yawg_gy = vec![c];
+}
+
+#[test]
+fn lapse_puts_a_will_cast_counter_on_the_library_and_a_gambit_returns_it_to_hand() {
+    let (g, cs, _) = counter_answered("Memory Lapse", will);
+    assert_eq!(g.player(P0).library.last(), Some(&cs), "Will only replaces a move to the graveyard");
+    assert!(!in_exile(&g, P0, cs) && !in_gy(&g, P0, cs));
+    let (g, cs, _) = counter_answered("Bilbo's Gambit", will);
+    assert!(g.player(P0).hand.contains(&cs), "returned to its owner's hand");
+    assert!(!in_exile(&g, P0, cs) && !in_gy(&g, P0, cs));
+}
+
+#[test]
+fn a_flashback_marked_counter_is_exiled_even_against_memory_lapse() {
+    let (g, cs, _) = counter_answered("Memory Lapse", mark);
+    assert!(in_exile(&g, P0, cs), "flashback exiles it whatever the counter says (CR 702.34a)");
+    assert!(!g.player(P0).library.contains(&cs));
+}
+
+#[test]
+fn a_marked_misstep_can_pay_its_phyrexian_symbol_with_life() {
+    let mut g = game();
+    let c = grave(&mut g, P0, "Mental Misstep");
+    mark(&mut g, c);
+    let before = g.player(P0).life;
+    let (id, spell) = on_stack(&mut g, P1, "Lightning Bolt");
+    assert_eq!(stack::pick_counter(&g, P0, spell), Some(c));
+    assert!(stack::cast_counter_spell(&mut g, P0, c, id).unwrap());
+    assert_eq!(g.player(P0).life, before - 2);
+    assert!(countered(&g, id) && in_exile(&g, P0, c));
+}
+
+/// P0: a Bosium Strip, three Islands and the graveyard card `top` on top; P1's Counterspell is aimed at P0's own Bolt
+fn strip_war(top: &str, grid: bool) -> (Game, PermId, CardId, u32, Vec<PermId>) {
+    let mut g = game();
+    let strip = perm(&mut g, P0, STRIP);
+    if grid {
+        perm(&mut g, P1, "Defense Grid");
+        hand(&mut g, P0, &["Brainstorm"]);
+    }
+    let c = grave(&mut g, P0, top);
+    let ls = lands(&mut g, P0, "Island", 3, false);
+    let (own, _) = on_stack(&mut g, P0, "Lightning Bolt");
+    let (answer, _) = on_stack(&mut g, P1, "Counterspell");
+    g.stack.last_mut().unwrap().ctx.counter = Some(own);
+    (g, strip, c, answer, ls)
+}
+
+#[test]
+fn strip_can_enable_dazes_island_cost() {
+    let (mut g, strip, daze, answer, _) = strip_war("Daze", false);
+    stack::ai_respond(&mut g, P0).unwrap();
+    assert!(g.perm(strip).tapped, "the Strip was activated: Daze's alternative cost is payable after its {{3}}");
+    assert!(countered(&g, answer) && in_exile(&g, P0, daze));
+    assert_eq!(g.player(P0).lands.len(), 2, "one Island returned to hand");
+}
+
+#[test]
+fn strip_does_not_spend_the_mana_needed_for_a_pitch_tax() {
+    let (mut g, strip, fow, answer, ls) = strip_war("Force of Will", true);
+    stack::ai_respond(&mut g, P0).unwrap();
+    assert!(!g.perm(strip).tapped);
+    assert_eq!(tapped(&g, &ls), 0);
+    assert!(in_gy(&g, P0, fow) && !countered(&g, answer));
+}
+
+#[test]
+fn a_graveyard_mystic_confluence_is_not_cast_as_a_counter() {
+    let mut g = game();
+    let c = grave(&mut g, P0, "Mystic Confluence");
+    strip_on(&mut g);
+    lands(&mut g, P0, "Island", 5, false);
+    let (id, spell) = on_stack(&mut g, P1, "Lightning Bolt");
+    assert_eq!(stack::pick_counter(&g, P0, spell), None);
+    assert!(!stack::cast_counter_spell(&mut g, P0, c, id).unwrap(), "its three modes are chosen by the hand-cast code only (GYC-L11)");
+    assert!(in_gy(&g, P0, c) && !countered(&g, id));
 }

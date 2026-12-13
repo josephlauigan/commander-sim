@@ -493,6 +493,12 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
 
 /// can p counter `spell` (on the stack) with ctr from hand now?
 pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Option<String> {
+    check_counter_by(g, p, ctr, spell, false)
+}
+
+/// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
+/// the price must be payable by tapping, not only from the pool
+fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
     let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
     // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
     let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
@@ -517,7 +523,11 @@ pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Optio
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
-    let problem = mana::card_cost_problem(g, p, ctr, gn, &pips);
+    let problem = if tapping {
+        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+    } else {
+        mana::card_cost_problem(g, p, ctr, gn, &pips)
+    };
     let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
     match problem {
         None => None,
@@ -664,7 +674,7 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         }
         let mut first = None;
         for sc in cands {
-            match check_counter(g, p, c, sc) {
+            match check_counter_by(g, p, c, sc, tapping) {
                 None => return None,
                 Some(why) => first = first.or(Some(why)),
             }

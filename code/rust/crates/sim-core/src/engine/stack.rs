@@ -2324,10 +2324,15 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
         return Ok(());
     }
     let Some((m, ctr)) = gy_casters::strip_counter(g, q).filter(|_| only.is_none()) else { return Ok(()) };
-    let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-    let pays = can_pay(g, q, cg + 3, &cp, false) || counter_alt_label(g, q, ctr, Some(c)).is_some();
     let name = g.db.get(ctr).name.to_string();
-    // (weighed as if the Strip had been activated: the counterspell is the card it would be cast from the graveyard)
+    // (weighed as if the Strip had been activated: the counterspell is the card it would be cast from the graveyard, priced and
+    // allowed its alternative costs as it then is). The Strip's {3} is paid first, so what is left must pay the counterspell:
+    // its mana cost, or an alternative cost with the cost increases it still pays (Defense Grid)
+    let pays = gycast::with_now(g, q, ctr, None, |g| {
+        let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+        can_pay(g, q, cg + 3, &cp, false)
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+    });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
         if gy_casters::strip_activate(g, m, q)?
             && item(g, top_id).is_some()
@@ -2386,10 +2391,12 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
 /// Wizard's Retort: {1} less while q controls a Wizard)
 pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
     let (gn, pips) = counter_cost_base(g, ctr, spell, q);
-    // --- gycast P2c: a counterspell cast from its caster's graveyard gets Emet-Selch's {2} (it is still there as it is priced)
+    // --- gycast P2c: a counterspell cast from its caster's graveyard (it is still there as it is priced) is priced through the
+    // cost pipeline with the cost above as its base: Emet-Selch's {2}, every other reduction, every tax (Defense Grid, Thalia),
+    // the Trinisphere minimum (CR 601.2f). A hand counterspell keeps its raw cost, as before
     match q {
-        Some(q) => (gn.saturating_sub(gycast::emet_off(g, q, ctr)), pips),
-        None => (gn, pips),
+        Some(q) if g.player(q).gy.contains(&ctr) => crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips),
+        _ => (gn, pips),
     }
 }
 
@@ -2659,8 +2666,17 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         return Ok(true); // practice mode: paid from the person's pool
     }
     if mana_only {
+        // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
+        // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
         let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-        return crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false);
+        if !crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)? {
+            return Ok(false);
+        }
+        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
+        if life > 0 {
+            lose_life(g, q, life, Some(q), "other", None)?;
+        }
+        return Ok(true);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
@@ -2717,6 +2733,20 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)
 }
 
+/// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes
+/// waits in the queue until the spell is on the stack, then goes on the stack above it (CR 601.2i, 603.3): Emet-Selch's trigger
+/// from an opponent's life payment can then counter the spell that caused it. Held only at a table with an Emet-Selch, so
+/// every other table's casts are paid as before
+pub fn paying<T>(g: &mut Game, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
+    if !gycast::emet_at_table(g) {
+        return f(g);
+    }
+    g.resolving += 1;
+    let r = f(g);
+    g.resolving -= 1;
+    r
+}
+
 /// q casts counterspell ctr at stack item `target`. It goes on the stack (players may respond, the target's caster
 /// can counter it back), and on resolution counters the target if it's still there. True if it was cast.
 pub fn cast_counter_spell(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -> Res<bool> {
@@ -2771,7 +2801,9 @@ fn cast_counter_spell_core(
     if gp.is_some() && !g.player(q).gy.contains(&ctr) {
         return Ok(false);
     }
-    if !pay_counter_mode(g, q, ctr, t.card, gp.as_ref().is_some_and(gycast::counter_mana_only))? {
+    let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
+    if !paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only))? {
+        flush_if_idle(g)?;
         return Ok(false);
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
@@ -2790,7 +2822,9 @@ fn cast_counter_spell_core(
                 crate::impls::snapcaster::forget(g, q, ctr); // a new object: no mark, no Vohar grant left for it
             }
             gycast::spend(g, &ctx);
-            gycast::gyp_zone(gp)
+            // Yawgmoth's Will only replaces a move to the graveyard (a Memory Lapse or a remand still wins), like a way: the
+            // zone "gy" is flashback's, which exiles from the stack whatever the counter says
+            if matches!(gp, gycast::Gyp::Yawg) { "mgy" } else { gycast::gyp_zone(gp) }
         }
     };
     if gp.is_none() {
@@ -2809,7 +2843,7 @@ fn cast_counter_spell_core(
         g.db.get(ctr).name,
         t.card.map_or("an ability".into(), |c| g.db.get(c).name.to_string())
     );
-    on_cast(g, q, ctr)?;
+    paying(g, |g| on_cast(g, q, ctr))?; // (the triggers of the cast, and of its payment, go on the stack above it)
     let name = g.db.get(ctr).name.to_string();
     let it = new_item(g, q, Some(ctr), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
     let out = stack_window_item(g, q, it)?; // --- card-models-2: its target may have been changed (Redirect Lightning)
