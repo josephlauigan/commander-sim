@@ -29,9 +29,9 @@
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
 6 Island (mdd) 294
-1 Jet Medallion (mh3) 292
 1 Liliana of the Veil (pdmu) 97p
 1 Liliana's Triumph (war) 98
+1 Lotho, Corrupt Shirriff (hoc) 34
 1 Mana Confluence (sld) 1012a
 1 Mana Drain (2x2) 348
 1 Massacre Wurm (m21) 316
