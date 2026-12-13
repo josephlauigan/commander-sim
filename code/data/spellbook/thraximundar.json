@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "b0c758e0510e78c4ddf53b20f3b30b0e0424fb17fd765d31ff66ecb90c00ac40",
+  "request_sha256": "ff8c931c010e3884aed7c2d1b50ce56eb0664e37fc481b6b07cfdd3762305949",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -164,6 +164,35 @@
       ]
     },
     {
+      "id": "372-4812",
+      "cards": [
+        {
+          "name": "Abdel Adrian, Gorion's Ward",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 17432,
+      "missing": [
+        "Abdel Adrian, Gorion's Ward"
+      ]
+    },
+    {
       "id": "2919-3693",
       "cards": [
         {
@@ -307,6 +336,33 @@
       "popularity": 10128,
       "missing": [
         "Cleric Class"
+      ]
+    },
+    {
+      "id": "4812-5276",
+      "cards": [
+        {
+          "name": "Leonin Relic-Warder",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9012,
+      "missing": [
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -572,6 +628,35 @@
       "popularity": 2231,
       "missing": [
         "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "4413-4812",
+      "cards": [
+        {
+          "name": "Kederekt Leviathan",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Return all nonland permanents to owner's hand each turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2120,
+      "missing": [
+        "Kederekt Leviathan"
       ]
     },
     {
@@ -1315,6 +1400,74 @@
       "popularity": 51,
       "missing": [
         "Eldrazi Displacer"
+      ]
+    },
+    {
+      "id": "2034-4812-5145",
+      "cards": [
+        {
+          "name": "Archon of Falling Stars",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 35,
+      "missing": [
+        "Archon of Falling Stars"
+      ]
+    },
+    {
+      "id": "2034-4812-6867",
+      "cards": [
+        {
+          "name": "Appa, Steadfast Guardian",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animate Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 27,
+      "missing": [
+        "Appa, Steadfast Guardian"
       ]
     },
     {

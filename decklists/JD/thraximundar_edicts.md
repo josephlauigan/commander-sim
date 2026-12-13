@@ -56,7 +56,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 - **Lifegain and lifelink (8):** Noctis, Lurrus, Vampire Nighthawk (flying, deathtouch), Gold-Forged Thopteryx (flying), Whip of Erebos (creatures you control have lifelink; {2}{B}{B}, {T}: return a creature card from the graveyard to the battlefield with haste, exile it at the next end step, sorcery speed), Noxious Gearhulk, Elas il-Kor, Commissar Severina Raine.
 - **Counterspells (3):** Counterspell, Mana Drain (returns the spell's mana value as {C} on our next main phase), An Offer You Can't Refuse (counters a noncreature spell; they get two Treasures).
 - **Removal (10):** Snuff Out (free for 4 life with a Swamp), Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Swords to Plowshares, Anguished Unmaking (exile any nonland permanent, lose 3 life), Toxic Deluge, Damnation, Massacre Wurm.
-- **Reanimation (3 and Whip):** Reanimate, Entomb, Raise Dead. The targets are Grave Titan, Massacre Wurm, Butcher of Malakir, Noxious Gearhulk and Tergrid; Entomb puts one in the graveyard at instant speed, and it also fills the graveyard for Noctis.
+- **Reanimation (3 and Whip):** Reanimate, Animate Dead ({1}{B} Aura: any creature card from any graveyard, -1/-0; it dies to enchantment removal, and if it leaves, the creature goes back to the graveyard), Entomb. The targets are Grave Titan, Massacre Wurm, Butcher of Malakir, Noxious Gearhulk and Tergrid; Entomb puts one in the graveyard at instant speed, and it also fills the graveyard for Noctis.
 - **Card flow and tutors (11):** Impulse, Night's Whisper, Phyrexian Arena, Fact or Fiction, Stroke of Genius, Skullclamp, Demonic Tutor, Diabolic Intent, Baleful Strix, Mind Stone and Commissar Severina Raine (sacrifice to draw). Skullclamp ({1}, equip {1}, +1/-1): put it on a creature you are about to sacrifice or on an X/1 (Marionette Apprentice's Servo, the Orc Army, Baleful Strix, Fleshbag Marauder, Walking Ballista with one counter) and draw two when it dies; a creature Noctis cast is exiled instead of dying and draws nothing (rules memory, unchecked), so use Lurrus recasts or hand-cast bodies.
 - **Repeatable tutor (1):** Varragoth, Bloodsky Sire ({2}{B}, 2/3 deathtouch). Boast ({1}{B}, only if it attacked this turn, once each turn): target player searches their library for a card and puts it on top, so we draw it next. Activate it in the declare-attackers step: the search is paid even if a blocker then kills it, and deathtouch takes the blocker with it. Cast Damnation or Toxic Deluge after boasting, not before.
 - **Mana (10 artifacts and Cabal Coffers):** Sol Ring, Arcane Signet, Fellwar Stone, Coalition Relic, Talisman of Dominance, Talisman of Progress, Jet Medallion (black spells cost {1} less), Mind Stone, Wayfarer's Bauble (a basic land) and Ashnod's Altar (sacrifice a creature: {C}{C}). Cabal Coffers with Urborg makes {B} for every land.
@@ -93,7 +93,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 ### Protecting the engine
 
 - **Counterspells:** Counterspell, Mana Drain and An Offer You Can't Refuse; Gold-Forged Thopteryx gives each legendary permanent we control (Noctis, Lurrus, Elas il-Kor, Commissar Severina Raine, Syr Konrad, Whip of Erebos, Tergrid, Varragoth, Liliana of the Veil, Urborg) ward {2}.
-- **Grave Pact, Dictate of Erebos and Whip of Erebos die to enchantment removal;** Anguished Unmaking answers a stax enchantment of theirs; hold the second pact for a sweeper.
+- **Grave Pact, Dictate of Erebos, Whip of Erebos and Animate Dead die to enchantment removal;** Anguished Unmaking answers a stax enchantment of theirs; hold the second pact for a sweeper.
 - **Graveyard hate** stops Lurrus, Noctis, Entomb and Reanimate: counter it, or use the graveyard before it lands.
 - **Sweepers:** Damnation and Toxic Deluge also kill our creatures, Lurrus among them: cast them when behind, and when Grave Pact or Butcher of Malakir is out each of our dying creatures is an edict; with Elas il-Kor or Syr Konrad out each one is also a point of drain. The lock pieces outlive the sweeper (none is a creature), and the lock restarts with the next body.
 
@@ -130,7 +130,7 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 Bracket 3. Tell the table before the game:
 
 - **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
-- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
+- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
 - **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Commissar Severina Raine) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life.
 - **Lifegain:** Elas il-Kor and Syr Konrad drain only when creatures die, enter or leave graveyards; there is no lifegain payoff in the list (no Vito, Sanguine Bond or Exquisite Blood), so lifegain does not win the game by itself.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
@@ -147,11 +147,11 @@ Bracket 3. Tell the table before the game:
 
 **Planeswalkers (1).** Liliana of the Veil
 
-**Enchantments (4).** Dictate of Erebos, Grave Pact, Phyrexian Arena, Whip of Erebos
+**Enchantments (5).** Animate Dead, Dictate of Erebos, Grave Pact, Phyrexian Arena, Whip of Erebos
 
 **Artifacts (12).** Arcane Signet, Ashnod's Altar, Coalition Relic, Conjurer's Closet, Fellwar Stone, Jet Medallion, Mind Stone, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, Wayfarer's Bauble
 
-**Sorceries (9).** Chainer's Edict, Damnation, Demonic Tutor, Diabolic Intent, Innocent Blood, Night's Whisper, Raise Dead, Reanimate, Toxic Deluge
+**Sorceries (8).** Chainer's Edict, Damnation, Demonic Tutor, Diabolic Intent, Innocent Blood, Night's Whisper, Reanimate, Toxic Deluge
 
 **Instants (17).** An Offer You Can't Refuse, Anguished Unmaking, Bitter Triumph, Counterspell, Diabolic Edict, Entomb, Fact or Fiction, Fatal Push, Go for the Throat, Impulse, Infernal Grasp, Liliana's Triumph, Mana Drain, Sheoldred's Edict, Snuff Out, Stroke of Genius, Swords to Plowshares
 
@@ -160,6 +160,7 @@ Bracket 3. Tell the table before the game:
 ```
 1 An Offer You Can't Refuse
 1 Anguished Unmaking
+1 Animate Dead
 1 Arcane Signet
 1 Ashnod's Altar
 1 Baleful Strix
@@ -215,7 +216,6 @@ Bracket 3. Tell the table before the game:
 1 Phyrexian Metamorph
 1 Plaguecrafter
 1 Priest of Forgotten Gods
-1 Raise Dead
 1 Reanimate
 1 Sheoldred's Edict
 1 Skullclamp

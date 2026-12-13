@@ -1,4 +1,5 @@
 1 An Offer You Can't Refuse (fdn) 311
+1 Animate Dead (soc) 207
 1 Arcane Signet (slz) 215
 1 Ashnod's Altar (cmm) 368
 1 Baleful Strix (blc) 86
@@ -42,7 +43,6 @@
 1 Phyrexian Metamorph (2xm) 341
 1 Plaguecrafter (grn) 82
 1 Priest of Forgotten Gods (rvr) 90
-1 Raise Dead (plst) P02-86
 1 Reanimate (fic) 282
 1 Sheoldred's Edict (one) 108
 1 Snuff Out (mb2) 187
