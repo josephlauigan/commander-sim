@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-13",
   "deck": "thraximundar",
   "commanders": [
-    "Thraximundar"
+    "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "da8b3d918c93a5bec8f42dfd3885c437da6426d8fe7ca2f390e752adcad90ce1",
-  "identity": "UBR",
+  "request_sha256": "38036c21855857d10546c7436d0e83a918781921689a3d3d0c58006208ab8dc1",
+  "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
   "almost_included": [
@@ -37,9 +37,40 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 379207,
+      "popularity": 380115,
       "missing": [
         "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1274-3693",
+      "cards": [
+        {
+          "name": "Heliod, Sun-Crowned",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
+      "mana": "{1}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 55287,
+      "missing": [
+        "Heliod, Sun-Crowned"
       ]
     },
     {
@@ -69,7 +100,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 48164,
+      "popularity": 48294,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -98,99 +129,282 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38861,
+      "popularity": 38897,
       "missing": [
         "Tidespout Tyrant"
       ]
     },
     {
-      "id": "4812-4846",
+      "id": "1819-6003",
       "cards": [
         {
-          "name": "Worldgorger Dragon",
+          "name": "The Mindskinner",
           "zones": [
-            "G"
+            "B"
           ]
         },
         {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 16099,
-      "missing": [
-        "Worldgorger Dragon"
-      ]
-    },
-    {
-      "id": "703-5291",
-      "cards": [
-        {
-          "name": "Astral Dragon",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Cursed Mirror",
+          "name": "Syr Konrad, the Grim",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite copies of noncreature permanents you control",
-        "Infinite creature tokens with haste"
+        "Near-infinite mill"
       ],
       "requires": [],
-      "prerequisites": "Cursed Mirror cannot be copying a creature.",
-      "mana": "{6}{U}{U}",
-      "bracket": "O",
+      "prerequisites": "You have a way to deal damage to an opponent.",
+      "mana": "",
+      "bracket": "S",
       "legal": true,
-      "popularity": 11564,
+      "popularity": 20975,
       "missing": [
-        "Astral Dragon"
+        "The Mindskinner"
       ]
     },
     {
-      "id": "2292-2732--248",
+      "id": "2919-3693",
       "cards": [
         {
-          "name": "Prowling Geistcatcher",
+          "name": "Archangel of Thune",
           "zones": [
-            "B",
-            "E"
+            "B"
           ]
         },
         {
-          "name": "Viscera Seer",
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite +1/+1 counters on creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 13663,
+      "missing": [
+        "Archangel of Thune"
+      ]
+    },
+    {
+      "id": "628-3693",
+      "cards": [
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mikaeus, the Unhallowed",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [],
-      "requires": [
-        "Clone Effect"
-      ],
-      "prerequisites": "Both clone effects are on the battlefield as copies of Prowling Geistcatcher.",
+      "requires": [],
+      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3441,
+      "popularity": 12539,
       "missing": [
-        "Prowling Geistcatcher"
+        "Mikaeus, the Unhallowed"
+      ]
+    },
+    {
+      "id": "2781-3734",
+      "cards": [
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Felidar Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Phyrexian Metamorph.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 10626,
+      "missing": [
+        "Felidar Guardian"
+      ]
+    },
+    {
+      "id": "553-4105",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Demonic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{13}{W}{W}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 10253,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "104-3693",
+      "cards": [
+        {
+          "name": "Cleric Class",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Cleric Class is at least level two.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10128,
+      "missing": [
+        "Cleric Class"
+      ]
+    },
+    {
+      "id": "3734-4112",
+      "cards": [
+        {
+          "name": "Sharuum the Hegemon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{U/P}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7820,
+      "missing": [
+        "Sharuum the Hegemon"
+      ]
+    },
+    {
+      "id": "2034-5003-6199",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marionette Apprentice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7420,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "2577-2811-5670",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elas il-Kor, Sadistic Pilgrim",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 6635,
+      "missing": [
+        "Gravecrawler"
       ]
     },
     {
@@ -217,68 +431,40 @@
       "mana": "{15}{U} at most",
       "bracket": "C",
       "legal": true,
-      "popularity": 2737,
+      "popularity": 2741,
       "missing": [
         "Triskaidekaphile"
       ]
     },
     {
-      "id": "2034-2732--248",
+      "id": "338-3693",
       "cards": [
         {
-          "name": "Prowling Geistcatcher",
+          "name": "Light of Promise",
           "zones": [
-            "B",
-            "E"
+            "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Walking Ballista",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
       ],
-      "requires": [
-        "Clone Effect"
-      ],
-      "prerequisites": "Both clone effects are on the battlefield as copies of Prowling Geistcatcher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2710,
-      "missing": [
-        "Prowling Geistcatcher"
-      ]
-    },
-    {
-      "id": "3362-5291",
-      "cards": [
-        {
-          "name": "Bladewing the Risen",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cursed Mirror",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{R}",
-      "bracket": "E",
+      "prerequisites": "Light of Promise attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
       "legal": true,
-      "popularity": 2305,
+      "popularity": 2561,
       "missing": [
-        "Bladewing the Risen"
+        "Light of Promise"
       ]
     },
     {
@@ -312,9 +498,45 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2252,
+      "popularity": 2260,
       "missing": [
         "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "2034-6199-6972",
+      "cards": [
+        {
+          "name": "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marionette Apprentice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2252,
+      "missing": [
+        "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
       ]
     },
     {
@@ -347,38 +569,9 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 2228,
+      "popularity": 2231,
       "missing": [
         "Nim Deathmantle"
-      ]
-    },
-    {
-      "id": "4413-4812",
-      "cards": [
-        {
-          "name": "Kederekt Leviathan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Return all nonland permanents to owner's hand each turn"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2115,
-      "missing": [
-        "Kederekt Leviathan"
       ]
     },
     {
@@ -406,9 +599,137 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1968,
+      "popularity": 1974,
       "missing": [
         "Requiem Monolith"
+      ]
+    },
+    {
+      "id": "379-1367",
+      "cards": [
+        {
+          "name": "Varragoth, Bloodsky Sire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nexus of Fate",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Varragoth does not have summoning sickness.\nVarragoth cannot be blocked and killed by an opponent.",
+      "mana": "{6}{U}{U}{B} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1900,
+      "missing": [
+        "Nexus of Fate"
+      ]
+    },
+    {
+      "id": "678-2034",
+      "cards": [
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken creature that can be cast using {C}{C}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1540,
+      "missing": [
+        "Enduring Renewal"
+      ]
+    },
+    {
+      "id": "3693-6996",
+      "cards": [
+        {
+          "name": "The Destined White Mage",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1500,
+      "missing": [
+        "The Destined White Mage"
+      ]
+    },
+    {
+      "id": "2811-5670-6291",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elas il-Kor, Sadistic Pilgrim",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1376,
+      "missing": [
+        "Stridehangar Automaton"
       ]
     },
     {
@@ -433,9 +754,40 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1338,
+      "popularity": 1341,
       "missing": [
         "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "3693-4017",
+      "cards": [
+        {
+          "name": "Sunbond",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Sunbond attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1159,
+      "missing": [
+        "Sunbond"
       ]
     },
     {
@@ -472,22 +824,16 @@
       ]
     },
     {
-      "id": "2292-4733-5038",
+      "id": "205-933",
       "cards": [
         {
-          "name": "Overseer of the Damned",
+          "name": "Azor, the Lawbringer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Dictate of Erebos",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
+          "name": "Conjurer's Closet",
           "zones": [
             "B"
           ]
@@ -495,13 +841,131 @@
       ],
       "results": [],
       "requires": [],
-      "prerequisites": "You control at least one additional creature.",
+      "prerequisites": "",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 588,
+      "popularity": 1021,
       "missing": [
-        "Overseer of the Damned"
+        "Azor, the Lawbringer"
+      ]
+    },
+    {
+      "id": "3693-6824",
+      "cards": [
+        {
+          "name": "Spider-Man, Peter Parker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain triggers",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 837,
+      "missing": [
+        "Spider-Man, Peter Parker"
+      ]
+    },
+    {
+      "id": "2677-3862",
+      "cards": [
+        {
+          "name": "Orcish Bowmasters",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flumph",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite +1/+1 counters on certain creatures",
+        "Near-infinite card draw for target opponent"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Flumph indestructible.\nYou have a way to deal damage to Flumph.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 814,
+      "missing": [
+        "Flumph"
+      ]
+    },
+    {
+      "id": "678-3693",
+      "cards": [
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 656,
+      "missing": [
+        "Enduring Renewal"
+      ]
+    },
+    {
+      "id": "379-3258",
+      "cards": [
+        {
+          "name": "Varragoth, Bloodsky Sire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Beacon of Tomorrows",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Varragoth does not have summoning sickness.\nVarragoth cannot be blocked and killed by an opponent.",
+      "mana": "{7}{U}{U}{B} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 550,
+      "missing": [
+        "Beacon of Tomorrows"
       ]
     },
     {
@@ -532,65 +996,9 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 438,
+      "popularity": 439,
       "missing": [
         "Mirror-Mad Phantasm"
-      ]
-    },
-    {
-      "id": "3362-3734",
-      "cards": [
-        {
-          "name": "Bladewing the Risen",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Metamorph",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Phyrexian Metamorph",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 298,
-      "missing": [
-        "Bladewing the Risen"
-      ]
-    },
-    {
-      "id": "1061-6633",
-      "cards": [
-        {
-          "name": "Timestream Navigator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Fire Crystal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite turns"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least nine permanents and/or have the city's blessing.",
-      "mana": "{6}{U}{U}{R}{R} each turn",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 272,
-      "missing": [
-        "Timestream Navigator"
       ]
     },
     {
@@ -615,16 +1023,16 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 256,
+      "popularity": 257,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
     },
     {
-      "id": "2723-3734",
+      "id": "3734-5276",
       "cards": [
         {
-          "name": "Blazing Sunsteel",
+          "name": "Leonin Relic-Warder",
           "zones": [
             "B"
           ]
@@ -632,126 +1040,169 @@
         {
           "name": "Phyrexian Metamorph",
           "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Blazing Sunsteel and Phyrexian Metamorph attached to an indestructible creature you control.\nYou have a way to deal damage to the indestructible creature.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 240,
-      "missing": [
-        "Blazing Sunsteel"
-      ]
-    },
-    {
-      "id": "147-1269-2034",
-      "cards": [
-        {
-          "name": "Exhume",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have a creature card in your graveyard.",
-      "mana": "{2}{B}{R}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 228,
-      "missing": [
-        "Dualcaster Mage"
-      ]
-    },
-    {
-      "id": "1269-2034-4867",
-      "cards": [
-        {
-          "name": "Cormela, Glamour Thief",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Exhume",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite blue mana that can only be spent to cast instant and sorcery spells",
-        "Infinite colorless mana",
-        "Infinite red mana that can only be spent to cast instant and sorcery spells"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 194,
-      "missing": [
-        "Cormela, Glamour Thief"
-      ]
-    },
-    {
-      "id": "147-1269-2292",
-      "cards": [
-        {
-          "name": "Exhume",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dualcaster Mage",
-          "zones": [
             "H"
           ]
         }
       ],
       "results": [],
       "requires": [],
-      "prerequisites": "You have a creature card in your graveyard.",
-      "mana": "{2}{B}{R}{R}",
+      "prerequisites": "",
+      "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 176,
+      "popularity": 231,
       "missing": [
-        "Dualcaster Mage"
+        "Leonin Relic-Warder"
+      ]
+    },
+    {
+      "id": "1617-3693",
+      "cards": [
+        {
+          "name": "Bellowing Aegisaur",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on most creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters.\nYou have a way to give Bellowing Aegisaur indestructible.",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 190,
+      "missing": [
+        "Bellowing Aegisaur"
+      ]
+    },
+    {
+      "id": "1621-3734",
+      "cards": [
+        {
+          "name": "Phyrexian Metamorph",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wispweaver Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Phyrexian Metamorph.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 183,
+      "missing": [
+        "Wispweaver Angel"
+      ]
+    },
+    {
+      "id": "1819-6527",
+      "cards": [
+        {
+          "name": "Sway of the Stars",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Syr Konrad, the Grim",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Near-infinite lifeloss for all players",
+        "Shuffle all hands, graveyards and permanents on the battlefield into their owner's library"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least seven creature cards in your graveyard.",
+      "mana": "{8}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 136,
+      "missing": [
+        "Sway of the Stars"
+      ]
+    },
+    {
+      "id": "678-2811-5670",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elas il-Kor, Sadistic Pilgrim",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a creature card in hand that can be cast using one colored mana with the mana to cast it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 122,
+      "missing": [
+        "Enduring Renewal"
+      ]
+    },
+    {
+      "id": "3005-3693",
+      "cards": [
+        {
+          "name": "Mephidross Vampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 116,
+      "missing": [
+        "Mephidross Vampire"
       ]
     },
     {
@@ -764,15 +1215,15 @@
           ]
         },
         {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
           "name": "Phyrexian Metamorph",
           "zones": [
             "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
           ]
         }
       ],
@@ -793,45 +1244,10 @@
       ]
     },
     {
-      "id": "2084-5291",
+      "id": "2034-3968-4013",
       "cards": [
         {
-          "name": "Mirror-Mad Phantasm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cursed Mirror",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}{R}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 66,
-      "missing": [
-        "Mirror-Mad Phantasm"
-      ]
-    },
-    {
-      "id": "2034-3289-3490",
-      "cards": [
-        {
-          "name": "Thraximundar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Animation Module",
+          "name": "Eldrazi Displacer",
           "zones": [
             "B"
           ]
@@ -841,156 +1257,60 @@
           "zones": [
             "B"
           ]
+        },
+        {
+          "name": "Grave Titan",
+          "zones": [
+            "B"
+          ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite colorless mana"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "You control at least one additional creature.",
+      "prerequisites": "",
+      "mana": "{2}{C}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 51,
+      "missing": [
+        "Eldrazi Displacer"
+      ]
+    },
+    {
+      "id": "3693-5006-8170",
+      "cards": [
+        {
+          "name": "Lurrus of the Dream-Den",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flickering Hound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "H",
+            "G"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You haven't cast a spell using Lurrus this turn if Walking Ballista is in your graveyard.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 52,
+      "popularity": 12,
       "missing": [
-        "Animation Module"
-      ]
-    },
-    {
-      "id": "141-1269-2034",
-      "cards": [
-        {
-          "name": "Exhume",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You have a creature card in your graveyard.",
-      "mana": "{3}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 43,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
-      "id": "2292-5291-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cursed Mirror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 22,
-      "missing": [
-        "Perigee Beckoner"
-      ]
-    },
-    {
-      "id": "2034-5291-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cursed Mirror",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 20,
-      "missing": [
-        "Perigee Beckoner"
-      ]
-    },
-    {
-      "id": "141-1269-2292",
-      "cards": [
-        {
-          "name": "Exhume",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have a creature card in your graveyard.",
-      "mana": "{3}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17,
-      "missing": [
-        "Naru Meha, Master Wizard"
+        "Flickering Hound"
       ]
     },
     {
@@ -1026,114 +1346,6 @@
       "popularity": 10,
       "missing": [
         "Perigee Beckoner"
-      ]
-    },
-    {
-      "id": "2292-3734-6981",
-      "cards": [
-        {
-          "name": "Perigee Beckoner",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Metamorph",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9,
-      "missing": [
-        "Perigee Beckoner"
-      ]
-    },
-    {
-      "id": "3259-3968-6633",
-      "cards": [
-        {
-          "name": "Breath of Fury",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grave Titan",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Fire Crystal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite combat damage",
-        "Infinite combat phases",
-        "Infinite creature tokens with haste",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent cannot block creatures you control.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8,
-      "missing": [
-        "Breath of Fury"
-      ]
-    },
-    {
-      "id": "2292-3734-4375",
-      "cards": [
-        {
-          "name": "Technomancer",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Metamorph",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill",
-        "Put all artifact creature cards with mana value 2 or less from your library onto the battlefield",
-        "Put all artifact creature cards with mana value 2 or less from your graveyard onto the battlefield"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{B}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3,
-      "missing": [
-        "Technomancer"
       ]
     }
   ]
