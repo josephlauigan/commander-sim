@@ -69,11 +69,11 @@ fn snapshot(g: &Game, p: PlayerId) -> (Vec<String>, usize, i32, u32) {
 
 #[test]
 fn the_hint_plays_the_ais_land_first_and_says_why() {
-    // The Ur-Dragon with a Sokenzan out (the list has had no basic land since 2026-11-24): Sulfurous Springs (black and red, untapped)
+    // The Ur-Dragon with a Swamp out: Sulfurous Springs (black and red, untapped; red is new)
     // against Path of Ancestry (four new colours, tapped)
     let (mut g, p) = game_with(
         "scion",
-        &["Sokenzan, Crucible of Defiance"],
+        &["Swamp"],
         &["Sulfurous Springs", "Path of Ancestry", "Sol Ring", "Swords to Plowshares"],
     );
     let before = snapshot(&g, p);
@@ -116,7 +116,7 @@ fn a_new_colour_beats_a_basic_of_a_colour_you_have() {
 fn no_land_once_the_land_drop_is_used() {
     let (mut g, p) = game_with(
         "scion",
-        &["Sokenzan, Crucible of Defiance"],
+        &["Swamp"],
         &["Sulfurous Springs", "Sol Ring", "Swords to Plowshares"],
     );
     g.player_mut(p).lands_played = 1;
