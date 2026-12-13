@@ -116,10 +116,10 @@ An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its cr
 
 ## Mana
 
-33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Watery Grave, 8 Swamp, 6 Island and 4 Plains.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital, Mana Confluence, Path of Ancestry, Prairie Stream, Spire of Industry, Underground River, Watery Grave, 8 Swamp, 6 Island and 4 Plains.
 
 - **Sources by colour:** 19 lands make {B} (8 Swamp and eleven nonbasics, Urborg and Cabal Coffers among them), 15 make {U} (6 Island and nine nonbasics), 12 make {W} (4 Plains and eight nonbasics); Spire of Industry adds one more of each while you control an artifact. Arcane Signet, Coalition Relic, Talisman of Dominance, Talisman of Progress and Wayfarer's Bauble add to it, and Urborg makes every land a Swamp.
-- **Enter tapped:** Path of Ancestry and Jidoor, Aristocratic Capital always; Godless Shrine, Hallowed Fountain and Watery Grave unless you pay 2 life; Isolated Chapel unless you control a Plains or a Swamp, Glacial Fortress unless you control a Plains or an Island, Drowned Catacomb unless you control an Island or a Swamp.
+- **Enter tapped:** Path of Ancestry and Jidoor, Aristocratic Capital always; Godless Shrine, Hallowed Fountain and Watery Grave unless you pay 2 life; Isolated Chapel unless you control a Plains or a Swamp, Prairie Stream unless you control two or more basic lands, Drowned Catacomb unless you control an Island or a Swamp.
 - **Pain:** Caves of Koilos and Underground River ({C} free, a coloured mana for 1 damage), Mana Confluence 1 life per tap, Talismans 1 damage per coloured mana.
 - **Black-heavy:** Grave Pact {B}{B}{B}, Butcher of Malakir {5}{B}{B}, Massacre Wurm {3}{B}{B}{B}. Urborg makes every land a Swamp (also the opponents'), so Cabal Coffers makes {B} for each land you control and each nonbasic land can pay {B}.
 - **Jidoor, Aristocratic Capital** enters tapped and taps for {U}; its other half, Overture ({4}{U}{U} sorcery, an Adventure), makes target opponent mill half their library, rounded down, and you may play the land from exile afterwards. It is a late-game use for a spare land, it feeds Syr Konrad (1 damage to each opponent for each creature card put into a graveyard from anywhere but the battlefield) and it gives Reanimate and Animate Dead more creatures to take.
@@ -143,7 +143,7 @@ Bracket 3. Tell the table before the game:
 
 **Commander (1).** Noctis, Prince of Lucis
 
-**Lands (33).** Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Glacial Fortress, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Path of Ancestry, Spire of Industry, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 6 Island, 4 Plains, 8 Swamp
+**Lands (33).** Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Path of Ancestry, Prairie Stream, Spire of Industry, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 6 Island, 4 Plains, 8 Swamp
 
 **Creatures (23).** Baleful Strix, Burnished Hart, Butcher of Malakir, Commissar Severina Raine, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Gold-Forged Thopteryx, Grave Titan, Lurrus of the Dream-Den, Marionette Apprentice, Massacre Wurm, Noxious Gearhulk, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Solemn Simulacrum, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Vampire Nighthawk, Varragoth Bloodsky Sire, Walking Ballista, Warren Soultrader
 
@@ -189,7 +189,6 @@ Bracket 3. Tell the table before the game:
 1 Fatal Push
 1 Fellwar Stone
 1 Fleshbag Marauder
-1 Glacial Fortress
 1 Go for the Throat
 1 Godless Shrine
 1 Gold-Forged Thopteryx
@@ -218,6 +217,7 @@ Bracket 3. Tell the table before the game:
 1 Phyrexian Arena
 1 Phyrexian Metamorph
 1 Plaguecrafter
+1 Prairie Stream
 1 Priest of Forgotten Gods
 1 Reanimate
 1 Sheoldred's Edict

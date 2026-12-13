@@ -521,6 +521,7 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): Glacial Fortress => Prairie Stream (`proxy` here, PROVISIONAL: JD has not said whether he owns it); Glacial Fortress leaves this deck and stays recorded in its other decks.
 # 2026-12-12 (JD, later): an Island (basic, never recorded) out for Jidoor, Aristocratic Capital // Overture (`proxy` here, PROVISIONAL: JD has not said whether he owns it); the basics are now 8 Swamp, 6 Island, 4 Plains.
 # 2026-12-12 (JD, later): Raise Dead (`have`; it has no home in another deck, so it leaves the records, no spare record) out for Animate Dead (`proxy` here, PROVISIONAL: his copy is `have` in the Ur-Dragon deck). A list change, not simulated.
 # 2026-12-12 (JD, later): mana lightened to 33 lands: Buried Ruin (`proxy`) out for Skullclamp (`proxy` here, PROVISIONAL: his two Skullclamps are `have` in the Bontu and Emet-Selch decks), an Island out for Night's Whisper (`have`: the freed copy that left this deck earlier the same day comes back; `copies = 2` again with the Emet-Selch deck) and a Swamp out for a Plains (basics are never recorded).
@@ -587,7 +588,6 @@ proxy = [
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
   "Fellwar Stone",
-  "Glacial Fortress",
   "Godless Shrine",
   "Gold-Forged Thopteryx",
   "Hallowed Fountain",
@@ -601,6 +601,7 @@ proxy = [
   "Mind Stone",
   "Noctis, Prince of Lucis",
   "Noxious Gearhulk",
+  "Prairie Stream",
   "Reanimate",
   "Skullclamp",
   "Solemn Simulacrum",

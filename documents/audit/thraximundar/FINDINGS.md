@@ -32,6 +32,17 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
 - Ownership: the deck section was confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings); the 24 cards added 2026-12-12 are PROVISIONAL (see the entry below). Also: the basic-land split (8 Swamp, 7 Island, 4 Plains) is a default to confirm.
 
+## 2026-12-12 (last again): Glacial Fortress => Prairie Stream (JD's choice; list change only, not simulated)
+- **Pair:** Glacial Fortress => Prairie Stream. **Slot for slot:** land for land, the same two colours ({W} or {U}), no count the plan relies on changes: lands 33, sources {W} 12, {U} 15, {B} 19.
+- **Job lost:** Glacial Fortress enters untapped when you control a Plains or an Island; the deck has 10 basic Plains and Islands plus several Plains- and Island-typed duals, so it was untapped most of the time.
+- **Job gained:** Prairie Stream is Plains Island by type, so it turns on Isolated Chapel (Plains or Swamp) and Drowned Catacomb (Island or Swamp) and so counts for those checks as a Plains and an Island would. It enters tapped unless you control two or more basic lands; the deck has 18 basics (8 Swamp, 6 Island, 4 Plains) among 33 lands, so it is often tapped on turns 1-2 and untapped once two basics are out.
+- **Risks:** a slightly higher chance of a tapped land on turn 1-2 than Glacial Fortress; the Jidoor and Path of Ancestry tapped lands add to it (three lands that can enter tapped early).
+- **Counts after (before):** lands 33 (33); sources {W} 12, {U} 15, {B} 19 (unchanged).
+- **Rule 0:** the Spellbook file was refetched: 0 included combos, 52 near-misses (unchanged; none names Prairie Stream).
+- **Ownership:** Prairie Stream is `proxy` here, PROVISIONAL (JD has not said whether he owns it); Glacial Fortress leaves this deck and stays in its other decks' records.
+- **Engine fact (not a reason for or against):** Full (`c=WU t`).
+- **KB:** `cardgen find --name "Prairie Stream" --full` and `--name "Glacial Fortress" --full` (identity WU, Commander-legal, neither a Game Changer; Prairie Stream was in none of JD's decks); the 18 basics from `code/data/decks.json`.
+
 ## 2026-12-12 (last): an Island => Jidoor, Aristocratic Capital // Overture (JD's choice; list change only, not simulated)
 - **Pair:** an Island (basic, never recorded) => Jidoor, Aristocratic Capital // Overture (Land, Town: enters tapped, taps for {U}; Adventure half Overture, {4}{U}{U} sorcery: target opponent mills half their library, rounded down, and the land can be played from exile afterwards). **Slot for slot:** land for land, the same colour, no count the plan relies on changes: blue sources stay 15, white 12, black 19, lands 33. Basics are now 8 Swamp, 6 Island, 4 Plains. JD kept the 8 Swamps and 4 Plains of the earlier mana change.
 - **Job lost:** one land that enters untapped (an Island also enables the Glacial Fortress and Drowned Catacomb checks; six Islands remain, and Hallowed Fountain and Watery Grave are Island-typed too).
