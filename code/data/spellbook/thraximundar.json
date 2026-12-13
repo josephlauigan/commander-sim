@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "38036c21855857d10546c7436d0e83a918781921689a3d3d0c58006208ab8dc1",
+  "request_sha256": "b0c758e0510e78c4ddf53b20f3b30b0e0424fb17fd765d31ff66ecb90c00ac40",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -999,6 +999,44 @@
       "popularity": 439,
       "missing": [
         "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "228-594-2034",
+      "cards": [
+        {
+          "name": "Scuttletide",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Skullclamp",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting",
+        "Near-infinite card draw",
+        "Near-infinite colorless mana",
+        "Near-infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least one card in hand.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 325,
+      "missing": [
+        "Scuttletide"
       ]
     },
     {

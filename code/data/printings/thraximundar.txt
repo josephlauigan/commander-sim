@@ -27,7 +27,7 @@
 1 Impulse (vis) 34
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
-8 Island (mdd) 294
+7 Island (mdd) 294
 1 Jet Medallion (mh3) 292
 1 Liliana of the Veil (pdmu) 97p
 1 Liliana's Triumph (war) 98
@@ -35,6 +35,7 @@
 1 Mana Drain (2x2) 348
 1 Massacre Wurm (m21) 316
 1 Mind Stone (mbc) 76
+1 Night's Whisper (ema) 100
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (p30a) 25
 1 Phyrexian Arena (fdn) 322
@@ -48,7 +49,7 @@
 1 Sol Ring (fic) 357
 1 Spire of Industry (brc) 203
 1 Stroke of Genius (moc) 238
-9 Swamp (mdd) 296
+8 Swamp (mdd) 296
 1 Talisman of Dominance (mrd) 253
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 Toxic Deluge (mh3) 412
