@@ -13,7 +13,7 @@ A colourless Bracket 4 deck: 16 mana artifacts and the Urza lands ramp into ten-
 >   {10}-{13} Eldrazi castable by turn 5-6 (an estimate, not simulated).
 > - **Reducers:** Eye of Ugin and Urza's Incubator (Eldrazi) and Ugin, the Ineffable (any colourless spell) take {2} each,
 >   Conduit of Ruin takes {2} off the first creature spell each turn, Herald's Horn {1}.
-> - **Recast engine:** Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal and Ring of Three Wishes find the next big Eldrazi; Altar of Dementia, Blasting Station and Helm of Possession sacrifice Scions and Spawn for a mill, damage or a stolen creature; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Crystal Ball, Planetarium of Wan Shi Tong and five scry and surveil lands show the cards that find them.
+> - **Recast engine:** Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal and Ring of Three Wishes find the next big Eldrazi; Altar of Dementia, Blasting Station and Helm of Possession sacrifice Scions and Spawn for a mill, damage or a stolen creature; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Crystal Ball, Planetarium of Wan Shi Tong and five scry and surveil lands show the cards that find them.
 > - **Wins:** cast Ulamog or another Eldrazi, then annihilate: Ulamog, the Infinite Gyre (4), Kozilek, Butcher of Truth (4), Ulamog's
 >   Crusher (2), It That Betrays (2), Artisan of Kozilek (2), Spawnsire of Ulamog (1). Ulamog, the Ceaseless Hunger exiles two permanents
 >   on cast; Ulamog's Dreadsire and Desolation Twin add 10/10 tokens; Emrakul, the Promised End takes an opponent's turn.
@@ -57,10 +57,10 @@ A colourless Bracket 4 deck: 16 mana artifacts and the Urza lands ramp into ten-
   - **Others:** Spawnbed Protector ({7}: at the beginning of our end step, return up to one target Eldrazi creature card from the graveyard to our hand and create two 1/1 Scions), Ulamog's Dreadsire ({T}: a 10/10 Eldrazi token), It That Betrays (takes a nontoken permanent an opponent sacrifices), Void Winnower (opponents cannot cast even-value spells or block with even-value creatures), Zhulodok, Void Gorger (colourless spells with value 7 or more cascade twice).
 - **Non-Eldrazi threats (3):** Wurmcoil Engine, Ugin, the Spirit Dragon ({8}) and Karn Liberated ({7}).
 - **Interaction (8):** All Is Dust, Kozilek's Command, Warping Wail, Eldrazi Confluence, Karn Liberated, Ugin, the Spirit Dragon, Strip Mine, Wasteland; details under "Interaction".
-- **Card flow and tutors (8):** Skullclamp, Sensei's Divining Top, Mystic Forge (cast artifacts and colourless spells from the top of the library), Mind's Eye, Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin, Bonders' Enclave (draws while a creature with power 4 or more is out) and War Room ({3}, {T}: draw a card; no life, because the commander is colourless).
+- **Card flow and tutors (8):** Skullclamp, Sensei's Divining Top, Mystic Forge (cast artifacts and colourless spells from the top of the library), Phyrexian Portal, Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin, Bonders' Enclave (draws while a creature with power 4 or more is out) and War Room ({3}, {T}: draw a card; no life, because the commander is colourless).
 - **Protection (4):** Swiftfoot Boots (hexproof and haste), Lightning Greaves (shroud and haste), Whispersilk Cloak (shroud, unblockable) and The One Ring (protection from everything for us, the player, until our next turn when we cast it; it draws more each turn and costs life).
 - **Late engines (2):** Eldrazi Monument (+1/+1, flying and indestructible, but at the beginning of our upkeep we sacrifice a creature, or the Monument itself if we cannot), Spawnsire of Ulamog ({4}: two Spawn; {20}: cast any number of Eldrazi from outside the game).
-- **Tutors (5):** Eye of Ugin ({7}, {T}: a colourless creature to hand), Conduit of Ruin (cast: a colourless creature with mana value 7 or more on top of the library), Sanctum of Ugin (when we cast a colourless spell with mana value 7 or more, we may sacrifice the land: a colourless creature to hand), Planar Portal ({6}, {T}: any card to hand) and Ring of Three Wishes ({5}, {T}, remove a counter: any card to hand, three times). Command Beacon puts the commander into hand; Expedition Map fetches a land.
+- **Tutors (6):** Eye of Ugin ({7}, {T}: a colourless creature to hand), Conduit of Ruin (cast: a colourless creature with mana value 7 or more on top of the library), Sanctum of Ugin (when we cast a colourless spell with mana value 7 or more, we may sacrifice the land: a colourless creature to hand), Planar Portal ({6}, {T}: any card to hand), Phyrexian Portal ({3}, no tap, so as often as the mana allows and at instant speed: with ten or more cards in the library an opponent splits the top ten into two face-down piles, we exile one and take any card from the other, then shuffle the rest of that pile back) and Ring of Three Wishes ({5}, {T}, remove a counter: any card to hand, three times). Command Beacon puts the commander into hand; Expedition Map fetches a land.
 - **Sacrifice outlets (3):** Altar of Dementia ({2}: sacrifice a creature, target player mills cards equal to its power), Blasting Station ({3}: {T} and sacrifice a creature, 1 damage to any target; we may untap it whenever a creature enters), Helm of Possession ({4}: {2}, {T}, sacrifice a creature, gain control of target creature for as long as we control the Helm and it remains tapped; we may choose not to untap it); Eldrazi Monument also sacrifices a creature each upkeep. The fodder is Scions and Spawn (Spawnbed Protector, Spawnsire of Ulamog, Eldrazi Confluence, Warping Wail, Kozilek's Command); a titan is sacrificed only to be recast.
 - **Recursion (3):** Spawnbed Protector, Portal to Phyrexia ({9}: each opponent sacrifices three creatures of their choice when it enters; at our upkeep, put a creature card from any graveyard onto the battlefield under our control) and Artisan of Kozilek (cast: return a creature card from our graveyard to the battlefield). Ulamog, the Infinite Gyre and Kozilek, Butcher of Truth shuffle the whole graveyard into the library when they are put into a graveyard, which removes the targets in our graveyard for Spawnbed Protector and Artisan of Kozilek (Portal to Phyrexia can still take a creature from an opponent's graveyard): a shuffled titan is found again with a library tutor, and Command Beacon puts only Ulamog, the Infinite Gyre into hand, and only from the command zone.
 - **Scry and surveil (7):** Crystal Ball ({3}; {1}, {T}: scry 2), Planetarium of Wan Shi Tong ({6}; {1}, {T}: scry 2; whenever we scry or surveil, look at the top card; we may cast it without paying its mana cost, once each turn), Zhalfirin Void and Crystal Grotto (scry 1 on entering), Hidden Grotto, Surveillance Room and Conduit Pylons (surveil 1 on entering); each land enters untapped and taps for {C}. Sensei's Divining Top and Mystic Forge also set up the top of the library.
@@ -71,7 +71,7 @@ A colourless Bracket 4 deck: 16 mana artifacts and the Urza lands ramp into ten-
 - **Two-for-one casts.** Ulamog, the Infinite Gyre destroys a permanent, Ulamog, the Ceaseless Hunger exiles two, Kozilek, Butcher of Truth draws four, Artisan reanimates, Desolation Twin makes a 10/10: each trigger is value even if the spell is countered.
 - **Emrakul, the Promised End** (cost reduced by graveyard types): take the best opponent's turn, attack with their board, and give them the extra turn afterwards. Emrakul, the Exigent Doom untaps your lands so a second big spell follows.
 - **Infinite colourless mana** from Basalt Monolith with Forsaken Monument (see "Bracket and Rule 0") pays for Eye of Ugin's tutor and the whole hand. Spawnsire of Ulamog turns spare mana into Spawn.
-- **The recast.** A titan that shuffled back into the library is found again with Eye of Ugin, Sanctum of Ugin, Planar Portal or Ring of Three Wishes and cast for its trigger: Ulamog, the Infinite Gyre destroys a permanent, Kozilek, Butcher of Truth draws four, Ulamog, the Ceaseless Hunger exiles two. Altar of Dementia, Blasting Station and Helm of Possession turn spare Scions and Spawn into a mill, damage or a stolen creature.
+- **The recast.** A titan that shuffled back into the library is found again with Eye of Ugin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (a lossy dig) or Ring of Three Wishes and cast for its trigger: Ulamog, the Infinite Gyre destroys a permanent, Kozilek, Butcher of Truth draws four, Ulamog, the Ceaseless Hunger exiles two. Altar of Dementia, Blasting Station and Helm of Possession turn spare Scions and Spawn into a mill, damage or a stolen creature.
 - **The fall-back is a fair game:** Wurmcoil Engine, Ugin, the Spirit Dragon (+2: 3 damage; -X wipes every coloured permanent) and Karn Liberated.
 
 ### Game plan
@@ -95,6 +95,7 @@ A colourless Bracket 4 deck: 16 mana artifacts and the Urza lands ramp into ten-
 - **Eye of Ugin's {7}** (a colourless creature to hand): Conduit of Ruin or the cheapest Eldrazi that wins now; Kozilek, Butcher of Truth to refill the hand; Ulamog, the Infinite Gyre when he is in the library and a permanent must go (Eye searches the library only: a commander in the command zone is cast, or fetched by Command Beacon).
 - **Conduit of Ruin** (cast trigger, colourless creature with mana value 7 or more on top of the library): Ulamog, the Defiler or Kozilek, then draw it next turn.
 - **The One Ring** gives us (the player, not our permanents or spells) protection from everything until our next turn when we cast it: opponents' damage and targeted spells and abilities against us fail, but our spells can still be countered and our permanents answered. It draws more each turn and costs life.
+- **Phyrexian Portal** ({3}, any time): the opponent chooses the split, so we get the best card of one half of the top ten; the other half is exiled for good (about five cards, which can be a titan: each use can cost the library one of its 13 big Eldrazi). Use it before scrying, never after Conduit of Ruin or a Sensei's Divining Top has set up the top, because it shuffles. It is a repeatable outlet for spare mana and digs until fewer than ten cards are left with the infinite colourless mana line.
 - **Sanctum of Ugin, Planar Portal and Ring of Three Wishes:** the first finds a colourless creature when we cast a colourless spell with mana value 7 or more; the other two find any card: Planetarium of Wan Shi Tong, Mystic Forge, a reducer, or the Eldrazi that wins now.
 - **Expedition Map and Wayfarer's Bauble:** Eye of Ugin (Map), the Urza land you lack, Command Beacon, a Wastes (Bauble).
 
@@ -145,7 +146,7 @@ Bracket 4. Tell the table before the game:
 - **How it wins:** annihilator and big Eldrazi, not a combo; the infinite mana is a bonus that casts the hand.
 - **Taking an opponent's turn:** Emrakul, the Promised End controls that turn and then gives that player an extra turn.
 - **Land destruction:** Strip Mine and Wasteland only, one land each; no mass land destruction.
-- **Five Game Changers** (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal and Ring of Three Wishes.
+- **Five Game Changers** (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable) and Ring of Three Wishes.
 
 ---
 
@@ -159,7 +160,7 @@ Bracket 4. Tell the table before the game:
 
 **Planeswalkers (3).** Karn Liberated, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (38, noncreature).** Altar of Dementia, Basalt Monolith, Blasting Station, Crystal Ball, Eldrazi Monument, Everflowing Chalice, Expedition Map, Fellwar Stone, Forsaken Monument, Gilded Lotus, Grim Monolith, Hedron Archive, Helm of Possession, Herald's Horn, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mind's Eye, Mox Diamond, Mox Opal, Mystic Forge, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Ring of Three Wishes, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (38, noncreature).** Altar of Dementia, Basalt Monolith, Blasting Station, Crystal Ball, Eldrazi Monument, Everflowing Chalice, Expedition Map, Fellwar Stone, Forsaken Monument, Gilded Lotus, Grim Monolith, Hedron Archive, Helm of Possession, Herald's Horn, Lightning Greaves, Lotus Petal, Mana Vault, Mind Stone, Mox Diamond, Mox Opal, Mystic Forge, Phyrexian Portal, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Ring of Three Wishes, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 **Sorceries (1).** All Is Dust
 
@@ -208,12 +209,12 @@ Bracket 4. Tell the table before the game:
 1 Lotus Petal
 1 Mana Vault
 1 Mind Stone
-1 Mind's Eye
 1 Mishra's Foundry
 1 Mox Diamond
 1 Mox Opal
 1 Mystic Forge
 1 Oblivion Sower
+1 Phyrexian Portal
 1 Planar Portal
 1 Planetarium of Wan Shi Tong
 1 Portal to Phyrexia
