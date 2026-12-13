@@ -12,6 +12,18 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
+## 2026-12-13: Feign Death => Phyrexian Arena (JD's choice, Opus's cut, approved 2026-12-13; list change only, not simulated)
+- **Why:** JD asked for Phyrexian Arena in Bontu; it was in this deck until 2026-12-11 (Arena => Infernal Tribute, "about even" in Opus's review) and his real copy comes free when the Noctis deck cuts it. Opus (2026-12-13): Arena replaces Feign Death, not Infernal Tribute (`have`, one of the 12 sacrifice outlets) and not Eldrazi Monument (`proxy`, an outlet and the token army's flying and indestructible; cutting either drops outlets to 11).
+- **Pair (a package, not slot for slot):** Feign Death (`proxy`) => Phyrexian Arena (`have`). Protection becomes a draw engine; mana value 1 to 3, in an already crowded three-drop slot.
+- **Job lost (Feign Death):** a {B} instant that returned one creature that dies this turn (tapped, with a +1/+1 counter): it saved a Human engine piece (Yawgmoth, Priest of Gix, Zulaport Cutthroat) from removal or a sweeper, or gave Priest of Gix a second enters trigger. Protection goes 2 to 1 and Deadly Rollick is really removal, so nothing protects a Human when {4} is not open for Nim Deathmantle (it returns Humans; Mikaeus's undying covers the non-Humans). JD asked for Feign Death back on 2026-12-12, so this reverses his own call.
+- **Job gained (Phyrexian Arena):** a card every upkeep that costs no mana after it is cast, unlike Infernal Tribute, Bontu, Corpse Dance and Nim Deathmantle, which compete for mana. With Sheoldred, the Apocalypse each draw gains 2 life; with Necropotence (which skips the draw step) Arena is the one draw a turn.
+- **Cost:** 1 life a turn on a deck whose guide already lists life-loss pressure as a weakness (Necropotence, Bolas's Citadel, the tutors, Dark Confidant). The life-gain drains and Sheoldred offset it; against fast aggro it is a real cost.
+- **Counts after (before):** 100 cards, 33 lands as before (Fell the Profane is a 34th land face), draw engines 7 (6), protection 1 (2), instants 9 (10), enchantments 8 (7), sacrifice outlets 12 (12), free outlets 6 (6), Game Changers 8 (8), Rule 0 infinite lines 6 (6), total mana value +2.
+- **Rule 0:** Commander Spellbook refetched 2026-12-13: 19 included combos (19), 346 near-misses (347); nothing new, and Arena draws no loop.
+- **Ownership:** `[deck.bontu]`: Phyrexian Arena is `have` (printing fdn 322, from the Noctis section; it leaves that section in the Noctis PR, so the two PRs go together); Feign Death leaves with no deck and no spare record.
+- **Engine facts (after the verdict; not a reason for or against):** Phyrexian Arena and Feign Death are Full; no new below-Full card enters.
+- **KB:** `cardgen find --name NAME --full` for Phyrexian Arena, Feign Death, Infernal Tribute and Eldrazi Monument; Spellbook via `code/scripts/spellbook-fetch.sh bontu`.
+
 ## 2026-12-12 (later): Marionette Apprentice => Feign Death (JD's choice; reverses the swap below; list change only, not simulated)
 - **Why:** JD moved his own Marionette Apprentice to the Noctis deck (`thraximundar`), where the Noctis PR (branch noctis-2026-12-12) records it `have`, and asked for Feign Death back here. Both are `proxy` in Bontu at the time of writing (JD has not said whether he owns a Feign Death).
 - **Pair (a package, not slot for slot):** Marionette Apprentice => Feign Death. A death payoff and a body become protection; mana value 2 to 1. The list is the one before the swap below.
