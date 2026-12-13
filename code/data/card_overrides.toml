@@ -5094,8 +5094,7 @@ status = "Full"
 note = "{T}: {C}, or one of its colours for 1 damage"
 
 ["Talisman of Progress"]
-add_tags = ["pain"]
-pool_add_tags = ["rock=1:WU"]
+add_tags = ["pain", "rock=1:WU"]  # in JD's decks too: the autotag sees only {T}: Add {C}
 status = "Full"
 note = "{T}: {C}, or one of its colours for 1 damage"
 

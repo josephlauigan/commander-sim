@@ -1,27 +1,24 @@
-# Thraximundar — Edicts and Forced Sacrifice Control (Bracket 3)
+# Noctis — Artifact Recursion and Edict Control (Bracket 3)
 
-A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its creatures, counters the one spell that matters, and wins with a hasty Thraximundar and a few big black finishers.
+An Esper (white-blue-black) Bracket 3 deck that makes the table sacrifice its creatures, counters the one spell that matters, and recasts its own artifacts from the graveyard with Noctis while Lurrus recasts the cheap permanents. Lifelink and lifegain pay for it.
 
 ---
 
 ## At a glance
 
-> - **Commander:** Thraximundar ({4}{U}{B}{R}, 6/6 haste).
-> - **Bracket:** 3. Three Game Changers (Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright), no two-card infinite combo (the
->   Spellbook file lists none), no extra turns, no mass land destruction.
-> - **The engine:** edicts and sacrifice triggers remove the table's best creature while we keep a clear board; each creature sacrifice by any
->   player puts a +1/+1 counter on Thraximundar.
-> - **Edicts (10):** Innocent Blood, Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Cornered by Black Mages, Fleshbag
->   Marauder, Merciless Executioner, Plaguecrafter, Liliana of the Veil.
-> - **Punishers:** Grave Pact, Dictate of Erebos, Butcher of Malakir (each death of ours makes every opponent sacrifice), Tergrid (takes what
->   they sacrifice), Archon of Cruelty and Massacre Wurm.
-> - **Wins:** Thraximundar attacks with haste each turn and grows; Grave Pact or Dictate of Erebos with a sacrifice outlet strips the
->   table; Archon of Cruelty and Grave Titan finish a board that cannot block.
+> - **Commander:** Noctis, Prince of Lucis ({1}{W}{U}{B}, 4/3 lifelink). Lurrus of the Dream-Den is in the 99 (not a companion).
+> - **Bracket:** 3. Three Game Changers (Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright), no extra turns, no mass land destruction, no two-card infinite combo known (see "Bracket and Rule 0").
+> - **Two recursion engines:**
+>   - **Lurrus** casts one permanent of mana value 2 or less from the graveyard each turn, for no life. It can die again, so it feeds the death triggers (Grave Pact, Dictate of Erebos, Elas il-Kor, Marionette Apprentice, Syr Konrad).
+>   - **Noctis** casts any artifact from the graveyard for 3 life more. It comes back with a finality counter, so it is exiled when it would die: it gives enter-the-battlefield value and sacrifice-cost abilities, never a death trigger.
+> - **Edicts (8):** Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil.
+> - **Punishers and drains:** Grave Pact, Dictate of Erebos, Butcher of Malakir, Tergrid, Priest of Forgotten Gods, Massacre Wurm, Elas il-Kor, Syr Konrad.
+> - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock, the drains, Grave Titan and Butcher of Malakir, and lifelink attacks (Noctis, Vampire Nighthawk, Whip of Erebos).
 > - ⚠️ **Weak to:**
->   - token and go-wide boards, which an edict barely dents (use Damnation, Toxic Deluge or Massacre Wurm);
->   - a table with sacrifice fodder of its own (Pitiless Plunderer, Treasure, Spawn);
->   - a counterspell on Thraximundar himself (Hexing Squelcher or Mana Drain backup);
->   - fast combos, which only the four counterspells and the tutors answer.
+>   - graveyard hate (Bojuka Bog, Rest in Peace and the like: both engines stop);
+>   - artifact removal on the rocks and on Whip of Erebos;
+>   - go-wide boards and fast aggro, which an edict barely dents and which punish the life Noctis and the shocks pay;
+>   - fast combos, which only the three counterspells and the tutors answer.
 
 ---
 
@@ -29,89 +26,105 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 
 ### The commander
 
-**Thraximundar** ({4}{U}{B}{R}, 6/6, legendary Zombie Assassin). *Haste. Whenever Thraximundar attacks, defending player sacrifices a creature of their choice. Whenever a player sacrifices a creature, you may put a +1/+1 counter on Thraximundar.*
+**Noctis, Prince of Lucis** ({1}{W}{U}{B}, 4/3, legendary Human Noble). *Lifelink. You may cast artifact spells from your graveyard by paying 3 life in addition to their other costs. If you cast a spell this way, that artifact enters with a finality counter on it.*
 
-- **Every creature sacrifice is a counter,** ours or theirs: edict spells, Fleshbag Marauder and our own sacrifice outlets all grow him. Sacrificing a Treasure, a Food or another noncreature permanent does not.
-- **Haste makes the first attack the turn he lands,** so a cast that resolves is already an edict.
-- **He costs seven and needs all three colours,** so the deck casts him as the late play and leans on the edicts early. Command Tower, Arcane Signet and Path of Ancestry make any colour of the identity.
-- **Three things make him cheaper:** Urza's Incubator naming Zombie ({2} less; he is a Zombie), Jet Medallion and The Fire Crystal ({1} less each). With all three he costs {U}{B}{R} (3) on the first cast, then 5 and 7 on recasts; the tax is added first and the reductions come off after it (rules memory, unchecked).
-- **If he is removed:** he is a commander, so he returns for {2} more each time; the edict package works without him.
+- **He costs four and needs all three colours:** 12 lands make {W} (Command Tower, Mana Confluence, Path of Ancestry, five white duals, four Plains), Talisman of Progress and Coalition Relic add more. Recasts cost six and eight (the {2} tax each time).
+- **What a recast is good for:** an enter-the-battlefield effect again (Solemn Simulacrum's land, Noxious Gearhulk's kill and life, Baleful Strix's card, Phyrexian Metamorph's copy, Walking Ballista with a new X) or an ability that sacrifices as its cost (Mind Stone, Wayfarer's Bauble, Burnished Hart: the sacrifice is paid even when the finality counter exiles it, rules memory, unchecked).
+- **What a recast is not good for:** anything that needs the artifact to die. A finality counter exiles any permanent that would die (rules memory, unchecked), so Grave Pact, Dictate of Erebos, Elas il-Kor, Marionette Apprentice and Syr Konrad see no death, and Solemn Simulacrum draws no card the second time. Use Lurrus for those. (Elas il-Kor still gains life when an artifact creature enters, and Syr Konrad still deals 1 damage when a creature card leaves our graveyard to be cast.)
+- **Life:** each recast is 3 life, Anguished Unmaking 3, Lotho 1 for every second spell any player casts, and the shock lands, Mana Confluence, Underground River, Caves of Koilos, Phyrexian Arena, Snuff Out and Toxic Deluge also cost life. Noctis, Lurrus, Vampire Nighthawk, Gold-Forged Thopteryx and Whip of Erebos (every creature lifelinks) pay it back; recast an artifact when you are not being raced, or when a lifelinker is attacking.
+- **If he is removed:** he returns for {2} more each time; the edict package and Lurrus work without him.
+- **Tergrid's Lantern** (the back face of Tergrid) may be castable from the graveyard by Noctis; do not plan on it.
+
+### Lurrus of the Dream-Den
+
+**Lurrus** ({1}{W/B}{W/B}, 3/2 lifelink, castable with black alone). *Once during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.*
+
+- **Targets (17):** Animate Dead, Skullclamp, Orcish Bowmasters, Priest of Forgotten Gods, Elas il-Kor, Lotho, Corrupt Shirriff, Marionette Apprentice, Baleful Strix, Gold-Forged Thopteryx, Walking Ballista (mana value 0 in the graveyard; choose any X when you cast it, rules memory, unchecked), Wayfarer's Bauble, Mind Stone, Sol Ring, Arcane Signet, Fellwar Stone, Talisman of Dominance and Talisman of Progress.
+- **The loop, bounded by once a turn:** recast a cheap creature, sacrifice it to Warren Soultrader, Ashnod's Altar, Priest of Forgotten Gods or Commissar Severina Raine, and with Grave Pact or Dictate of Erebos out every opponent sacrifices a creature each turn. Elas il-Kor gains 1 life each time another creature of ours enters (each recast) and drains each opponent for 1 each time another creature of ours dies.
+- **Mind Stone** recast each turn for {2}, cracked for {1}, draws a card, and Marionette Apprentice drains when it goes to the graveyard.
+- **Lurrus is a creature:** he dies to the deck's own Damnation and Toxic Deluge; Gold-Forged Thopteryx gives him ward {2}.
+- **Animate Dead is a Lurrus target:** when the creature it returned is sacrificed or dies, the Aura goes to the graveyard and Lurrus recasts it next turn on any creature card in any graveyard, once a turn; each of those deaths feeds the death payoffs.
 
 ### The packages
 
-- **Edicts and each-player sacrifice (10):** see "At a glance".
-  - **Aimed at one or each opponent:** Chainer's Edict (target player; flashback {5}{B}{B}), Diabolic Edict (instant), Sheoldred's Edict (each opponent: a nontoken creature, a token or a planeswalker), Liliana's Triumph (instant, each opponent), Cornered by Black Mages (target opponent; leaves a 0/1 Wizard that pings when we cast a noncreature spell), Liliana of the Veil's -2 (a targeted edict: target player sacrifices a creature; we do not).
-  - **Each player sacrifices:** Innocent Blood, Fleshbag Marauder, Merciless Executioner, Plaguecrafter (a planeswalker or creature). We sacrifice too, so keep a token or a spare body.
+- **Edicts and each-player sacrifice (8):** see "At a glance".
+  - **Aimed at one or each opponent:** Chainer's Edict (target player; flashback {5}{B}{B}), Diabolic Edict (instant), Sheoldred's Edict (each opponent: a nontoken creature, a token or a planeswalker), Liliana's Triumph (instant, each opponent), Liliana of the Veil's -2 (target player sacrifices a creature; we do not).
+  - **Each player sacrifices:** Innocent Blood, Fleshbag Marauder, Plaguecrafter (a planeswalker or creature). We sacrifice too, so keep a token or a spare body.
   - An edict is best when the table has one creature: cast it after a removal spell on the others, or before they play a second.
-- **Punishers and engines (6):** Grave Pact, Dictate of Erebos (flash), Butcher of Malakir (flying, triggers on its own death too), Tergrid (menace; puts any nontoken permanent an opponent sacrifices or discards onto our side), Priest of Forgotten Gods ({T}, sacrifice two other creatures, instant speed: target players each lose 2 life and sacrifice a creature, we add {B}{B} and draw), Massacre Wurm (-2/-2 sweep, 2 life for each creature that dies).
-- **Sacrifice fodder and outlets (7):** Warren Soultrader ({2}{B}, 3/3 Zombie Goblin: pay 1 life and sacrifice another creature, never itself, to make a Treasure), Ashnod's Altar, Goblin Bombardment ({1}{R} enchantment: sacrifice a creature, 1 damage to any target), Diabolic Intent (sacrifice a creature, tutor), Baleful Strix, Orcish Bowmasters (amasses an Orc Army), Grave Titan (two Zombies at entry and each attack).
-- **Counterspells and protection (5):** Counterspell, Mana Drain, Swan Song (counters an enchantment, instant or sorcery; they get a 2/2 Bird), An Offer You Can't Refuse (counters a noncreature spell; they get two Treasures), Hexing Squelcher ({1}{R}: our spells cannot be countered, and our other creatures have ward—pay 2 life). Mana Drain returns the spell's mana value as {C} on our next main phase.
-- **Removal (9):** Snuff Out, Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Chaos Warp (any permanent), Toxic Deluge, Damnation, Massacre Wurm. Snuff Out is free (4 life) with a Swamp.
-- **Reanimation (4):** Animate Dead, Reanimate, Entomb, Raise Dead. The targets are Archon of Cruelty, Grave Titan, Massacre Wurm, Butcher of Malakir and Tergrid; Entomb puts one in the graveyard at instant speed.
-- **Card flow and tutors (11):** Brainstorm, Preordain, Impulse, Night's Whisper, Read the Bones, Phyrexian Arena, Fact or Fiction, Stroke of Genius, Demonic Tutor, Diabolic Intent, Baleful Strix.
-- **Repeatable tutor (1):** Varragoth, Bloodsky Sire ({2}{B}, 2/3 deathtouch). Boast ({1}{B}, only if it attacked this turn, once each turn): target player searches their library for a card and puts it on top, so we draw it next (Brainstorm, Impulse, Read the Bones and Phyrexian Arena draw it sooner). Activate it in the declare-attackers step: the search is paid even if a blocker then kills it, and deathtouch takes the blocker with it. Cast Damnation or Toxic Deluge after boasting, not before. Hexing Squelcher gives it ward and The Fire Crystal haste. It cannot find Thraximundar (he is in the command zone).
-- **Mana (11 artifacts and Cabal Coffers):** Sol Ring, Arcane Signet, Fellwar Stone, Urza's Incubator (naming Zombie: Zombie creature spells cost {2} less), Coalition Relic, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, Cursed Mirror (a {R} source, or a haste copy of a creature for a turn), Jet Medallion (black spells cost {1} less), Ashnod's Altar (sacrifice a creature: {C}{C}). Cabal Coffers with Urborg makes {B} for every land. The Fire Crystal is under value artifacts.
-- **Value artifacts (3):** Phyrexian Metamorph (copy the best creature or artifact), Conjurer's Closet (blink an edict body at the end step: Fleshbag, Executioner, Plaguecrafter, Archon of Cruelty, Grave Titan), The Fire Crystal (red spells cost {1} less, our creatures have haste, and {4}{R}{R}, {T} copies a creature for a turn).
+- **Punishers and drains (8):** Grave Pact, Dictate of Erebos (flash), Butcher of Malakir (flying, triggers on its own death too), Tergrid (menace; puts any nontoken permanent an opponent sacrifices or discards onto our side), Priest of Forgotten Gods ({T}, sacrifice two other creatures, instant speed: target players each lose 2 life and sacrifice a creature, we add {B}{B} and draw), Massacre Wurm (-2/-2 sweep, 2 life for each creature that dies), Elas il-Kor, Syr Konrad (1 damage to each opponent when another creature dies, when a creature card is put into a graveyard from anywhere but the battlefield, or when a creature card leaves our graveyard, so every Lurrus or Noctis recast of a creature and every Reanimate counts; {1}{B}: each player mills a card).
+- **Sacrifice fodder and outlets (8):** Warren Soultrader ({2}{B}, 3/3 Zombie Goblin: pay 1 life and sacrifice another creature, never itself, to make a Treasure), Ashnod's Altar, Commissar Severina Raine ({2}, sacrifice another creature: gain 2 life and draw a card), Diabolic Intent (sacrifice a creature, tutor), Marionette Apprentice (fabricate 1: a Servo to sacrifice), Baleful Strix, Orcish Bowmasters (amasses an Orc Army), Grave Titan (two Zombies at entry and each attack).
+- **Recast targets for Noctis (11):** Noxious Gearhulk (menace; destroy another creature on entering and gain life equal to its toughness), Solemn Simulacrum, Walking Ballista, Phyrexian Metamorph, Baleful Strix, Burnished Hart ({3}, sacrifice: two basic lands, so a Plains fixes white), Whip of Erebos, Gold-Forged Thopteryx, Skullclamp, Mind Stone and Wayfarer's Bauble; every rock is also a target.
+- **Lifegain and lifelink (8):** Noctis, Lurrus, Vampire Nighthawk (flying, deathtouch), Gold-Forged Thopteryx (flying), Whip of Erebos (creatures you control have lifelink; {2}{B}{B}, {T}: return a creature card from the graveyard to the battlefield with haste, exile it at the next end step, sorcery speed), Noxious Gearhulk, Elas il-Kor, Commissar Severina Raine.
+- **Counterspells (3):** Counterspell, Mana Drain (returns the spell's mana value as {C} on our next main phase), An Offer You Can't Refuse (counters a noncreature spell; they get two Treasures).
+- **Removal (10):** Snuff Out (free for 4 life with a Swamp), Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Swords to Plowshares, Anguished Unmaking (exile any nonland permanent, lose 3 life), Toxic Deluge, Damnation, Massacre Wurm.
+- **Reanimation (3 and Whip):** Reanimate, Animate Dead ({1}{B} Aura: any creature card from any graveyard, -1/-0; it dies to enchantment removal, and if it leaves, the creature goes back to the graveyard), Entomb. The targets are Grave Titan, Massacre Wurm, Butcher of Malakir, Noxious Gearhulk and Tergrid; Entomb puts one in the graveyard at instant speed, and it also fills the graveyard for Noctis.
+- **Card flow and tutors (11):** Impulse, Night's Whisper, Phyrexian Arena, Fact or Fiction, Stroke of Genius, Skullclamp, Demonic Tutor, Diabolic Intent, Baleful Strix, Mind Stone and Commissar Severina Raine (sacrifice to draw). Skullclamp ({1}, equip {1}, +1/-1): put it on a creature you are about to sacrifice or on an X/1 (Marionette Apprentice's Servo, Lotho, the Orc Army, Baleful Strix, Fleshbag Marauder, Walking Ballista with one counter) and draw two when it dies; a creature Noctis cast is exiled instead of dying and draws nothing (rules memory, unchecked), so use Lurrus recasts or hand-cast bodies.
+- **Repeatable tutor (1):** Varragoth, Bloodsky Sire ({2}{B}, 2/3 deathtouch). Boast ({1}{B}, only if it attacked this turn, once each turn): target player searches their library for a card and puts it on top, so we draw it next. Activate it in the declare-attackers step: the search is paid even if a blocker then kills it, and deathtouch takes the blocker with it. Cast Damnation or Toxic Deluge after boasting, not before.
+- **Mana (9 artifacts and Cabal Coffers):** Sol Ring, Arcane Signet, Fellwar Stone, Coalition Relic, Talisman of Dominance, Talisman of Progress, Mind Stone, Wayfarer's Bauble (a basic land) and Ashnod's Altar (sacrifice a creature: {C}{C}). Cabal Coffers with Urborg makes {B} for every land.
+- **Lotho, Corrupt Shirriff** ({W}{B}, 2/1, legendary): whenever any player casts their second spell in a turn, you lose 1 life and create a Treasure (any colour of mana). It fires on opponents' second spells too, so it costs life every round; sacrifice it (Warren Soultrader, Ashnod's Altar, Priest of Forgotten Gods) or clamp it when life matters, and Lurrus recasts it. Skullclamp on it draws two cards at once and triggers Grave Pact, Dictate of Erebos, Elas il-Kor and Syr Konrad.
+- **Value artifacts (1):** Conjurer's Closet (blink an edict body at the end step: Fleshbag, Plaguecrafter, Noxious Gearhulk, Solemn Simulacrum, Baleful Strix, Phyrexian Metamorph; a blinked artifact comes back without its finality counter and can die normally, rules memory, unchecked).
 
 ### How the deck wins
 
-- **Thraximundar attacks.** Each attack is an edict with a growing body behind it; with Grave Pact or Dictate of Erebos out, each of our creatures that dies is another edict.
-- **The engine lock** (see "Bracket and Rule 0"): Grave Pact or Dictate of Erebos with Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar or Goblin Bombardment makes each sacrifice we choose an edict for every opponent. Tergrid takes the creatures they sacrifice. Warren Soultrader also makes a Treasure per sacrifice for 1 life, and sacrifices only another creature. Goblin Bombardment and Ashnod's Altar are noncreature outlets: the enchantments and outlets survive our own Damnation or Toxic Deluge, and the lock restarts with the next body.
-- **The finishers:** Archon of Cruelty (an edict, a discard, 3 life and a card each time it enters or attacks), Grave Titan, Butcher of Malakir and Massacre Wurm. Reanimate and Animate Dead return a finisher on turn 3-4.
+- **The sacrifice lock** (see "Bracket and Rule 0"): Grave Pact or Dictate of Erebos with Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar or Commissar Severina Raine makes each sacrifice we choose an edict for every opponent. Tergrid takes the creatures they sacrifice. Lurrus recasts a cheap body every turn to keep it fed.
+- **The drains:** Syr Konrad makes every creature death, theirs and ours, a point of damage, and Elas il-Kor makes each death of one of our creatures a point of life loss; a sweeper (Damnation, Toxic Deluge, Massacre Wurm) with either out is a lot of damage at once.
+- **The finishers:** Grave Titan, Butcher of Malakir and Massacre Wurm, reanimated on turn 3-4 with Entomb and Reanimate or Animate Dead, or cast; Noxious Gearhulk is both a removal spell and a body.
+- **Lifelink attacks:** Noctis, Vampire Nighthawk and Whip of Erebos (every creature lifelinks) win a race and refill the life that Noctis spends.
 - **The fall-back is a fair game:** counter their best spell, kill the first creature, and draw with Phyrexian Arena and Fact or Fiction.
 
 ### Game plan
 
-- **Turns 1-2:** a rock (Sol Ring, Talisman), Urza's Incubator as soon as there are three mana (name Zombie: Thraximundar, Fleshbag Marauder and Warren Soultrader each cost {2} less, so the last two cost {B}) or a cheap edict/removal; Brainstorm or Preordain to shape the hand; a land that enters untapped.
-- **Turns 3-4:** Phyrexian Arena or Grave Pact on an empty board; keep {U}{U} for Counterspell or Mana Drain once Thraximundar is the next play.
-- **Turn 5+:** Thraximundar through a counterspell backup, or Archon of Cruelty and Grave Titan from the graveyard with Reanimate.
-- **Keep one edict for the creature that matters:** edicts hit the worst creature the target controls, so first clear the small ones (Fatal Push, a Baleful Strix block, Fleshbag, a Goblin Bombardment ping on an X/1: the Pact or Dictate trigger from paying its cost resolves before the ping, so the ping clears chaff for a later, separate edict, not for that trigger) and then edict.
-- **Wait for one big spell:** counter the table's engine (Mana Drain, Counterspell, Swan Song) and spend the mana on the next turn's edict.
+- **Turns 1-2:** a rock (Sol Ring, Mind Stone, Talisman) or Wayfarer's Bauble for a white source, a cheap edict or removal spell, or a body for Lurrus (Orcish Bowmasters, Priest of Forgotten Gods, Elas il-Kor); a land that enters untapped.
+- **Turns 3-4:** Lurrus, then Noctis. From then on recast one cheap permanent with Lurrus each turn; recast an artifact with Noctis when its enter effect is worth the mana and 3 life. Grave Pact on a board with an outlet, and keep {U}{U} for Counterspell or Mana Drain.
+- **Turn 5+:** the lock, or Grave Titan and Noxious Gearhulk from the graveyard with Reanimate or Animate Dead. Cast a sweeper when behind and keep a creature or a way to make one in hand.
+- **Keep one edict for the creature that matters:** edicts hit the worst creature the target controls, so first clear the small ones (Fatal Push, a Baleful Strix block, Fleshbag) and then edict.
+- **Wait for one big spell:** counter the table's engine (Mana Drain, Counterspell) and spend the mana on the next turn's edict.
 
 ### Mulligans
 
-- ✅ **Keep:** two or three lands that make {B} and one other colour, a rock or a one- or two-mana edict, and a draw or counter spell.
-- ❌ **Ship:** no black source; only Reanimate-style spells with no target and no discard; only seven-drops.
-- ⚠️ **Grave Pact needs {B}{B}{B}**; Dictate of Erebos {3}{B}{B}; Butcher of Malakir {5}{B}{B}: keep the swamps and black duals for them.
+- ✅ **Keep:** two or three lands that make {B} and one other colour, a rock or a one- or two-mana edict or removal spell, and a draw or counter spell.
+- ❌ **Ship:** no black source; only Reanimate-style spells with no target and no discard; only five-drops and up.
+- ⚠️ **Noctis needs {W}{U}{B}:** a hand with only Islands and Swamps can still win without him, but he is the commander; keep a white source (a Plains, a dual, a Talisman of Progress) when you can. Grave Pact needs {B}{B}{B}, Dictate of Erebos {3}{B}{B}, Butcher of Malakir {5}{B}{B}.
 
 ### What to tutor for
 
-- **Demonic Tutor** ({1}{B}): Grave Pact or Dictate of Erebos when an outlet is out; Archon of Cruelty with Reanimate or Animate Dead in hand; Damnation when behind.
-- **Diabolic Intent** (sacrifice a creature) and **Varragoth's boast**: the same targets; Intent also grows Thraximundar, and Varragoth repeats each turn it attacks.
-- **Entomb** a finisher (Archon of Cruelty, Grave Titan) at instant speed, then Reanimate or Animate Dead.
-- **Reanimation targets:** against a board of one big creature use Reanimate on theirs; on an empty board use it on Archon of Cruelty.
+- **Demonic Tutor** ({1}{B}): Grave Pact or Dictate of Erebos when an outlet is out; Lurrus when the table has many cheap permanents to return; Noxious Gearhulk when behind; Damnation when behind.
+- **Diabolic Intent** (sacrifice a creature, which is also a Grave Pact or Dictate of Erebos trigger) and **Varragoth's boast:** the same targets.
+- **Entomb** Grave Titan or Noxious Gearhulk at instant speed, then Reanimate or Animate Dead; or Entomb an artifact and cast it with Noctis.
 
 ### Protecting the engine
 
-- **Counterspells:** Counterspell, Mana Drain, Swan Song and An Offer You Can't Refuse; Hexing Squelcher makes our spells uncounterable and gives our creatures ward—pay 2 life.
-- **Grave Pact, Dictate of Erebos, Goblin Bombardment and Animate Dead die to Disenchant effects,** and one mass enchantment wipe takes several lock pieces at once: Chaos Warp answers a stax enchantment of theirs; hold the second pact for a sweeper.
-- **Goblin Bombardment is a lock and reach piece, not an aristocrats engine:** the deck has 15 creatures, and three free outlets compete for few bodies. Keep the bodies for the lock and the edicts; sacrificing in response to exile, theft or bounce is a cost paid on activation, so a creature that is about to be taken can still be sacrificed for value (rules memory, unchecked).
-- **Sweepers:** Damnation and Toxic Deluge also kill our creatures: cast them when behind and when Grave Pact or Butcher of Malakir is out, each of our dying creatures is an edict. With Grave Pact or Dictate of Erebos and Goblin Bombardment on the table, those pieces outlive the sweeper (none is a creature), and the lock restarts as soon as you have another body to sacrifice: the sweeper itself kills the bodies, so keep a creature or a way to make one in hand.
+- **Counterspells:** Counterspell, Mana Drain and An Offer You Can't Refuse; Gold-Forged Thopteryx gives each legendary permanent we control (Noctis, Lurrus, Elas il-Kor, Commissar Severina Raine, Syr Konrad, Whip of Erebos, Tergrid, Varragoth, Liliana of the Veil, Urborg) ward {2}.
+- **Grave Pact, Dictate of Erebos, Whip of Erebos and Animate Dead die to enchantment removal;** Anguished Unmaking answers a stax enchantment of theirs; hold the second pact for a sweeper.
+- **Graveyard hate** stops Lurrus, Noctis, Entomb, Reanimate and Animate Dead: counter it, or use the graveyard before it lands.
+- **Sweepers:** Damnation and Toxic Deluge also kill our creatures, Lurrus among them: cast them when behind, and when Grave Pact or Butcher of Malakir is out each of our dying creatures is an edict; with Elas il-Kor or Syr Konrad out each one is also a point of drain. The lock pieces outlive the sweeper (none is a creature), and the lock restarts with the next body.
 
 ### Interaction on opponents' turns
 
-- **At instant speed:** Counterspell, Mana Drain, Swan Song, An Offer You Can't Refuse, Diabolic Edict, Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Snuff Out, Dictate of Erebos, Fact or Fiction, Stroke of Genius.
+- **At instant speed:** Counterspell, Mana Drain, An Offer You Can't Refuse, Diabolic Edict, Liliana's Triumph, Sheoldred's Edict, Infernal Grasp, Go for the Throat, Bitter Triumph, Fatal Push, Snuff Out, Swords to Plowshares, Anguished Unmaking, Dictate of Erebos, Fact or Fiction, Stroke of Genius, Entomb.
 - **Edict on their turn:** Diabolic Edict in response to their second creature entering, when it is the only one.
 - **Free spells:** Snuff Out (4 life, needs a Swamp, nonblack target). When you tap out for a sorcery-speed edict, the table can answer on its own turn: keep {U}{U} up only when the next turn matters.
 
 ### Common mistakes
 
 1. Casting an edict into a board of three creatures: it takes the worst one. Remove the others first.
-2. Casting Damnation with Thraximundar out when a finisher in the graveyard will return it instead.
-3. Spending the one Counterspell on a non-engine spell: save the counters for the spell that wins or locks the game.
-4. Sacrificing creatures to Goblin Bombardment with no Grave Pact or Dictate of Erebos out: with only 15 creatures, each body spent on a ping is one fewer for the lock and for edicts. Keep it for X/1 chaff before an edict, a planeswalker, or the last points of life.
+2. Recasting an artifact with Noctis and expecting Grave Pact, Dictate of Erebos or Syr Konrad to trigger when it dies: it is exiled instead. Recast creatures with Lurrus for those.
+3. Spending 3 life on a Noctis recast of a rock when the table is racing you: the rocks are worth it mostly for Mind Stone and Wayfarer's Bauble draws and lands.
+4. Spending the one Counterspell on a non-engine spell: save the counters for the spell that wins or locks the game.
 5. Starting the Grave Pact or Dictate of Erebos lock with a hand of no outlet and the table holding sacrifice fodder: their own edicts then hit us.
 
 ---
 
 ## Mana
 
-35 land slots: Urborg, Tomb of Yawgmoth, Blood Crypt, Cabal Coffers, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned Catacomb, Luxury Suite, Mana Confluence, Path of Ancestry, Spire of Industry, Steam Vents, Sulfur Falls, Underground River, Watery Grave, 8 Swamp, 7 Island and 5 Mountain.
+33 land slots: Urborg, Tomb of Yawgmoth, Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor, Aristocratic Capital, Mana Confluence, Path of Ancestry, Prairie Stream, Spire of Industry, Underground River, Watery Grave, 8 Swamp, 6 Island and 4 Plains.
 
-- **Sources by colour:** 20 lands make {B} (8 Swamp and twelve nonbasics, Cabal Coffers among them), 16 make {U} (7 Island and nine nonbasics), 14 make {R} (5 Mountain and nine nonbasics); Spire of Industry adds one more of each while you control an artifact. Arcane Signet, Coalition Relic and the three Talismans add to it, and Urborg makes every land a Swamp.
-- **Enter tapped:** Crumbling Necropolis and Path of Ancestry always; Blood Crypt, Steam Vents and Watery Grave unless you pay 2 life; Drowned Catacomb, Dragonskull Summit and Sulfur Falls unless you control a matching land; Luxury Suite unless you have two or more opponents.
-- **Black-heavy:** Grave Pact {B}{B}{B}, Butcher of Malakir {5}{B}{B} and Archon of Cruelty {6}{B}{B}. Urborg makes every land a Swamp (also the opponents'), so Cabal Coffers makes {B} for each land you control and each nonbasic land can pay {B}.
-- **Colourless sources:** Spire of Industry ({C}, or any colour for 1 life with an artifact) and Underground River ({C}, or {U}/{B} for 1 damage).
+- **Sources by colour:** 19 lands make {B} (8 Swamp and eleven nonbasics, Urborg and Cabal Coffers among them), 15 make {U} (6 Island and nine nonbasics), 12 make {W} (4 Plains and eight nonbasics); Spire of Industry adds one more of each while you control an artifact. Arcane Signet, Coalition Relic, Talisman of Dominance, Talisman of Progress and Wayfarer's Bauble add to it, and Urborg makes every land a Swamp.
+- **Enter tapped:** Path of Ancestry and Jidoor, Aristocratic Capital always; Godless Shrine, Hallowed Fountain and Watery Grave unless you pay 2 life; Isolated Chapel unless you control a Plains or a Swamp, Prairie Stream unless you control two or more basic lands, Drowned Catacomb unless you control an Island or a Swamp.
+- **Pain:** Caves of Koilos and Underground River ({C} free, a coloured mana for 1 damage), Mana Confluence 1 life per tap, Talismans 1 damage per coloured mana.
+- **Black-heavy:** Grave Pact {B}{B}{B}, Butcher of Malakir {5}{B}{B}, Massacre Wurm {3}{B}{B}{B}. Urborg makes every land a Swamp (also the opponents'), so Cabal Coffers makes {B} for each land you control and each nonbasic land can pay {B}.
+- **Jidoor, Aristocratic Capital** enters tapped and taps for {U}; its other half, Overture ({4}{U}{U} sorcery, an Adventure), makes target opponent mill half their library, rounded down, and you may play the land from exile afterwards. It is a late-game use for a spare land, it feeds Syr Konrad (1 damage to each opponent for each creature card put into a graveyard from anywhere but the battlefield) and it gives Reanimate and Animate Dead more creatures to take.
+- **Colourless sources:** Spire of Industry ({C}, or any colour for 1 life with an artifact), Underground River and Caves of Koilos ({C}, or a colour for 1 damage).
 
 ---
 
@@ -120,115 +133,117 @@ A Grixis (blue-black-red) Bracket 3 deck that makes the table sacrifice its crea
 Bracket 3. Tell the table before the game:
 
 - **Three Game Changers:** Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright. Two tutor spells (Demonic Tutor, Diabolic Intent) and Varragoth, Bloodsky Sire, whose boast is a repeatable tutor each turn it attacks: tell the table it makes the sacrifice lock more consistent in a long game.
-- **No two-card infinite combos, no extra turns, no mass land destruction;** it wins by attacking with Thraximundar and the finishers; Goblin Bombardment's ping is a noncombat finish, not a combo.
-- **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Goblin Bombardment) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life; there is no loop in this list (do not add Animation Module: with Thraximundar and Ashnod's Altar, both already in the deck, it is an infinite-mana and infinite-counter combo (Commander Spellbook), and with Soultrader alone it is a chain bounded by life).
-- **Urza's Incubator is symmetric:** it makes every player's Zombie creature spells cost {2} less, so say so if the table plays Zombies.
+- **No two-card infinite combo is known, no extra turns, no mass land destruction.** Lurrus is once per turn and every Noctis cast costs 3 life and mana and ends with a finality counter, so neither engine loops by itself; it wins with the lock, the drains and the finishers. Commander Spellbook finds no combo in this list. Near-misses that need one more card, which is why these are not in the deck: Nim Deathmantle with Ashnod's Altar and Marionette Apprentice, Grave Titan or Orcish Bowmasters; Gravecrawler, Enduring Renewal or Stridehangar Automaton with Warren Soultrader and Elas il-Kor; Overseer of the Damned with Dictate of Erebos and Ashnod's Altar; Scuttletide with Ashnod's Altar and Skullclamp; Abdel Adrian, Gorion's Ward with Animate Dead; Bruvac the Grandiloquent, Riverchurn Monument or Fraying Sanity with Jidoor's Overture (infinite mill for an opponent); Leonin Relic-Warder with Animate Dead (a repeatable death loop: exile the Aura, the creature is sacrificed, the Aura returns and reanimates it, and every death feeds the drains); Archon of Falling Stars with Animate Dead and Ashnod's Altar; Walking Ballista with Heliod, Sun-Crowned, Archangel of Thune or Light of Promise.
+- **The sacrifice lock:** Grave Pact or Dictate of Erebos with a sacrifice outlet (Warren Soultrader, Priest of Forgotten Gods, Ashnod's Altar, Commissar Severina Raine) and Tergrid makes every sacrifice an edict for each opponent and steals what they sacrifice. It needs three pieces on the board plus creatures to sacrifice, and ends a game over a few turns; tell the table it is the deck's plan. Warren Soultrader turns each sacrifice into a Treasure for 1 life.
+- **Lifegain:** Elas il-Kor and Syr Konrad drain only when creatures die, enter or leave graveyards; there is no lifegain payoff in the list (no Vito, Sanguine Bond or Exquisite Blood), so lifegain does not win the game by itself.
 - **Edicts and forced discard** are the removal of the deck: it runs few targeted-removal spells.
 
 ---
 
 ## Decklist by type (100)
 
-**Commander (1).** Thraximundar
+**Commander (1).** Noctis, Prince of Lucis
 
-**Lands (35).** Blood Crypt, Cabal Coffers, Command Tower, Crumbling Necropolis, Dragonskull Summit, Drowned Catacomb, Luxury Suite, Mana Confluence, Path of Ancestry, Spire of Industry, Steam Vents, Sulfur Falls, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 7 Island, 5 Mountain, 8 Swamp
+**Lands (33).** Cabal Coffers, Caves of Koilos, Command Tower, Drowned Catacomb, Godless Shrine, Hallowed Fountain, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Path of Ancestry, Prairie Stream, Spire of Industry, Underground River, Urborg Tomb of Yawgmoth, Watery Grave, 6 Island, 4 Plains, 8 Swamp
 
-**Creatures (15).** Archon of Cruelty, Baleful Strix, Butcher of Malakir, Fleshbag Marauder, Grave Titan, Hexing Squelcher, Massacre Wurm, Merciless Executioner, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Tergrid God of Fright // Tergrid's Lantern, Varragoth Bloodsky Sire, Warren Soultrader
+**Creatures (24).** Baleful Strix, Burnished Hart, Butcher of Malakir, Commissar Severina Raine, Elas il-Kor Sadistic Pilgrim, Fleshbag Marauder, Gold-Forged Thopteryx, Grave Titan, Lotho Corrupt Shirriff, Lurrus of the Dream-Den, Marionette Apprentice, Massacre Wurm, Noxious Gearhulk, Orcish Bowmasters, Phyrexian Metamorph, Plaguecrafter, Priest of Forgotten Gods, Solemn Simulacrum, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Vampire Nighthawk, Varragoth Bloodsky Sire, Walking Ballista, Warren Soultrader
 
 **Planeswalkers (1).** Liliana of the Veil
 
-**Enchantments (5).** Animate Dead, Dictate of Erebos, Goblin Bombardment, Grave Pact, Phyrexian Arena
+**Enchantments (5).** Animate Dead, Dictate of Erebos, Grave Pact, Phyrexian Arena, Whip of Erebos
 
-**Artifacts (13).** Arcane Signet, Ashnod's Altar, Coalition Relic, Conjurer's Closet, Cursed Mirror, Fellwar Stone, Jet Medallion, Sol Ring, Talisman of Creativity, Talisman of Dominance, Talisman of Indulgence, The Fire Crystal, Urza's Incubator
+**Artifacts (11).** Arcane Signet, Ashnod's Altar, Coalition Relic, Conjurer's Closet, Fellwar Stone, Mind Stone, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, Wayfarer's Bauble
 
-**Sorceries (12).** Chainer's Edict, Cornered by Black Mages, Damnation, Demonic Tutor, Diabolic Intent, Innocent Blood, Night's Whisper, Preordain, Raise Dead, Read the Bones, Reanimate, Toxic Deluge
+**Sorceries (8).** Chainer's Edict, Damnation, Demonic Tutor, Diabolic Intent, Innocent Blood, Night's Whisper, Reanimate, Toxic Deluge
 
-**Instants (18).** An Offer You Can't Refuse, Bitter Triumph, Brainstorm, Chaos Warp, Counterspell, Diabolic Edict, Entomb, Fact or Fiction, Fatal Push, Go for the Throat, Impulse, Infernal Grasp, Liliana's Triumph, Mana Drain, Sheoldred's Edict, Snuff Out, Stroke of Genius, Swan Song
+**Instants (17).** An Offer You Can't Refuse, Anguished Unmaking, Bitter Triumph, Counterspell, Diabolic Edict, Entomb, Fact or Fiction, Fatal Push, Go for the Throat, Impulse, Infernal Grasp, Liliana's Triumph, Mana Drain, Sheoldred's Edict, Snuff Out, Stroke of Genius, Swords to Plowshares
 
 ## Import list (100)
 
 ```
 1 An Offer You Can't Refuse
+1 Anguished Unmaking
 1 Animate Dead
 1 Arcane Signet
-1 Archon of Cruelty
 1 Ashnod's Altar
 1 Baleful Strix
 1 Bitter Triumph
-1 Blood Crypt
-1 Brainstorm
+1 Burnished Hart
 1 Butcher of Malakir
 1 Cabal Coffers
+1 Caves of Koilos
 1 Chainer's Edict
-1 Chaos Warp
 1 Coalition Relic
 1 Command Tower
+1 Commissar Severina Raine
 1 Conjurer's Closet
-1 Cornered by Black Mages
 1 Counterspell
-1 Crumbling Necropolis
-1 Cursed Mirror
 1 Damnation
 1 Demonic Tutor
 1 Diabolic Edict
 1 Diabolic Intent
 1 Dictate of Erebos
-1 Dragonskull Summit
 1 Drowned Catacomb
+1 Elas il-Kor, Sadistic Pilgrim
 1 Entomb
 1 Fact or Fiction
 1 Fatal Push
 1 Fellwar Stone
 1 Fleshbag Marauder
 1 Go for the Throat
-1 Goblin Bombardment
+1 Godless Shrine
+1 Gold-Forged Thopteryx
 1 Grave Pact
 1 Grave Titan
-1 Hexing Squelcher
+1 Hallowed Fountain
 1 Impulse
 1 Infernal Grasp
 1 Innocent Blood
-1 Jet Medallion
+1 Isolated Chapel
+1 Jidoor, Aristocratic Capital // Overture
 1 Liliana of the Veil
 1 Liliana's Triumph
-1 Luxury Suite
+1 Lotho, Corrupt Shirriff
+1 Lurrus of the Dream-Den
 1 Mana Confluence
 1 Mana Drain
+1 Marionette Apprentice
 1 Massacre Wurm
-1 Merciless Executioner
+1 Mind Stone
 1 Night's Whisper
+1 Noctis, Prince of Lucis
+1 Noxious Gearhulk
 1 Orcish Bowmasters
 1 Path of Ancestry
 1 Phyrexian Arena
 1 Phyrexian Metamorph
 1 Plaguecrafter
-1 Preordain
+1 Prairie Stream
 1 Priest of Forgotten Gods
-1 Raise Dead
-1 Read the Bones
 1 Reanimate
 1 Sheoldred's Edict
+1 Skullclamp
 1 Snuff Out
 1 Sol Ring
+1 Solemn Simulacrum
 1 Spire of Industry
-1 Steam Vents
 1 Stroke of Genius
-1 Sulfur Falls
-1 Swan Song
-1 Talisman of Creativity
+1 Swords to Plowshares
+1 Syr Konrad, the Grim
 1 Talisman of Dominance
-1 Talisman of Indulgence
+1 Talisman of Progress
 1 Tergrid, God of Fright // Tergrid's Lantern
-1 The Fire Crystal
-1 Thraximundar
 1 Toxic Deluge
 1 Underground River
 1 Urborg, Tomb of Yawgmoth
-1 Urza's Incubator
+1 Vampire Nighthawk
 1 Varragoth, Bloodsky Sire
+1 Walking Ballista
 1 Warren Soultrader
 1 Watery Grave
-7 Island
-5 Mountain
+1 Wayfarer's Bauble
+1 Whip of Erebos
+6 Island
+4 Plains
 8 Swamp
 ```
