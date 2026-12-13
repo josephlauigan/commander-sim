@@ -31,7 +31,6 @@
 1 Lotus Petal (plst) TMP-294
 1 Mana Vault (4ed) 334
 1 Mind Stone (dmr) 385
-1 Mind's Eye (msc) 288
 1 Mishra's Foundry (bro) 378
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 362
