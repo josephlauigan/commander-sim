@@ -34,9 +34,9 @@ tiers = ["t5"]
 
 [thraximundar]
 file = "JD/thraximundar_edicts.md"
-name = "Thraximundar"
-commander = "Thraximundar"
-ident = "UBR"
+name = "Noctis"
+commander = "Noctis, Prince of Lucis"
+ident = "WUB"
 tiers = ["t3", "t4"]
 
 [karn_reforged]
