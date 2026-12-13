@@ -181,7 +181,7 @@ also exported to `code/data/decks.json`). The eight live decks:
 - emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` 12/03-12/05 and `marchesa` until 12/03, and `--deck marchesa` is now refused);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
-- thraximundar t3-t4 (Thraximundar Grixis edicts list, Bracket 3, registered 2026-12-11; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck);
+- thraximundar t3-t4 (Noctis, Prince of Lucis Esper artifact-recursion and edicts list, Bracket 3, W/U/B; registered 2026-12-11 with Thraximundar as commander, Noctis since 2026-12-12; the key was the Emet-Selch lineage's name 12/03-12/05, then refused, and is live again for this deck; a rename to `noctis` is a separate PR);
 - karn_reforged t4-t5;
 - emiel t4-t5 (Emiel Bracket 4 tokens and blink list; this key was `trostani` until 2026-12-08, and `--deck trostani` is now refused);
 - bontu t4-t5 (Bontu the Glorified mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`; the key was `mikaeus` until 2026-12-11 later, and `--deck mikaeus` is now refused; Mikaeus, the Unhallowed was its commander until the same day and is in the 99).
@@ -227,7 +227,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Thraximundar is U/B/R; Ulamog and karn_reforged are colourless; Emiel is G/W).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Ulamog and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 
