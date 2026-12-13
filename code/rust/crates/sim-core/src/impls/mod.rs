@@ -25,7 +25,7 @@ pub mod cloud;
 pub mod combos;
 pub mod common;
 pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it is in the Ur-Dragon list now, under `allow_banned`)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it left the Ur-Dragon list on 2026-12-12, so no live deck plays it now)
 pub mod doomsday;
 pub mod draconic_visitor;
 pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shuffle, Ulamog/Kozilek/Artisan cast triggers, Crusher, Darksteel
