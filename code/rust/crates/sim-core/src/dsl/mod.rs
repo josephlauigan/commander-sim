@@ -45,6 +45,8 @@ pub struct DslCtx {
     pub picked: std::cell::RefCell<Option<(Sel, PermId)>>,
     /// a player target a person chose as the spell was cast (practice mode: Glimpse the Unthinkable)
     pub face: Option<PlayerId>,
+    /// a card target chosen as the spell was cast (practice mode: Raise Dead), from `Ctx::cards`
+    pub card_target: Option<CardId>,
     /// the last target's power, toughness and mana value as it was hit
     pub snapshot: Option<(i32, i32, u32)>,
     pub target_owner: Option<PlayerId>,
@@ -61,6 +63,9 @@ pub struct DslCtx {
     pub sacrificed_mv: i32,
     /// `x` is the stand-in 3 (no X was chosen): reading it as "X" is counted in `x_fallbacks`
     pub x_default: bool,
+    /// the spell has {X} in its cost, so `x` is the X paid and 0 stays 0 (CR 107.3b); otherwise a bare "X" amount reads at
+    /// least 1, as it always has
+    pub x_paid: bool,
     /// an attack trigger: attacking tokens it makes join the attack
     pub attack: bool,
     /// --- Tiers 1/2 (isshin): an attack trigger: the creatures attacking as it triggered (0 outside one)
@@ -135,7 +140,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
             if ctx.x_default {
                 X_FALLBACKS.with(|c| c.set(c.get() + 1));
             }
-            ctx.x.max(1)
+            if ctx.x_paid { ctx.x } else { ctx.x.max(1) }
         }
         "creatures_died_this_turn" => {
             (g.died_count.0 == Some(g.turn_stamp())).then_some(g.died_count.1 as i32).unwrap_or(0)
@@ -287,6 +292,9 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
     if f.nontoken == Some(true) && x.token {
         return false;
     }
+    if f.token == Some(true) && !x.token {
+        return false;
+    }
     if f.attacking == Some(true) && !g.in_combat.contains(&m) {
         return false; // Tier 3 (aurelia): "attacking creatures you control" (Blade Historian)
     }
@@ -362,8 +370,8 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
     if f.other == Some(true) && except == Some(c) {
         return false;
     }
-    if f.tapped == Some(true) || f.attacking == Some(true) {
-        return false;
+    if f.tapped == Some(true) || f.attacking == Some(true) || f.token == Some(true) {
+        return false; // (a card is no token)
     }
     if f.nonlegendary == Some(true) && d.tag(Tag::Leg) {
         return false;
@@ -413,7 +421,16 @@ pub fn players_from(g: &Game, p: PlayerId, w: Option<&str>, ctx: &DslCtx, cols: 
         "you" => vec![p],
         "each_opponent" => opps,
         "each_player" => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
-        "target_opponent" | "target_player" => {
+        w @ ("target_opponent" | "target_player") => {
+            if let Some(q) = ctx.face {
+                // chosen as the spell was cast (a person, a copy's new target, a redirect): that player, if still a legal
+                // target; otherwise nobody (CR 608.2b: no new target is chosen)
+                let legal = g.player(q).alive
+                    && (w == "target_player" || q != p)
+                    && (q == p || !crate::engine::values::player_hexproof_from(g, q, cols))
+                    && !g.player(q).ring_prot; // protection from everything (Teferi's Protection, The One Ring)
+                return if legal { vec![q] } else { vec![] };
+            }
             let ok: Vec<PlayerId> =
                 opps.into_iter().filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
             max_by(&ok, |q| threat(g, p, q)).into_iter().collect() // Shalai, Voice of Plenty
@@ -710,6 +727,8 @@ fn run(
                 .filter(|&q| g.player(q).alive);
             let who = match chosen {
                 Some(q) => vec![q],
+                // the AI's own "target player draws" spell (Stroke of Genius): it targets itself (PROVISIONAL: never an opponent)
+                None if spell.is_some() && e.who.as_deref() == Some("target_player") && ctx.face.is_none() => vec![p],
                 None => players_from(g, p, Some(e.who.as_deref().unwrap_or("you")), ctx, cols),
             };
             for q in who {
@@ -1123,7 +1142,11 @@ fn run(
             let cs: Vec<CardId> =
                 g.player(p).gy.iter().copied().filter(|&c| card_matches_except(g, c, e.filter.as_ref(), own)).collect();
             // practice mode: the person picks the card (a target of the spell: no way out)
-            let pick = if crate::human::is_human(g, p) && !cs.is_empty() {
+            let pick = if let (Some(_), Some(t)) = (spell, ctx.card_target) {
+                // chosen as the spell was cast: that card if it is still there and still a match, otherwise nothing
+                // happens (CR 608.2b); no prompt and no new pick
+                cs.contains(&t).then_some(t)
+            } else if crate::human::is_human(g, p) && !cs.is_empty() {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "An effect".to_string(),
@@ -1444,7 +1467,7 @@ fn run(
                 }
             } else {
                 let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, value_of(g, p, ms, spell))).collect();
+                    e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
                 order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
                 for &(i, _) in order.iter().take(k) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
@@ -1665,9 +1688,18 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
 
 /// an instant or sorcery with compiled abilities resolves
 pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
-    let mut dctx = DslCtx { x: ctx.x, target: ctx.target, face: ctx.face, ..DslCtx::default() };
-    if dctx.x == 0 {
-        dctx.x = 3; // Python's ctx.get('x', 3) when no X was chosen
+    let mut dctx = DslCtx {
+        x: ctx.x,
+        target: ctx.target,
+        face: ctx.face,
+        card_target: ctx.cards.first().copied(),
+        x_paid: g.db.get(c).xcount > 0,
+        ..DslCtx::default()
+    };
+    if dctx.x == 0 && g.db.get(c).xcount == 0 {
+        // Python's ctx.get('x', 3) when no X was chosen: only for a spell with no {X} in its cost that still reads "X" (a real
+        // {X} spell resolves with the X paid, 0 when cast without paying its mana cost: CR 107.3b)
+        dctx.x = 3;
         dctx.x_default = true;
     }
     for a in abilities(g, c).iter() {
@@ -2228,6 +2260,47 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 v += ms.iter().take(e.choose.unwrap_or(1) as usize).copied().psum();
             }
             _ => v += eff_value(d) * if matches!(d, "draw" | "treasure" | "clue" | "add_mana") { n } else { 1.0 },
+        }
+    }
+    v
+}
+
+/// PROVISIONAL (T3, untuned by any sim): what the AI counts for a mode whose effects are all "an opponent sacrifices"
+/// (`who` each_opponent / target_opponent / target_player, a non-land filter): each opponent with something the filter
+/// matches is worth SAC_MODE_HIT, plus SAC_MODE_LOSS_W x the value of their least valuable match (they choose). A mode
+/// no opponent can obey is worth 0. Any other mode: `value_of`, unchanged (card_value and cast priority do not change)
+const SAC_MODE_HIT: f64 = 2.0;
+const SAC_MODE_LOSS_W: f64 = 0.1;
+
+pub fn mode_value(g: &Game, p: PlayerId, ms: &[Effect], spell: Option<CardId>, ctx: &DslCtx, cols: Colors) -> f64 {
+    let sac_only = !ms.is_empty()
+        && ms.iter().all(|e| {
+            e.kind == "sacrifice"
+                && matches!(e.who.as_deref(), Some("each_opponent" | "target_opponent" | "target_player"))
+                && e.filter.as_ref().is_none_or(|f| f.kind.as_deref() != Some("land"))
+        });
+    if !sac_only {
+        return value_of(g, p, ms, spell);
+    }
+    let mut v = 0.0;
+    for e in ms {
+        let mut f = e.filter.clone().unwrap_or(Filter { kind: Some("creature".into()), ..Filter::default() });
+        f.controller = None;
+        for q in players_from(g, p, e.who.as_deref(), ctx, cols) {
+            if q == p {
+                continue;
+            }
+            let worst = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| matches(g, q, m, Some(&f), None) && !crate::engine::values::no_sac(g, m))
+                .map(|m| pval(g, m))
+                .min_by(|a, b| a.total_cmp(b));
+            if let Some(w) = worst {
+                v += SAC_MODE_HIT + SAC_MODE_LOSS_W * w;
+            }
         }
     }
     v

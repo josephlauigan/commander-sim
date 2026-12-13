@@ -353,6 +353,10 @@ dsl = []
 status = "Full"
 note = ""
 
+["Baleful Strix"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): 1/1 artifact Bird with flying and deathtouch; each entry draws exactly one card, including re-entry."
+
 ["Ballista Squad"]
 dsl = []
 add_tags = ["noatk"]
@@ -464,7 +468,7 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "sacrifice a creature for one with MV one higher, when it upgrades. The AI values a fetched Scarecrow with Reaper King out (reaper_king_bonus) and never fetches Thassa's Oracle unless its trigger wins. Named limits (JD accepted 2026-11-24): the engine pays the activation with {G}, never with 2 life instead of the {G/P} (the card allows both); a person using it in practice is offered one computed sacrifice-and-fetch pair (a sacrifice and a creature one mana value higher, only when the AI's worth gain is at least 0.5), not a free choice of fodder or target. The AI's use of it is unmeasured. Named limit (2026-11-27): the Pod does not fetch Thassa's Oracle to win through a response-cast Demonic Consultation or Tainted Pact (the AI casts neither in response to a Pod fetch); it fetches the Oracle only when the Oracle's own trigger wins."
+note = "sacrifice a creature for one with MV one higher, when it upgrades. The AI values a fetched Scarecrow with Reaper King out (reaper_king_bonus) and never fetches Thassa's Oracle unless its trigger wins. {1}{G/P}: the AI pays {G} when it can and 2 life when it can't, and only while its life is above 10 before the payment (T1-L2: engine::mana `pay_phyrexian`, the mana first and then the life; the creature it sacrifices may be tapped for the {G} but is not also a Priest of Yawgmoth's sacrifice; no life is paid while the life total can't change, CR 119.8); a person is asked \"pay {G/P} with mana or life?\" (cancel: nothing is paid). The Pod is a noncreature artifact, so it activates the turn it enters (CR 302.6). A person activates it from the permanent's abilities (human/abilities.rs `birthing_pod`) and picks every Oracle choice: the creature to sacrifice (any creature they control, a token and the commander too), then the card (every creature card with mana value exactly the sacrificed creature's plus one, or nothing), and the shuffle comes after the card enters. Limits found, each open for JD (not accepted): T1-L13 the AI's use of it is unmeasured; T1-L15 if the sacrificed creature leaves during the payment, the mana is spent and the activation does nothing; T1-L5 the AI never sacrifices a token or its commander and picks the best pair by `card_worth` over the sacrificed creature's value (PROVISIONAL, T1-L5); the Power Artifact reduction overcharges a {1}{G/P} cost (a carried limit, not T1); the Pod does not fetch Thassa's Oracle to win through a response-cast Demonic Consultation or Tainted Pact (the AI casts neither in response to a Pod fetch; named 2026-11-27); it fetches the Oracle only when the Oracle's own trigger wins."
 
 ["Black Panther, Wakandan King"]
 dsl = []
@@ -492,17 +496,42 @@ note = "enters prepared: a Seething Song copy ({2}{R}: five red) is cast when th
 # --- Tiers 4/5 (urza-yawgmoth): its Pests are hand-written (impls/t45_urza_yawgmoth.rs), not an enter token
 pool_remove_tags = ["tok", "tokp"]
 
+["Cornered by Black Mages"]
+status = "Partial"
+paths_ok = "the card code (impls/thrax_spells.rs cornered_resolve) runs the compiled edict (dsl::resolve_spell: the victim sacrifices a creature) and then makes the Wizard token"
+note = "Partial while T1-L1 and T1-L10 are open for JD (not accepted). {1}{B}{B} sorcery: target opponent sacrifices a creature of their choice (the compiled edict: the victim picks), then a 0/1 black Wizard creature token is created with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent\" (card code, impls/thrax_spells.rs cornered_resolve; the token is Kuja's Wizard token: DataKey::KujaWiz, kuja::wizard_pings, run as a noncreature spell is cast; the token needs no Kuja on the battlefield). Limits found, each open for JD (not accepted): T1-L1 the Wizard's ping is dealt as the spell is cast, not as a trigger on the stack: it can't be responded to, Stifled or ordered with other cast triggers, and its damage source is the player, not the token; T1-L10 the caster's choice of target opponent is the engine's (the compiled edict's `target_opponent`: the opponent with the most threat), a person is not asked which opponent in a table of three or more (the same gap as Chainer's Edict and Diabolic Edict, owned by T2's dsl/mod.rs `players_from`). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
+
 ["Cryptbreaker"]
 # --- gix (B): both abilities are hand-written (impls/gix_outlets.rs): the compiled discard-for-a-Zombie was valued by its token alone, so the AI threw good cards at it
 dsl = []
+
+["Dark Ritual"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): costs {B}, adds exactly {B}{B}{B}; AI and person casts preserve the mana colour."
 
 ["Doom Whisperer"]
 # --- gix (D): "Pay 2 life: Surveil 2" is hand-written (impls/gix_backup.rs, a person's in human/gix.rs): the compiled ability paid life whenever the AI's life was over 7, up to three times a round
 dsl = []
 
+["Exhume"]
+status = "Full"
+note = "{1}{B} sorcery: each player puts a creature card from their graveyard onto the battlefield (card code, impls/thrax_spells.rs exhume_resolve). Each player chooses in APNAP order (CR 101.4), a later chooser seeing the earlier choices (each is logged), and it is not optional; a player with no creature card in their graveyard chooses nothing. A person picks from every creature card in their own graveyard (no cancel); an AI seat takes the one worth most on the battlefield (`reanimate::bval`, the commander's card included). Every chosen card leaves its graveyard first, then they all enter at the same moment (zones::enter_together, CR 603.6a: each one's enters triggers see the others, a Soul Warden among them sees the creature entering with it) and a replacement effect such as Phyrexian Metamorph's cannot pick a simultaneous entrant (CR 614.12); the enters triggers are held and go on the stack in APNAP order when Exhume finishes (a person orders their own); a 0-toughness entrant dies after every entrant's events. A commander card stays the commander. The AI (PROVISIONAL, never tuned by a sim: EXHUME_MIN_EDGE 3.0, EXHUME_MIN_WORTH 4.0, EXHUME_PRIO 55) casts it when its own best creature card is worth at least 4 and at least 3 more than any opponent's best, never with no creature card of its own. Limits found, each open for JD (not accepted): T1-L6 the AI numbers are unmeasured; the AI never fills its graveyard to prepare for it. T1-L14 an entrant's as-enters choice (naming a creature type) is made as it is placed, after the entrants before it are on the battlefield, not before any of them (zones::enter_together; it matters only to an AI choice that reads the battlefield). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
+
 ["Fell the Profane // Fell Mire"]
 # --- gix (D): the spell side stays compiled; the land face is card code (the Witch-Blessed Meadow pattern)
 paths_ok = "compiled: the spell side (destroy target creature or planeswalker); card code: the land face only (land_cols makes {B}, land_etb marks it LandFace as it enters (under Blood Moon cardcode::land_etb marks it instead), hand_options plays it as a land), which no compiled ability covers (impls/gix_backup.rs)"
+
+["Fleshbag Marauder"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): enters makes each player sacrifice one creature, including itself; each person chooses their own sacrifice."
+
+["Impulse"]
+status = "Full"
+note = "{1}{U} instant: look at the top four cards of your library (fewer if the library is shorter), put one into your hand and the rest on the bottom in any order (card code, impls/thrax_spells.rs impulse_resolve; the compiled draw tag only feeds the AI's cast value, the resolve is the hand-written one, so the hand grows by exactly one). A person sees the cards, picks the one for their hand (no cancel) and then orders the rest for the bottom (the first picked is the highest of them, the last the very bottom; not asked for one card); the AI keeps the card with the highest `card_worth` and bottoms the rest in the order they were. Limit found, open for JD (not accepted): T1-L12 the AI's pick is the hand-worth measure (`card_worth`), unmeasured. tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
+
+["Phyrexian Metamorph"]
+status = "Partial"
+note = "Partial while T1-L7 and T1-L9 are open for JD (not accepted). {3}{U/P} artifact creature: \"You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types.\" The {U/P} is paid with {U} or 2 life by every cast: the AI pays 2 life only when its mana, last-resort Treasures and Priest sacrifices included, can't pay the {U}, and only while its life is above 10 before the payment (T1-L2: engine::mana `phyrexian_split`, `PHYREXIAN_LIFE_FLOOR`, PROVISIONAL), a person is asked \"pay {U/P} with mana or life?\" (one way to pay: no question); no Phyrexian life is paid while the life total can't change (CR 119.8: Teferi's Protection, Flare of Fortitude) or is below the payment (CR 119.4). The copy is a replacement effect (`enter_copy`, impls/thrax_spells.rs metamorph_copy): a person picks any artifact or creature on the battlefield, on any side, not phased out (a commander, a legendary and a token that is a card's copy too) or declines, and then it enters as a 0/0 and dies; the AI copies the creature or artifact worth most (`pval`; never a commander, never an unentered Clone card, not phased out; its legend rule with its own legendary is as before), and with nothing to copy it enters as a 0/0 and dies. Both get artifact in addition. The copy takes the chosen permanent's copy exceptions too (a token's power and toughness, colour and types, CR 707.9b). Limits found, each open for JD (not accepted): T1-L3 the AI never copies a commander; T1-L7 a token with no card behind it (a Treasure, a Soldier) can't be copied by anyone (the copy is made from a card), a person can copy a token that is a card's copy; T1-L8 the AI's cast priority does not look for something to copy, so it may cast it with nothing worth copying (it then dies as a 0/0); T1-L9 an artifact land can't be copied (lands are not in the permanent list; copying an Astral Dragon land token would put a land card in as a nonland permanent: the same gap). tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
 
 ["Zombie Infestation"]
 # --- gix (B): hand-written (impls/gix_outlets.rs) for the same reason
@@ -801,6 +830,10 @@ dsl = []
 status = "Full"
 note = "bounces a nonland permanent; its controller may sacrifice a land to copy it back at you"
 
+["Chainer's Edict"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): target player sacrifices a creature of their choice; flashback {5}{B}{B} exiles it. A person names the target player as the spell is cast (any player, themselves included); the AI's edict takes the threat pick as it resolves. A named player who is no longer a legal target on resolution makes it do nothing (CR 608.2b). Open limits: T3-AI-RES (the AI chooses the player as it resolves, not as it is cast) and T3-EDICT-EMPTY (the AI may cast it into a table with nothing to sacrifice), each open for JD (not accepted)."
+
 ["Champion's Helm"]
 status = "Full"
 note = "equip {1}: +2/+2, hexproof while legendary; the AI equips the most valuable legendary creature (the Army once it is the Ring-bearer), else the Army"
@@ -1071,6 +1104,12 @@ note = "enters tapped; dredge 2 instead of drawing when out of lands in hand"
 status = "Full"
 note = "first strike, vigilance, lifelink; Aura and Equipment spells you cost {1} less (common.rs danitha cost hook, stacks per Danitha; test danitha_discounts_auras_and_equipment_only_and_stacks)"
 
+["Damnation"]
+dsl = [] # Use the destroy-wipe path, which enforces noregen for the entire wipe.
+add_tags = ["noregen"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): destroys all creatures without regeneration, including existing shields; indestructible creatures and noncreature permanents survive. Uses the destroy-wipe path instead of the compiled destroy effect."
+
 ["Dark Confidant"]
 tags = "human wizard pow=2 tgh=1"
 dsl = []
@@ -1237,6 +1276,10 @@ tags = "rem=exile tgt=nl"
 dsl = []
 status = "Full"
 note = "exiles a nonland permanent and every other one with its name (tokens are gone for good); they return when it leaves"
+
+["Diabolic Edict"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): target player sacrifices a creature of their choice. A person names the target player as the spell is cast (any player, themselves included); the AI's edict takes the threat pick as it resolves. A named player who is no longer a legal target on resolution makes it do nothing (CR 608.2b). Open limits: T3-AI-RES (the AI chooses the player as it resolves, not as it is cast) and T3-EDICT-EMPTY (the AI may cast it into a table with nothing to sacrifice), each open for JD (not accepted)."
 
 ["Dig Through Time"]
 types = "I"
@@ -3922,6 +3965,10 @@ note = "combat damage: a Treasure and the defender's top card (castable this tur
 status = "Full"
 note = "{2}{R}{G}: 3/3 until end of turn; a +1/+1 counter each time it attacks (kept on the land)"
 
+["Raise Dead"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): return target creature card from your graveyard to your hand. A person names the card as the spell is cast (before anyone can respond), and the menu refuses it with no creature card in their graveyard; if the chosen card has left the graveyard by resolution nothing is returned (CR 608.2b). The AI picks its best creature card as the spell resolves (open limit T3-AI-RES, open for JD (not accepted))."
+
 ["Rakdos Signet"]
 add_tags = ["rock=1:BR"]  # in JD's decks too: the autotag reads {1},{T}: Add {B}{R} as two mana
 status = "Full"
@@ -3998,6 +4045,10 @@ tags = ""
 dsl = []
 status = "Full"
 note = "before combat: untap and take the best opposing creature until end of turn (haste) and attack with it; it is tapped when it goes back"
+
+["Read the Bones"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): scry 2, then draw two cards and lose 2 life. A person chooses keep or bottom for each card, the order of the cards kept on top, and now the order of the cards put on the bottom (any order); the AI's scry is unchanged."
 
 ["Reassembling Skeleton"]
 tags = "pow=1 warrior"
@@ -4394,6 +4445,16 @@ tags = "aura"
 dsl = []
 status = "Full"
 note = "exiles an opposing nonland permanent until it leaves; +1/+0, lifelink and ward {2}"
+
+["Sheoldred's Edict"]
+# --- T3 (2026-12-11): mode 2 is "a creature token"; the compiler has no token filter yet (ticket T3-TOKEN-COMPILE)
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "creature", nontoken = true }, n = 1 }],
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "creature", token = true }, n = 1 }],
+  [{ do = "sacrifice", who = "each_opponent", filter = { type = "planeswalker" }, n = 1 }],
+] }] }]
+status = "Full-auto"
+note = "Oracle verified (cards_fullauto_verify): choose one: each opponent sacrifices a nontoken creature, a creature token or a planeswalker of their choice; a person sees three distinct modes (nontoken creature, creature token, planeswalker) and a victim who is a person is offered only the matching permanents; the AI takes the mode some opponent can obey, by mode_value (PROVISIONAL constants SAC_MODE_HIT, SAC_MODE_LOSS_W). Open limits, each open for JD (not accepted): T3-MODE-RES (the mode is chosen as the spell resolves, by a person and by the AI, not as it is cast: this is why the status is Full-auto), T3-EDICT-EMPTY (the AI may cast it into a table with nothing to sacrifice), T3-SAC-AI (untuned mode values)."
 
 ["Sheoldred, Whispering One"]
 status = "Full"
@@ -4815,6 +4876,10 @@ dsl = []
 status = "Full"
 note = "a basic land to hand on entry; crew 2 with creatures that would not attack anyway: a 3/2 flier"
 
+["Stroke of Genius"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): {X}{2}{U}: target player draws X cards. A person names the target player (any player, themselves included) as the spell is cast and then X from their pool; X = 0 draws nothing; the AI casts it for itself with all its spare mana, keeping five cards in its library (PROVISIONAL, STROKE_AI_LIBRARY_KEEP; it never aims it at an opponent, and it is not cast at X = 0). Open limits, each open for JD (not accepted): T3-ORDER (a person names the target before X) and T3-STROKE-AI (the AI casts it by the generic draw priority)."
+
 ["Sulfur Falls"]
 status = "Full"
 note = "check land: {T}: {U} or {R} with no damage (it was tagged as a painland and cost 1 life per coloured mana); enters tapped unless you control an Island or a Mountain"
@@ -5029,8 +5094,7 @@ status = "Full"
 note = "{T}: {C}, or one of its colours for 1 damage"
 
 ["Talisman of Progress"]
-add_tags = ["pain"]
-pool_add_tags = ["rock=1:WU"]
+add_tags = ["pain", "rock=1:WU"]  # in JD's decks too: the autotag sees only {T}: Add {C}
 status = "Full"
 note = "{T}: {C}, or one of its colours for 1 damage"
 
@@ -5417,6 +5481,10 @@ tags = "leg"
 dsl = []
 status = "Full"
 note = "+2 3 damage, -X exiles coloured permanents (X chosen to hit the most opposing value), -10 gain 7, draw 7, seven permanents"
+
+["Ulamog's Dreadsire"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify): vigilance; {T}: create a 10/10 colourless Eldrazi token; Ward—Sacrifice a permanent with mana value 1 or greater (impls/fullauto_fixes.rs, called from engine/ward.rs like Valgavoth's). A person chooses what to sacrifice or lets the spell or ability be countered; lands, plain tokens and abstract Treasures do not count, a token copy of a card does. The AI pays with its least valuable such permanent when that is worth less than the Dreadsire (PROVISIONAL, Valgavoth's rule) and the AI's removal (removal::legal_targets) and ward_affordable users skip one it cannot pay for; compiled targeted effects can still aim at it (proposed limit T3-WARD-DSL, open for JD (not accepted)). Other open limits: T3-WARD-AI, open for JD (not accepted)."
 
 ["Umezawa's Jitte"]
 dsl = [{ type = "static", static = "equip_cost", mana = 2 }] # the equip ability only: the counters, the trigger and the three modes are card code (impls/kr_model.rs)
@@ -10841,6 +10909,46 @@ note = "When you cast this spell, you may return target creature card from your 
 status = "Full"
 note = "Trample, indestructible (from its keywords). If it would be put into a graveyard from anywhere, it is revealed and shuffled into its owner's library instead (karn_cards::shuffles_back, as Blightsteel Colossus): from the battlefield it does not die (no dies trigger, no creature-to-graveyard event, no Tergrid; its leaves and sacrifice triggers still happen, and a sacrifice still counts), it beats Rest in Peace and Dauthi Voidwalker (while it has its abilities; a token copy has it too and ceases to exist in the library), a milled or surveilled one is not announced as reaching the graveyard, a discarded or countered one goes to the library, and the library is really shuffled (zones::die, to_zone_card, put_in_gy). Proposed limits (open for JD, none accepted): ELD-COL-616 against Rest in Peace or Dauthi Voidwalker the owner is not asked which replacement applies, the Colossus's always does; ELD-INV graveyard arrivals through the direct graveyard pushes classed as tickets in tests/gy_arrivals_inventory.txt skip the replacement. Tests: tests/cards_eldrazi_core.rs"
 
+["Volrath's Stronghold"]
+status = "Full"
+note = "legendary land: {T}: Add {C}. {1}{B}, {T}: put target creature card from your graveyard on top of your library. A person activates it from the land's abilities (the creature card is chosen as the ability is activated, a Rings of Brighthearth copy chooses again; it does nothing if the card has left the graveyard by then). The AI uses it in the end-of-turn window with {1}{B} spare from other sources (not from the Stronghold itself), for the most expensive creature card in its graveyard with mana value 3 or more that it could cast next turn (at most one more than its lands; card worth breaks a tie; PROVISIONAL, impls/mikaeus_cards.rs STRONGHOLD_MIN_MV). No abilities under Blood Moon or Pithing Needle"
+
+["Dread Presence"]
+status = "Full"
+note = "3/3 for {3}{B}. Whenever a Swamp you control enters (a land that is a Swamp by its types, Urborg's included, Blood Moon's excluded; a land that was already there when Dread Presence came in is not counted), choose one: you draw a card and you lose 1 life; or Dread Presence deals 2 damage to any target and you gain 2 life (impls/mikaeus_cards.rs: judged as the land enters, so Dread Presence or Urborg leaving before the trigger goes on the stack changes nothing; written converted: the mode and the target are chosen as the trigger goes on the stack and checked again as it resolves, so a gone target gives no life either). A person chooses the mode and the target; the damage is Dread Presence's even if it has left the battlefield by then. Panharmonicon and Elesh Norn, Mother of Machines act on it as on any enters trigger. AI (PROVISIONAL, impls/mikaeus_cards.rs DREAD_MIN_LIFE=6): 2 damage when it kills a creature worth taking or an opponent at 2 life or less, or when its own life is below 6 or its library is empty; otherwise it draws and loses 1 life"
+
+["Priest of Yawgmoth"]
+pool_remove_tags = ["dork"]
+status = "Full"
+note = "1/2 Human Cleric. {T}, Sacrifice an artifact: Add an amount of {B} equal to the sacrificed artifact's mana value; a mana ability with the sacrifice as part of its cost (engine/mana.rs Source::Priest, impls/mikaeus_cards.rs): a person taps it from their mana sources, one entry per artifact they could sacrifice (an artifact land, a token, a Treasure, Food, Clue or Blood or a cost-0 artifact makes no mana but is still sacrificed; an artifact is sacrificed once, whatever the number of Priests), and the automatic payment never taps it for them (a ward or tax it cannot otherwise pay asks the person whether to sacrifice an artifact for mana); the AI's mana planner has one unit for each Priest, for the cheapest artifact it can spare (not a mana source, sacrifice outlet or kept engine piece, mana value 2 or more, one artifact for one Priest; PROVISIONAL, PRIEST_MIN_MV and PRIEST_KEEP) and uses it last; Kinnan adds nothing when the sacrifice made no mana. It was a plain {B} dork (no sacrifice, free mana) before. Not modelled: the AI never sacrifices an artifact to it as a death-trigger outlet"
+
+["Recurring Nightmare"]
+dsl = []
+status = "Full"
+note = "{2}{B} enchantment, banned in Commander (the Mikaeus deck plays it by house rule and names it at Rule 0). Sacrifice a creature, return it to its owner's hand: return target creature card from your graveyard to the battlefield, as a sorcery. The target is chosen first and the costs are paid after (CR 602.2b), so the creature sacrificed is never the target; the Nightmare goes to its owner's hand (a borrowed one goes home) and the sacrifice's own triggers (undying, Pawn of Ulamog, Blood Artist) happen before the ability resolves; a countered ability or a graveyard exiled in response leaves the costs paid and returns nothing. A person activates it from the permanent's abilities (impls/mikaeus_recursion.rs, human/abilities.rs `nightmare`: the creature card first, then the creature to sacrifice, either question cancels with nothing paid; a Rings of Brighthearth copy may choose a new target); a commander card returned stays the commander. The AI (PROVISIONAL, all named constants in impls/mikaeus_recursion.rs, no sim has tuned them): one value activation a turn, for the creature card worth more than the creature it sacrifices (undying brings back Mikaeus's non-Humans, so those cost nothing) plus half the deaths' value, at least 1.0 net of the recast; it casts the card from its hand only when such a line exists. Rule 0 loop 3 (Recurring Nightmare + Priest of Gix + Pawn of Ulamog + Ashnod's Altar) is a combo-catalogue line in impls/mikaeus_trisk.rs: the first activation is real (the table may counter the ability or exile the graveyard), then one Spawn into the Altar and the Nightmare cast again through the counter window, a removal window on Pawn, the Altar, Priest and the Nightmare, and the rest is abstract; it runs only when it kills (a death payoff out, or Gray Merchant as the creature)"
+
+["Feign Death"]
+dsl = []
+status = "Full"
+note = "{B} instant. Until end of turn, target creature gains \"When this creature dies, return it to the battlefield tapped under its owner's control with a +1/+1 counter on it.\" The grant is an until-end-of-turn key (`ret_dies_feign`) that `sheoldred::returns_when_dies` hands to impls/mikaeus_recursion.rs `feign_returns` as the creature dies (no change to engine/zones.rs): the controller as it died gets the Stifle-type answer window, the creature returns under its OWNER (a stolen one goes home, an opponent's hold on yours is undone), a new object whose enters trigger happens again, tapped, with one +1/+1 counter (Hardened Scales and the other counter changers apply), and it is not an undying return. Nothing for a token, an exile, Rest in Peace or Hushbringer. A commander returns only if its owner chooses to leave it in the graveyard (a person is asked; the AI leaves it). Undying (Mikaeus's or the card's own) goes first in `die_rest`, so a creature that undying brings back returns untapped. A person chooses the creature (any creature, an opponent's too: human/cards.rs `cast_target`). The AI (PROVISIONAL, named constants in impls/mikaeus_recursion.rs) casts it only in response to destroy, damage, -X/-X, sacrifice or edict removal, or a destroy or damage wipe, on its own nontoken creature that undying will not bring back: its commander, or one worth at least 3"
+
+# --- ulamog-titan-recast (2026-12-12): three enter-trigger lands the Ulamog list now plays
+["Conduit Pylons"]
+paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+tags = "c=C"
+note = "Desert land. When it enters, surveil 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
+
+["Crystal Grotto"]
+paths_ok = "compiled: the scry 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+tags = "c=C"
+note = "When it enters, scry 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
+
+["Surveillance Room"]
+paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+tags = "c=C"
+note = "When it enters, surveil 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
+
+# --- engine-eldrazi-cast-2026-12-12
 ["Thought-Knot Seer"]
 status = "Full"
 note = "When this creature enters, target opponent reveals their hand and you exile a nonland card from it (eldrazi_cast::tks_etb, a queued enters hook marked in push_choice::PUSH_CHOICE: the target opponent is chosen as the trigger goes on the stack, a person is asked when there is more than one; as it resolves the real hand (cards held there as exiled are not in it) is logged whole, a person controller chooses among its nonland cards, and the card goes to that opponent's exile for good, the leaves trigger does not return it; a commander card goes to the command zone instead, its owner a person is asked and an AI always takes it (CR 903.9a); the whole revealed hand is shown in the person's prompt; its leaves hook checks for abilities off itself, so an abilities-off Seer draws nothing; an opposing Elesh Norn stops the enters trigger and Panharmonicon repeats it). When this creature leaves the battlefield, target opponent draws a card (eldrazi_cast::tks_leaves, the first converted leaves hook: the target opponent is chosen as it goes on the stack; it happens when Thought-Knot Seer is bounced, exiled or dies, once more for each Teysa Karlov, and not when Hushbringer hushes a dying Seer; a copy of it has both triggers). AI (PROVISIONAL): the reveal goes to the opponent with cards in hand and the most threatening board, the exiled card is the nonland card worth most to its holder, the draw goes to the least threatening opponent. Proposed limits (open for JD, none accepted): the AI's numbers (ELD-AI) are provisional and untuned by any sim. Tests: tests/cards_eldrazi_cast.rs, tests/practice_eldrazi_cast.rs"

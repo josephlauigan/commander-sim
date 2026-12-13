@@ -187,23 +187,7 @@ pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
 /// The ways to pay c's Phyrexian symbols you can afford now: [(life paid, pips left to pay with mana)], each symbol
 /// paid with its colour or with 2 life (and you need that much life to pay it).
 pub fn phyrexian_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Vec<(i32, String)> {
-    let phy: Vec<char> = phyrexian(g, p, c).chars().collect();
-    let mut out = vec![];
-    for k in 0..=phy.len() {
-        let mut left = pips.to_string();
-        for &col in &phy[..k] {
-            if let Some(i) = left.find(col) {
-                left.remove(i);
-            }
-        }
-        if 2 * k as i32 > g.player(p).life.max(0) && k > 0 {
-            continue;
-        }
-        if mana::card_cost_problem(g, p, c, gn, &left).is_none() {
-            out.push((2 * k as i32, left));
-        }
-    }
-    out
+    mana::phyrexian_ways_cost(g, p, gn, pips, &phyrexian(g, p, c), Some(c))
 }
 
 /// Can p cast c from `zone` ('hand' or 'cmd') now? Checks where it is, timing, locks and the mana in the pool.

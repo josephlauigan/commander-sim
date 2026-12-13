@@ -36,6 +36,9 @@ pub enum Source {
     Symbiote(PermId, PermId, PermId),
     /// --- card-models-2: Rain of Filth's "Sacrifice this land: Add {B}" (a land of p's, tapped or not), used last
     SacLand(PermId),
+    /// Priest of Yawgmoth (the first), sacrificing an artifact (the second): "{T}, Sacrifice an artifact: Add an amount of
+    /// {B} equal to the sacrificed artifact's mana value" (`impls::mikaeus_cards`)
+    Priest(PermId, crate::impls::mikaeus_cards::Sac),
 }
 
 impl Source {
@@ -434,6 +437,23 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 };
                 u.push(Unit { src: Source::Perm(m), cols, amt, shape });
             }
+        } else if &*d.name == crate::impls::mikaeus_cards::PRIEST
+            && !x.neutered
+            && !crate::engine::combat::tap_sick(g, m)
+            && (manual || !crate::human::is_human(g, p))
+        {
+            // a person is offered one unit per artifact they could sacrifice; the AI one for the artifact it can spare
+            // (an artifact is sacrificed once: a second Priest of the AI's takes the next one)
+            let taken: Vec<_> = u
+                .iter()
+                .filter_map(|w| match w.src {
+                    Source::Priest(_, s) => Some(s),
+                    _ => None,
+                })
+                .collect();
+            for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual, &taken) {
+                u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), mv));
+            }
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
             if let Some(unit) = marvin_mana(g, p, m) {
                 u.push(unit);
@@ -475,7 +495,15 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // each untapped creature pays for {1} or one coloured pip
         for &m in &pl.perms {
             let x = g.perm(m);
-            if g.is_creature(m) && !x.tapped && !x.phased && !u.iter().any(|w| w.src == Source::Perm(m)) {
+            if g.is_creature(m)
+                && !x.tapped
+                && !x.phased
+                && !u.iter().any(|w| {
+                    // (a Priest that taps for mana is not tapped for convoke too, and the artifact it sacrifices is gone)
+                    w.src == Source::Perm(m)
+                        || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
+                })
+            {
                 u.push(Unit::free(Source::Perm(m), ident, 1));
             }
         }
@@ -483,7 +511,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     if !g.keep_untapped.is_empty() {
         // a combo piece that must stay untapped is no mana source, by its own ability or another's (Relic of Legends,
         // Enduring Vitality add theirs through `extra_mana`)
-        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) if g.keep_untapped.contains(&m)));
+        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.keep_untapped.contains(&m)));
     }
     u
 }
@@ -577,12 +605,12 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
         return vec![];
     }
     if hooks::total_count(g, Event::NoCreatureMana, p) != 0 {
-        u.retain(|w| !matches!(w.src, Source::Perm(m) if g.is_creature(m)));
+        u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Priest(m, _) if g.is_creature(m)));
     }
     // --- Tiers 4/5 (chulane-kinnan): Nyxbloom Ancient triples what a tapped permanent makes (before Kinnan's extra)
     let nyx = crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p);
     let triple = |w: &mut Unit| {
-        if nyx > 1 && crate::impls::t45_chulane_kinnan::tapped_source(w.src) {
+        if nyx > 1 && (crate::impls::t45_chulane_kinnan::tapped_source(w.src) || matches!(w.src, Source::Priest(..))) {
             w.amt *= nyx;
         }
     };
@@ -590,7 +618,11 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     let bonus = hooks::total_count(g, Event::NonlandManaBonus, p);
     if bonus != 0 {
         for w in &mut u {
-            if matches!(w.src, Source::Perm(_) | Source::Treasure) {
+            // (Kinnan adds one mana of a type the permanent produced: a sacrifice that made none triggers nothing, CR 106.12a)
+            if matches!(w.src, Source::Priest(..)) && w.amt == 0 {
+                continue;
+            }
+            if matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure) {
                 w.amt = (w.amt as i32 + bonus).max(0) as u32;
             }
         }
@@ -654,9 +686,10 @@ const WUBRG: [char; 5] = ['W', 'U', 'B', 'R', 'G'];
 
 /// How many of each unit pay `generic` + `pips` (None if they can't), and which coloured pips each paid for.
 /// Python's `plan_pay`, with the same tie-breaking (the first best unit wins).
-/// a unit paid with only when nothing else can: a Treasure, a land sacrificed (Rain of Filth)
+/// a unit paid with only when nothing else can: a Treasure, a land sacrificed (Rain of Filth), an artifact sacrificed
+/// (Priest of Yawgmoth)
 fn last_resort(s: Source) -> bool {
-    matches!(s, Source::Treasure | Source::SacLand(_))
+    matches!(s, Source::Treasure | Source::SacLand(_) | Source::Priest(..))
 }
 
 /// May a unit that is `Shape::One` or `Each`, which has paid pips `col` already, pay one more pip of colour `c`
@@ -853,7 +886,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
             let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
-            if used[i] < w.amt && matches!(w.src, Source::Land(_) | Source::Perm(_)) && !on_demand {
+            if used[i] < w.amt && matches!(w.src, Source::Land(_) | Source::Perm(_) | Source::Priest(..)) && !on_demand
+            {
                 float_leftover(g, p, &u, &used, i, &col[i]);
             }
         }
@@ -1076,7 +1110,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // painlands
             }
         }
-        Source::Perm(m) => {
+        Source::Perm(m) | Source::Priest(m, _) => {
             mana_rider(g, w.src, w);
             g.perm_mut(m).tapped = true;
             crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
@@ -1090,6 +1124,9 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             }
             if !col.is_empty() && mana_card(g, m).is_some_and(|c| g.db.get(c).tag(Tag::Pain)) {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // Talismans
+            }
+            if let Source::Priest(_, s) = w.src {
+                crate::impls::mikaeus_cards::priest_sacrifice(g, p, s)?; // the artifact is part of the cost
             }
         }
     }
@@ -1117,6 +1154,75 @@ pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
         life += 2 * phy.min((printed - paid).max(0));
     }
     life
+}
+
+/// The AI pays 2 life for a Phyrexian symbol only while its life is above this total before that payment, so at 11 it
+/// pays and ends at 9 (PROVISIONAL: it names the 10 the loop always used).
+pub const PHYREXIAN_LIFE_FLOOR: i32 = 10;
+
+/// CR 119.4 and 119.8: p can pay n life as a cost when its life total can change and is at least n; 0 life is always
+/// payable.
+pub fn can_pay_life(g: &Game, p: PlayerId, n: i32) -> bool {
+    n <= 0 || (!g.player(p).life_locked && g.player(p).life >= n)
+}
+
+/// The AI's rule for Phyrexian symbols (CR 107.4f): each symbol of `phy` that its colour in `pips` can't pay (`can`, asked
+/// with the generic part `gn` and the pips left) is dropped from `pips` and paid with 2 life, while p's life, less
+/// the life paid so far, is above `PHYREXIAN_LIFE_FLOOR` before that payment (Python checked the starting life for every
+/// pip, so three pips at 12 life went to 6) and its life total can change. Returns the life to pay; the caller pays it with the mana.
+pub fn phyrexian_split(
+    g: &Game,
+    p: PlayerId,
+    gn: u32,
+    pips: &mut String,
+    phy: &str,
+    can: impl Fn(u32, &str) -> bool,
+) -> i32 {
+    let life = g.player(p).life;
+    let mut paid_life = 0;
+    for col in phy.chars() {
+        // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there
+        if life - paid_life > PHYREXIAN_LIFE_FLOOR
+            && can_pay_life(g, p, paid_life + 2)
+            && pips.contains(col)
+            && !can(gn, pips)
+        {
+            *pips = pips.replacen(col, "", 1);
+            paid_life += 2;
+        }
+    }
+    paid_life
+}
+
+/// The mana and life of an activated ability's or another cost's Phyrexian symbols (not a spell's: those are priced by
+/// `cost_of` and paid by the cast): `gn` generic and `pips`, whose Phyrexian symbols are `phy` (their colours). The mana
+/// is paid first and the life after it, so a payment that fails costs no life (CR 601.2h, 602.2b). An AI seat pays the
+/// colour when it can and 2 life for each symbol it can't pay (`phyrexian_split`, Treasures and Priest sacrifices counted
+/// as mana, convoke not); a person is asked ("mana or life", `human::mana::pay_phyrexian_ask`). Some(life paid), or None
+/// when nothing was paid.
+pub fn pay_phyrexian(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
+    if crate::human::is_human(g, p) {
+        return crate::human::mana::pay_phyrexian_ask(g, p, gn, pips, phy, what);
+    }
+    let mut left = pips.to_string();
+    let life = phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
+    if !can_pay(g, p, gn, &left, false) || !pay(g, p, gn, &left, false)? {
+        return Ok(None);
+    }
+    if life > 0 {
+        lose_life(g, p, life, Some(p), "life", None)?;
+    }
+    Ok(Some(life))
+}
+
+/// Can p pay `gn` generic and `pips` with `phy` symbols paid with colour or 2 life (`pay_phyrexian` would pay)?
+pub fn can_pay_phyrexian(g: &Game, p: PlayerId, gn: u32, pips: &str, phy: &str) -> bool {
+    if crate::human::is_human(g, p) {
+        return !crate::human::mana::phyrexian_ways_cost(g, p, gn, pips, phy, None).is_empty();
+    }
+    let mut left = pips.to_string();
+    phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
+    can_pay(g, p, gn, &left, false)
 }
 
 /// what card c costs p now: (generic, coloured pips). Python's `cost_of`: `cost_of_x` at x = 0, except a card whose X the
@@ -1363,15 +1469,7 @@ fn cost_of_pipeline(
     }
     // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
     // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
-    let mut paid_life = 0;
-    for col in d.phyrexian.chars() {
-        // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there. The life check counts the
-        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6)
-        if pl.life - paid_life > 10 && pips.contains(col) && !can_pay_spell(g, p, c, to_u32(gn), &pips, false) {
-            pips = pips.replacen(col, "", 1);
-            paid_life += 2;
-        }
-    }
+    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
     crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips); // K'rrik: 2 life for a {B}
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
@@ -1465,8 +1563,14 @@ fn cost_of_base_legacy(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> 
     let mut paid_life = 0;
     for col in d.phyrexian.chars() {
         // {B/P}: 2 life instead of its colour (paid by the caster), when the mana isn't there. The life check counts the
-        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6)
-        if pl.life - paid_life > 10 && pips.contains(col) && !can_pay_spell(g, p, c, to_u32(gn), &pips, false) {
+        // pips already paid with life (Python checked the starting life for every pip, so three pips at 12 life went to 6).
+        // The one change since: CR 119.8, no life is paid while the life total can't change (`can_pay_life`), so the
+        // PRICE_SHADOW comparison stays about the 601.2f restructure only.
+        if pl.life - paid_life > 10
+            && can_pay_life(g, p, paid_life + 2)
+            && pips.contains(col)
+            && !can_pay_spell(g, p, c, to_u32(gn), &pips, false)
+        {
             pips = pips.replacen(col, "", 1);
             paid_life += 2;
         }

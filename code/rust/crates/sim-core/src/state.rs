@@ -1331,6 +1331,9 @@ pub struct Game {
     pub last_cast_etb: bool,
     /// a creature entering doesn't trigger its enter effects (Venser cast as a counter)
     pub skip_etb: bool,
+    /// the permanent a sacrifice cost being paid has already taken (the Birthing Pod's creature): a Priest of Yawgmoth's
+    /// mana in the same payment can't sacrifice it too (one permanent pays one sacrifice cost); it can still be tapped
+    pub sac_reserved: Option<PermId>,
     /// the permanent whose removal is happening (Skyclave Apparition remembers what it exiled)
     pub rem_src: Option<PermId>,
     /// destruction can't be regenerated from (Wrath of God)
@@ -1690,6 +1693,7 @@ impl Game {
             tap_cols: Colors::NONE,
             last_cast_etb: false,
             skip_etb: false,
+            sac_reserved: None,
             rem_src: None,
             noregen: false,
             destroyer: None,

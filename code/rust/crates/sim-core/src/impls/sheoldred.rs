@@ -909,7 +909,10 @@ fn shrink(g: &mut Game, p: PlayerId, m: PermId, n: i32) -> Res {
 
 /// `zones::die_rest`: a creature that died with Presumed Dead's or Perigee Beckoner's grant on it returns to the
 /// battlefield under its owner's control (tapped, or suspected). `x` is the permanent as it died. True if it returned.
-pub fn returns_when_dies(g: &mut Game, x: &Perm, _cause: Sym) -> Res<bool> {
+pub fn returns_when_dies(g: &mut Game, x: &Perm, cause: Sym) -> Res<bool> {
+    if x.eot_kw.contains(&super::mikaeus_recursion::FEIGN_KW) && super::mikaeus_recursion::feign_returns(g, x, cause)? {
+        return Ok(true); // Feign Death: back tapped with a +1/+1 counter (the better return when a creature has two)
+    }
     let tapped = x.eot_kw.contains(&"ret_dies_tapped");
     let susp = x.eot_kw.contains(&"ret_dies_suspect");
     let Some(cd) = x.cd else { return Ok(false) };
