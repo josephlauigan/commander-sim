@@ -187,7 +187,7 @@ fn source_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>, nocti
                 Way::Noctis(m) => noctis && m == src,
                 _ => false,
             };
-            if mine && gycast::ai_life_ok(g, p, &w) {
+            if mine && gycast::ai_life_ok(g, p, &w) && !crate::ai::brain::special(g, c) {
                 cands.push((c, w));
             }
         }

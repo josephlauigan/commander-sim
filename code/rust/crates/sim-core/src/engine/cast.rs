@@ -1155,7 +1155,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
             let d = g.db.get(x);
             (d.instant || d.sorcery)
                 && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && can_pay_spell(g, p, x, d.generic, &d.pips, false)
+                && {
+                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                    can_pay_spell(g, p, x, gn, &pips, false)
+                }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1165,7 +1169,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     };
     let d = g.db.get(x);
-    let (gn, pips) = (d.generic, d.pips.to_string());
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
     pay_spell(g, p, x, gn, &pips, false)?;
     cast_card(g, p, x, "gy", Ctx::default())?;
     Ok(())

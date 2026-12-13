@@ -347,3 +347,18 @@ fn lurrus_reduced_x_spell_can_choose_x_one_without_any_mana() {
     assert_eq!(g.perm(ms[0]).plus, 1, "one +1/+1 counter");
     assert_eq!(pool_total(&g, P0), 0);
 }
+
+#[test]
+fn noctis_is_refused_before_anything_is_paid_when_the_phyrexian_life_leaves_too_little() {
+    // at 4 life, paying 2 for {U/P} leaves 2: Noctis's 3 can't be paid, and nothing may have been spent by then
+    let mut g = game();
+    perm(&mut g, P0, NOCTIS);
+    let meta = grave(&mut g, "Phyrexian Metamorph");
+    pool(&mut g, P0, &[('C', 3), ('U', 1)]);
+    g.player_mut(P0).life = 4;
+    main(&mut g, P0, vec![gy_cast(0), by_text("2 life")]);
+    assert_eq!(g.player(P0).life, 4, "no life paid");
+    assert_eq!(pool_total(&g, P0), 4, "no mana paid");
+    assert!(g.player(P0).gy.contains(&meta), "still in the graveyard");
+    assert!(perms_named(&g, P0, "Phyrexian Metamorph").is_empty());
+}
