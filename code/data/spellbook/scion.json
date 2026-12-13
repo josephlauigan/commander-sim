@@ -6,7 +6,7 @@
   "commanders": [
     "Scion of the Ur-Dragon"
   ],
-  "request_sha256": "81e342d89f0983dba46786eebc66b4b0ab17bf01d5cec63af485fc9a136c35cb",
+  "request_sha256": "1290f066e0a41dc2c7b6bec2af7bea335c32474e923e4ea8595716d79a963b6c",
   "identity": "WUBRG",
   "included": [
     {
@@ -2386,66 +2386,6 @@
       ]
     },
     {
-      "id": "1645-3809",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Crown of Flames",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 782,
-      "missing": [
-        "Crown of Flames"
-      ]
-    },
-    {
-      "id": "1409-2972-3809",
-      "cards": [
-        {
-          "name": "Ganax, Astral Hunter",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Deadeye Navigator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Deadeye Navigator is paired with Ganax.",
-      "mana": "{1}{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 772,
-      "missing": [
-        "Deadeye Navigator"
-      ]
-    },
-    {
       "id": "618-1061",
       "cards": [
         {
@@ -3855,33 +3795,6 @@
       ]
     },
     {
-      "id": "3809-4124",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Whip Silk",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 199,
-      "missing": [
-        "Whip Silk"
-      ]
-    },
-    {
       "id": "618-2423",
       "cards": [
         {
@@ -3964,33 +3877,6 @@
       "popularity": 191,
       "missing": [
         "Pouncing Shoreshark"
-      ]
-    },
-    {
-      "id": "3389-3809",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flickering Ward",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 188,
-      "missing": [
-        "Flickering Ward"
       ]
     },
     {
@@ -4788,33 +4674,6 @@
       ]
     },
     {
-      "id": "2733-3809",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Shimmering Wings",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 92,
-      "missing": [
-        "Shimmering Wings"
-      ]
-    },
-    {
       "id": "877-3977",
       "cards": [
         {
@@ -5364,33 +5223,6 @@
       "popularity": 62,
       "missing": [
         "Bruce Banner // The Incredible Hulk"
-      ]
-    },
-    {
-      "id": "1858-3809",
-      "cards": [
-        {
-          "name": "Goldspan Dragon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "View from Above",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control a white permanent.",
-      "mana": "{1}{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 57,
-      "missing": [
-        "View from Above"
       ]
     },
     {

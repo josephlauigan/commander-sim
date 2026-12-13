@@ -137451,6 +137451,55 @@
    "spell_prio": false
   },
   {
+   "name": "Teeka's Dragon",
+   "types": "AC",
+   "generic": 9,
+   "pips": "",
+   "tags": {
+    "pow": "5",
+    "bomb": "5",
+    "fly": true,
+    "trample": true
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "flying",
+    "rampage",
+    "trample"
+   ],
+   "subtypes": [
+    "dragon"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Flying; trample; rampage 4"
+   ],
+   "derived": {
+    "cmc": 9,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Teferi's Protection",
    "types": "I",
    "generic": 2,
