@@ -8,6 +8,33 @@ default = "plan"
 [commander]
 prio = 90
 
+# Win lines (2026-12-13, JD approved "add the plan rows", data only; PROVISIONAL, no sim has run on them). The list has no catalogue
+# combo and no Commander Spellbook variant (data/spellbook/emet_selch.json: `included` is empty), so these are `pieces` rows: they
+# steer the tutors (Diabolic Intent, Diabolic Tutor, Intuition fetch the first missing group's card) and the keep rule, and they
+# document the guide's three lines. They do not end the game, and the goldfish's "Ready turn" and "Crude best case" read the
+# catalogue (`combos::all()`), not these rows. Every card named is in the 2026-12-13 list; `bf:` counts Emet-Selch as held only
+# once he is on the battlefield (the command zone would otherwise count as held).
+
+# Line 1 (the guide's "a life-loss event every turn"): the commander out with a drain that needs no graveyard spell: any opponent's
+# life loss is a recast, on any player's turn.
+[[line]]
+name = "Emet-Selch + a repeatable life-loss source"
+kind = "drain"
+pieces = [["bf:Emet-Selch of the Third Seat"], ["Underworld Dreams", "Ob Nixilis, the Hate-Twisted", "Rona, Sheoldred's Faithful", "Vohar, Vodalian Desecrator", "Leechridden Swamp"]]
+
+# Line 2 (the big drain): a large X, live from about six mana (the guide: X = 4 for six mana, recast through Emet-Selch).
+[[line]]
+name = "A big Exsanguinate or Torment of Hailfire"
+kind = "drain"
+pieces = [["Exsanguinate", "Torment of Hailfire"]]
+when = ["lands+mana-perms>=6"]
+
+# Line 3 (the Yawgmoth's Will turn): Emet-Selch and Rona out, then the Will from hand and the graveyard cast at {2} less, each cast a drain.
+[[line]]
+name = "Yawgmoth's Will turn: Emet-Selch + Rona + Yawgmoth's Will"
+kind = "drain"
+pieces = [["bf:Emet-Selch of the Third Seat"], ["Rona, Sheoldred's Faithful"], ["Yawgmoth's Will"]]
+
 [[prio]]
 cards = ["Woe Strider"]
 value = 60
