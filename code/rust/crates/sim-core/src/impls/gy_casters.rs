@@ -138,7 +138,8 @@ fn tergrid_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() || !crate::human::is_human(g, p) || lantern_block(g, p, c).is_some() {
         return Ok(vec![]);
     }
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "B");
+    let Some(l) = g.db.id(crate::impls::opp_discard::LANTERN) else { return Ok(vec![]) };
+    let (gn, pips) = lantern_price(g, p, c, l);
     Ok(vec![Opt {
         utility: 1.0,
         label: format!(
@@ -149,15 +150,30 @@ fn tergrid_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     }])
 }
 
+/// What p pays to cast Tergrid's Lantern from the graveyard card c: {3}{B} as the base of the pipeline, priced as the artifact
+/// spell it is (the Lantern's card `l`, so Thalia's and the artifact taxes and reducers see an artifact, not Tergrid's
+/// creature face), with Emet-Selch's {2} off for each of p's Emet-Selch: its hook asks where the card is, and `l` is in no
+/// zone, so the reduction is applied here for the card in the graveyard (c), then the Trinisphere minimum again.
+fn lantern_price(g: &Game, p: PlayerId, c: CardId, l: CardId) -> (u32, String) {
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, l, 3, "B");
+    let off = 2 * gycast::sources(g, p, EMET).len() as u32 * gycast::from_gy(g, p, c) as u32;
+    let mut gn = gn.saturating_sub(off);
+    if off > 0 && !g.hooks.is_empty() {
+        let floor = crate::engine::hooks::max_min_cost(g, p, l);
+        gn = gn.max((floor as u32).saturating_sub(pips.chars().count() as u32));
+    }
+    (gn, pips)
+}
+
 /// why p can't cast the Lantern from the graveyard card c now (None: they can)
 fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
-    use crate::engine::mana::{can_pay_life, can_pay_spell, cost_of_alt};
+    use crate::engine::mana::{can_pay_life, can_pay_spell};
     let Some(l) = g.db.id(crate::impls::opp_discard::LANTERN) else { return Some("no Lantern") };
     if !gycast::from_gy(g, p, c) || !g.player(p).perms.iter().any(|&m| gycast::noctis_live(g, p, m)) {
         return Some("no Noctis");
     }
-    let (gn, pips) = cost_of_alt(g, p, c, 3, "B");
-    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, c, gn, &pips, false) || !crate::engine::cast::castable(g, p, l, "mgy")
+    let (gn, pips) = lantern_price(g, p, c, l);
+    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, l, gn, &pips, false) || !crate::engine::cast::castable(g, p, l, "mgy")
     {
         return Some("can't pay");
     }
@@ -166,16 +182,16 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::on_cast;
-    use crate::engine::mana::{cost_of_alt, pay_spell};
-    use crate::engine::stack::counter_window;
+    use crate::engine::mana::pay_spell;
+    use crate::engine::stack::counter_window_by;
     use crate::engine::zones::{Enter, enter};
     let c = CardId(arg as u16);
     if lantern_block(g, p, c).is_some() {
         return Ok(false);
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
-    let (gn, pips) = cost_of_alt(g, p, c, 3, "B");
-    if !pay_spell(g, p, c, gn, &pips, false)? {
+    let (gn, pips) = lantern_price(g, p, c, l);
+    if !pay_spell(g, p, l, gn, &pips, false)? {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
@@ -183,8 +199,10 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
     on_cast(g, p, l)?;
-    if !counter_window(g, p, l, 3.0, vec![])? {
-        crate::engine::zones::put_in_gy(g, p, c); // countered: the card (Tergrid) goes to the graveyard
+    let (ok, by) = counter_window_by(g, p, l, 3.0, vec![])?;
+    if !ok {
+        // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
+        crate::engine::cast::countered_to_zone(g, p, c, "mgy", &crate::state::Ctx::default(), by)?;
         return Ok(true);
     }
     let m = enter(g, p, l, Enter { was_cast: true, sick: false, finality: true, ..Enter::default() })?;

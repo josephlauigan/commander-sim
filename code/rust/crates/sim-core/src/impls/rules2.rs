@@ -393,11 +393,13 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
     on_cast(g, p, c)?;
-    if counter_window(g, p, c, 3.0, vec![])? {
+    let (ok, by) = crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])?;
+    if ok {
         enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
     } else {
-        // countered: an escaped spell goes to the graveyard like any countered spell (escape exiles nothing afterwards)
-        crate::engine::zones::put_in_gy(g, p, c);
+        // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
+        // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
+        crate::engine::cast::countered_to_zone(g, p, c, "mgy", &Ctx::default(), by)?;
     }
     Ok(true)
 }

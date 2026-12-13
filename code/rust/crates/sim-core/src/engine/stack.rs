@@ -2056,24 +2056,34 @@ fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
 /// a spell cast by its own card code (not cast_card): it goes on the stack with a round of priority. True if it
 /// resolves (the caller carries out its effect), false if it was countered.
 pub fn counter_window(g: &mut Game, p: PlayerId, c: CardId, imp: f64, aff: Vec<(PlayerId, f64)>) -> Res<bool> {
+    Ok(counter_window_by(g, p, c, imp, aff)?.0)
+}
+
+/// `counter_window`, also returning the card that countered the spell. A caller whose spell was countered puts the card where
+/// the counter sends it with `cast::countered_to_zone` (the graveyard, or the library, the hand ...), not always the graveyard
+pub fn counter_window_by(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    imp: f64,
+    aff: Vec<(PlayerId, f64)>,
+) -> Res<(bool, Option<CardId>)> {
     if g.db.get(c).tag(Tag::Unc)
         || crate::engine::hooks::any_uncounterable(g, p, c)
         || mistrised(g, c)
         || crate::engine::values::veil_shield(g, p)
     {
-        return Ok(true);
+        return Ok((true, None));
     }
     let name = g.db.get(c).name.to_string();
     let mut it = new_item(g, p, Some(c), Ctx::default(), "hand", imp, StackKind::Spell, name);
     it.aff = aff;
-    let id = it.id;
     // remember who countered it (Python's LAST_COUNTER)
     let ok = stack_window_keep(g, p, it)?;
     if !ok.0 {
         g.last_counter = ok.1;
     }
-    let _ = id;
-    Ok(ok.0)
+    Ok(ok)
 }
 
 /// stack_window, also returning the card that countered the item
@@ -2858,9 +2868,12 @@ pub fn settle_stack(g: &mut Game) -> Res {
                     crate::engine::zones::gy_arrival(g, o, c, false); // its graveyard trigger, then the command zone
                 }
                 g.player_mut(p).set_cmd_zone(c, true);
+            } else if it.ctx.gy_exile {
+                // --- gycast: exiled instead of reaching the graveyard, but a counter that sends it to the library or the hand
+                // (or exiles it itself) decides first: the same destinations as the live path
+                crate::engine::cast::countered_to_zone(g, p, c, &it.zone, &it.ctx, it.countered_by)?;
             } else if it.zone == "gy"
                 || it.ctx.exile_after
-                || it.ctx.gy_exile // --- gycast
                 || (!to_gy
                     && it.countered_by.is_some_and(|x| g.db.get(x).tag(Tag::Ctrexile) || g.db.get(x).tag(Tag::Fon)))
             {

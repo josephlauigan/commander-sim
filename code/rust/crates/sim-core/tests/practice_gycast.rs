@@ -8,7 +8,7 @@ use sim_core::engine::zones;
 use sim_core::human::legal;
 use sim_core::ids::CardId;
 use sim_core::state::Step;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 const LURRUS: &str = "Lurrus of the Dream-Den";
 const NOCTIS: &str = "Noctis, Prince of Lucis";
@@ -125,4 +125,68 @@ fn rona_is_refused_with_fewer_than_two_cards_and_at_instant_speed() {
     g.active = Some(P1);
     let why = legal::check_cast_gy(&g, P0, rona).expect("refused: sorcery timing, not your turn");
     assert!(why.contains("turn"), "{why}");
+}
+
+// ------------------------------------------------------------------ a reanimation spell cast under Lurrus
+
+/// P1 is a person holding Force of Will and a blue card to pitch: it counters the first spell on the stack
+fn counterer(g: &mut Game) {
+    hand(g, P1, &["Force of Will", "Brainstorm"]);
+    let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if &*r.kind == "priority" {
+            return Answer::Action(first.lock().unwrap().take().unwrap_or_else(|| json!({"do": "pass"})));
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P1, h);
+}
+
+#[test]
+fn a_reanimation_spell_cast_with_lurrus_spends_the_permission_and_stays_in_the_graveyard() {
+    use sim_core::engine::gycast;
+    let mut g = game();
+    let l = perm(&mut g, P0, LURRUS);
+    let anim = grave(&mut g, "Animate Dead");
+    grave(&mut g, "Burnished Hart");
+    let ring = grave(&mut g, "Sol Ring");
+    pool(&mut g, P0, &[('C', 1), ('B', 1)]);
+    let h = main(&mut g, P0, vec![gy_cast(0), by_text("Burnished Hart")]);
+    assert!(has_perm(&g, P0, "Burnished Hart"), "reanimated; told {:?}", told(&h));
+    assert!(gycast::used_this_turn(&g, l), "Lurrus's permission is spent by the cast");
+    assert!(legal::check_cast_gy(&g, P0, ring).is_some_and(|why| why.contains("already been used")));
+    assert!(g.player(P0).gy.contains(&anim), "an ordinary spell, not a flashback: it goes to the graveyard");
+    assert!(!g.player(P0).exile.contains(&anim));
+}
+
+#[test]
+fn a_countered_reanimation_spell_cast_with_lurrus_still_spends_the_permission() {
+    use sim_core::engine::gycast;
+    let mut g = game();
+    let l = perm(&mut g, P0, LURRUS);
+    let anim = grave(&mut g, "Animate Dead");
+    grave(&mut g, "Burnished Hart");
+    grave(&mut g, "Sol Ring");
+    pool(&mut g, P0, &[('C', 1), ('B', 1)]);
+    counterer(&mut g);
+    main(&mut g, P0, vec![gy_cast(0), by_text("Burnished Hart")]);
+    assert!(!has_perm(&g, P0, "Burnished Hart"), "countered");
+    assert!(gycast::used_this_turn(&g, l), "a countered spell still used the permission");
+    assert!(g.player(P0).gy.contains(&anim) && !g.player(P0).exile.contains(&anim), "a countered spell: the graveyard");
+}
+
+// ------------------------------------------------------------------ X under Lurrus is priced as one total
+
+#[test]
+fn lurrus_reduced_x_spell_can_choose_x_one_without_any_mana() {
+    let mut g = game();
+    perm(&mut g, P0, LURRUS);
+    perm(&mut g, P0, "Emet-Selch of the Third Seat"); // spells from your graveyard cost {2} less
+    grave(&mut g, "Hangarback Walker"); // {X}{X}: X = 1 is {2}, none after the reduction
+    assert_eq!(pool_total(&g, P0), 0);
+    let h = main(&mut g, P0, vec![gy_cast(0), by_text("X = 1")]);
+    let ms = perms_named(&g, P0, "Hangarback Walker");
+    assert_eq!(ms.len(), 1, "cast with X = 1; told {:?}", told(&h));
+    assert_eq!(g.perm(ms[0]).plus, 1, "one +1/+1 counter");
+    assert_eq!(pool_total(&g, P0), 0);
 }

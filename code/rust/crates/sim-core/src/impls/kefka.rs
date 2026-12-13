@@ -553,11 +553,19 @@ fn twinned_vision(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
     Ok("gy")
 }
 
+/// Twinned Vision's flashback {1}{U/R}{U/R} as the base of the cost pipeline (601.2f: every tax and reduction applies): the first
+/// colour choice p can pay, with its price
+fn twinned_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+    ["UU", "UR", "RR"].into_iter().find_map(|x| {
+        let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 1, x);
+        can_pay_spell(g, p, c, gn, &pips, false).then_some((gn, pips))
+    })
+}
+
 fn twinned_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let Some(pips) = ["UU", "UR", "RR"].into_iter().find(|x| can_pay_spell(g, p, c, 1, x, false)) else {
+    if twinned_price(g, p, c).is_none() {
         return Ok(vec![]);
-    };
-    let _ = pips;
+    }
     if g.player(p).hand.is_empty() || g.player(p).library.len() < 4 {
         return Ok(vec![]);
     }
@@ -574,9 +582,7 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let Some(pips) = ["UU", "UR", "RR"].into_iter().find(|x| can_pay_spell(g, p, c, 1, x, false)) else {
-        return Ok(false);
-    };
+    let Some((gn, pips)) = twinned_price(g, p, c) else { return Ok(false) };
     let hand = g.player(p).hand.clone();
     let d = if crate::human::is_human(g, p) {
         // the person chooses the card the flashback discards
@@ -588,7 +594,7 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
         d
     };
-    pay_spell(g, p, c, 1, pips, false)?;
+    pay_spell(g, p, c, gn, &pips, false)?;
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?;
     gy_left(g, p, 1)?;
