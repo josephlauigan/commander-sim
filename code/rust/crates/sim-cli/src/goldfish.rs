@@ -541,6 +541,41 @@ mod tests {
         assert_ne!(a, c);
     }
 
+    /// A worker can start a game with scores from a different game. Those scores must not enter this game's audit.
+    #[test]
+    fn lookahead_reports_ignore_previous_games_scores() {
+        use sim_core::ai::search::LAST_SCORES;
+
+        let sim = Sim::load(RunOpts { ai: AiMode::Lookahead, temp: 1.0, jobs: 1 }).unwrap();
+        let key = "ulamog";
+        let deck = sim.seat(key, &list_of(&sim, key).unwrap()).unwrap();
+        let seats = seats(&sim, &deck).unwrap();
+        let st = settings_of(&sim, key, profile("loose").unwrap());
+        let seeds: Vec<u64> = (500000..500020).collect();
+        let run = |gap| {
+            sim.run_seeds(&seeds, |seed| {
+                LAST_SCORES.with(|l| {
+                    *l.borrow_mut() = vec![
+                        ("stop".into(), 0.0),
+                        ("stop (hold mana)".into(), 0.0),
+                        ("previous game's play".into(), gap),
+                    ];
+                });
+                GfGame::read(&sim.play(seed, &seats, &st, false))
+            })
+            .into_iter()
+            .map(|x| x.1)
+            .collect::<Vec<_>>()
+        };
+        let a = run(-1000.0);
+        let b = run(1000.0);
+        assert_eq!(a.len(), seeds.len());
+        assert_eq!(b.len(), seeds.len());
+        assert_eq!(summarize(&a), summarize(&b), "previous scores cannot change play");
+        assert_eq!(render(&sim, key, &a, "lookahead", 500000), render(&sim, key, &b, "lookahead", 500000));
+        assert_eq!(a, b);
+    }
+
     // --- ai-audit
     /// every own turn of the deck falls in exactly one bucket: the bucket counts sum to the own turns, turn by turn
     /// in order, and a kill's last turn (only it) is `won`

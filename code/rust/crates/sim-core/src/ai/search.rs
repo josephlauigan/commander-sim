@@ -685,6 +685,8 @@ fn find(opts: &[Opt], label: &str, n: usize) -> Option<usize> {
 /// search.choose: pick a main-phase play by look-ahead (an index into opts); None to let the heuristic choose.
 /// In a practice game the result is recorded on the game's tape, or taken off it when the game is being replayed.
 pub fn choose(g: &mut Game, p: PlayerId, post: bool, opts: &[Opt]) -> Option<usize> {
+    // Policy shortcuts and tape replays produce no scores for this decision.
+    LAST_SCORES.with(|l| l.borrow_mut().clear());
     if g.search_tape.0.is_none() {
         let st = diag_for(g, p).then(|| super::ismcts::stakes(g, p, opts)); // --- phase4-search: stats only
         let w0 = g.search_work;
