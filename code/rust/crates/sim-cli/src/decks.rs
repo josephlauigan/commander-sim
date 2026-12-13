@@ -15,7 +15,7 @@ pub const FILES: [(&str, &str, &str); 8] = [
     ("emet_selch", "JD", "emet_selch_spells.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
-    ("thraximundar", "JD", "thraximundar_edicts.md"),
+    ("thraximundar", "JD", "noctis_artifact_recursion.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
     ("bontu", "JD", "bontu_aristocrats.md"),

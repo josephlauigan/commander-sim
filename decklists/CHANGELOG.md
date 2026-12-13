@@ -1227,10 +1227,11 @@ Deck key `ulamog` (new 2026-12-11), `decklists/JD/ulamog_eldrazi.md`.
 
 ## Noctis — Artifact Recursion and Edict Control (Bracket 3)
 
-Deck key `thraximundar` (new 2026-12-11; the key was the Emet-Selch lineage's name 2026-12-03 to 2026-12-05; the commander was Thraximundar until 2026-12-12; a separate rename PR will change the key to `noctis`), `decklists/JD/thraximundar_edicts.md` (the guide keeps this file name until the rename PR).
+Deck key `thraximundar` (new 2026-12-11; the key was the Emet-Selch lineage's name 2026-12-03 to 2026-12-05; the commander was Thraximundar until 2026-12-12; a separate rename PR will change the key to `noctis`), `decklists/JD/noctis_artifact_recursion.md` (renamed from `thraximundar_edicts.md` on 2026-12-12; the guide keeps this file name until the rename PR).
 
 ### Changes
 
+- **2026-12-12 (Noctis, file name).** The guide `decklists/JD/thraximundar_edicts.md` is renamed `decklists/JD/noctis_artifact_recursion.md` (JD's request); `file` in `code/data/my_decks.toml` and the `FILES` table in `code/rust/crates/sim-cli/src/decks.rs` follow. The deck key stays `thraximundar` until the separate rename PR.
 - **2026-12-12 (Noctis, Lotho).** Out => In: Jet Medallion => Lotho, Corrupt Shirriff (JD's choice, Opus's cut; list change only, not simulated). Acceleration for acceleration, mana value 2 for 2. Lotho makes a Treasure and costs 1 life whenever any player casts their second spell each turn; he is a Lurrus target and Skullclamp fodder. JD's own copy moves from the Scion deck (separate PR; merge that first). Spellbook refetched: 0 included combos.
 - **2026-12-12 (Noctis, Prairie Stream).** Out => In: Glacial Fortress => Prairie Stream (JD's choice; list change only, not simulated). Land for land, the same colours; lands 33 and sources unchanged. Prairie Stream is Plains Island by type and enters tapped unless you control two or more basic lands. `proxy` here, PROVISIONAL. The Spellbook file is refetched: 0 included combos.
 - **2026-12-12 (Noctis, Jidoor).** Out => In: an Island => Jidoor, Aristocratic Capital // Overture (JD's choice; list change only, not simulated). Land for land, the same colour: basics are now 8 Swamp, 6 Island, 4 Plains, blue sources stay 15. It enters tapped; its Overture half mills an opponent for half their library (a flood sink that feeds Syr Konrad and Reanimate or Animate Dead). `proxy` here, PROVISIONAL. The Spellbook file is refetched: 0 included combos. Below Full: Jidoor is Partial (the Overture half is not modelled); proposed, not accepted.
