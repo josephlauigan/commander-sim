@@ -15,7 +15,7 @@
 //! - **Thought-Knot Seer** has two queued hooks, each marked in `push_choice::PUSH_CHOICE`: the target opponent is chosen as
 //!   the trigger goes on the stack. As the enters trigger resolves the hand is revealed (every card is logged) and its
 //!   controller chooses a nonland card, which goes to the opponent's exile for good (the leaves trigger does not return
-//!   it); a commander card goes to the command zone instead. The leaves trigger is the card's own ability, so it fires for
+//!   it); a commander card goes to the command zone instead (its owner, if a person, is asked). The leaves trigger is the card's own ability, so it fires for
 //!   a bounced, exiled or dead Seer, once more for each Teysa, and not for a Seer that Hushbringer hushes.
 //! - **Oblivion Sower, Desolation Twin and Ulamog** are `self_cast`: not queued hooks, so they choose their targets as they
 //!   go on the stack (`stack::target_window_card`) and resolve before their spell is put on the stack (named limit
@@ -471,10 +471,13 @@ pub fn hunger_pick(g: &Game, p: PlayerId, legal: &dyn Fn(&Game, PermId) -> bool)
 
 /// "When you cast this spell, exile two target permanents." Exactly two distinct targets, chosen as the trigger goes on the
 /// stack (with fewer than two legal targets there is no trigger, CR 603.3d); a target that is illegal as it resolves is
-/// dropped and the other is still exiled (CR 608.2b). An opponent's permanent goes through `yoshimaru_p7::exile_target` (a
-/// land: ward, then the land exile; anything else: the removal, with ward and its owner's protection response); one of the
-/// caster's own lands through `exile_land`; one of the caster's own nonland permanents through `image_targeted` and
-/// `apply_removal_rest`, so it is not offered a protection response from its own caster.
+/// dropped and the other is still exiled (CR 608.2b), and one made illegal by an earlier target's protection response (a
+/// Teferi's Protection phases out the other target too) is dropped the same way. Ward counters the whole trigger (CR
+/// 702.21a), so every ward on an opponent's target is paid first, in target order, and the first unpaid one ends it. Then,
+/// per target: a land goes through `exile_land`; any other permanent becomes the target (an opponent's), Phantasmal Image
+/// is sacrificed, an opponent's owner may protect it (`ai::protect_response`, not the caster's own), and
+/// `apply_removal_rest(None, .., None)` exiles it. It is an ability: no spell is passed, so the spell-only taxes (Terror of
+/// the Peaks) are not charged, and no actor, since the wards are already paid.
 fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let filter = |_: &Game, _: PermId| true;
     let cands = |g: &Game| perms_where(g, p, None, &filter);
@@ -505,7 +508,8 @@ fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         }
     }
     for t in targets {
-        if !g.perm(t).on_bf {
+        // an earlier target's protection response can phase this one out or hide it (CR 608.2b)
+        if !g.perm(t).on_bf || !perm_legal(g, p, None, t, &filter) {
             continue;
         }
         let q = g.perm(t).owner;
@@ -528,6 +532,7 @@ fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         let exile = crate::sym::intern("exile");
         if q != p && crate::ai::protect_response(g, q, t, exile, Some(p), Some(c))? {
             crate::glog!(g, "    {} protects {}", g.player(q).name, g.perm(t).name);
+            crate::holdstats::protected(g, q, t);
             continue;
         }
         if g.perm(t).on_bf {

@@ -1083,7 +1083,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "ulamog: Oblivion Sower",
-        "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
         "ulamog: Reality Smasher",
@@ -1091,7 +1091,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "ulamog: Ulamog, the Ceaseless Hunger",
-        "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
         "tymna_esior: Court of Cunning",

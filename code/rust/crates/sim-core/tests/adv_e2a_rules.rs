@@ -206,6 +206,7 @@ fn sower_commander_in_the_top_four_may_go_to_the_command_zone() {
     g.player_mut(P1).library.push(c);
     cast_from_hand(&mut g, P0, SOWER);
     assert!(!g.player(P1).exile.contains(&c), "the commander card is not left in exile: {:?}", g.log);
+    assert!(g.player(P1).cmd_zone_of(c), "it is in the command zone: {:?}", g.log);
 }
 
 #[test]
@@ -219,6 +220,7 @@ fn hunger_attack_commander_in_the_top_twenty_goes_to_the_command_zone() {
     g.atk_targets = vec![(u, P1)];
     combat::attack_triggers(&mut g, P0, &[u], P1).unwrap();
     assert!(!g.player(P1).exile.contains(&c), "the commander card is not left in exile: {:?}", g.log);
+    assert!(g.player(P1).cmd_zone_of(c), "it is in the command zone: {:?}", g.log);
 }
 
 #[test]

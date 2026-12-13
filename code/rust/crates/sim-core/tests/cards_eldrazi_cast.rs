@@ -420,6 +420,36 @@ fn sower_taken_land_goes_to_its_owners_graveyard_when_destroyed() {
 }
 
 #[test]
+fn sower_taken_land_stays_after_its_owner_is_eliminated_current_behaviour() {
+    // ELD-SOWER-LEAVE (proposed limit): the engine's `eliminate` clears only the eliminated player's own `perms` and ends
+    // control links; a land put onto the battlefield by Sower has no link, so the caster keeps it. This documents what the
+    // engine does today; the rules-correct test below is ignored.
+    let mut g = tbl();
+    for q in 1..4 {
+        set_top(&mut g, PlayerId(q), &["Forest", "Sol Ring", "Mind Stone", "Arcane Signet"]);
+    }
+    assert!(cast_from_hand(&mut g, P0, SOWER));
+    let l = named(&g, P0, "Forest")[0];
+    let owner = g.perm(l).orig;
+    sim_core::engine::life::eliminate(&mut g, owner);
+    assert!(g.perm(l).on_bf && g.player(P0).lands.contains(&l), "the land is still the caster's: {:?}", g.log);
+}
+
+#[test]
+#[ignore = "ELD-SOWER-LEAVE: CR 800.4a says the objects a player owns leave the game with that player; the engine's eliminate does not remove a land another player controls without a control link"]
+fn sower_taken_land_leaves_the_game_with_its_eliminated_owner() {
+    let mut g = tbl();
+    for q in 1..4 {
+        set_top(&mut g, PlayerId(q), &["Forest", "Sol Ring", "Mind Stone", "Arcane Signet"]);
+    }
+    assert!(cast_from_hand(&mut g, P0, SOWER));
+    let l = named(&g, P0, "Forest")[0];
+    let owner = g.perm(l).orig;
+    sim_core::engine::life::eliminate(&mut g, owner);
+    assert!(!g.perm(l).on_bf && !g.player(P0).lands.contains(&l), "{:?}", g.log);
+}
+
+#[test]
 fn sower_short_library_exiles_what_is_there() {
     let mut g = duel();
     g.player_mut(P1).library.clear();
@@ -850,6 +880,31 @@ fn hunger_recheck_phased_out_target_dropped_other_exiled() {
     assert!(!g.perm(hero).on_bf, "the other target is still exiled: {:?}", g.log);
     assert!(g.perm(ring).on_bf);
     assert!(!log_has(&g, "exile Lyra Dawnbringer"), "{:?}", g.log);
+}
+
+#[test]
+fn hunger_ai_protection_that_phases_out_the_other_target_leaves_it_alone() {
+    // MUTATION: no legality check before each target. P1 (an AI) answers the exile of its commander with Teferi's
+    // Protection, which phases out all its permanents: the other target is then illegal and is not exiled (CR 608.2b)
+    let mut g = duel();
+    for q in [P0, P1] {
+        g.player_mut(q).perms.clear();
+        g.player_mut(q).lands.clear();
+    }
+    let cmd = g.player(P1).cmd;
+    let cname = g.db.get(cmd).name.to_string();
+    let boss = perm(&mut g, P1, &cname);
+    g.perm_mut(boss).is_cmd = true;
+    let ring = perm(&mut g, P1, "Sol Ring");
+    lands(&mut g, P1, "Plains", 3, false);
+    set_hand(&mut g, P1, &["Teferi's Protection"]);
+    assert!(cast_from_hand(&mut g, P0, HUNGER));
+    assert!(log_has(&g, "protects"), "the position is one in which the AI protects its commander: {:?}", g.log);
+    assert!(on(&g, ring), "the Sol Ring stays on the battlefield (phased out): {:?}", g.log);
+    assert!(g.perm(ring).phased, "{:?}", g.log);
+    // Teferi's Protection exiles itself as it resolves; nothing else of P1's is in exile
+    assert_eq!(exile_names(&g, P1), vec!["Teferi's Protection".to_string()], "{:?}", g.log);
+    assert!(on(&g, boss) && g.perm(boss).phased, "the commander is protected: {:?}", g.log);
 }
 
 #[test]

@@ -21,6 +21,12 @@ fn tbl() -> Game {
     g
 }
 
+fn duel() -> Game {
+    let mut g = table(&["ulamog", "tymna_esior"]);
+    g.log = Some(vec![]);
+    g
+}
+
 fn on(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf
 }
@@ -261,6 +267,30 @@ fn person_hunger_two_targets() {
 }
 
 #[test]
+fn person_owner_decides_whether_an_exiled_commander_goes_to_the_command_zone() {
+    // MUTATION: the person branch of `exile_or_command_zone` hard-coded to the command zone (or to exile)
+    for (answer, to_zone) in [(0usize, true), (1usize, false)] {
+        let mut g = duel();
+        let c = g.player(P1).cmd;
+        g.player_mut(P1).set_cmd_zone(c, false);
+        g.player_mut(P1).library.retain(|&x| x != c);
+        g.player_mut(P1).library.push(c);
+        let h = person(&mut g, P1, move |r| {
+            if r.prompt.contains("put it into the command zone instead of exile?") {
+                return Answer::Pick(answer);
+            }
+            if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+        });
+        let s = hand(&mut g, P0, &[SOWER])[0];
+        cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
+        let asked = h.asked().iter().filter(|r| r.prompt.contains("command zone instead of exile")).count();
+        assert_eq!(asked, 1, "the owner is asked once: {:?}", prompts(&h));
+        assert_eq!(g.player(P1).cmd_zone_of(c), to_zone, "{:?}", g.log);
+        assert_eq!(g.player(P1).exile.contains(&c), !to_zone, "{:?}", g.log);
+    }
+}
+
+#[test]
 fn person_hunger_with_one_legal_target_is_not_asked() {
     // MUTATION: a slot of one target (the trigger would then exist with a single target)
     let mut g = tbl();
@@ -269,7 +299,9 @@ fn person_hunger_with_one_legal_target_is_not_asked() {
         g.player_mut(q).lands.clear();
     }
     let ring = perm(&mut g, P1, "Sol Ring");
-    let h = person(&mut g, P0, |r| if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) });
+    let h = person(&mut g, P0, |r| {
+        if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+    });
     let u = hand(&mut g, P0, &[HUNGER])[0];
     cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(
