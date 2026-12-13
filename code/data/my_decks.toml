@@ -25,7 +25,7 @@ ident = "WUB"
 tiers = ["t5", "t6"]
 
 [scion]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker"]
+allow_banned = ["Mana Crypt", "Tinker"]
 file = "JD/scion_dragons.md"
 name = "Scion"
 commander = "Scion of the Ur-Dragon"
@@ -33,7 +33,7 @@ ident = "WUBRG"
 tiers = ["t5"]
 
 [thraximundar]
-file = "JD/thraximundar_edicts.md"
+file = "JD/noctis_artifact_recursion.md"
 name = "Noctis"
 commander = "Noctis, Prince of Lucis"
 ident = "WUB"
