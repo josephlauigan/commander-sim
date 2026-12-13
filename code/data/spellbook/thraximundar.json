@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-14",
   "deck": "thraximundar",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "0b9739d122d2c6fb7b4894e7074c5e26128e552fd48515245a32e81a2688a426",
+  "request_sha256": "a51553d06bb3d845b6a47db44416686f913cd025e919ec41c6bca50ec0a74691",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,40 +37,71 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 380115,
+      "popularity": 380633,
       "missing": [
         "Hullbreaker Horror"
       ]
     },
     {
-      "id": "1274-3693",
+      "id": "110-3966",
       "cards": [
         {
-          "name": "Heliod, Sun-Crowned",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
+          "name": "Marauding Blight-Priest",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
       ],
       "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
-      "mana": "{1}{W}",
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 55287,
+      "popularity": 63508,
       "missing": [
-        "Heliod, Sun-Crowned"
+        "Exquisite Blood"
+      ]
+    },
+    {
+      "id": "110-6191",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marauding Blight-Priest",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 51831,
+      "missing": [
+        "Bloodthirsty Conqueror"
       ]
     },
     {
@@ -100,7 +131,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 48294,
+      "popularity": 48379,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -129,7 +160,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38897,
+      "popularity": 38933,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -158,7 +189,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 24950,
+      "popularity": 24996,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -187,7 +218,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20975,
+      "popularity": 20992,
       "missing": [
         "The Mindskinner"
       ]
@@ -216,7 +247,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 19985,
+      "popularity": 20018,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -245,7 +276,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17432,
+      "popularity": 17454,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -274,68 +305,9 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 13844,
+      "popularity": 13870,
       "missing": [
         "Fraying Sanity"
-      ]
-    },
-    {
-      "id": "2919-3693",
-      "cards": [
-        {
-          "name": "Archangel of Thune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite +1/+1 counters on creatures you control"
-      ],
-      "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 13663,
-      "missing": [
-        "Archangel of Thune"
-      ]
-    },
-    {
-      "id": "628-3693",
-      "cards": [
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12539,
-      "missing": [
-        "Mikaeus, the Unhallowed"
       ]
     },
     {
@@ -360,7 +332,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10626,
+      "popularity": 10640,
       "missing": [
         "Felidar Guardian"
       ]
@@ -389,40 +361,9 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10253,
+      "popularity": 10270,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "104-3693",
-      "cards": [
-        {
-          "name": "Cleric Class",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Cleric Class is at least level two.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10128,
-      "missing": [
-        "Cleric Class"
       ]
     },
     {
@@ -447,7 +388,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 9012,
+      "popularity": 9021,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -474,7 +415,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7820,
+      "popularity": 7834,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -509,9 +450,46 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7420,
+      "popularity": 7423,
       "missing": [
         "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "2034-2558-4139",
+      "cards": [
+        {
+          "name": "Thopter Foundry",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Meek",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7249,
+      "missing": [
+        "Sword of the Meek"
       ]
     },
     {
@@ -545,69 +523,237 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6635,
+      "popularity": 6647,
       "missing": [
         "Gravecrawler"
       ]
     },
     {
-      "id": "479-7100",
+      "id": "1020-1913-2034-2866",
       "cards": [
         {
-          "name": "Triskaidekaphile",
+          "name": "Imotekh the Stormlord",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Stroke of Genius",
+          "name": "Scrap Trawler",
           "zones": [
-            "H"
+            "G"
+          ]
+        },
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
           ]
         }
       ],
       "results": [
-        "Win the game at the beginning of your next upkeep"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "You have 13 or fewer cards in hand.",
-      "mana": "{15}{U} at most",
-      "bracket": "C",
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
       "legal": true,
-      "popularity": 2741,
+      "popularity": 6183,
       "missing": [
-        "Triskaidekaphile"
+        "Scrap Trawler"
       ]
     },
     {
-      "id": "338-3693",
+      "id": "1020-1117-1913-2034",
       "cards": [
         {
-          "name": "Light of Promise",
+          "name": "Imotekh the Stormlord",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Walking Ballista",
+          "name": "Junk Diver",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
+        "Infinite colorless mana",
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "Light of Promise attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "prerequisites": "",
       "mana": "",
-      "bracket": "S",
+      "bracket": "E",
       "legal": true,
-      "popularity": 2561,
+      "popularity": 4981,
       "missing": [
-        "Light of Promise"
+        "Junk Diver"
+      ]
+    },
+    {
+      "id": "1913-2034-5003",
+      "cards": [
+        {
+          "name": "Imotekh the Stormlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one nontoken artifact creature.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4306,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "1020-1913-2034-3689",
+      "cards": [
+        {
+          "name": "Imotekh the Stormlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Workshop Assistant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3963,
+      "missing": [
+        "Workshop Assistant"
+      ]
+    },
+    {
+      "id": "1020-2034-7714",
+      "cards": [
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ultron, Artificial Malevolence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3693,
+      "missing": [
+        "Ultron, Artificial Malevolence"
+      ]
+    },
+    {
+      "id": "1020-2034-5129",
+      "cards": [
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mirrorworks",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2318,
+      "missing": [
+        "Mirrorworks"
       ]
     },
     {
@@ -641,7 +787,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2260,
+      "popularity": 2263,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -677,7 +823,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2252,
+      "popularity": 2254,
       "missing": [
         "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
       ]
@@ -741,7 +887,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2120,
+      "popularity": 2121,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -771,7 +917,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1974,
+      "popularity": 1981,
       "missing": [
         "Requiem Monolith"
       ]
@@ -800,7 +946,7 @@
       "mana": "{6}{U}{U}{B} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 1900,
+      "popularity": 1910,
       "missing": [
         "Nexus of Fate"
       ]
@@ -829,40 +975,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1540,
+      "popularity": 1539,
       "missing": [
         "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "3693-6996",
-      "cards": [
-        {
-          "name": "The Destined White Mage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1500,
-      "missing": [
-        "The Destined White Mage"
       ]
     },
     {
@@ -899,7 +1014,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1376,
+      "popularity": 1380,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -926,40 +1041,9 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1341,
+      "popularity": 1339,
       "missing": [
         "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "3693-4017",
-      "cards": [
-        {
-          "name": "Sunbond",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Sunbond attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1159,
-      "missing": [
-        "Sunbond"
       ]
     },
     {
@@ -990,7 +1074,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1067,
+      "popularity": 1070,
       "missing": [
         "Overseer of the Damned"
       ]
@@ -1017,40 +1101,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1021,
+      "popularity": 1020,
       "missing": [
         "Azor, the Lawbringer"
-      ]
-    },
-    {
-      "id": "3693-6824",
-      "cards": [
-        {
-          "name": "Spider-Man, Peter Parker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Walking Ballista lifelink.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 837,
-      "missing": [
-        "Spider-Man, Peter Parker"
       ]
     },
     {
@@ -1079,36 +1132,69 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 814,
+      "popularity": 816,
       "missing": [
         "Flumph"
       ]
     },
     {
-      "id": "678-3693",
+      "id": "4624-7428",
       "cards": [
         {
-          "name": "Walking Ballista",
+          "name": "Revival // Revenge",
           "zones": [
             "H"
           ]
         },
         {
-          "name": "Enduring Renewal",
+          "name": "Defiling Daemogoth",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
+      "mana": "{4}{W}{B}",
+      "bracket": "P",
       "legal": true,
-      "popularity": 656,
+      "popularity": 616,
       "missing": [
-        "Enduring Renewal"
+        "Revival // Revenge"
+      ]
+    },
+    {
+      "id": "4996-7428",
+      "cards": [
+        {
+          "name": "Beacon of Immortality",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{W}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 552,
+      "missing": [
+        "Beacon of Immortality"
       ]
     },
     {
@@ -1141,6 +1227,41 @@
       ]
     },
     {
+      "id": "1020-2034-6263",
+      "cards": [
+        {
+          "name": "Mendicant Core, Guidelight",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Retriever",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have max speed.",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 510,
+      "missing": [
+        "Mendicant Core, Guidelight"
+      ]
+    },
+    {
       "id": "2084-3734",
       "cards": [
         {
@@ -1168,9 +1289,49 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 439,
+      "popularity": 442,
       "missing": [
         "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "5670-6291-6830",
+      "cards": [
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pactdoll Terror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 386,
+      "missing": [
+        "Stridehangar Automaton"
       ]
     },
     {
@@ -1233,7 +1394,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 257,
+      "popularity": 255,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1260,38 +1421,36 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 231,
+      "popularity": 229,
       "missing": [
         "Leonin Relic-Warder"
       ]
     },
     {
-      "id": "1617-3693",
+      "id": "678-2363",
       "cards": [
         {
-          "name": "Bellowing Aegisaur",
+          "name": "Hangarback Walker",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Walking Ballista",
+          "name": "Enduring Renewal",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Infinite +1/+1 counters on most creatures you control"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters.\nYou have a way to give Bellowing Aegisaur indestructible.",
+      "prerequisites": "",
       "mana": "",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
-      "popularity": 190,
+      "popularity": 217,
       "missing": [
-        "Bellowing Aegisaur"
+        "Enduring Renewal"
       ]
     },
     {
@@ -1316,9 +1475,39 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 183,
+      "popularity": 186,
       "missing": [
         "Wispweaver Angel"
+      ]
+    },
+    {
+      "id": "6649-7428",
+      "cards": [
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aettir and Priwen",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Aettir and Priwen attached to a creature you control that has lifelink, doesn't have summoning sickness and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 141,
+      "missing": [
+        "Aettir and Priwen"
       ]
     },
     {
@@ -1383,36 +1572,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 122,
+      "popularity": 123,
       "missing": [
         "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "3005-3693",
-      "cards": [
-        {
-          "name": "Mephidross Vampire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 116,
-      "missing": [
-        "Mephidross Vampire"
       ]
     },
     {
@@ -1454,6 +1616,96 @@
       ]
     },
     {
+      "id": "113-7428",
+      "cards": [
+        {
+          "name": "Celestial Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 103,
+      "missing": [
+        "Celestial Mantle"
+      ]
+    },
+    {
+      "id": "1738-7428",
+      "cards": [
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Serra Avatar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Serra Avatar has lifelink and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 77,
+      "missing": [
+        "Serra Avatar"
+      ]
+    },
+    {
+      "id": "1162-7428",
+      "cards": [
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Angel // Angelic Enforcer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Angelic Enforcer has lifelink and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 63,
+      "missing": [
+        "Enduring Angel // Angelic Enforcer"
+      ]
+    },
+    {
       "id": "2034-3968-4013",
       "cards": [
         {
@@ -1487,6 +1739,36 @@
       "popularity": 51,
       "missing": [
         "Eldrazi Displacer"
+      ]
+    },
+    {
+      "id": "4658-7428",
+      "cards": [
+        {
+          "name": "Defiling Daemogoth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Soul of Eternity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Soul of Eternity has lifelink and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 47,
+      "missing": [
+        "Soul of Eternity"
       ]
     },
     {
@@ -1552,43 +1834,9 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 27,
+      "popularity": 28,
       "missing": [
         "Appa, Steadfast Guardian"
-      ]
-    },
-    {
-      "id": "3693-5006-8170",
-      "cards": [
-        {
-          "name": "Lurrus of the Dream-Den",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flickering Hound",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Walking Ballista",
-          "zones": [
-            "H",
-            "G"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You haven't cast a spell using Lurrus this turn if Walking Ballista is in your graveyard.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12,
-      "missing": [
-        "Flickering Hound"
       ]
     },
     {
@@ -1624,6 +1872,76 @@
       "popularity": 10,
       "missing": [
         "Perigee Beckoner"
+      ]
+    },
+    {
+      "id": "2363-5006-8170",
+      "cards": [
+        {
+          "name": "Lurrus of the Dream-Den",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flickering Hound",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hangarback Walker",
+          "zones": [
+            "H",
+            "G"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You haven't cast a spell using Lurrus this turn if Hangarback Walker is in your graveyard.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5,
+      "missing": [
+        "Flickering Hound"
+      ]
+    },
+    {
+      "id": "678-1913-2034",
+      "cards": [
+        {
+          "name": "Imotekh the Stormlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken artifact creature that can be cast using {C}{C}{C}{C}{C}.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3,
+      "missing": [
+        "Enduring Renewal"
       ]
     }
   ]
