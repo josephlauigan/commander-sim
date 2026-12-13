@@ -89,6 +89,10 @@ pub struct Audit {
     last_castable: Vec<CardId>,
     /// a line is ready at the decision being taken
     ready_now: bool,
+    /// --- plan-lines report: the plan file's `pieces` rows (name, kind) and, for each, the first own turn its pieces
+    /// were held and the first with them in play (`ai::plan_data::readiness`); empty without such rows
+    plan_rows: Vec<(String, String)>,
+    plan_first: Vec<(Option<u32>, Option<u32>)>,
 }
 
 fn audit_of(g: &mut Game, p: PlayerId) -> Option<&mut Audit> {
@@ -111,6 +115,14 @@ pub fn start(g: &mut Game) {
         return;
     };
     let seen = g.player(me).hand.iter().map(|&c| (c, 1)).collect();
+    // --- plan-lines report: read from the deck's own plan file, whether or not it plays from it
+    let plan_rows: Vec<(String, String)> = crate::ai::plan_data::get(g.player(me).key)
+        .map(|l| {
+            let rows = l.plan.line.iter().filter(|x| x.combo.is_none());
+            rows.map(|x| (x.name.clone(), x.kind.clone().unwrap_or_else(|| "combo".into()))).collect()
+        })
+        .unwrap_or_default();
+    let plan_first = vec![(None, None); plan_rows.len()];
     g.audit = Some(Box::new(Audit {
         me,
         turns: vec![],
@@ -122,6 +134,8 @@ pub fn start(g: &mut Game) {
         cap_changed: 0,
         last_castable: vec![],
         ready_now: false,
+        plan_rows,
+        plan_first,
     }));
 }
 
@@ -188,12 +202,23 @@ fn spell_card(o: &Opt) -> Option<CardId> {
     }
 }
 
+/// --- plan-lines report: which `pieces` rows of p's plan are held and in play now; empty when every row has been reached
+/// in both ways already (or there are none). Reads the game only
+fn plan_now(g: &Game, p: PlayerId) -> Vec<(bool, bool)> {
+    let Some(a) = g.audit.as_deref() else { return vec![] };
+    if a.plan_first.iter().all(|f| f.0.is_some() && f.1.is_some()) {
+        return vec![];
+    }
+    crate::ai::plan_data::get(g.player(p).key).map(|l| crate::ai::plan_data::readiness(l, g, p)).unwrap_or_default()
+}
+
 /// a main-phase decision of p with these options (before the choice)
 pub fn decision(g: &mut Game, p: PlayerId, opts: &[Opt]) {
     if g.active != Some(p) || audit_of(g, p).is_none() {
         return;
     }
     let ready = crate::impls::combos::audit_ready(g, p);
+    let (turn, plan) = (g.player(p).turns, plan_now(g, p));
     let pl = g.player(p);
     let castable: Vec<CardId> = opts.iter().filter_map(spell_card).filter(|c| pl.hand.contains(c)).collect();
     let any_cast = opts.iter().any(|o| spell_card(o).is_some());
@@ -216,6 +241,14 @@ pub fn decision(g: &mut Game, p: PlayerId, opts: &[Opt]) {
         }
     }
     let a = audit_of(g, p).unwrap();
+    for (first, (held, in_play)) in a.plan_first.iter_mut().zip(plan) {
+        if held && first.0.is_none() {
+            first.0 = Some(turn);
+        }
+        if in_play && first.1.is_none() {
+            first.1 = Some(turn);
+        }
+    }
     a.last_castable = castable;
     let gone = a.turns.last().is_some_and(|r| r.went);
     a.ready_now = ready.is_some() && !gone;
@@ -526,6 +559,19 @@ pub struct AuditOut {
     /// --- ai-planner: the same with only the tutors that can find the missing piece (`best_case_by`)
     pub best_legal: Option<(u32, String)>,
     pub cap_changed: u32,
+    /// --- plan-lines report: the deck's key (its plan file's name) and its `pieces` rows' readiness
+    pub plan_key: &'static str,
+    pub plan: Vec<PlanLineOut>,
+}
+
+/// --- plan-lines report: one `pieces` row of the plan file: the first own turn its pieces were held (hand, battlefield,
+/// command zone) and the first they were in play, at a main-phase decision; None: never
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlanLineOut {
+    pub name: String,
+    pub kind: String,
+    pub held: Option<u32>,
+    pub in_play: Option<u32>,
 }
 
 /// classify each own turn of the deck under test (first match wins):
@@ -745,5 +791,12 @@ pub fn report(g: &Game, won: bool) -> Option<AuditOut> {
         best_tutors: best_case(g, a, true),
         best_legal: best_case_by(g, a, true, true), // --- ai-planner
         cap_changed: a.cap_changed,
+        plan_key: g.player(a.me).key,
+        plan: a
+            .plan_rows
+            .iter()
+            .zip(&a.plan_first)
+            .map(|((name, kind), f)| PlanLineOut { name: name.clone(), kind: kind.clone(), held: f.0, in_play: f.1 })
+            .collect(),
     })
 }

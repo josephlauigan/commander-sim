@@ -1603,6 +1603,47 @@ pub fn line_status(l: &Loaded, g: &Game, p: PlayerId) -> Vec<LineStatus> {
         .collect()
 }
 
+/// --- plan-lines report (goldfish report only, nothing in play reads it): for each `pieces` row of the plan (a catalogue
+/// `combo` row is skipped: the catalogue sections count those), in file order: (every group is held, every group is in
+/// play), and the row's `when` holds for both. Held counts as `group_held` does (hand, battlefield, command zone, a
+/// `?cond` that holds); in play counts the battlefield only (a `?cond` fills nothing), except an instant or sorcery,
+/// which counts where `group_held` finds it (it never stays on the battlefield); a land counts from `Player::lands`.
+/// `ordered` and `spellbook` are ignored;
+/// mana is not checked.
+pub fn readiness(l: &Loaded, g: &Game, p: PlayerId) -> Vec<(bool, bool)> {
+    let spell = |n: &str| g.db.id(n).is_some_and(|c| g.db.get(c).instant || g.db.get(c).sorcery);
+    l.plan
+        .line
+        .iter()
+        .zip(&l.lines)
+        .zip(&l.groups)
+        .filter(|((row, _), _)| row.combo.is_none())
+        .map(|((_, (_, when)), groups)| {
+            if !when.holds_cx(g, p, Cx { plan: Some(l), ..Cx::default() }) {
+                return (false, false);
+            }
+            let held = groups.iter().all(|grp| group_held(g, p, grp, &[], l) >= grp.need);
+            let in_play = groups.iter().all(|grp| {
+                let bf = Group {
+                    cards: grp.cards.iter().map(|(n, only)| (n.clone(), *only || !spell(n))).collect(),
+                    conds: vec![],
+                    need: grp.need,
+                };
+                // a land on the battlefield is in `Player::lands`, which `group_held` reads only when a card is not
+                // battlefield-only: count those here (`bf` counts permanents, which lands are not listed in)
+                let lands: usize = grp
+                    .cards
+                    .iter()
+                    .filter(|(n, _)| g.db.id(n).is_some_and(|c| g.db.get(c).land))
+                    .map(|(n, _)| g.player(p).lands.iter().filter(|&&x| name(g, g.perm(x).card()) == n).count())
+                    .sum();
+                group_held(g, p, &bf, &[], l) + lands >= grp.need
+            });
+            (held, in_play)
+        })
+        .collect()
+}
+
 /// --- phase4-cedh: the hold-up utility of the plan (first rule that holds), None: no opinion
 pub fn hold_up_for(l: &Loaded, g: &Game, p: PlayerId) -> Option<f64> {
     let cx = Cx { plan: Some(l), ..Cx::default() };

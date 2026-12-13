@@ -3,8 +3,10 @@
 # decklists/JD/emiel_tokens.md, Selesnya tokens, creature mana and loops). The plan: mana creatures first, then Emiel,
 # then the doublers (Doubling Season, Parallel Lives) and the loop pieces, with Craterhoof Behemoth or Overwhelming
 # Stampede for a wide board. The deck has three infinite lines with Emiel (Village Bell-Ringer; Eyeless Watcher or
-# Kozilek's Predator with a doubler; Dionus), but this file has NO `[[line]]` for them: the simulator plays the fair
-# game only (documents/engine-limits.md EM-L5, EM-L6), and the wish rows below only say what the tutors fetch.
+# Kozilek's Predator with a doubler; Dionus). The `[[line]]` rows below name the first two and the no-loop finishes so the
+# goldfish's "Ready turn" and "Crude best case" count them: they are `pieces` rows that count READINESS ONLY, no catalogue
+# combo resolves them, and the simulator still plays the fair game (documents/engine-limits.md EM-L1, EM-L5, EM-L6). The
+# Dionus line has no row: its Oracle ruling is open (EM-L5), so a row would count a line that may not exist.
 # Natural Order and Birthing Pod (Green Sun's Zenith left the list 2026-12-11) must never fetch Genesis Hydra or Wildwood
 # Scourge (put onto the battlefield they enter with X = 0 and die), so neither is named in any row; Eyeless Watcher is devoid
 # (colourless), so Natural Order cannot find it, and only Worldly Tutor, Eladamri's Call and Birthing Pod can.
@@ -23,6 +25,39 @@ prio = 90
 [[prio]]
 cards = ["Doubling Season", "Parallel Lives", "Emiel the Blessed", "Cathars' Crusade", "Aura Shards"]
 value = 60
+
+# Win lines, best first (the tutors want the first missing piece of the closest line). All READINESS ONLY.
+# Line 1: Emiel + Village Bell-Ringer, with creature mana of {4}+ (Spellbook 2059-4499: "creatures you control can tap to
+# produce at least {4}"; three mana creatures, with Badgermole Cub counted in the group, is the working need). The commander
+# in the command zone counts as held. Ordered: the Ringer first, then the mana creatures.
+[[line]]
+name = "Emiel + Village Bell-Ringer + creature mana"
+kind = "combo"
+spellbook = "2059-4499"
+pieces = [
+  ["Emiel the Blessed"],
+  ["Village Bell-Ringer"],
+  ["Llanowar Elves", "Elvish Mystic", "Birds of Paradise", "Hardbristle Bandit", "Topiary Lecturer", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid", "Badgermole Cub"],
+]
+counts = [1, 1, 3]
+ordered = true
+
+# Line 2: Emiel + Eyeless Watcher or Kozilek's Predator + Doubling Season or Parallel Lives (Spellbook 108-2557-4499 is the
+# Watcher + Parallel Lives variant; the other three variants differ only in which card of each group). No creature mana needed.
+[[line]]
+name = "Emiel + Eyeless Watcher or Kozilek's Predator + a token doubler"
+kind = "combo"
+spellbook = "108-2557-4499"
+pieces = [["Emiel the Blessed"], ["Eyeless Watcher", "Kozilek's Predator"], ["Doubling Season", "Parallel Lives"]]
+
+# No-loop finish from the guide: Overwhelming Stampede once the board is wide. Craterhoof Behemoth (and Natural Order) has no
+# line: a line's `when` does not gate the tutors, so a Craterhoof line would make Natural Order put it onto a small board;
+# the `[[wish]]` row below fetches it only at five or more creatures.
+[[line]]
+name = "Overwhelming Stampede on a wide board"
+kind = "combat"
+pieces = [["Overwhelming Stampede"]]
+when = ["creatures>=5"]
 
 # What the tutors fetch. The doublers first (they make the Watcher and Predator loop pay), then the loop pieces once Emiel
 # is out, then the finisher once the board is wide.

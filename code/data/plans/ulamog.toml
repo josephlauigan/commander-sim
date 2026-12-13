@@ -1,0 +1,46 @@
+# Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
+# policy (ai/plans.rs `config`). JD's Ulamog, the Infinite Gyre deck (key `ulamog`, tiers t4-t5, Bracket 4:
+# decklists/JD/ulamog_eldrazi.md, colourless Eldrazi ramp). DATA ONLY, added 2026-12-13 (JD: "add the plan rows. I do not
+# want any engine work"): this file has the win-line rows and nothing else, so the goldfish's "Ready turn" and "Crude best
+# case" lines can register. No [commander], [[prio]], [mulligan], [[wish]] or `engines` rows: the commander timing, the cast
+# priorities and the keep rule stay the generic ones (a deck with no plan file already used them), so the only play a row
+# changes is what the tutors (Planar Portal, Phyrexian Portal, Ring of Three Wishes, Eye of Ugin, Sanctum of Ugin) fetch
+# while a line piece is missing.
+# NONE of the rows below is a catalogue combo (`combo = ...` names in impls/combos.rs `all()`): the catalogue has no entry
+# for these cards, so every row only COUNTS READINESS (pieces held in hand or on the battlefield); none resolves, and none
+# ends the game in the simulator. The rows name the lines the guide's Rule 0 section and the Commander Spellbook cache
+# (code/data/spellbook/ulamog.json, fetched 2026-12-13) already name, and only cards in the current list.
+# Left out on purpose: the annihilation finish (a titan, with Lightning Greaves or Swiftfoot Boots for haste): the commander
+# sits in the command zone, which counts as held, so a row naming him is ready from turn 1; a row of the other titans is
+# ready in most hands and says nothing about a line. Emrakul, the Promised End's borrowed turn: not a line.
+# Not in the current list, so not named: Glaring Fleshraker (the Top + Mystic Forge + Fleshraker damage line and the
+# Fleshraker version of the Command line) and Thornbite Staff (Dreadsire + Staff + Altar of Dementia or Blasting Station);
+# both are Spellbook near-misses (985-5078-5705; 2178-5256-5698, 413-2178-5698).
+# PROVISIONAL: the rows have not been measured.
+deck = "ulamog"
+default = "plan"
+
+# The one line that ends the game: Basalt Monolith ({T}: {C}{C}{C}, {3}: untap) with Forsaken Monument (each tap for {C}
+# adds another {C}) is infinite colourless mana; Kozilek's Command (X, instant) makes X Spawn with it, and every creature
+# that enters untaps Blasting Station, so each Spawn is sacrificed for 1 damage to each target it picks (any target, one
+# opponent at a time): the three opponents die in one turn. Not a Spellbook variant (no `spellbook` id). Readiness only.
+[[line]]
+name = "Basalt Monolith + Forsaken Monument + Kozilek's Command + Blasting Station (infinite mana, X Spawn, Station damage)"
+kind = "combo"
+pieces = [["Basalt Monolith"], ["Forsaken Monument"], ["Kozilek's Command"], ["Blasting Station"]]
+
+# Spellbook variant 4131-4547 (an included combo): infinite colourless mana. It wins nothing alone; it casts the hand and
+# pays Eye of Ugin's {7} tutor again and again, so it is the "plan is online" moment, not a kill. Readiness only.
+[[line]]
+name = "Basalt Monolith + Forsaken Monument (infinite colourless mana)"
+kind = "value"
+spellbook = "4131-4547"
+pieces = [["Basalt Monolith"], ["Forsaken Monument"]]
+
+# Spellbook variant 985-2604-5078 (an included combo): infinite card draw. Not a kill by itself (it needs mana for the
+# draws' payoffs); a value line. Readiness only.
+[[line]]
+name = "Sensei's Divining Top + Mystic Forge + Ugin, the Ineffable (infinite card draw)"
+kind = "value"
+spellbook = "985-2604-5078"
+pieces = [["Sensei's Divining Top"], ["Mystic Forge"], ["Ugin, the Ineffable"]]

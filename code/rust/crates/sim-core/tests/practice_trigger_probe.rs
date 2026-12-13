@@ -1040,10 +1040,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "karn_reforged: Umezawa's Jitte (Activate(0))",
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
-    (
-        "scion: Goldspan Dragon (Combat)",
-        "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
-    ),
 ];
 
 /// cards with a triggered choice the probe could not drive (or whose trigger never fired), each with why; a new one
@@ -1053,6 +1049,34 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "bontu: The Soul Stone",
+        "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
+    ),
+    (
+        "thraximundar: Varragoth, Bloodsky Sire",
+        "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
+    ),
+    (
+        "tymna_esior: Parallax Wave",
+        "Unmodeled: fading, exile and linked leave-the-battlefield returns are absent; open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Helm of Possession",
+        "Unmodeled: the sacrifice/control activation and optional untap are absent; open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Phyrexian Portal",
+        "Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12)",
+    ),
+    (
+        "ulamog: Ring of Three Wishes",
+        "the compiled wish-counter setup is a static note and the remove-a-wish-counter cost is unsupported (dsl::pay_ability_cost rejects cost.other); open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Sanctum of Ugin",
+        "the record is mana only: its colourless-spell cast trigger is absent, so no choice fires; open for JD (not accepted)",
+    ),
     (
         "ulamog: Artisan of Kozilek",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
@@ -1143,7 +1167,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("bontu: Dread Presence", "the driven moments never play a Swamp after it, so its modal trigger does not fire there; the person path is covered by practice_mikaeus_cards.rs"),
     ("bontu: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
