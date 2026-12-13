@@ -186,7 +186,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
             "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
-            "Demonic Tutor",
+            "Tainted Pact",
             "Rhythm of the Wild",
             "Sneak Attack",
         ],
@@ -452,7 +452,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "City of Brass",
             "Gamble",
             "Summon: Bahamut",
-            "Demonic Tutor",
+            "Arcane Signet",
             "Sneak Attack",
         ],
     );
