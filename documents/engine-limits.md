@@ -344,7 +344,7 @@ Ward, protection, targeting:
 - ELD-L7 - ward paid as the effect lands (the same root as the limit above), for Ulamog and Emrakul. Decks: karn_reforged. Status:
   proposed by Opus 2026-12-02, not accepted; closed by the ward fix. Source: memory ledger (Karn Eldrazi proposals).
 - KG-ward - Hexing Squelcher's ward and "can't be countered" are applied where a targeted effect lands, and about 185 card-code
-  `untargetable` call sites were not audited one by one. Decks: scion (the card is in the Scion list since 2026-12-12; karn_gilded is retired). Status: accepted by JD 2026-11-05 for the Karn Gilded deck; whether it covers the Scion deck is open for JD. Source:
+  `untargetable` call sites were not audited one by one. Decks: scion (the card is in the Scion list since 2026-12-12; karn_gilded is retired). Status: accepted by JD 2026-11-05 for the Karn Gilded deck; carried over to the Scion deck by JD 2026-12-12. Source:
   documents/audit/karn_gilded/FINDINGS.md (Hexing Squelcher note); documents/engine-support.md.
 - PROT-RECHECK - `apply_removal` does not recheck protection from the spell's colour at resolution (Unsummon). Decks: none of the
   eight (Unsummon left the emet_selch list 2026-12-05). Status: open. Source: `cards_unsummon.rs:265`.
@@ -488,13 +488,13 @@ Emet-Selch engine limits (accepted):
 - MON-M - Eldrazi Monument: M1 the sacrifice resolves after the controller's other upkeep triggers, M2 the Monument-aware reads are gated
   on a live Monument, M3 an AI Toxic Deluge still kills every creature, M4 the AI reads Ruinous Ultimatum as creature-only, M5 no
   in-response sacrifice, M6 damage does not accumulate, M7-M16 AI reads and gating (the Stairwell's AI reads only its own controller's
-  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16). Source: documents/audit/emet_selch/FINDINGS.md:256.
+  Monument). Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 (M1-M16); carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: documents/audit/emet_selch/FINDINGS.md:256.
 - STW-L - Tombstone Stairwell: L1 the World rule is not modelled, L2 Tombspawn stay if their Stairwell's controller is eliminated, L3
   the two upkeep triggers always resolve tokens first, L4 the AI's in-response sacrifices happen as the end-step trigger resolves, L6
   the AI's danger reading counts opposing Tombspawn, L8 Divine Visitation's Angels, L9 token names in log lines, L10 every AI constant is
   provisional, L11 Marionette Apprentice's drain counts only in the Stairwell's value; U1 no end step when the active player is
   eliminated, U2 a person with too few lands makes Altar mana in the trigger window, U3 token hooks run as a player's tokens enter.
-  Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 for L1-L4, L9-L11 and U1-U3; L6 and L8 are not in that acceptance ("L1 to L4, L9 to L11"), so they
+  Decks: gix (moved from emet_selch 2026-12-06). Status: accepted by JD 2026-12-01 for L1-L4, L9-L11 and U1-U3 (carried over to the Bontu list by JD 2026-12-12); L6 and L8 are not in that acceptance ("L1 to L4, L9 to L11"), so they
   are open. Source: documents/audit/emet_selch/FINDINGS.md:273-285.
 - BATS - Mirkwood Bats: one drain per batch of tokens, Powerstone and land copies do not tell Bats, counter-token sacrifices and a Rest
   in Peace token sacrifice fire no sacrifice event, animated-land stand-ins read as tokens, artifact-enters listeners do not hear a
@@ -612,29 +612,29 @@ tymna_esior (2) and karn_gilded (7):
 - CM-bruvac - Bruvac the Grandiloquent (Partial): body only, the double-mill replacement is not modelled. Decks: karn_gilded. Status:
   open; plan item 3b. Source: `cardgen audit --mine`.
 - CM-jidoor - Jidoor, Aristocratic Capital // Overture (Partial): the back-face mill utility is ignored. Decks: thraximundar (in the Noctis list since 2026-12-12; karn_gilded is retired). Status:
-  open; proposed, not accepted for the Noctis list; plan item 3b. Source: `cardgen audit --mine`.
+  accepted by JD 2026-12-12 for the Noctis list; plan item 3b stays as the ticket for building it. Source: `cardgen audit --mine`.
 - CM-cacophony - Maddening Cacophony (Partial): kicker is not modelled. Decks: karn_gilded. Status: open; plan item 3b. Source:
   `cardgen audit --mine`.
 - CM-sphinx - Sphinx's Tutelage (Partial): the nonland-card clause and the person's draw-trigger choices are pending (PT-sphinx).
   Decks: karn_gilded. Status: open; plan items 2c and 3b. Source: `practice_trigger_probe.rs:1012`.
 - CM-squelcher - Hexing Squelcher (Approximate): ward and uncounterability applied at the listed sites only (KG-ward). Decks:
-  scion (karn_gilded is retired). Status: accepted by JD 2026-11-05 for the Karn Gilded deck; whether it covers the Scion deck is open for JD. Source: documents/audit/karn_gilded/FINDINGS.md.
+  scion (karn_gilded is retired). Status: accepted by JD 2026-11-05 for the Karn Gilded deck; carried over to the Scion deck by JD 2026-12-12. Source: documents/audit/karn_gilded/FINDINGS.md.
 - CM-mindstone - The Mind Stone (Approximate): the stone never picks Infinite Guideline Station or The One Ring. Decks: karn_gilded.
   Status: open. Source: documents/audit/karn_gilded/FINDINGS.md:30.
 
-scion (1), ulamog (1), thraximundar (3), docs sync 2026-12-12 (all proposed, not accepted; JD has not given his word on any of them):
+scion (1), ulamog (1), thraximundar (3), docs sync 2026-12-12 (all accepted by JD 2026-12-12):
 - CM-teeka - Teeka's Dragon (Partial): body only, rampage 4 is not modelled (flying and trample are). Decks: scion (in since 2026-12-12). Status:
-  open; proposed, not accepted. Source: `cardgen audit --mine`; PR #505.
+  accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #505.
 - CM-portal - Phyrexian Portal (Unmodeled): the {3} dig (an opponent splits the top ten into two piles, we exile one and search the other) is unparsed. Decks:
-  ulamog (in since 2026-12-12, for Mind's Eye, which was Unmodeled as well). Status: open; proposed, not accepted. A practice probe row, if
+  ulamog (in since 2026-12-12, for Mind's Eye, which was Unmodeled as well). Status: accepted by JD 2026-12-12. A practice probe row, if
   `practice_ability_probe.rs` finds one, is written after the pre-merge test run. Source: `cardgen audit --mine`; PR #507.
 - CM-noctis - Noctis, Prince of Lucis (Partial): body only; casting artifact spells from the graveyard for 3 life and the finality counter are not
-  modelled. Decks: thraximundar (the commander since 2026-12-12). Status: open; proposed, not accepted; no paired sim can measure the list until it is built. Source:
+  modelled. Decks: thraximundar (the commander since 2026-12-12). Status: accepted by JD 2026-12-12; no paired sim can measure the list until it is built. Source:
   `cardgen audit --mine`; PR #503.
 - CM-lurrus - Lurrus of the Dream-Den (Partial): body only; the once-a-turn recast of a permanent of mana value 2 or less and the companion clause are not modelled.
-  Decks: thraximundar (since 2026-12-12). Status: open; proposed, not accepted. Source: `cardgen audit --mine`; PR #503.
+  Decks: thraximundar (since 2026-12-12). Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
 - CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: thraximundar (since 2026-12-12).
-  Status: open; proposed, not accepted. Source: `cardgen audit --mine`; PR #503.
+  Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
 
 scion (3), karn_reforged (8), gix (6):
 - CM-emrakul-at - Emrakul, the Aeons Torn (Partial): annihilator 6, the extra-turn cast trigger, protection from coloured spells and the
@@ -670,13 +670,13 @@ scion (3), karn_reforged (8), gix (6):
 - CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: thraximundar (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: bontu and ulamog (gix is a retired seat; moved from emet_selch 2026-12-06). Status: accepted by JD
-  2026-12-01 for the Gix list; whether it carries to the live decks is open for JD. Source: `cardgen audit --mine`.
+  2026-12-01 for the Gix list; carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
-  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: thraximundar (in the Noctis list since 2026-12-12; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4).
+  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: thraximundar (in the Noctis list since 2026-12-12; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
   Source: documents/engine-support.md (Gix).
 - CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed; the card has left the Bontu deck and its house waiver is gone). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: none in the live lists since 2026-12-11 (later): it left the Bontu deck (key mikaeus; moved there from gix 2026-12-11) when JD stopped wanting a banned card in it; the retired gix seat still has it. Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11; no longer applies to a live deck. Source: documents/engine-support.md (Mikaeus).
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: bontu (gix is a retired seat; moved from emet_selch 2026-12-06). Status:
-  accepted by JD 2026-12-01 for the Gix list; whether it carries to the Bontu list is open for JD. Source: `cardgen audit --mine`.
+  accepted by JD 2026-12-01 for the Gix list; carried over to the Bontu list by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-jadar - Jadar, Ghoulcaller of Nephalia (Approximate): regex-tagged token maker (tok, tokp), not hand-built. Decks: gix. Status: open; ticket (JD 2026-12-06: below-Full cards kept as tickets for later). Source: `cardgen audit --mine`.
 - CM-drana - Drana, Liberator of Malakir (Approximate): see GIX-L4. Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, karn_reforged, gix. Left gix 2026-12-06.. Status: accepted by JD (earlier, no date). Source:
   documents/audit/gix/FINDINGS.md:45-46.
