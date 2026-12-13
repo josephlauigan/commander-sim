@@ -268,3 +268,20 @@ fn a_person_pays_spawnsires_ability_with_the_temples_restricted_mana() {
     assert_eq!(spawns(&g), 2, "two Spawn");
     assert_eq!(pool(&g).total(), 0, "all four mana were spent: {}", pool(&g).text());
 }
+
+/// Gilded Lotus in a colourless identity (its colour set is empty, so its unit is `Shape::Free`): a person taps it for three
+/// mana at once, with no "choose the colour of the next mana" prompt. The prompt, answered by "cancel", left the source
+/// untapped and a policy that taps the first source looped forever (practice `adv_cali5c_session`, E3a round 4).
+#[test]
+fn gilded_lotus_taps_for_three_without_a_colour_prompt_in_a_colourless_identity() {
+    let mut g = person();
+    perm(&mut g, P0, "Gilded Lotus");
+    let s = mana::sources(&g, P0);
+    let lotus = source_named(&s, "Gilded Lotus");
+    assert_eq!((lotus.amount, lotus.colours.as_str()), (3, "WUBRG"));
+    assert_eq!(mana::tap(&mut g, P0, lotus.id as i64, None).unwrap(), None, "no prompt (the script has no answers)");
+    assert_eq!(pool(&g).total(), 3);
+    assert!(mana::sources(&g, P0).iter().all(|x| !x.name.contains("Gilded Lotus")), "the Lotus is tapped");
+    assert!(problem(&g, "Kozilek's Command", 0, "CC").is_some(), "three mana of any colour pay no {{C}} pip");
+    assert!(problem(&g, "Sol Ring", 1, "").is_none(), "but they pay generic mana");
+}

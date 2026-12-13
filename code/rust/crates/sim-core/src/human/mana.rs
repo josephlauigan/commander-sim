@@ -760,7 +760,15 @@ pub fn tap(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -> R
     // a source of several mana, each one of several colours chosen separately (Relic of Sauron): the colour asked for
     // is the first mana, the person picks each other one
     let choices: Vec<String> = cols.chars().filter(|&c| c != 'C').map(|c| c.to_string()).collect();
-    if u.shape == Shape::Free && u.amt >= 2 && choices.len() > 1 && colour != 'C' && matches!(u.src, Source::Perm(_)) {
+    // (not a unit with no colours of its own: Gilded Lotus's three mana of one colour in a colourless identity, which no
+    // colour choice changes; asking for each would also let a person cancel it forever)
+    if u.shape == Shape::Free
+        && u.amt >= 2
+        && !u.cols.is_empty()
+        && choices.len() > 1
+        && colour != 'C'
+        && matches!(u.src, Source::Perm(_))
+    {
         let mut picked = vec![colour];
         for _ in 1..u.amt {
             let prompt = format!("{}: choose the colour of the next mana", unit_label(g, u.src));
