@@ -1140,7 +1140,7 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "emet_selch: Emet-Selch of the Third Seat",
-        "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
+        "Partial: the {2} cost reduction on casts from your graveyard is modelled (--- gycast-a); the opponent-life-loss graveyard-cast trigger is not modelled yet (the next PR, P2b)",
     ),
     (
         "emet_selch: Dralnu, Lich Lord",

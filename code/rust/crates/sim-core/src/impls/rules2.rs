@@ -367,8 +367,10 @@ pub fn seer(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
 
 /// escape {3}{B}{B}, exile four other cards: returns with two +1/+1 counters
 fn woe_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    // the escape cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f)
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
     if post != Some(false)
-        || !can_pay_spell(g, p, c, 3, "BB", false)
+        || !can_pay_spell(g, p, c, gn, &pips, false)
         || g.player(p).gy.iter().filter(|&&x| x != c).count() < 4
     {
         return Ok(vec![]);
@@ -382,10 +384,11 @@ fn woe_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 3, "BB", false) {
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "BB");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "BB", false)?;
+    pay_spell(g, p, c, gn, &pips, false)?;
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
@@ -393,7 +396,8 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if counter_window(g, p, c, 3.0, vec![])? {
         enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
     } else {
-        g.player_mut(p).exile.push(c);
+        // countered: an escaped spell goes to the graveyard like any countered spell (escape exiles nothing afterwards)
+        crate::engine::zones::put_in_gy(g, p, c);
     }
     Ok(true)
 }

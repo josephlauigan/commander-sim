@@ -531,6 +531,9 @@ pub enum GyKind {
     Muldrotha,
     /// --- urdragon: Wrenn and Six's emblem, retrace: the normal cost and a land card from the hand discarded
     Retrace,
+    /// --- gycast: a permission that adds to the cost and the spell (`engine::gycast`: Lurrus, Noctis, Rona); the price is
+    /// the cheapest way's, the person picks the way as they cast when several apply
+    Way,
 }
 
 /// How p may cast card c from their graveyard now: (kind, generic, pips), or None. Yawgmoth's Will: the normal
@@ -559,18 +562,23 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
         "Dread Return" if fb.is_none() => fb = Some("sac3".into()),
         _ => {}
     }
-    if fb.is_none() && fb_cost.is_none() && (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c) {
-        fb_cost = Some(engine::mana::cost_of(g, p, c)); // Flashback (the card): its mana cost
-    }
     if fb.as_deref() == Some("sac3") {
         return Some((GyKind::Sac3, 0, String::new()));
     }
+    // a flashback cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f); a card with a
+    // printed flashback that was also given flashback (Snapcaster Mage) takes the cheaper of the two
+    let granted = (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c);
     if let Some((gn, pips)) = fb_cost {
+        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, gn, &pips);
         return Some((GyKind::Flashback, gn, pips));
     }
-    if let Some(s) = fb {
-        let (gn, pips) = cast::parse_cost(&s);
+    if fb.is_some() || granted {
+        let (gn, pips) = engine::gycast::flashback_price(g, p, c)?;
         return Some((GyKind::Flashback, gn, pips));
+    }
+    // --- gycast: a permission with its own extra cost (Lurrus, Noctis, Rona)
+    if let Some((gn, pips)) = gycast_way_price(g, p, c) {
+        return Some((GyKind::Way, gn, pips));
     }
     if engine::values::has(g, p, Tag::Breach) && pl.gy.len() >= 4 {
         let (gn, pips) = engine::mana::cost_of(g, p, c);
@@ -591,6 +599,12 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     None
 }
 
+/// --- gycast: the price (at X = 0: a person chooses X as they cast, capped by the way) when some permission lets p cast c
+/// from the graveyard now (`engine::gycast::ways`: Lurrus, Noctis, Rona). The price does not depend on the way
+pub fn gycast_way_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+    (!engine::gycast::ways(g, p, c).is_empty()).then(|| engine::gycast::price(g, p, c, 0))
+}
+
 /// The Rivaz supplying a normal-cost cast, unless Will or Emry already provides permission.
 pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
     let pl = g.player(p);
@@ -605,6 +619,9 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
             return Some("Each Rivaz of the Claw has already been used this turn.".into());
+        }
+        if let Some(why) = engine::gycast::hint(g, p, c) {
+            return Some(why);
         }
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };

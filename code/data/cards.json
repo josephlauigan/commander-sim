@@ -82528,10 +82528,7 @@
    "identity": "BW",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Companion — Each permanent card in your starting deck has mana value 2 or less.",
-    "Once during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -95061,9 +95058,7 @@
    "identity": "BUW",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "You may cast artifact spells from your graveyard by paying 3 life in addition to paying their other costs. If you cast a spell this way, that artifact enters with a finality counter on it."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -113708,9 +113703,7 @@
    "identity": "BU",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "You may cast ~ from your graveyard by discarding two cards in addition to paying its other costs."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,

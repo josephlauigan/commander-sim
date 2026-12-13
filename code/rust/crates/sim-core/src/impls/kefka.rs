@@ -111,7 +111,7 @@ pub fn card_types(g: &Game, c: CardId) -> u8 {
     type_bits(g.db.get(c).types)
 }
 
-fn wants_gy(g: &Game, c: CardId) -> bool {
+pub(crate) fn wants_gy(g: &Game, c: CardId) -> bool {
     GY_VALUE.contains(&cname(g, c)) || crate::impls::madness::madness_cost(g, c).is_some()
 }
 

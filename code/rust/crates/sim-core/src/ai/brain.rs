@@ -16,7 +16,7 @@ use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, si
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::altcost;
-use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_affordable, parse_cost};
+use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_affordable};
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
@@ -630,11 +630,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         {
             return Ok(false);
         }
-        match d.tags.str(Tag::Fb) {
-            Some(fb) => parse_cost(fb),
-            // flashback given until end of turn (Snapcaster Mage): the card's mana cost
-            None => cost_of(g, p, c),
-        }
+        // the printed flashback cost, or the card's mana cost when flashback was given until end of turn (Snapcaster Mage:
+        // the cheaper when both): priced as the base of the cost pipeline, so every tax and reduction applies (601.2f)
+        crate::engine::gycast::flashback_price(g, p, c).unwrap_or_else(|| cost_of(g, p, c))
     } else {
         cost_of(g, p, c)
     };
@@ -1269,11 +1267,11 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     // flashback from the graveyard
     for c in g.player(p).gy.clone() {
         let d = g.db.get(c);
-        let Some(fb) = d.tags.str(Tag::Fb) else { continue };
-        if d.sorcery && !sorcery_ok {
+        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) {
             continue;
         }
-        let (cg, cp) = parse_cost(fb);
+        // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
+        let Some((cg, cp)) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
         if !can_pay_spell(g, p, c, cg, &cp, false) {
             continue;
         }

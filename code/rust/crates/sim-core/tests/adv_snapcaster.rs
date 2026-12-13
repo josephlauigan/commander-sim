@@ -75,7 +75,6 @@ fn offered(g: &mut Game, c: CardId, sorcery: bool) -> bool {
 }
 
 #[test]
-#[ignore = "BUG: AI option generation hides granted flashback behind the unaffordable printed cost"]
 fn printed_flashback_does_not_hide_the_cheaper_granted_cost_for_ai() {
     let mut g = game();
     let c = grave(&mut g, P0, "Think Twice");
@@ -87,7 +86,6 @@ fn printed_flashback_does_not_hide_the_cheaper_granted_cost_for_ai() {
 }
 
 #[test]
-#[ignore = "BUG: do_cast_with pays only the printed flashback cost and rejects the cheaper grant"]
 fn ai_payment_can_use_the_grant_instead_of_printed_flashback() {
     let mut g = game();
     let c = grave(&mut g, P0, "Think Twice");
@@ -98,7 +96,6 @@ fn ai_payment_can_use_the_grant_instead_of_printed_flashback() {
 }
 
 #[test]
-#[ignore = "BUG: practice casting cannot select the granted cost when printed flashback exists"]
 fn printed_flashback_does_not_hide_the_granted_cost_for_a_person() {
     let mut g = game();
     let c = grave(&mut g, P0, "Think Twice");

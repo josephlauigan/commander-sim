@@ -225,6 +225,13 @@ pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
     }
 }
 
+/// m carries a finality counter (`DataKey::Finality`, Noctis, Prince of Lucis): "if a permanent with a finality counter on it
+/// would be put into a graveyard from the battlefield, exile it instead" (CR 122.1i). The counter is on the object, so it
+/// stays through a copy effect and through Noctis leaving
+pub fn finality(g: &Game, m: PermId) -> bool {
+    g.perm(m).data.truthy(DataKey::Finality)
+}
+
 /// Does permanent `m` have the Colossus replacement ("if it would be put into a graveyard from anywhere, reveal it and
 /// shuffle it into its owner's library instead") now? It is the permanent's own ability, so it is gone when the permanent
 /// has lost all abilities (Kenrith's Transformation), and a token copy of a Colossus has it too.
@@ -790,6 +797,9 @@ pub fn to_zone_card(g: &mut Game, m: PermId, zone: Zone) {
 fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
     // unearth: "if it would leave the battlefield, exile it instead of putting it anywhere else"
     let zone = if g.perm(m).data.truthy(DataKey::Unearth) { Zone::Exile } else { zone };
+    // a finality counter: a permanent that would be put into a graveyard from the battlefield by any route that does not go
+    // through `die` (a direct move) is exiled instead
+    let zone = if zone == Zone::Gy && finality(g, m) { Zone::Exile } else { zone };
     if zone == Zone::Exile {
         crate::impls::bulk_white::note_exile(g, m); // Ennis: cards were put into exile this turn
     }
@@ -1034,6 +1044,20 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
             fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Perm(m) })?;
         }
         return Ok(());
+    }
+    // a finality counter (Noctis): the permanent is exiled instead of dying, so nothing sees it die (no dies trigger of its own or
+    // of Grave Pact, Skullclamp, Syr Konrad, Hangarback Walker; no creature-to-graveyard event). It does leave the
+    // battlefield, a sacrifice is still a sacrifice (CR 701.21a), and it is put into exile (the exile triggers). Placed after the
+    // Colossus branch (that replacement shuffles it away instead) and before Rest in Peace (the same exile)
+    if finality(g, m) {
+        leave(g, m)?;
+        if !token {
+            to_zone_card(g, m, Zone::Exile);
+        }
+        if cause == "sac" && !g.hooks.is_empty() {
+            fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Perm(m) })?;
+        }
+        return exiled_from_bf(g, m, None);
     }
     let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
     if repl::no_graveyard(g, p) {
@@ -1450,6 +1474,9 @@ pub struct Enter {
     /// it enters as a noncreature (Enduring Tenacity / Vitality's return): marked `DataKey::NotCreature` before any
     /// "a creature enters" trigger looks at it
     pub not_creature: bool,
+    /// it enters with a finality counter (`DataKey::Finality`: Noctis, Prince of Lucis): if it would die it is exiled
+    /// instead (`die`, `to_zone_card_inner`)
+    pub finality: bool,
 }
 
 impl Default for Enter {
@@ -1465,6 +1492,7 @@ impl Default for Enter {
             token: false,
             x: 0,
             not_creature: false,
+            finality: false,
         }
     }
 }
@@ -1653,6 +1681,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     }
     if how.not_creature {
         x.data.set(DataKey::NotCreature, Val::Bool(true));
+    }
+    if how.finality {
+        x.data.set(DataKey::Finality, Val::Bool(true)); // a counter on the object: it stays through a copy effect
     }
     if loyalty.is_some() {
         x.loyalty = Some(v_loy); // Doubling Season: twice the loyalty; Vorinclex
@@ -2619,8 +2650,8 @@ pub fn sac_worth(g: &Game, m: PermId) -> f64 {
     if x.token && crate::impls::marchesa::doomed(g, m) {
         return crate::impls::marchesa::STAIR_DOOMED * v; // a Tombspawn dies at the end step anyway: edicts and outlets take it first
     }
-    if g.marchesa_on && g.is_creature(m) && !x.token && x.plus > 0 {
-        return cardcode::marchesa_sac_worth(g, m, v);
+    if g.marchesa_on && g.is_creature(m) && !x.token && x.plus > 0 && !finality(g, m) {
+        return cardcode::marchesa_sac_worth(g, m, v); // (a finality counter: it is exiled, Marchesa returns nothing)
     }
     // under its controller's Eldrazi Monument a creature is a permanent indestructible flier: kept unless a death pays
     if g.monument_deck && g.is_creature(m) && crate::impls::marchesa::monument_live(g, x.owner) {

@@ -1016,6 +1016,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut ctx = Ctx::default();
     let mut tgt_extra: (u32, String) = (0, String::new()); // the extra cost of the chosen target (paid with an alternative cost too)
     let mut gymode = None;
+    let mut gyway: Option<engine::gycast::GyWay> = None; // --- gycast: the permission this graveyard cast uses
     if zone == "gy" {
         let Some((kind, mg, mp)) = legal::gy_mode(g, p, c) else {
             return Ok(Some(format!("You can't cast {cname} from your graveyard right now.")));
@@ -1048,6 +1049,18 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                     ctx.rivaz_permission = Some(src);
                     zone = "mgy".into();
                 }
+            }
+            legal::GyKind::Way => {
+                // --- gycast: Lurrus, Noctis, Rona: which permission, when several apply (they differ in what they add)
+                let ws = engine::gycast::ways(g, p, c);
+                let k = if ws.len() > 1 {
+                    let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
+                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                } else {
+                    0
+                };
+                gyway = ws.get(k).cloned();
+                zone = "mgy".into();
             }
             legal::GyKind::Escape => zone = "escape".into(), // Underworld Breach: back to the graveyard afterwards
             legal::GyKind::Retrace => zone = "mgy".into(),   // --- urdragon: back to the graveyard as it resolves
@@ -1343,7 +1356,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
         let per = d.xcount.max(1);
-        let top = g.player(p).pool.total() / per;
+        let mut top = g.player(p).pool.total() / per;
+        if let Some(cap) = gyway.as_ref().and_then(|w| w.x_cap) {
+            top = top.min(cap.max(0) as u32); // Lurrus: the mana value with X counted stays 2 or less
+        }
         let x = if top > 0 {
             // every number up to 24, then round ones and the whole pool (infinite mana)
             let xs = choices::amount_choices(top);
@@ -1418,6 +1434,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
         zones::discard_cards(g, p, &[x])?;
         ctx.paid_otherwise = true;
+    }
+    if let Some(w) = &gyway {
+        // --- gycast: the way's extra costs after the mana (Noctis's 3 life, Rona's two cards), and what the spell carries
+        if !engine::gycast::pay_extra_person(g, p, c, w)? {
+            return Ok(Some(format!("Can't cast {cname}: its extra cost can't be paid.")));
+        }
+        engine::gycast::commit(w, &mut ctx);
     }
     if free && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
         g.player_mut(q).exile.take(c);

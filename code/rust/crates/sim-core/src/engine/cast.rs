@@ -979,6 +979,11 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let st = g.turn_stamp();
         g.perm_mut(src).data.set(DataKey::T45Dragon, Val::Stamp(st));
     }
+    if let Some(src) = ctx.gy_once {
+        // --- gycast: a once-each-turn graveyard permission (Lurrus) is used by the cast; a countered spell still used it
+        let st = g.turn_stamp();
+        g.perm_mut(src).data.set(DataKey::GyOnce, Val::Stamp(st));
+    }
     if (g.player(p).agent_ids.contains(&c) || g.player(p).stolen.contains_key(&c)) && !g.player(p).hand.contains(&c) {
         // (`stolen` alone: Ragavan's card, cast with ordinary mana)
         // the card taken from an opponent is cast: other copies cost as usual
@@ -1117,6 +1122,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             crate::glog!(g, "    {} enters under {}'s control (Desertion)", g.db.get(c).name, g.player(q).name);
         } else if lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land {
             g.player_mut(o).exile.push(c); // Dissipate; Force of Negation ("exile it instead")
+        } else if !land && ctx.gy_exile {
+            g.player_mut(o).exile.push(c); // --- gycast: "if that spell would be put into your graveyard, exile it instead"
         } else if !land {
             put_in_gy(g, o, c); // (a Colossus is shuffled into the library; a Kozilek queues its shuffle trigger)
         }
@@ -1171,6 +1178,7 @@ pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land
         || g.bounced_spell
         || ctx.desert_to.is_some_and(|q| g.player(q).alive)
         || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)
+        || ctx.gy_exile // --- gycast: exiled instead of reaching the graveyard
         || land)
 }
 
@@ -1199,7 +1207,7 @@ fn to_gy_or_exile(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym, ex
     }
     let exile = exile || crate::impls::t0_stella::foundry_exiles(g, p, c); // Forger's Foundry
     let o = gy_of(ctx, p);
-    if zone == "gy" || ctx.exile_after || exile {
+    if zone == "gy" || ctx.exile_after || ctx.gy_exile || exile {
         g.player_mut(o).exile.push(c);
     } else {
         g.player_mut(o).gy.push(c);
@@ -1298,7 +1306,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             g,
             p,
             c,
-            Enter { was_cast: true, orig: ctx.owner, rivaz_exile: ctx.rivaz_exile, x: ctx.x, ..Enter::default() },
+            Enter {
+                was_cast: true,
+                orig: ctx.owner,
+                rivaz_exile: ctx.rivaz_exile,
+                x: ctx.x,
+                finality: ctx.finality,
+                ..Enter::default()
+            },
         );
         g.cast_target = prev;
         let m = r?;

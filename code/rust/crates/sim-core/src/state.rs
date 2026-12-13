@@ -308,6 +308,13 @@ pub enum DataKey {
     /// a Liliana the Repentant that the AI's rule is sacrificing (`Val::Bool`, set for the duration of the sacrifice so her death
     /// or exile hook counts the exit once; `impls/self_mill.rs`)
     RuleSac,
+    /// a permanent that gives a graveyard-cast permission once each turn (Lurrus): the turn (a `Val::Stamp`) it was last
+    /// used, stamped as the spell is cast (`engine::gycast`; a countered spell still used it); appended last so no
+    /// discriminant moves
+    GyOnce,
+    /// a finality counter (`Val::Bool`; Noctis, Prince of Lucis): if the permanent would die it is exiled instead, so it
+    /// causes no dies trigger. Stays on the object through becoming a copy and through Noctis leaving (`engine::gycast`)
+    Finality,
 }
 
 /// A value in per-card state.
@@ -1244,6 +1251,13 @@ pub struct Ctx {
     /// --- model-gaps-a3: a hand-written (card code) activated ability on the stack whose caller carries out its copies
     /// (`stack::ability_run_w`): what a Peter Parker's Camera copy is worth to the AI (0: only a person copies it)
     pub copy_worth: Option<f64>,
+    /// --- gycast (`engine::gycast`): the spell goes to exile, not the graveyard, where it would have reached one (it
+    /// resolved, fizzled or was countered into the graveyard); a counter that sends it to the hand or library still does
+    pub gy_exile: bool,
+    /// --- gycast: the permanent enters with a finality counter (Noctis, Prince of Lucis)
+    pub finality: bool,
+    /// --- gycast: the permission used for this cast that is spent once per turn (Lurrus), stamped on the actual cast
+    pub gy_once: Option<PermId>,
 }
 
 /// A spell or ability on the stack (Python's `StackItem`).

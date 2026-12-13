@@ -2860,6 +2860,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
                 g.player_mut(p).set_cmd_zone(c, true);
             } else if it.zone == "gy"
                 || it.ctx.exile_after
+                || it.ctx.gy_exile // --- gycast
                 || (!to_gy
                     && it.countered_by.is_some_and(|x| g.db.get(x).tag(Tag::Ctrexile) || g.db.get(x).tag(Tag::Fon)))
             {
