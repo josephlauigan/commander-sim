@@ -882,6 +882,9 @@ fn run(
                 g.batch += 1; // they die at the same time
                 let prev_batch = g.cur_batch.replace(g.batch);
                 let prev = g.destroyer.replace(p); // Karmic Justice: who destroyed them
+                // hold `resolving` as `removal::apply_wipe` does: a wipe opened by a trigger or a loyalty ability (Sunblast
+                // Angel, Elspeth Tirel) would otherwise flush the queue between the batch's deaths (CR 603.3)
+                g.resolving += 1;
                 let r = (|| -> Res {
                     for m in ms {
                         let x = g.perm(m);
@@ -912,7 +915,11 @@ fn run(
                 })();
                 g.cur_batch = prev_batch;
                 g.destroyer = prev;
+                g.resolving -= 1;
                 r?;
+                if g.resolving == 0 && !g.trig_queue.is_empty() {
+                    crate::engine::stack::flush_triggers(g)?;
+                }
             } else {
                 for m in ms {
                     snapshot(g, m, ctx);
@@ -1747,7 +1754,28 @@ pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, Pla
     r
 }
 
+/// a "dies" event: remember a dying permanent that listens for deaths, with the wipe it leaves in (none: forget them all)
+fn note_batch_death(g: &mut Game, kw: &Fired) {
+    let Some(b) = g.cur_batch else {
+        // no wipe in progress (a nested wipe restores the outer one, never None)
+        g.batch_dead_listeners.clear();
+        g.batch_entered.clear();
+        return;
+    };
+    let Some(x) = kw.dying else { return };
+    let Some(cd) = g.perm(x).cd else { return };
+    let listens = abilities(g, cd).iter().any(|a| {
+        matches!(a, Ability::Triggered { event, source, .. } if event == "dies" && source.as_deref() != Some("self"))
+    });
+    if listens && !g.batch_dead_listeners.contains(&(b, x)) {
+        g.batch_dead_listeners.push((b, x));
+    }
+}
+
 fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, PlayerId) -> bool) -> Res {
+    if event == "dies" {
+        note_batch_death(g, kw);
+    }
     for i in 0..g.players.len() {
         let q = PlayerId(i as u8);
         if !g.player(q).alive || !keep(g, q) {
@@ -1765,6 +1793,24 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
             // "when ~ dies" and "whenever ~ or another creature dies": a dying permanent's own abilities look back in
             // time (CR 603.10a); "another" is `trigger_matches`' `other` check
             srcs.push(x);
+        }
+        if event == "dies"
+            && let Some(b) = g.cur_batch
+        {
+            // listeners that died earlier in this wipe see the deaths that come with them (CR 603.10a)
+            for &(bb, x) in &g.batch_dead_listeners {
+                if bb == b && g.perm(x).owner == q && !g.perm(x).on_bf && !g.perm(x).neutered && !srcs.contains(&x) {
+                    srcs.push(x);
+                }
+            }
+            // Whatever came into existence inside this wipe (a creature returned by undying, persist or Mikaeus, a token)
+            // enters after the creatures die together, so it does not see their deaths: the dead object's look-back above is
+            // the one that counts them (else a returned listener is counted twice). A batch number at or above the current
+            // one is this wipe or one nested in it (numbers only grow); an older wipe's entrants were on the battlefield
+            // before this one began and see it. The dying object itself keeps its own death.
+            if !g.batch_entered.is_empty() {
+                srcs.retain(|&s| Some(s) == kw.dying || !g.batch_entered.iter().any(|&(e, m)| m == s && e >= b));
+            }
         }
         for src in srcs {
             let x = g.perm(src);

@@ -10948,6 +10948,24 @@ paths_ok = "compiled: the surveil 1 enter trigger, the one path (zones::lands_en
 tags = "c=C"
 note = "When it enters, surveil 1. {T}: {C}. The {1},{T}: any colour mode converts one mana into another (net zero), so it is left out (it made a free coloured mana)"
 
+# --- engine-batch-dies-2026-12-11
+
+["Butcher of Malakir"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flying; each of its controller's creatures dying, itself included, makes each opponent sacrifice one creature of their choice, including creatures that die after it in the same wipe (CR 603.10a); a person chooses their own sacrifice. Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Pitiless Plunderer"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): a Treasure for each other creature its controller controls that dies, not for its own death or an opponent's creature, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Grave Pact"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): each creature you control dying makes each other player sacrifice one creature; each person chooses their own sacrifice, and opponents' deaths do not trigger it, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
+["Dictate of Erebos"]
+status = "Full"
+note = "Oracle verified (cards_fullauto_verify, batch_dies_listeners): flash permits casting during an opponent's combat; each creature you control dying makes each opponent sacrifice one creature, with the person choosing their sacrifice, including creatures that die after it in the same wipe (CR 603.10a). Open limit T-wipe (proposed, open for JD, not accepted): a listener that is exiled, not killed, by a mixed wipe, and hand-written death observers, do not see the creatures that die after it in the same wipe."
+
 # --- engine-eldrazi-cast-2026-12-12
 ["Thought-Knot Seer"]
 status = "Full"

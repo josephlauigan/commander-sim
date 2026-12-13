@@ -849,6 +849,9 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     crate::glog!(g, "    The Meathook Massacre: X = {x}");
     g.batch += 1; // they die together
     let prev = g.cur_batch.replace(g.batch);
+    // hold `resolving` as `removal::apply_wipe` does: no trigger of the first deaths resolves before the rest of the
+    // batch has died (CR 603.3)
+    g.resolving += 1;
     let victims: Vec<PermId> = g
         .players
         .iter()
@@ -871,7 +874,12 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
     }
     g.cur_batch = prev;
-    r
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 // ================================================================== combos

@@ -1476,6 +1476,17 @@ pub struct Game {
     /// the wipe resolving now (its `batch` number), if any: creatures dying in it die together (Python's `g.batch`
     /// while not None)
     pub cur_batch: Option<u32>,
+    /// --- T3b (2026-12-11): permanents with a compiled non-self "dies" trigger that left the battlefield in a wipe, with the
+    /// wipe (`cur_batch`): the later deaths of the same wipe still trigger them (CR 603.10a; `dsl::fire_inner`). Cleared by the
+    /// next "dies" event outside any wipe
+    pub batch_dead_listeners: Vec<(u32, PermId)>,
+    /// --- T3b: permanents created (`new_perm`) while a wipe was resolving, with that wipe's number (`cur_batch`): an undying,
+    /// persist or Mikaeus return, a token, a copy. They come into existence after the wipe's deaths, so they do not see them
+    /// (CR 603.10a; `dsl::fire_inner` skips them as sources for the wipe's later "dies" events). Cleared with
+    /// `batch_dead_listeners`. Assumption: nothing enters during a wipe that the rules put before it. A response to the
+    /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
+    /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
+    pub batch_entered: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1763,6 +1774,8 @@ impl Game {
             t12_emissary: false,
             t12_gy: vec![],
             cur_batch: None,
+            batch_dead_listeners: vec![],
+            batch_entered: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,
@@ -1971,6 +1984,9 @@ impl Game {
             m.noatk = t.has(Tag::Noatk);
         }
         self.perms.push(m);
+        if let Some(b) = self.cur_batch {
+            self.batch_entered.push((b, id)); // created inside a wipe: see `batch_entered`
+        }
         id
     }
 

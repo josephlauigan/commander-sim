@@ -233,7 +233,6 @@ fn f1_rest_in_peace_exiles_without_dies_trigger() {
 }
 // Damnation destroys all creatures together; CR 603.10a: Noble sees its own death AND creatures dying with it.
 #[test]
-#[ignore = "ticket T-wipe: creatures in a wipe die one at a time"]
 fn f1_wipe_noble_sees_later_listed_creatures_too() {
     let mut g = game();
     perm(&mut g, P0, NOBLE);
