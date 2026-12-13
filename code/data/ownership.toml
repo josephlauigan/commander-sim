@@ -520,6 +520,8 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-12 (JD, later): Mind Stone (`proxy`) out for Urza's Incubator and Viscera Seer (`have`; his second copy stays in the Bontu deck, so its `copies` there is 1 again) out for Warren Soultrader (list change only, not simulated). JD has not said whether he owns a third Urza's Incubator (his two are `have` in the Scion and Ulamog decks) or a Warren Soultrader: both recorded `proxy`, PROVISIONAL; move either to `have` if he does.
+# 2026-12-12 (JD): Exhume (`proxy`) out for Goblin Bombardment (list change only, not simulated). JD has not said whether he owns Goblin Bombardment: recorded `proxy`, PROVISIONAL; move it to `have` if he does.
 # 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 have = [
@@ -574,7 +576,6 @@ have = [
   "Toxic Deluge",
   { card = "Underground River", copies = 3 },
   "Varragoth, Bloodsky Sire",
-  { card = "Viscera Seer", copies = 2 },
 ]
 proxy = [
   "Animate Dead",
@@ -591,19 +592,20 @@ proxy = [
   "Dictate of Erebos",
   "Drowned Catacomb",
   "Entomb",
-  "Exhume",
   "Fellwar Stone",
+  "Goblin Bombardment",
   "Jet Medallion",
   "Luxury Suite",
   "Mana Confluence",
   "Mana Drain",
   "Merciless Executioner",
-  "Mind Stone",
   "Preordain",
   "Reanimate",
   "Steam Vents",
   "Swan Song",
   "Urborg, Tomb of Yawgmoth",
+  "Urza's Incubator",
+  "Warren Soultrader",
   "Watery Grave",
 ]
 missing = []
@@ -856,7 +858,7 @@ have = [
   "The Soul Stone",
   "Tombstone Stairwell",
   "Urborg, Tomb of Yawgmoth",
-  { card = "Viscera Seer", copies = 2 },
+  "Viscera Seer",
   "Vito, Thorn of the Dusk Rose",
   "Volrath's Stronghold",
   "Yawgmoth, Thran Physician",
