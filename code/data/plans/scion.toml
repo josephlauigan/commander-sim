@@ -65,14 +65,16 @@ prio = 88
 name = "Ganax + Draconic Visitor + Terror of the Peaks"
 kind = "combo"
 spellbook = "2972-8168"
-pieces = [["Ganax, Astral Hunter"], ["Draconic Visitor"], ["Terror of the Peaks"]]
+pieces = [["Terror of the Peaks"], ["Ganax, Astral Hunter"], ["Draconic Visitor"]]
 
 [[line]]
 name = "Smaug the Impenetrable + Draconic Visitor + Terror of the Peaks"
 kind = "combo"
 spellbook = "1110-7839-8168"
-pieces = [["Smaug the Impenetrable"], ["Draconic Visitor"], ["Terror of the Peaks"]]
+pieces = [["Terror of the Peaks"], ["Smaug the Impenetrable"], ["Draconic Visitor"]]
 
+# Scion counts as held from turn 1 here (the command zone counts), so this row is one card from ready until a hasty Dragon
+# is found: that is the route (cast a hasty Dragon the turn it lands). Use `bf:` to mean "Scion is out".
 [[line]]
 name = "Scion + a hasty Dragon"
 kind = "combat"

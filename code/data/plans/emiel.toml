@@ -50,14 +50,9 @@ kind = "combo"
 spellbook = "108-2557-4499"
 pieces = [["Emiel the Blessed"], ["Eyeless Watcher", "Kozilek's Predator"], ["Doubling Season", "Parallel Lives"]]
 
-# No-loop finishes from the guide: Craterhoof Behemoth (or Natural Order, which puts it onto the battlefield) and Overwhelming
-# Stampede, once the board is wide. Counted only when five or six creatures are out.
-[[line]]
-name = "Craterhoof Behemoth on a wide board"
-kind = "combat"
-pieces = [["Craterhoof Behemoth", "Natural Order"]]
-when = ["creatures>=6"]
-
+# No-loop finish from the guide: Overwhelming Stampede once the board is wide. Craterhoof Behemoth (and Natural Order) has no
+# line: a line's `when` does not gate the tutors, so a Craterhoof line would make Natural Order put it onto a small board;
+# the `[[wish]]` row below fetches it only at five or more creatures.
 [[line]]
 name = "Overwhelming Stampede on a wide board"
 kind = "combat"
