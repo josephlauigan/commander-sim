@@ -32,6 +32,10 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - No plan file (`code/data/plans/thraximundar.toml`) yet; engine work comes later (Commit C).
 - Ownership: the deck section was confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings); the 24 cards added 2026-12-12 are PROVISIONAL (see the entry below). Also: the basic-land split (8 Swamp, 7 Island, 4 Plains) is a default to confirm.
 
+## 2026-12-12 (final): Marionette Apprentice is JD's own copy (ownership only)
+- JD moved his own Marionette Apprentice into this deck: it is `have` here (it was `proxy`, PROVISIONAL), and the Bontu deck gets Feign Death back in its own PR (it is a proxy there). No list, guide or engine change; a card is `have` in one deck only because JD owns one copy.
+- **KB:** `cardgen find --name "Marionette Apprentice" --full` (decks before the change: bontu, thraximundar).
+
 ## 2026-12-12 (last again): Glacial Fortress => Prairie Stream (JD's choice; list change only, not simulated)
 - **Pair:** Glacial Fortress => Prairie Stream. **Slot for slot:** land for land, the same two colours ({W} or {U}), no count the plan relies on changes: lands 33, sources {W} 12, {U} 15, {B} 19.
 - **Job lost:** Glacial Fortress enters untapped when you control a Plains or an Island; the deck has 10 basic Plains and Islands plus several Plains- and Island-typed duals, so it was untapped most of the time.
