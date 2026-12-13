@@ -17,10 +17,12 @@ prio = 90
 
 # Line 1 (the guide's "a life-loss event every turn"): the commander out with a drain that needs no graveyard spell: any opponent's
 # life loss is a recast, on any player's turn.
+# Leechridden Swamp counts once in play, but is not a missing-piece tutor target: a land that enters tapped must not displace
+# a reachable spell in the generic tutor wish list.
 [[line]]
 name = "Emet-Selch + a repeatable life-loss source"
 kind = "drain"
-pieces = [["bf:Emet-Selch of the Third Seat"], ["Underworld Dreams", "Ob Nixilis, the Hate-Twisted", "Rona, Sheoldred's Faithful", "Vohar, Vodalian Desecrator", "Leechridden Swamp"]]
+pieces = [["bf:Emet-Selch of the Third Seat"], ["Underworld Dreams", "Ob Nixilis, the Hate-Twisted", "Rona, Sheoldred's Faithful", "Vohar, Vodalian Desecrator", "?land:Leechridden Swamp"]]
 
 # Line 2 (the big drain): a large X, live from about six mana (the guide: X = 4 for six mana, recast through Emet-Selch).
 [[line]]
