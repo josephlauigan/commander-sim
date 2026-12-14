@@ -272,6 +272,9 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &["emet_selch: Hazel's Nocturne"];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
+    "garth: Duress", // found 2026-12-14 (JD put it in the Garth list): the card to discard resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "garth: Flare of Fortitude", // found 2026-12-14 (JD put it in the Garth list): Approximate; the choice of a nontoken white creature to sacrifice as the alternative cost resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "garth: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).
     "emiel: Final Showdown", // found 2026-12-13 (JD put it in the Emiel list): Partial: the spree's "choose a creature you control" mode resolves without asking the person; cause not investigated, open for JD (not accepted).
     "ulamog: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
