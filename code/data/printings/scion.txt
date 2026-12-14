@@ -10,18 +10,16 @@
 1 Chaos Warp (pw24) 7
 1 City of Brass (2x2) 403
 1 Command Tower (cmm) 659
-1 Cosmic Cube (msh) 312
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
+1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
 1 Dragonlord Kolaghan (sld) 1269
 1 Dragonlord Ojutai (slc) 2015
 1 Dragonspeaker Shaman (pw25) 3
-1 Elven Chorus (hoc) 26
 1 Entomb (dmr) 426
 1 Exotic Orchard (brc) 185
-1 Field of the Dead (spg) 28
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
 1 Forest (dmr) 411
@@ -37,7 +35,6 @@
 1 Jetmir's Garden (snc) 250
 1 Ketria Triome (plst) IKO-250
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
-1 Kura, the Boundless Sky (neo) 200
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Lathliss, Dragon Queen (fdn) 627
 1 Leyline of the Guildpact (mkm) 418
@@ -45,17 +42,11 @@
 1 Maelstrom of the Spirit Dragon (tdm) 326
 1 Mana Crypt (2xm) 361
 1 Marsh Flats (mh2) 437
-1 Meteor Golem (sld) 285
 1 Miirym, Sentinel Wyrm (clb) 284
 1 Minas Tirith (hoc) 49
 1 Morophon, the Boundless (pmh1) 1p
-1 Mox Jasper (tdm) 325
-1 Mox Tantalite (sld) 1073
-1 Nibelheim Aflame (fin) 339
-1 Niv-Mizzet, the Firemind (p30a) 14
 1 Path of Ancestry (cmm) 661
 1 Path to Exile (blc) 147
-1 Phyrexian Delver (inv) 115
 1 Plains (mdd) 292
 1 Polluted Delta (mh3) 356
 1 Ragavan, Nimble Pilferer (mh2) 315
