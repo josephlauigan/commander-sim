@@ -288,11 +288,13 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
     let batch: Vec<CardId> = g.player(p).library[at..].iter().rev().copied().collect();
     g.player_mut(p).library.truncate(at);
     let mut back = vec![];
+    let mut milled = vec![]; // --- gycast: the cards that reached the graveyard together, for `gycast::order_batch`
     for c in batch {
         if crate::impls::karn_cards::shuffles_back(g, c) {
             back.push(c); // Blightsteel or Darksteel Colossus: shuffled into the library instead, below
             continue;
         }
+        milled.push(c);
         g.player_mut(p).gy.push(c);
         crate::impls::snapcaster::forget(g, p, c);
         crate::impls::t12_brago_meren::note_gy(g, c); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
@@ -308,6 +310,7 @@ pub fn mill(g: &mut Game, p: PlayerId, n: usize) -> Res {
     for c in back {
         put_in_gy(g, p, c);
     }
+    crate::engine::gycast::order_batch(g, p, &milled)?; // --- gycast: the owner of a Bösium Strip puts the card they want on top
     flush_gy_shuffles(g) // a Kozilek milled with the rest shuffles once they have all moved
 }
 
@@ -340,6 +343,7 @@ pub fn surveil_bin(g: &mut Game, p: PlayerId, cards: &[CardId]) -> Vec<CardId> {
 /// (`Event::CardsToGy`: Syr Konrad). Called once the mover has put everything else back (the library in order).
 /// The triggers the arrivals queued (`gy_arrival`) go on the stack now.
 pub fn heard_in_gy(g: &mut Game, p: PlayerId, cards: Vec<CardId>) -> Res {
+    crate::engine::gycast::order_batch(g, p, &cards)?; // --- gycast: a surveil's cards arrived together
     if !g.hooks.is_empty() && !cards.is_empty() {
         fire_trigger(g, Event::CardsToGy, Call::Cards { p, cards })?;
     }
@@ -3076,6 +3080,7 @@ fn discard_held(g: &mut Game, q: PlayerId, cards: &[CardId]) -> Res {
     if done.is_empty() {
         return Ok(());
     }
+    crate::engine::gycast::order_batch(g, q, &to_gy)?; // --- gycast: a discard's cards arrived together
     for &c in &done {
         if !g.hooks.is_empty() {
             fire_trigger(g, Event::Discard, Call::Discard { p: q, c, ev })?;

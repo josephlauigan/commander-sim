@@ -346,6 +346,35 @@ fn x_option(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         .collect())
 }
 
+/// --- gycast: the X drain cast from the graveyard under a permission (`gycast::gyp`: Emet-Selch's trigger, Vohar, Bösium
+/// Strip, a mark, Yawgmoth's Will): the same X and worth as from the hand (Emet-Selch's {2} is in `cost_of_x`), scored less
+/// the 0.5 of an exiled recast. None unless the deck's plan casts it
+pub fn x_drain_gy_option(g: &Game, p: PlayerId, c: CardId) -> Option<Opt> {
+    crate::engine::gycast::gyp(g, p, c)?;
+    if !crate::ai::plan_data::plays(g, p, &g.db.get(c).name) {
+        return None;
+    }
+    let (u, label) = x_drain_option(g, p, c)?;
+    Some(Opt {
+        utility: u - crate::engine::gycast::EXILED_PEN,
+        label: format!("{label} (graveyard)"),
+        act: Some(Action::Plan { f: x_drain_gy_go, arg: c.0 as i64 }),
+    })
+}
+
+/// the play of `x_drain_gy_option`: cast it under the permission for the largest X the mana allows
+pub fn x_drain_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    crate::engine::gycast::ai_cast_gyp(g, p, CardId(arg as u16))
+}
+
+/// the graveyard twin of `x_option`: your turn, a main phase
+fn x_gy_option(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || g.active != Some(p) {
+        return Ok(vec![]);
+    }
+    Ok(x_drain_gy_option(g, p, c).into_iter().collect())
+}
+
 // ------------------------------------------------------------------ Polluted Bonds
 /// a land an opponent controls enters: that player loses 2 life and you gain 2 (Sanguine Bond and Marauding
 /// Blight-Priest turn the gain into more drain)
@@ -968,6 +997,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         let c = r.card(db, n)?;
         c.resolve = Some(x_resolve);
         c.hand_options = Some(x_option);
+        c.gy_options = Some(x_gy_option); // --- gycast
     }
     r.card(db, "Polluted Bonds")?.landfall = Some(polluted_bonds);
     let c = r.card(db, "Ill-Gotten Inheritance")?;

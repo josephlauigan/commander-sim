@@ -315,6 +315,9 @@ pub enum DataKey {
     /// a finality counter (`Val::Bool`; Noctis, Prince of Lucis): if the permanent would die it is exiled instead, so it
     /// causes no dies trigger. Stays on the object through becoming a copy and through Noctis leaving (`engine::gycast`)
     Finality,
+    /// Emet-Selch of the Third Seat: the last loss of life it queued its trigger for (a `Val::List`: work, stack pushes), so
+    /// the opponents who lose life in one event queue it once (`engine::life::loss_event_key`; `impls::gy_casters`)
+    EmetBatch,
 }
 
 /// A value in per-card state.
@@ -845,6 +848,12 @@ pub struct Player {
     /// Necropotence (practice mode): cards exiled face down with the turn count they come to hand at
     pub necro_wait: Vec<(CardId, u32)>,
     pub fb_grant: Option<(TurnStamp, Vec<CardId>)>,
+    /// --- gycast (Vohar, Vodalian Desecrator): the instants and sorceries in the graveyard that may be cast this turn, for
+    /// their mana cost and exiled instead of reaching a graveyard (`engine::gycast`: `Way::Grant`)
+    pub gy_grant: Option<(TurnStamp, Vec<CardId>)>,
+    /// --- gycast (Bösium Strip): the turn its controller may cast instants and sorceries from the top of their graveyard
+    /// (`Way::StripTop`); the permission outlives the Strip
+    pub strip_turn: Option<TurnStamp>,
     /// the turn count Jace's Archivist was last used on
     pub arch_t: Option<u32>,
     /// the Ring's level (how many times it has tempted this player, at most 4) and the chosen Ring-bearer
@@ -1065,6 +1074,8 @@ impl Player {
             act_uses: IndexMap::new(),
             rebound: vec![],
             fb_grant: None,
+            gy_grant: None,
+            strip_turn: None,
             necro_wait: vec![],
             arch_t: None,
             ring_level: 0,
@@ -1336,6 +1347,10 @@ pub struct Game {
     pub spear: Option<TurnStamp>,
     /// the card being paid for now (Mishra's Workshop mana is for artifact spells only): Python's `PAY_FOR`
     pub pay_for: Option<CardId>,
+    /// --- gycast: a permission to cast one card from its owner's graveyard that exists only while something resolves: (the
+    /// caster, the card, the source). Some source: Emet-Selch's trigger (`Way::Emet`, once each turn); None: a card the AI
+    /// weighs as if it were granted (Vohar, Bösium Strip, Dralnu choosing a target: `Way::Grant`)
+    pub gy_now: Option<(PlayerId, CardId, Option<PermId>)>,
     /// permanents the AI keeps out of its mana payment for now (a combo piece that must stay untapped: Ioreth in
     /// the Sisay DDR line); set around a step and restored after it
     pub keep_untapped: Vec<PermId>,
@@ -1714,6 +1729,7 @@ impl Game {
             imprint: vec![],
             spear: None,
             pay_for: None,
+            gy_now: None,
             keep_untapped: vec![],
             tap_cols: Colors::NONE,
             last_cast_etb: false,

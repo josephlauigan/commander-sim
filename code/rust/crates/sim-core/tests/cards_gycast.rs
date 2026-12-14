@@ -351,16 +351,17 @@ fn a_finality_creature_does_not_die_so_grave_pact_does_not_trigger() {
 
 #[test]
 fn the_legend_rule_exiles_a_finality_legend() {
-    // one card id names both Thalias (`take` gives the card's id, not a new object): the two permanents are told apart by
+    // (a card the engine tags legendary: `leg` in `cards.json`; Thalia, Guardian of Thraben has no such tag)
+    // one card id names both Rhys permanents (`take` gives the card's id, not a new object): the two permanents are told apart by
     // their `PermId`, and the rule keeps the older (the AI's choice: `born` breaks the tie), so the newer one, the one with the
     // finality counter, is the one that leaves, and it is exiled
     let mut g = game();
-    let c = take(&mut g, P0, "Thalia, Guardian of Thraben");
+    let c = take(&mut g, P0, "Rhys the Redeemed");
     let first = zones::enter(&mut g, P0, c, zones::Enter { sick: false, ..Default::default() }).unwrap();
     let second = zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
     life::check_state(&mut g).unwrap();
-    assert!(g.perm(first).on_bf, "the older Thalia is kept");
-    assert!(!g.perm(second).on_bf, "the finality Thalia left");
+    assert!(g.perm(first).on_bf, "the older Rhys is kept");
+    assert!(!g.perm(second).on_bf, "the finality Rhys left");
     assert_eq!(g.player(P0).exile.cards().iter().filter(|&&x| x == c).count(), 1, "exiled once");
     assert!(!in_gy(&g, P0, c), "never put into the graveyard");
 }

@@ -233,7 +233,9 @@ pub const NOT_ACTIVATED: &[&str] = &[
     "Grave Researcher // Reanimate",
     "Korlessa, Scale Singer",
     "Leech Collector // Bloodletting",
+    "Lurrus of the Dream-Den", // --- gycast: a static permission to cast from the graveyard
     "Muldrotha, the Gravetide",
+    "Noctis, Prince of Lucis", // --- gycast: the same (artifact spells from the graveyard)
     "Realmwalker",
     "Restless Bloodseeker // Bloodsoaked Reveler",
     "Rivaz of the Claw",

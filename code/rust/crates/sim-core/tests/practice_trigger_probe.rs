@@ -1158,14 +1158,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "ulamog: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    (
-        "emet_selch: Emet-Selch of the Third Seat",
-        "Partial: the {2} cost reduction on casts from your graveyard is modelled (--- gycast-a); the opponent-life-loss graveyard-cast trigger is not modelled yet (the next PR, P2b)",
-    ),
-    (
-        "emet_selch: Dralnu, Lich Lord",
-        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
-    ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
     ("bontu: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),

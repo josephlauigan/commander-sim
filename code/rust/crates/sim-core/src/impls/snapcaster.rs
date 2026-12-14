@@ -60,6 +60,9 @@ pub fn forget(g: &mut Game, p: PlayerId, c: CardId) {
     if let Some((_, cs)) = g.player_mut(p).fb_grant.as_mut() {
         cs.retain(|&x| x != c);
     }
+    if let Some((_, cs)) = g.player_mut(p).gy_grant.as_mut() {
+        cs.retain(|&x| x != c); // --- gycast: so does Vohar's permission for it
+    }
 }
 
 /// may p cast c now by timing: an instant any time, a sorcery in its own main phase with the stack empty
