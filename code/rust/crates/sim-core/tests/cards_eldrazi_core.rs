@@ -1177,4 +1177,8 @@ fn glaring_fleshraker_makes_no_tokens_as_it_enters() {
         g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)),
         "no creature token was made"
     );
+    // With the old tok tag the stray token was a 0/0 that died at once, leaving the permanent count unchanged: the
+    // death is what shows it.
+    assert!(g.player(P0).creature_died.is_none(), "no stray token died as it was made");
+    assert_eq!(g.died_count.1, 0, "no creature died as Glaring Fleshraker entered");
 }
