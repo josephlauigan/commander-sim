@@ -62,9 +62,9 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - **Academy Rector:** when it dies, exile it and put an enchantment (Necropotence or Near-Death Experience) onto the battlefield.
   - **Imperial Recruiter** and **Ranger-Captain of Eos** find the locks (Grand Abolisher, Voice of Victory, Mother of Runes).
 - **Interaction (4):** Swords to Plowshares, Path to Exile, Toxic Deluge, Vindicate. Toxic Deluge also kills your own lock creatures and Garth at X of 5 or more.
-- **Hate (3):** Drannith Magistrate, Aven Mindcensor, Opposition Agent.
+- **Hate and disruption (4):** Drannith Magistrate, Aven Mindcensor, Opposition Agent, Duress.
+  - **Duress** ({B}, sorcery): see an opponent's hand and take a noncreature, nonland card. Cast it before going, to learn whether a counterspell, removal or life-gain answer is waiting.
 - **Recovery (1):** Yawgmoth's Will.
-- **Open slot (1):** undecided.
 
 ### How the deck wins
 
@@ -141,11 +141,9 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 
 **Interaction (4):** Swords to Plowshares, Path to Exile, Toxic Deluge, Vindicate
 
-**Hate (3):** Drannith Magistrate, Aven Mindcensor, Opposition Agent
+**Hate and disruption (4):** Drannith Magistrate, Aven Mindcensor, Opposition Agent, Duress
 
 **Recovery (1):** Yawgmoth's Will
-
-**Open slot (1):** undecided
 
 **Lands (30):** Emergence Zone, Command Tower, Reflecting Pool, Urborg, Tomb of Yawgmoth, Marsh Flats, Flooded Strand, Misty Rainforest, Scalding Tarn, Godless Shrine, Watery Grave, Hallowed Fountain, Sacred Foundry, Blood Crypt, Breeding Pool, Overgrown Tomb, Temple Garden, Savai Triome, Indatha Triome, Raugrin Triome, Zagoth Triome, Raffine's Tower, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
 
