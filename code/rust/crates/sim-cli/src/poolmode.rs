@@ -970,7 +970,7 @@ mod tier_tests {
     fn the_repository_decks_have_their_tiers() {
         let root = crate::decks::root().unwrap();
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
-        let want: [(&str, &[&str], Option<&str>); 8] = [
+        let want: [(&str, &[&str], Option<&str>); 9] = [
             ("ulamog", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("emet_selch", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
