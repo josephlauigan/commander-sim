@@ -209,6 +209,9 @@ Bracket 4. Tell the table before the game:
 
 - **Seventeen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond, Drannith Magistrate, Opposition Agent.
 - **Seventeen tutors** (see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **Commander Spellbook lists three included combos for this deck:**
+  - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).
+  - Ad Nauseam with Teferi's Protection, and Ad Nauseam with Flare of Fortitude: infinite card draw. They are not a win by themselves: they draw your whole library. Do not cast Ad Nauseam while your life is locked unless you mean to do that.
 - **No extra turns, no mass land destruction.** One win line: Doomsday, Necropotence, Teferi's Protection and Near-Death Experience. Say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life.
 
 ---
