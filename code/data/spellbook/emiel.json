@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-14",
   "deck": "emiel",
   "commanders": [
     "Emiel the Blessed"
   ],
-  "request_sha256": "260dbc2f370396c1ba09b885121ace764beae692d20f1a9e7741615786ac8fe4",
+  "request_sha256": "010930ecd6c9260d31a4023217d478d7755e26af7bd1cd3ca13ed8158b1e5836",
   "identity": "GW",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5217
+      "popularity": 5239
     },
     {
       "id": "4499-6111",
@@ -61,7 +61,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 447
+      "popularity": 446
     },
     {
       "id": "108-2557-4499",
@@ -94,7 +94,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 143
+      "popularity": 141
     },
     {
       "id": "2038-2557-4499",
@@ -127,7 +127,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 123
+      "popularity": 121
     },
     {
       "id": "108-4499-4772",
@@ -160,7 +160,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 101
+      "popularity": 100
     },
     {
       "id": "2038-4499-4772",
@@ -193,7 +193,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 83
+      "popularity": 82
     }
   ],
   "included_by_changing_commanders": [],
@@ -220,7 +220,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 57663,
+      "popularity": 57850,
       "missing": [
         "Felidar Guardian"
       ]
@@ -229,13 +229,13 @@
       "id": "1376-2645",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Priest of Titania",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Priest of Titania",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -253,7 +253,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 38753,
+      "popularity": 38885,
       "missing": [
         "Staff of Domination"
       ]
@@ -262,13 +262,13 @@
       "id": "2645-3151",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Elvish Archdruid",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Elvish Archdruid",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35120,
+      "popularity": 35255,
       "missing": [
         "Staff of Domination"
       ]
@@ -318,7 +318,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 24666,
+      "popularity": 24753,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -349,7 +349,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23139,
+      "popularity": 23217,
       "missing": [
         "Umbral Mantle"
       ]
@@ -380,7 +380,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20155,
+      "popularity": 20239,
       "missing": [
         "Umbral Mantle"
       ]
@@ -412,58 +412,22 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 19743,
+      "popularity": 19811,
       "missing": [
         "Springheart Nantuko"
-      ]
-    },
-    {
-      "id": "372-1090-5144",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "H",
-            "C"
-          ]
-        },
-        {
-          "name": "Restoration Angel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ephemerate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 17824,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
       "id": "2645-5168",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Bloom Tender",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloom Tender",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -481,7 +445,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15547,
+      "popularity": 15614,
       "missing": [
         "Staff of Domination"
       ]
@@ -503,8 +467,8 @@
         }
       ],
       "results": [
-        "Infinite colorless mana",
         "Infinite creature tokens",
+        "Infinite colorless mana",
         "Infinite +1/+1 counters on creatures you control"
       ],
       "requires": [],
@@ -512,7 +476,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12199,
+      "popularity": 12226,
       "missing": [
         "Basking Broodscale"
       ]
@@ -548,7 +512,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10690,
+      "popularity": 10788,
       "missing": [
         "Gaea's Cradle"
       ]
@@ -575,7 +539,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10402,
+      "popularity": 10459,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -605,7 +569,7 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9899,
+      "popularity": 9923,
       "missing": [
         "Scurry Oak"
       ]
@@ -635,7 +599,7 @@
       "mana": "{8}{W}{W}",
       "bracket": "C",
       "legal": true,
-      "popularity": 6058,
+      "popularity": 6075,
       "missing": [
         "Storm Herd"
       ]
@@ -665,7 +629,7 @@
       "mana": "{3}{G}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6038,
+      "popularity": 6064,
       "missing": [
         "Herd Baloth"
       ]
@@ -694,7 +658,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5974,
+      "popularity": 5996,
       "missing": [
         "Gilraen, Dúnedain Protector"
       ]
@@ -703,13 +667,13 @@
       "id": "1376-5200",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Priest of Titania",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Priest of Titania",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -724,7 +688,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5712,
+      "popularity": 5732,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -733,13 +697,13 @@
       "id": "3151-5200",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Elvish Archdruid",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Elvish Archdruid",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -754,7 +718,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5301,
+      "popularity": 5321,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -763,13 +727,13 @@
       "id": "570-2645",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Faeburrow Elder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Faeburrow Elder",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -787,7 +751,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4189,
+      "popularity": 4210,
       "missing": [
         "Staff of Domination"
       ]
@@ -818,7 +782,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3669,
+      "popularity": 3679,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -847,7 +811,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2585,
+      "popularity": 2590,
       "missing": [
         "Enduring Scalelord"
       ]
@@ -882,7 +846,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2411,
+      "popularity": 2426,
       "missing": [
         "Lightning Greaves"
       ]
@@ -911,7 +875,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2194,
+      "popularity": 2198,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -941,7 +905,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1957,
+      "popularity": 1969,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -976,7 +940,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1920,
+      "popularity": 1933,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -1012,7 +976,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1899,
+      "popularity": 1900,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1021,13 +985,13 @@
       "id": "2645-7488",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Topiary Lecturer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Topiary Lecturer",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -1045,55 +1009,22 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1727,
+      "popularity": 1751,
       "missing": [
         "Staff of Domination"
-      ]
-    },
-    {
-      "id": "1090-4344-5144",
-      "cards": [
-        {
-          "name": "Lumbering Battlement",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Restoration Angel",
-          "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Ephemerate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1716,
-      "missing": [
-        "Lumbering Battlement"
       ]
     },
     {
       "id": "5168-5200",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Bloom Tender",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Bloom Tender",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -1108,10 +1039,41 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1633,
+      "popularity": 1639,
       "missing": [
         "Sword of the Paruns"
       ]
+    },
+    {
+      "id": "3755-4499--85--92",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elven Chorus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [
+        "Creature with \"When this creature ETBs, create 2+ creature tokens\"",
+        "Haste Enabler"
+      ],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1594,
+      "missing": []
     },
     {
       "id": "2038-2557-4013",
@@ -1144,7 +1106,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1520,
+      "popularity": 1524,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1173,7 +1135,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1492,
+      "popularity": 1507,
       "missing": [
         "Spellbinder"
       ]
@@ -1204,7 +1166,7 @@
       "mana": "{2} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 1449,
+      "popularity": 1467,
       "missing": [
         "Umbral Mantle"
       ]
@@ -1240,7 +1202,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1171,
+      "popularity": 1174,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1267,7 +1229,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1112,
+      "popularity": 1115,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1294,7 +1256,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1059,
+      "popularity": 1060,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1330,7 +1292,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 922,
+      "popularity": 926,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1384,7 +1346,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 801,
+      "popularity": 808,
       "missing": [
         "Balancing Act"
       ]
@@ -1420,7 +1382,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 708,
+      "popularity": 722,
       "missing": [
         "Kwia Vigorbloom"
       ]
@@ -1449,7 +1411,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 584,
+      "popularity": 587,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1458,13 +1420,13 @@
       "id": "570-5200",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Faeburrow Elder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Faeburrow Elder",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -1479,7 +1441,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 558,
+      "popularity": 560,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1488,13 +1450,13 @@
       "id": "5200-7488",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Topiary Lecturer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Topiary Lecturer",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -1509,7 +1471,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 450,
+      "popularity": 458,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1539,7 +1501,7 @@
       "mana": "{4}{W}{W} from creature sources",
       "bracket": "S",
       "legal": true,
-      "popularity": 447,
+      "popularity": 446,
       "missing": [
         "Livio, Oathsworn Sentinel"
       ]
@@ -1596,7 +1558,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 415,
+      "popularity": 417,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1638,36 +1600,6 @@
       ]
     },
     {
-      "id": "3778-7299",
-      "cards": [
-        {
-          "name": "Biorhythm",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Austere Command",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Draw the game",
-        "Each opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{10}{G}{G}{W}{W}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 289,
-      "missing": [
-        "Biorhythm"
-      ]
-    },
-    {
       "id": "1995-5168",
       "cards": [
         {
@@ -1692,9 +1624,45 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 258,
+      "popularity": 259,
       "missing": [
         "Gauntlets of Light"
+      ]
+    },
+    {
+      "id": "2034-2567-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Avenger of Zendikar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least two lands.",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 239,
+      "missing": [
+        "Ashnod's Altar"
       ]
     },
     {
@@ -1721,9 +1689,44 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 150,
+      "popularity": 151,
       "missing": [
         "Aerie Ouphes"
+      ]
+    },
+    {
+      "id": "1247-3755-7008",
+      "cards": [
+        {
+          "name": "Badgermole Cub",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pili-Pala",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elven Chorus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 93,
+      "missing": [
+        "Pili-Pala"
       ]
     },
     {
@@ -1757,7 +1760,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 94,
+      "popularity": 93,
       "missing": [
         "Mondrak, Glory Dominus"
       ]
@@ -1865,7 +1868,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 78,
+      "popularity": 77,
       "missing": [
         "Mondrak, Glory Dominus"
       ]
@@ -1902,7 +1905,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 75,
+      "popularity": 74,
       "missing": [
         "Serra's Sanctum"
       ]
@@ -1983,13 +1986,13 @@
       "id": "2024-7488",
       "cards": [
         {
-          "name": "Seedcradle Witch",
+          "name": "Topiary Lecturer",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Topiary Lecturer",
+          "name": "Seedcradle Witch",
           "zones": [
             "B"
           ]
@@ -2003,7 +2006,7 @@
       "mana": "{2}{G/W} at most",
       "bracket": "R",
       "legal": true,
-      "popularity": 40,
+      "popularity": 41,
       "missing": [
         "Seedcradle Witch"
       ]
@@ -2222,6 +2225,41 @@
       "popularity": 27,
       "missing": [
         "Exalted Sunborn"
+      ]
+    },
+    {
+      "id": "3755-4038-7008",
+      "cards": [
+        {
+          "name": "Badgermole Cub",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Farmstead Gleaner",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elven Chorus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "Farmstead Gleaner"
       ]
     }
   ]
