@@ -216,7 +216,7 @@ fn options_and_saves_shapes() {
     let (st, _, o) = call(r.h.port, "GET", "/api/options", None, None);
     assert_eq!(st, 200);
     assert_eq!((o["lan"].clone(), o["host"].clone(), o["app"].clone()), (json!(false), json!(true), json!(false)));
-    assert_eq!(o["decks"].as_array().unwrap().len(), 8);
+    assert_eq!(o["decks"].as_array().unwrap().len(), 9);
     assert_eq!(o["tiers"].as_array().unwrap().len(), 7);
     assert!(o["images"].is_object());
     let (_, _, s) = call(r.h.port, "GET", "/api/saves", None, None);
@@ -233,7 +233,7 @@ fn a_game_through_the_routes() {
         (
             400,
             Some(
-                "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu"
+                "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu, garth"
             )
         )
     );
@@ -431,7 +431,7 @@ fn lobby_and_join_with_lan() {
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu"
+        "deck: one of ulamog, emet_selch, tymna_esior, scion, thraximundar, karn_reforged, emiel, bontu, garth"
     );
     assert_eq!(join("guest", &code, "karn_reforged")["ok"], true);
     assert_eq!(join("guest", &code, "karn_reforged")["error"], "There is no game waiting for a second player.");

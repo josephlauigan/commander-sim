@@ -1,0 +1,2270 @@
+{
+  "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
+  "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
+  "fetched": "2026-12-14",
+  "deck": "garth",
+  "commanders": [
+    "Garth One-Eye"
+  ],
+  "request_sha256": "08c3e3f7f9825ce1de3e08d412b0df1f2c25a4b869e4215acd18420cd90c6d83",
+  "identity": "WUBRG",
+  "included": [
+    {
+      "id": "335-5141",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8398
+    },
+    {
+      "id": "335-6793",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Flare of Fortitude",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "You have an additional {2}{W}{W} available or control a nontoken white creature that can be sacrificed",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1831
+    },
+    {
+      "id": "1624-3591",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1018
+    }
+  ],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "513-5034--46",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 381446,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1295-3093",
+      "cards": [
+        {
+          "name": "Tainted Pact",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Thassa's Oracle",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "No two cards in library share a name.",
+      "mana": "{1}{U}{U}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 135487,
+      "missing": [
+        "Thassa's Oracle"
+      ]
+    },
+    {
+      "id": "513-3682",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a legendary creature that has a color that matches the mana symbol in the other permanent's mana cost.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 70567,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1170-4761-5034",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 47498,
+      "missing": [
+        "Displacer Kitten"
+      ]
+    },
+    {
+      "id": "542-5034",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 38994,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "553-2856",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mystical Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "{12}{W}{W}{U}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 26874,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "1170-3682-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite mana among colors of legendary creatures and planeswalkers you control",
+        "Near-infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 18780,
+      "missing": [
+        "Displacer Kitten"
+      ]
+    },
+    {
+      "id": "1295-3189",
+      "cards": [
+        {
+          "name": "Doomsday",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Thassa's Oracle",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.\nYou have at least three devotion to blue.",
+      "mana": "{U}{U}{B}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 14925,
+      "missing": [
+        "Thassa's Oracle"
+      ]
+    },
+    {
+      "id": "1170-2585-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 13230,
+      "missing": [
+        "Displacer Kitten"
+      ]
+    },
+    {
+      "id": "3779-6323",
+      "cards": [
+        {
+          "name": "Swords to Plowshares",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Jumbo Cactuar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "Jumbo Cactuar does not have summoning sickness.",
+      "mana": "{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 13070,
+      "missing": [
+        "Jumbo Cactuar"
+      ]
+    },
+    {
+      "id": "542-3682",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one colored legendary creature or planeswalker.\nYou control a nontoken permanent that can be cast using one mana that can be generated by Mox Amber.",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12851,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "553-7164",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Solve the Equation",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{14}{W}{W}{U}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 12377,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "2585-5149",
+      "cards": [
+        {
+          "name": "Power Artifact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Power Artifact attached to Grim Monolith.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10451,
+      "missing": [
+        "Power Artifact"
+      ]
+    },
+    {
+      "id": "553-4105",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Demonic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{13}{W}{W}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 10280,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "2836-3093",
+      "cards": [
+        {
+          "name": "Tainted Pact",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Laboratory Maniac",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "No two cards in library share a name. You have a way to draw a card.",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 9843,
+      "missing": [
+        "Laboratory Maniac"
+      ]
+    },
+    {
+      "id": "542-2585",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "mana": "{2}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8890,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "2585-3430",
+      "cards": [
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nyxbloom Ancient",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8864,
+      "missing": [
+        "Nyxbloom Ancient"
+      ]
+    },
+    {
+      "id": "1211-4603",
+      "cards": [
+        {
+          "name": "Maralen of the Mornsong",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Opposition Agent",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8369,
+      "missing": [
+        "Maralen of the Mornsong"
+      ]
+    },
+    {
+      "id": "553-1827",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Vampiric Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "{12}{W}{W}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 8006,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "3093-3096",
+      "cards": [
+        {
+          "name": "Tainted Pact",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Jace, Wielder of Mysteries",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "No two cards in library share a name.",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 7167,
+      "missing": [
+        "Jace, Wielder of Mysteries"
+      ]
+    },
+    {
+      "id": "3031-3903",
+      "cards": [
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Knowledge Pool",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 6543,
+      "missing": [
+        "Knowledge Pool"
+      ]
+    },
+    {
+      "id": "1211-7271",
+      "cards": [
+        {
+          "name": "Mornsong Aria",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Opposition Agent",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5292,
+      "missing": [
+        "Mornsong Aria"
+      ]
+    },
+    {
+      "id": "2585-2713",
+      "cards": [
+        {
+          "name": "Zirda, the Dawnwaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 4388,
+      "missing": [
+        "Zirda, the Dawnwaker"
+      ]
+    },
+    {
+      "id": "3903-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Knowledge Pool",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4376,
+      "missing": [
+        "Knowledge Pool"
+      ]
+    },
+    {
+      "id": "553-5273",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Diabolic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{14}{W}{W}{B}{B}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 4212,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "553-3591",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{W} each turn",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2785,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "3031-5201",
+      "cards": [
+        {
+          "name": "Uba Mask",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2621,
+      "missing": [
+        "Uba Mask"
+      ]
+    },
+    {
+      "id": "1725-3031",
+      "cards": [
+        {
+          "name": "Omen Machine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2536,
+      "missing": [
+        "Omen Machine"
+      ]
+    },
+    {
+      "id": "335-4551",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Phyrexian Unlife",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2490,
+      "missing": [
+        "Phyrexian Unlife"
+      ]
+    },
+    {
+      "id": "335-4591",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2486,
+      "missing": [
+        "Platinum Angel"
+      ]
+    },
+    {
+      "id": "2548-5141",
+      "cards": [
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Obliterate",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{8}{R}{R}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2435,
+      "missing": [
+        "Obliterate"
+      ]
+    },
+    {
+      "id": "3765-5141",
+      "cards": [
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Worldfire",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent's life total becomes 1",
+        "Exile all permanents opponents control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{8}{R}{R}{R}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2181,
+      "missing": [
+        "Worldfire"
+      ]
+    },
+    {
+      "id": "249-5141",
+      "cards": [
+        {
+          "name": "Zethi, Arcane Blademaster",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Your life total can't change during your opponents' turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{W} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2157,
+      "missing": [
+        "Zethi, Arcane Blademaster"
+      ]
+    },
+    {
+      "id": "1725-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Omen Machine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2019,
+      "missing": [
+        "Omen Machine"
+      ]
+    },
+    {
+      "id": "1624-2749",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wall of Blood",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1804,
+      "missing": [
+        "Wall of Blood"
+      ]
+    },
+    {
+      "id": "1328-5141",
+      "cards": [
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Spellbinder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Your life total can't change during your opponents' turns"
+      ],
+      "requires": [],
+      "prerequisites": "Spellbinder attached to a creature that can attack this turn and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1509,
+      "missing": [
+        "Spellbinder"
+      ]
+    },
+    {
+      "id": "507-3031",
+      "cards": [
+        {
+          "name": "Possibility Storm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1399,
+      "missing": [
+        "Possibility Storm"
+      ]
+    },
+    {
+      "id": "553-3093",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Tainted Pact",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "NOTE: This combo fails if two of the top six cards of your library share a name.",
+      "mana": "{13}{W}{W}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1368,
+      "missing": [
+        "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "579-2585",
+      "cards": [
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 988,
+      "missing": [
+        "Mana Reflection"
+      ]
+    },
+    {
+      "id": "782-2580-5141",
+      "cards": [
+        {
+          "name": "Lethal Vapors",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Grand Abolisher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Skip all your future turns, causing your opponents to eventually draw from an empty library and lose the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{W}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 974,
+      "missing": [
+        "Lethal Vapors"
+      ]
+    },
+    {
+      "id": "3591-7792",
+      "cards": [
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cool but Rude",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 900,
+      "missing": [
+        "Cool but Rude"
+      ]
+    },
+    {
+      "id": "74-2585",
+      "cards": [
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 883,
+      "missing": [
+        "The Enigma Jewel // Locus of Enlightenment"
+      ]
+    },
+    {
+      "id": "13-1624",
+      "cards": [
+        {
+          "name": "Selenia, Dark Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have an odd life total.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 849,
+      "missing": [
+        "Selenia, Dark Angel"
+      ]
+    },
+    {
+      "id": "1624-2358",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Celebrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 821,
+      "missing": [
+        "Blood Celebrant"
+      ]
+    },
+    {
+      "id": "70-5141",
+      "cards": [
+        {
+          "name": "Balancing Act",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{W}{W}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 808,
+      "missing": [
+        "Balancing Act"
+      ]
+    },
+    {
+      "id": "3031-5345",
+      "cards": [
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Urabrask, Heretic Praetor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 787,
+      "missing": [
+        "Urabrask, Heretic Praetor"
+      ]
+    },
+    {
+      "id": "2057-3591",
+      "cards": [
+        {
+          "name": "Ashiok, Wicked Manipulator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Necropotence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 730,
+      "missing": [
+        "Ashiok, Wicked Manipulator"
+      ]
+    },
+    {
+      "id": "1624-2852",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doom Whisperer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have an odd life total.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 691,
+      "missing": [
+        "Doom Whisperer"
+      ]
+    },
+    {
+      "id": "4274-5141",
+      "cards": [
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Apocalypse",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Exile all permanents opponents control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{R}{R}{R}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 635,
+      "missing": [
+        "Apocalypse"
+      ]
+    },
+    {
+      "id": "507-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Possibility Storm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 467,
+      "missing": [
+        "Possibility Storm"
+      ]
+    },
+    {
+      "id": "202-335",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lich",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 439,
+      "missing": [
+        "Lich"
+      ]
+    },
+    {
+      "id": "335-479",
+      "cards": [
+        {
+          "name": "Triskaidekaphile",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "NOTE: This combo could result in you losing the game, please exercise caution while using it.",
+      "mana": "{3}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 392,
+      "missing": [
+        "Triskaidekaphile"
+      ]
+    },
+    {
+      "id": "335-3629",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cloudsteel Kirin",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "Cloudsteel Kirin attached to a creature you control.",
+      "mana": "{3}{B}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 385,
+      "missing": [
+        "Cloudsteel Kirin"
+      ]
+    },
+    {
+      "id": "3031-4398",
+      "cards": [
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eye of the Storm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 380,
+      "missing": [
+        "Eye of the Storm"
+      ]
+    },
+    {
+      "id": "335-3333",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Platinum Emperion",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 369,
+      "missing": [
+        "Platinum Emperion"
+      ]
+    },
+    {
+      "id": "335-739",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Gideon of the Trials",
+          "zones": [
+            "H",
+            "B",
+            "C",
+            "E",
+            "G",
+            "L"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "You have Gideon of the Trials' emblem.\nYou control a Gideon planeswalker.",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 363,
+      "missing": [
+        "Gideon of the Trials"
+      ]
+    },
+    {
+      "id": "1624-2927",
+      "cards": [
+        {
+          "name": "Plunge into Darkness",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 295,
+      "missing": [
+        "Plunge into Darkness"
+      ]
+    },
+    {
+      "id": "845-3031",
+      "cards": [
+        {
+          "name": "Drannith Magistrate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shared Fate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 222,
+      "missing": [
+        "Shared Fate"
+      ]
+    },
+    {
+      "id": "335-4695",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Soul Echo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 197,
+      "missing": [
+        "Soul Echo"
+      ]
+    },
+    {
+      "id": "1624-2935",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ethereal Champion",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 193,
+      "missing": [
+        "Ethereal Champion"
+      ]
+    },
+    {
+      "id": "1211-1371-3189",
+      "cards": [
+        {
+          "name": "Opposition Agent",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hive Mind",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doomsday",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Exile each opponent's library",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 152,
+      "missing": [
+        "Hive Mind"
+      ]
+    },
+    {
+      "id": "335-6532",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Perch Protection",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{W}{W}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 100,
+      "missing": [
+        "Perch Protection"
+      ]
+    },
+    {
+      "id": "1624-1745",
+      "cards": [
+        {
+          "name": "Lord of the Forsaken",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 32,
+      "missing": [
+        "Lord of the Forsaken"
+      ]
+    },
+    {
+      "id": "1624-1927-3754",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Soulgorger Orgg",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Vedalken Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5,
+      "missing": [
+        "Soulgorger Orgg"
+      ]
+    },
+    {
+      "id": "1624-1860-7439",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yavimaya Bloomsage // Channel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emergence Zone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Yavimaya Bloomsage is prepared.",
+      "mana": "{1}{G}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Yavimaya Bloomsage // Channel"
+      ]
+    },
+    {
+      "id": "1624-1927-7439",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yavimaya Bloomsage // Channel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vedalken Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Yavimaya Bloomsage is prepared.",
+      "mana": "{G}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Yavimaya Bloomsage // Channel"
+      ]
+    },
+    {
+      "id": "1624-4761-7439",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yavimaya Bloomsage // Channel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Yavimaya Bloomsage is prepared.",
+      "mana": "{G}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Yavimaya Bloomsage // Channel"
+      ]
+    },
+    {
+      "id": "513--62",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Permanent castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1172-1624-1860",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Channel",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Emergence Zone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{G}{G}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Channel"
+      ]
+    },
+    {
+      "id": "1172-1624-1927",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Channel",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Vedalken Orrery",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}{G}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Channel"
+      ]
+    },
+    {
+      "id": "1066-1624-7439",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yavimaya Bloomsage // Channel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Borne Upon a Wind",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "Yavimaya Bloomsage is prepared.",
+      "mana": "{1}{U}{G}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Yavimaya Bloomsage // Channel"
+      ]
+    },
+    {
+      "id": "1066-1172-1624",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Channel",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Borne Upon a Wind",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}{G}{G}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Channel"
+      ]
+    },
+    {
+      "id": "1172-1624-4761",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Channel",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}{G}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Channel"
+      ]
+    }
+  ]
+}

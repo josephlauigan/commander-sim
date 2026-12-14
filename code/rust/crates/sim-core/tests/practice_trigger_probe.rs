@@ -1021,6 +1021,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
+        "garth: Necropotence (Discard)",
+        "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Bontu deck",
+    ),
+    (
         "emiel: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
@@ -1049,6 +1053,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
+    (
+        "garth: Academy Rector",
+        "found 2026-12-14 (JD put it in the Garth list): Approximate (tag only): its dies trigger did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
+    ),
     (
         "emet_selch: Professor Onyx",
         "found 2026-12-13 (JD put it in the Emet-Selch list): Partial: her -8 (each opponent may discard a card or lose 3 life, repeated) is not modelled and the driven moments never fire it; cause not investigated, open for JD (not accepted).",

@@ -1,0 +1,377 @@
+# Garth One-Eye — Doomsday into Near-Death Experience (five colours, Bracket 4)
+
+A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a five-card pile, and wins at its own upkeep with Near-Death Experience while Teferi's Protection holds its life total at exactly 1. Garth One-Eye is the commander: a Black Lotus copy pays for the white, and Regrowth, Terror and Disenchant are instant-speed answers from the command zone.
+
+---
+
+## At a glance
+
+> - **Commander:** Garth One-Eye ({W}{U}{B}{R}{G}, 5/5). *{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy.*
+> - **Bracket:** 4. Seventeen Game Changers, many tutors, no extra turns, no mass land destruction.
+> - **The engine:** Necropotence (pays life for cards and sets life to exactly 1 at instant speed) plus Doomsday (five chosen cards on top of the library, half your life lost).
+> - **The win:** Near-Death Experience. *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* It is checked when your upkeep begins and again when the trigger resolves.
+> - **The lock:** Teferi's Protection holds your life total until your next turn. Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler stop opponents' responses.
+> - ⚠️ **Weak to:**
+>   - life gain, damage or a second effect in your upkeep while Teferi's Protection has ended (answer: Flare of Fortitude, a static lock);
+>   - removal on Necropotence before Doomsday resolves (no card delivers the pile);
+>   - a counterspell on Teferi's Protection after you are at 1 life (pay down only behind Silence or a static lock);
+>   - a library of five or fewer cards: every draw spell kills you once Necropotence has taken the pile;
+  - a symmetrical draw or wheel on an opponent's turn after the pay-down: your library is empty, so you lose (see "The combo turn").
+
+---
+
+## Strategy
+
+### The commander
+
+**Garth One-Eye** ({W}{U}{B}{R}{G}, 5/5, legendary Human Wizard). Each name can be used once per Garth. A copy that is not cast ceases to exist and the name is used up.
+
+- **Black Lotus copy:** {0}, sacrifice: three mana of one colour. Make it at the last opponent's end step before the combo turn; it stays on the battlefield as a token until used. Three {W} pays for Near-Death Experience's {W}{W}{W}.
+- **Regrowth copy:** returns a countered Doomsday, Near-Death Experience or Teferi's Protection to hand.
+- **Terror and Disenchant copies:** instant answers to a hate piece or a lifegain creature.
+- **Braingeyser copy ({X}{U}{U}):** a backup way to draw the pile if Necropotence is gone.
+- **Shivan Dragon:** not used.
+- **Garth is an accelerator, not a dependency.** Without him the one-turn line costs about 11 mana instead of about 8.
+- **He is a card the combo can lose:** he needs one full round untapped before his ability works. Mother of Runes, Veil of Summer, Force of Negation and the other counters protect him.
+- **The command zone is safe from Doomsday.** Recasting Garth costs {2} more each time and starts a new round of summoning sickness; a new Garth has a fresh list of six names.
+
+### The packages
+
+- **Win and engine (6):** Near-Death Experience, Teferi's Protection, Doomsday, Necropotence, Ad Nauseam, Snuff Out.
+  - **Necropotence** is required: it is the only card that sets life to exactly 1 at instant speed for any amount, and it draws the pile for life, not mana.
+  - **Snuff Out** ({3}{B}, or 4 life with a Swamp) is a 5-to-1 dial and a free removal spell.
+  - **Ad Nauseam** is the first cut when room is needed.
+- **Protection spells (6):** Silence, Orim's Chant, Veil of Summer, Flare of Fortitude, Borne Upon a Wind, Teferi, Time Raveler.
+  - **Flare of Fortitude** ({2}{W}{W}, or sacrifice a nontoken white creature; Garth is white): until end of turn your life total can't change. It covers the upkeep trigger.
+  - **Borne Upon a Wind** gives every spell flash this turn, so it lets you cast Doomsday and Near-Death Experience at instant speed. **Teferi, Time Raveler**'s +1 gives flash to sorceries only, so it covers Doomsday but not Near-Death Experience (an enchantment).
+- **Counterspells (5):** Force of Will, Mana Drain, Pact of Negation, Force of Negation, Swan Song.
+  - Force of Will's alternative cost is 1 life: never at 1 life, and impossible while Teferi's Protection locks your life.
+  - Pact of Negation only on the combo turn: its upkeep trigger resolves under Near-Death Experience's.
+- **Tutors (17):**
+  - **Any card to hand:** Demonic Tutor, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition, Gifts Ungiven.
+  - **To the top of the library:** Vampiric Tutor, Imperial Seal, Mystical Tutor (instants and sorceries), Worldly Tutor (creatures), Enlightened Tutor (artifact or enchantment), Lim-Dûl's Vault (resets the top five).
+  - **Enchantments and instants:** Idyllic Tutor (an enchantment: Necropotence), Solve the Equation (an instant or sorcery: Doomsday, Teferi's Protection, Silence, Borne Upon a Wind), Merchant Scroll (a blue instant).
+  - **Targets, in order:** Necropotence, Doomsday, then a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler). Near-Death Experience and Teferi's Protection come from the pile.
+- **Draw (5):** Brainstorm, Ponder, Preordain, Sign in Blood, Night's Whisper. Brainstorm is a second pile-drawer on an instant-speed turn.
+- **Mana (13):** Sol Ring, Grim Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Cabal Ritual, Arcane Signet, Fellwar Stone, Mind Stone, Chromatic Lantern, Coalition Relic, Mox Amber (live while Garth is out).
+- **Flash source (1):** Vedalken Orrery (makes no mana).
+- **Creatures (7):** Hexing Squelcher, Grand Abolisher, Voice of Victory, Mother of Runes, Imperial Recruiter, Academy Rector, Ranger-Captain of Eos.
+  - **Grand Abolisher** is the best lock: no spells and no artifact, creature or enchantment abilities from opponents during your turn.
+  - **Hexing Squelcher** makes your spells uncounterable. It is the fourth or fifth protection piece, never a pile card.
+  - **Academy Rector:** when it dies, exile it and put an enchantment (Necropotence or Near-Death Experience) onto the battlefield.
+  - **Imperial Recruiter** (a creature with power 2 or less) finds Grand Abolisher, Voice of Victory or Mother of Runes. **Ranger-Captain of Eos** finds only a creature with mana value 1 or less, so Mother of Runes; its own ability (sacrifice it: opponents can't cast noncreature spells this turn) is a fourth Silence-like piece.
+- **Interaction (4):** Swords to Plowshares, Path to Exile, Toxic Deluge, Vindicate. Toxic Deluge also kills your own lock creatures and Garth at X of 5 or more.
+- **Hate and disruption (4):** Drannith Magistrate, Aven Mindcensor, Opposition Agent, Duress.
+  - **Duress** ({B}, sorcery): see an opponent's hand and take a noncreature, nonland card. Cast it before going, to learn whether a counterspell, removal or life-gain answer is waiting.
+- **Recovery (1):** Yawgmoth's Will.
+
+### How the deck wins
+
+The whole deck is one idea: **be at exactly 1 life when your next upkeep starts, with Near-Death Experience on the battlefield.** Everything else is there to make that happen in one turn without anyone stopping it.
+
+- **Near-Death Experience** says: at the beginning of your upkeep, if you have exactly 1 life, you win the game.
+- **Doomsday** finds the five cards that do the job and puts them on top of the library, in order. It also halves your life, rounded up.
+- **Necropotence** turns life into cards (pay 1 life: exile the top card face down, and it goes to your hand at the next end step). It is also how you pay down to exactly 1, because you can pay any amount at instant speed.
+- **Teferi's Protection** freezes your life total, so once you are at 1 nobody can change it, and it phases your permanents out so removal cannot touch them.
+- **Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler** stop opponents from responding while you do all of this.
+- **Life arithmetic:** Doomsday leaves you on half your life. Taking four cards with Necropotence costs 4 more, so you need at least 10 life when you cast Doomsday, and 12 to stay above 1 until Teferi's Protection is on the stack (from 10 or 11 the four main-phase payments already leave you at exactly 1). From 40: Doomsday leaves 20, four Necropotence cards leave 16, then you pay 15 more to reach 1.
+- **If the combo is not ready,** the deck has no real clock. Hexing Squelcher, Grand Abolisher and Voice of Victory are bodies, not a plan.
+
+### Game plan
+
+- **Turns 1-2:** a rock or ritual and a cantrip or tutor; Mother of Runes if you have it.
+- **Turns 3-4:** Necropotence, or tutor for it. Cast a static lock (Grand Abolisher) a turn early.
+- **Turns 4-5:** Garth if the table is not hunting him; keep a counterspell up. Garth needs a full turn untapped before his ability works.
+- **Then:** wait for the combo turn below. It needs Doomsday, so keep tutoring until you have it and the setup is in place.
+
+### The combo turn
+
+**What must already be true (the setup):**
+- Necropotence is on the battlefield.
+- Garth is untapped and no longer summoning sick.
+- You have at least 12 life. Doomsday leaves you on half and the four main-phase Necropotence payments cost 4 more, so from 12 you reach 2 and pay the last point under Teferi's Protection. From 10 or 11 you would sit at exactly 1 before Teferi's Protection is on the stack.
+- You can stop opponents from responding: Grand Abolisher or Voice of Victory on the battlefield, or Silence in hand.
+- You have a way to cast an enchantment at instant speed in your end step: Emergence Zone, Vedalken Orrery on the battlefield, or Borne Upon a Wind cast earlier in the turn. Necropotence's cards only reach your hand at the end step, and Near-Death Experience is an enchantment, so without flash it cannot be cast in time.
+- Garth's Black Lotus copy is made and left on the battlefield before the end step; it later pays {W}{W}{W} for Near-Death Experience. The best time is the last opponent's end step before your turn, but your own main phase works too. Garth must have been under your control since your last turn began to tap, so he has to arrive a turn or more earlier.
+
+**The pile Doomsday builds, top to bottom:**
+- Near-Death Experience
+- Teferi's Protection
+- Dark Ritual
+- Flare of Fortitude
+- a fifth card of your choice (Doomsday must pick five). It is not needed for the win: your first payment in step 4 exiles it.
+
+**Steps, in order:**
+1. **Main phase:** if you have no static lock, cast Silence. Then cast Doomsday ({B}{B}{B}) and name the five-card pile above.
+2. **Still in your main phase:** activate Necropotence four times (each activation costs 1 life and exiles the top card face down). That takes the top four cards, which go to your hand at the beginning of your end step. One card is left in your library.
+3. **Your end step:** the four cards arrive in your hand. Cast Dark Ritual for mana, crack Emergence Zone (or use your other flash source) so you can cast spells as though they had flash, then cast Near-Death Experience. The Black Lotus copy pays {W}{W}{W} and the Ritual pays the other {2}.
+4. **Still in your end step:** cast Teferi's Protection and hold priority, so it stays on the stack. Now activate Necropotence over and over, one activation per life point, until you are at exactly 1 life. The cost of Necropotence is only "pay 1 life", so you do not need a card to exile: your first activation exiles the last card in your library, and every activation after that exiles nothing and just costs 1 life. From 16 life that is 15 activations. Your life is at 1 the moment you pay the last one. Then pass priority and let Teferi's Protection resolve: your life is frozen at 1 and your permanents phase out until your next turn.
+5. **Your next upkeep:** your permanents phase back in and Near-Death Experience triggers. Teferi's Protection has just ended, so an opponent could change your life total in response. Cast Flare of Fortitude with the trigger on the stack (life cannot change this turn), paying by sacrificing Garth if you are short of mana. Near-Death Experience resolves and you win.
+
+**Rules that keep it safe:**
+- Cast Near-Death Experience before Teferi's Protection resolves, so it phases out with your other permanents and is safe through the opponents' turns. Cast afterwards it stays on the battlefield, open to enchantment removal for a full round.
+- Do not pay down to 1 until Teferi's Protection is on the stack, and only behind Silence or a static lock.
+
+**Mana you need untapped when your turn starts.** Your mana empties between your main phase and your end step, so each half is paid from its own lands and rocks.
+- **Main phase, 4 mana:** Silence {W} and Doomsday {B}{B}{B}. With a static lock out instead of Silence, 3 mana.
+- **End step, 4 mana from lands:**
+  - Dark Ritual costs {B} and adds {B}{B}{B}. Pay the {B} from a land; one of the three Ritual mana pays Emergence Zone's {1}, and the other two pay the {2} of Near-Death Experience.
+  - Near-Death Experience {2}{W}{W}{W}: the Black Lotus copy pays {W}{W}{W}.
+  - Teferi's Protection {2}{W}: 3 more mana from lands, one of them white.
+- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2.
+- **Colours:** 4 black (Doomsday and the Ritual), 2 white (Silence and Teferi's Protection) and 2 of any colour.
+- **Without the Black Lotus copy:** {W}{W}{W} comes from lands too, so 11 mana (10 with a static lock).
+- **Upkeep:** Flare of Fortitude costs no mana when you sacrifice Garth for it.
+
+**Without a flash source:** Near-Death Experience cannot be cast in the end step, because Necropotence's cards only reach your hand then. The workable line is Brainstorm after Doomsday: it draws the top three (Near-Death Experience, Teferi's Protection, Dark Ritual) and you put two other cards from your hand back. That needs two spare cards in hand, and uses about 8 mana from lands and rocks with Silence (Silence 1, Doomsday 3, Brainstorm 1, Near-Death Experience 5, Teferi's Protection 3, less the Black Lotus copy's 3 and Dark Ritual's net 2). Cast Near-Death Experience, then Teferi's Protection, in your main phase and pay down as in step 6. Hold the combo until a flash source is out when you can.
+
+### Stack order of the combo turn
+
+The stack resolves last in, first out (rule 405.5). Costs, including life, are paid when you cast or activate, not when the thing resolves (rules 601.2h and 602.2). Mana abilities (Black Lotus, lands) never use the stack (rule 605.3b). The list of each step shows what is on the stack, top first.
+
+**Before your turn: the last opponent's end step**
+1. Tap Garth and choose Black Lotus. Stack: Garth's ability. When it resolves it creates the copy and you cast it right then, even though an artifact is not normally castable at that time (Gatherer ruling for Garth One-Eye, rule 608.2g). Stack: the Black Lotus copy as a spell; when it resolves it is a permanent. Keep it; do not sacrifice it yet.
+2. At your upkeep Garth must be on the battlefield (a phased-out Garth phases back in first). Flare of Fortitude's sacrifice does not need him untapped.
+
+**Your main phase**
+1. Cast Silence ({W}) unless a static lock is already out. Stack: Silence. This is the last moment an opponent can cast a spell in response (a counterspell on Silence). It resolves: opponents cannot cast spells this turn. They can still activate abilities.
+2. Cast Doomsday ({B}{B}{B}). Stack: Doomsday. It resolves: choose the five cards and their order, the rest are exiled, you lose half your life rounded up.
+3. Activate Necropotence four times, paying 1 life each time. Stack, top first: activation 4, 3, 2, 1. Each resolves in turn and exiles the card that is then on top, face down, so the order is Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude. Each also sets up a delayed trigger for the beginning of your next end step, which is this turn's.
+
+**Your end step**
+1. The step begins and the four delayed triggers go on the stack before anyone gets priority (rule 603.3). Stack, top first: the four triggers. They resolve one by one and each moves its card from exile to your hand. You cannot cast a card until its trigger has resolved. The stack is empty again after the fourth.
+2. Cast Dark Ritual ({B} from a land). Stack: Dark Ritual. It resolves: {B}{B}{B} in your mana pool. Mana empties only when the step ends (rule 500.4), so use it before you pass priority with an empty stack.
+3. Activate Emergence Zone: pay {1} from the Ritual mana, tap it and sacrifice it. Stack: its ability. It resolves: you may cast spells this turn as though they had flash. It must resolve before the next action.
+4. Cast Near-Death Experience ({2}{W}{W}{W}). Sacrifice the Black Lotus copy for {W}{W}{W} (a mana ability, no stack) and pay the {2} with the two remaining Ritual mana. Stack: Near-Death Experience. It resolves and enters the battlefield. Do this before the next action.
+5. Cast Teferi's Protection ({2}{W}) from your three remaining lands. Stack: Teferi's Protection. Do not pass priority.
+6. Still holding priority, activate Necropotence once for each point of life above 1 (15 times from 16 life). Stack, top first: the activations, then Teferi's Protection at the bottom. Each activation's life cost is paid immediately, so your life is exactly 1 before any opponent receives priority. You must finish this before Teferi's Protection resolves: while your life total cannot change you cannot pay life (rule 119.8; Gatherer ruling: "You can't pay a cost that includes the payment of any amount of life other than 0 life").
+7. Pass priority. Opponents cannot cast spells (Silence). All pass and the stack resolves from the top: the first activation exiles your last library card, the others exile nothing (rules 101.3 and 609.3), then Teferi's Protection resolves: your life is fixed at 1, you have protection from everything, and your permanents phase out. The step ends.
+
+**Opponents' turns**
+- Your permanents are phased out and treated as though they do not exist (rule 702.26b). Nothing can target them, and nothing can change your life total.
+- You can still lose to a symmetrical draw: your library is empty after the pay-down, so an opponent's Wheel of Fortune, Windfall or "each player draws" effect makes you draw from an empty library, and you lose (rules 104.3c and 704.5b). A symmetrical discard can take Flare of Fortitude out of your hand before the upkeep.
+
+**Your next turn**
+1. Untap step: your permanents phase in before you untap (rules 502.1 and 702.26a), so Necropotence is back and skips your draw step (rule 614.10). "Until your next turn" is assumed to end as your turn begins, before upkeep. The plan does not rely on the lock holding in your upkeep.
+2. Upkeep begins. Near-Death Experience triggers, because you have exactly 1 life as the upkeep begins (Gatherer ruling), and goes on the stack before you get priority (rule 603.3). Stack: the Near-Death Experience trigger. You receive priority first (rule 117.3a).
+3. Cast Flare of Fortitude by sacrificing Garth (a nontoken white creature). Stack, top first: Flare of Fortitude, then the trigger. Flare resolves: until end of turn your life total cannot change. Then the trigger resolves: it checks again that you have exactly 1 life (rule 603.4) and you win.
+4. The one gap: an opponent can respond to Flare of Fortitude with a spell or ability that changes your life total, since Silence ended with your last turn. A response that resolves before Flare does can make the trigger do nothing.
+
+### Mulligans
+
+- ✅ **Keep:** a tutor or two and a land base with {B}, a rock or ritual, and no more than one expensive spell.
+- ❌ **Ship:** no black source; a hand of Near-Death Experience and Teferi's Protection with no Doomsday or tutor; four or more cards that need {W}{W}{W}.
+
+### What to tutor for
+
+- **Necropotence first**, then **Doomsday**, then a **static lock**; a **flash source** (Enlightened Tutor finds Vedalken Orrery, Mystical Tutor finds Borne Upon a Wind).
+- **Beseech the Mirror** bargained with the Black Lotus token or Lotus Petal casts Doomsday or Necropotence for free.
+- After Doomsday the library holds five cards or fewer. Never cast a top-of-library tutor then (Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Lim-Dûl's Vault): each shuffles the library, which scrambles the pile, and the pay-down can then exile Near-Death Experience or Teferi's Protection. Intuition and Gifts Ungiven put pile cards in the graveyard.
+
+### Life rules
+
+- **At exactly 1 life, never cast:** Ad Nauseam, Night's Whisper, Sign in Blood on yourself, Vampiric Tutor, Imperial Seal, Grim Tutor, Snuff Out for 4 life, Toxic Deluge above X of 0. Never crack a fetch, pay for a shock, or pay Force of Will's life.
+- **Cards that kill you from an empty library:** the cantrips and every draw spell, Mind Stone's draw, Borne Upon a Wind and Teferi's -3. Cast Borne Upon a Wind before Doomsday.
+- **Pay down only with Teferi's Protection on the stack** and only behind Silence or a static lock.
+- **Cast Near-Death Experience before Teferi's Protection resolves.** Teferi's Protection then phases it out with your other permanents, so removal can't touch it.
+- **Opponents' Swords to Plowshares on your creature** gives you life and breaks the win. A static lock stops it.
+
+### Protecting the combo
+
+- **Cheapest near-airtight package:** Grand Abolisher on the battlefield a turn early, Flare of Fortitude for the upkeep, Silence in hand as a backup. Grand Abolisher is the strongest cover: it also stops opponents' activated abilities of artifacts, creatures and enchantments (a pinger, Walking Ballista) while you sit at 1 life. Silence and Voice of Victory stop spells only.
+- **Still open:** land abilities, triggered abilities and a counter aimed at Near-Death Experience's trigger.
+- **If Garth dies:** recast him for {2} more, or use the 11-mana line without the Lotus.
+
+### Common mistakes
+
+1. Paying life down before Silence or a static lock has resolved.
+2. Casting Teferi's Protection before Near-Death Experience.
+3. Drawing a card after Doomsday (your library is five cards or fewer, and an empty library loses the game at the next draw).
+4. Casting a draw spell after Doomsday.
+5. Tapping Garth for something else the turn before the combo.
+
+---
+
+## Mana
+
+30 land slots: Emergence Zone, Command Tower, Reflecting Pool, Urborg, Tomb of Yawgmoth, four fetchlands, eight shocklands, five tri-lands and nine basics (3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest). Thirteen mana rocks, Moxen and rituals, and Garth's Black Lotus copy, back them. Vedalken Orrery makes no mana; it is a flash source.
+
+- **Colours:** five. White is the hardest: Near-Death Experience needs {W}{W}{W}, so the Black Lotus copy and the white-producing lands matter. Black needs {B}{B}{B} for Doomsday.
+- **Fixing:** Command Tower and Reflecting Pool for any colour; the fetchlands (Marsh Flats, Flooded Strand, Misty Rainforest, Scalding Tarn) and the eight shocklands (Godless Shrine, Watery Grave, Hallowed Fountain, Sacred Foundry, Blood Crypt, Breeding Pool, Overgrown Tomb, Temple Garden) find two colours each; the five tri-lands (Savai, Indatha, Raugrin and Zagoth Triomes, Raffine's Tower) enter tapped.
+- **Life:** fetchlands and shocklands cost life. Use them before Doomsday, never at exactly 1 life.
+- **Emergence Zone** ({T}: {C}; {1}, {T}, sacrifice: you may cast spells this turn as though they had flash) is the main flash source for the combo turn, with Vedalken Orrery and Borne Upon a Wind.
+- **Urborg, Tomb of Yawgmoth** makes every land a Swamp, which fixes {B}{B}{B} for Doomsday.
+- **Left out because they cost or gain life without a choice:** Mana Vault, the Talisman cycle, painlands, Mana Confluence, City of Brass, Phyrexian Arena, Bitterblossom, Dark Confidant, Infernal Contract, Sylvan Library (it never triggers under Necropotence) and any lifelink commander. Banned: Jeweled Lotus, Tolarian Academy, Mana Crypt, Dockside Extortionist.
+
+---
+
+## Bracket and Rule 0
+
+Bracket 4. Tell the table before the game:
+
+- **Seventeen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond, Drannith Magistrate, Opposition Agent.
+- **Seventeen tutors** (see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **Commander Spellbook lists three included combos for this deck:**
+  - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).
+  - Ad Nauseam with Teferi's Protection, and Ad Nauseam with Flare of Fortitude: infinite card draw. They are not a win by themselves: they draw your whole library. Do not cast Ad Nauseam while your life is locked unless you mean to do that.
+- **No extra turns, no mass land destruction.** One win line: Doomsday, Necropotence, Teferi's Protection and Near-Death Experience. Say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life.
+
+---
+
+## Rules reference
+
+The rules and card text the combo turn relies on. Rule numbers are from the Magic Comprehensive Rules (mtg-rules.vercel.app, chapter by number); card rulings are from Gatherer (gatherer.wizards.com). Quotes marked "excerpt" are the opening words of a longer rule.
+
+**Card text**
+- **Necropotence:** "Skip your draw step." "Pay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step."
+- **Doomsday:** "Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up."
+- **Teferi's Protection:** "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out." Ruling: "You can't pay a cost that includes the payment of any amount of life other than 0 life." The exact moment "until your next turn" ends is not relied on.
+- **Near-Death Experience:** "At the beginning of your upkeep, if you have exactly 1 life, you win the game." Ruling: it triggers only if you have exactly 1 life as your upkeep begins, and does nothing if your life is not 1 when it resolves.
+- **Garth One-Eye:** "{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy." Ruling: you cast the copy as the ability resolves, which may not be a time that you could normally cast that card.
+- **Black Lotus:** "{T}, Sacrifice this artifact: Add three mana of any one color." The card is banned in Commander; Garth's copy is a copy of the card made by his ability.
+- **Flare of Fortitude:** "You may sacrifice a nontoken white creature rather than pay this spell's mana cost. Until end of turn, your life total can't change, and permanents you control gain hexproof and indestructible."
+- **Emergence Zone:** "{T}: Add {C}." "{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash."
+- **Silence:** "Your opponents can't cast spells this turn."
+- **Dark Ritual:** "Add {B}{B}{B}."
+
+**Rules**
+- **101.3:** "Any part of an instruction that's impossible to perform is ignored." This is why Necropotence's exile does nothing on an empty library.
+- **609.3:** "If an effect attempts to do something impossible, it does only as much as possible."
+- **119.4 (excerpt):** "the player may do so only if their life total is greater than or equal to the amount of the payment." Paying life depends on your life total, not on the cards in your library.
+- **119.8 (excerpt):** a cost that involves paying life can't be paid when a player's life can't change. This is why every payment comes before Teferi's Protection resolves.
+- **405.5 (excerpt):** when all players pass in succession, the top (last-added) spell or ability on the stack resolves.
+- **117.3a, 117.3b, 117.3c (excerpts):** the active player receives priority at the beginning of most steps, and after a spell or ability (other than a mana ability) resolves; a player who casts a spell or activates an ability receives priority afterward, so you may keep acting.
+- **601.2h:** "The player pays the total cost in any order. Partial payments are not allowed. Unpayable costs can't be paid." Activated abilities follow the same steps (602.2, 602.2b).
+- **605.3b (excerpt):** "An activated mana ability doesn't go on the stack, so it can't be targeted, countered, or otherwise responded to."
+- **500.4:** "When a step or phase ends, any unused mana left in a player's mana pool empties."
+- **603.3 and 603.3b (excerpts):** once an ability has triggered, its controller puts it on the stack the next time a player would receive priority.
+- **603.4 (excerpt):** an intervening "if" clause is checked when the trigger event occurs; if it is not true then, the ability does nothing. It is checked again on resolution.
+- **603.7 (excerpt):** "An effect may create a delayed triggered ability that can do something at a later time." This is Necropotence's return of the card to your hand.
+- **608.2g (excerpt):** when you cast a spell as part of an ability resolving, you follow the casting steps in 601.2a-i, and no player receives priority after it is cast. The costs are still paid.
+- **614.10 (excerpt):** an effect that causes a player to skip a step is a replacement effect. This is Necropotence skipping your draw step.
+- **702.26a, 702.26b (excerpts):** phasing is a static ability that modifies the untap step; a permanent that phases out is treated as though it does not exist. 502.1: permanents phased out phase in at the start of the untap step, before you untap.
+- **702.8a (excerpt):** flash means you may cast the card any time you could cast an instant.
+- **704.5a, 704.5b and 104.3c (excerpts):** a player with 0 or less life loses the game (704.5a); a player who tried to draw from an empty library loses (704.5b); a player required to draw more cards than are left in their library loses the next time a player would receive priority (104.3c).
+
+---
+
+## Decklist by type (100)
+
+**Commander (1).** Garth One-Eye
+
+**Lands (30).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Reflecting Pool, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg Tomb of Yawgmoth, Watery Grave, Zagoth Triome, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
+
+**Creatures (10).** Academy Rector, Aven Mindcensor, Drannith Magistrate, Grand Abolisher, Hexing Squelcher, Imperial Recruiter, Mother of Runes, Opposition Agent, Ranger-Captain of Eos, Voice of Victory
+
+**Planeswalkers (1).** Teferi Time Raveler
+
+**Artifacts (12).** Arcane Signet, Chromatic Lantern, Chrome Mox, Coalition Relic, Fellwar Stone, Grim Monolith, Lotus Petal, Mind Stone, Mox Amber, Mox Diamond, Sol Ring, Vedalken Orrery
+
+**Enchantments (2).** Near-Death Experience, Necropotence
+
+**Instants (26).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Cabal Ritual, Dark Ritual, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Gifts Ungiven, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Veil of Summer, Worldly Tutor
+
+**Sorceries (18).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Merchant Scroll, Night's Whisper, Ponder, Preordain, Sign in Blood, Solve the Equation, Toxic Deluge, Vindicate, Yawgmoth's Will
+
+---
+
+## Import list (100)
+
+```
+1 Academy Rector
+1 Ad Nauseam
+1 Arcane Signet
+1 Aven Mindcensor
+1 Beseech the Mirror
+1 Blood Crypt
+1 Borne Upon a Wind
+1 Brainstorm
+1 Breeding Pool
+1 Cabal Ritual
+1 Chromatic Lantern
+1 Chrome Mox
+1 Coalition Relic
+1 Command Tower
+1 Dark Ritual
+1 Demonic Tutor
+1 Diabolic Intent
+1 Diabolic Tutor
+1 Doomsday
+1 Drannith Magistrate
+1 Duress
+1 Emergence Zone
+1 Enlightened Tutor
+1 Fellwar Stone
+1 Flare of Fortitude
+1 Flooded Strand
+1 Force of Negation
+1 Force of Will
+1 Garth One-Eye
+1 Gifts Ungiven
+1 Godless Shrine
+1 Grand Abolisher
+1 Grim Monolith
+1 Grim Tutor
+1 Hallowed Fountain
+1 Hexing Squelcher
+1 Idyllic Tutor
+1 Imperial Recruiter
+1 Imperial Seal
+1 Indatha Triome
+1 Intuition
+1 Lim-Dûl's Vault
+1 Lotus Petal
+1 Mana Drain
+1 Marsh Flats
+1 Merchant Scroll
+1 Mind Stone
+1 Misty Rainforest
+1 Mother of Runes
+1 Mox Amber
+1 Mox Diamond
+1 Mystical Tutor
+1 Near-Death Experience
+1 Necropotence
+1 Night's Whisper
+1 Opposition Agent
+1 Orim's Chant
+1 Overgrown Tomb
+1 Pact of Negation
+1 Path to Exile
+1 Ponder
+1 Preordain
+1 Raffine's Tower
+1 Ranger-Captain of Eos
+1 Raugrin Triome
+1 Reflecting Pool
+1 Sacred Foundry
+1 Savai Triome
+1 Scalding Tarn
+1 Sign in Blood
+1 Silence
+1 Snuff Out
+1 Sol Ring
+1 Solve the Equation
+1 Swan Song
+1 Swords to Plowshares
+1 Tainted Pact
+1 Teferi's Protection
+1 Teferi, Time Raveler
+1 Temple Garden
+1 Toxic Deluge
+1 Urborg, Tomb of Yawgmoth
+1 Vampiric Tutor
+1 Vedalken Orrery
+1 Veil of Summer
+1 Vindicate
+1 Voice of Victory
+1 Watery Grave
+1 Worldly Tutor
+1 Yawgmoth's Will
+1 Zagoth Triome
+1 Forest
+2 Island
+1 Mountain
+3 Plains
+2 Swamp
+```

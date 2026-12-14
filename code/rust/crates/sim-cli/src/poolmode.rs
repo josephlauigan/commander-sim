@@ -970,7 +970,7 @@ mod tier_tests {
     fn the_repository_decks_have_their_tiers() {
         let root = crate::decks::root().unwrap();
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
-        let want: [(&str, &[&str], Option<&str>); 8] = [
+        let want: [(&str, &[&str], Option<&str>); 9] = [
             ("ulamog", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("emet_selch", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
@@ -979,6 +979,7 @@ mod tier_tests {
             ("karn_reforged", &["t4", "t5"], None),
             ("emiel", &["t4", "t5"], None),
             ("bontu", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
+            ("garth", &["t4", "t5"], None), // Bracket 4, registered 2026-12-14
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {
@@ -1055,6 +1056,7 @@ mod tier_tests {
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("emiel".to_string(), v(&["t4", "t5"])),
             ("bontu".to_string(), v(&["t4", "t5"])),
+            ("garth".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
@@ -1066,14 +1068,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "scion", "karn_reforged", "emiel", "bontu"]
+            ["ulamog", "scion", "karn_reforged", "emiel", "bontu", "garth"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "bontu"]
+            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "bontu", "garth"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

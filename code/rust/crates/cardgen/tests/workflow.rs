@@ -315,6 +315,7 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("bontu", "commander"),
             ("emet_selch", "commander"),
             ("emiel", "commander"),
+            ("garth", "commander"),
             ("karn_reforged", "commander"),
             ("scion", "commander"),
             ("thraximundar", "commander"),

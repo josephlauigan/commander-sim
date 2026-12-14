@@ -59,3 +59,10 @@ name = "Bontu"
 commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]
+
+[garth]
+file = "JD/garth_doomsday.md"
+name = "Garth"
+commander = "Garth One-Eye"
+ident = "WUBRG"
+tiers = ["t4", "t5"]
