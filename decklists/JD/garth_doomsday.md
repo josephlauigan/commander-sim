@@ -2,8 +2,6 @@
 
 A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a five-card pile, and wins at its own upkeep with Near-Death Experience while Teferi's Protection holds its life total at exactly 1. Garth One-Eye is the commander: a Black Lotus copy pays for the white, and Regrowth, Terror and Disenchant are instant-speed answers from the command zone.
 
-**Status:** a proposed list. The deck is not registered in `code/data/my_decks.toml`, has no deck key, tiers or printings, and has not been simulated.
-
 ---
 
 ## At a glance
@@ -121,30 +119,146 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 
 ---
 
-## The 99
+## Mana
 
-**Commander:** Garth One-Eye
+30 land slots: Emergence Zone, Command Tower, Reflecting Pool, Urborg, Tomb of Yawgmoth, four fetchlands, eight shocklands, five tri-lands and nine basics (3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest). Thirteen mana rocks, Moxen and rituals, and Garth's Black Lotus copy, back them. Vedalken Orrery makes no mana; it is a flash source.
 
-**Win and engine (6):** Near-Death Experience, Teferi's Protection, Doomsday, Necropotence, Ad Nauseam, Snuff Out
+- **Colours:** five. White is the hardest: Near-Death Experience needs {W}{W}{W}, so the Black Lotus copy and the white-producing lands matter. Black needs {B}{B}{B} for Doomsday.
+- **Fixing:** Command Tower and Reflecting Pool for any colour; the fetchlands (Marsh Flats, Flooded Strand, Misty Rainforest, Scalding Tarn) and the eight shocklands (Godless Shrine, Watery Grave, Hallowed Fountain, Sacred Foundry, Blood Crypt, Breeding Pool, Overgrown Tomb, Temple Garden) find two colours each; the five tri-lands (Savai, Indatha, Raugrin and Zagoth Triomes, Raffine's Tower) enter tapped.
+- **Life:** fetchlands and shocklands cost life. Use them before Doomsday, never at exactly 1 life.
+- **Emergence Zone** ({T}: {C}; {1}, {T}, sacrifice: you may cast spells this turn as though they had flash) is the main flash source for the combo turn, with Vedalken Orrery and Borne Upon a Wind.
+- **Urborg, Tomb of Yawgmoth** makes every land a Swamp, which fixes {B}{B}{B} for Doomsday.
+- **Left out because they cost or gain life without a choice:** Mana Vault, the Talisman cycle, painlands, Mana Confluence, City of Brass, Phyrexian Arena, Bitterblossom, Dark Confidant, Infernal Contract, Sylvan Library (it never triggers under Necropotence) and any lifelink commander. Banned: Jeweled Lotus, Tolarian Academy, Mana Crypt, Dockside Extortionist.
 
-**Protection spells (6):** Silence, Orim's Chant, Veil of Summer, Flare of Fortitude, Borne Upon a Wind, Teferi, Time Raveler
+---
 
-**Counterspells (5):** Force of Will, Mana Drain, Pact of Negation, Force of Negation, Swan Song
+## Bracket and Rule 0
 
-**Tutors (17):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Idyllic Tutor, Intuition, Gifts Ungiven, Solve the Equation, Merchant Scroll, Lim-Dûl's Vault
+Bracket 4. Tell the table before the game:
 
-**Draw (5):** Brainstorm, Ponder, Preordain, Sign in Blood, Night's Whisper
+- **Seventeen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond, Drannith Magistrate, Opposition Agent.
+- **Seventeen tutors** (see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **No extra turns, no mass land destruction.** One win line: Doomsday, Necropotence, Teferi's Protection and Near-Death Experience. Say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life.
 
-**Mana and flash (14):** Sol Ring, Grim Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Cabal Ritual, Arcane Signet, Fellwar Stone, Mind Stone, Chromatic Lantern, Coalition Relic, Mox Amber, Vedalken Orrery
+---
 
-**Creatures (7):** Hexing Squelcher, Grand Abolisher, Voice of Victory, Mother of Runes, Imperial Recruiter, Academy Rector, Ranger-Captain of Eos
+## Decklist by type (100)
 
-**Interaction (4):** Swords to Plowshares, Path to Exile, Toxic Deluge, Vindicate
+**Commander (1).** Garth One-Eye
 
-**Hate and disruption (4):** Drannith Magistrate, Aven Mindcensor, Opposition Agent, Duress
+**Lands (30).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Reflecting Pool, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg Tomb of Yawgmoth, Watery Grave, Zagoth Triome, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
 
-**Recovery (1):** Yawgmoth's Will
+**Creatures (10).** Academy Rector, Aven Mindcensor, Drannith Magistrate, Grand Abolisher, Hexing Squelcher, Imperial Recruiter, Mother of Runes, Opposition Agent, Ranger-Captain of Eos, Voice of Victory
 
-**Lands (30):** Emergence Zone, Command Tower, Reflecting Pool, Urborg, Tomb of Yawgmoth, Marsh Flats, Flooded Strand, Misty Rainforest, Scalding Tarn, Godless Shrine, Watery Grave, Hallowed Fountain, Sacred Foundry, Blood Crypt, Breeding Pool, Overgrown Tomb, Temple Garden, Savai Triome, Indatha Triome, Raugrin Triome, Zagoth Triome, Raffine's Tower, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
+**Planeswalkers (1).** Teferi Time Raveler
 
-**Left out because they cost or gain life without a choice:** Mana Vault, the Talisman cycle, painlands, Mana Confluence, City of Brass, Phyrexian Arena, Bitterblossom, Dark Confidant, Infernal Contract, Sylvan Library (it never triggers under Necropotence), and any lifelink commander. Banned: Jeweled Lotus, Tolarian Academy, Mana Crypt, Dockside Extortionist.
+**Artifacts (12).** Arcane Signet, Chromatic Lantern, Chrome Mox, Coalition Relic, Fellwar Stone, Grim Monolith, Lotus Petal, Mind Stone, Mox Amber, Mox Diamond, Sol Ring, Vedalken Orrery
+
+**Enchantments (2).** Near-Death Experience, Necropotence
+
+**Instants (26).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Cabal Ritual, Dark Ritual, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Gifts Ungiven, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Veil of Summer, Worldly Tutor
+
+**Sorceries (18).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Merchant Scroll, Night's Whisper, Ponder, Preordain, Sign in Blood, Solve the Equation, Toxic Deluge, Vindicate, Yawgmoth's Will
+
+---
+
+## Import list (100)
+
+```
+1 Academy Rector
+1 Ad Nauseam
+1 Arcane Signet
+1 Aven Mindcensor
+1 Beseech the Mirror
+1 Blood Crypt
+1 Borne Upon a Wind
+1 Brainstorm
+1 Breeding Pool
+1 Cabal Ritual
+1 Chromatic Lantern
+1 Chrome Mox
+1 Coalition Relic
+1 Command Tower
+1 Dark Ritual
+1 Demonic Tutor
+1 Diabolic Intent
+1 Diabolic Tutor
+1 Doomsday
+1 Drannith Magistrate
+1 Duress
+1 Emergence Zone
+1 Enlightened Tutor
+1 Fellwar Stone
+1 Flare of Fortitude
+1 Flooded Strand
+1 Force of Negation
+1 Force of Will
+1 Garth One-Eye
+1 Gifts Ungiven
+1 Godless Shrine
+1 Grand Abolisher
+1 Grim Monolith
+1 Grim Tutor
+1 Hallowed Fountain
+1 Hexing Squelcher
+1 Idyllic Tutor
+1 Imperial Recruiter
+1 Imperial Seal
+1 Indatha Triome
+1 Intuition
+1 Lim-Dûl's Vault
+1 Lotus Petal
+1 Mana Drain
+1 Marsh Flats
+1 Merchant Scroll
+1 Mind Stone
+1 Misty Rainforest
+1 Mother of Runes
+1 Mox Amber
+1 Mox Diamond
+1 Mystical Tutor
+1 Near-Death Experience
+1 Necropotence
+1 Night's Whisper
+1 Opposition Agent
+1 Orim's Chant
+1 Overgrown Tomb
+1 Pact of Negation
+1 Path to Exile
+1 Ponder
+1 Preordain
+1 Raffine's Tower
+1 Ranger-Captain of Eos
+1 Raugrin Triome
+1 Reflecting Pool
+1 Sacred Foundry
+1 Savai Triome
+1 Scalding Tarn
+1 Sign in Blood
+1 Silence
+1 Snuff Out
+1 Sol Ring
+1 Solve the Equation
+1 Swan Song
+1 Swords to Plowshares
+1 Tainted Pact
+1 Teferi's Protection
+1 Teferi, Time Raveler
+1 Temple Garden
+1 Toxic Deluge
+1 Urborg, Tomb of Yawgmoth
+1 Vampiric Tutor
+1 Vedalken Orrery
+1 Veil of Summer
+1 Vindicate
+1 Voice of Victory
+1 Watery Grave
+1 Worldly Tutor
+1 Yawgmoth's Will
+1 Zagoth Triome
+1 Forest
+2 Island
+1 Mountain
+3 Plains
+2 Swamp
+```
