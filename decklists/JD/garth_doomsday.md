@@ -66,23 +66,53 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 
 ### How the deck wins
 
-- **Near-Death Experience at your upkeep.** Reach exactly 1 life, cast Near-Death Experience, then Teferi's Protection with the life payments on the stack. Teferi's Protection phases your permanents out, so the enchantment is safe through the opponents' turn and phases back in before your upkeep.
-- **Life arithmetic (Necropotence line).** Doomsday leaves you on floor(life / 2). Taking four cards with Necropotence costs 4 more, so you must start Doomsday at 10 life or more; from 40 you end at 20, then 16, then pay 15 more to reach 1.
-- **The fall-back is fair:** Hexing Squelcher, Grand Abolisher and Voice of Victory are bodies, but the deck has no real clock.
+The whole deck is one idea: **be at exactly 1 life when your next upkeep starts, with Near-Death Experience on the battlefield.** Everything else is there to make that happen in one turn without anyone stopping it.
+
+- **Near-Death Experience** says: at the beginning of your upkeep, if you have exactly 1 life, you win the game.
+- **Doomsday** finds the five cards that do the job and puts them on top of the library, in order. It also halves your life, rounded up.
+- **Necropotence** turns life into cards (pay 1 life: exile the top card face down, and it goes to your hand at the next end step). It is also how you pay down to exactly 1, because you can pay any amount at instant speed.
+- **Teferi's Protection** freezes your life total, so once you are at 1 nobody can change it, and it phases your permanents out so removal cannot touch them.
+- **Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler** stop opponents from responding while you do all of this.
+- **Life arithmetic:** Doomsday leaves you on half your life. Taking four cards with Necropotence costs 4 more, so you need at least 10 life when you cast Doomsday. From 40: Doomsday leaves 20, four Necropotence cards leave 16, then you pay 15 more to reach 1.
+- **If the combo is not ready,** the deck has no real clock. Hexing Squelcher, Grand Abolisher and Voice of Victory are bodies, not a plan.
 
 ### Game plan
 
 - **Turns 1-2:** a rock or ritual and a cantrip or tutor; Mother of Runes if you have it.
 - **Turns 3-4:** Necropotence, or tutor for it. Cast a static lock (Grand Abolisher) a turn early.
-- **Turns 4-5:** Garth if the table is not hunting him; keep a counterspell up.
-- **The combo turn (one turn, about 8 mana from lands and rocks, plus a flash source):**
-  1. Main phase 1: Silence (if no static lock), then Doomsday ({B}{B}{B}).
-  2. Pay Necropotence 4 life for the top four cards. They arrive at this turn's end step. Leave the fifth card in the library as a buffer.
-  3. End step: Dark Ritual, crack Emergence Zone (or use Orrery or Borne Upon a Wind), cast Near-Death Experience (Black Lotus copy for {W}{W}{W}).
-  4. Cast Teferi's Protection. Hold priority and pay Necropotence down to exactly 1. Teferi's Protection resolves and locks your life at 1.
-  5. Upkeep: cast only Flare of Fortitude (sacrificing Garth) if an answer appears. Win.
-- **Pile, top to bottom:** Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, then a buffer card that is never taken.
-- **Without a flash source:** Brainstorm in hand draws the pile in the main phase (about 10 mana), or a two-turn version leaves the pile in hand for a round.
+- **Turns 4-5:** Garth if the table is not hunting him; keep a counterspell up. Garth needs a full turn untapped before his ability works.
+- **Then:** wait for the combo turn below. It needs Doomsday, so keep tutoring until you have it and the setup is in place.
+
+### The combo turn
+
+**What must already be true (the setup):**
+- Necropotence is on the battlefield.
+- Garth is untapped and no longer summoning sick.
+- You have at least 10 life (so Doomsday can leave you enough to pay for four cards).
+- You can stop opponents from responding: Grand Abolisher or Voice of Victory on the battlefield, or Silence in hand.
+- You have a way to cast an enchantment at instant speed in your end step: Emergence Zone, Vedalken Orrery on the battlefield, or Borne Upon a Wind cast earlier in the turn. Necropotence's cards only reach your hand at the end step, and Near-Death Experience is an enchantment, so without flash it cannot be cast in time.
+- Best of all, the last opponent's end step before your turn is when Garth's Black Lotus copy is made and left on the battlefield. It later pays {W}{W}{W} for Near-Death Experience.
+
+**The pile Doomsday builds, top to bottom:**
+- Near-Death Experience
+- Teferi's Protection
+- Dark Ritual
+- Flare of Fortitude
+- a fifth card you never take, so your library is never empty
+
+**Steps, in order:**
+1. **Main phase:** if you have no static lock, cast Silence. Then cast Doomsday ({B}{B}{B}) and name the five-card pile above.
+2. **Still in your main phase:** pay Necropotence 1 life four times. That exiles the top four cards. They go to your hand at the beginning of your end step. Leave the fifth card alone.
+3. **Your end step:** the four cards arrive in your hand. Cast Dark Ritual for mana, crack Emergence Zone (or use your other flash source) so you can cast spells as though they had flash, then cast Near-Death Experience. The Black Lotus copy pays {W}{W}{W} and the Ritual pays the other {2}.
+4. **Still in your end step:** cast Teferi's Protection and hold priority. With it on the stack, pay Necropotence until you are at exactly 1 life. Then let Teferi's Protection resolve: your life is now frozen at 1 and your permanents phase out until your next turn.
+5. **Your next upkeep:** your permanents phase back in and Near-Death Experience triggers. Teferi's Protection has just ended, so an opponent could change your life total in response. Cast Flare of Fortitude with the trigger on the stack (life cannot change this turn), paying by sacrificing Garth if you are short of mana. Near-Death Experience resolves and you win.
+
+**Rules that keep it safe:**
+- Cast Near-Death Experience before Teferi's Protection, or Teferi's Protection phases it out of reach.
+- Do not pay down to 1 until Teferi's Protection is on the stack, and only behind Silence or a static lock.
+- Mana for the whole turn: about 8 from lands and rocks with the Black Lotus copy, about 11 without it.
+
+**Without a flash source:** cast Doomsday and pay Necropotence in your main phase, and cast Brainstorm to draw the pile cards then (about 10 mana). Cast Near-Death Experience, then Teferi's Protection, in your main phase. This works but leaves fewer answers, so hold the combo until a flash source is out when you can.
 
 ### Mulligans
 
