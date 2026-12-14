@@ -419,6 +419,7 @@ missing = []
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 [deck.scion]
 confirmed = "2026-12-11"
+# 2026-12-13 (JD): Sokenzan, Crucible of Defiance (`have`; no deck now, no spare record) out for Turbulent Wilderness; Mountain and Snow-Covered Mountain (basics, not recorded) out for Turbulent Shore and Turbulent Moor. The three Turbulent lands are recorded `proxy`, PROVISIONAL: JD has not said whether he owns them; move them to `have` if he does. No printing lines yet (set and collector number to ask).
 # 2026-12-12 (JD, later): Goldspan Dragon (`proxy`; no deck now) out for Teeka's Dragon (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). JD's choice against Opus's strategic read (a downgrade).
 # 2026-12-12 (JD, later): The Fire Crystal in for Dockside Extortionist, Hexing Squelcher in for Lotho, Corrupt Shirriff (list change only, not simulated). The Fire Crystal and Hexing Squelcher are JD's own copies (`have`; they left the Noctis deck, keyed `thraximundar`, in PR #503, so `cardgen ownership --check` warns about two decks until it merges). Lotho moves to the Noctis deck (`have` there, same PR). Dockside Extortionist (`have`) has no deck now and no spare record. Dockside's ban waiver leaves `allow_banned`.
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
@@ -479,7 +480,6 @@ have = [
   "Smaug the Impenetrable",
   "Smaug the Magnificent",
   "Sneak Attack",
-  "Sokenzan, Crucible of Defiance",
   { card = "Sol Ring", copies = 5 },
   "Spark Double",
   "Sulfur Falls",
@@ -515,6 +515,9 @@ proxy = [
   "Teeka's Dragon",
   "Temple of the Dragon Queen",
   "Terror of the Peaks",
+  "Turbulent Moor",
+  "Turbulent Shore",
+  "Turbulent Wilderness",
   "Windswept Heath",
   "Wooded Foothills",
   "Xander's Lounge",

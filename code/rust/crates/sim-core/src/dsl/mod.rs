@@ -314,6 +314,7 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
             "warrior" => x.warrior || has_type(g, m, "warrior"),
             "commander" => x.is_cmd, // "commander creatures you control" (Bastion Protector)
             s if s.starts_with("non-") => !has_type(g, m, &s[4..]), // --- Tiers 4/5 (urdragon): Crux of Fate
+            "colorless" => crate::engine::chars::colors(g, m).is_empty(), // "colorless creatures you control" (Forsaken Monument)
             _ => has_type(g, m, st),
         };
         if !ok {
@@ -400,6 +401,7 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         let has = |t: &str| d.has_subtype(t) || (changeling && creature_type(t));
         let ok = match st.strip_prefix("non-") {
             Some(t) => !has(t),
+            None if st == "colorless" => d.colors.is_empty() && !d.land, // not a creature type: a colourless nonland card
             None => has(st),
         };
         if !ok {
@@ -2417,7 +2419,20 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
     (gn, pips)
 }
 
+/// A person pays an ability's mana from the pool as the ability of `src`: mana restricted to abilities of its kind (Eldrazi
+/// Temple's {C}{C} for a colourless Eldrazi, Secluded Courtyard's for a creature of the chosen type) may pay it. Restored
+/// whatever the outcome.
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
+    let human = crate::human::is_human(g, p);
+    let prev = human.then(|| g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Perm(src)));
+    let paid = pay_ability_cost_in(g, p, src, cost, dry);
+    if let Some(prev) = prev {
+        g.player_mut(p).pool.spending = prev;
+    }
+    paid
+}
+
+fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
     let (gn, pips) = ability_mana(g, p, src, cost);
     let x = g.perm(src);
     // CR 302.6: a sick creature without haste (printed, granted, Greaves, Shang-Chi, Elixir) can't pay a {T} cost

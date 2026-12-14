@@ -90,12 +90,18 @@ fn undying_listener_returning_mid_wipe_noble_life_gain() {
     let noble = perm(&mut g, P0, "Falkenrath Noble");
     let (a, b) = (token(&mut g, P0, 1), token(&mut g, P0, 1));
     let life0 = g.player(P0).life;
-    let opp0 = g.player(P1).life;
+    let (opp1, opp2) = (g.player(P1).life, g.player(P2).life);
     wipe(&mut g, &[noble, a, b]);
     settle(&mut g);
     // each of the three deaths drains 1 once (Noble, a, b); Mikaeus himself survives
+    let live = all_named(&g, "Falkenrath Noble").into_iter().filter(|&m| g.perm(m).on_bf).count();
+    assert_eq!(live, 1, "undying brought the Noble back inside the wipe; the returned one drains for none of the three");
     assert_eq!(g.player(P0).life - life0, 3, "P0 gains 3 (one per death)");
-    assert_eq!(opp0 - g.player(P1).life, 3, "P1 loses 3");
+    // "target player": the AI re-picks the most threatening opponent for each trigger, and a drained opponent's threat falls
+    // with its life (`values::threat`), so the three drains may be split between P1 and P2. Count what both lost.
+    let (l1, l2) = (opp1 - g.player(P1).life, opp2 - g.player(P2).life);
+    println!("P1 lost {l1}, P2 lost {l2}");
+    assert_eq!(l1 + l2, 3, "the opponents lose 3 between them (one per death)");
 }
 
 // ----------------------------------------------------------------------------------------------------------------

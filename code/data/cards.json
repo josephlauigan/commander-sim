@@ -34166,9 +34166,7 @@
    "pips": "",
    "tags": {
     "pow": "10",
-    "bomb": "9",
-    "tok": "1",
-    "tokp": "10"
+    "bomb": "9"
    },
    "pow": 10,
    "tgh": 10,
@@ -40608,8 +40606,8 @@
   {
    "name": "Eldrazi Confluence",
    "types": "I",
-   "generic": 4,
-   "pips": "",
+   "generic": 2,
+   "pips": "CC",
    "tags": {
     "rem": "shrink3",
     "tgt": "c"
@@ -40784,7 +40782,6 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "amt": "2",
     "c": "C"
    },
    "pow": 0,
@@ -43796,8 +43793,8 @@
   {
    "name": "Endbringer",
    "types": "C",
-   "generic": 6,
-   "pips": "",
+   "generic": 5,
+   "pips": "C",
    "tags": {
     "pow": "5",
     "bomb": "5"
@@ -52442,10 +52439,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "Whenever you tap a permanent for {C}, add an additional {C}.",
-    "Whenever you cast a colorless spell, you gain 2 life."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -76797,8 +76791,8 @@
   {
    "name": "Kozilek's Command",
    "types": "I",
-   "generic": 2,
-   "pips": "",
+   "generic": 0,
+   "pips": "CC",
    "tags": {
     "tokx": true,
     "rem": "exile",
@@ -76981,8 +76975,8 @@
   {
    "name": "Kozilek, the Great Distortion",
    "types": "C",
-   "generic": 10,
-   "pips": "",
+   "generic": 8,
+   "pips": "CC",
    "tags": {
     "leg": true,
     "pow": "12",
@@ -85716,8 +85710,8 @@
   {
    "name": "Matter Reshaper",
    "types": "C",
-   "generic": 3,
-   "pips": "",
+   "generic": 2,
+   "pips": "C",
    "tags": {
     "pow": "3",
     "tgh": "2"
@@ -85736,9 +85730,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ dies, reveal the top card of your library. You may put that card onto the battlefield if it's a permanent card with mana value 3 or less. Otherwise, put that card into your hand."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -96099,9 +96091,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 6,
     "land": false,
@@ -109020,8 +109010,8 @@
   {
    "name": "Reality Smasher",
    "types": "C",
-   "generic": 5,
-   "pips": "",
+   "generic": 4,
+   "pips": "C",
    "tags": {
     "pow": "5",
     "bomb": "5",
@@ -122408,7 +122398,6 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "amt": "2",
     "c": "C"
    },
    "pow": 0,
@@ -142585,8 +142574,8 @@
   {
    "name": "Thought-Knot Seer",
    "types": "C",
-   "generic": 4,
-   "pips": "",
+   "generic": 3,
+   "pips": "C",
    "tags": {
     "pow": "4"
    },
@@ -142604,10 +142593,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ enters, target opponent reveals their hand. You choose a nonland card from it and exile that card.",
-    "When ~ leaves the battlefield, target opponent draws a card."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -146911,6 +146897,159 @@
    "spell_prio": false
   },
   {
+   "name": "Turbulent Moor",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "WB",
+    "ck": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters tapped unless your opponents control eight or more lands"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "plains",
+    "swamp"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BW",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [
+    "plains",
+    "swamp"
+   ],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Turbulent Shore",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "WU",
+    "ck": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters tapped unless your opponents control eight or more lands"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "island",
+    "plains"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "UW",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [
+    "island",
+    "plains"
+   ],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Turbulent Wilderness",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "UG",
+    "ck": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters tapped unless your opponents control eight or more lands"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "forest",
+    "island"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GU",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [
+    "forest",
+    "island"
+   ],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Twilight Diviner",
    "types": "C",
    "generic": 2,
@@ -148056,10 +148195,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, exile two target permanents.",
-    "Whenever ~ attacks, defending player exiles the top twenty cards of their library."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,
@@ -155669,8 +155805,8 @@
   {
    "name": "Warping Wail",
    "types": "I",
-   "generic": 2,
-   "pips": "",
+   "generic": 1,
+   "pips": "C",
    "tags": {
     "rem": "exile",
     "tgt": "c",
@@ -161923,8 +162059,8 @@
   {
    "name": "Zhulodok, Void Gorger",
    "types": "C",
-   "generic": 6,
-   "pips": "",
+   "generic": 5,
+   "pips": "C",
    "tags": {
     "leg": true,
     "pow": "7",

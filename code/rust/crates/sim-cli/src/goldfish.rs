@@ -541,6 +541,41 @@ mod tests {
         assert_ne!(a, c);
     }
 
+    /// A worker can start a game with scores from a different game. Those scores must not enter this game's audit.
+    #[test]
+    fn lookahead_reports_ignore_previous_games_scores() {
+        use sim_core::ai::search::LAST_SCORES;
+
+        let sim = Sim::load(RunOpts { ai: AiMode::Lookahead, temp: 1.0, jobs: 1 }).unwrap();
+        let key = "ulamog";
+        let deck = sim.seat(key, &list_of(&sim, key).unwrap()).unwrap();
+        let seats = seats(&sim, &deck).unwrap();
+        let st = settings_of(&sim, key, profile("loose").unwrap());
+        let seeds: Vec<u64> = (500000..500020).collect();
+        let run = |gap| {
+            sim.run_seeds(&seeds, |seed| {
+                LAST_SCORES.with(|l| {
+                    *l.borrow_mut() = vec![
+                        ("stop".into(), 0.0),
+                        ("stop (hold mana)".into(), 0.0),
+                        ("previous game's play".into(), gap),
+                    ];
+                });
+                GfGame::read(&sim.play(seed, &seats, &st, false))
+            })
+            .into_iter()
+            .map(|x| x.1)
+            .collect::<Vec<_>>()
+        };
+        let a = run(-1000.0);
+        let b = run(1000.0);
+        assert_eq!(a.len(), seeds.len());
+        assert_eq!(b.len(), seeds.len());
+        assert_eq!(summarize(&a), summarize(&b), "previous scores cannot change play");
+        assert_eq!(render(&sim, key, &a, "lookahead", 500000), render(&sim, key, &b, "lookahead", 500000));
+        assert_eq!(a, b);
+    }
+
     // --- ai-audit
     /// every own turn of the deck falls in exactly one bucket: the bucket counts sum to the own turns, turn by turn
     /// in order, and a kill's last turn (only it) is `won`
@@ -575,9 +610,15 @@ mod tests {
     #[test]
     fn the_loss_accounting_changes_no_play() {
         let sim = sim();
-        let key = "tymna_esior";
-        let deck = sim.seat(key, &list_of(&sim, key).unwrap()).unwrap();
-        let seats = seats(&sim, &deck).unwrap();
+        // --- plan-lines report: and a deck whose plan file has `pieces` rows (the readiness record is stats only too)
+        for key in ["tymna_esior", "yawgmoth-mono-black-aristocrats"] {
+            loss_accounting_changes_no_play(&sim, key);
+        }
+    }
+
+    fn loss_accounting_changes_no_play(sim: &Sim, key: &str) {
+        let deck = sim.seat(key, &list_of(sim, key).unwrap()).unwrap();
+        let seats = seats(sim, &deck).unwrap();
         let st = sim.settings_in(profile("loose").unwrap(), None);
         for seed in 500000..500008 {
             let on = sim.play(seed, &seats, &st, true);
@@ -593,8 +634,33 @@ mod tests {
             g.audit = None;
             sim_core::engine::turn::run_rounds(&mut g, ROUNDS);
             let strip = |l: &Vec<String>| l.iter().filter(|x| !x.contains("[audit]")).cloned().collect::<Vec<_>>();
-            assert_eq!(strip(on.log.as_ref().unwrap()), strip(g.log.as_ref().unwrap()), "seed {seed}");
+            assert_eq!(strip(on.log.as_ref().unwrap()), strip(g.log.as_ref().unwrap()), "{key} seed {seed}");
         }
+    }
+
+    // --- plan-lines report
+    /// a deck whose plan file has `pieces` rows gets the "Plan lines" section (some game reaches a row, a row's pieces
+    /// are in play no earlier than they are held); a deck without them gets none
+    #[test]
+    fn plan_lines_show_for_a_deck_with_pieces_rows_only() {
+        let sim = sim();
+        let key = "yawgmoth-mono-black-aristocrats";
+        let games = run_deck(&sim, key, "loose", 24, 500000).unwrap();
+        let rows: Vec<_> = games.iter().flat_map(|g| g.audit.as_ref().unwrap().plan.iter()).collect();
+        assert_eq!(rows.len(), 2 * games.len(), "two pieces rows a game (the catalogue row has no entry)");
+        assert!(rows.iter().any(|r| r.held.is_some()), "some game holds the pieces of a row");
+        for r in &rows {
+            if let (Some(h), Some(p)) = (r.held, r.in_play) {
+                assert!(h <= p, "{}: in play on T{p} before it was held on T{h}", r.name);
+            }
+        }
+        let out = crate::gf_audit::render(&games);
+        assert!(out.contains("Plan lines [readiness only"), "{out}");
+        assert!(out.contains("data/plans/yawgmoth-mono-black-aristocrats.toml"));
+        assert!(out.contains("any row: held "));
+        let none = run_deck(&sim, "kinnan-bonder-mana-combo", "loose", 8, 500000).unwrap();
+        assert!(none.iter().all(|g| g.audit.as_ref().unwrap().plan.is_empty()));
+        assert!(!crate::gf_audit::render(&none).contains("Plan lines"));
     }
 
     #[test]

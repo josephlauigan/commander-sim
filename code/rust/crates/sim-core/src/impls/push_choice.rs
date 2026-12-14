@@ -58,6 +58,10 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Terror of the Peaks", Event::Etb, PushKind::Required, "terror"),
     // "Whenever Smaug attacks, it deals damage equal to the number of Treasures you control to any target."
     ("Smaug the Magnificent", Event::Attack, PushKind::Required, "smaug_attack"),
+    // "When this creature enters, target opponent reveals their hand. You choose a nonland card from it and exile that card."
+    ("Thought-Knot Seer", Event::Etb, PushKind::Required, "tks_etb"),
+    // "When this creature leaves the battlefield, target opponent draws a card."
+    ("Thought-Knot Seer", Event::Leaves, PushKind::Required, "tks_leaves"),
     // "Whenever a Swamp you control enters, choose one: draw a card and lose 1 life; or this creature deals 2 damage to any target and you gain 2 life."
     ("Dread Presence", Event::Etb, PushKind::Modal, "dread_etb"),
 ];

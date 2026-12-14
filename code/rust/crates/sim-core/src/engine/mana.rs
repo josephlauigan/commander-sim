@@ -21,6 +21,10 @@ use crate::tag::Tag;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     Land(PermId),
+    /// the restricted second mana ability of Eldrazi Temple / Shrine of the Forsaken Gods ({T}: Add {C}{C}, only for what
+    /// `colourless::restricted_cc` names): the same land as `Land` (one tap, not both), shown to the planner as its own
+    /// unit so the restriction is read from it (`source_restr`)
+    RestrLand(PermId),
     Perm(PermId),
     /// a Treasure token ('T')
     Treasure,
@@ -347,7 +351,30 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 cols = Colors::from_letters("WUBRG");
             }
         }
-        u.extend(with_exigent_grant(g, p, l, Some(Unit { src: Source::Land(l), cols, amt, shape }), hooked, manual));
+        let own = Unit { src: Source::Land(l), cols, amt, shape };
+        // Eldrazi Temple, Shrine of the Forsaken Gods: a second ability, {T}: Add {C}{C}, spent only on what it names. Not
+        // under Blood Moon (`plain`), with Emrakul's grant (an unrestricted {C}{C} already), under Damping Sphere (one {C},
+        // no better than the first ability: E3-L7), or while the Shrine's seven lands are not there. The AI taps the land
+        // once, for the restricted {C}{C} when it pays for something it may, else the plain {C}; a person is offered both
+        if !plain
+            && !exigent_grant(g, l)
+            && let Some((r, need)) = crate::impls::colourless::restricted_cc(&g.db.get(land.card()).name)
+            && pl.lands.len() >= need
+            && !(hooked && hooks::land_colorless(g, p, l, 2))
+        {
+            let n = 2 + if hooked { hooks::total_land_mana(g, p, l) } else { 0 };
+            let cc = Unit::free(Source::RestrLand(l), Colors::NONE, n.max(0) as u32);
+            if manual {
+                u.push(own);
+                u.push(cc);
+                continue;
+            }
+            if restr_ok_for(g, p, pay_for, r) {
+                u.push(cc);
+                continue;
+            }
+        }
+        u.extend(with_exigent_grant(g, p, l, Some(own), hooked, manual));
     }
     let rite = has(g, p, Tag::Rite);
     let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
@@ -568,6 +595,8 @@ fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> boo
             pay_for.is_some_and(|c| g.db.get(c).creature && crate::impls::galadriel::card_is(g, p, c, t))
         }
         Restr::CreatureSpell => spell().is_some_and(|d| d.creature),
+        Restr::ColorlessEldrazi => spell().is_some_and(crate::impls::colourless::colourless_eldrazi),
+        Restr::ColorlessSpell => spell().is_some_and(crate::impls::colourless::colourless_spell),
     }
 }
 
@@ -610,7 +639,10 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
     // --- Tiers 4/5 (chulane-kinnan): Nyxbloom Ancient triples what a tapped permanent makes (before Kinnan's extra)
     let nyx = crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p);
     let triple = |w: &mut Unit| {
-        if nyx > 1 && (crate::impls::t45_chulane_kinnan::tapped_source(w.src) || matches!(w.src, Source::Priest(..))) {
+        if nyx > 1
+            && (crate::impls::t45_chulane_kinnan::tapped_source(w.src)
+                || matches!(w.src, Source::Priest(..) | Source::RestrLand(_)))
+        {
             w.amt *= nyx;
         }
     };
@@ -624,6 +656,24 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>) -> Vec<Unit> {
             }
             if matches!(w.src, Source::Perm(_) | Source::Priest(..) | Source::Treasure) {
                 w.amt = (w.amt as i32 + bonus).max(0) as u32;
+            }
+        }
+    }
+    // Forsaken Monument: "Whenever you tap a permanent for {C}, add an additional {C}." A triggered mana ability, so once per
+    // tap whatever the amount made, after Nyxbloom (which replaces only the tapped permanent's own mana: the extra is never
+    // tripled) and beside Kinnan's extra (a separate trigger off the same tap). Not for a unit that makes nothing (Dark
+    // Depths), a source that can make a colour (a painland, an `Alt` or `OrC` unit: proposed limit E3-L3), a Treasure or
+    // Priest, a sacrifice (Scion, Spawn) or convoke
+    let monuments = crate::impls::colourless::monument_count(g, p);
+    if monuments > 0 {
+        for w in &mut u {
+            if w.amt > 0
+                && matches!(w.src, Source::Land(_) | Source::Perm(_) | Source::RestrLand(_))
+                && w.cols.is_empty()
+                && matches!(w.shape, Shape::Free | Shape::One | Shape::Each)
+                && crate::impls::colourless::makes_colourless(g, w)
+            {
+                w.amt += monuments;
             }
         }
     }
@@ -747,14 +797,16 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     let mut used = vec![0u32; u.len()];
     let mut col = vec![String::new(); u.len()];
     let mut order: Vec<char> = pips.chars().collect();
-    // --- thanos: a {C} pip (colourless mana, not generic: Thanos's power-up) is paid only by a colourless unit
+    // --- thanos: a {C} pip (colourless mana, not generic: Thanos's power-up) is paid only by a colourless unit, and one whose
+    // mana really is {C}: a unit with no colours that stands for "any colour" in a colourless-identity deck (Mox Diamond, a
+    // Treasure, floating `Kind::Any`) is coloured mana (E3a)
     let fits = |w: &Unit, c: char| match w.shape {
         // Leyline's any colour (`cols` is WUBRG then; a granted coloured land's own colours), or its own {C}{C}
         Shape::Alt(a) => {
             (c != 'C' && (w.cols.has(c) || w.cols.count() == 5)) || (c == 'C' && a.is_empty() && w.amt >= 2)
         }
         Shape::OrC { .. } => c == 'C' || w.cols.has(c), // the granted {C}{C}, or its own coloured mana
-        _ if c == 'C' => w.cols.is_empty(),
+        _ if c == 'C' => w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, w),
         _ => w.cols.has(c),
     };
     order.sort_by_key(|&c| (0..u.len()).filter(|&i| fits(&u[i], c)).map(|i| rem[i]).sum::<u32>()); // stable
@@ -807,7 +859,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
                 !restricted_float(w.src),
                 last_resort(w.src),
                 is_pain(g, w.src) && !leyline_one,
-                lands_first && !matches!(w.src, Source::Land(_)),
+                lands_first && !matches!(w.src, Source::Land(_) | Source::RestrLand(_)),
                 waste,
                 w.cols.count(),
                 -(scarce as i64),
@@ -871,7 +923,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
                 g.mana_colored = false;
             }
             g.mana_spent += generic + pips.chars().count() as u32; // the pool does not say which mana paid
-            g.mana_colored |= !pips.is_empty();
+            g.mana_colored |= pips.chars().any(|c| c != 'C'); // a {C} pip is colourless mana
         }
         return Ok(ok);
     }
@@ -886,7 +938,9 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
             let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
-            if used[i] < w.amt && matches!(w.src, Source::Land(_) | Source::Perm(_) | Source::Priest(..)) && !on_demand
+            if used[i] < w.amt
+                && matches!(w.src, Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..))
+                && !on_demand
             {
                 float_leftover(g, p, &u, &used, i, &col[i]);
             }
@@ -908,8 +962,13 @@ fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize,
     let elsewhere = |c: char| -> u32 {
         (0..u.len()).filter(|&j| j != i && u[j].cols.has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
     };
+    // Mana of any colour in a colourless-identity deck has an empty colour set (the identity is empty), but it is not
+    // {C}: a Lotus's two leftover mana float as `Kind::Any`, which pays no {C} pip. Real {C} (`makes_colourless`) floats as {C}.
+    let any_colour =
+        g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
     for (cols, n) in leftover_groups(w, used[i], pips, elsewhere) {
-        g.player_mut(p).mana.add_key(Key { restr, kind: Kind::of_leftover(cols), keep: Keep::Step }, n);
+        let kind = if any_colour && cols.is_empty() { Kind::Any } else { Kind::of_leftover(cols) };
+        g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
     }
 }
 
@@ -1007,6 +1066,9 @@ fn units_left(u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
 fn source_restr(g: &Game, src: Source) -> Restr {
     match src {
         Source::Land(l) if !moon_land(g, l) => g.db.get(g.perm(l).card()).mana_restr,
+        Source::RestrLand(l) => {
+            crate::impls::colourless::restricted_cc(&g.db.get(g.perm(l).card()).name).map_or(Restr::None, |(r, _)| r)
+        }
         Source::Perm(m) => mana_card(g, m).map_or(Restr::None, |c| g.db.get(c).mana_restr),
         _ => Restr::None,
     }
@@ -1054,7 +1116,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     g.mana_spent += n; // the record of mana spent on the spell being paid for
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
     let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
-    g.mana_colored |= !w.cols.is_empty() && !grant_paid;
+    // (a unit with no colours that stands for "any colour" in a colourless-identity deck is coloured mana: E3a)
+    g.mana_colored |= (!w.cols.is_empty() || !crate::impls::colourless::makes_colourless(g, &w)) && !grant_paid;
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
     match w.src {
@@ -1084,7 +1147,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
         Source::Scion(_) | Source::HandCard(_) | Source::Quirion(..) | Source::Symbiote(..) => {
             cardcode::special_unit_paid(g, p, w)?
         }
-        Source::Land(l) => {
+        Source::Land(l) | Source::RestrLand(l) => {
             // Emrakul's granted {T}: Add {C}{C} has none of the land's printed costs (Mana Confluence's life, Gemstone
             // Mine's counter) or rider (Cavern of Souls: only its own coloured mana makes the spell uncounterable); what
             // triggers when it becomes tapped still does (City of Brass, Forbidden Orchard)
@@ -2014,7 +2077,7 @@ fn marvin_donor(g: &Game, p: PlayerId, marvin: PermId) -> Option<(Unit, crate::i
 }
 
 /// the card whose mana ability permanent m taps for: its own, or (Marvin) the creature whose ability it uses
-fn mana_card(g: &Game, m: PermId) -> Option<crate::ids::CardId> {
+pub(crate) fn mana_card(g: &Game, m: PermId) -> Option<crate::ids::CardId> {
     let cd = g.perm(m).cd?;
     if &*g.db.get(cd).name != crate::impls::newcards_b::MARVIN {
         return Some(cd);
