@@ -137,12 +137,6 @@ cards = ["Urza's Incubator"]
 when = ["turn<=4 & not out:Urza's Incubator"]
 score = 74
 
-# The damage engines (each Dragon entering or attacking is a burst), the draw engines, and the Treasure and ping Dragons.
-# a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below).
-[[prio]]
-cards = ["Sol Ring"]
-value = 66
-
 # Kyodai, Soul of Kamigawa ({3}{W}, a 3/3 flash flier, a Dragon Spirit): a cheap Dragon (Eminence takes one off, Urza's Incubator two more),
 # so every Dragon payoff in the deck sees him enter (Terror of the Peaks, Miirym), and the guide
 # holds him for an opponent's end step or in response to a destroy effect on a key permanent. The plan language has no end-step
