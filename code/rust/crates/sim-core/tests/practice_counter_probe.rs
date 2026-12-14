@@ -116,10 +116,8 @@ fn every_counterspell_of_the_owned_decks_works_for_a_person() {
         eprintln!("!! {f}");
     }
     // counterspells whose counter is not modelled yet, each with its ledger ticket; one that now works must come off
-    let known: &[(&str, &str)] = &[(
-        "emet_selch: Drown in the Loch",
-        "Partial: the counter mode (mana value at most the number of cards in the spell's controller's graveyard) is unparsed (CM-drown in documents/engine-limits.md)",
-    )];
+    // (empty since 2026-12-13: Drown in the Loch, the only entry, left the emet_selch list and is no longer probed)
+    let known: &[(&str, &str)] = &[];
     let new: Vec<&String> = failed.iter().filter(|f| !known.iter().any(|(k, _)| f.starts_with(k))).collect();
     let fixed: Vec<&str> = known.iter().map(|(k, _)| *k).filter(|k| !failed.iter().any(|f| f.starts_with(k))).collect();
     assert!(fixed.is_empty(), "{fixed:?} now counters: take it off the known list");

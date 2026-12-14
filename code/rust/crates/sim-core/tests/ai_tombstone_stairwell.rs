@@ -396,6 +396,11 @@ fn ai8_three_rounds_on_the_deck_table() {
             }
             turn::play_turn(&mut g, p).unwrap();
             max_age = max_age.max(g.perm(st).data.int(DataKey::Age));
+            // the game can end in the middle of a turn (Emet-Selch's list has Sheoldred, the Apocalypse, whose draw trigger
+            // eliminates the last opponent in his own draw step): no end step follows, so the tokens are not destroyed
+            if g.over {
+                break;
+            }
             // a Tombspawn lives from an upkeep to the next end step: none is left after a turn
             for q in 0..4 {
                 for &m in &g.player(PlayerId(q)).perms {

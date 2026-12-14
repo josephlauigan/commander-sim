@@ -1050,6 +1050,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
+        "emet_selch: Professor Onyx",
+        "found 2026-12-13 (JD put it in the Emet-Selch list): Partial: her -8 (each opponent may discard a card or lose 3 life, repeated) is not modelled and the driven moments never fire it; cause not investigated, open for JD (not accepted).",
+    ),
+    (
         "bontu: The Soul Stone",
         "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
     ),
