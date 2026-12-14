@@ -210,6 +210,7 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
+    "emiel: Emergence Zone", // found 2026-12-13 (JD put it in the Emiel list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "bontu: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "emet_selch: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
     "thraximundar: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).

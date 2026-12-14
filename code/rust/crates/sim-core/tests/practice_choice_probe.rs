@@ -272,6 +272,7 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &["emet_selch: Hazel's Nocturne"];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
+    "emiel: Final Showdown", // found 2026-12-13 (JD put it in the Emiel list): Partial: the spree's "choose a creature you control" mode resolves without asking the person; cause not investigated, open for JD (not accepted).
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "ulamog: Thought-Knot Seer", // its enters and leaves triggers exist now (eldrazi_cast::tks_etb, tks_leaves; tests/practice_eldrazi_cast.rs asks a person the opponent and the card); this probe is a duel against an opponent whose hand is empty, so the one opponent is taken without a question and there is no card to choose: a fixture artefact, not a limit.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
