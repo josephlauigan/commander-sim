@@ -118,6 +118,7 @@ version = 1
 updated = "2026-12-11"
 
 [deck.ulamog]
+# 2026-12-13 (JD): ten swaps, list change only, not simulated. Out (all `proxy` here, no deck now, no spare record; War Room and Wurmcoil Engine stay `proxy`, and Karn Liberated and Lotus Petal stay `have`, in the Karn Reforged deck): Thought-Knot Seer, Karn Liberated, Wurmcoil Engine, It That Betrays, War Room, Gilded Lotus, Lotus Petal, Emrakul, the Promised End, Herald's Horn, and one Wastes (basic lands are never listed). In: Cosmic Cube and Meteor Golem are JD's own copies from the Ur-Dragon deck (key `scion`), recorded `have` here; until the scion list PR merges and drops them, `cardgen ownership --check` warns that both are `have` in two decks (the same copy). Ashnod's Altar: JD's real copy is in the Bontu deck, so it is `proxy` here (it is also `proxy` in the Noctis deck, key `thraximundar`). Glaring Fleshraker, Echoes of Eternity, It That Heralds the End, Lavaspur Boots and Hall of the Bandit Lord are recorded `proxy`, PROVISIONAL: JD has not said whether he owns them (no other deck lists any of them; no printing lines). Helm of the Host and Inventors' Fair are `proxy`, PROVISIONAL, and are also `proxy` in the Karn Reforged deck (JD has not said whether these are second copies). Printing lines for Cosmic Cube (msh 312) and Meteor Golem (sld 285) come from the scion file. Helm of Possession stays (JD's decision).
 # 2026-12-12 (JD, later): Mind's Eye (`proxy`; no deck now, no spare record) out for Phyrexian Portal (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD): titan recast package, 15 for 15, not simulated. Out (all `proxy` here): Nevinyrral's Disk, Pithing Needle, Mithril Coat, Sculpting Steel, Burnished Hart, Matter Reshaper, Duplicant, Coalition Relic and Idol of Oblivion, and six Wastes (basic lands are never listed). In, all `proxy` and PROVISIONAL: JD has not said whether he owns any of the 15 (Sanctum of Ugin, Zhalfirin Void, Crystal Grotto, Conduit Pylons, Hidden Grotto, Surveillance Room, Planar Portal, Ring of Three Wishes, Crystal Ball, Planetarium of Wan Shi Tong, Altar of Dementia, Spawnbed Protector, Portal to Phyrexia, Helm of Possession, Blasting Station). Altar of Dementia is also a proxy in the Emet-Selch deck and Portal to Phyrexia in the Karn Reforged deck.
 confirmed = "2026-12-11"
@@ -127,6 +128,7 @@ have = [
   "All Is Dust",
   "Artisan of Kozilek",
   "Bonders' Enclave",
+  "Cosmic Cube",
   "Desolation Twin",
   "Eldrazi Monument",
   "Emrakul, the Exigent Doom",
@@ -137,6 +139,7 @@ have = [
   "Hedron Archive",
   "Kozilek's Command",
   "Kozilek, Butcher of Truth",
+  "Meteor Golem",
   "Mind Stone",
   "Oblivion Sower",
   "Reality Smasher",
@@ -159,6 +162,7 @@ have = [
 proxy = [
   "Altar of Dementia",
   "Ancient Tomb",
+  "Ashnod's Altar",
   "Basalt Monolith",
   "Blasting Station",
   "Cavern of Souls",
@@ -167,21 +171,22 @@ proxy = [
   "Conduit of Ruin",
   "Crystal Ball",
   "Crystal Grotto",
+  "Echoes of Eternity",
   "Eldrazi Confluence",
   "Eldrazi Temple",
-  "Emrakul, the Promised End",
   "Expedition Map",
   "Forsaken Monument",
-  "Gilded Lotus",
+  "Glaring Fleshraker",
   "Grim Monolith",
+  "Hall of the Bandit Lord",
   "Helm of Possession",
-  "Herald's Horn",
+  "Helm of the Host",
   "Hidden Grotto",
-  "It That Betrays",
-  "Karn Liberated",
+  "Inventors' Fair",
+  "It That Heralds the End",
   "Kozilek, the Great Distortion",
+  "Lavaspur Boots",
   "Lightning Greaves",
-  "Lotus Petal",
   "Mana Vault",
   "Mishra's Foundry",
   "Mox Diamond",
@@ -202,7 +207,6 @@ proxy = [
   "Strip Mine",
   "Surveillance Room",
   "The One Ring",
-  "Thought-Knot Seer",
   "Thran Dynamo",
   "Ugin, the Ineffable",
   "Ugin, the Spirit Dragon",
@@ -211,9 +215,7 @@ proxy = [
   "Urza's Mine",
   "Urza's Power Plant",
   "Urza's Tower",
-  "War Room",
   "Wasteland",
-  "Wurmcoil Engine",
   "Zhalfirin Void",
 ]
 missing = []
