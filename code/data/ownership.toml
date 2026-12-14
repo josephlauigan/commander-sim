@@ -318,6 +318,7 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
 confirmed = "2026-12-11"
+# 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
 have = [
   { card = "Arcane Signet", copies = 3 },
   "Archon of Sun's Grace",
@@ -386,7 +387,7 @@ proxy = [
   "Cyclonic Rift",
   "Darkslick Shores",
   "Diabolic Intent",
-  "Dimir House Guard",
+  "Elspeth Tirel",
   "Enlightened Tutor",
   "Flooded Strand",
   "Frantic Search",
