@@ -14,7 +14,7 @@ dsl/mod.rs | use_loyalty | 1 | ticket |
 engine/cast.rs | resolve_inner | 1 | resolved-spell | an instant or sorcery that fizzled
 engine/cast.rs | to_gy_or_exile | 1 | resolved-spell | an instant or sorcery that finished resolving
 engine/stack.rs | cast_counter | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
-engine/stack.rs | cast_counter_spell_from_hand | 2 | resolved-spell | the counterspell that resolved goes to its owner graveyard
+engine/stack.rs | cast_counter_spell_core | 2 | resolved-spell | the counterspell that resolved, or was countered itself, goes to its owner graveyard (gycast P2c moved the cast here from `cast_counter_spell_from_hand`; a graveyard cast exiles instead and never reaches either push)
 engine/stack.rs | settle_stack | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
 engine/turn.rs | upkeep | 2 | own-card | Mystic Remora and the age-counter enchantments (Tag::Eng) sacrifice themselves
 engine/tutors.rs | finish_pile | 1 | ticket | 

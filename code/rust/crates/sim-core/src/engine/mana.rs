@@ -1533,7 +1533,11 @@ fn cost_of_pipeline(
     // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
     // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
     phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
-    crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips); // K'rrik: 2 life for a {B}
+    // K'rrik: 2 life for a {B}. Not for an alternative cost (`cost_of_alt`: flashback, escape, madness): `phyrexian_life` counts
+    // K'rrik's life against the card's printed mana-cost pips, so a pip dropped from another cost would be paid for nothing
+    if !(free && extra.is_some()) {
+        crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips);
+    }
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
         // the same, so the minimum above is unaffected)

@@ -285,6 +285,9 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     if engine::stack::counter_on_top(g, q).is_some_and(|c| g.db.get(c).cmc <= have) {
         return true; // a counterspell on top of the library under a Mystic Forge
     }
+    if engine::gycast::gy_counters(g, q).iter().any(|(c, _)| g.db.get(*c).cmc <= have) {
+        return true; // --- gycast P2c: a counterspell the graveyard lets you cast (a mark, Vohar, the Strip, Yawgmoth's Will)
+    }
     if g.player(q).hand.iter().any(|&c| {
         let d = g.db.get(c);
         (legal::instant_speed(g, q, c)
@@ -444,11 +447,11 @@ pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 /// the spell on the stack counterspell c is cast at: the only one it can counter, or the one the person picks. Err: why
 /// there is none (or they cancelled). Mindbreak Trap ("exile any number of target spells") also asks which further
 /// spells to exile, any of the others on the stack, theirs included: the third part is those spells' cards
-fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+/// the spells on the stack counterspell c could be cast at (newest first)
+pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
     let many = g.stack.len() > 1;
     let trap = card_name(g, c) == "Mindbreak Trap";
-    let cands: Vec<&StackItem> = g
-        .stack
+    g.stack
         .iter()
         .rev()
         .filter(|it| it.controller != q || many || trap)
@@ -457,9 +460,17 @@ fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, Card
             // ability, a trigger or a spell already countered is not)
             let exile = trap && stack::trap_exilable(g, it) && !it.countered;
             let ok = !trap || exile;
-            ok && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc)) && (stack::counterable(g, it) || exile)
+            // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
+            ok && it.kind == StackKind::Spell
+                && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc))
+                && (stack::counterable(g, it) || exile)
         })
-        .collect();
+        .collect()
+}
+
+fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+    let trap = card_name(g, c) == "Mindbreak Trap";
+    let cands = counter_cands(g, q, c);
     if cands.is_empty() {
         return Ok(Err(format!("{} can't counter anything on the stack.", card_name(g, c))));
     }
@@ -536,9 +547,15 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     if let Some(why) = legal::check_counter(g, q, c, spell) {
         return Ok(Some(why));
     }
+    // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
+    // the graveyard (Louisoix's Sacrifice) can't take it away
+    let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
     let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
     let can_mana = mana::card_cost_problem(g, q, c, gn, &pips).is_none();
-    let alt = stack::counter_alt_label(g, q, c, Some(spell));
+    // --- gycast P2c: under a flashback mark only the mana cost
+    let mana_only = !g.player(q).hand.contains(&c)
+        && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
+    let alt = if mana_only { None } else { stack::counter_alt_label(g, q, c, Some(spell)) };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
     let pact = g.db.get(c).tag(Tag::Pact);
@@ -559,22 +576,40 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
     };
-    if use_alt {
-        if !stack::pay_counter_alt(g, q, c, Some(spell))? {
-            return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
+    // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
+    let paid = stack::paying(g, |g| {
+        if use_alt {
+            if !stack::pay_counter_alt(g, q, c, Some(spell))? {
+                return Ok(Some(format!("Can't pay {}'s alternative cost.", card_name(g, c))));
+            }
+        } else {
+            let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
+            let why = mana::pay_card_from_pool(g, q, c, gn, &pips);
+            g.player_mut(q).pool.spending = prev;
+            if let Some(why) = why {
+                return Ok(Some(why));
+            }
+            // a Phyrexian symbol the price left out for want of mana is paid with 2 life (Mental Misstep from the graveyard,
+            // under any permission; a hand counterspell is priced raw, so it owes nothing here)
+            let life = engine::mana::phyrexian_life(g, q, c, &pips);
+            if life > 0 {
+                engine::life::lose_life(g, q, life, Some(q), "other", None)?;
+            }
         }
-    } else {
-        let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
-        let why = mana::pay_card_from_pool(g, q, c, gn, &pips);
-        g.player_mut(q).pool.spending = prev;
-        if let Some(why) = why {
-            return Ok(Some(why));
-        }
+        Ok(None)
+    })?;
+    if let Some(why) = paid {
+        engine::stack::flush_if_idle(g)?;
+        return Ok(Some(why));
     }
     g.free_counter = true; // already paid
-    let r = stack::cast_counter_spell_with(g, q, c, id, &also);
+    let r = match gp {
+        Some(gp) => stack::cast_counter_spell_from_gy(g, q, c, id, &also, gp),
+        None => stack::cast_counter_spell_with(g, q, c, id, &also),
+    };
     g.free_counter = false;
     if !r? {
+        engine::stack::flush_if_idle(g)?; // a trigger the payment queued is not left waiting
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }
     Ok(None)
@@ -734,6 +769,9 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         }
         if let Some(why) = legal::check_cast_gy(g, p, c) {
             return Ok(Some(why));
+        }
+        if g.db.get(c).tag(Tag::Ctr) {
+            return cast_counterspell(g, p, c); // --- gycast P2c: a counterspell cast from the graveyard at a spell
         }
         if cards::gy_override(g, c) {
             return cards::cast_from_gy(g, p, c); // graveyard casts the card code keeps for you
@@ -1016,6 +1054,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut ctx = Ctx::default();
     let mut tgt_extra: (u32, String) = (0, String::new()); // the extra cost of the chosen target (paid with an alternative cost too)
     let mut gymode = None;
+    let mut gyway: Option<engine::gycast::GyWay> = None; // --- gycast: the permission this graveyard cast uses
     if zone == "gy" {
         let Some((kind, mg, mp)) = legal::gy_mode(g, p, c) else {
             return Ok(Some(format!("You can't cast {cname} from your graveyard right now.")));
@@ -1048,6 +1087,21 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                     ctx.rivaz_permission = Some(src);
                     zone = "mgy".into();
                 }
+            }
+            legal::GyKind::Way => {
+                // --- gycast: Lurrus, Noctis, Rona: which permission, when several apply (they differ in what they add)
+                let mut ws = engine::gycast::ways(g, p, c);
+                if engine::gycast::emet_now(g, p, c) {
+                    ws.retain(|w| matches!(w.way, engine::gycast::Way::Emet(_))); // Emet-Selch's trigger is resolving
+                }
+                let k = if ws.len() > 1 {
+                    let labels: Vec<String> = ws.iter().map(|w| engine::gycast::label(g, w)).collect();
+                    pick!(choices::choose(g, p, "choose", &format!("Cast {cname} from your graveyard how?"), &labels, Some("cancel"), None)?)
+                } else {
+                    0
+                };
+                gyway = ws.get(k).cloned();
+                zone = "mgy".into();
             }
             legal::GyKind::Escape => zone = "escape".into(), // Underworld Breach: back to the graveyard afterwards
             legal::GyKind::Retrace => zone = "mgy".into(),   // --- urdragon: back to the graveyard as it resolves
@@ -1263,6 +1317,40 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             snuff_alt = d.tags.has(Tag::Snuff);
         }
     }
+    // --- gycast: a graveyard permission's X is chosen first and the whole price at that X is paid at once (601.2b, 601.2f):
+    // the X mana is not split from the cost reductions (Emet-Selch's {2} comes off the total), and the way's cap on X applies
+    let mut gy_x: Option<u32> = None;
+    if let Some(w) = &gyway
+        && d.xcount > 0
+        && !free
+    {
+        let per = d.xcount;
+        let cap = w.x_cap.map_or(64, |k| k.clamp(0, 64)) as u32;
+        let cost_at = |g: &Game, x: u32| {
+            let (xg, xp) = engine::gycast::price(g, p, c, x as i32);
+            (xg + tgt_extra.0, format!("{xp}{}", tgt_extra.1))
+        };
+        let mut top = 0;
+        while top < cap {
+            let (xg, xp) = cost_at(g, top + 1);
+            if mana::card_cost_problem(g, p, c, xg, &xp).is_some() {
+                break;
+            }
+            top += 1;
+        }
+        let x = if top > 0 {
+            let xs = choices::amount_choices(top);
+            let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+            let each = if per > 1 { format!(", {per} mana for each before reductions") } else { String::new() };
+            let prompt = format!("{cname}: choose X (the whole price is paid from your pool{each})");
+            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+        } else {
+            0
+        };
+        (gn, pips) = cost_at(g, x);
+        gy_x = Some(x);
+        ctx.x = x as i32;
+    }
     let mut life = 0;
     // (Snuff Out for 4 life: K'rrik's {B} is not paid, so there is no Phyrexian choice, and no question after the
     // life is lost)
@@ -1293,6 +1381,18 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         life = ways[k].0;
         pips = ways[k].1.clone();
+    }
+    if let Some(w) = &gyway
+        && w.life > 0
+        && !engine::mana::can_pay_life(g, p, life + w.life)
+    {
+        // --- gycast: Noctis's life and the Phyrexian symbols' life are paid together; refused before anything is paid
+        return Ok(Some(format!(
+            "Can't cast {cname}. Its Phyrexian mana costs {life} life and {} costs {} more: you can't pay {} life.",
+            engine::gycast::permission_name(g, p, c),
+            w.life,
+            life + w.life
+        )));
     }
     if d.has_dsl() {
         // the additional cost (Natural Order's sacrifice, Seize the Spoils' discard) is paid before the mana (601.2h:
@@ -1344,7 +1444,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
         let per = d.xcount.max(1);
         let top = g.player(p).pool.total() / per;
-        let x = if top > 0 {
+        let x = if let Some(x) = gy_x {
+            x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
+        } else if top > 0 {
             // every number up to 24, then round ones and the whole pool (infinite mana)
             let xs = choices::amount_choices(top);
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
@@ -1354,18 +1456,19 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         } else {
             0
         };
-        mana::pay_card_from_pool(g, p, c, per * x, "");
+        let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
+        mana::pay_card_from_pool(g, p, c, x_paid, "");
         ctx.x = x as i32;
         if d.tags.has(Tag::Xtutor) {
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
         }
         if !tagged_x {
-            // the mana spent on it, which an enters effect reads (Hangarback Walker: X counters from half of it); the
-            // pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32 + per * x;
+            // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
+            // instead); the pool payment keeps no such record
+            g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
         }
         if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + per * x, &mut ctx)?;
+            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
         }
     }
     specs::pay_costs(g, p, c, &spec_costs)?;
@@ -1419,6 +1522,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         zones::discard_cards(g, p, &[x])?;
         ctx.paid_otherwise = true;
     }
+    if let Some(w) = &gyway {
+        // --- gycast: the way's extra costs after the mana (Noctis's 3 life, Rona's two cards), and what the spell carries
+        if !engine::gycast::pay_extra_person(g, p, c, w)? {
+            return Ok(Some(format!("Can't cast {cname}: its extra cost can't be paid.")));
+        }
+        engine::gycast::commit(w, &mut ctx);
+    }
     if free && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
         g.player_mut(q).exile.take(c);
         ctx.owner = Some(q); // still theirs: it goes back to their graveyard
@@ -1445,6 +1555,7 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     pl.spells_this_turn += 1;
     pl.stat(intern("spells_cast"), 1);
     pl.cast_names.insert(c);
+    engine::gycast::spend(g, &ctx); // --- gycast: a Lurrus cast of a reanimation spell uses the permission, countered or not
     cast::on_cast(g, p, c)?;
     let (cd, src) = (ctx.rean_target.unwrap(), ctx.rean_src.unwrap());
     let extra = if src != p { format!(" in {}'s graveyard", name_of(g, src)) } else { String::new() };
@@ -1454,8 +1565,8 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
         ($c:expr) => {
             if let Some(o) = ctx.owner.filter(|_| !in_hand_dest) {
                 g.player_mut(o).gy.push($c) // played free from exile (Urza, Triple Triad): back to its owner's graveyard
-            } else if in_hand_dest {
-                g.player_mut(p).gy.push($c)
+            } else if in_hand_dest || (ctx.gy_once.is_some() && !ctx.gy_exile) {
+                g.player_mut(p).gy.push($c) // (a Lurrus cast: an ordinary spell, not a flashback: it stays in the graveyard)
             } else {
                 g.player_mut(p).exile.push($c)
             }

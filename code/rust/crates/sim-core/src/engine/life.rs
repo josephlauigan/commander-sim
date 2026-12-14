@@ -19,6 +19,13 @@ pub const DAMAGE_KINDS: [&str; 4] = ["combat", "burn", "aether", "triggers"];
 /// stayed in range.
 pub const LIFE_CAP: i32 = 1 << 30;
 
+/// The key of the life-loss event now under way: (game work, stack pushes). Losses with the same key are one event, so a
+/// trigger for "one or more opponents lose life" (Ob Nixilis, Captive Kingpin; Emet-Selch of the Third Seat) queues once
+/// for the opponents who lose life together
+pub fn loss_event_key(g: &Game) -> (i64, i64) {
+    (g.work as i64, g.stack_pushes as i64)
+}
+
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
 pub fn lose_life(g: &mut Game, p: PlayerId, n: i32, src: Option<PlayerId>, kind: Sym, damage: Option<bool>) -> Res {
     lose_life_dealt(g, p, n, src, kind, damage).map(|_| ())

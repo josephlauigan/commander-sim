@@ -20,7 +20,6 @@
 //!   prepared (**Studious First-Year**): see their sections.
 
 use crate::cards::CardDb;
-use crate::engine::cast::parse_cost;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
@@ -33,7 +32,6 @@ use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
-use crate::tag::Tag;
 
 pub const BILL: &str = "Bristly Bill, Spine Sower";
 const SILHANA: &str = "Silhana Ledgewalker";
@@ -957,12 +955,9 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
         return 0;
     }
     if *zone == "gy" {
-        let Some(fb) = g.db.get(c).tags.str(Tag::Fb) else {
-            let (gn, pips) = cost_of(g, p, c); // flashback until end of turn (Snapcaster Mage): its mana cost
-            return gn + pips.chars().count() as u32;
-        };
-        let (n, rest) = parse_cost(fb);
-        return n + rest.chars().count() as u32;
+        // a flashback cast: what the payment spent, every tax and reduction in it (the card has left the graveyard by now, so
+        // it can't be priced again: Emet-Selch's reduction asks where it is)
+        return ctx.mana_spent;
     }
     let (gn, pips) = cost_of(g, p, c);
     gn + pips.chars().count() as u32

@@ -980,6 +980,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let st = g.turn_stamp();
         g.perm_mut(src).data.set(DataKey::T45Dragon, Val::Stamp(st));
     }
+    // --- gycast: a once-each-turn graveyard permission (Lurrus) is used by the cast; a countered spell still used it
+    crate::engine::gycast::spend(g, &ctx);
     if (g.player(p).agent_ids.contains(&c) || g.player(p).stolen.contains_key(&c)) && !g.player(p).hand.contains(&c) {
         // (`stolen` alone: Ragavan's card, cast with ordinary mana)
         // the card taken from an opponent is cast: other copies cost as usual
@@ -1088,45 +1090,56 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     if !ok {
         crate::t6stats::flow_countered(g, p, c); // --- ai-flow
-        let last = by;
-        g.last_counter = last.or(g.last_counter); // --- c1-t6-lines: keep the card the stack window named
-        let lt = last.map(|x| g.db.get(x));
-        let land = g.db.get(c).land;
-        let o = gy_of(&ctx, p); // its owner: a card cast from another player's deck goes back to their zones
-        if g.player(p).is_commander(c) {
-            // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
-            // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
-            // goes to the command zone directly
-            let to_gy = countered_to_gy(g, &zone, &ctx, by, land);
-            if to_gy {
-                crate::engine::zones::gy_arrival(g, o, c, false);
-            }
-            g.player_mut(p).set_cmd_zone(c, true);
-        } else if zone == "gy" || ctx.exile_after {
-            g.player_mut(o).exile.push(c);
-        } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land {
-            // Sudden Setback: its owner chooses the top or the bottom (bulk_blue.rs); Lapse of Certainty: the top
-            let choose = lt.is_some_and(|x| &*x.name == "Sudden Setback");
-            crate::impls::bulk_blue::spell_to_library(g, o, c, choose);
-        } else if lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand)) {
-            g.player_mut(o).hand.push(c); // Fatehold Charm: back to its owner's hand
-        } else if g.bounced_spell {
-            g.bounced_spell = false;
-            g.player_mut(o).hand.push(c);
-        } else if let Some(q) = ctx.desert_to.filter(|&q| g.player(q).alive) {
-            enter(g, q, c, Enter { orig: Some(o), ..Enter::default() })?; // Desertion
-            crate::glog!(g, "    {} enters under {}'s control (Desertion)", g.db.get(c).name, g.player(q).name);
-        } else if lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land {
-            g.player_mut(o).exile.push(c); // Dissipate; Force of Negation ("exile it instead")
-        } else if !land {
-            put_in_gy(g, o, c); // (a Colossus is shuffled into the library; a Kozilek queues its shuffle trigger)
-        }
-        crate::engine::stack::flush_gy_shuffles(g)?; // what the graveyard arrival queued goes on the stack now
+        g.last_counter = by.or(g.last_counter); // --- c1-t6-lines: keep the card the stack window named
+        countered_to_zone(g, p, c, &zone, &ctx, by)?;
         return Ok(false);
     }
     resolve(g, rp, c, &ctx, zone)?;
     check_state(g)?;
     Ok(true)
+}
+
+/// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
+/// it was cast from a graveyard or exiles itself (flashback), or the counter sends it elsewhere (exile, the library, the hand,
+/// Desertion's controller), or the spell was cast under a permission that exiles it instead of reaching the graveyard (`gy_exile`,
+/// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
+/// `stack::counter_window_by` both end a countered spell here.
+pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    let lt = by.map(|x| g.db.get(x));
+    let land = g.db.get(c).land;
+    let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
+    if g.player(p).is_commander(c) {
+        // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
+        // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
+        // goes to the command zone directly
+        let to_gy = countered_to_gy(g, zone, ctx, by, land);
+        if to_gy {
+            crate::engine::zones::gy_arrival(g, o, c, false);
+        }
+        g.player_mut(p).set_cmd_zone(c, true);
+    } else if zone == "gy" || ctx.exile_after {
+        g.player_mut(o).exile.push(c);
+    } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land {
+        // Sudden Setback: its owner chooses the top or the bottom (bulk_blue.rs); Lapse of Certainty: the top
+        let choose = lt.is_some_and(|x| &*x.name == "Sudden Setback");
+        crate::impls::bulk_blue::spell_to_library(g, o, c, choose);
+    } else if lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand)) {
+        g.player_mut(o).hand.push(c); // Fatehold Charm: back to its owner's hand
+    } else if g.bounced_spell {
+        g.bounced_spell = false;
+        g.player_mut(o).hand.push(c);
+    } else if let Some(q) = ctx.desert_to.filter(|&q| g.player(q).alive) {
+        enter(g, q, c, Enter { orig: Some(o), ..Enter::default() })?; // Desertion
+        crate::glog!(g, "    {} enters under {}'s control (Desertion)", g.db.get(c).name, g.player(q).name);
+    } else if lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land {
+        g.player_mut(o).exile.push(c); // Dissipate; Force of Negation ("exile it instead")
+    } else if !land && ctx.gy_exile {
+        g.player_mut(o).exile.push(c); // --- gycast: "if that spell would be put into your graveyard, exile it instead"
+    } else if !land {
+        put_in_gy(g, o, c); // (a Colossus is shuffled into the library; a Kozilek queues its shuffle trigger)
+    }
+    crate::engine::stack::flush_gy_shuffles(g)?; // what the graveyard arrival queued goes on the stack now
+    Ok(())
 }
 
 /// Flashback (the card): recast the best affordable instant/sorcery from your graveyard
@@ -1143,7 +1156,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
             let d = g.db.get(x);
             (d.instant || d.sorcery)
                 && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && can_pay_spell(g, p, x, d.generic, &d.pips, false)
+                && {
+                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                    can_pay_spell(g, p, x, gn, &pips, false)
+                }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1153,7 +1170,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     };
     let d = g.db.get(x);
-    let (gn, pips) = (d.generic, d.pips.to_string());
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
     pay_spell(g, p, x, gn, &pips, false)?;
     cast_card(g, p, x, "gy", Ctx::default())?;
     Ok(())
@@ -1172,6 +1189,7 @@ pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land
         || g.bounced_spell
         || ctx.desert_to.is_some_and(|q| g.player(q).alive)
         || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)
+        || ctx.gy_exile // --- gycast: exiled instead of reaching the graveyard
         || land)
 }
 
@@ -1200,7 +1218,7 @@ fn to_gy_or_exile(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym, ex
     }
     let exile = exile || crate::impls::t0_stella::foundry_exiles(g, p, c); // Forger's Foundry
     let o = gy_of(ctx, p);
-    if zone == "gy" || ctx.exile_after || exile {
+    if zone == "gy" || ctx.exile_after || ctx.gy_exile || exile {
         g.player_mut(o).exile.push(c);
     } else {
         g.player_mut(o).gy.push(c);
@@ -1299,7 +1317,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             g,
             p,
             c,
-            Enter { was_cast: true, orig: ctx.owner, rivaz_exile: ctx.rivaz_exile, x: ctx.x, ..Enter::default() },
+            Enter {
+                was_cast: true,
+                orig: ctx.owner,
+                rivaz_exile: ctx.rivaz_exile,
+                x: ctx.x,
+                finality: ctx.finality,
+                ..Enter::default()
+            },
         );
         g.cast_target = prev;
         let m = r?;

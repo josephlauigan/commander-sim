@@ -211,6 +211,7 @@ pub mod seam {
                     GyKind::Escape => "escape",
                     GyKind::Muldrotha => "muldrotha",
                     GyKind::Retrace => "retrace",
+                    GyKind::Way => sim_core::engine::gycast::permission_name(g, p, c), // Lurrus, Noctis, Rona
                 },
                 None if g.db.get(c).land && check_land_gy(g, p, c).is_none() => "land",
                 None if sim_core::human::alt::gy_hook(g, c) => "alt", // an escape, unearth ... the card code keeps for the AI

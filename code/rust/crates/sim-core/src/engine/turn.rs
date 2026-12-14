@@ -1321,6 +1321,10 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
             m.data.remove(DataKey::T45Dragon);
         }
+        // Lurrus likewise: a new turn is a new use, even when the stamp (round, active player) is the same
+        if matches!(m.data.get(DataKey::GyOnce), Some(Val::Stamp(_))) {
+            m.data.remove(DataKey::GyOnce);
+        }
     }
     for q in &mut g.players {
         if q.life_lock_eot {
@@ -1334,6 +1338,8 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     for q in &mut g.players {
         q.gy_start = q.gy.clone(); // what was there before this turn
         q.fb_grant = None; // flashback granted until end of turn ends with it (CR 514.2), also before a consecutive extra turn
+        q.gy_grant = None; // --- gycast: so does Vohar's permission to cast a card from the graveyard this turn
+        q.strip_turn = None; // and Bösium Strip's: its stamp is the same in a consecutive extra turn
         q.mana.clear(); // the pools empty between turns (mana kept "until end of turn" too)
         q.pool.art = 0;
         q.pool.spell = 0;

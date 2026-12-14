@@ -36,6 +36,7 @@ pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Do
 pub mod fixes;
 pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
+pub mod gy_casters; // --- gycast (2026-12-13): Emet-Selch's discount, Lurrus, Noctis, Rona (engine/gycast.rs)
 pub mod garland;
 pub mod garland_cards;
 pub mod garth; // --- garth (2026-11-04): Garth One-Eye
@@ -283,6 +284,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     arzakon::register(&mut r, db)?; // --- arzakon: Arzakon
     dockside::register(&mut r, db)?; // --- arzakon: Dockside Extortionist
     snapcaster::register(&mut r, db)?; // --- arzakon: Snapcaster Mage
+    gy_casters::register(&mut r, db)?; // --- gycast: Emet-Selch's cost reduction, Lurrus, Noctis, Rona
     karn_gilded::register(&mut r, db)?; // --- karn_gilded: Karn, Gilded Guardian
     karn_gilded_cards::register(&mut r, db)?; // --- karn_gilded: the deck's other cards
     karn_gilded_selfdeck::register(&mut r, db)?; // --- karn_gilded: Demonic Consultation, Tainted Pact

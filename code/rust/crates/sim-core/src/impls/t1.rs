@@ -1747,7 +1747,8 @@ pub fn put_land(g: &mut Game, p: PlayerId) -> Res {
 /// escape from the graveyard ({G}{G}{U}{U}, exile five other cards) as a 6/6 that repeats its enter effect on attack
 /// (escaped Uro is not countered here)
 fn uro_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 0, "GGUU", false) || g.player(p).gy.len() < 6 {
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU"); // every tax and reduction applies (601.2f)
+    if post.is_none() || !can_pay_spell(g, p, c, gn, &pips, false) || g.player(p).gy.len() < 6 {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -1759,11 +1760,12 @@ fn uro_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 0, "GGUU", false) || g.player(p).gy.len() < 6 {
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || g.player(p).gy.len() < 6 {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, 0, "GGUU", false)?;
+    pay_spell(g, p, c, gn, &pips, false)?;
     let mut others = g.player(p).gy.clone();
     sort_by_key(&mut others, |x| card_worth(g, p, x, true));
     for &x in others.iter().take(5) {
