@@ -56757,9 +56757,7 @@
    "generic": 2,
    "pips": "C",
    "tags": {
-    "pow": "2",
-    "tok": "1",
-    "tokp": "0"
+    "pow": "2"
    },
    "pow": 2,
    "tgh": 2,
@@ -68217,9 +68215,7 @@
    "pips": "BB",
    "tags": {
     "leg": true,
-    "pow": "3",
-    "tok": "2",
-    "tokp": "2"
+    "pow": "3"
    },
    "pow": 3,
    "tgh": 3,

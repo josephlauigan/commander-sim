@@ -430,4 +430,21 @@ mod thraximundar_tests {
         assert!(!cast.is_empty(), "never cast in 14 rounds over six seeds: {casts:?}");
         assert!(cast.iter().all(|&&(_, lands, _)| lands >= 4), "seven mana needs lands and rocks: {casts:?}");
     }
+
+    // ------------------------------------------------------------------ Imotekh the Stormlord
+    /// Imotekh has no enters clause: its two Necron Warriors come when artifact cards leave the graveyard (Phaeron,
+    /// not modelled), so putting it onto the battlefield makes no token. The generic tok/tokp tags once read the
+    /// Phaeron sentence as an enters-with-tokens clause.
+    #[test]
+    fn imotekh_the_stormlord_makes_no_tokens_as_it_enters() {
+        let mut g = table(&["thraximundar", "bontu", "ulamog"]);
+        let before = g.player(P0).perms.len();
+        let imotekh = perm(&mut g, P0, "Imotekh the Stormlord");
+        assert!(g.perm(imotekh).on_bf && !g.perm(imotekh).token);
+        assert_eq!(g.player(P0).perms.len(), before + 1, "only Imotekh entered");
+        assert!(
+            g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)),
+            "no creature token was made"
+        );
+    }
 }
