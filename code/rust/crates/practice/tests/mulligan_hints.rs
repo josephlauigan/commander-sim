@@ -186,7 +186,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
             "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
-            "Tainted Pact",
+            "Demonic Tutor",
             "Rhythm of the Wild",
             "Sneak Attack",
         ],
