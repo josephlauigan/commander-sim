@@ -314,6 +314,7 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
             "warrior" => x.warrior || has_type(g, m, "warrior"),
             "commander" => x.is_cmd, // "commander creatures you control" (Bastion Protector)
             s if s.starts_with("non-") => !has_type(g, m, &s[4..]), // --- Tiers 4/5 (urdragon): Crux of Fate
+            "colorless" => crate::engine::chars::colors(g, m).is_empty(), // "colorless creatures you control" (Forsaken Monument)
             _ => has_type(g, m, st),
         };
         if !ok {
@@ -400,6 +401,7 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         let has = |t: &str| d.has_subtype(t) || (changeling && creature_type(t));
         let ok = match st.strip_prefix("non-") {
             Some(t) => !has(t),
+            None if st == "colorless" => d.colors.is_empty() && !d.land, // not a creature type: a colourless nonland card
             None => has(st),
         };
         if !ok {
@@ -882,6 +884,9 @@ fn run(
                 g.batch += 1; // they die at the same time
                 let prev_batch = g.cur_batch.replace(g.batch);
                 let prev = g.destroyer.replace(p); // Karmic Justice: who destroyed them
+                // hold `resolving` as `removal::apply_wipe` does: a wipe opened by a trigger or a loyalty ability (Sunblast
+                // Angel, Elspeth Tirel) would otherwise flush the queue between the batch's deaths (CR 603.3)
+                g.resolving += 1;
                 let r = (|| -> Res {
                     for m in ms {
                         let x = g.perm(m);
@@ -912,7 +917,11 @@ fn run(
                 })();
                 g.cur_batch = prev_batch;
                 g.destroyer = prev;
+                g.resolving -= 1;
                 r?;
+                if g.resolving == 0 && !g.trig_queue.is_empty() {
+                    crate::engine::stack::flush_triggers(g)?;
+                }
             } else {
                 for m in ms {
                     snapshot(g, m, ctx);
@@ -1747,7 +1756,28 @@ pub fn fire_where(g: &mut Game, event: &str, kw: Fired, keep: &dyn Fn(&Game, Pla
     r
 }
 
+/// a "dies" event: remember a dying permanent that listens for deaths, with the wipe it leaves in (none: forget them all)
+fn note_batch_death(g: &mut Game, kw: &Fired) {
+    let Some(b) = g.cur_batch else {
+        // no wipe in progress (a nested wipe restores the outer one, never None)
+        g.batch_dead_listeners.clear();
+        g.batch_entered.clear();
+        return;
+    };
+    let Some(x) = kw.dying else { return };
+    let Some(cd) = g.perm(x).cd else { return };
+    let listens = abilities(g, cd).iter().any(|a| {
+        matches!(a, Ability::Triggered { event, source, .. } if event == "dies" && source.as_deref() != Some("self"))
+    });
+    if listens && !g.batch_dead_listeners.contains(&(b, x)) {
+        g.batch_dead_listeners.push((b, x));
+    }
+}
+
 fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, PlayerId) -> bool) -> Res {
+    if event == "dies" {
+        note_batch_death(g, kw);
+    }
     for i in 0..g.players.len() {
         let q = PlayerId(i as u8);
         if !g.player(q).alive || !keep(g, q) {
@@ -1765,6 +1795,24 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
             // "when ~ dies" and "whenever ~ or another creature dies": a dying permanent's own abilities look back in
             // time (CR 603.10a); "another" is `trigger_matches`' `other` check
             srcs.push(x);
+        }
+        if event == "dies"
+            && let Some(b) = g.cur_batch
+        {
+            // listeners that died earlier in this wipe see the deaths that come with them (CR 603.10a)
+            for &(bb, x) in &g.batch_dead_listeners {
+                if bb == b && g.perm(x).owner == q && !g.perm(x).on_bf && !g.perm(x).neutered && !srcs.contains(&x) {
+                    srcs.push(x);
+                }
+            }
+            // Whatever came into existence inside this wipe (a creature returned by undying, persist or Mikaeus, a token)
+            // enters after the creatures die together, so it does not see their deaths: the dead object's look-back above is
+            // the one that counts them (else a returned listener is counted twice). A batch number at or above the current
+            // one is this wipe or one nested in it (numbers only grow); an older wipe's entrants were on the battlefield
+            // before this one began and see it. The dying object itself keeps its own death.
+            if !g.batch_entered.is_empty() {
+                srcs.retain(|&s| Some(s) == kw.dying || !g.batch_entered.iter().any(|&(e, m)| m == s && e >= b));
+            }
         }
         for src in srcs {
             let x = g.perm(src);
@@ -2371,7 +2419,20 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
     (gn, pips)
 }
 
+/// A person pays an ability's mana from the pool as the ability of `src`: mana restricted to abilities of its kind (Eldrazi
+/// Temple's {C}{C} for a colourless Eldrazi, Secluded Courtyard's for a creature of the chosen type) may pay it. Restored
+/// whatever the outcome.
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
+    let human = crate::human::is_human(g, p);
+    let prev = human.then(|| g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Perm(src)));
+    let paid = pay_ability_cost_in(g, p, src, cost, dry);
+    if let Some(prev) = prev {
+        g.player_mut(p).pool.spending = prev;
+    }
+    paid
+}
+
+fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
     let (gn, pips) = ability_mana(g, p, src, cost);
     let x = g.perm(src);
     // CR 302.6: a sick creature without haste (printed, granted, Greaves, Shang-Chi, Elixir) can't pay a {T} cost

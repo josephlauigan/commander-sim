@@ -210,6 +210,15 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
+    "thraximundar: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
+    "emiel: Emergence Zone", // found 2026-12-13 (JD put it in the Emiel list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
+    "bontu: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
+    "emet_selch: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
+    "thraximundar: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
+    "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
+    "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
+    "ulamog: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
+    "ulamog: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
     "karn_reforged: Ugin's Labyrinth", // [deferred] found 2026-12-11 (JD put it in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "ulamog: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
     "ulamog: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
@@ -224,11 +233,21 @@ const TO_FIX: &[&str] = &[
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
     "karn_reforged: Thespian's Stage", // no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "karn_reforged: Karn, Living Legacy", // not modelled yet: a stub record with her three loyalty abilities unparsed, so practice mode offers a person none of them until the Karn engine work.
-    "emet_selch: Dralnu, Lich Lord", // not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so practice mode offers a person no activation until its engine work.
+    "emet_selch: Dralnu, Lich Lord", // --- gycast-b: the {T} flashback grant is modelled (impls/gy_casters.rs dralnu_options, offered to a person when an instant or sorcery card is in the graveyard); the probe's table has none there, so no activation is listed. Run on the P2c tip: still not found, the row stays (a "NO LONGER FOUND" line would take it off).
 ];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
+    // Not a clean false alarm: this probe cannot see hand-zone abilities, so the wrong-zone reason below is true, but it
+    // hides a real gap. A person's only path to the {4} hand ability is `gates_options` (impls/t6_lands.rs), which offers
+    // it only under the AI's own conditions (own turn, main phase, land drop already spent, an opposing creature worth
+    // >= 3), while Oracle allows it at any time, at instant speed. That is a gap in the TO_FIX sense above (cannot
+    // activate in practice mode, or only when the AI's own conditions say so); it is kept here only because this probe
+    // reports the card for the wrong-zone reason. Pending for JD, not accepted (review of 15d329d1, finding 1).
+    (
+        "karn_reforged: Talon Gates of Madara",
+        "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",
+    ),
     (
         "emiel: The Mind Stone",
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",

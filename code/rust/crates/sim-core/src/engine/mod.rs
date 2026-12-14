@@ -22,6 +22,7 @@ pub mod combat;
 pub mod control;
 pub mod dungeon;
 pub mod exile;
+pub mod gycast; // --- gycast (2026-12-13): casting from a graveyard by permission, flashback and escape prices
 pub mod hooks;
 pub mod hybrid;
 pub mod life;

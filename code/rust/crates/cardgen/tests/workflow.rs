@@ -379,10 +379,7 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
         .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
-    for (key, expected) in [(
-        "scion",
-        "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker",
-    )] {
+    for (key, expected) in [("scion", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker")] {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
         assert!(!result.ok && result.text.contains(expected), "{}", result.text);
@@ -419,19 +416,15 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let typo = original.replace(
         "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]",
-        "allow_banned = [\"Dockside Extortionst\", \"Mana Crypt\", \"Tinker\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Cryp\", \"Tinker\"]",
     );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
     let ur = report.iter().find(|(d, ..)| d.key == "scion").unwrap();
-    assert!(
-        ur.1.contains(&"allow_banned names a card that is not in the deck: Dockside Extortionst".to_string()),
-        "{:?}",
-        ur.1
-    );
-    // the stray name waives nothing: the real Dockside Extortionist is now banned too
-    assert!(ur.1.iter().any(|x| x == "banned in Commander: Dockside Extortionist"), "{:?}", ur.1);
+    assert!(ur.1.contains(&"allow_banned names a card that is not in the deck: Mana Cryp".to_string()), "{:?}", ur.1);
+    // the stray name waives nothing: the real Mana Crypt is now banned too
+    assert!(ur.1.iter().any(|x| x == "banned in Commander: Mana Crypt"), "{:?}", ur.1);
 }
 
 #[test]
@@ -446,7 +439,9 @@ fn ban_waiver_fields_reject_wrong_types() {
         ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
         ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
     ] {
-        std::fs::write(p.data("my_decks.toml"), original.replace(from, to)).unwrap();
+        let edited = original.replace(from, to);
+        assert_ne!(edited, original, "waiver fixture must contain {from}");
+        std::fs::write(p.data("my_decks.toml"), edited).unwrap();
         assert!(cardgen::data::load_my_decks(&p).is_err(), "{to}");
     }
 }

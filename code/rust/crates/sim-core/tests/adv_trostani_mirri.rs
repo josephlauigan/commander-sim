@@ -357,12 +357,18 @@ fn legend_rule_leaves_one_mirri_and_one_ugin() {
 #[test]
 fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
     let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
-    // no `[[line]]`: the three infinite lines with Emiel have no combo lines in the engine (documents/engine-limits.md EM-L6)
-    assert!(loaded.lines.is_empty() && loaded.groups.is_empty());
+    // Readiness rows now supplement the wish rows; they do not add catalogue combo execution.
+    assert!(!loaded.lines.is_empty());
+    assert_eq!(loaded.lines.len(), loaded.groups.len());
     assert!(loaded.plan.key_cards.is_empty(), "Heliod, Sun-Crowned left the deck: no key card row");
     // the wish rows name the loop pieces, the doublers and the finisher, and never an X creature a tutor would put onto the
     // battlefield with X = 0 (Genesis Hydra, Wildwood Scourge die as 0/0)
-    let named: BTreeSet<&str> = loaded.plan.wish.iter().flat_map(|w| w.cards.iter().map(|c| c.as_str())).collect();
+    let wished: BTreeSet<&str> = loaded.plan.wish.iter().flat_map(|w| w.cards.iter().map(String::as_str)).collect();
+    let named: BTreeSet<&str> = wished
+        .iter()
+        .copied()
+        .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
+        .collect();
     for want in [
         "Village Bell-Ringer",
         "Eyeless Watcher",
@@ -372,12 +378,23 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         "Dionus, Elvish Archdruid",
         "Craterhoof Behemoth",
     ] {
-        assert!(named.contains(want), "a wish row names {want}");
+        assert!(wished.contains(want), "a wish row names {want}");
     }
     for never in ["Genesis Hydra", "Wildwood Scourge"] {
         assert!(!named.contains(never), "{never} is no tutor target");
     }
     let mut g = live_position();
+    for name in &named {
+        assert!(
+            g.player(P0)
+                .deck_names
+                .iter()
+                .copied()
+                .chain(g.player(P0).commanders())
+                .any(|c| g.db.get(c).name.as_ref() == *name),
+            "tutor target is in the live deck: {name}"
+        );
+    }
     lands(&mut g, P0, "Forest", 4, false);
     let wish = plans::wish_raw(&g, P0);
     assert!(!wish.is_empty());
@@ -530,7 +547,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
         assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
+    // the packages are bullets ("- **Ramp (16):** ...") in "### The packages"; they sum to the 64 spells besides Emiel
     let packages: Vec<(&str, usize)> = guide
         .split("### The packages")
         .nth(1)
@@ -547,13 +564,15 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Ramp", 15),
+        ("Ramp", 16),
         ("Loop pieces", 4),
-        ("Token engines", 6),
-        ("Finishers", 5),
-        ("Tutors", 5),
-        ("Value and bodies", 11),
-        ("Removal", 8),
+        ("Token engines", 4),
+        ("Finishers", 6),
+        ("Tutors", 8),
+        ("Value and bodies", 10),
+        ("Removal", 6),
+        ("Protection", 9),
+        ("Flash", 1),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
@@ -573,7 +592,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (31, 1), "31 creature cards (Emiel and Trostani among them) and Elspeth");
+    assert_eq!((creatures, walkers), (33, 1), "33 creature cards (Emiel and Trostani among them) and Elspeth");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

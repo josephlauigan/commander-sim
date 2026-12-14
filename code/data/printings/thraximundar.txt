@@ -11,16 +11,12 @@
 1 Command Tower (sld) 1697
 1 Conjurer's Closet (inr) 321
 1 Counterspell (wc00) tvdl61b
-1 Damnation (2x2) 73
 1 Demonic Tutor (sta) 90
 1 Diabolic Edict (tmp) 128
-1 Diabolic Intent (mp2) 22
 1 Dictate of Erebos (plst) JOU-65
 1 Drowned Catacomb (trc) 525
 1 Entomb (dmr) 304
 1 Fact or Fiction (cmm) 631
-1 Fatal Push (fca) 9
-1 Fellwar Stone (sld) 2557
 1 Fleshbag Marauder (cmr) 648
 1 Go for the Throat (j25) 447
 1 Grave Pact (cmm) 639
@@ -36,10 +32,10 @@
 1 Mana Drain (2x2) 348
 1 Massacre Wurm (m21) 316
 1 Mind Stone (mbc) 76
-1 Night's Whisper (ema) 100
+1 Mox Tantalite (sld) 1073
 1 Orcish Bowmasters (hoc) 19
 1 Path of Ancestry (p30a) 25
-1 Phyrexian Arena (fdn) 322
+1 Phyrexian Delver (inv) 115
 1 Phyrexian Metamorph (2xm) 341
 1 Plaguecrafter (grn) 82
 1 Priest of Forgotten Gods (rvr) 90

@@ -648,11 +648,6 @@ fn nightblade_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res 
 }
 
 // ================================================================== Ob Nixilis, Captive Kingpin
-/// (game work, stack pushes) and the opponents seen: losses with the same key are one event
-fn ob_key(g: &Game) -> (i64, i64) {
-    (g.work as i64, g.stack_pushes as i64)
-}
-
 /// Whenever one or more opponents each lose exactly 1 life: a +1/+1 counter, and exile the top card of your library;
 /// until your next end step, you may play it. The loss is seen at once (to tell one event from the next); a new event
 /// queues the trigger, which comes back here as the sentinel `Life { p: you, n: 0 }` to resolve.
@@ -664,7 +659,7 @@ fn ob_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
     if q == o || n != 1 || !live(g, src) {
         return Ok(());
     }
-    let (w, s) = ob_key(g);
+    let (w, s) = crate::engine::life::loss_event_key(g);
     if let Some(Val::List(v)) = g.perm(src).data.get(DataKey::ObBatch)
         && let [Val::Int(w0), Val::Int(s0), seen @ ..] = v.as_slice()
         && (*w0, *s0) == (w, s)
@@ -678,7 +673,7 @@ fn ob_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
     }
     let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } };
     crate::engine::stack::queue_triggers(g, vec![Trigger::new(o, Some(src), act)])?;
-    let (w, s) = ob_key(g);
+    let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(vec![Val::Int(w), Val::Int(s), Val::Player(q)]));
     Ok(())
 }

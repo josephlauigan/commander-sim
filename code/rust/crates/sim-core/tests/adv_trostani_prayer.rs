@@ -363,7 +363,10 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         fixture["emiel"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     cards.sort();
     assert_eq!(cards, exported);
-    assert!(exported.iter().any(|n| n == PRAYER));
+    // Prayer of Binding left the list with the faster Bracket 4 package (Prayer of Binding => Vedalken Orrery, 2026-12-13); the
+    // other tests of this file keep using it as an engine card in the retired seat
+    assert!(!exported.iter().any(|n| n == PRAYER));
+    assert!(!guide.split("### Matchups").next().unwrap().contains(PRAYER));
     // Teferi's Protection came back with the Bracket 4 list: in the deck and in the guide's own text (before the matchups)
     assert!(exported.iter().any(|n| n == "Teferi's Protection"));
     assert!(guide.split("### Matchups").next().unwrap().contains("Teferi's Protection"));
@@ -387,7 +390,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 12), ("Instants", "Instant", 10)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 11)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -428,7 +431,11 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     normalized.sort();
     assert_eq!(typed, normalized);
     let ownership: toml::Value = toml::from_str(include_str!("../../../../data/ownership.toml")).unwrap();
-    assert!(ownership["deck"]["emiel"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(PRAYER)));
+    // it is no longer in the emiel ownership rows (stale ownership rows are rejected by the cardgen list contract)
+    for flag in ["have", "proxy", "missing"] {
+        let rows = ownership["deck"]["emiel"][flag].as_array().unwrap();
+        assert!(!rows.iter().any(|v| v.as_str() == Some(PRAYER) || v.get("card").and_then(|c| c.as_str()) == Some(PRAYER)), "{flag}");
+    }
     // JD's marks of 2026-12-09 (PR #479): these incoming cards are still proxy; Worldly Tutor and Natural Order are `have`
     let proxy = ownership["deck"]["emiel"]["proxy"].as_array().unwrap();
     for incoming in ["Teferi's Protection", "Grand Abolisher", "Village Bell-Ringer"] {

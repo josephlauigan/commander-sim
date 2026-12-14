@@ -1008,8 +1008,8 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "ulamog: Herald's Horn (Start)", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): the upkeep "look at the top card, you may reveal it and put it into your hand" resolves without asking the person; cause not investigated, open for JD (not accepted).
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
+    "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "bontu: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
@@ -1040,10 +1040,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "karn_reforged: Umezawa's Jitte (Activate(0))",
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
-    (
-        "scion: Goldspan Dragon (Combat)",
-        "attacking or becoming the target of a spell creates a Treasure with no choice; \"target\" is a trigger condition. Choosing mana when spending the Treasure is a separate ability",
-    ),
 ];
 
 /// cards with a triggered choice the probe could not drive (or whose trigger never fired), each with why; a new one
@@ -1054,6 +1050,42 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
+        "thraximundar: Cryogen Relic",
+        "found 2026-12-13 (JD put it in the Noctis list): the sacrifice ability ({1}{U}, stun counter on an opposing tapped creature) did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "thraximundar: Imotekh the Stormlord",
+        "found 2026-12-13 (JD put it in the Noctis list): Partial: Grand Strategist (beginning of combat, another target artifact creature gets +2/+2 and menace) is unparsed, so no trigger fires in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "bontu: The Soul Stone",
+        "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
+    ),
+    (
+        "thraximundar: Varragoth, Bloodsky Sire",
+        "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
+    ),
+    (
+        "tymna_esior: Parallax Wave",
+        "Unmodeled: fading, exile and linked leave-the-battlefield returns are absent; open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Helm of Possession",
+        "Unmodeled: the sacrifice/control activation and optional untap are absent; open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Phyrexian Portal",
+        "Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12)",
+    ),
+    (
+        "ulamog: Ring of Three Wishes",
+        "the compiled wish-counter setup is a static note and the remove-a-wish-counter cost is unsupported (dsl::pay_ability_cost rejects cost.other); open for JD (not accepted)",
+    ),
+    (
+        "ulamog: Sanctum of Ugin",
+        "the record is mana only: its colourless-spell cast trigger is absent, so no choice fires; open for JD (not accepted)",
+    ),
+    (
         "ulamog: Artisan of Kozilek",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
@@ -1062,8 +1094,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (search for a colourless creature of mana value 7 or more) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Emrakul, the Promised End",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (control of the target opponent's next turn) does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "ulamog: Echoes of Eternity",
+        "found 2026-12-13 (JD put it in the Ulamog list): Unmodeled: its cast trigger (copy a colourless spell you cast) is absent, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "ulamog: Kozilek, the Great Distortion",
@@ -1071,19 +1103,15 @@ const UNPROBED: &[(&str, &str)] = &[
     ),
     (
         "ulamog: Oblivion Sower",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile the top four cards of an opponent's library, put the lands onto the battlefield) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
         "ulamog: Reality Smasher",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its counter-unless-discard trigger is unparsed, and the probe drives no moment in which an opponent's spell targets it; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Thought-Knot Seer",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its leaves-the-battlefield trigger (the target opponent draws a card) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Ulamog, the Ceaseless Hunger",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (exile two target permanents) and attack trigger are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
         "tymna_esior: Court of Cunning",
@@ -1138,16 +1166,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "ulamog: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    (
-        "emet_selch: Emet-Selch of the Third Seat",
-        "body-only record: the opponent-life-loss graveyard-cast trigger is not modelled yet; separate engine work",
-    ),
-    (
-        "emet_selch: Dralnu, Lich Lord",
-        "not modelled yet: a body-only record with its {T} flashback-granting ability unparsed, so the driven moments never offer it (its engine work adds it)",
-    ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("bontu: Dread Presence", "the driven moments never play a Swamp after it, so its modal trigger does not fire there; the person path is covered by practice_mikaeus_cards.rs"),
     ("bontu: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (

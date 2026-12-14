@@ -694,7 +694,12 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             .iter()
             .copied()
             .filter(|&m| {
-                g.is_creature(m) && !g.perm(m).phased && etgh(g, m) == 1 && (g.perm(m).token || pval(g, m) < 3.0)
+                // (a finality counter: the clamped creature is exiled, not dead, so the clamp draws nothing)
+                g.is_creature(m)
+                    && !g.perm(m).phased
+                    && !crate::engine::zones::finality(g, m)
+                    && etgh(g, m) == 1
+                    && (g.perm(m).token || pval(g, m) < 3.0)
             })
             .collect();
         // a doomed Tombspawn (Tombstone Stairwell) in the second main phase: it dies at the end step anyway, so the
@@ -713,6 +718,7 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
                 .filter(|&m| {
                     g.is_creature(m)
                         && !g.perm(m).phased
+                        && !crate::engine::zones::finality(g, m)
                         && crate::impls::marchesa::doomed(g, m)
                         && !crate::engine::values::indestructible(g, m)
                 })
