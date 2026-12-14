@@ -38,9 +38,11 @@ A Selesnya (green-white) Bracket 4 deck that wins by making more creatures and m
   - Protect him with Restoration Angel (he is not an Angel), Sunpearl Kirin (to hand; recast from hand with no tax),
     Heroic Intervention, Akroma's Will, Flawless Maneuver or Final Showdown (its indestructible mode, {1}{W}, against destroy and damage only).
   - Flawless Maneuver and Akroma's Will key off him ("if you control a commander"). With him dead, Flawless Maneuver costs
-    {2}{W} and Akroma's Will chooses one mode. Trostani in the 99 is not your commander.
-- **Trostani, Selesnya's Voice** ({G}{G}{W}{W}, 2/5), in the 99: another creature entering gains you life equal to its
-  toughness, and {1}{G}{W}, {T} populates. Every loop becomes infinite life: a defence against a race, not a kill.
+    {2}{W} and Akroma's Will chooses one mode.
+- **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike), in the 99: whenever she attacks, each opponent can't block with more than one creature, so the Craterhoof Behemoth or Overwhelming Stampede alpha strike meets one blocker per opponent. While she is tapped, no more than one creature can attack you each combat: a pillowfort against a race, not a kill.
+  - **She must have been under your control since your turn began to attack,** so she is on the table a turn before the finish. Attacking taps her (no vigilance), and a 3/2 attacking alone can be blocked and killed; Elven Chorus is the other way to tap her.
+  - **Seedborn Muse untaps her in each opponent's untap step,** so with Muse out the defensive half does nothing.
+  - **The deck gains life only from Black Panther,** so a lost race is answered by her defence, not by life.
 
 ### The packages
 
@@ -49,14 +51,14 @@ The 64 spells besides Emiel; 34 lands and the Witch Enchanter land slot are the 
 - **Ramp (16):** Sol Ring, The Mind Stone, Talisman of Unity, Llanowar Elves, Elvish Mystic, Fyndhorn Elves, Avacyn's Pilgrim, Paradise Druid, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Turn 2-3 mana for Emiel and the loops, and the mana creatures are the fuel of loops 1 and 3: Priest of Titania and Elvish Archdruid tap for one {G} per Elf (the deck has nine Elves: Llanowar Elves, Elvish Mystic, Fyndhorn Elves, Paradise Druid, Bloom Tender, Topiary Lecturer, Priest of Titania, Elvish Archdruid and Dionus), Bloom Tender and Faeburrow Elder tap for a mana of each colour among your permanents (Bloom Tender makes {W} only once a white permanent is out, Faeburrow Elder is green and white by herself). Avacyn's Pilgrim taps for {W} and Paradise Druid for a mana of any colour (and has hexproof while untapped), so both help Emiel's {W}{W}. The Mind Stone ({1}{W}, {T}: {W}) is indestructible, so it is the one piece of ramp that survives Ultima. Once harnessed ({5}{W}, {T}), it blinks another nonland permanent you control at each of your end steps, a second Emiel-style replay each turn. Badgermole Cub ({1}{G}, 2/2) is the amplifier and not a mana source by itself: whenever you tap a creature for mana it adds an extra {G}, and its earthbend 1 turns a land you control into a 0/0 haste creature with a +1/+1 counter, a mana creature that taps the turn it is made (it returns tapped if it dies or is exiled). Emiel's {3} blink re-triggers the earthbend. It needs mana creatures, so it is not a turn-1 or turn-2 play by itself, and it adds only {G}, so it does not fix Emiel's {W}{W}.
 - **Loop pieces (4):** Village Bell-Ringer, Eyeless Watcher, Kozilek's Predator, Dionus. With Emiel out they are the three infinite lines (see "How the deck wins"). Bell-Ringer, the Watcher and the Predator are the pieces of loops 1 and 2, Dionus of loop 3.
 - **Token engines (4):** Doubling Season, Parallel Lives, Awakening Zone, Elspeth, Sun's Champion. The doublers make the Watcher and Predator loop net positive.
-  - Awakening Zone makes a 0/1 Eldrazi Spawn each upkeep: a body for Trostani and Aura Shards, {C} when sacrificed.
+  - Awakening Zone makes a 0/1 Eldrazi Spawn each upkeep: a body for Aura Shards, {C} when sacrificed.
 - **Finishers (6):** Craterhoof Behemoth, Overwhelming Stampede, Avenger of Zendikar, Cathars' Crusade, Genesis Hydra, Wildwood Scourge. Craterhoof and Stampede end a wide board.
   - Avenger of Zendikar ({5}{G}{G}) makes a 0/1 Plant for each land you control, and each land that enters puts a +1/+1 counter on every Plant. Emiel's {3} blink makes a second set, and each Plant is a creature entering for Emiel's counter, Cathars' Crusade and Aura Shards.
   - Cathars' Crusade: every creature that enters puts a counter on each creature.
   - Genesis Hydra, cast for a large {X}, reveals the top X cards and puts a nonland permanent of mana value X or less onto the battlefield. With infinite mana it reveals the library and Craterhoof Behemoth comes out.
   - Wildwood Scourge grows with every counter placed on a non-Hydra creature.
 - **Tutors (8):** Worldly Tutor, Enlightened Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Eldritch Evolution, Birthing Pod (see "What to tutor for"). **Birthing Pod** ({3}{G/P}, sorcery-speed): {1}{G/P}, {T}, sacrifice a creature: put a creature with mana value one higher from the library onto the battlefield. A token (value 0) fetches a one-drop and a dork steps up one value per activation; each fetched creature replays its enters trigger, and Emiel's counter trigger sees each creature that enters.
-- **Value and bodies (10):** Trostani, Black Panther, Conclave Mentor, Seedborn Muse, Elven Chorus, Tireless Tracker, Satyr Wayfinder, Wall of Omens, Sylvan Library, Guardian Project. Seedborn Muse untaps your permanents in each opponent's untap step, so the blink, Gavony Township and populate are available every turn cycle.
+- **Value and bodies (10):** Mirri, Black Panther, Conclave Mentor, Seedborn Muse, Elven Chorus, Tireless Tracker, Satyr Wayfinder, Wall of Omens, Sylvan Library, Guardian Project. Seedborn Muse untaps your permanents in each opponent's untap step, so the blink and Gavony Township are available every turn cycle.
   - Elven Chorus ({3}{G}): every creature you control has "{T}: add one mana of any colour", and you may cast creature spells from the top of your library. It fixes Emiel's {W}{W} and Craterhoof's {G}{G}{G} from turn 4, and any creature that has been under your control since the turn began counts toward the loops.
 - **Removal (6):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Aura Shards, Ultima. Song of the Dryads ({2}{G} Aura, sorcery speed) turns any permanent into a colourless Forest land, so it answers a creature, an artifact, an enchantment or a planeswalker; Ultima is a sweeper (see "Removal on your own turn" and "Protecting the engine"). Aura Shards destroys an artifact or enchantment whenever a creature enters under your control, so a token loop clears every opposing Propaganda, Ghostly Prison, Winter Orb or Aluren; Witch Enchanter, counted with the lands, and Boseiju are the other artifact and enchantment answers.
 - **Protection (9):** Heroic Intervention, Flawless Maneuver, Akroma's Will, Teferi's Protection, Final Showdown, Restoration Angel, Sunpearl Kirin, Grand Abolisher, Sphere of Safety.
@@ -72,7 +74,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 1. Tap your mana creatures (they must have been under your control since your turn began).
 2. Cast Village Bell-Ringer ({2}{W}, flash) or blink it with Emiel ({3}). Its enters trigger untaps all creatures you control.
 3. Tap them again and pay {3} to blink it again. If the creatures tap for {3} in total, the loop repeats forever: infinite
-   enters triggers (life with Trostani, counters with Cathars' Crusade, destruction with Aura Shards). With {4} or more it
+   enters triggers (counters with Cathars' Crusade, destruction with Aura Shards). With {4} or more it
    also makes infinite mana of their colours.
 
 - Examples: Elvish Archdruid with four Elves; Faeburrow Elder and Bloom Tender with Emiel out; Llanowar Elves, Elvish Mystic, Birds of Paradise and Hardbristle Bandit.
@@ -84,13 +86,13 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 
 1. Blink the Watcher (two 1/1 Eldrazi Scions) or the Predator (two 0/1 Eldrazi Spawn) for {3}. Doubling Season or Parallel Lives makes it four tokens; with both, eight.
 2. Sacrifice the tokens for {C} each (a summoning-sick token can be sacrificed). Four tokens pay for the next blink and leave {C}, so each loop nets one {C}.
-3. A loop alone is infinite life (Trostani), counters (Cathars' Crusade) or destruction (Aura Shards). The win needs one more piece:
+3. A loop alone is infinite counters (Cathars' Crusade) or destruction (Aura Shards). The win needs one more piece:
    - Craterhoof Behemoth, cast with green from elsewhere: +X/+X to a huge board that is not summoning sick.
    - Genesis Hydra for a huge X.
    - Cathars' Crusade with Overwhelming Stampede.
    - Finale of Devastation for X of 10 or more: +X/+X and haste for every creature. It needs {G}{G}, which the line's colourless mana cannot pay.
 
-- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W}, Craterhoof's {G}{G}{G}, Gavony Township or populate. It pays Genesis Hydra's {X}, Wildwood Scourge's {X}, Emiel's {3} and Overwhelming Stampede's generic cost.
+- ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W}, Craterhoof's {G}{G}{G} or Gavony Township. It pays Genesis Hydra's {X}, Wildwood Scourge's {X}, Emiel's {3} and Overwhelming Stampede's generic cost.
 - ⚠️ **Without a doubler the loop loses {1} each time and ends:** do not start it.
 
 #### Line 3: Emiel and Dionus
@@ -124,7 +126,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 - ✅ **Keep:** two or three lands (or a land and a mana creature), a way to reach Emiel by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
 - ❌ **Ship:** only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
 - ⚠️ **{W}{W} for Emiel is the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Avacyn's Pilgrim, Paradise Druid, Hardbristle Bandit, Faeburrow Elder, The Mind Stone and Talisman of Unity make {W}. Keep a white source with a green dork. Elven Chorus makes every creature tap for {W}.
-- ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Trostani and Black Panther.
+- ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Black Panther.
 
 ### What to tutor for
 
@@ -193,7 +195,7 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown, Enlightened Tutor) and {
 4. Fetching Genesis Hydra, Wildwood Scourge or Eyeless Watcher with Natural Order (see "What to tutor for").
 5. Paying Emiel's {G/W} for every Scion and Spawn when you need {G}{G}{G} for Craterhoof Behemoth.
 6. Tapping creatures for mana the turn they enter. Eldrazi tokens can be sacrificed at once, and Bell-Ringer untaps but does not end summoning sickness.
-7. Casting Ultima or Final Showdown's destroy-all mode when ahead or without checking your board: both kill your dorks (Genesis Hydra and Wildwood Scourge are mana value 2 and 1 on the battlefield), Emiel and Trostani.
+7. Casting Ultima or Final Showdown's destroy-all mode when ahead or without checking your board: both kill your dorks (Genesis Hydra and Wildwood Scourge are mana value 2 and 1 on the battlefield), Emiel and Mirri.
 8. Starting a loop without protection for Emiel: keep Heroic Intervention, Final Showdown or Flawless Maneuver up.
 9. Playing Boseiju or Witch Enchanter as a land against Blood Moon, Aluren, Sanguine Bond, Exquisite Blood, Propaganda or Winter Orb.
 10. Searching into open black mana against Opposition Agent, or into Aven Mindcensor.
@@ -210,7 +212,7 @@ Keep {W} up from turn 3 (Path to Exile, Final Showdown, Enlightened Tutor) and {
 - **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (12 Plains, Castle Ardenvale, Witch-Blessed Meadow and the same seven fixing lands).
 - **Ramp on top (15):** twelve mana creatures (Elvish Mystic, Llanowar Elves, Fyndhorn Elves, Avacyn's Pilgrim, Paradise Druid, Birds of Paradise, Hardbristle Bandit, Topiary Lecturer, Bloom Tender, Faeburrow Elder, Priest of Titania, Elvish Archdruid) and three rocks.
   - Rocks: Sol Ring, The Mind Stone ({W} only) and Talisman of Unity ({G} or {W} for 1 damage to you).
-- **Count both colours.** Emiel needs {W}{W}, Trostani {G}{G}{W}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
+- **Count both colours.** Emiel needs {W}{W}, Mirri {G}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
   - The green dorks make {G} only. White comes from lands, Birds, Avacyn's Pilgrim, Paradise Druid, Hardbristle Bandit, Faeburrow Elder, The Mind Stone and Talisman of Unity, and from every creature once Elven Chorus is out.
   - Bloom Tender makes {W} only once a white permanent is out.
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Fabled Passage and Evolving Wilds (the fetched land is tapped); Temple Garden for 2 life or tapped.
@@ -238,7 +240,7 @@ Bracket 4. Tell the table before the game:
 
 **Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Emergence Zone, Evolving Wilds, Exotic Orchard, Fabled Passage, Gavony Township, Path of Ancestry, Sunpetal Grove, Temple Garden, 11 Forest, 12 Plains
 
-**Creatures (32).** Avacyn's Pilgrim, Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Kozilek's Predator, Llanowar Elves, Paradise Druid, Priest of Titania, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Trostani Selesnya's Voice, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
+**Creatures (32).** Avacyn's Pilgrim, Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Dionus Elvish Archdruid, Elvish Archdruid, Elvish Mystic, Eyeless Watcher, Faeburrow Elder, Fyndhorn Elves, Genesis Hydra, Grand Abolisher, Hardbristle Bandit, Kozilek's Predator, Llanowar Elves, Mirri Weatherlight Duelist, Paradise Druid, Priest of Titania, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Sunpearl Kirin, Tireless Tracker, Topiary Lecturer, Village Bell-Ringer, Wall of Omens, Wildwood Scourge, Witch Enchanter // Witch-Blessed Meadow
 
 **Planeswalkers (1).** Elspeth Sun's Champion
 
@@ -300,6 +302,7 @@ Bracket 4. Tell the table before the game:
 1 Heroic Intervention
 1 Kozilek's Predator
 1 Llanowar Elves
+1 Mirri, Weatherlight Duelist
 1 Natural Order
 1 Overwhelming Stampede
 1 Paradise Druid
@@ -322,7 +325,6 @@ Bracket 4. Tell the table before the game:
 1 The Mind Stone
 1 Tireless Tracker
 1 Topiary Lecturer
-1 Trostani, Selesnya's Voice
 1 Ultima
 1 Vedalken Orrery
 1 Village Bell-Ringer
