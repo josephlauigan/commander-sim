@@ -431,6 +431,7 @@ confirmed = "2026-12-11"
 # 2026-12-12 (JD, later): The Fire Crystal in for Dockside Extortionist, Hexing Squelcher in for Lotho, Corrupt Shirriff (list change only, not simulated). The Fire Crystal and Hexing Squelcher are JD's own copies (`have`; they left the Noctis deck, keyed `thraximundar`, in PR #503, so `cardgen ownership --check` warns about two decks until it merges). Lotho moves to the Noctis deck (`have` there, same PR). Dockside Extortionist (`have`) has no deck now and no spare record. Dockside's ban waiver leaves `allow_banned`.
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
 # 2026-12-14 (JD, later): Arzakon (`have`) out for Dragon's Hoard (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line). Arzakon, with its printing line (mbc 33), moves to the Garth deck as its commander.
+# 2026-12-14 (JD, later): Lightning Greaves (`proxy`; recorded in this deck's `proxy` list, no deck-specific copy) out for Samut, Hazoret's Champion (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line).
 have = [
   "Animate Dead",
   { card = "Arcane Signet", copies = 3 },
@@ -508,7 +509,6 @@ proxy = [
   "Ganax, Astral Hunter",
   "Jetmir's Garden",
   "Ketria Triome",
-  "Lightning Greaves",
   "Lotho, Corrupt Shirriff",
   "Maelstrom of the Spirit Dragon",
   "Mana Confluence",
@@ -517,6 +517,7 @@ proxy = [
   "Old Gnawbone",
   "Polluted Delta",
   "Rivaz of the Claw",
+  "Samut, Hazoret's Champion",
   "Savai Triome",
   "Scalding Tarn",
   "Scourge of Valkas",
