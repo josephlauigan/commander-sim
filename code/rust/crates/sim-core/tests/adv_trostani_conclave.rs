@@ -575,7 +575,8 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
     assert_eq!(cards.len(), 100);
     // Trostani moved into the 99 and Emiel is the commander (both are in the 100)
     assert!(cards.iter().any(|c| c == "Trostani, Selesnya's Voice") && cards.iter().any(|c| c == "Emiel the Blessed"));
-    assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 1);
+    // Call of the Conclave left the list with the faster Bracket 4 package (Call of the Conclave => Fyndhorn Elves, 2026-12-13)
+    assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 0);
     assert!(!cards.iter().any(|c| c == "Sterling Grove"));
 }
 

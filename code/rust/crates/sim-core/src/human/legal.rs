@@ -493,8 +493,16 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
 
 /// can p counter `spell` (on the stack) with ctr from hand now?
 pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Option<String> {
+    check_counter_by(g, p, ctr, spell, false)
+}
+
+/// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
+/// the price must be payable by tapping, not only from the pool
+fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
     let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
-    if !g.player(p).hand.contains(&ctr) && !top {
+    // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
+    let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
+    if !g.player(p).hand.contains(&ctr) && !top && gp.is_none() {
         return Some(format!("{} isn't in your hand.", nm(g, ctr)));
     }
     if !g.db.get(ctr).tag(Tag::Ctr) {
@@ -506,15 +514,25 @@ pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Optio
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if g.cast_checks() && !cast::castable(g, p, ctr, if top { "lib" } else { "hand" }) {
+    let zone = match &gp {
+        Some(gp) => engine::gycast::gyp_zone(gp),
+        None if top => "lib",
+        None => "hand",
+    };
+    if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
-    let problem = mana::card_cost_problem(g, p, ctr, gn, &pips);
+    let problem = if tapping {
+        (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(gn, &pips)))
+    } else {
+        mana::card_cost_problem(g, p, ctr, gn, &pips)
+    };
+    let mana_only = gp.as_ref().is_some_and(engine::gycast::counter_mana_only);
     match problem {
         None => None,
         // every alternative the person's payment offers (Force of Will's pitch, Pact, Mindbreak Trap's {0} ...)
-        Some(_) if engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
+        Some(_) if !mana_only && engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
         Some(why) => Some(format!("Can't cast {}. {why}", nm(g, ctr))),
     }
 }
@@ -531,6 +549,9 @@ pub enum GyKind {
     Muldrotha,
     /// --- urdragon: Wrenn and Six's emblem, retrace: the normal cost and a land card from the hand discarded
     Retrace,
+    /// --- gycast: a permission that adds to the cost and the spell (`engine::gycast`: Lurrus, Noctis, Rona); the price is
+    /// the cheapest way's, the person picks the way as they cast when several apply
+    Way,
 }
 
 /// How p may cast card c from their graveyard now: (kind, generic, pips), or None. Yawgmoth's Will: the normal
@@ -541,6 +562,12 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     let d = g.db.get(c);
     if !pl.gy.contains(&c) || d.land {
         return None;
+    }
+    // --- gycast: Emet-Selch's trigger is resolving: its way first (the cast stamps its once-each-turn permission)
+    if engine::gycast::emet_now(g, p, c)
+        && let Some((gn, pips)) = gycast_way_price(g, p, c)
+    {
+        return Some((GyKind::Way, gn, pips));
     }
     if (pl.yawg && pl.yawg_gy.contains(&c)) || super::gaps_c::emry_permits(g, p, c) {
         // Yawgmoth's Will, or a person's Emry this turn: the normal cost
@@ -559,18 +586,25 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
         "Dread Return" if fb.is_none() => fb = Some("sac3".into()),
         _ => {}
     }
-    if fb.is_none() && fb_cost.is_none() && (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c) {
-        fb_cost = Some(engine::mana::cost_of(g, p, c)); // Flashback (the card): its mana cost
-    }
     if fb.as_deref() == Some("sac3") {
-        return Some((GyKind::Sac3, 0, String::new()));
+        // the flashback cost is the three sacrifices; the mana the pipeline adds to it (a tax) is still paid (601.2f)
+        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, 0, "");
+        return Some((GyKind::Sac3, gn, pips));
     }
+    // a flashback cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f); a card with a
+    // printed flashback that was also given flashback (Snapcaster Mage) takes the cheaper of the two
+    let granted = (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c);
     if let Some((gn, pips)) = fb_cost {
+        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, gn, &pips);
         return Some((GyKind::Flashback, gn, pips));
     }
-    if let Some(s) = fb {
-        let (gn, pips) = cast::parse_cost(&s);
+    if fb.is_some() || granted {
+        let (gn, pips) = engine::gycast::flashback_price(g, p, c)?;
         return Some((GyKind::Flashback, gn, pips));
+    }
+    // --- gycast: a permission with its own extra cost (Lurrus, Noctis, Rona)
+    if let Some((gn, pips)) = gycast_way_price(g, p, c) {
+        return Some((GyKind::Way, gn, pips));
     }
     if engine::values::has(g, p, Tag::Breach) && pl.gy.len() >= 4 {
         let (gn, pips) = engine::mana::cost_of(g, p, c);
@@ -591,6 +625,12 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     None
 }
 
+/// --- gycast: the price (at X = 0: a person chooses X as they cast, capped by the way) when some permission lets p cast c
+/// from the graveyard now (`engine::gycast::ways`: Lurrus, Noctis, Rona). The price does not depend on the way
+pub fn gycast_way_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+    (!engine::gycast::ways(g, p, c).is_empty()).then(|| engine::gycast::price(g, p, c, 0))
+}
+
 /// The Rivaz supplying a normal-cost cast, unless Will or Emry already provides permission.
 pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
     let pl = g.player(p);
@@ -601,20 +641,48 @@ pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 }
 
 pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, false)
+}
+
+/// `check_cast_gy` for a cast whose mana is still to be made: the price must be payable by tapping p's sources (what
+/// Emet-Selch's trigger does as it resolves, CR 608.2g), not only from the mana already in the pool
+pub fn check_cast_gy_tapping(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, true)
+}
+
+fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<String> {
     let name = nm(g, c).to_string();
     let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
             return Some("Each Rivaz of the Claw has already been used this turn.".into());
         }
+        if let Some(why) = engine::gycast::hint(g, p, c) {
+            return Some(why);
+        }
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };
     if g.db.get(c).tag(Tag::Ctr) {
-        // named limit: a counterspell given flashback is never cast as a counter (counters are cast from the hand only)
-        return Some(format!(
-            "{name} counters a spell: casting it from the graveyard as a counter is not supported (counters are cast from the hand only)."
-        ));
+        // --- gycast P2c: a counterspell is cast from the graveyard at a spell on the stack (`human::cast_counterspell`)
+        if name == super::confluence::NAME {
+            return Some(format!(
+                "{name} counters a spell: its modes are not supported from the graveyard (casting it as a counter needs the hand)."
+            ));
+        }
+        let cands: Vec<CardId> = super::human::counter_cands(g, p, c).iter().filter_map(|it| it.card).collect();
+        if cands.is_empty() {
+            return Some(format!("{name} counters a spell: there is no spell on the stack it can counter."));
+        }
+        let mut first = None;
+        for sc in cands {
+            match check_counter_by(g, p, c, sc, tapping) {
+                None => return None,
+                Some(why) => first = first.or(Some(why)),
+            }
+        }
+        return first;
     }
     if !instant_speed(g, p, c)
+        && !engine::gycast::emet_now(g, p, c) // --- gycast: Emet-Selch's trigger ignores type timing
         && let Some(why) = sorcery_timing(g, p)
     {
         return Some(why.replace("do that", &format!("cast {name}")));
@@ -640,6 +708,9 @@ pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
         && super::choices::rean_candidates(g, p, k).is_empty()
     {
         return Some(format!("{name} has no creature card to return."));
+    }
+    if tapping {
+        return (!mana::can_tap_to_pay(g, p, gn, &pips)).then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
     }
     mana::card_cost_problem(g, p, c, gn, &pips).map(|why| format!("Can't cast {name} from your graveyard. {why}"))
 }

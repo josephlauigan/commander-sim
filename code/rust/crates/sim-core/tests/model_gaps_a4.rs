@@ -629,9 +629,18 @@ const NO_CHOICE: &[&str] = &[
 /// the creatures whose `options` hook asks the person its own questions (the hook runs for a person with the same
 /// choices as for the AI's pick: Breya's mode, target and the two artifacts, impls/karn_gilded_cards.rs)
 /// (Trostani's populate asks which creature token to copy: `zur::populate`; Black Panther's Mine Vibranium asks the land and the
-/// creature, impls/trostani_panther.rs; Liliana the Repentant's exhaust asks which card to return, impls/self_mill.rs.)
-const ASKS_IN_HOOK: &[&str] =
-    &["Breya, Etherium Shaper", "Trostani, Selesnya's Voice", "Black Panther, Wakandan King", "Liliana the Repentant"];
+/// creature, impls/trostani_panther.rs; Liliana the Repentant's exhaust asks which card to return, impls/self_mill.rs;
+/// --- gycast: Vohar's {2}, sacrifice and Dralnu's {T} ask which instant or sorcery card in the graveyard, `person_pick` in
+/// impls/gy_casters.rs, and Vohar's loot has nothing to choose. Lurrus's and Noctis's graveyard casts are static permissions, not
+/// activated abilities: `NOT_ACTIVATED`, which Marvin does not get.)
+const ASKS_IN_HOOK: &[&str] = &[
+    "Breya, Etherium Shaper",
+    "Trostani, Selesnya's Voice",
+    "Black Panther, Wakandan King",
+    "Liliana the Repentant",
+    "Vohar, Vodalian Desecrator",
+    "Dralnu, Lich Lord",
+];
 
 #[test]
 fn every_creature_with_an_options_hook_is_a_person_path_a_no_choice_hook_or_not_an_ability() {

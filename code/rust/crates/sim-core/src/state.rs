@@ -308,6 +308,16 @@ pub enum DataKey {
     /// a Liliana the Repentant that the AI's rule is sacrificing (`Val::Bool`, set for the duration of the sacrifice so her death
     /// or exile hook counts the exit once; `impls/self_mill.rs`)
     RuleSac,
+    /// a permanent that gives a graveyard-cast permission once each turn (Lurrus): the turn (a `Val::Stamp`) it was last
+    /// used, stamped as the spell is cast (`engine::gycast`; a countered spell still used it); appended last so no
+    /// discriminant moves
+    GyOnce,
+    /// a finality counter (`Val::Bool`; Noctis, Prince of Lucis): if the permanent would die it is exiled instead, so it
+    /// causes no dies trigger. Stays on the object through becoming a copy and through Noctis leaving (`engine::gycast`)
+    Finality,
+    /// Emet-Selch of the Third Seat: the last loss of life it queued its trigger for (a `Val::List`: work, stack pushes), so
+    /// the opponents who lose life in one event queue it once (`engine::life::loss_event_key`; `impls::gy_casters`)
+    EmetBatch,
 }
 
 /// A value in per-card state.
@@ -838,6 +848,12 @@ pub struct Player {
     /// Necropotence (practice mode): cards exiled face down with the turn count they come to hand at
     pub necro_wait: Vec<(CardId, u32)>,
     pub fb_grant: Option<(TurnStamp, Vec<CardId>)>,
+    /// --- gycast (Vohar, Vodalian Desecrator): the instants and sorceries in the graveyard that may be cast this turn, for
+    /// their mana cost and exiled instead of reaching a graveyard (`engine::gycast`: `Way::Grant`)
+    pub gy_grant: Option<(TurnStamp, Vec<CardId>)>,
+    /// --- gycast (Bösium Strip): the turn its controller may cast instants and sorceries from the top of their graveyard
+    /// (`Way::StripTop`); the permission outlives the Strip
+    pub strip_turn: Option<TurnStamp>,
     /// the turn count Jace's Archivist was last used on
     pub arch_t: Option<u32>,
     /// the Ring's level (how many times it has tempted this player, at most 4) and the chosen Ring-bearer
@@ -1058,6 +1074,8 @@ impl Player {
             act_uses: IndexMap::new(),
             rebound: vec![],
             fb_grant: None,
+            gy_grant: None,
+            strip_turn: None,
             necro_wait: vec![],
             arch_t: None,
             ring_level: 0,
@@ -1244,6 +1262,13 @@ pub struct Ctx {
     /// --- model-gaps-a3: a hand-written (card code) activated ability on the stack whose caller carries out its copies
     /// (`stack::ability_run_w`): what a Peter Parker's Camera copy is worth to the AI (0: only a person copies it)
     pub copy_worth: Option<f64>,
+    /// --- gycast (`engine::gycast`): the spell goes to exile, not the graveyard, where it would have reached one (it
+    /// resolved, fizzled or was countered into the graveyard); a counter that sends it to the hand or library still does
+    pub gy_exile: bool,
+    /// --- gycast: the permanent enters with a finality counter (Noctis, Prince of Lucis)
+    pub finality: bool,
+    /// --- gycast: the permission used for this cast that is spent once per turn (Lurrus), stamped on the actual cast
+    pub gy_once: Option<PermId>,
 }
 
 /// A spell or ability on the stack (Python's `StackItem`).
@@ -1322,6 +1347,10 @@ pub struct Game {
     pub spear: Option<TurnStamp>,
     /// the card being paid for now (Mishra's Workshop mana is for artifact spells only): Python's `PAY_FOR`
     pub pay_for: Option<CardId>,
+    /// --- gycast: a permission to cast one card from its owner's graveyard that exists only while something resolves: (the
+    /// caster, the card, the source). Some source: Emet-Selch's trigger (`Way::Emet`, once each turn); None: a card the AI
+    /// weighs as if it were granted (Vohar, Bösium Strip, Dralnu choosing a target: `Way::Grant`)
+    pub gy_now: Option<(PlayerId, CardId, Option<PermId>)>,
     /// permanents the AI keeps out of its mana payment for now (a combo piece that must stay untapped: Ioreth in
     /// the Sisay DDR line); set around a step and restored after it
     pub keep_untapped: Vec<PermId>,
@@ -1476,6 +1505,17 @@ pub struct Game {
     /// the wipe resolving now (its `batch` number), if any: creatures dying in it die together (Python's `g.batch`
     /// while not None)
     pub cur_batch: Option<u32>,
+    /// --- T3b (2026-12-11): permanents with a compiled non-self "dies" trigger that left the battlefield in a wipe, with the
+    /// wipe (`cur_batch`): the later deaths of the same wipe still trigger them (CR 603.10a; `dsl::fire_inner`). Cleared by the
+    /// next "dies" event outside any wipe
+    pub batch_dead_listeners: Vec<(u32, PermId)>,
+    /// --- T3b: permanents created (`new_perm`) while a wipe was resolving, with that wipe's number (`cur_batch`): an undying,
+    /// persist or Mikaeus return, a token, a copy. They come into existence after the wipe's deaths, so they do not see them
+    /// (CR 603.10a; `dsl::fire_inner` skips them as sources for the wipe's later "dies" events). Cleared with
+    /// `batch_dead_listeners`. Assumption: nothing enters during a wipe that the rules put before it. A response to the
+    /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
+    /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
+    pub batch_entered: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1689,6 +1729,7 @@ impl Game {
             imprint: vec![],
             spear: None,
             pay_for: None,
+            gy_now: None,
             keep_untapped: vec![],
             tap_cols: Colors::NONE,
             last_cast_etb: false,
@@ -1763,6 +1804,8 @@ impl Game {
             t12_emissary: false,
             t12_gy: vec![],
             cur_batch: None,
+            batch_dead_listeners: vec![],
+            batch_entered: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,
@@ -1971,6 +2014,9 @@ impl Game {
             m.noatk = t.has(Tag::Noatk);
         }
         self.perms.push(m);
+        if let Some(b) = self.cur_batch {
+            self.batch_entered.push((b, id)); // created inside a wipe: see `batch_entered`
+        }
         id
     }
 

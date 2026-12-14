@@ -435,7 +435,10 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
         let d = g.db.get(c);
         let Some(r) = d.tags.str(Tag::Rean) else { continue };
         match r {
-            "rites" => out.push((c, "fb", 3, "W".into())),
+            "rites" => {
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "W"); // flashback {3}{W}, taxes and all (601.2f)
+                out.push((c, "fb", gn, pips));
+            }
             "dread" => {
                 // --- phase4-values: fodder is no bomb by the reader's reading
                 let fodder_max = if super::values::on(g, p) { super::values::BOMB } else { f64::MIN_POSITIVE };
@@ -449,7 +452,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
                     })
                     .count();
                 if fod >= 3 {
-                    out.push((c, "fbsac", 0, String::new()));
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, ""); // the three sacrifices, taxes still paid
+                    out.push((c, "fbsac", gn, pips));
                 }
             }
             _ => {

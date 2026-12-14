@@ -316,6 +316,32 @@ fn a_person_may_find_nothing_and_still_loses_3_life() {
 }
 
 // ------------------------------------------------------------------ the Marchesa deck's AI
+#[test]
+fn the_life_loss_line_counts_the_utility_land_in_play_without_wishing_for_it() {
+    use sim_core::ai::plan_data;
+
+    let mut g = tbl();
+    let loaded = plan_data::active(&g, P0).unwrap();
+    let swamp = card(&g, "Leechridden Swamp");
+    let source_held = |g: &Game| {
+        plan_data::line_status(loaded, g, P0)
+            .into_iter()
+            .find(|line| line.name == "Emet-Selch + a repeatable life-loss source")
+            .unwrap()
+            .groups[1]
+            .held
+    };
+    perm(&mut g, P0, "Emet-Selch of the Third Seat");
+    assert!(g.player(P0).library.contains(&swamp));
+    assert_eq!(source_held(&g), 0, "a source still in the library is not held");
+    assert!(!plan_data::derived_wish(&g, P0).contains(&swamp), "find spells rather than this land");
+    hand(&mut g, P0, &["Leechridden Swamp"]);
+    assert_eq!(source_held(&g), 0, "the utility land cannot drain from hand");
+    g.player_mut(P0).hand.clear();
+    lands(&mut g, P0, "Leechridden Swamp", 1, false);
+    assert_eq!(source_held(&g), 1, "the land in play still completes the life-loss source group");
+}
+
 /// what the AI takes with Marchesa's real library, for several seeds
 fn ai_picks(board: &[&str]) -> Vec<(String, u32)> {
     let mut out = vec![];

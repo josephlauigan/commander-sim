@@ -1163,6 +1163,7 @@ pub fn aristocrat_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<
                 ((cr && !x.phased && m != src && !x.is_cmd && x.cd.is_some() && !is_sac_outlet(outlet_name(g, p, m)))
                     || (cr && x.token && !x.phased))
                     && (!tergrid || x.token || x.cd.is_none())
+                    && !crate::engine::zones::finality(g, m) // a finality counter: it is exiled, no death trigger sees it
                     && (!keep || (!x.is_cmd && !crate::engine::values::no_sac(g, m) && !is_payoff(g, m)))
             })
             .collect()

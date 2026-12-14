@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-14",
   "deck": "scion",
   "commanders": [
     "Scion of the Ur-Dragon"
   ],
-  "request_sha256": "1290f066e0a41dc2c7b6bec2af7bea335c32474e923e4ea8595716d79a963b6c",
+  "request_sha256": "ca6cc71bb1b5dc3b3f8bb24804d4f2cdaf4710be2199c041cca6806cadc8dc88",
   "identity": "WUBRG",
   "included": [
     {
@@ -34,7 +34,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7284
+      "popularity": 7333
     },
     {
       "id": "618-3908",
@@ -63,7 +63,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2039
+      "popularity": 2040
     },
     {
       "id": "618-3908--112",
@@ -89,7 +89,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2039
+      "popularity": 2040
     },
     {
       "id": "1110-7839-8168",
@@ -122,7 +122,43 @@
       "mana": "{3}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 891
+      "popularity": 900
+    },
+    {
+      "id": "2855-7839-8168",
+      "cards": [
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dragon Tempest",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 880
     }
   ],
   "included_by_changing_commanders": [],
@@ -153,38 +189,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 380115,
+      "popularity": 380633,
       "missing": [
         "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "1295-3093",
-      "cards": [
-        {
-          "name": "Tainted Pact",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Thassa's Oracle",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "No two cards in library share a name.",
-      "mana": "{1}{U}{U}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 135188,
-      "missing": [
-        "Thassa's Oracle"
       ]
     },
     {
@@ -211,9 +218,38 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38897,
+      "popularity": 38933,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "2855-5982",
+      "cards": [
+        {
+          "name": "Dragon Tempest",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ancient Gold Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Ancient Gold Dragon does not have summoning sickness and cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 29312,
+      "missing": [
+        "Ancient Gold Dragon"
       ]
     },
     {
@@ -240,69 +276,75 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 28973,
+      "popularity": 29016,
       "missing": [
         "Zealous Conscripts"
       ]
     },
     {
-      "id": "1089-4971",
+      "id": "1800-3750",
       "cards": [
         {
-          "name": "Curiosity",
+          "name": "Aggravated Assault",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Niv-Mizzet, the Firemind",
+          "name": "Old Gnawbone",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
       ],
       "requires": [],
-      "prerequisites": "Curiosity attached to Niv-Mizzet.\nYou have a way to draw a card.\nYour library is greater than opponent life total.",
+      "prerequisites": "You control creatures that can deal at least six combat damage that cannot be blocked by an opponent.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26642,
+      "popularity": 25491,
       "missing": [
-        "Curiosity"
+        "Aggravated Assault"
       ]
     },
     {
-      "id": "4971-6092",
+      "id": "1800-3398",
       "cards": [
         {
-          "name": "Niv-Mizzet, Visionary",
+          "name": "Old Gnawbone",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Niv-Mizzet, the Firemind",
+          "name": "Hellkite Charger",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite damage",
-        "Infinite card draw"
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite Treasure tokens"
       ],
       "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent can not block Old Gnawbone.\nAn opponent can not block Hellkite Charger.",
+      "mana": "{5}{R}{R}",
+      "bracket": "O",
       "legal": true,
-      "popularity": 23037,
+      "popularity": 21824,
       "missing": [
-        "Niv-Mizzet, Visionary"
+        "Hellkite Charger"
       ]
     },
     {
@@ -329,7 +371,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19722,
+      "popularity": 19745,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -359,7 +401,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 19392,
+      "popularity": 19416,
       "missing": [
         "Combat Celebrant"
       ]
@@ -388,7 +430,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17432,
+      "popularity": 17454,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -417,7 +459,7 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 16378,
+      "popularity": 16400,
       "missing": [
         "Orthion, Hero of Lavabrink"
       ]
@@ -447,7 +489,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 16117,
+      "popularity": 16126,
       "missing": [
         "Worldgorger Dragon"
       ]
@@ -476,7 +518,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 16085,
+      "popularity": 16099,
       "missing": [
         "Helm of the Host"
       ]
@@ -512,39 +554,9 @@
       "mana": "{3}{B}{B}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 14955,
+      "popularity": 14975,
       "missing": [
         "Bladewing the Risen"
-      ]
-    },
-    {
-      "id": "2396-4971",
-      "cards": [
-        {
-          "name": "Ophidian Eye",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Ophidian Eye attached to Niv-Mizzet.\nYou have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 13767,
-      "missing": [
-        "Ophidian Eye"
       ]
     },
     {
@@ -571,7 +583,7 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 13025,
+      "popularity": 13041,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -601,7 +613,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12808,
+      "popularity": 12829,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -630,7 +642,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12761,
+      "popularity": 12779,
       "missing": [
         "Felidar Guardian"
       ]
@@ -660,39 +672,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12321,
+      "popularity": 12339,
       "missing": [
         "Mycosynth Lattice"
-      ]
-    },
-    {
-      "id": "406-4971",
-      "cards": [
-        {
-          "name": "Tandem Lookout",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Tandem Lookout is paired with Niv-Mizzet.\nNiv-Mizzet does not have summoning sickness.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 12016,
-      "missing": [
-        "Tandem Lookout"
       ]
     },
     {
@@ -719,9 +701,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10493,
+      "popularity": 10532,
       "missing": [
         "Mayhem Devil"
+      ]
+    },
+    {
+      "id": "553-4105",
+      "cards": [
+        {
+          "name": "Approach of the Second Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Demonic Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{13}{W}{W}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 10270,
+      "missing": [
+        "Approach of the Second Sun"
       ]
     },
     {
@@ -748,38 +759,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9910,
+      "popularity": 9924,
       "missing": [
         "Delina, Wild Mage"
-      ]
-    },
-    {
-      "id": "2836-3093",
-      "cards": [
-        {
-          "name": "Tainted Pact",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Laboratory Maniac",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "No two cards in library share a name. You have a way to draw a card.",
-      "mana": "{1}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 9817,
-      "missing": [
-        "Laboratory Maniac"
       ]
     },
     {
@@ -804,9 +786,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9711,
+      "popularity": 9731,
       "missing": [
         "Felidar Guardian"
+      ]
+    },
+    {
+      "id": "876-7070--141",
+      "cards": [
+        {
+          "name": "Monk Gyatso",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Creature with Affinity"
+      ],
+      "prerequisites": "You are able to reduce the affinity creature's cost by {2} or more.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9693,
+      "missing": [
+        "Monk Gyatso"
       ]
     },
     {
@@ -831,7 +842,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 9012,
+      "popularity": 9021,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -860,9 +871,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8966,
+      "popularity": 8985,
       "missing": [
         "Rionya, Fire Dancer"
+      ]
+    },
+    {
+      "id": "1800-2429",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control creatures with total power ten or greater that can attack this turn and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 8937,
+      "missing": [
+        "Revel in Riches"
       ]
     },
     {
@@ -889,7 +929,7 @@
       "mana": "{3}{W}{U}{B}{R}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8761,
+      "popularity": 8789,
       "missing": [
         "Coalition Victory"
       ]
@@ -918,38 +958,9 @@
       "mana": "{10}{R}",
       "bracket": "C",
       "legal": true,
-      "popularity": 8241,
+      "popularity": 8261,
       "missing": [
         "Devastating Onslaught"
-      ]
-    },
-    {
-      "id": "3093-3096",
-      "cards": [
-        {
-          "name": "Tainted Pact",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Jace, Wielder of Mysteries",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "No two cards in library share a name.",
-      "mana": "{1}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 7159,
-      "missing": [
-        "Jace, Wielder of Mysteries"
       ]
     },
     {
@@ -976,7 +987,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6887,
+      "popularity": 6899,
       "missing": [
         "Chandra's Ignition"
       ]
@@ -1005,7 +1016,7 @@
       "mana": "{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6334,
+      "popularity": 6358,
       "missing": [
         "Pyrohemia"
       ]
@@ -1034,38 +1045,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 6105,
+      "popularity": 6118,
       "missing": [
         "Restoration Angel"
-      ]
-    },
-    {
-      "id": "618-2534",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Coercive Recruiter",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 5921,
-      "missing": [
-        "Coercive Recruiter"
       ]
     },
     {
@@ -1092,9 +1074,38 @@
       "mana": "{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5921,
+      "popularity": 5944,
       "missing": [
         "Pestilence"
+      ]
+    },
+    {
+      "id": "618-2534",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coercive Recruiter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5932,
+      "missing": [
+        "Coercive Recruiter"
       ]
     },
     {
@@ -1125,7 +1136,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5786,
+      "popularity": 5792,
       "missing": [
         "Port Razer"
       ]
@@ -1154,7 +1165,7 @@
       "mana": "{7}{U}{U}",
       "bracket": "C",
       "legal": true,
-      "popularity": 5645,
+      "popularity": 5649,
       "missing": [
         "Rite of Replication"
       ]
@@ -1185,7 +1196,7 @@
       "mana": "{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 5556,
+      "popularity": 5577,
       "missing": [
         "Chain Lightning"
       ]
@@ -1216,38 +1227,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5301,
+      "popularity": 5312,
       "missing": [
         "Fear of Missing Out"
-      ]
-    },
-    {
-      "id": "700-4971",
-      "cards": [
-        {
-          "name": "Body of Knowledge",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5254,
-      "missing": [
-        "Body of Knowledge"
       ]
     },
     {
@@ -1272,7 +1254,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5242,
+      "popularity": 5248,
       "missing": [
         "Pramikon, Sky Rampart"
       ]
@@ -1301,39 +1283,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4881,
+      "popularity": 4884,
       "missing": [
         "Blade of Selves"
       ]
     },
     {
-      "id": "4971-6574",
+      "id": "876-4944",
       "cards": [
         {
-          "name": "Kefka, Court Mage // Kefka, Ruler of Ruin",
+          "name": "Crackdown Construct",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Niv-Mizzet, the Firemind",
+          "name": "Lightning Greaves",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite damage",
-        "Infinite card draw"
+        "Infinitely large creature until end of turn"
       ],
       "requires": [],
-      "prerequisites": "You have a way to draw a card.",
+      "prerequisites": "You control another creature.",
       "mana": "",
-      "bracket": "R",
+      "bracket": "O",
       "legal": true,
-      "popularity": 4556,
+      "popularity": 4170,
       "missing": [
-        "Kefka, Court Mage // Kefka, Ruler of Ruin"
+        "Crackdown Construct"
       ]
     },
     {
@@ -1360,7 +1341,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3652,
+      "popularity": 3660,
       "missing": [
         "Phyrexian Metamorph"
       ]
@@ -1387,7 +1368,7 @@
       "mana": "{2}{B/R}{B/R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3536,
+      "popularity": 3538,
       "missing": [
         "Murderous Redcap"
       ]
@@ -1418,9 +1399,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3302,
+      "popularity": 3304,
       "missing": [
         "Breath of Fury"
+      ]
+    },
+    {
+      "id": "1744-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 3103,
+      "missing": [
+        "Rite of Replication"
       ]
     },
     {
@@ -1448,7 +1458,7 @@
       "mana": "{3}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3076,
+      "popularity": 3079,
       "missing": [
         "Terra, Magical Adept // Esper Terra"
       ]
@@ -1477,7 +1487,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2785,
+      "popularity": 2789,
       "missing": [
         "Hyrax Tower Scout"
       ]
@@ -1506,40 +1516,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2620,
+      "popularity": 2628,
       "missing": [
         "Deceiver Exarch"
-      ]
-    },
-    {
-      "id": "3750-3755",
-      "cards": [
-        {
-          "name": "Aggravated Assault",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elven Chorus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite combat phases",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least five creatures that do not have summoning sickness.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2588,
-      "missing": [
-        "Aggravated Assault"
       ]
     },
     {
@@ -1566,9 +1545,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2315,
+      "popularity": 2323,
       "missing": [
         "Pestermite"
+      ]
+    },
+    {
+      "id": "876-2904",
+      "cards": [
+        {
+          "name": "Cephalid Illusionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2293,
+      "missing": [
+        "Cephalid Illusionist"
       ]
     },
     {
@@ -1595,7 +1603,7 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2241,
+      "popularity": 2244,
       "missing": [
         "Worldgorger Dragon"
       ]
@@ -1622,7 +1630,7 @@
       "mana": "{6}{G}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2238,
+      "popularity": 2237,
       "missing": [
         "Polyraptor"
       ]
@@ -1651,9 +1659,42 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2120,
+      "popularity": 2121,
       "missing": [
         "Kederekt Leviathan"
+      ]
+    },
+    {
+      "id": "876-3168-7070",
+      "cards": [
+        {
+          "name": "Monk Gyatso",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Urza's Incubator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another nontoken creature.\nUrza's Incubator is naming one of the additional nontoken creature's types.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2025,
+      "missing": [
+        "Monk Gyatso"
       ]
     },
     {
@@ -1682,7 +1723,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1998,
+      "popularity": 2005,
       "missing": [
         "Vrondiss, Rage of Ancients"
       ]
@@ -1711,9 +1752,38 @@
       "mana": "{3}{R}{R}{R}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1899,
+      "popularity": 1904,
       "missing": [
         "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "2136-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orthion, Hero of Lavabrink",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{R}{R}{R}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 1598,
+      "missing": [
+        "Orthion, Hero of Lavabrink"
       ]
     },
     {
@@ -1743,7 +1813,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1598,
+      "popularity": 1597,
       "missing": [
         "Auton Soldier"
       ]
@@ -1772,7 +1842,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1598,
+      "popularity": 1597,
       "missing": [
         "Auton Soldier"
       ]
@@ -1801,7 +1871,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1586,
+      "popularity": 1588,
       "missing": [
         "Corridor Monitor"
       ]
@@ -1830,7 +1900,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1511,
+      "popularity": 1513,
       "missing": [
         "Havoc Jester"
       ]
@@ -1897,35 +1967,6 @@
       ]
     },
     {
-      "id": "553-3093",
-      "cards": [
-        {
-          "name": "Approach of the Second Sun",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Tainted Pact",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "NOTE: This combo fails if two of the top six cards of your library share a name.",
-      "mana": "{13}{W}{W}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1365,
-      "missing": [
-        "Approach of the Second Sun"
-      ]
-    },
-    {
       "id": "3542-3593",
       "cards": [
         {
@@ -1950,7 +1991,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1327,
+      "popularity": 1326,
       "missing": [
         "Palinchron"
       ]
@@ -2012,6 +2053,35 @@
       ]
     },
     {
+      "id": "1800-2047",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mechanized Production",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent is unable to block and kill Old Gnawbone.",
+      "mana": "{2}{U}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1171,
+      "missing": [
+        "Mechanized Production"
+      ]
+    },
+    {
       "id": "380-1409-2972",
       "cards": [
         {
@@ -2045,7 +2115,7 @@
       "mana": "{1}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1153,
+      "popularity": 1154,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -2074,9 +2144,38 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1141,
+      "popularity": 1144,
       "missing": [
         "Glasspool Mimic // Glasspool Shore"
+      ]
+    },
+    {
+      "id": "2676-6785",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Devastating Onslaught",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{10}{R}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 1131,
+      "missing": [
+        "Devastating Onslaught"
       ]
     },
     {
@@ -2105,7 +2204,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1047,
+      "popularity": 1049,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -2136,7 +2235,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 996,
+      "popularity": 1000,
       "missing": [
         "Freed from the Real"
       ]
@@ -2165,7 +2264,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 995,
+      "popularity": 996,
       "missing": [
         "Stunt Double"
       ]
@@ -2192,7 +2291,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 949,
+      "popularity": 950,
       "missing": [
         "Dizzying Gaze"
       ]
@@ -2221,7 +2320,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 918,
+      "popularity": 923,
       "missing": [
         "Last Laugh"
       ]
@@ -2250,9 +2349,73 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 912,
+      "popularity": 913,
       "missing": [
         "Fatestitcher"
+      ]
+    },
+    {
+      "id": "1800-2011",
+      "cards": [
+        {
+          "name": "Najeela, the Blade-Blossom",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite creature tokens with haste",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control creatures that can deal at least six combat damage that cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 907,
+      "missing": [
+        "Najeela, the Blade-Blossom"
+      ]
+    },
+    {
+      "id": "1558-1800",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Time Sieve",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent is unable to block and kill Old Gnawbone.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 896,
+      "missing": [
+        "Time Sieve"
       ]
     },
     {
@@ -2279,48 +2442,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 871,
+      "popularity": 872,
       "missing": [
         "Hazel's Brewmaster"
-      ]
-    },
-    {
-      "id": "2855-7839-8168",
-      "cards": [
-        {
-          "name": "Draconic Visitor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dragon Tempest",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite Treasure tokens",
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite creature tokens with haste",
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{R}{R}",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 871,
-      "missing": [
-        "Dragon Tempest"
       ]
     },
     {
@@ -2345,7 +2469,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 787,
+      "popularity": 788,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -2409,7 +2533,7 @@
       "mana": "{2}{U}{U} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 751,
+      "popularity": 752,
       "missing": [
         "Timestream Navigator"
       ]
@@ -2438,7 +2562,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 599,
+      "popularity": 601,
       "missing": [
         "Necrotic Ooze"
       ]
@@ -2465,7 +2589,7 @@
       "mana": "{4}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 589,
+      "popularity": 588,
       "missing": [
         "Quantum Misalignment"
       ]
@@ -2558,36 +2682,6 @@
       ]
     },
     {
-      "id": "384-4971",
-      "cards": [
-        {
-          "name": "Helm of the Ghastlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Helm of the Ghastlord attached to Niv-Mizzet.\nYou have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 540,
-      "missing": [
-        "Helm of the Ghastlord"
-      ]
-    },
-    {
       "id": "618-1719",
       "cards": [
         {
@@ -2611,39 +2705,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 519,
+      "popularity": 521,
       "missing": [
         "Vizier of Tumbling Sands"
-      ]
-    },
-    {
-      "id": "148-4971",
-      "cards": [
-        {
-          "name": "Keen Sense",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Keen Sense attached to Niv-Mizzet.\nYou have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 514,
-      "missing": [
-        "Keen Sense"
       ]
     },
     {
@@ -2672,7 +2736,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 490,
+      "popularity": 493,
       "missing": [
         "Great Oak Guardian"
       ]
@@ -2730,7 +2794,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 486,
+      "popularity": 488,
       "missing": [
         "Sparring Mummy"
       ]
@@ -2765,36 +2829,6 @@
       ]
     },
     {
-      "id": "4067-4971",
-      "cards": [
-        {
-          "name": "Mind Over Matter",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite looting",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 469,
-      "missing": [
-        "Mind Over Matter"
-      ]
-    },
-    {
       "id": "618-3525--140",
       "cards": [
         {
@@ -2820,7 +2854,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 466,
+      "popularity": 467,
       "missing": [
         "Pemmin's Aura"
       ]
@@ -2853,7 +2887,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 459,
+      "popularity": 460,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -2911,7 +2945,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 424,
+      "popularity": 423,
       "missing": [
         "Seeker of Skybreak"
       ]
@@ -2940,39 +2974,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 405,
+      "popularity": 406,
       "missing": [
         "Icewind Stalwart"
-      ]
-    },
-    {
-      "id": "3311-4971",
-      "cards": [
-        {
-          "name": "Snake Umbra",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Snake Umbra attached to Niv-Mizzet.\nYou have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 402,
-      "missing": [
-        "Snake Umbra"
       ]
     },
     {
@@ -2999,7 +3003,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 399,
+      "popularity": 400,
       "missing": [
         "Hornet Nest"
       ]
@@ -3084,7 +3088,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 367,
+      "popularity": 368,
       "missing": [
         "Aphetto Alchemist"
       ]
@@ -3111,7 +3115,7 @@
       "mana": "{3}{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 349,
+      "popularity": 351,
       "missing": [
         "Changeling Berserker"
       ]
@@ -3198,7 +3202,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 304,
+      "popularity": 305,
       "missing": [
         "Mirrorhall Mimic // Ghastly Mimicry"
       ]
@@ -3234,7 +3238,7 @@
       "mana": "{3}{R}{R}",
       "bracket": "O",
       "legal": true,
-      "popularity": 302,
+      "popularity": 304,
       "missing": [
         "Warstorm Surge"
       ]
@@ -3268,9 +3272,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 284,
+      "popularity": 283,
       "missing": [
         "Garruk Relentless // Garruk, the Veil-Cursed"
+      ]
+    },
+    {
+      "id": "618-1430--112",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mirror Image",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 273,
+      "missing": [
+        "Mirror Image"
       ]
     },
     {
@@ -3303,35 +3336,6 @@
       ]
     },
     {
-      "id": "618-1430--112",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mirror Image",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [
-        "Effects that Alter a Creature's Power/Toughness (Anthem Effects)"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 271,
-      "missing": [
-        "Mirror Image"
-      ]
-    },
-    {
       "id": "618-4358",
       "cards": [
         {
@@ -3355,7 +3359,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 268,
+      "popularity": 269,
       "missing": [
         "Gemrazer"
       ]
@@ -3384,7 +3388,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 262,
+      "popularity": 264,
       "missing": [
         "Ratadrabik of Urborg"
       ]
@@ -3471,7 +3475,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 252,
+      "popularity": 254,
       "missing": [
         "Kelpie Guide"
       ]
@@ -3506,35 +3510,6 @@
       ]
     },
     {
-      "id": "2178-4971",
-      "cards": [
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Niv-Mizzet.\nNiv-Mizzet does not have summoning sickness. You have a way to give Niv-Mizzet deathtouch.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 244,
-      "missing": [
-        "Thornbite Staff"
-      ]
-    },
-    {
       "id": "618-7624",
       "cards": [
         {
@@ -3558,7 +3533,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 243,
+      "popularity": 244,
       "missing": [
         "Sea-Dasher Octopus"
       ]
@@ -3616,9 +3591,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 231,
+      "popularity": 232,
       "missing": [
         "Lore Drakkis"
+      ]
+    },
+    {
+      "id": "1621-3908",
+      "cards": [
+        {
+          "name": "Spark Double",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wispweaver Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Spark Double.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 228,
+      "missing": [
+        "Wispweaver Angel"
       ]
     },
     {
@@ -3645,36 +3647,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 227,
+      "popularity": 228,
       "missing": [
         "Vizier of Many Faces"
-      ]
-    },
-    {
-      "id": "1621-3908",
-      "cards": [
-        {
-          "name": "Spark Double",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Wispweaver Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Spark Double.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 226,
-      "missing": [
-        "Wispweaver Angel"
       ]
     },
     {
@@ -3702,9 +3677,38 @@
       "mana": "{8}{W}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 222,
+      "popularity": 221,
       "missing": [
         "Storm Herd"
+      ]
+    },
+    {
+      "id": "876-2796",
+      "cards": [
+        {
+          "name": "Cephalid Aristocrat",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 213,
+      "missing": [
+        "Cephalid Aristocrat"
       ]
     },
     {
@@ -3731,7 +3735,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 211,
+      "popularity": 212,
       "missing": [
         "Pirated Copy"
       ]
@@ -3760,7 +3764,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 202,
+      "popularity": 203,
       "missing": [
         "Dreamtail Heron"
       ]
@@ -3789,9 +3793,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 200,
+      "popularity": 201,
       "missing": [
         "Migratory Greathorn"
+      ]
+    },
+    {
+      "id": "380-1916",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Titan",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 199,
+      "missing": [
+        "Changeling Titan"
       ]
     },
     {
@@ -3818,36 +3849,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 199,
+      "popularity": 198,
       "missing": [
         "Bounding Krasis"
-      ]
-    },
-    {
-      "id": "380-1916",
-      "cards": [
-        {
-          "name": "Miirym, Sentinel Wyrm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Changeling Titan",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 197,
-      "missing": [
-        "Changeling Titan"
       ]
     },
     {
@@ -3874,7 +3878,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 191,
+      "popularity": 192,
       "missing": [
         "Pouncing Shoreshark"
       ]
@@ -3903,7 +3907,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 187,
+      "popularity": 188,
       "missing": [
         "Auspicious Starrix"
       ]
@@ -3953,6 +3957,35 @@
       ]
     },
     {
+      "id": "5106-7839",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crypt Rats",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage to all players"
+      ],
+      "requires": [],
+      "prerequisites": "Crypt Rats is indestructible, has protection from black, or has protection from creatures.",
+      "mana": "{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 177,
+      "missing": [
+        "Crypt Rats"
+      ]
+    },
+    {
       "id": "618-4894",
       "cards": [
         {
@@ -3982,35 +4015,6 @@
       ]
     },
     {
-      "id": "5106-7839",
-      "cards": [
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Crypt Rats",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite damage to all players"
-      ],
-      "requires": [],
-      "prerequisites": "Crypt Rats is indestructible, has protection from black, or has protection from creatures.",
-      "mana": "{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 174,
-      "missing": [
-        "Crypt Rats"
-      ]
-    },
-    {
       "id": "618-7621",
       "cards": [
         {
@@ -4034,7 +4038,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 174,
+      "popularity": 175,
       "missing": [
         "Parcelbeast"
       ]
@@ -4063,7 +4067,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 170,
+      "popularity": 171,
       "missing": [
         "Little Bear"
       ]
@@ -4121,7 +4125,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 159,
+      "popularity": 160,
       "missing": [
         "Glowstone Recluse"
       ]
@@ -4268,7 +4272,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 138,
+      "popularity": 139,
       "missing": [
         "Trumpeting Gnarr"
       ]
@@ -4326,9 +4330,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 127,
+      "popularity": 128,
       "missing": [
         "Souvenir Snatcher"
+      ]
+    },
+    {
+      "id": "618-4759",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Archipelagore",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 125,
+      "missing": [
+        "Archipelagore"
       ]
     },
     {
@@ -4358,64 +4391,6 @@
       "popularity": 125,
       "missing": [
         "Naga Fleshcrafter"
-      ]
-    },
-    {
-      "id": "618-4759",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Archipelagore",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite tapped creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 124,
-      "missing": [
-        "Archipelagore"
-      ]
-    },
-    {
-      "id": "760-4971",
-      "cards": [
-        {
-          "name": "Swans of Bryn Argoll",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, the Firemind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 123,
-      "missing": [
-        "Swans of Bryn Argoll"
       ]
     },
     {
@@ -4467,9 +4442,38 @@
       "mana": "{4}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 120,
+      "popularity": 121,
       "missing": [
         "Changeling Hero"
+      ]
+    },
+    {
+      "id": "618-7220",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glamermite",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 117,
+      "missing": [
+        "Glamermite"
       ]
     },
     {
@@ -4528,35 +4532,6 @@
       "popularity": 117,
       "missing": [
         "Rafiq of the Many"
-      ]
-    },
-    {
-      "id": "618-7220",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Glamermite",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 116,
-      "missing": [
-        "Glamermite"
       ]
     },
     {
@@ -4674,6 +4649,35 @@
       ]
     },
     {
+      "id": "1110-1724",
+      "cards": [
+        {
+          "name": "Sekki, Seasons' Guide",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{G}{G}{G}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 92,
+      "missing": [
+        "Sekki, Seasons' Guide"
+      ]
+    },
+    {
       "id": "877-3977",
       "cards": [
         {
@@ -4698,35 +4702,6 @@
       "popularity": 91,
       "missing": [
         "Horned Kavu"
-      ]
-    },
-    {
-      "id": "1110-1724",
-      "cards": [
-        {
-          "name": "Sekki, Seasons' Guide",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Terror of the Peaks",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{G}{G}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 90,
-      "missing": [
-        "Sekki, Seasons' Guide"
       ]
     },
     {
@@ -4871,7 +4846,7 @@
       "mana": "{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 82,
+      "popularity": 83,
       "missing": [
         "Thrashing Wumpus"
       ]
@@ -5226,6 +5201,33 @@
       ]
     },
     {
+      "id": "1699-7839",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scourge of Kher Ridges",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 57,
+      "missing": [
+        "Scourge of Kher Ridges"
+      ]
+    },
+    {
       "id": "618-4661--112",
       "cards": [
         {
@@ -5252,33 +5254,6 @@
       "popularity": 57,
       "missing": [
         "Vesuvan Doppelganger"
-      ]
-    },
-    {
-      "id": "1699-7839",
-      "cards": [
-        {
-          "name": "Smaug the Impenetrable",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Scourge of Kher Ridges",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{R}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 56,
-      "missing": [
-        "Scourge of Kher Ridges"
       ]
     },
     {
@@ -5393,6 +5368,39 @@
       "popularity": 42,
       "missing": [
         "Overgrown Armasaur"
+      ]
+    },
+    {
+      "id": "248-618-2676",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Berserker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 41,
+      "missing": [
+        "Changeling Berserker"
       ]
     },
     {
@@ -5705,42 +5713,6 @@
       ]
     },
     {
-      "id": "3755-6633-7686",
-      "cards": [
-        {
-          "name": "The Unbeatable Squirrel Girl",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elven Chorus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Fire Crystal",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "You control four or more Squirrels.",
-      "mana": "{1}{G}{G}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8,
-      "missing": [
-        "The Unbeatable Squirrel Girl"
-      ]
-    },
-    {
       "id": "618-1110-4831",
       "cards": [
         {
@@ -5834,75 +5806,6 @@
       ]
     },
     {
-      "id": "1251-3755-7686",
-      "cards": [
-        {
-          "name": "The Unbeatable Squirrel Girl",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elven Chorus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dragonlord Kolaghan",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "You control four or more Squirrels.",
-      "mana": "{1}{G}{G}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2,
-      "missing": [
-        "The Unbeatable Squirrel Girl"
-      ]
-    },
-    {
-      "id": "751-3755-6633",
-      "cards": [
-        {
-          "name": "Shrieking Drake",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "The Fire Crystal",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elven Chorus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1,
-      "missing": [
-        "Shrieking Drake"
-      ]
-    },
-    {
       "id": "542-1306",
       "cards": [
         {
@@ -5929,6 +5832,93 @@
       "popularity": 0,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "914-4790",
+      "cards": [
+        {
+          "name": "Dino DNA",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of cards exiled with Dino DNA",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
+      "mana": "{6}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Dino DNA"
+      ]
+    },
+    {
+      "id": "914-2232",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cloudstone Curio",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken nonartifact creature.\nOpponents control a number of artifacts and/or enchantments equal to or greater than three plus the mana value of the additional nonartifact creature card.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Cloudstone Curio"
+      ]
+    },
+    {
+      "id": "513--62",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Permanent castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Hullbreaker Horror"
       ]
     },
     {
@@ -5960,6 +5950,939 @@
       "popularity": 0,
       "missing": [
         "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "618-914-2645",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite card draw",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "618-914-5200",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of the Paruns attached to Kiki-Jiki.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "618-914-2816",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinitely large creature until end of turn",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Kiki-Jiki.\nYour opponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "914-5626",
+      "cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two energy counters.\nOpponents control at least four artifacts and/or enchantments.\nYou control another nontoken creature with mana value 4 or less.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "914-1522",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Disappear",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least eight artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Disappear"
+      ]
+    },
+    {
+      "id": "914-1350",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Meticulous Excavation",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantmanets.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Meticulous Excavation"
+      ]
+    },
+    {
+      "id": "914-3504",
+      "cards": [
+        {
+          "name": "Mercurial Pretender",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
+      "mana": "{4}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mercurial Pretender"
+      ]
+    },
+    {
+      "id": "914-2429",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Revel in Riches"
+      ]
+    },
+    {
+      "id": "914-2047",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mechanized Production",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
+      "mana": "{3}{U}{U}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mechanized Production"
+      ]
+    },
+    {
+      "id": "568-914",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Capsize",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least nine artifacts and/or enchantments.",
+      "mana": "{5}{U}{U}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Capsize"
+      ]
+    },
+    {
+      "id": "215-914",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Temur Sabertooth"
+      ]
+    },
+    {
+      "id": "914-1409",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Dockside Extortionist. Your opponents control at least two artifacts and/or enchantments.",
+      "mana": "{1}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Deadeye Navigator"
+      ]
+    },
+    {
+      "id": "914-3089",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Barrin, Master Wizard",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least six artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Barrin, Master Wizard"
+      ]
+    },
+    {
+      "id": "914-3423",
+      "cards": [
+        {
+          "name": "Aegis Automaton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least 8 artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Aegis Automaton"
+      ]
+    },
+    {
+      "id": "914-3335-6633",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lady Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Lady Sun"
+      ]
+    },
+    {
+      "id": "914-3036-6633",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wizard Mentor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Wizard Mentor"
+      ]
+    },
+    {
+      "id": "914-3036-3593",
+      "cards": [
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wizard Mentor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least two artifacts and/or enchantments.",
+      "mana": "{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Wizard Mentor"
+      ]
+    },
+    {
+      "id": "876-914-3036",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wizard Mentor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Wizard Mentor"
+      ]
+    },
+    {
+      "id": "618-914-1268",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crab Umbra",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Crab Umbra attached to Kiki-Jiki.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Crab Umbra"
+      ]
+    },
+    {
+      "id": "618-914-3525",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pemmin's Aura",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Pemmin's Aura attached to Kiki-Jiki.\nOpponents control at least two artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Pemmin's Aura"
+      ]
+    },
+    {
+      "id": "618-914-4222",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Freed from the Real",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Freed from the Real attached to Kiki-Jiki.\nOpponents control at least two artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Freed from the Real"
+      ]
+    },
+    {
+      "id": "876-914-1914",
+      "cards": [
+        {
+          "name": "Cowardice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Opponents control at least two artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Cowardice"
+      ]
+    },
+    {
+      "id": "914-5900",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lilysplash Mentor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
+      "mana": "{1}{G}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Lilysplash Mentor"
+      ]
+    },
+    {
+      "id": "914-4499",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least three artifacts and/or enchantments.",
+      "mana": "{3}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Emiel the Blessed"
+      ]
+    },
+    {
+      "id": "914-1251-3335",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lady Sun",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dragonlord Kolaghan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Lady Sun"
+      ]
+    },
+    {
+      "id": "914-1251-3036",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wizard Mentor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dragonlord Kolaghan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Wizard Mentor"
+      ]
+    },
+    {
+      "id": "618-914-4896",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "High Alert",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "High Alert"
       ]
     },
     {
@@ -6001,39 +6924,6 @@
       "popularity": 0,
       "missing": [
         "March of the Machines"
-      ]
-    },
-    {
-      "id": "751-1251-3755",
-      "cards": [
-        {
-          "name": "Shrieking Drake",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Dragonlord Kolaghan",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elven Chorus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 0,
-      "missing": [
-        "Shrieking Drake"
       ]
     }
   ]

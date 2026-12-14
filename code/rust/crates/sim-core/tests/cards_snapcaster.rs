@@ -148,9 +148,9 @@ fn force_of_will_from_the_graveyard_costs_its_mana_cost_with_no_alternative_cost
     // {3}{U}{U}: the card's mana cost; flashback is itself an alternative cost (CR 118.9), so no pitch is offered
     assert_eq!(gy_mode(&g, P0, c), Some((GyKind::Flashback, 3, "UU".to_string())));
     hand(&mut g, P0, &["Brainstorm"]); // a blue card in hand that Force's pitch would exile
-    // a counterspell is never cast from the graveyard as a counter (named limit), whatever the pool holds
+    // a counterspell is cast from the graveyard at a spell on the stack (gycast-c): with the stack empty there is nothing to counter
     pool(&mut g, P0, &[('U', 2), ('C', 3)]);
-    let why = check_cast_gy(&g, P0, c).expect("a counterspell is refused from the graveyard");
+    let why = check_cast_gy(&g, P0, c).expect("a counterspell is refused from the graveyard with nothing to counter");
     assert!(why.contains("counters a spell"), "{why}");
 }
 
@@ -433,14 +433,14 @@ fn the_ai_offers_to_cast_snapcaster_when_the_graveyard_has_a_spell_to_rebuy() {
 }
 
 #[test]
-fn a_marked_counterspell_is_refused_for_a_person_with_the_named_limit() {
+fn a_marked_counterspell_is_refused_for_a_person_with_nothing_on_the_stack() {
     let mut g = tbl();
     let c = to_gy(&mut g, P0, &["Counterspell"])[0];
     let _asked = person(&mut g, |_| Some(0));
     cast_snap(&mut g, P0);
     assert_eq!(marked(&g, P0), vec![c]);
     pool(&mut g, P0, &[('U', 2)]);
-    let why = check_cast_gy(&g, P0, c).expect("a counterspell cannot be cast from the graveyard as a counter");
+    let why = check_cast_gy(&g, P0, c).expect("a counterspell has no spell to counter");
     assert!(why.contains("counters a spell"), "{why}");
 }
 

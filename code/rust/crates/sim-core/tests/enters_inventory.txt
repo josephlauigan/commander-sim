@@ -447,6 +447,7 @@ The Seriema | Etb | T
 The Soul Stone | Etb | S |  | indestructible, a static
 The Wasp, Winsome Avenger | Etb | T
 Thornbite Staff | Etb | S |  | Approximate: the Oracle's Shaman-enters trigger is not modelled (the hook attaches the Staff to Krenko)
+Thought-Knot Seer | Etb | T | | a triggered ability on the stack: the target opponent reveals their hand and the controller exiles a nonland card from it (the target is chosen as it goes on the stack)
 Thran Power Suit | Etb | S
 Thrasios, Triton Hero | Etb | S |  | bookkeeping of the turn it came down
 Three Tree City | LandEtb | S |  | as it enters, choose a creature type

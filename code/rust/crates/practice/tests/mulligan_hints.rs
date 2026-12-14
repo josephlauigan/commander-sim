@@ -182,7 +182,7 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
     let (mut g, p) = game_with(
         "scion",
         &[
-            "Sokenzan, Crucible of Defiance",
+            "Swamp",
             "Gamble",
             "Chaos Warp",
             "Summon: Bahamut",
@@ -202,10 +202,10 @@ fn scion_one_lander_without_fast_mana_goes_back_by_its_row() {
             && rule.contains("\"dorks\" set: at most 1"),
         "{rule}"
     );
-    assert!(rule.contains("Sokenzan"), "{rule}");
+    assert!(rule.contains("Swamp"), "{rule}");
     assert!(!has(&h, "2 to 5 lands"), "{h}");
-    // JD's final list dropped the plan's combo line (no Garth line), so there is no line to name or be short of
-    assert!(!has(&h, "Line:"), "{h}");
+    // The readiness detail names a line even though the land/fast-mana row still sends the hand back.
+    assert!(has(&h, "Line: one piece short of \"Scion + a hasty Dragon\""), "{h}");
 }
 
 #[test]
@@ -232,7 +232,13 @@ fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
     );
     assert!(rule.contains("Sol Ring"), "the counted fast-mana piece is named: {rule}");
     assert!(has(&h, "Arcane Signet (needs two lands to cast it)"), "{h}");
-    assert!(!has(&h, "Line:"), "the Replenish plan has no combo line: {h}");
+    assert!(
+        has(
+            &h,
+            "Line: one piece short of \"Replenish / Resurgent Belief returns Test of Endurance + Illusions of Grandeur\""
+        ),
+        "the readiness detail does not override the mulligan row: {h}"
+    );
 }
 
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
@@ -452,7 +458,7 @@ fn a_hand_no_row_fits_says_why_it_is_kept() {
             "City of Brass",
             "Gamble",
             "Summon: Bahamut",
-            "Demonic Tutor",
+            "Arcane Signet",
             "Sneak Attack",
         ],
     );

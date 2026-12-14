@@ -91,6 +91,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
                         }
                         "Misery Charm" => d.has_subtype("cleric") || d.has_kw("changeling"),
                         "Morcant's Loyalist" => (d.has_subtype("elf") || d.has_kw("changeling")) && &*d.name != name,
+                        // "another target artifact card": the `other` filter leaves out the card itself, an artifact creature
+                        "Myr Retriever" => d.types.has(Types::ARTIFACT) && &*d.name != name,
                         _ => panic!("unexpected changed filter: {name} {path}, candidate {}", d.name),
                     };
                     assert_eq!(new, expected, "{name} {path}: candidate {}", d.name);
@@ -115,10 +117,23 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Tymna/Esior (2026-12-09) adds Replenish's enchantment reanimation and Overlord of the Balemurk's two creature regrows.
     // Overlord's filters omit Oracle's non-Avatar restriction and planeswalker alternative: found 2026-12-09 (JD put it in
     // the Tymna/Esior list); cause not investigated, open for JD (not accepted).
-    assert_eq!(count, 111);
+    // The Ulamog recast package adds Planar Portal, Ring of Three Wishes and Spawnbed Protector;
+    // the Noctis list adds Whip of Erebos. Each contributes one compiled zone effect.
+    // Spawnbed Protector's compiled regrow filter is {"type":"creature"} while Oracle says "target Eldrazi creature
+    // card": found in the review of 15d329d1; open for JD (not accepted; engine-support.md already lists "Spawnbed
+    // Protector's target" as left to the engine plan).
+    // The Noctis list (2026-12-13) adds Myr Retriever's compiled artifact regrow: 116.
+    assert_eq!(count, 116);
     assert_eq!(
         changed,
-        ["Maelstrom of the Spirit Dragon", "Misery Charm", "Morcant's Loyalist", "Sarkhan Unbroken", "Sarkhan, Dragonsoul"]
+        [
+            "Maelstrom of the Spirit Dragon",
+            "Misery Charm",
+            "Morcant's Loyalist",
+            "Myr Retriever",
+            "Sarkhan Unbroken",
+            "Sarkhan, Dragonsoul"
+        ]
     );
     eprintln!("Compared {count} effects against all {} card definitions", g.db.len());
 }
