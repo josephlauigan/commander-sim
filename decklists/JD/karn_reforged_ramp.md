@@ -33,19 +33,19 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 
 - He is an artifact and counts himself, so he is at least 5/5. Blightsteel Colossus (mana value 12) makes him 12/12; Darksteel Forge (9) makes him 9/9.
 - The mana lasts the turn: with six artifacts, {C}{C}{C}{C}{C}{C} on top of your lands.
-- ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the seven planeswalkers, All Is Dust and Molecule Man. Mishra's Workshop pays for artifact spells only.
+- ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the seven planeswalkers and All Is Dust. Mishra's Workshop pays for artifact spells only.
 - **Turn-2 Karn needs {5}:** Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or Mishra's Workshop; or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts, so it is not a turn-2 piece.
 - **If he is removed:** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud, haste) and Mithril Coat (indestructible) keep him alive.
 - **Darksteel Forge** ({9}): every artifact you control, Karn included, is indestructible against destroy effects and lethal damage. Karn's upkeep mana pays for it. It does not stop exile or bounce.
 - **Nevinyrral's Disk** ({4}, enters tapped; {1}, {T}: destroy all artifacts, creatures and enchantments). Karn's mana pays the {1}.
-  - With Darksteel Forge out it is one-sided: Karn and our artifacts, the Disk included, survive. Only our nonartifact creatures go (Molecule Man).
+  - With Darksteel Forge out it is one-sided: Karn and our artifacts, the Disk included, survive. Every creature of ours is an artifact, so none go.
   - ⚠️ **Without the Forge it destroys Karn and the artifact board: do not activate it.**
 
 ### The packages
 
 - **Fast mana (14):** Sol Ring, Mana Vault, Grim Monolith, Mox Opal, Lotus Petal, Mox Diamond, Unstable Obelisk, Liquimetal Torque, Thran Dynamo, Mind Stone, Everflowing Chalice, Basalt Monolith, Fellwar Stone and Solemn Simulacrum. Each is also an artifact for Karn's count.
   - Unwinding Clock untaps your artifacts during each opponent's untap step.
-  - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in your hand and add {C}{C} for each. The mana is unrestricted, so it casts the planeswalkers, Molecule Man and All Is Dust; tap it before you cast the artifacts it revealed. It is summoning sick (Lightning Greaves or Swiftfoot Boots give haste) and makes nothing with no artifact card in hand. Voltaic Key ({1}, Karn's mana pays) untaps it, and Unwinding Clock untaps it in each opponent's untap step.
+  - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in your hand and add {C}{C} for each. The mana is unrestricted, so it casts the planeswalkers and All Is Dust; tap it before you cast the artifacts it revealed. It is summoning sick (Lightning Greaves or Swiftfoot Boots give haste) and makes nothing with no artifact card in hand. Voltaic Key ({1}, Karn's mana pays) untaps it, and Unwinding Clock untaps it in each opponent's untap step.
   - **Basalt Monolith** ({3}) taps for {C}{C}{C} and doesn't untap by itself; {3}: untap. Karn's upkeep mana pays the {3}, so it turns restricted mana into three mana that casts nonartifact spells. Voltaic Key untaps it for {1} and Unwinding Clock untaps it in each opponent's untap step. With Rings of Brighthearth it makes infinite colourless mana (see Bracket and Rule 0).
   - **Unstable Obelisk** taps for {C}; late, {7}, {T}, sacrifice destroys any permanent (Karn's mana pays).
   - **Liquimetal Torque** taps for {C} or makes a nonland permanent an artifact until end of turn: Ugin, the Spirit Dragon becomes an artifact and Karn grows to 8/8. Aimed at an opponent's permanent while Karn, the Great Creator is out, it stops that permanent's activated abilities for the turn.
@@ -65,12 +65,12 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
     - -7: an emblem, "tap an untapped artifact you control: 1 damage to any target". With Unwinding Clock it fires again in each opponent's untap step; with Mycosynth Lattice every permanent you control can tap for it.
     - She has her own name, so the legend rule ignores her beside the other Karn planeswalkers; Karn's Bastion proliferates her.
     - ⚠️ **She dies to a table that attacks her:** at loyalty 5 after the first +1, a token board (Krenko's, Edgar's) or any power-5 creature kills her, and Powerstones don't block. Play her when the table is not attacking her.
-- **Interaction (6):** Pithing Needle, All Is Dust, The Mightstone and Weakstone (-5/-5 or draw two; an artifact, so Karn's mana pays), Spine of Ish Sah, Nevinyrral's Disk and Portal to Phyrexia (see The heavy artifacts).
+- **Interaction (7):** Pithing Needle, All Is Dust, Duplicant, The Mightstone and Weakstone (-5/-5 or draw two; an artifact, so Karn's mana pays), Spine of Ish Sah, Nevinyrral's Disk and Portal to Phyrexia (see The heavy artifacts).
   - **Answers to one permanent, colourless ones too:** Karn Liberated's -3 (exile), Unstable Obelisk ({7}, {T}, sacrifice; Karn's mana pays) and Spine of Ish Sah (destroy; it returns to hand if it is put into a graveyard).
+  - **Duplicant** ({6}, 2/4 artifact creature; Karn's mana pays): when it enters, exile target nontoken creature; it takes that creature's power, toughness and creature types. A creature answer, not an answer to a noncreature permanent.
   - All Is Dust, Ugin, the Spirit Dragon's -X and Ugin, the Ineffable's -3 touch only coloured permanents.
-- **Late engines (4) and an enabler (1):** Mycosynth Golem, Mycosynth Lattice, Platinum Angel, Molecule Man, Quicksilver Amulet.
+- **Late engines (4):** Mycosynth Golem, Mycosynth Lattice, Platinum Angel, Quicksilver Amulet.
   - **Mycosynth Lattice:** every permanent becomes an artifact, so Karn's mana counts every permanent you control and his size is the greatest mana value among them. It also makes everything colourless, which turns off All Is Dust and Ugin, the Spirit Dragon's -X. With Karn, the Great Creator it locks the opponents' lands.
-  - **Molecule Man** ({6}, legendary 5/5): nonland cards in your hand have miracle {0}, so the first card you draw each turn can be cast for {0}, a stuck seven-drop included. Sensei's Divining Top can set the top card first. Lands and rocks pay for it.
   - **Quicksilver Amulet** ({4}, {T}; Karn's mana pays): put a creature card from your hand onto the battlefield at instant speed without casting it, so no counterspell and no cast trigger.
     - Targets: Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere (its four Myr still enter), Mycosynth Golem, Platinum Angel or Wurmcoil Engine.
     - It works only from the hand, not the command zone: after Command Beacon returns Karn to hand it can put him in.
@@ -274,9 +274,9 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Commander (1).** Karn, Legacy Reforged
 
-**Creatures (14).** Blightsteel Colossus, Darksteel Colossus, Foundry Inspector, Kuldotha Forgemaster, Metalworker, Molecule Man, Mycosynth Golem, Myr Battlesphere, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Walking Ballista, Wurmcoil Engine
+**Creatures (14).** Blightsteel Colossus, Darksteel Colossus, Duplicant, Foundry Inspector, Kuldotha Forgemaster, Metalworker, Mycosynth Golem, Myr Battlesphere, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Walking Ballista, Wurmcoil Engine
 
-**Lands (30).** Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Field of the Dead, Ghost Quarter, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Talon Gates of Madara, Temple of the False God, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 4 Wastes, Snow-Covered Wastes
+**Lands (30).** Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Field of the Dead, Ghost Quarter, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Snow-Covered Wastes, Talon Gates of Madara, Temple of the False God, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 4 Wastes
 
 **Planeswalkers (7).** Karn Liberated, Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
@@ -299,6 +299,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Darksteel Citadel
 1 Darksteel Colossus
 1 Darksteel Forge
+1 Duplicant
 1 Everflowing Chalice
 1 Expedition Map
 1 Fellwar Stone
@@ -326,7 +327,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Metalworker
 1 Mishra's Workshop
 1 Mithril Coat
-1 Molecule Man
 1 Mox Diamond
 1 Mox Opal
 1 Mutavault
