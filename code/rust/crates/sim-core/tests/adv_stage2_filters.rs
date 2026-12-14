@@ -122,7 +122,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // Spawnbed Protector's compiled regrow filter is {"type":"creature"} while Oracle says "target Eldrazi creature
     // card": found in the review of 15d329d1; open for JD (not accepted; engine-support.md already lists "Spawnbed
     // Protector's target" as left to the engine plan).
-    assert_eq!(count, 115);
+    // The Noctis list (2026-12-13) adds Myr Retriever's compiled artifact regrow: 116.
+    assert_eq!(count, 116);
     assert_eq!(
         changed,
         [
