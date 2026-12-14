@@ -12,6 +12,7 @@
 1 Command Tower (cmm) 659
 1 Crux of Fate (fic) 275
 1 Delighted Halfling (hoc) 25
+1 Demonic Tutor (cmm) 150
 1 Dockside Extortionist (2x2) 360
 1 Draconic Visitor (fra) 368
 1 Dragonlord Dromoka (2x2) 376
@@ -29,7 +30,6 @@
 1 Glorybringer (tdc) 215
 1 Hellkite Tyrant (rvr) 428
 1 Heroic Intervention (sld) 1750
-1 Hexing Squelcher (ecl) 317
 1 Island (mdd) 294
 1 Isshin, Two Heavens as One (fca) 54
 1 Jetmir's Garden (snc) 250
@@ -39,6 +39,7 @@
 1 Lathliss, Dragon Queen (fdn) 627
 1 Leyline of the Guildpact (mkm) 418
 1 Llanowar Elves (4ed) 261
+1 Lotho, Corrupt Shirriff (hoc) 34
 1 Maelstrom of the Spirit Dragon (tdm) 326
 1 Mana Crypt (2xm) 361
 1 Marsh Flats (mh2) 437
@@ -71,7 +72,6 @@
 1 Summon: Bahamut (fin) 356
 1 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
-1 Tainted Pact (slc) 59
 1 Talisman of Curiosity (pip) 245
 1 Temple of the Dragon Queen (tdc) 104
 1 Terror of the Peaks (pspl) 1
