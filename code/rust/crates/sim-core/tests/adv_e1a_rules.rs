@@ -12,6 +12,7 @@ const CRUSHER: &str = "Ulamog's Crusher";
 
 fn tbl() -> Game {
     let mut g = table(&["ulamog", "kefka", "seph", "sauron"]);
+    set_commander(&mut g, PlayerId(0), "Ulamog, the Infinite Gyre"); // the ulamog deck's own commander is Molecule Man since 2026-12-14
     g.log = Some(vec![]);
     g
 }

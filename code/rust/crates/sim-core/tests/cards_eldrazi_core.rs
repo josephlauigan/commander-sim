@@ -25,9 +25,10 @@ const ARTISAN: &str = "Artisan of Kozilek";
 const DARKSTEEL: &str = "Darksteel Colossus";
 const BLIGHTSTEEL: &str = "Blightsteel Colossus";
 
-/// seat 0 plays the ulamog deck
+/// seat 0 plays the ulamog deck with Ulamog as its commander (the deck's own commander is Molecule Man since 2026-12-14)
 fn tbl() -> Game {
     let mut g = table(&["ulamog", "kefka", "seph", "sauron"]);
+    set_commander(&mut g, P0, ULAMOG);
     g.log = Some(vec![]);
     g
 }
