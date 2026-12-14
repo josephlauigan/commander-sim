@@ -5,7 +5,7 @@
 [ulamog]
 file = "JD/ulamog_eldrazi.md"
 name = "Ulamog"
-commander = "Ulamog, the Infinite Gyre"
+commander = "Molecule Man"
 ident = "C"
 tiers = ["t4", "t5"]
 
