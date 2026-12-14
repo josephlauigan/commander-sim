@@ -829,6 +829,7 @@ missing = []
 
 [deck.bontu]
 confirmed = "2026-12-11"
+# 2026-12-13 (JD, later): Fell the Profane // Fell Mire (`proxy`; no deck now, no spare record; printing mh3 244 removed) out for Enduring Tenacity, and Infernal Grasp (`proxy`; no spare record; it stays in the Noctis deck; printing mar 18 removed) out for Diabolic Intent. Both incoming cards recorded `proxy`, PROVISIONAL: JD has not said whether he owns Enduring Tenacity, and his real Diabolic Intent copies stay in the Emet-Selch deck (`have`, `copies` 1), so a copy is not free to move here; no printings lines yet. List change only, not simulated.
 # 2026-12-13 (JD): Feign Death (`proxy`; no deck now, no spare record) out for Phyrexian Arena (`have`: his real copy, freed when the Noctis deck cuts it in the Noctis coloured-artifact PR; printing fdn 322). A package change, list change only, not simulated.
 # 2026-12-12 (JD, later): Marionette Apprentice (`proxy`) out for Feign Death (`proxy`, PROVISIONAL again: JD has not said whether he owns one); JD's real Apprentice moves to the Noctis deck (`thraximundar`), so the Noctis PR (branch noctis-2026-12-12) records it there as `have`; until that merges the Apprentice is a proxy here and `have` nowhere on main.
 # 2026-12-12 (JD): Feign Death (`proxy`; out of the deck, no home) out for Marionette Apprentice (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it, move it to `have` if he does; no printings line yet).
@@ -909,12 +910,12 @@ proxy = [
   "Dark Ritual",
   "Deadly Rollick",
   "Demonic Tutor",
+  "Diabolic Intent",
   "Eldrazi Monument",
+  "Enduring Tenacity",
   "Exquisite Blood",
-  "Fell the Profane // Fell Mire",
   "Gravecrawler",
   "Grim Tutor",
-  "Infernal Grasp",
   "Mana Vault",
   "Nim Deathmantle",
   "Sol Ring",

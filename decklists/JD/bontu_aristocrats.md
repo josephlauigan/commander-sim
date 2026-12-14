@@ -8,13 +8,13 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 > - **Commander:** Bontu the Glorified ({2}{B}, 4/6 menace, indestructible).
 > - **Bracket:** 4. Eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb,
->   Bolas's Citadel), five tutor spells, several infinite lines (see "Bracket and Rule 0"), no extra turns, no mass land destruction.
+>   Bolas's Citadel), six tutor spells, several infinite lines (see "Bracket and Rule 0"), no extra turns, no mass land destruction.
 > - **The engine:** bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog's Spawn) go to a free outlet
 >   (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff.
 > - **Mikaeus's job (a six-drop in the 99):** other non-Humans get +1/+1 and undying, so a sacrificed body returns once with a counter; with Yawgmoth's -1/-1
 >   counters it is an infinite sacrifice loop.
 > - **Payoffs:** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant of Asphodel.
->   Life-gain drains: Vito, Marauding Blight-Priest, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror, Bloodletter of Aclazotz.
+>   Life-gain drains: Vito, Marauding Blight-Priest, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror, Bloodletter of Aclazotz, Enduring Tenacity.
 > - **Wins:** an infinite drain loop (see "Bracket and Rule 0"), Gray Merchant for devotion, Bolas's Citadel sacrificing ten nonland
 >   permanents, or a flying Vampire army.
 > - ⚠️ **Weak to:**
@@ -48,16 +48,16 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
   - **Bitterblossom** and **Bitterbloom Bearer** make a 1/1 flier each upkeep for 1 life; with Mirkwood Bats each token drains.
   - **Gravecrawler** and **Reassembling Skeleton** come back from the graveyard (Gravecrawler needs another Zombie; the Skeleton costs {1}{B}). Skullclamp (+1/-1) kills a toughness-1 body on equip and draws two, but only while its toughness before the Clamp is 1: with Mikaeus out (+1/+1) or a +1/+1 counter on it, the Skeleton or Gravecrawler survives the equip and needs an outlet.
   - **Jadar** makes a 2/2 decayed Zombie at our end step when we have none.
-- **Sacrifice outlets (12):** Bontu the Glorified (the commander; {1}{B} per sacrifice), Viscera Seer, Carrion Feeder, Ashnod's Altar, Phyrexian Altar, Phyrexian Tower (a land), Yawgmoth, Priest of Yawgmoth (sacrifices an artifact only), Skullclamp, Bone Shards (sacrifice or discard as a cost), Infernal Tribute ({2} per sacrifice; nontoken permanents only), Eldrazi Monument.
+- **Sacrifice outlets (13):** Bontu the Glorified (the commander; {1}{B} per sacrifice), Viscera Seer, Carrion Feeder, Ashnod's Altar, Phyrexian Altar, Phyrexian Tower (a land), Yawgmoth, Priest of Yawgmoth (sacrifices an artifact only), Skullclamp, Bone Shards (sacrifice or discard as a cost), Diabolic Intent (sacrifice a creature as a cost), Infernal Tribute ({2} per sacrifice; nontoken permanents only), Eldrazi Monument.
   - **Free outlets** (Seer, Feeder, the Altars, the Tower, Yawgmoth) respond to removal: sacrifice in response to a kill spell.
   - **Ashnod's Altar** ({3}, {C}{C}) and **Phyrexian Altar** ({3}, any one colour) and **Phyrexian Tower** ({B}{B} per sacrifice) are mana abilities and work at any time.
   - **Yawgmoth** (pay 1 life, sacrifice another creature: -1/-1 counter on up to one target creature, draw a card; protection from Humans).
 - **Death payoffs (8):** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance (a Human token, then each of our deaths drains), Mirkwood Bats (each token made or sacrificed), Gray Merchant of Asphodel, Pitiless Plunderer (a Treasure for each other creature that dies), Pawn of Ulamog (a Spawn on a nontoken death).
-- **Life-gain drains (7):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
-  - Sanguine Bond or Vito with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
+- **Life-gain drains (8):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Enduring Tenacity ({2}{B}{B} 4/3 enchantment creature: whenever we gain life, target opponent loses that much; when it dies as a creature it returns once as an enchantment); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
+  - Sanguine Bond, Vito or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
 - **Engines and value (7):** Necropotence, Phyrexian Arena (at your upkeep draw a card and lose 1 life: a card every turn that costs no more mana after it is cast, and with Sheoldred each draw gains 2 life; with Necropotence it is your one draw a turn), Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
-- **Tutors (6):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
-- **Removal (9):** Bitter Triumph, Infernal Grasp, Terror, Feed the Swarm, Overkill, Deadly Rollick, Fell the Profane, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
+- **Tutors (7):** Demonic Tutor, Diabolic Intent ({1}{B} sorcery: sacrifice a creature, any card to hand), Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
+- **Removal (7):** Bitter Triumph, Terror, Feed the Swarm, Overkill, Deadly Rollick, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
 - **Loop and finishers (6):** Mikaeus, K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Eldrazi Monument, Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper.
 - **Instant recursion (1):** Corpse Dance ({2}{B}, buyback {2}): the top creature card of the graveyard returns with haste and is exiled at the next end step unless it dies first; with buyback it returns to hand. Gray Merchant, Ravenous Chupacabra, Grim Servant and Priest of Gix are the best targets; sacrifice the creature before the end step.
@@ -68,7 +68,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 - **The drain loop.** One death payoff plus a loop (see "Bracket and Rule 0") drains the table; Blood Artist, Falkenrath Noble or Zulaport Cutthroat gives the 1 life back for each sacrifice, so Yawgmoth's life cost is neutral; Mirkwood Bats, Pitiless Plunderer and Pawn of Ulamog make tokens or Treasure, not life, and Gray Merchant pays only when it enters.
 - **Gray Merchant of Asphodel.** Devotion to black is high: Necropotence ({B}{B}{B}), Bloodletter ({1}{B}{B}{B}) and the black pips of the board drain for 6 to 10 on entering (Infernal Tribute adds three pips), and Nim Deathmantle or Corpse Dance replays it.
-- **Life-gain loops.** Vito or Sanguine Bond with Exquisite Blood or Bloodthirsty Conqueror needs no sacrifice: gain 1, lose 1 for every opponent, repeat. Marauding Blight-Priest and Bloodthirsty Conqueror also convert each life change into loss.
+- **Life-gain loops.** Vito, Sanguine Bond or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror needs no sacrifice: gain 1, lose 1 for every opponent, repeat. Marauding Blight-Priest and Bloodthirsty Conqueror also convert each life change into loss.
 - **The Citadel finish.** Bolas's Citadel with ten nonland permanents (bodies, tokens, Altars) drains each opponent for 10.
 - **The fall-back is fair:** Bloodthirsty Conqueror and Bloodletter of Aclazotz in the air, Sheoldred's 2 per draw, and Falkenrath Noble.
 
@@ -97,7 +97,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Gray Merchant** when devotion is high, Skullclamp or Pawn of Ulamog when the board is empty, **Bolas's Citadel** with the life to spend.
 - **Nim Deathmantle** when Priest of Gix and Ashnod's Altar are out or in hand (Loop 3), or to keep Yawgmoth, Mikaeus and Gray Merchant coming back.
 - **Vampiric Tutor and Imperial Seal** put the card on top: take it next turn with Dark Confidant, or play it from the top with Bolas's Citadel.
-- **Demonic Tutor and Grim Tutor** for the missing piece of a loop (the outlet, the payoff or Pawn of Ulamog).
+- **Demonic Tutor, Diabolic Intent and Grim Tutor** for the missing piece of a loop (the outlet, the payoff or Pawn of Ulamog); Diabolic Intent needs a creature to sacrifice (a Skeleton, Spawn or token), so it is a turn-2 play only with a body out.
 
 ### Protecting the engine
 
@@ -109,9 +109,8 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 ### Interaction
 
 - **Bone Shards** (sorcery, sacrifice a creature or discard): destroy a creature or planeswalker.
-- **Infernal Grasp** and **Bitter Triumph** at instant speed.
+- **Bitter Triumph** at instant speed.
 - **Feed the Swarm** also removes an enchantment. **Overkill** kills any creature. **Deadly Rollick** exiles a creature for free with a commander on the battlefield (Bontu from turn 3).
-- **Fell the Profane** is a removal spell or a land that enters untapped for 3 life.
 
 ### Common mistakes
 
@@ -140,12 +139,12 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 Bracket 4. Tell the table before the game:
 
-- **Eight Game Changers** and five tutor spells (Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor).
+- **Eight Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor).
 - **Several infinite lines:**
   - **Loop 1: Yawgmoth, Mikaeus (in the 99) and two non-Human bodies.** Sacrifice the body with no +1/+1 counter and aim Yawgmoth's -1/-1 counter at the other body: the sacrificed body returns by undying with a counter, and the counter cancels the other body's counter, so the next activation swaps the roles. Each pass costs 1 life, draws a card and is a death for every payoff; Blood Artist, Falkenrath Noble or Zulaport Cutthroat gains the life back (Mirkwood Bats, Pitiless Plunderer and Pawn of Ulamog do not, so with only those the loop spends life and draws toward an empty library). Gray Merchant of Asphodel as one of the two bodies returns by undying with each swap, draining and gaining its devotion each time; other bodies only trigger the death payoffs. Commander Spellbook lists Mikaeus, Yawgmoth and Gray Merchant of Asphodel (variant 328-628-4279: infinite card draw and near-infinite drain and life gain; it needs life of at least 2 and one more nontoken non-Human with toughness 2 or more).
   - **Loop 2: Reassembling Skeleton with an Altar.** Skeleton, Phyrexian Altar, Pawn of Ulamog and a payoff: sacrifice the Skeleton to the Altar, the Spawn for {C}, and pay {1}{B} to return the Skeleton. With Ashnod's Altar taking the Skeleton and Phyrexian Altar the Spawn each pass nets {C}. Pitiless Plunderer, Ashnod's Altar and the Skeleton make infinite colourless mana (variant 1580-2034-4871).
   - **Loop 3: Nim Deathmantle, Priest of Gix and Ashnod's Altar.** With all three out, sacrifice Priest to the Altar for {C}{C}; Deathmantle's trigger returns it for {4} (the {C}{C} and {B}{B} of the last pass) and its enters trigger adds {B}{B}{B}. Each pass takes in 5 and spends 4, so it nets {B}, and is one death and one enters trigger; the first pass needs {2} more to start. Any death payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance) drains once per pass, so it wins; without one, the black mana is unbounded and Bontu turns it into a drain (sacrifice Priest to Bontu every few passes). It works at instant speed, at an opponent's end step or in response to removal. With Phyrexian Altar instead of Ashnod's Altar each pass breaks even, so it needs a payoff, Pawn of Ulamog or Pitiless Plunderer. Opponents stop it with artifact removal or by exiling Priest in response to the trigger. Commander Spellbook variants 586-2034-5003 (Ashnod's Altar) and 586-4050-5003 (Phyrexian Altar).
-  - **Loop 4: life-gain drain.** Sanguine Bond or Vito with Exquisite Blood or Bloodthirsty Conqueror (and Marauding Blight-Priest with either) loops: gain 1, lose 1, repeat; it needs one life gain to start (Commander Spellbook variants 690-3966, 314-3966, 314-6191, 690-6191, 110-3966 and 110-6191).
+  - **Loop 4: life-gain drain.** Sanguine Bond, Vito or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror (and Marauding Blight-Priest with either) loops: gain 1, lose 1, repeat; it needs one life gain to start (Commander Spellbook variants 690-3966, 314-3966, 314-6191, 690-6191, 3966-5755, 5755-6191, 110-3966 and 110-6191).
   - **Loop 5: Bontu with Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie** (Carrion Feeder, Jadar's token, Gray Merchant, Grim Servant or Mikaeus). Each Altar pass (sacrifice Gravecrawler for {B}, Plunderer makes a Treasure, recast Gravecrawler for {B}) nets one Treasure; each Bontu activation then costs a net two Treasures for one drain, so the Treasures and the drain are unbounded with no separate death payoff. It extends the Gravecrawler Spellbook lines below and is the only line that uses the commander; Commander Spellbook has no Bontu combo.
   - **Loop 6: Corpse Dance, Priest of Gix and Ashnod's Altar.** With Priest of Gix the top creature card of the graveyard: cast Corpse Dance with buyback ({4}{B}), Priest returns and adds {B}{B}{B}, sacrifice it to the Altar for {C}{C}, and Corpse Dance is back in hand; Priest is the top creature card again. Each pass nets no mana and is one enters trigger and one death. Any death payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance) drains once per pass, so it wins; Pawn of Ulamog, Pitiless Plunderer or Jet Medallion make a mana each pass, and Bontu turns that mana into a drain. It works at instant speed and with Phyrexian Altar instead of Ashnod's Altar when one of those three is out. Opponents stop it with graveyard exile, a counterspell or artifact removal. Commander Spellbook variant 313-586-2034 (Corpse Dance, Priest of Gix, Ashnod's Altar).
   - Gravecrawler with Pitiless Plunderer and Ashnod's Altar (variant 2034-2577-4871) makes infinite colourless mana with another Zombie out, and Tombstone Stairwell with Blood Artist or Falkenrath Noble drains once for each Tombspawn that dies: at each upkeep every player makes one Tombspawn per creature card in their graveyard, they are destroyed at each end step, so the drain is the creature cards in all graveyards each time, for as many upkeeps as the cumulative upkeep is paid. It is large with a full graveyard, but finite; it is not an infinite loop.
@@ -159,17 +158,17 @@ Bracket 4. Tell the table before the game:
 
 **Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, The Black Gate, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
 
-**Creatures (30).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Priest of Gix, Priest of Yawgmoth, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (31, one an enchantment creature).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Priest of Gix, Priest of Yawgmoth, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Planeswalkers (2).** Liliana the Last Hope, Sorin Imperious Bloodlord
 
-**Enchantments (8).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
+**Enchantments (8, noncreature).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
 
 **Artifacts (11).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Nim Deathmantle, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
-**Sorceries (6).** Bone Shards, Demonic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Profane Tutor
+**Sorceries (7).** Bone Shards, Demonic Tutor, Diabolic Intent, Feed the Swarm, Grim Tutor, Imperial Seal, Profane Tutor
 
-**Instants (9).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Fell the Profane // Fell Mire, Infernal Grasp, Overkill, Terror, Vampiric Tutor
+**Instants (7).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Overkill, Terror, Vampiric Tutor
 
 ## Import list (100)
 
@@ -198,11 +197,12 @@ Bracket 4. Tell the table before the game:
 1 Dark Ritual
 1 Deadly Rollick
 1 Demonic Tutor
+1 Diabolic Intent
 1 Eldrazi Monument
+1 Enduring Tenacity
 1 Exquisite Blood
 1 Falkenrath Noble
 1 Feed the Swarm
-1 Fell the Profane // Fell Mire
 1 Geier Reach Sanitarium
 1 Gix, Yawgmoth Praetor
 1 Gravecrawler
@@ -211,7 +211,6 @@ Bracket 4. Tell the table before the game:
 1 Grim Tutor
 1 Hypnotic Specter
 1 Imperial Seal
-1 Infernal Grasp
 1 Infernal Tribute
 1 Jadar, Ghoulcaller of Nephalia
 1 Jet Medallion
