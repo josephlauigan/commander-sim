@@ -110,7 +110,17 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 **Rules that keep it safe:**
 - Cast Near-Death Experience before Teferi's Protection, or Teferi's Protection phases it out of reach.
 - Do not pay down to 1 until Teferi's Protection is on the stack, and only behind Silence or a static lock.
-- Mana for the whole turn: about 8 from lands and rocks with the Black Lotus copy, about 11 without it.
+
+**Mana you need untapped when your turn starts.** Your mana empties between your main phase and your end step, so each half is paid from its own lands and rocks.
+- **Main phase, 4 mana:** Silence {W} and Doomsday {B}{B}{B}. With a static lock out instead of Silence, 3 mana.
+- **End step, 4 mana from lands:**
+  - Dark Ritual costs {B} and adds {B}{B}{B}. Pay the {B} from a land; one of the three Ritual mana pays Emergence Zone's {1}, and the other two pay the {2} of Near-Death Experience.
+  - Near-Death Experience {2}{W}{W}{W}: the Black Lotus copy pays {W}{W}{W}.
+  - Teferi's Protection {2}{W}: 3 more mana from lands, one of them white.
+- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2.
+- **Colours:** 4 black (Doomsday and the Ritual), 2 white (Silence and Teferi's Protection) and 2 of any colour.
+- **Without the Black Lotus copy:** {W}{W}{W} comes from lands too, so 11 mana (10 with a static lock).
+- **Upkeep:** Flare of Fortitude costs no mana when you sacrifice Garth for it.
 
 **Without a flash source:** cast Doomsday and pay Necropotence in your main phase, and cast Brainstorm to draw the pile cards then (about 10 mana). Cast Near-Death Experience, then Teferi's Protection, in your main phase. This works but leaves fewer answers, so hold the combo until a flash source is out when you can.
 
