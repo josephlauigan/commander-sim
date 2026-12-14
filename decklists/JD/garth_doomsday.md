@@ -98,13 +98,13 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 - Teferi's Protection
 - Dark Ritual
 - Flare of Fortitude
-- a fifth card you never take, so your library is never empty
+- a fifth card of your choice (Doomsday must pick five). It is not needed for the win: your first payment in step 4 exiles it.
 
 **Steps, in order:**
 1. **Main phase:** if you have no static lock, cast Silence. Then cast Doomsday ({B}{B}{B}) and name the five-card pile above.
-2. **Still in your main phase:** pay Necropotence 1 life four times. That exiles the top four cards. They go to your hand at the beginning of your end step. Leave the fifth card alone.
+2. **Still in your main phase:** activate Necropotence four times (each activation costs 1 life and exiles the top card face down). That takes the top four cards, which go to your hand at the beginning of your end step. One card is left in your library.
 3. **Your end step:** the four cards arrive in your hand. Cast Dark Ritual for mana, crack Emergence Zone (or use your other flash source) so you can cast spells as though they had flash, then cast Near-Death Experience. The Black Lotus copy pays {W}{W}{W} and the Ritual pays the other {2}.
-4. **Still in your end step:** cast Teferi's Protection and hold priority. With it on the stack, pay Necropotence until you are at exactly 1 life. Then let Teferi's Protection resolve: your life is now frozen at 1 and your permanents phase out until your next turn.
+4. **Still in your end step:** cast Teferi's Protection and hold priority, so it stays on the stack. Now activate Necropotence over and over, one activation per life point, until you are at exactly 1 life. The cost of Necropotence is only "pay 1 life", so you do not need a card to exile: your first activation exiles the last card in your library, and every activation after that exiles nothing and just costs 1 life. From 16 life that is 15 activations. Your life is at 1 the moment you pay the last one. Then pass priority and let Teferi's Protection resolve: your life is frozen at 1 and your permanents phase out until your next turn.
 5. **Your next upkeep:** your permanents phase back in and Near-Death Experience triggers. Teferi's Protection has just ended, so an opponent could change your life total in response. Cast Flare of Fortitude with the trigger on the stack (life cannot change this turn), paying by sacrificing Garth if you are short of mana. Near-Death Experience resolves and you win.
 
 **Rules that keep it safe:**
@@ -143,7 +143,7 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 
 1. Paying life down before Silence or a static lock has resolved.
 2. Casting Teferi's Protection before Near-Death Experience.
-3. Emptying the library with Necropotence (always leave a buffer card).
+3. Drawing a card after Doomsday (your library is five cards or fewer, and an empty library loses the game at the next draw).
 4. Casting a draw spell after Doomsday.
 5. Tapping Garth for something else the turn before the combo.
 
