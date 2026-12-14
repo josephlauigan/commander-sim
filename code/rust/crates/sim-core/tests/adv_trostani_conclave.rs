@@ -573,8 +573,9 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
     assert_eq!(emiel["commander"], "Emiel the Blessed");
     let cards = emiel["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 100);
-    // Trostani moved into the 99 and Emiel is the commander (both are in the 100)
-    assert!(cards.iter().any(|c| c == "Trostani, Selesnya's Voice") && cards.iter().any(|c| c == "Emiel the Blessed"));
+    // Emiel is the commander (in the 100); Trostani left the list for Mirri, Weatherlight Duelist on 2026-12-14
+    assert!(cards.iter().any(|c| c == "Mirri, Weatherlight Duelist") && cards.iter().any(|c| c == "Emiel the Blessed"));
+    assert!(!cards.iter().any(|c| c == "Trostani, Selesnya's Voice"));
     // Call of the Conclave left the list with the faster Bracket 4 package (Call of the Conclave => Fyndhorn Elves, 2026-12-13)
     assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 0);
     assert!(!cards.iter().any(|c| c == "Sterling Grove"));
