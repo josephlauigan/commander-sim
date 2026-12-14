@@ -309,8 +309,12 @@ fn ai_discards(g: &Game, p: PlayerId, n: u32) -> Option<Vec<CardId>> {
 /// The AI casts c from its graveyard under way `w`: the X, the mana, the life and the discards (all of them or none are
 /// paid), then the cast. False, nothing paid, when it can't now
 pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
-    // (a card with its own AI path, a reanimation spell: `cast_card` has none for it, so it would be an enchantment that does nothing)
-    if crate::ai::brain::special(g, c) || !ways(g, p, c).contains(w) || !castable(g, p, c, "mgy") {
+    // (a card with its own AI path, a reanimation spell: `cast_card` has none for it, so it would be an enchantment that does nothing.
+    // An X drain is the exception: its effect is the card's own and its plan's graveyard twin casts it through here)
+    if (crate::ai::brain::special(g, c) && !g.db.get(c).tag(Tag::Xdrain))
+        || !ways(g, p, c).contains(w)
+        || !castable(g, p, c, "mgy")
+    {
         return Ok(false);
     }
     let Some(x) = ai_x(g, p, c, w) else { return Ok(false) };

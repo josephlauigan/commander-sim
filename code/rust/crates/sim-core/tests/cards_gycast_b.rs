@@ -376,7 +376,7 @@ fn vohar_loot_offers_the_rings_copy() {
             }
             if r.prompt.starts_with("Rings of Brighthearth: pay {2} to copy") {
                 count.fetch_add(1, Ordering::SeqCst);
-                return Answer::Yes;
+                return Answer::Pick(0); // "yes" is the first of the prompt's two choices (an `Answer::Yes` is no pick and is asked again)
             }
             if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
         })),

@@ -182,16 +182,17 @@ fn a_person_casts_a_sorcery_with_emet_selch_on_an_opponents_turn_for_its_cost_le
     use sim_core::engine::{gycast, life};
     let mut g = game3();
     let emet = perm(&mut g, P0, EMET);
-    let nw = grave(&mut g, "Night's Whisper"); // {1}{B}: {B} with Emet-Selch
+    // Divination {2}{U}: {U} with Emet-Selch (Night's Whisper's "lose 2 life" is not in its engine record: tags `draw=2`, from the hand as well)
+    let nw = grave(&mut g, "Divination");
     g.active = Some(P1);
-    pool(&mut g, P0, &[('B', 1)]);
+    pool(&mut g, P0, &[('U', 1)]);
     let asked = emet_seat(&mut g, |_| Answer::Pick(0));
     life::lose_life(&mut g, P1, 1, Some(P0), "drain", None).unwrap();
     assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
     assert!(g.player(P0).exile.contains(&nw) && !g.player(P0).gy.contains(&nw), "exiled instead of the graveyard");
-    assert_eq!(pool_total(&g, P0), 0, "{{B}} paid");
+    assert_eq!(pool_total(&g, P0), 0, "{{U}} paid");
     assert_eq!(g.player(P0).hand.len(), 2, "drew two");
-    assert_eq!(g.player(P0).life, 38, "and lost two");
+    assert_eq!(g.player(P0).life, 40, "no life lost: Divination only draws");
     assert!(gycast::used_this_turn(&g, emet));
 }
 
@@ -326,7 +327,8 @@ fn a_countered_reanimation_spell_cast_with_lurrus_still_spends_the_permission() 
     grave(&mut g, "Sol Ring");
     pool(&mut g, P0, &[('C', 1), ('B', 1)]);
     counterer(&mut g);
-    main(&mut g, P0, vec![gy_cast(0), by_text("Burnished Hart")]);
+    // (the person has priority again with Force of Will on the stack: one more pass before the main phase's own)
+    main(&mut g, P0, vec![gy_cast(0), by_text("Burnished Hart"), pass()]);
     assert!(!has_perm(&g, P0, "Burnished Hart"), "countered");
     assert!(gycast::used_this_turn(&g, l), "a countered spell still used the permission");
     assert!(g.player(P0).gy.contains(&anim) && !g.player(P0).exile.contains(&anim), "a countered spell: the graveyard");

@@ -1,12 +1,11 @@
 # gycast_census_allow: kind: card name | why   (see tests/gycast_census.rs; a line that no longer matters is reported and must go)
 # kinds: lurrus (a Noctis-deck permanent of mana value 2 or less with no Lurrus way), noctis (an artifact with no Noctis way),
 #        emet (an emet_selch instant or sorcery the AI casts from the hand and does not from the graveyard under Emet-Selch)
-# PROVISIONAL: written from reading the code, not from a run (JD: no test runs while building); the first full run says which of
-# these are real and what else is missing.
-emet: Deadly Dispute | Tag::Fill (a graveyard filler): its hand play is the pool's special options, not a generic cast
-emet: Unmarked Grave | Tag::Fill: the same
-emet: Yawgmoth's Will | Tag::Yawg: a special card, cast by its own plan; recasting it is not modelled
+# The first full run on the P2c tip dropped Deadly Dispute, Unmarked Grave and Yawgmoth's Will. Each has a hand play for the emet_selch seat
+# (ai/pool.rs spell_options for Deadly Dispute, impls/self_mill.rs unmarked_options, impls/generic_paths.rs will_options), but this census's board never
+# meets their conditions, so the lines went stale. They have no graveyard twin: the AI does not cast a Tag::Fill or Tag::Yawg card from a graveyard
+# under Emet-Selch, Vohar, Bosium Strip or a mark (proposed limit GYC-L15); a person can.
 emet: Unearth | its play is a hand_options hook that reads the hand zone; no graveyard twin
-emet: Counterspell | counterspells from the graveyard are P2c
-emet: Arcane Denial | counterspells from the graveyard are P2c
-emet: Mindbreak Trap | counterspells from the graveyard are P2c
+emet: Counterspell | a counterspell is cast in response (P2c: `stack::pick_counter_only`, `emet_counter`), never a main option, so it has no hand play to match
+emet: Arcane Denial | a counterspell is cast in response (P2c: `stack::pick_counter_only`, `emet_counter`), never a main option, so it has no hand play to match
+emet: Mindbreak Trap | a counterspell is cast in response (P2c: `stack::pick_counter_only`, `emet_counter`), never a main option, so it has no hand play to match
