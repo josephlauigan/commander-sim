@@ -36,6 +36,22 @@ const PLACEMENTS: &[(&str, &str)] = &[
     ("Green Sun's Zenith", "Birthing Pod"),
 ];
 
+// The faster Bracket 4 package of 2026-12-13 (eleven more pairs, list-only PR "Emiel list: faster Bracket 4 package"): they apply
+// last, to the list the pairs and placements above give. Forest => Emergence Zone takes one of the twelve Forests.
+const FASTER_PAIRS: &[(&str, &str)] = &[
+    ("Cultivate", "Avacyn's Pilgrim"),
+    ("Malevolent Rumble", "Paradise Druid"),
+    ("Serra Angel", "Finale of Devastation"),
+    ("Felidar Retreat", "Chord of Calling"),
+    ("Call of the Conclave", "Fyndhorn Elves"),
+    ("Moss Diamond", "Eldritch Evolution"),
+    ("Prayer of Binding", "Vedalken Orrery"),
+    ("Austere Command", "Avenger of Zendikar"),
+    ("Forest", "Emergence Zone"),
+    ("Thalia, the Survivor", "Final Showdown"),
+    ("Ephemerate", "Elven Chorus"),
+];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -159,7 +175,7 @@ fn retired_seat_preserves_the_original_commander_and_card_multiset() {
 }
 
 #[test]
-fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
+fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_commander_change() {
     let d = deck("emiel");
     let mut expected = counts(BASELINE.lines());
     for &(out, incoming) in PAIRS {
@@ -170,6 +186,14 @@ fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
         assert_eq!(expected.remove(out), Some(1), "placement cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "placement card {incoming}");
     }
+    for &(out, incoming) in FASTER_PAIRS {
+        if out == "Forest" {
+            *expected.get_mut(out).unwrap() -= 1;
+        } else {
+            assert_eq!(expected.remove(out), Some(1), "faster-package cut {out}");
+        }
+        assert_eq!(expected.insert(incoming, 1), None, "faster-package card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     assert_eq!(d.commander, "Emiel the Blessed");
@@ -179,7 +203,7 @@ fn live_list_is_exactly_the_twenty_one_approved_pairs_and_commander_change() {
 #[test]
 fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
     let c = cache();
-    for &(_, name) in PAIRS.iter().chain(PLACEMENTS) {
+    for &(_, name) in PAIRS.iter().chain(PLACEMENTS).chain(FASTER_PAIRS) {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
         assert!(
@@ -305,10 +329,12 @@ fn guide_package_member_totals_match_the_declared_counts() {
     for line in section.lines().filter(|l| l.starts_with("- **")) {
         let (head, rest) = line.split_once(":** ").unwrap();
         let expected: usize = head.split_once('(').unwrap().1.trim_end_matches(')').parse().unwrap();
-        let members = rest.split(". ").next().unwrap().split(", ").count();
-        // Commas within full legendary names are not member separators.
-        let embedded =
-            usize::from(rest.starts_with("Doubling Season")) + usize::from(rest.starts_with("Heroic Intervention"));
+        // A bullet that opens with one card and then explains it ("Vedalken Orrery ({4} artifact): ...") lists that card only.
+        let first = rest.split(". ").next().unwrap();
+        let list = first.split_once("): ").map_or(first, |(card, _)| card);
+        let members = list.split(", ").count();
+        // Commas within full legendary names (Elspeth, Sun's Champion) are not member separators.
+        let embedded = deck("emiel").cards.iter().filter(|n| n.contains(", ") && list.contains(n.as_str())).count();
         assert_eq!(members - embedded, expected, "{head}");
         total += expected;
     }
@@ -342,7 +368,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 }
 
 #[test]
-fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seven() {
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine() {
     let c = cache();
     let d = deck("emiel");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
@@ -354,11 +380,11 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seve
             t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
         })
         .collect();
-    assert_eq!(elves.len(), 7, "{elves:?}");
+    assert_eq!(elves.len(), 9, "{elves:?}");
     let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let ramp = bullet("- **Ramp (15):**");
-    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
+    let ramp = bullet("- **Ramp (16):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has nine Elves"));
     let loops = bullet("- **Loop pieces (4):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
@@ -375,16 +401,16 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
     let guide = include_str!("../../../../../decklists/JD/emiel_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let removal = bullet("- **Removal (8):**");
+    let removal = bullet("- **Removal (6):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Value and bodies (11):**");
+    let value = bullet("- **Value and bodies (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (30).**")
-            && guide.contains("**Sorceries (7).**")
-            && guide.contains("**Instants (10).**")
+        guide.contains("**Creatures (32).**")
+            && guide.contains("**Sorceries (5).**")
+            && guide.contains("**Instants (11).**")
     );
-    assert!(guide.contains("**Enchantments (12).**"));
+    assert!(guide.contains("**Enchantments (11).**"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
     let cards: Value = serde_json::from_str(&std::fs::read_to_string(data_dir().join("cards.json")).unwrap()).unwrap();

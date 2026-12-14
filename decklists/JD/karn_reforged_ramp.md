@@ -7,7 +7,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 ## At a glance
 
 > - **Commander:** Karn, Legacy Reforged ({5}, legendary artifact creature, colourless).
-> - **Bracket:** 4. Six Game Changers, one lock, one one-sided sweeper, infinite colourless-mana lines (through Rings of Brighthearth, or Staff of Domination with Metalworker) that end the game with Walking Ballista. Played against Tiers 4 and 5. No buys: every card not owned is proxied.
+> - **Bracket:** 4. Seven Game Changers, one lock, one one-sided sweeper, infinite colourless-mana lines (through Rings of Brighthearth, or Staff of Domination with Metalworker) that end the game with Walking Ballista. Played against Tiers 4 and 5. No buys: every card not owned is proxied.
 > - **The engine:** Karn is as big as your biggest artifact and adds {C} per artifact at each upkeep. That mana pays for
 >   artifact spells and every ability cost (equip, Mystic Forge, Skullclamp, land abilities), never for nonartifact spells.
 >   A Sword or a Clamp ramps like a rock.
@@ -54,7 +54,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 - **Card flow and tutors (6):** Skullclamp turns every X/1 into cards; The One Ring protects and draws; Mystic Forge plays the top artifact; Sensei's Divining Top finds the next piece; Expedition Map fetches the land you need; Sculpting Steel copies the best artifact (copying Karn while he is out loses one to the legend rule, so copy a Helm of the Host token instead; Helm itself is legendary).
 - **Equipment and threats (12):** Sword of Fire and Ice, Sword of Feast and Famine, Sword of the Animist, Batterskull, Umezawa's Jitte, Helm of the Host, Hammer of Nazahn, Kaldra Compleat, Whispersilk Cloak (unblockable, shroud), Wurmcoil Engine, Steel Hellkite and Blightsteel Colossus. Rogue's Passage ({4}, {T}) also makes Karn unblockable, paid by Karn's mana.
   - **Helm of the Host** ({4}, legendary Equipment, equip {5}): at the beginning of combat on your turn, a token copy of the equipped creature that isn't legendary and has haste. On Karn each token is another Karn: an artifact that adds its own upkeep mana and attacks as a 5/5 or bigger. Cast and equip it in the first main phase (Karn's mana pays both, {9} in all) to get a token that turn; the first mana from a token comes at the next upkeep. The upkeep mana grows each turn (Karns times artifacts): not infinite. The tokens are not commanders (ordinary damage, no commander damage), keep their triggers if Karn is removed, and Helm can be equipped to one. Equip it before Greaves or the Cloak. An artifact wipe takes Helm and every token; Nevinyrral's Disk needs Darksteel Forge.
-  - **Sword of the Animist** ({2}, equip {2}): +1/+1; each attack puts a basic land (a Wastes) onto the battlefield tapped. Lands cast the nonartifact cards and stuck big spells.
+  - **Sword of the Animist** ({2}, equip {2}): +1/+1; each attack puts a basic land (a Wastes or the Snow-Covered Wastes) onto the battlefield tapped. Lands cast the nonartifact cards and stuck big spells.
   - **Hammer of Nazahn** ({4}, legendary Equipment, equip {4}): equipped creature gets +2/+0 and indestructible. Whenever Hammer or another Equipment you control enters, you may attach it to target creature you control: with Hammer out, each Sword, Jitte, Helm, Boots, Greaves and Cloak we cast attaches to Karn with no equip cost, and Karn's mana pays the casts. Indestructible stops destroy effects and lethal damage, not exile or bounce. Cast it before the other equipment.
   - **Kaldra Compleat** ({7}, legendary Equipment, living weapon, indestructible, equip {7}): the 5/5 Germ has first strike, trample, indestructible and haste, and exiles any creature it deals combat damage to; equipped, it gives Karn the same +5/+5 and keywords. Karn's mana pays the cast and the equip. As Karn's biggest artifact it makes him 7/7 before the +5/+5.
 - **Planeswalkers (7):** Tezzeret, Cruel Captain; Karn, the Great Creator (opponents' artifacts can't use their abilities); Karn Liberated; Karn, Scion of Urza; Karn, Living Legacy; Ugin, the Ineffable; Ugin, the Spirit Dragon.
@@ -139,7 +139,7 @@ What each search reaches:
 - **Expedition Map** ({2}, {T}, sacrifice): any land, to hand (Rogue's Passage, Mishra's Workshop, Ancient Tomb, Ugin's Labyrinth, Karn's Bastion, Wasteland, Buried Ruin, an Urza land).
 - **Karn, the Great Creator, -2:** a face-up artifact card you own in exile.
 - **Kuldotha Forgemaster:** any artifact card, onto the battlefield. **Planar Bridge:** any permanent card, a land too, so it completes Dark Depths and Thespian's Stage.
-- **Wayfarer's Bauble, Sword of the Animist and Solemn Simulacrum:** a basic land, always a Wastes here (seven in the library).
+- **Wayfarer's Bauble, Sword of the Animist and Solemn Simulacrum:** a basic land, a Wastes or the Snow-Covered Wastes here (five in the library).
 
 What to look for:
 
@@ -149,7 +149,7 @@ What to look for:
 - **One creature, usually a commander, is winning:** Karn Liberated's -3 or Spine of Ish Sah (destroy) removes it, or Platinum Angel against a combo (they can't win while it is out).
 - **Their combo needs one activated ability:** Pithing Needle (from Tezzeret or Inventors' Fair) naming that card, such as Walking Ballista, Isochron Scepter, Basalt Monolith, Heliod, Sun-Crowned, Krenko, Mob Boss or Yawgmoth, Thran Physician. It stops activated abilities that are not mana abilities.
 - **Karn, the Great Creator and Mycosynth Lattice, one missing:** Inventors' Fair finds Lattice. Karn, the Great Creator is not an artifact, so no search finds him: put him on top with Sensei's Divining Top and draw him.
-- **Stuck seven-drop or bigger:** Wayfarer's Bauble or Sword of the Animist for a Wastes, or Ugin's Labyrinth to double a land's mana with a seven-drop imprinted.
+- **Stuck seven-drop or bigger:** Wayfarer's Bauble or Sword of the Animist for a basic land, or Ugin's Labyrinth to double a land's mana with a seven-drop imprinted.
 - **Spare mana, no card, or closing without Karn connecting:** Walking Ballista ({4}: a counter), Dark Depths ({3}), Thespian's Stage once Depths is out, or Planar Bridge for the card that ends the game.
 - ⚠️ **Opposition Agent:** search only when no other play exists; it takes what the search finds, Inventors' Fair, Expedition Map, Saga and Tezzeret included. Kill it first: Karn Liberated's -3, The Mightstone and Weakstone's -5/-5 or Spine of Ish Sah.
 
@@ -213,7 +213,7 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 - Helm of the Host needs {9} of Karn's mana before the first token and does nothing in a game where Karn never sticks.
 - Karn Liberated needs lands and rocks, not Karn's mana, and sits at loyalty 3 after a -3, so any attack kills him; his -14 restarts the game and is not a win at a real table.
 - Nevinyrral's Disk is a liability without Darksteel Forge: activate it only when the opponents lose clearly more than you (indestructible permanents counted).
-- Sword of the Animist fetches only Wastes (the only basic land type; seven in the library).
+- Sword of the Animist fetches only Wastes or the Snow-Covered Wastes (the only basic lands; five in the library).
 - Karn, Living Legacy's -1 can be paid from Karn's upkeep mana (it lasts the turn) and from Powerstones.
 - Marit Lage has no haste or trample, dies to exile, bounce and edicts, and is stopped by one flying chump blocker. Dark Depths and Thespian's Stage are rarely drawn together (about 2% of games by the fifteenth card, an estimate); Dark Depths alone needs {30}.
 - Planar Bridge puts a permanent in without casting it: no counterspell and no cast trigger (Portal to Phyrexia and Spine of Ish Sah are enters triggers and still work).
@@ -230,7 +230,7 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 
 ## Mana
 
-30 lands: Ancient Tomb, Buried Ruin, Cavern of Souls, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant, Urza's Tower, Hall of Echoes, Ghost Quarter, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Dark Depths, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Talon Gates of Madara and seven Wastes.
+30 lands: Ancient Tomb, Buried Ruin, Cavern of Souls, Mishra's Workshop, Urza's Saga, Darksteel Citadel, Command Beacon, Urza's Mine, Urza's Power Plant, Urza's Tower, Hall of Echoes, Ghost Quarter, Wasteland, Mutavault, Inventors' Fair, Rogue's Passage, Karn's Bastion, War Room, Dark Depths, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Talon Gates of Madara, Field of the Dead, Temple of the False God, four Wastes and the Snow-Covered Wastes.
 
 - **Mana sources:** the three Urza lands make seven mana together ({C}{C}, {C}{C}{C} and {C}{C}); with the fourteen mana artifacts that is 43 sources before Karn. Dark Depths makes no mana.
 - **Urza's Saga** fetches an artifact with mana cost {0} or {1} (list under What to tutor for).
@@ -238,7 +238,9 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 - **War Room** draws for {3} and no life, because Karn has no colours.
 - **Dark Depths and Thespian's Stage** make Marit Lage (see the mana sinks); Thespian's Stage taps for {C} until then.
 - **Cavern of Souls** ({T}: {C}): name Golem. Its coloured mana, spent on a creature spell of the chosen type, makes that spell uncounterable. Karn is a Golem, so pay at least one mana of his cost from Cavern; it also covers Solemn Simulacrum, Mycosynth Golem, Blightsteel Colossus and Darksteel Colossus. It protects one type a game, and as a nonbasic land it is open to Wasteland and Blood Moon.
-- **Seven Wastes are the only basics:** Sword of the Animist and Wayfarer's Bauble each find one of seven. Talon Gates of Madara ({T}: {C}; {1}, {T}: any colour) is the one land that fixes colour, can be put onto the battlefield from hand for {4}, and phases out a creature of ours when it enters (a way to dodge removal).
+- **Five basics, all colourless:** four Wastes and the Snow-Covered Wastes; Sword of the Animist, Wayfarer's Bauble and Solemn Simulacrum each find one of the five, and either name counts for Field of the Dead. Talon Gates of Madara ({T}: {C}; {1}, {T}: any colour) is the one land that fixes colour, can be put onto the battlefield from hand for {4}, and phases out a creature of ours when it enters (a way to dodge removal).
+- **Field of the Dead** (enters tapped; {T}: {C}): whenever it or another land enters under your control while you control seven or more lands with different names, create a 2/2 black Zombie. The deck has 27 land names: a second Wastes does not count, so the Snow-Covered Wastes and Temple of the False God are other names. Sword of the Animist, Wayfarer's Bauble and Solemn Simulacrum put a basic land onto the battlefield, and Planar Bridge any land, each a trigger. The Zombies carry Equipment and chump block; it is a Game Changer and a nonbasic land, open to Wasteland and Blood Moon.
+- **Temple of the False God** ({T}: {C}{C}, only if you control five or more lands): a land that makes two mana from the fifth land on; before that it makes nothing.
 - **Ugin's Labyrinth** ({T}: {C}): when it enters, exile a colourless card with mana value 7 or more from hand (Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere, Portal to Phyrexia, Spine of Ish Sah, Kaldra Compleat, Platinum Angel, Karn Liberated, Ugin, the Spirit Dragon, Darksteel Forge, All Is Dust) and it taps for {C}{C}; {T}: return the card to hand. Imprint a stuck seven-drop, then take it back when the mana is there.
 - **Buried Ruin** ({T}: {C}; {2}, {T}, sacrifice: return an artifact card from the graveyard to hand) rebuys a Ballista, Rings of Brighthearth or a mana rock. **Ghost Quarter** is the second land-destruction land.
 - **Urza's Factory** ({T}: {C}) is not one of the three Urza lands that make seven mana together. Its {7}, {T}: a 2/2 colourless Assembly-Worker artifact creature token, a late mana sink (Karn's mana or spare mana pays) that makes an artifact each turn.
@@ -247,7 +249,7 @@ Karn's mana exists only on your turn: everything here is paid with lands and roc
 
 ## Bracket and Rule 0
 
-**Bracket 4,** with six Game Changers: **Ancient Tomb**, **Grim Monolith**, **Mana Vault**, **Mishra's Workshop**, **Mox Diamond** and **The One Ring**. No extra turns. It does have land destruction (Wasteland).
+**Bracket 4,** with seven Game Changers: **Ancient Tomb**, **Field of the Dead**, **Grim Monolith**, **Mana Vault**, **Mishra's Workshop**, **Mox Diamond** and **The One Ring**. No extra turns. It does have land destruction (Wasteland).
 
 Disclose before the game:
 
@@ -274,7 +276,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Creatures (14).** Blightsteel Colossus, Darksteel Colossus, Foundry Inspector, Kuldotha Forgemaster, Metalworker, Molecule Man, Mycosynth Golem, Myr Battlesphere, Ornithopter, Platinum Angel, Solemn Simulacrum, Steel Hellkite, Walking Ballista, Wurmcoil Engine
 
-**Lands (30).** Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Ghost Quarter, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Talon Gates of Madara, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 7 Wastes
+**Lands (30).** Ancient Tomb, Buried Ruin, Cavern of Souls, Command Beacon, Dark Depths, Darksteel Citadel, Field of the Dead, Ghost Quarter, Hall of Echoes, Inventors' Fair, Karn's Bastion, Mishra's Workshop, Mutavault, Rogue's Passage, Talon Gates of Madara, Temple of the False God, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Saga, Urza's Tower, War Room, Wasteland, 4 Wastes, Snow-Covered Wastes
 
 **Planeswalkers (7).** Karn Liberated, Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
@@ -300,6 +302,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Everflowing Chalice
 1 Expedition Map
 1 Fellwar Stone
+1 Field of the Dead
 1 Foundry Inspector
 1 Galvanic Key
 1 Ghost Quarter
@@ -344,6 +347,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sculpting Steel
 1 Sensei's Divining Top
 1 Skullclamp
+1 Snow-Covered Wastes
 1 Sol Ring
 1 Solemn Simulacrum
 1 Spine of Ish Sah
@@ -354,6 +358,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Sword of Fire and Ice
 1 Sword of the Animist
 1 Talon Gates of Madara
+1 Temple of the False God
 1 Tezzeret, Cruel Captain
 1 The Mightstone and Weakstone
 1 The One Ring
@@ -378,5 +383,5 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Wayfarer's Bauble
 1 Whispersilk Cloak
 1 Wurmcoil Engine
-7 Wastes
+4 Wastes
 ```

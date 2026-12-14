@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-14",
   "deck": "ulamog",
   "commanders": [
     "Ulamog, the Infinite Gyre"
   ],
-  "request_sha256": "538fa31300f0c5135ef597ac0523e7f8d63e985139c8f8c4843dfe0f6d1a1f24",
+  "request_sha256": "de3e25cd896b3d14f28edfa1ab39dcf5a72b3bc15dd7432e5a25b69b2479ce8e",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,40 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 69808
+      "popularity": 69898
+    },
+    {
+      "id": "985-5078-5705",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glaring Fleshraker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mystic Forge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 28252
     },
     {
       "id": "985-2604-5078",
@@ -65,7 +98,96 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24496
+      "popularity": 24529
+    },
+    {
+      "id": "5078-5642-5705",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glaring Fleshraker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 18082
+    },
+    {
+      "id": "2604-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 17152
+    },
+    {
+      "id": "2034-2143",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1339
     }
   ],
   "included_by_changing_commanders": [],
@@ -100,7 +222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 62266,
+      "popularity": 62359,
       "missing": [
         "Foundry Inspector"
       ]
@@ -129,7 +251,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 55925,
+      "popularity": 56001,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -164,45 +286,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40066,
+      "popularity": 40113,
       "missing": [
         "Cloud Key"
-      ]
-    },
-    {
-      "id": "985-5078-5705",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Glaring Fleshraker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mystic Forge",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 28192,
-      "missing": [
-        "Glaring Fleshraker"
       ]
     },
     {
@@ -235,44 +321,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26267,
+      "popularity": 26305,
       "missing": [
         "Jhoira's Familiar"
-      ]
-    },
-    {
-      "id": "2604-5078-5642",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Echoes of Eternity",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ugin, the Ineffable",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17122,
-      "missing": [
-        "Echoes of Eternity"
       ]
     },
     {
@@ -305,9 +356,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14455,
+      "popularity": 14466,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "777-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Foundry Inspector",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 10968,
+      "missing": [
+        "Foundry Inspector"
       ]
     },
     {
@@ -334,7 +420,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10360,
+      "popularity": 10365,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -369,9 +455,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9482,
+      "popularity": 9488,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "2146-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cloud Key",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "\"Artifact\" chosen with Cloud Key",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8262,
+      "missing": [
+        "Cloud Key"
       ]
     },
     {
@@ -404,9 +525,44 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8108,
+      "popularity": 8129,
       "missing": [
         "Rings of Brighthearth"
+      ]
+    },
+    {
+      "id": "4985-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jhoira's Familiar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7481,
+      "missing": [
+        "Jhoira's Familiar"
       ]
     },
     {
@@ -439,9 +595,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5392,
+      "popularity": 5396,
       "missing": [
         "The Immortal Sun"
+      ]
+    },
+    {
+      "id": "2510-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Semblance Anvil",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "There is an artifact card exiled with Semblance Anvil.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4324,
+      "missing": [
+        "Semblance Anvil"
       ]
     },
     {
@@ -468,9 +659,44 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4167,
+      "popularity": 4170,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "3375-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Immortal Sun",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2763,
+      "missing": [
+        "The Immortal Sun"
       ]
     },
     {
@@ -497,36 +723,44 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1598,
+      "popularity": 1599,
       "missing": [
         "Crackdown Construct"
       ]
     },
     {
-      "id": "2034-2143",
+      "id": "1594-5078-5642",
       "cards": [
         {
-          "name": "Spawnsire of Ulamog",
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Helm of Awakening",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite card draw"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1341,
+      "popularity": 1446,
       "missing": [
-        "Ashnod's Altar"
+        "Helm of Awakening"
       ]
     },
     {
@@ -551,7 +785,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 572,
+      "popularity": 571,
       "missing": [
         "Thornbite Staff"
       ]
@@ -587,9 +821,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 363,
+      "popularity": 364,
       "missing": [
         "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "1692-1965-4547",
+      "cards": [
+        {
+          "name": "Omarthis, Ghostfire Initiate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature token with haste",
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to put a +1/+1 counter on a colorless creature you control.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 362,
+      "missing": [
+        "Omarthis, Ghostfire Initiate"
       ]
     },
     {
@@ -614,7 +884,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 336,
+      "popularity": 337,
       "missing": [
         "Umbilicus"
       ]
@@ -641,7 +911,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 313,
+      "popularity": 314,
       "missing": [
         "Blood Clock"
       ]
@@ -682,6 +952,68 @@
       ]
     },
     {
+      "id": "2034-2178-5698",
+      "cards": [
+        {
+          "name": "Ulamog's Dreadsire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thornbite Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 280,
+      "missing": [
+        "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "2034-4640",
+      "cards": [
+        {
+          "name": "Oathkeeper, Takeno's Daisho",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You conrtol a nontoken Samurai and/or a nontoken creature with changeling.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 255,
+      "missing": [
+        "Oathkeeper, Takeno's Daisho"
+      ]
+    },
+    {
       "id": "283-2143",
       "cards": [
         {
@@ -706,6 +1038,41 @@
       "popularity": 225,
       "missing": [
         "Illusionist's Bracers"
+      ]
+    },
+    {
+      "id": "2350-5078-5642",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Echoes of Eternity",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stone Calendar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 159,
+      "missing": [
+        "Stone Calendar"
       ]
     },
     {
@@ -738,7 +1105,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 70,
+      "popularity": 71,
       "missing": [
         "Thornbite Staff"
       ]
@@ -768,6 +1135,42 @@
       "popularity": 39,
       "missing": [
         "Obelisk of Undoing"
+      ]
+    },
+    {
+      "id": "1189-1692-1965",
+      "cards": [
+        {
+          "name": "Omarthis, Ghostfire Initiate",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eldrazi Monument",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature token with haste",
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to put a +1/+1 counter on a colorless creature you control.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 36,
+      "missing": [
+        "Omarthis, Ghostfire Initiate"
       ]
     }
   ]
