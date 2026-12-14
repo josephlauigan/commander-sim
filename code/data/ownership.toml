@@ -252,14 +252,14 @@ have = [
   "Exsanguinate",
   "Extinguish the Light",
   { card = "Fact or Fiction", copies = 2 },
-  { card = "Fatal Push", copies = 2 },
+  "Fatal Push",
   { card = "Feed the Swarm", copies = 2 },
   "Forbidden Alchemy",
   "Lash of the Balrog",
   "Liliana the Repentant",
   "Mindbreak Trap",
   "Mystic Sanctuary",
-  { card = "Night's Whisper", copies = 2 },
+  "Night's Whisper",
   "Ophiomancer",
   { card = "Path of Ancestry", copies = 4 },
   "Propaganda",
@@ -531,6 +531,7 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
+# 2026-12-13 (JD): thirteen swaps for the coloured-artifact lean and a repeating-drain package (his plan, approved 2026-12-13; list change only, not simulated). Out, `proxy`: Walking Ballista (his real copy stays in the Karn Reforged deck), Fellwar Stone (his real copies stay in the Karn Reforged and Ulamog decks), Diabolic Intent (his one copy stays in the Emet-Selch deck), Burnished Hart, Damnation, Swords to Plowshares, Anguished Unmaking, Solemn Simulacrum, Vampire Nighthawk and Skullport Merchant (no home, no spare record). Out, his own cards: Night's Whisper (`copies` is 1 again in the Emet-Selch section), Fatal Push (`copies` is 1 again in the Emet-Selch section) and Phyrexian Arena (his real copy moves to the Bontu deck, see the Bontu PR #512). In, `have`: Phyrexian Delver and Mox Tantalite (his copies from the Scion deck, where main still records both as `have`: `cardgen ownership --check` warns about two copies until the Scion PR removes them from that deck, so that PR goes first or with this one). In, `missing` (JD's paste marks both Getting, recorded `missing` as on 2026-12-09): Vrock and Marauding Blight-Priest (his one real Blight-Priest stays `have` in the Bontu deck). In, `proxy`, PROVISIONAL (JD has not said whether he owns any of them; no printing lines): Hangarback Walker, Thopter Foundry, Tithing Blade // Consuming Sepulcher, Cryogen Relic, Imotekh the Stormlord, Myr Retriever, Pactdoll Terror, Indulging Patrician and Defiling Daemogoth. Stroke of Genius stays in the deck (`have`, unchanged) and Yawgmoth's Will is not in it (JD, 2026-12-13: the pair Stroke of Genius => Yawgmoth's Will is dropped); his one real Will stays in the Emet-Selch deck (`copies` is 1 there, as on main). Pre-War Formalwear is not in the deck.
 # 2026-12-12 (JD, later): Commissar Severina Raine (`proxy`; no deck now, no spare record) out for Skullport Merchant (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD, later): Wayfarer's Bauble (`proxy` here; JD's real copy stays in the Ulamog deck) out for Orzhov Signet (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD, later): Jet Medallion (`proxy` here; his real copy stays in the Bontu deck) out for Lotho, Corrupt Shirriff (his own copy, `have`: it leaves the Scion deck in the Scion PR).
@@ -556,7 +557,6 @@ have = [
   { card = "Counterspell", copies = 2 },
   "Diabolic Edict",
   { card = "Fact or Fiction", copies = 2 },
-  { card = "Fatal Push", copies = 2 },
   "Fleshbag Marauder",
   "Go for the Throat",
   "Grave Pact",
@@ -569,10 +569,10 @@ have = [
   "Lotho, Corrupt Shirriff",
   "Marionette Apprentice",
   "Massacre Wurm",
-  { card = "Night's Whisper", copies = 2 },
+  "Mox Tantalite",
   "Orcish Bowmasters",
   { card = "Path of Ancestry", copies = 4 },
-  "Phyrexian Arena",
+  "Phyrexian Delver",
   "Phyrexian Metamorph",
   "Plaguecrafter",
   "Priest of Forgotten Gods",
@@ -588,49 +588,51 @@ have = [
   "Varragoth, Bloodsky Sire",
 ]
 proxy = [
-  "Anguished Unmaking",
   "Animate Dead",
   "Arcane Signet",
   "Ashnod's Altar",
-  "Burnished Hart",
   "Cabal Coffers",
   "Caves of Koilos",
-  "Damnation",
+  "Cryogen Relic",
+  "Defiling Daemogoth",
   "Demonic Tutor",
-  "Diabolic Intent",
   "Dictate of Erebos",
   "Drowned Catacomb",
   "Elas il-Kor, Sadistic Pilgrim",
   "Entomb",
-  "Fellwar Stone",
   "Godless Shrine",
   "Gold-Forged Thopteryx",
   "Hallowed Fountain",
+  "Hangarback Walker",
+  "Imotekh the Stormlord",
+  "Indulging Patrician",
   "Isolated Chapel",
   "Jidoor, Aristocratic Capital // Overture",
   "Lurrus of the Dream-Den",
   "Mana Confluence",
   "Mana Drain",
   "Mind Stone",
+  "Myr Retriever",
   "Noctis, Prince of Lucis",
   "Noxious Gearhulk",
   "Orzhov Signet",
+  "Pactdoll Terror",
   "Prairie Stream",
   "Reanimate",
   "Skullclamp",
-  "Skullport Merchant",
-  "Solemn Simulacrum",
-  "Swords to Plowshares",
   "Syr Konrad, the Grim",
   "Talisman of Progress",
+  "Thopter Foundry",
+  "Tithing Blade // Consuming Sepulcher",
   "Urborg, Tomb of Yawgmoth",
-  "Vampire Nighthawk",
-  "Walking Ballista",
   "Warren Soultrader",
   "Watery Grave",
   "Whip of Erebos",
 ]
-missing = []
+missing = [
+  "Marauding Blight-Priest",
+  "Vrock",
+]
 
 
 [deck.karn_reforged]

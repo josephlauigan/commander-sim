@@ -210,11 +210,12 @@ fn the_ai_stroke_x_is_paid_and_draws_that_many() {
     let mut g = game();
     lands(&mut g, P0, "Island", 8, false);
     let c = hand(&mut g, P0, &["Stroke of Genius"])[0];
-    let hand_before = g.player(P0).hand.len();
+    let lib_before = g.player(P0).library.len();
     ai_main(&mut g, P0);
     if !g.player(P0).hand.contains(&c) {
-        // 8 lands: X = 5 paid
-        assert_eq!(g.player(P0).hand.len(), hand_before - 1 + 5);
+        // 8 lands: X = 5 paid. Count the cards drawn from the library, not the hand: the AI goes on to play a land it drew,
+        // so the hand size depends on which cards the deck's shuffle puts on top
+        assert_eq!(lib_before - g.player(P0).library.len(), 5);
     }
 }
 
