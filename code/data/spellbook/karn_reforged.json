@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-14",
   "deck": "karn_reforged",
   "commanders": [
     "Karn, Legacy Reforged"
   ],
-  "request_sha256": "844147e9e477f38b720b567ab5f4f57f0d4a7dd0bceff3bd66003448597f78f8",
+  "request_sha256": "1763704b33f1ee0c632968a97548d7f4ee398edf038b2d3b3a9cbb3209d185a5",
   "identity": "C",
   "included": [
     {
@@ -39,7 +39,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 62108
+      "popularity": 62359
     },
     {
       "id": "4131-4235",
@@ -65,7 +65,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 55817
+      "popularity": 56001
     },
     {
       "id": "985-2604-5078",
@@ -77,13 +77,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Ugin, the Ineffable",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ugin, the Ineffable",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -97,7 +97,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24437
+      "popularity": 24529
     },
     {
       "id": "3263-5089",
@@ -121,19 +121,19 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23421
+      "popularity": 23455
     },
     {
       "id": "578-2645",
       "cards": [
         {
-          "name": "Staff of Domination",
+          "name": "Metalworker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Metalworker",
+          "name": "Staff of Domination",
           "zones": [
             "B"
           ]
@@ -151,7 +151,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12588
+      "popularity": 12670
     },
     {
       "id": "617-4235-4563",
@@ -184,7 +184,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12450
+      "popularity": 12509
     },
     {
       "id": "578-617-4235",
@@ -217,7 +217,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9119
+      "popularity": 9187
     },
     {
       "id": "422-1050-2636-3263",
@@ -253,7 +253,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 3775
+      "popularity": 3777
     },
     {
       "id": "3911-4235-4563",
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 172
+      "popularity": 175
     }
   ],
   "included_by_changing_commanders": [],
@@ -315,7 +315,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 69620,
+      "popularity": 69898,
       "missing": [
         "Forsaken Monument"
       ]
@@ -330,13 +330,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Cloud Key",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Cloud Key",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -350,7 +350,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 39963,
+      "popularity": 40113,
       "missing": [
         "Cloud Key"
       ]
@@ -386,7 +386,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28094,
+      "popularity": 28252,
       "missing": [
         "Glaring Fleshraker"
       ]
@@ -401,13 +401,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Jhoira's Familiar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Jhoira's Familiar",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -421,7 +421,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26225,
+      "popularity": 26305,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -450,7 +450,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19680,
+      "popularity": 19745,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -485,7 +485,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17062,
+      "popularity": 17152,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -500,13 +500,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Semblance Anvil",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Semblance Anvil",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -520,7 +520,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14423,
+      "popularity": 14466,
       "missing": [
         "Semblance Anvil"
       ]
@@ -555,7 +555,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10894,
+      "popularity": 10968,
       "missing": [
         "Echoes of Eternity"
       ]
@@ -597,7 +597,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10348,
+      "popularity": 10401,
       "missing": [
         "Forsaken Monument"
       ]
@@ -626,7 +626,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10338,
+      "popularity": 10365,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -656,7 +656,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10192,
+      "popularity": 10222,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -671,13 +671,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Helm of Awakening",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Helm of Awakening",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -691,7 +691,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9460,
+      "popularity": 9488,
       "missing": [
         "Helm of Awakening"
       ]
@@ -726,7 +726,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8089,
+      "popularity": 8129,
       "missing": [
         "Forsaken Monument"
       ]
@@ -768,7 +768,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 7687,
+      "popularity": 7730,
       "missing": [
         "Forsaken Monument"
       ]
@@ -789,13 +789,13 @@
           ]
         },
         {
-          "name": "Sculpting Steel",
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Basalt Monolith",
+          "name": "Sculpting Steel",
           "zones": [
             "B"
           ]
@@ -814,7 +814,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5779,
+      "popularity": 5796,
       "missing": [
         "Clock of Omens"
       ]
@@ -829,13 +829,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "The Immortal Sun",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "The Immortal Sun",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -849,7 +849,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5372,
+      "popularity": 5396,
       "missing": [
         "The Immortal Sun"
       ]
@@ -886,7 +886,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5347,
+      "popularity": 5376,
       "missing": [
         "Chromatic Orrery"
       ]
@@ -901,13 +901,13 @@
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Sol Ring",
           "zones": [
             "E"
           ]
         },
         {
-          "name": "Sol Ring",
+          "name": "Staff of Domination",
           "zones": [
             "E"
           ]
@@ -925,7 +925,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5243,
+      "popularity": 5249,
       "missing": [
         "Myr Welder"
       ]
@@ -954,7 +954,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4870,
+      "popularity": 4884,
       "missing": [
         "Blade of Selves"
       ]
@@ -975,13 +975,13 @@
           ]
         },
         {
-          "name": "Sculpting Steel",
+          "name": "Thran Dynamo",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Thran Dynamo",
+          "name": "Sculpting Steel",
           "zones": [
             "B"
           ]
@@ -1000,7 +1000,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4613,
+      "popularity": 4627,
       "missing": [
         "Clock of Omens"
       ]
@@ -1021,13 +1021,13 @@
           ]
         },
         {
-          "name": "Sculpting Steel",
+          "name": "Mana Vault",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mana Vault",
+          "name": "Sculpting Steel",
           "zones": [
             "B"
           ]
@@ -1046,7 +1046,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 4407,
+      "popularity": 4442,
       "missing": [
         "Clock of Omens"
       ]
@@ -1082,7 +1082,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4191,
+      "popularity": 4219,
       "missing": [
         "The Eternity Elevator"
       ]
@@ -1111,7 +1111,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4148,
+      "popularity": 4170,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1140,7 +1140,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4123,
+      "popularity": 4136,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1186,7 +1186,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3843,
+      "popularity": 3849,
       "missing": [
         "Clock of Omens"
       ]
@@ -1225,7 +1225,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 3639,
+      "popularity": 3651,
       "missing": [
         "Krark-Clan Ironworks"
       ]
@@ -1246,13 +1246,13 @@
           ]
         },
         {
-          "name": "Sculpting Steel",
+          "name": "Grim Monolith",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "Sculpting Steel",
           "zones": [
             "B"
           ]
@@ -1271,7 +1271,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 3416,
+      "popularity": 3448,
       "missing": [
         "Clock of Omens"
       ]
@@ -1286,13 +1286,13 @@
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Basalt Monolith",
           "zones": [
             "E"
           ]
         },
         {
-          "name": "Basalt Monolith",
+          "name": "Staff of Domination",
           "zones": [
             "E"
           ]
@@ -1310,7 +1310,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3383,
+      "popularity": 3389,
       "missing": [
         "Myr Welder"
       ]
@@ -1341,7 +1341,7 @@
       "mana": "{5}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3163,
+      "popularity": 3202,
       "missing": [
         "Chrome Dome"
       ]
@@ -1356,13 +1356,13 @@
           ]
         },
         {
-          "name": "Basalt Monolith",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
@@ -1376,7 +1376,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3065,
+      "popularity": 3069,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1391,13 +1391,13 @@
           ]
         },
         {
-          "name": "Thran Dynamo",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Thran Dynamo",
           "zones": [
             "B"
           ]
@@ -1411,7 +1411,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2872,
+      "popularity": 2874,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1426,13 +1426,13 @@
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Thran Dynamo",
           "zones": [
             "E"
           ]
         },
         {
-          "name": "Thran Dynamo",
+          "name": "Staff of Domination",
           "zones": [
             "E"
           ]
@@ -1450,7 +1450,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2197,
+      "popularity": 2198,
       "missing": [
         "Myr Welder"
       ]
@@ -1465,13 +1465,13 @@
           ]
         },
         {
-          "name": "Mana Vault",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Mana Vault",
           "zones": [
             "B"
           ]
@@ -1485,7 +1485,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1921,
+      "popularity": 1924,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1500,13 +1500,13 @@
           ]
         },
         {
-          "name": "Everflowing Chalice",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Everflowing Chalice",
           "zones": [
             "B"
           ]
@@ -1520,7 +1520,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1797,
+      "popularity": 1800,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1535,13 +1535,13 @@
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Mana Vault",
           "zones": [
             "E"
           ]
         },
         {
-          "name": "Mana Vault",
+          "name": "Staff of Domination",
           "zones": [
             "E"
           ]
@@ -1559,7 +1559,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1794,
+      "popularity": 1796,
       "missing": [
         "Myr Welder"
       ]
@@ -1605,7 +1605,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1792,
+      "popularity": 1796,
       "missing": [
         "Clock of Omens"
       ]
@@ -1640,7 +1640,7 @@
       "mana": "{10}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1761,
+      "popularity": 1770,
       "missing": [
         "Doubling Cube"
       ]
@@ -1679,7 +1679,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1732,
+      "popularity": 1736,
       "missing": [
         "Myr Welder"
       ]
@@ -1718,7 +1718,7 @@
       "mana": "{1}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1724,
+      "popularity": 1727,
       "missing": [
         "Krark-Clan Ironworks"
       ]
@@ -1747,7 +1747,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1591,
+      "popularity": 1599,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1778,7 +1778,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1554,
+      "popularity": 1565,
       "missing": [
         "Umbral Mantle"
       ]
@@ -1793,13 +1793,13 @@
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "Karn, the Great Creator",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Karn, the Great Creator",
+          "name": "Grim Monolith",
           "zones": [
             "B"
           ]
@@ -1813,7 +1813,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1445,
+      "popularity": 1446,
       "missing": [
         "Voltaic Construct"
       ]
@@ -1828,13 +1828,13 @@
           ]
         },
         {
-          "name": "Staff of Domination",
+          "name": "Grim Monolith",
           "zones": [
             "E"
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "Staff of Domination",
           "zones": [
             "E"
           ]
@@ -1882,7 +1882,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1055,
+      "popularity": 1064,
       "missing": [
         "Cogwork Assembler"
       ]
@@ -1891,13 +1891,13 @@
       "id": "186-4131-5089",
       "cards": [
         {
-          "name": "Basalt Monolith",
+          "name": "Heartstone",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Heartstone",
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
@@ -1917,7 +1917,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 923,
+      "popularity": 924,
       "missing": [
         "Heartstone"
       ]
@@ -1953,7 +1953,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 849,
+      "popularity": 857,
       "missing": [
         "Astral Cornucopia"
       ]
@@ -1989,7 +1989,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 726,
+      "popularity": 729,
       "missing": [
         "Empowered Autogenerator"
       ]
@@ -2016,7 +2016,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 721,
+      "popularity": 722,
       "missing": [
         "Ancestral Statue"
       ]
@@ -2045,7 +2045,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 474,
+      "popularity": 476,
       "missing": [
         "Null Rod"
       ]
@@ -2072,7 +2072,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 335,
+      "popularity": 337,
       "missing": [
         "Umbilicus"
       ]
@@ -2099,7 +2099,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 311,
+      "popularity": 314,
       "missing": [
         "Blood Clock"
       ]
@@ -2108,13 +2108,13 @@
       "id": "578-5200",
       "cards": [
         {
-          "name": "Sword of the Paruns",
+          "name": "Metalworker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Metalworker",
+          "name": "Sword of the Paruns",
           "zones": [
             "B"
           ]
@@ -2129,7 +2129,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 310,
+      "popularity": 311,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -2144,13 +2144,13 @@
           ]
         },
         {
-          "name": "Mystic Forge",
+          "name": "Stone Calendar",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Stone Calendar",
+          "name": "Mystic Forge",
           "zones": [
             "B"
           ]
@@ -2197,7 +2197,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 265,
+      "popularity": 281,
       "missing": [
         "Ring of Unity"
       ]
@@ -2230,7 +2230,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 250,
+      "popularity": 252,
       "missing": [
         "Kill Switch"
       ]
@@ -2266,7 +2266,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 203,
+      "popularity": 202,
       "missing": [
         "Nyx Lotus"
       ]
