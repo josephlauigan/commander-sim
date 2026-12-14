@@ -26,7 +26,6 @@
 1 Exquisite Blood (sld) 206
 1 Falkenrath Noble (isd) 100
 1 Feed the Swarm (mar) 16
-1 Feign Death (afr) 103
 1 Fell the Profane // Fell Mire (mh3) 244
 1 Geier Reach Sanitarium (emn) 203
 1 Gix, Yawgmoth Praetor (mb2) 245
@@ -51,6 +50,7 @@
 1 Overkill (fin) 109
 1 Pawn of Ulamog (c17) 120
 1 Phyrexian Altar (2x2) 396
+1 Phyrexian Arena (fdn) 322
 1 Phyrexian Tower (usg) 322
 1 Pitiless Plunderer (rix) 81
 1 Polluted Mire (usg) 323

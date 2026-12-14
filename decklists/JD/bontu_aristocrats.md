@@ -20,7 +20,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 > - ⚠️ **Weak to:**
 >   - graveyard exile (Rest in Peace, Bojuka Bog, Dauthi Voidwalker): Gravecrawler, the Skeleton, Corpse Dance and Takenuma need the graveyard (Nim Deathmantle returns a creature the moment it dies and does not need the graveyard to be safe, only {4} open and no exile in response to its trigger);
 >   - a sweeper before the engine is set (Bastion of Remembrance and the Altars keep something behind);
->   - life-loss pressure while the deck pays life (Necropotence, Bolas's Citadel, the tutors, Dark Confidant);
+>   - life-loss pressure while the deck pays life (Necropotence, Phyrexian Arena, Bolas's Citadel, the tutors, Dark Confidant);
 >   - Humans: Mikaeus gives them no undying (Yawgmoth, Priest of Gix, Zulaport Cutthroat and Jadar stay dead).
 
 ---
@@ -55,14 +55,14 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Death payoffs (8):** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance (a Human token, then each of our deaths drains), Mirkwood Bats (each token made or sacrificed), Gray Merchant of Asphodel, Pitiless Plunderer (a Treasure for each other creature that dies), Pawn of Ulamog (a Spawn on a nontoken death).
 - **Life-gain drains (7):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
   - Sanguine Bond or Vito with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
-- **Engines and value (6):** Necropotence, Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
+- **Engines and value (7):** Necropotence, Phyrexian Arena (at your upkeep draw a card and lose 1 life: a card every turn that costs no more mana after it is cast, and with Sheoldred each draw gains 2 life; with Necropotence it is your one draw a turn), Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
 - **Tutors (6):** Demonic Tutor, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
 - **Removal (9):** Bitter Triumph, Infernal Grasp, Terror, Feed the Swarm, Overkill, Deadly Rollick, Fell the Profane, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
 - **Loop and finishers (6):** Mikaeus, K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Eldrazi Monument, Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper.
 - **Instant recursion (1):** Corpse Dance ({2}{B}, buyback {2}): the top creature card of the graveyard returns with haste and is exiled at the next end step unless it dies first; with buyback it returns to hand. Gray Merchant, Ravenous Chupacabra, Grim Servant and Priest of Gix are the best targets; sacrifice the creature before the end step.
 - **Repeatable recursion (1):** Nim Deathmantle ({2} Equipment; whenever a nontoken creature of yours dies, pay {4} to return it and attach Deathmantle; Equip {4}). It covers Yawgmoth, Priest of Gix and the other Humans that Mikaeus's undying never returns, works at instant speed, and is the third piece of Loop 3.
-- **Protection and reach (2):** Feign Death (the target returns with a +1/+1 counter when it dies this turn), Deadly Rollick (free with a commander; Bontu out from turn 3 turns it on).
+- **Protection and reach (1):** Deadly Rollick (free with a commander; Bontu out from turn 3 turns it on). Nim Deathmantle ({4}) returns a Human engine piece at instant speed and Mikaeus's undying covers the non-Humans; nothing protects a Human when {4} is not open.
 
 ### How the deck wins
 
@@ -102,7 +102,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 ### Protecting the engine
 
 - **Respond with outlets:** sacrifice a body in response to a removal spell (the free outlets without mana, Bontu for {1}{B}); a body with undying returns once while Mikaeus is out.
-- **Sweepers:** Bastion of Remembrance, Nim Deathmantle (if {4} is open) and the Altars rebuild; Feign Death returns a creature that dies this turn.
+- **Sweepers:** Bastion of Remembrance, Nim Deathmantle (if {4} is open) and the Altars rebuild.
 - **Graveyard hate:** play Gravecrawler, the Skeleton and Nim Deathmantle around it; Takenuma and Volrath's Stronghold are graveyard lands.
 - **Removal:** Ravenous Chupacabra, Overkill and Terror clear blockers (Terror cannot target black creatures).
 
@@ -163,13 +163,13 @@ Bracket 4. Tell the table before the game:
 
 **Planeswalkers (2).** Liliana the Last Hope, Sorin Imperious Bloodlord
 
-**Enchantments (7).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Sanguine Bond, Tombstone Stairwell
+**Enchantments (8).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
 
 **Artifacts (11).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Eldrazi Monument, Jet Medallion, Mana Vault, Nim Deathmantle, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
 **Sorceries (6).** Bone Shards, Demonic Tutor, Feed the Swarm, Grim Tutor, Imperial Seal, Profane Tutor
 
-**Instants (10).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Feign Death, Fell the Profane // Fell Mire, Infernal Grasp, Overkill, Terror, Vampiric Tutor
+**Instants (9).** Bitter Triumph, Corpse Dance, Dark Ritual, Deadly Rollick, Fell the Profane // Fell Mire, Infernal Grasp, Overkill, Terror, Vampiric Tutor
 
 ## Import list (100)
 
@@ -202,7 +202,6 @@ Bracket 4. Tell the table before the game:
 1 Exquisite Blood
 1 Falkenrath Noble
 1 Feed the Swarm
-1 Feign Death
 1 Fell the Profane // Fell Mire
 1 Geier Reach Sanitarium
 1 Gix, Yawgmoth Praetor
@@ -227,6 +226,7 @@ Bracket 4. Tell the table before the game:
 1 Overkill
 1 Pawn of Ulamog
 1 Phyrexian Altar
+1 Phyrexian Arena
 1 Phyrexian Tower
 1 Pitiless Plunderer
 1 Polluted Mire
