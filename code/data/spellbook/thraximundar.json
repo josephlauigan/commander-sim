@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "a51553d06bb3d845b6a47db44416686f913cd025e919ec41c6bca50ec0a74691",
+  "request_sha256": "3c49f2f468d93a9a3ba8282ea7573585454e40f8cf5e79ec12987d6e2a0d1453",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -721,6 +721,35 @@
       "popularity": 3693,
       "missing": [
         "Ultron, Artificial Malevolence"
+      ]
+    },
+    {
+      "id": "479-7100",
+      "cards": [
+        {
+          "name": "Triskaidekaphile",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stroke of Genius",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have 13 or fewer cards in hand.",
+      "mana": "{15}{U} at most",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 2744,
+      "missing": [
+        "Triskaidekaphile"
       ]
     },
     {

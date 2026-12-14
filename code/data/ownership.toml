@@ -279,7 +279,7 @@ have = [
   "Unmarked Grave",
   "Victimize",
   "Woe Strider",
-  { card = "Yawgmoth's Will", copies = 2 },
+  "Yawgmoth's Will",
 ]
 # 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
 proxy = [
@@ -527,7 +527,7 @@ missing = []
 
 [deck.thraximundar]
 confirmed = "2026-12-11"
-# 2026-12-13 (JD): fourteen swaps for the coloured-artifact lean and a repeating-drain package (his plan, approved 2026-12-13; list change only, not simulated). Out, `proxy`: Walking Ballista (his real copy stays in the Karn Reforged deck), Fellwar Stone (his real copies stay in the Karn Reforged and Ulamog decks), Diabolic Intent (his one copy stays in the Emet-Selch deck), Burnished Hart, Damnation, Swords to Plowshares, Anguished Unmaking, Solemn Simulacrum, Vampire Nighthawk and Skullport Merchant (no home, no spare record). Out, his own cards: Night's Whisper (`copies` is 1 again in the Emet-Selch section), Fatal Push (`copies` is 1 again in the Emet-Selch section), Stroke of Genius (no home, no spare record) and Phyrexian Arena (his real copy moves to the Bontu deck, see the Bontu PR #512). In, `have`: Yawgmoth's Will (his SECOND copy: the first stays in the Emet-Selch deck, so `copies = 2` in both sections), Phyrexian Delver and Mox Tantalite (his copies from the Scion deck, where main still records both as `have`: `cardgen ownership --check` warns about two copies until the Scion PR removes them from that deck, so that PR goes first or with this one). In, `missing` (JD's paste marks both Getting, recorded `missing` as on 2026-12-09): Vrock and Marauding Blight-Priest (his one real Blight-Priest stays `have` in the Bontu deck). In, `proxy`, PROVISIONAL (JD has not said whether he owns any of them; no printing lines): Hangarback Walker, Thopter Foundry, Tithing Blade // Consuming Sepulcher, Cryogen Relic, Imotekh the Stormlord, Myr Retriever, Pactdoll Terror, Indulging Patrician and Defiling Daemogoth. Pre-War Formalwear is not in the deck (JD chose Yawgmoth's Will instead).
+# 2026-12-13 (JD): thirteen swaps for the coloured-artifact lean and a repeating-drain package (his plan, approved 2026-12-13; list change only, not simulated). Out, `proxy`: Walking Ballista (his real copy stays in the Karn Reforged deck), Fellwar Stone (his real copies stay in the Karn Reforged and Ulamog decks), Diabolic Intent (his one copy stays in the Emet-Selch deck), Burnished Hart, Damnation, Swords to Plowshares, Anguished Unmaking, Solemn Simulacrum, Vampire Nighthawk and Skullport Merchant (no home, no spare record). Out, his own cards: Night's Whisper (`copies` is 1 again in the Emet-Selch section), Fatal Push (`copies` is 1 again in the Emet-Selch section) and Phyrexian Arena (his real copy moves to the Bontu deck, see the Bontu PR #512). In, `have`: Phyrexian Delver and Mox Tantalite (his copies from the Scion deck, where main still records both as `have`: `cardgen ownership --check` warns about two copies until the Scion PR removes them from that deck, so that PR goes first or with this one). In, `missing` (JD's paste marks both Getting, recorded `missing` as on 2026-12-09): Vrock and Marauding Blight-Priest (his one real Blight-Priest stays `have` in the Bontu deck). In, `proxy`, PROVISIONAL (JD has not said whether he owns any of them; no printing lines): Hangarback Walker, Thopter Foundry, Tithing Blade // Consuming Sepulcher, Cryogen Relic, Imotekh the Stormlord, Myr Retriever, Pactdoll Terror, Indulging Patrician and Defiling Daemogoth. Stroke of Genius stays in the deck (`have`, unchanged) and Yawgmoth's Will is not in it (JD, 2026-12-13: the pair Stroke of Genius => Yawgmoth's Will is dropped); his one real Will stays in the Emet-Selch deck (`copies` is 1 there, as on main). Pre-War Formalwear is not in the deck.
 # 2026-12-12 (JD, later): Commissar Severina Raine (`proxy`; no deck now, no spare record) out for Skullport Merchant (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD, later): Wayfarer's Bauble (`proxy` here; JD's real copy stays in the Ulamog deck) out for Orzhov Signet (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD, later): Jet Medallion (`proxy` here; his real copy stays in the Bontu deck) out for Lotho, Corrupt Shirriff (his own copy, `have`: it leaves the Scion deck in the Scion PR).
@@ -576,12 +576,12 @@ have = [
   "Snuff Out",
   { card = "Sol Ring", copies = 5 },
   "Spire of Industry",
+  "Stroke of Genius",
   { card = "Talisman of Dominance", copies = 2 },
   "Tergrid, God of Fright // Tergrid's Lantern",
   "Toxic Deluge",
   { card = "Underground River", copies = 3 },
   "Varragoth, Bloodsky Sire",
-  { card = "Yawgmoth's Will", copies = 2 },
 ]
 proxy = [
   "Animate Dead",
