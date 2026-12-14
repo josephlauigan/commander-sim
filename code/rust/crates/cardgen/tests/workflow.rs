@@ -375,10 +375,11 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
     assert!(report.iter().all(|(_, probs, _)| probs.is_empty()));
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
-    let strict =
-        original.replace("allow_banned = [\"Mana Crypt\", \"Tinker\"]\n", "").replace("ignore_bans = true\n", "");
+    let strict = original
+        .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]\n", "")
+        .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
-    for (key, expected) in [("scion", "banned in Commander: Mana Crypt, Tinker")] {
+    for (key, expected) in [("scion", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker")] {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
         assert!(!result.ok && result.text.contains(expected), "{}", result.text);
@@ -413,8 +414,10 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let p = scratch("ban_waiver_stray");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
-    let typo =
-        original.replace("allow_banned = [\"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"Mana Cryp\", \"Tinker\"]");
+    let typo = original.replace(
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Cryp\", \"Tinker\"]",
+    );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
@@ -432,9 +435,9 @@ fn ban_waiver_fields_reject_wrong_types() {
         .replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n");
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
-        ("allow_banned = [\"Mana Crypt\", \"Tinker\"]", "allow_banned = true"),
-        ("allow_banned = [\"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
-        ("allow_banned = [\"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = true"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [1]"),
+        ("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\"]", "allow_banned = [\"\"]"),
     ] {
         let edited = original.replace(from, to);
         assert_ne!(edited, original, "waiver fixture must contain {from}");

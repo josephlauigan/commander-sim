@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-14",
   "deck": "bontu",
   "commanders": [
     "Bontu the Glorified"
   ],
-  "request_sha256": "b10a9e2411330eb2b2ffac3bedd968738eecb7f3dcef5311514e85acf70e6100",
+  "request_sha256": "bda1da891921e2f8280966629f7f6f0a06c8662a350cc574c4bf0f03e8d1788b",
   "identity": "B",
   "included": [
     {
@@ -35,7 +35,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 155436
+      "popularity": 155636
     },
     {
       "id": "314-3966",
@@ -63,7 +63,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 130622
+      "popularity": 130815
     },
     {
       "id": "314-6191",
@@ -91,7 +91,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 99660
+      "popularity": 99804
     },
     {
       "id": "2577-4050",
@@ -115,7 +115,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 83871
+      "popularity": 84011
     },
     {
       "id": "690-6191",
@@ -143,7 +143,35 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 83400
+      "popularity": 83516
+    },
+    {
+      "id": "3966-5755",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 78966
     },
     {
       "id": "1580-2034-4871",
@@ -175,7 +203,35 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 68766
+      "popularity": 68865
+    },
+    {
+      "id": "5755-6191",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 66791
     },
     {
       "id": "110-3966",
@@ -203,7 +259,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 63411
+      "popularity": 63508
     },
     {
       "id": "110-6191",
@@ -231,7 +287,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 51753
+      "popularity": 51831
     },
     {
       "id": "1580-4050-4871",
@@ -261,7 +317,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 44637
+      "popularity": 44712
     },
     {
       "id": "2034-2577-4871",
@@ -293,7 +349,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 44025
+      "popularity": 44114
     },
     {
       "id": "2292-2577-4871",
@@ -323,7 +379,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40212
+      "popularity": 40289
     },
     {
       "id": "2438-2577-4871",
@@ -355,7 +411,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 36641
+      "popularity": 36720
     },
     {
       "id": "1580-4050-4314",
@@ -385,7 +441,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24926
+      "popularity": 24966
     },
     {
       "id": "328-628-4279",
@@ -420,7 +476,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 16252
+      "popularity": 16279
     },
     {
       "id": "2842-6215",
@@ -448,7 +504,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7061
+      "popularity": 7062
     },
     {
       "id": "586-2034-5003",
@@ -481,7 +537,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 832
+      "popularity": 831
     },
     {
       "id": "323-6215",
@@ -539,7 +595,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 468
+      "popularity": 467
     },
     {
       "id": "313-586-2034",
@@ -575,68 +631,6 @@
   "included_by_changing_commanders": [],
   "almost_included": [
     {
-      "id": "3966-5755",
-      "cards": [
-        {
-          "name": "Exquisite Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 78844,
-      "missing": [
-        "Enduring Tenacity"
-      ]
-    },
-    {
-      "id": "5755-6191",
-      "cards": [
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 66707,
-      "missing": [
-        "Enduring Tenacity"
-      ]
-    },
-    {
       "id": "3966-4740",
       "cards": [
         {
@@ -661,7 +655,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 58759,
+      "popularity": 58824,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -692,7 +686,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 54221,
+      "popularity": 54322,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -728,7 +722,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 52197,
+      "popularity": 52282,
       "missing": [
         "Warren Soultrader"
       ]
@@ -759,7 +753,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 49104,
+      "popularity": 49188,
       "missing": []
     },
     {
@@ -793,7 +787,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 46740,
+      "popularity": 46831,
       "missing": [
         "Warren Soultrader"
       ]
@@ -824,7 +818,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 44279,
+      "popularity": 44353,
       "missing": []
     },
     {
@@ -853,7 +847,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 42994,
+      "popularity": 43065,
       "missing": []
     },
     {
@@ -892,7 +886,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40434,
+      "popularity": 40495,
       "missing": [
         "Warren Soultrader"
       ]
@@ -922,7 +916,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39741,
+      "popularity": 39791,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -963,7 +957,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 38980,
+      "popularity": 39035,
       "missing": [
         "Warren Soultrader"
       ]
@@ -992,7 +986,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 34677,
+      "popularity": 34733,
       "missing": []
     },
     {
@@ -1019,7 +1013,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 31638,
+      "popularity": 31671,
       "missing": []
     },
     {
@@ -1053,7 +1047,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 30270,
+      "popularity": 30317,
       "missing": [
         "Warren Soultrader"
       ]
@@ -1084,7 +1078,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29285,
+      "popularity": 29341,
       "missing": [
         "Starscape Cleric"
       ]
@@ -1125,7 +1119,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 27976,
+      "popularity": 28013,
       "missing": [
         "Warren Soultrader"
       ]
@@ -1162,7 +1156,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 27358,
+      "popularity": 27400,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -1201,7 +1195,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 25175,
+      "popularity": 25221,
       "missing": []
     },
     {
@@ -1238,7 +1232,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 25162,
+      "popularity": 25203,
       "missing": []
     },
     {
@@ -1267,7 +1261,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24233,
+      "popularity": 24271,
       "missing": [
         "Starscape Cleric"
       ]
@@ -1304,7 +1298,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 23610,
+      "popularity": 23648,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -1341,7 +1335,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 22717,
+      "popularity": 22743,
       "missing": [
         "Forsaken Miner"
       ]
@@ -1380,7 +1374,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 18210,
+      "popularity": 18237,
       "missing": []
     },
     {
@@ -1417,7 +1411,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17395,
+      "popularity": 17408,
       "missing": [
         "Drivnod, Carnage Dominus"
       ]
@@ -1446,7 +1440,7 @@
       "mana": "{4}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17369,
+      "popularity": 17377,
       "missing": [
         "Blood Tribute"
       ]
@@ -1475,7 +1469,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 16842,
+      "popularity": 16872,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -1504,7 +1498,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15365,
+      "popularity": 15377,
       "missing": [
         "Unstoppable Slasher"
       ]
@@ -1541,7 +1535,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 14899,
+      "popularity": 14917,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1576,7 +1570,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 13702,
+      "popularity": 13728,
       "missing": [
         "Plague Belcher"
       ]
@@ -1614,7 +1608,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 13650,
+      "popularity": 13669,
       "missing": [
         "Vilis, Broker of Blood"
       ]
@@ -1650,7 +1644,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 13498,
+      "popularity": 13521,
       "missing": [
         "Nether Traitor"
       ]
@@ -1691,7 +1685,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12733,
+      "popularity": 12743,
       "missing": [
         "Drivnod, Carnage Dominus"
       ]
@@ -1718,7 +1712,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12539,
+      "popularity": 12555,
       "missing": [
         "Walking Ballista"
       ]
@@ -1753,7 +1747,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 12059,
+      "popularity": 12089,
       "missing": [
         "Umbral Collar Zealot"
       ]
@@ -1784,7 +1778,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11783,
+      "popularity": 11799,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -1821,7 +1815,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11748,
+      "popularity": 11769,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -1857,7 +1851,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11688,
+      "popularity": 11701,
       "missing": [
         "Altar of Dementia"
       ]
@@ -1886,7 +1880,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11035,
+      "popularity": 11048,
       "missing": [
         "Tree of Perdition"
       ]
@@ -1921,7 +1915,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10769,
+      "popularity": 10792,
       "missing": [
         "Plague Belcher"
       ]
@@ -1951,7 +1945,7 @@
       "mana": "{4}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 10758,
+      "popularity": 10769,
       "missing": [
         "Blood Tribute"
       ]
@@ -1986,7 +1980,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9925,
+      "popularity": 9947,
       "missing": [
         "Plague Belcher"
       ]
@@ -2025,7 +2019,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9454,
+      "popularity": 9467,
       "missing": [
         "The Masamune"
       ]
@@ -2054,7 +2048,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8992,
+      "popularity": 9014,
       "missing": [
         "Triskelion"
       ]
@@ -2092,7 +2086,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8943,
+      "popularity": 8956,
       "missing": [
         "Ayara, First of Locthwain"
       ]
@@ -2123,7 +2117,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8839,
+      "popularity": 8853,
       "missing": [
         "Defiant Bloodlord"
       ]
@@ -2156,9 +2150,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8810,
+      "popularity": 8829,
       "missing": [
         "Sifter of Skulls"
+      ]
+    },
+    {
+      "id": "997-2577-4871",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8644,
+      "missing": [
+        "Woe Strider"
       ]
     },
     {
@@ -2191,42 +2218,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8638,
+      "popularity": 8639,
       "missing": [
         "Bloodsoaked Champion"
-      ]
-    },
-    {
-      "id": "997-2577-4871",
-      "cards": [
-        {
-          "name": "Gravecrawler",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8623,
-      "missing": [
-        "Woe Strider"
       ]
     },
     {
@@ -2253,7 +2247,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8554,
+      "popularity": 8567,
       "missing": [
         "Grievous Wound"
       ]
@@ -2284,7 +2278,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 8435,
+      "popularity": 8447,
       "missing": [
         "Epicure of Blood"
       ]
@@ -2313,7 +2307,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7868,
+      "popularity": 7882,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -2342,7 +2336,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7510,
+      "popularity": 7521,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -2377,7 +2371,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7420,
+      "popularity": 7423,
       "missing": [
         "Marionette Apprentice"
       ]
@@ -2414,7 +2408,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7243,
+      "popularity": 7257,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -2447,7 +2441,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7201,
+      "popularity": 7212,
       "missing": [
         "Yahenni, Undying Partisan"
       ]
@@ -2477,7 +2471,7 @@
       "mana": "{2}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 6867,
+      "popularity": 6878,
       "missing": [
         "Jaws of Defeat"
       ]
@@ -2506,7 +2500,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 6652,
+      "popularity": 6649,
       "missing": [
         "Rush of Dread"
       ]
@@ -2547,7 +2541,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 6615,
+      "popularity": 6625,
       "missing": [
         "The Masamune"
       ]
@@ -2578,7 +2572,7 @@
       "mana": "{6}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 6607,
+      "popularity": 6615,
       "missing": [
         "Plague of Vermin"
       ]
@@ -2608,7 +2602,7 @@
       "mana": "{5}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 6465,
+      "popularity": 6473,
       "missing": [
         "Shard of the Nightbringer"
       ]
@@ -2639,9 +2633,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6013,
+      "popularity": 6020,
       "missing": [
         "Epicure of Blood"
+      ]
+    },
+    {
+      "id": "1612-5755",
+      "cards": [
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 5899,
+      "missing": [
+        "Shard of the Nightbringer"
       ]
     },
     {
@@ -2670,7 +2693,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5799,
+      "popularity": 5800,
       "missing": [
         "Lich's Mastery"
       ]
@@ -2701,7 +2724,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5731,
+      "popularity": 5745,
       "missing": [
         "South Wind Avatar"
       ]
@@ -2728,7 +2751,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5713,
+      "popularity": 5716,
       "missing": [
         "Liliana, Untouched by Death"
       ]
@@ -2761,7 +2784,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5658,
+      "popularity": 5661,
       "missing": [
         "Bloodsoaked Champion"
       ]
@@ -2799,7 +2822,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 5618,
+      "popularity": 5619,
       "missing": [
         "Marionette Master"
       ]
@@ -2837,7 +2860,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5385,
+      "popularity": 5397,
       "missing": [
         "Kokusho, the Evening Star"
       ]
@@ -2879,7 +2902,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5300,
+      "popularity": 5311,
       "missing": [
         "Blight Mound"
       ]
@@ -2915,7 +2938,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5278,
+      "popularity": 5284,
       "missing": [
         "Wurmcoil Engine"
       ]
@@ -2960,7 +2983,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5252,
+      "popularity": 5264,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -2989,7 +3012,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5165,
+      "popularity": 5173,
       "missing": [
         "Quietus Spike"
       ]
@@ -3020,7 +3043,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4953,
+      "popularity": 4970,
       "missing": [
         "South Wind Avatar"
       ]
@@ -3055,7 +3078,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4762,
+      "popularity": 4767,
       "missing": [
         "Cult Conscript"
       ]
@@ -3092,7 +3115,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4705,
+      "popularity": 4707,
       "missing": [
         "Myr Battlesphere"
       ]
@@ -3131,7 +3154,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4673,
+      "popularity": 4671,
       "missing": [
         "Ogre Slumlord"
       ]
@@ -3169,7 +3192,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4658,
+      "popularity": 4663,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -3205,7 +3228,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4573,
+      "popularity": 4579,
       "missing": [
         "Blight Mound"
       ]
@@ -3241,7 +3264,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4304,
+      "popularity": 4306,
       "missing": [
         "Imotekh the Stormlord"
       ]
@@ -3274,7 +3297,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3710,
+      "popularity": 3707,
       "missing": [
         "Bloodsoaked Champion"
       ]
@@ -3304,7 +3327,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3611,
+      "popularity": 3621,
       "missing": [
         "Shredder, Shadow Master"
       ]
@@ -3334,7 +3357,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 3487,
+      "popularity": 3486,
       "missing": [
         "Fraying Omnipotence"
       ]
@@ -3377,7 +3400,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3480,
+      "popularity": 3485,
       "missing": [
         "Blight Mound"
       ]
@@ -3407,7 +3430,7 @@
       "mana": "{5}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3314,
+      "popularity": 3317,
       "missing": [
         "Scourge of the Skyclaves"
       ]
@@ -3442,7 +3465,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 3166,
+      "popularity": 3173,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -3471,7 +3494,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3154,
+      "popularity": 3157,
       "missing": [
         "Virtus the Veiled"
       ]
@@ -3504,7 +3527,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3062,
+      "popularity": 3070,
       "missing": [
         "Cult Conscript"
       ]
@@ -3550,7 +3573,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2980,
+      "popularity": 2986,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -3588,50 +3611,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2909,
+      "popularity": 2912,
       "missing": [
         "Ozox, the Clattering King"
       ]
     },
     {
-      "id": "1580-2438-4871-5075",
+      "id": "5342-7450",
       "cards": [
         {
-          "name": "Carrion Feeder",
+          "name": "Pox Plague",
           "zones": [
-            "B"
+            "H"
           ]
         },
         {
-          "name": "Ogre Slumlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
+          "name": "Bloodletter of Aclazotz",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on a creature"
+        "Near-infinite lifeloss for all players"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
+      "mana": "{B}{B}{B}{B}{B}",
+      "bracket": "R",
       "legal": true,
       "popularity": 2908,
       "missing": [
-        "Ogre Slumlord"
+        "Pox Plague"
       ]
     },
     {
@@ -3672,32 +3683,44 @@
       ]
     },
     {
-      "id": "5342-7450",
+      "id": "1580-2438-4871-5075",
       "cards": [
         {
-          "name": "Pox Plague",
+          "name": "Carrion Feeder",
           "zones": [
-            "H"
+            "B"
           ]
         },
         {
-          "name": "Bloodletter of Aclazotz",
+          "name": "Ogre Slumlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite lifeloss for all players"
+        "Infinite +1/+1 counters on a creature"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{B}{B}{B}{B}{B}",
-      "bracket": "R",
+      "mana": "",
+      "bracket": "E",
       "legal": true,
-      "popularity": 2903,
+      "popularity": 2906,
       "missing": [
-        "Pox Plague"
+        "Ogre Slumlord"
       ]
     },
     {
@@ -3734,7 +3757,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2874,
+      "popularity": 2877,
       "missing": [
         "Open the Graves"
       ]
@@ -3778,7 +3801,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2756,
+      "popularity": 2754,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -3846,7 +3869,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2610,
+      "popularity": 2611,
       "missing": [
         "Animation Module"
       ]
@@ -3892,7 +3915,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2555,
+      "popularity": 2561,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -3929,7 +3952,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2504,
+      "popularity": 2510,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -4001,7 +4024,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2286,
+      "popularity": 2290,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -4037,7 +4060,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2260,
+      "popularity": 2263,
       "missing": [
         "Grave Titan"
       ]
@@ -4116,7 +4139,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2172,
+      "popularity": 2171,
       "missing": [
         "Oathsworn Vampire"
       ]
@@ -4149,7 +4172,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2154,
+      "popularity": 2159,
       "missing": [
         "Spawning Pit"
       ]
@@ -4182,7 +4205,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2147,
+      "popularity": 2149,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -4223,7 +4246,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2119,
+      "popularity": 2123,
       "missing": [
         "Warren Soultrader"
       ]
@@ -4262,7 +4285,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2084,
+      "popularity": 2086,
       "missing": [
         "Fumulus, the Infestation"
       ]
@@ -4303,42 +4326,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2071,
+      "popularity": 2076,
       "missing": [
         "Open the Graves"
-      ]
-    },
-    {
-      "id": "501-3054-4050",
-      "cards": [
-        {
-          "name": "Oathsworn Vampire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Jet Medallion",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have gained life this turn.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2042,
-      "missing": [
-        "Oathsworn Vampire"
       ]
     },
     {
@@ -4375,8 +4365,41 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2039,
+      "popularity": 2043,
       "missing": []
+    },
+    {
+      "id": "501-3054-4050",
+      "cards": [
+        {
+          "name": "Oathsworn Vampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jet Medallion",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have gained life this turn.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2041,
+      "missing": [
+        "Oathsworn Vampire"
+      ]
     },
     {
       "id": "243-628-2292",
@@ -4406,7 +4429,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2020,
+      "popularity": 2024,
       "missing": [
         "Plague Belcher"
       ]
@@ -4452,7 +4475,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2015,
+      "popularity": 2016,
       "missing": [
         "Chainer, Dementia Master"
       ]
@@ -4487,7 +4510,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2006,
+      "popularity": 2012,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -4520,7 +4543,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1990,
+      "popularity": 1992,
       "missing": [
         "Tormod, the Desecrator"
       ]
@@ -4549,7 +4572,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1972,
+      "popularity": 1981,
       "missing": [
         "Alpharael, Stonechosen"
       ]
@@ -4585,7 +4608,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1918,
+      "popularity": 1921,
       "missing": [
         "Royal Warden"
       ]
@@ -4622,7 +4645,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1912,
+      "popularity": 1915,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -4658,7 +4681,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1878,
+      "popularity": 1880,
       "missing": [
         "Warren Soultrader"
       ]
@@ -4768,7 +4791,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1744,
+      "popularity": 1747,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -4803,7 +4826,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1734,
+      "popularity": 1735,
       "missing": [
         "The Sibsig Ceremony"
       ]
@@ -4836,7 +4859,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1731,
+      "popularity": 1733,
       "missing": [
         "Woe Strider"
       ]
@@ -4880,7 +4903,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1726,
+      "popularity": 1728,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -4915,7 +4938,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1705,
+      "popularity": 1706,
       "missing": [
         "Tenacious Dead"
       ]
@@ -4960,7 +4983,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1552,
+      "popularity": 1553,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -4997,7 +5020,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1500,
+      "popularity": 1502,
       "missing": [
         "Nest of Scarabs"
       ]
@@ -5031,7 +5054,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1469,
+      "popularity": 1472,
       "missing": [
         "Liliana, Untouched by Death"
       ]
@@ -5060,7 +5083,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1373,
+      "popularity": 1374,
       "missing": [
         "Scytheclaw"
       ]
@@ -5087,7 +5110,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1341,
+      "popularity": 1339,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -5132,7 +5155,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 1295,
+      "popularity": 1301,
       "missing": [
         "Mortuary"
       ]
@@ -5165,7 +5188,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1277,
+      "popularity": 1284,
       "missing": [
         "Heartless Summoning"
       ]
@@ -5198,7 +5221,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1234,
+      "popularity": 1239,
       "missing": [
         "The Ghoul, Gunslinger"
       ]
@@ -5239,7 +5262,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1146,
+      "popularity": 1148,
       "missing": [
         "Fumulus, the Infestation"
       ]
@@ -5272,7 +5295,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1134,
+      "popularity": 1133,
       "missing": [
         "Haunt of the Dead Marshes"
       ]
@@ -5305,7 +5328,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1095,
+      "popularity": 1094,
       "missing": [
         "Tenacious Dead"
       ]
@@ -5338,7 +5361,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1081,
+      "popularity": 1082,
       "missing": [
         "Skeleton Crew"
       ]
@@ -5371,7 +5394,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 997,
+      "popularity": 998,
       "missing": [
         "Ozox, the Clattering King"
       ]
@@ -5410,7 +5433,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 950,
+      "popularity": 949,
       "missing": [
         "Endless Cockroaches"
       ]
@@ -5447,7 +5470,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 926,
+      "popularity": 932,
       "missing": [
         "Doctor Doom"
       ]
@@ -5483,37 +5506,6 @@
       "popularity": 926,
       "missing": [
         "Bog Initiate"
-      ]
-    },
-    {
-      "id": "5104-6215",
-      "cards": [
-        {
-          "name": "Tombstone Stairwell",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nadier's Nightblade",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite lifeloss",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 912,
-      "missing": [
-        "Nadier's Nightblade"
       ]
     },
     {
@@ -5553,9 +5545,40 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 911,
+      "popularity": 916,
       "missing": [
         "Mortuary"
+      ]
+    },
+    {
+      "id": "5104-6215",
+      "cards": [
+        {
+          "name": "Tombstone Stairwell",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nadier's Nightblade",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 913,
+      "missing": [
+        "Nadier's Nightblade"
       ]
     },
     {
@@ -5591,7 +5614,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 908,
+      "popularity": 909,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -5622,7 +5645,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 895,
+      "popularity": 897,
       "missing": [
         "Vein Ripper"
       ]
@@ -5670,39 +5693,6 @@
       ]
     },
     {
-      "id": "1626-2034-5003",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Headless Rider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 854,
-      "missing": [
-        "Headless Rider"
-      ]
-    },
-    {
       "id": "2292-2738-4314-4871",
       "cards": [
         {
@@ -5738,9 +5728,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 850,
+      "popularity": 853,
       "missing": [
         "Tenacious Dead"
+      ]
+    },
+    {
+      "id": "1626-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Headless Rider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 851,
+      "missing": [
+        "Headless Rider"
       ]
     },
     {
@@ -5781,7 +5804,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 841,
+      "popularity": 843,
       "missing": [
         "Carnival of Souls"
       ]
@@ -5823,7 +5846,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 838,
+      "popularity": 840,
       "missing": [
         "Carnival of Souls"
       ]
@@ -5899,7 +5922,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 826,
+      "popularity": 827,
       "missing": [
         "Carnival of Souls"
       ]
@@ -5934,7 +5957,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 823,
+      "popularity": 824,
       "missing": [
         "Cathodion"
       ]
@@ -5971,7 +5994,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 814,
+      "popularity": 815,
       "missing": [
         "Forsaken Miner"
       ]
@@ -6076,7 +6099,7 @@
       "mana": "{6}{B}{B} at most plus enough mana to pay for commander tax, if applicable",
       "bracket": "O",
       "legal": true,
-      "popularity": 786,
+      "popularity": 785,
       "missing": [
         "Torgaar, Famine Incarnate"
       ]
@@ -6118,7 +6141,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 784,
+      "popularity": 785,
       "missing": [
         "Carnival of Souls"
       ]
@@ -6188,7 +6211,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 737,
+      "popularity": 736,
       "missing": [
         "Tatterkite"
       ]
@@ -6215,7 +6238,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 732,
+      "popularity": 731,
       "missing": [
         "Ashiok, Wicked Manipulator"
       ]
@@ -6248,7 +6271,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 726,
+      "popularity": 725,
       "missing": [
         "Phyrexian Triniform"
       ]
@@ -6281,7 +6304,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 705,
+      "popularity": 704,
       "missing": [
         "Tenacious Dead"
       ]
@@ -6314,7 +6337,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 698,
+      "popularity": 697,
       "missing": [
         "Genesis Chamber"
       ]
@@ -6352,7 +6375,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 692,
+      "popularity": 693,
       "missing": [
         "Threefold Thunderhulk"
       ]
@@ -6388,7 +6411,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 683,
+      "popularity": 684,
       "missing": [
         "Chittering Witch"
       ]
@@ -6424,7 +6447,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 674,
+      "popularity": 675,
       "missing": [
         "Summoning Station"
       ]
@@ -6466,7 +6489,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 634,
+      "popularity": 636,
       "missing": [
         "Tenacious Dead"
       ]
@@ -6508,7 +6531,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 630,
+      "popularity": 633,
       "missing": [
         "Mortuary"
       ]
@@ -6618,7 +6641,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 605,
+      "popularity": 606,
       "missing": [
         "Bloodthrone Vampire"
       ]
@@ -6653,7 +6676,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 602,
+      "popularity": 603,
       "missing": [
         "Phyrexian Ghoul"
       ]
@@ -6762,7 +6785,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 578,
+      "popularity": 579,
       "missing": [
         "Roaming Throne"
       ]
@@ -6833,7 +6856,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 558,
+      "popularity": 561,
       "missing": [
         "Abhorrent Overlord"
       ]
@@ -6957,7 +6980,7 @@
       "mana": "{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 510,
+      "popularity": 512,
       "missing": [
         "Carnival of Souls"
       ]
@@ -7003,7 +7026,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 509,
+      "popularity": 510,
       "missing": [
         "Mortuary"
       ]
@@ -7038,7 +7061,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 494,
+      "popularity": 495,
       "missing": [
         "Bloodflow Connoisseur"
       ]
@@ -7113,7 +7136,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 470,
+      "popularity": 472,
       "missing": [
         "Carnival of Souls"
       ]
@@ -7285,7 +7308,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 437,
+      "popularity": 436,
       "missing": [
         "Lich"
       ]
@@ -7326,33 +7349,6 @@
       ]
     },
     {
-      "id": "2143-4871",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 409,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
       "id": "628-4050-7217",
       "cards": [
         {
@@ -7382,9 +7378,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 408,
+      "popularity": 409,
       "missing": [
         "Moonshadow"
+      ]
+    },
+    {
+      "id": "2143-4871",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 408,
+      "missing": [
+        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -7418,7 +7441,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 407,
+      "popularity": 408,
       "missing": [
         "Weaponcraft Enthusiast"
       ]
@@ -7532,7 +7555,7 @@
       "mana": "{W/B/P}{B/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 389,
+      "popularity": 391,
       "missing": [
         "Pontiff of Blight"
       ]
@@ -7576,7 +7599,7 @@
       "mana": "{W/B/P}{B/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 380,
+      "popularity": 383,
       "missing": [
         "Pontiff of Blight"
       ]
@@ -7673,7 +7696,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 363,
+      "popularity": 362,
       "missing": [
         "Nefarious Lich"
       ]
@@ -7706,7 +7729,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 361,
+      "popularity": 362,
       "missing": [
         "Chittering Witch"
       ]
@@ -7752,7 +7775,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 352,
+      "popularity": 351,
       "missing": [
         "Mortuary"
       ]
@@ -7793,7 +7816,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 344,
+      "popularity": 345,
       "missing": [
         "Roaming Throne"
       ]
@@ -7828,7 +7851,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 336,
+      "popularity": 335,
       "missing": [
         "Chainbreaker"
       ]
@@ -7861,7 +7884,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 334,
+      "popularity": 335,
       "missing": [
         "Embalmer's Tools"
       ]
@@ -7896,7 +7919,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 326,
+      "popularity": 327,
       "missing": [
         "Phantom Train"
       ]
@@ -8139,7 +8162,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 306,
+      "popularity": 307,
       "missing": [
         "Lord Skitter's Butcher"
       ]
@@ -8207,7 +8230,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 292,
+      "popularity": 291,
       "missing": [
         "Chainbreaker"
       ]
@@ -8236,7 +8259,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 288,
+      "popularity": 287,
       "missing": [
         "Ebonblade Reaper"
       ]
@@ -8579,7 +8602,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 257,
+      "popularity": 255,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -8656,6 +8679,41 @@
       ]
     },
     {
+      "id": "2034-4242-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Su-Chi",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 253,
+      "missing": [
+        "Su-Chi"
+      ]
+    },
+    {
       "id": "628-2060-4050",
       "cards": [
         {
@@ -8688,41 +8746,6 @@
       "popularity": 253,
       "missing": [
         "Crystalline Crawler"
-      ]
-    },
-    {
-      "id": "2034-4242-5003",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Su-Chi",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 252,
-      "missing": [
-        "Su-Chi"
       ]
     },
     {
@@ -9016,7 +9039,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 214,
+      "popularity": 213,
       "missing": [
         "Su-Chi Cave Guard"
       ]
@@ -9196,7 +9219,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 182,
+      "popularity": 183,
       "missing": [
         "Rat King, Pale Piper"
       ]
@@ -9298,7 +9321,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 164,
+      "popularity": 165,
       "missing": [
         "Moseo, Vein's New Dean"
       ]
@@ -9411,7 +9434,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 162,
+      "popularity": 163,
       "missing": [
         "Grim Poppet"
       ]
@@ -9665,6 +9688,42 @@
       ]
     },
     {
+      "id": "2034-3889-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Callous Bloodmage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 133,
+      "missing": [
+        "Callous Bloodmage"
+      ]
+    },
+    {
       "id": "2034-3994-5003",
       "cards": [
         {
@@ -9729,45 +9788,9 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 132,
+      "popularity": 131,
       "missing": [
         "Lazotep Reaver"
-      ]
-    },
-    {
-      "id": "2034-3889-5003",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Callous Bloodmage",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 132,
-      "missing": [
-        "Callous Bloodmage"
       ]
     },
     {
@@ -10285,36 +10308,38 @@
       ]
     },
     {
-      "id": "1126-3047-4871",
+      "id": "628-2438-3108",
       "cards": [
         {
-          "name": "Xiahou Dun, the One-Eyed",
+          "name": "Mikaeus, the Unhallowed",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Pitiless Plunderer",
+          "name": "Carrion Feeder",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Feign Death",
+          "name": "Grim Poppet",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{B}",
-      "bracket": "E",
+      "mana": "",
+      "bracket": "O",
       "legal": true,
-      "popularity": 91,
+      "popularity": 90,
       "missing": [
-        "Xiahou Dun, the One-Eyed"
+        "Grim Poppet"
       ]
     },
     {
@@ -10357,41 +10382,6 @@
       "popularity": 90,
       "missing": [
         "Carnival of Souls"
-      ]
-    },
-    {
-      "id": "628-2438-3108",
-      "cards": [
-        {
-          "name": "Mikaeus, the Unhallowed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Poppet",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "O",
-      "legal": true,
-      "popularity": 89,
-      "missing": [
-        "Grim Poppet"
       ]
     },
     {
@@ -10566,7 +10556,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 73,
+      "popularity": 74,
       "missing": [
         "Magus of the Bridge"
       ]
@@ -11198,7 +11188,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40,
+      "popularity": 41,
       "missing": [
         "Gemstone Array"
       ]
@@ -11305,6 +11295,39 @@
       ]
     },
     {
+      "id": "443-2034-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Magus of the Bridge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 36,
+      "missing": [
+        "Magus of the Bridge"
+      ]
+    },
+    {
       "id": "323-2173-2292-5220",
       "cards": [
         {
@@ -11344,39 +11367,6 @@
       "popularity": 36,
       "missing": [
         "Mortuary"
-      ]
-    },
-    {
-      "id": "443-2034-5003",
-      "cards": [
-        {
-          "name": "Nim Deathmantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Magus of the Bridge",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 35,
-      "missing": [
-        "Magus of the Bridge"
       ]
     },
     {
@@ -11772,6 +11762,39 @@
       ]
     },
     {
+      "id": "1580-4050-8347",
+      "cards": [
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sela, Tal Shiar Paradox",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 21,
+      "missing": [
+        "Sela, Tal Shiar Paradox"
+      ]
+    },
+    {
       "id": "2034-5003-7745",
       "cards": [
         {
@@ -11837,39 +11860,6 @@
       "popularity": 20,
       "missing": [
         "Gnarlbark Elm"
-      ]
-    },
-    {
-      "id": "1580-4050-8347",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sela, Tal Shiar Paradox",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 19,
-      "missing": [
-        "Sela, Tal Shiar Paradox"
       ]
     },
     {
