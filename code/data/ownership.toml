@@ -429,10 +429,10 @@ confirmed = "2026-12-11"
 # 2026-12-12 (JD, later): Goldspan Dragon (`proxy`; no deck now) out for Teeka's Dragon (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). JD's choice against Opus's strategic read (a downgrade).
 # 2026-12-12 (JD, later): The Fire Crystal in for Dockside Extortionist, Hexing Squelcher in for Lotho, Corrupt Shirriff (list change only, not simulated). The Fire Crystal and Hexing Squelcher are JD's own copies (`have`; they left the Noctis deck, keyed `thraximundar`, in PR #503, so `cardgen ownership --check` warns about two decks until it merges). Lotho moves to the Noctis deck (`have` there, same PR). Dockside Extortionist (`have`) has no deck now and no spare record. Dockside's ban waiver leaves `allow_banned`.
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
+# 2026-12-14 (JD, later): Arzakon (`have`) out for Dragon's Hoard (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line). Arzakon, with its printing line (mbc 33), moves to the Garth deck as its commander.
 have = [
   "Animate Dead",
   { card = "Arcane Signet", copies = 3 },
-  "Arzakon",
   "Bloodsoaked Insight // Sanguine Morass",
   "Call the Spirit Dragons",
   "Chaos Warp",
@@ -501,6 +501,7 @@ proxy = [
   "Chrome Mox",
   "Demonic Tutor",
   "Dragon Tempest",
+  "Dragon's Hoard",
   "Fierce Guardianship",
   "Flooded Strand",
   "Ganax, Astral Hunter",
@@ -928,11 +929,14 @@ missing = []
 
 [deck.garth]
 # 2026-12-14 (JD): new Garth One-Eye Doomsday and Near-Death Experience deck (his design, list change only, not simulated). PROVISIONAL: JD has not said which cards he owns, so every card is recorded `proxy`, including cards whose real copies are `have` in other decks. No printing lines; the deck is not confirmed.
+# 2026-12-14 (JD, later): Arzakon becomes the commander (JD's own copy, `have`, moved here from the Scion deck, printing mbc 33); Garth One-Eye moves into the 99. Out: Drannith Magistrate, Aven Mindcensor, Opposition Agent, Toxic Deluge, Merchant Scroll, Sign in Blood. In: Conqueror's Flail, Flusterstorm, Dovin's Veto, Regrowth, Disenchant, all recorded `proxy` (PROVISIONAL, as the rest of this deck).
+have = [
+  "Arzakon",
+]
 proxy = [
   "Academy Rector",
   "Ad Nauseam",
   "Arcane Signet",
-  "Aven Mindcensor",
   "Beseech the Mirror",
   "Blood Crypt",
   "Borne Upon a Wind",
@@ -943,18 +947,21 @@ proxy = [
   "Chrome Mox",
   "Coalition Relic",
   "Command Tower",
+  "Conqueror's Flail",
   "Dark Ritual",
   "Demonic Tutor",
   "Diabolic Intent",
   "Diabolic Tutor",
+  "Disenchant",
   "Doomsday",
-  "Drannith Magistrate",
+  "Dovin's Veto",
   "Duress",
   "Emergence Zone",
   "Enlightened Tutor",
   "Fellwar Stone",
   "Flare of Fortitude",
   "Flooded Strand",
+  "Flusterstorm",
   "Force of Negation",
   "Force of Will",
   "Garth One-Eye",
@@ -974,7 +981,6 @@ proxy = [
   "Lotus Petal",
   "Mana Drain",
   "Marsh Flats",
-  "Merchant Scroll",
   "Mind Stone",
   "Misty Rainforest",
   "Mother of Runes",
@@ -984,7 +990,6 @@ proxy = [
   "Near-Death Experience",
   "Necropotence",
   "Night's Whisper",
-  "Opposition Agent",
   "Orim's Chant",
   "Overgrown Tomb",
   "Pact of Negation",
@@ -995,10 +1000,10 @@ proxy = [
   "Ranger-Captain of Eos",
   "Raugrin Triome",
   "Reflecting Pool",
+  "Regrowth",
   "Sacred Foundry",
   "Savai Triome",
   "Scalding Tarn",
-  "Sign in Blood",
   "Silence",
   "Snuff Out",
   "Sol Ring",
@@ -1009,7 +1014,6 @@ proxy = [
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "Temple Garden",
-  "Toxic Deluge",
   "Urborg, Tomb of Yawgmoth",
   "Vampiric Tutor",
   "Vedalken Orrery",

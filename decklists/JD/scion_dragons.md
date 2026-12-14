@@ -89,8 +89,9 @@ Eminence works only while The Ur-Dragon is out, so the reducers carry the load. 
 - **Dockside Extortionist** ({1}{R}, 1/2 Goblin Pirate; banned in Commander, JD's house rule): on entering, a Treasure for each artifact and enchantment the opponents control, a burst of mana
   (and Treasures for Ganax's loop and Smaug the Magnificent) toward Scion on turn 3 or 4; against a table with few artifacts and enchantments it makes one or two. Sneak Attack and a Kiki-Jiki copy repeat it.
 - **Mox Diamond** ({0}): discard a land card as it enters (otherwise it goes to the graveyard); any colour from turn 1. It costs a land, so play it with a land to spare.
-- **Chrome Mox** ({0}): imprint (exile) a nonartifact, nonland card from hand; it taps for that card's colours. Call the Spirit Dragons, Arzakon and Leyline of the Guildpact give all five, any other card only its own.
+- **Chrome Mox** ({0}): imprint (exile) a nonartifact, nonland card from hand; it taps for that card's colours. Call the Spirit Dragons and Leyline of the Guildpact give all five, any other card only its own.
   It costs a card, so imprint one the plan does not need.
+- **Dragon's Hoard** ({3}, artifact): {T}: one mana of any colour, a gold counter whenever a Dragon you control enters, and {T}, remove a gold counter: draw a card. An any-colour rock from turn 3 that can instead draw a card (one per untap, using its tap) on a turn after a Dragon of yours has entered.
 - **Birds of Paradise** ({G}, 0/1 flier): {T}: one mana of any colour, with Llanowar Elves and Delighted Halfling the turn-1 fixing.
 
 #### The reanimation package
@@ -283,11 +284,10 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 - **Ragavan, Nimble Pilferer** makes a Treasure and exiles an opposing card after connecting.
 - **The Dragon-token loop (mandatory):** Ganax makes a Treasure when it or another Dragon enters; Draconic Visitor replaces
   artifact-token creation with 5/5 flying Dragons. Together they repeat.
-  - Terror of the Peaks, Scourge of Valkas and Dragon Tempest are the damage outlets (each deals damage as a Dragon enters); Arzakon and Sarkhan, Dragonsoul are backups, so
+  - Terror of the Peaks, Scourge of Valkas and Dragon Tempest are the damage outlets (each deals damage as a Dragon enters); Sarkhan, Dragonsoul is the backup, so
     removal or a counter on one outlet leaves the others.
   - ⚠️ **Know the loop and how the table can interrupt it** before deploying both pieces.
-  - Arzakon: damage, a Black Lotus token or a wheel. Sarkhan, Dragonsoul: damage and a -9
-    that puts Dragons from the library onto the battlefield.
+  - Sarkhan, Dragonsoul: damage and a -9 that puts Dragons from the library onto the battlefield.
 
 ---
 
@@ -297,7 +297,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Creatures (37).** Ancient Brass Dragon, Atsushi, the Blazing Sky, Birds of Paradise, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Miirym, Sentinel Wyrm, Morophon, the Boundless, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
 
-**Artifacts (10).** Arcane Signet, Chrome Mox, Lightning Greaves, Mana Crypt, Mox Diamond, Relic of Sauron, Sol Ring, Talisman of Curiosity, The Fire Crystal, Urza's Incubator
+**Artifacts (11).** Arcane Signet, Chrome Mox, Dragon's Hoard, Lightning Greaves, Mana Crypt, Mox Diamond, Relic of Sauron, Sol Ring, Talisman of Curiosity, The Fire Crystal, Urza's Incubator
 
 **Enchantments (6).** Animate Dead, Call the Spirit Dragons, Dragon Tempest, Leyline of the Guildpact, Rhythm of the Wild, Sneak Attack
 
@@ -307,7 +307,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Mana Confluence, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Turbulent Moor, Turbulent Shore, Turbulent Wilderness, Windswept Heath, Wooded Foothills, Xander's Lounge, 1 Forest, 1 Snow-Covered Forest, 1 Island, 1 Plains, 1 Swamp
 
-**Planeswalkers (3).** Arzakon, Sarkhan, Dragonsoul, The Theorist, Jace Beleren
+**Planeswalkers (2).** Sarkhan, Dragonsoul, The Theorist, Jace Beleren
 
 ## Import list (100)
 
@@ -317,7 +317,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Animate Dead
 1 Arcane Signet
 1 Arid Mesa
-1 Arzakon
 1 Atsushi, the Blazing Sky
 1 Birds of Paradise
 1 Blightsteel Colossus
@@ -333,6 +332,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Dockside Extortionist
 1 Draconic Visitor
 1 Dragon Tempest
+1 Dragon's Hoard
 1 Dragonlord Dromoka
 1 Dragonlord Kolaghan
 1 Dragonlord Ojutai
