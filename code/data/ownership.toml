@@ -313,6 +313,7 @@ proxy = [
 ]
 missing = []
 
+# 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
 confirmed = "2026-12-11"
@@ -361,7 +362,6 @@ have = [
   "Spirited Companion",
   { card = "Swords to Plowshares", copies = 2 },
   "Talisman of Hierarchy",
-  "Teleportation Circle",
   "Test of Endurance",
   "The Cruelty of Gix",
   "The Eldest Reborn",
@@ -377,15 +377,17 @@ proxy = [
   "Archangel of Thune",
   "Attunement",
   "Baleful Strix",
+  "Beseech the Mirror",
   "City of Brass",
+  "Clutch of the Undercity",
   "Concealed Courtyard",
   "Court of Cunning",
   "Cyclonic Rift",
   "Darkslick Shores",
   "Diabolic Intent",
+  "Dimir House Guard",
   "Enlightened Tutor",
   "Flooded Strand",
-  "Force of Negation",
   "Frantic Search",
   "Hall of Heliod's Generosity",
   "Idyllic Tutor",
@@ -395,12 +397,11 @@ proxy = [
   "Marsh Flats",
   "Morphic Pool",
   "Opalescence",
-  "Orcish Bowmasters",
   "Otawara, Soaring City",
-  "Overlord of the Balemurk",
   "Overlord of the Floodpits",
   "Parallax Wave",
   "Pearl Medallion",
+  "Perplex",
   "Polluted Delta",
   "Raffine's Tower",
   "Sea of Clouds",
