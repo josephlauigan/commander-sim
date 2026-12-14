@@ -17,14 +17,14 @@ default = "plan"
 [[line]]
 name = "Grave Pact / Dictate of Erebos + a sacrifice outlet"
 kind = "lock"
-pieces = [["Warren Soultrader", "Priest of Forgotten Gods", "Ashnod's Altar", "Skullport Merchant"], ["Grave Pact", "Dictate of Erebos"]]
+pieces = [["Warren Soultrader", "Priest of Forgotten Gods", "Ashnod's Altar"], ["Grave Pact", "Dictate of Erebos"]]
 ordered = true
 
 # The drains: a death payoff out, then a sweeper (the guide: "a sweeper with either out is a lot of damage at once").
 [[line]]
 name = "Syr Konrad / Elas il-Kor + a sweeper"
 kind = "drain"
-pieces = [["Syr Konrad, the Grim", "Elas il-Kor, Sadistic Pilgrim"], ["Damnation", "Toxic Deluge", "Massacre Wurm"]]
+pieces = [["Syr Konrad, the Grim", "Elas il-Kor, Sadistic Pilgrim"], ["Toxic Deluge", "Massacre Wurm"]]
 
 # The finishers on turn 3-4: Entomb puts the creature in the graveyard at instant speed, Reanimate or Animate Dead returns it.
 [[line]]

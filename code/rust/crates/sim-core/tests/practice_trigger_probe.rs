@@ -1008,8 +1008,8 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "ulamog: Herald's Horn (Start)", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): the upkeep "look at the top card, you may reveal it and put it into your hand" resolves without asking the person; cause not investigated, open for JD (not accepted).
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
+    "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "bontu: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
@@ -1052,6 +1052,12 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "emet_selch: Professor Onyx",
         "found 2026-12-13 (JD put it in the Emet-Selch list): Partial: her -8 (each opponent may discard a card or lose 3 life, repeated) is not modelled and the driven moments never fire it; cause not investigated, open for JD (not accepted).",
+        "thraximundar: Cryogen Relic",
+        "found 2026-12-13 (JD put it in the Noctis list): the sacrifice ability ({1}{U}, stun counter on an opposing tapped creature) did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
+    ),
+    (
+        "thraximundar: Imotekh the Stormlord",
+        "found 2026-12-13 (JD put it in the Noctis list): Partial: Grand Strategist (beginning of combat, another target artifact creature gets +2/+2 and menace) is unparsed, so no trigger fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "bontu: The Soul Stone",
@@ -1090,8 +1096,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (search for a colourless creature of mana value 7 or more) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Emrakul, the Promised End",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (control of the target opponent's next turn) does not exist, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
+        "ulamog: Echoes of Eternity",
+        "found 2026-12-13 (JD put it in the Ulamog list): Unmodeled: its cast trigger (copy a colourless spell you cast) is absent, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "ulamog: Kozilek, the Great Distortion",
