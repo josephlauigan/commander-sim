@@ -1118,10 +1118,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
-        "ulamog: Reality Smasher",
-        "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its counter-unless-discard trigger is unparsed, and the probe drives no moment in which an opponent's spell targets it; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "ulamog: Ulamog, the Ceaseless Hunger",
         "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
