@@ -149,8 +149,10 @@ fn a_low_stakes_decision_plays_the_policy() {
     let s = ismcts::stakes(&g, P0, &opts);
     assert!(!ismcts::high_stakes_main(&s, &ismcts::knobs()), "{s:?}");
     let w = g.search_work;
+    search::LAST_SCORES.with(|l| *l.borrow_mut() = vec![("previous decision".into(), 100.0)]);
     let i = search::choose(&mut g, P0, false, &opts);
     assert_eq!(i, Some(top(&opts)));
     assert_eq!(g.search_work, w, "no playouts");
     assert_eq!(g.player(P0).search_cost.policy[0], 1);
+    assert!(search::LAST_SCORES.with(|l| l.borrow().is_empty()), "a policy choice has no playout scores");
 }

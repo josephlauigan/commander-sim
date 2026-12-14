@@ -19,10 +19,36 @@ caution = 0.5
 prio = 74
 turn = 3
 
-# The finish is documentation only, not a [[line]] row: Test of Endurance wins at the controller's upkeep with 50 or more life.
+# The finish: Test of Endurance wins at the controller's upkeep with 50 or more life (that win is Test's own card code).
 # Illusions of Grandeur gives +20 on entering and Donate hands it to an opponent; Teferi's Protection, cast in the end step, holds the
 # life total and phases the board out until the untap step. Hard-cast it costs 14 mana in one turn (Test 4, Illusions 4, Donate 3,
 # Protection 3; 12 with Pearl Medallion out), or 10 when Replenish returns Test and Illusions (8 with Pearl). The engine has no unit for it (Donate is Unmodeled, Illusions Partial, Protection Approximate).
+#
+# The [[line]] rows below (added 2026-12-13, data only) are READINESS rows built from `pieces`: none is a catalogue combo, so none
+# ends the game by itself. They tell the tutors which cards the finish still needs (wish rules first, then the closest line). Donate
+# and Teferi's Protection are not pieces: the win does not need them (they protect it) and the wish rules below fetch them.
+# 1. The two-card life finish: Test of Endurance (wins at upkeep with 50+ life) and Illusions of Grandeur (+20 life).
+[[line]]
+name = "Test of Endurance + Illusions of Grandeur"
+kind = "combo"
+pieces = [["Test of Endurance"], ["Illusions of Grandeur"]]
+
+# 2. The same finish through the graveyard: Replenish or Resurgent Belief returns Test and Illusions. Both finish cards in the
+# graveyard (`gy:finish>=2`) count as held, so the line then wants only the return spell. One group of two cards (counts = [1, 2]):
+# in hand or on the battlefield they are held the ordinary way.
+[[line]]
+name = "Replenish / Resurgent Belief returns Test of Endurance + Illusions of Grandeur"
+kind = "combo"
+pieces = [["Replenish", "Resurgent Belief"], ["Test of Endurance", "Illusions of Grandeur", "?gy:finish>=2"]]
+counts = [1, 2]
+
+# 3. Parallax Wave loop (guide, "How the deck wins"; rules memory, unchecked): under Opalescence, or Starfield of Nyx at five
+# enchantments, Wave exiles itself and returns with five counters each time; each return is an enchantment entering, so Underworld
+# Coinsmith gains life for Test of Endurance. Readiness only; the engine does not loop it (Wave and Opalescence are Unmodeled).
+[[line]]
+name = "Parallax Wave + Opalescence / Starfield of Nyx + Underworld Coinsmith + Test of Endurance"
+kind = "combo"
+pieces = [["Parallax Wave"], ["Opalescence", "Starfield of Nyx"], ["Underworld Coinsmith"], ["Test of Endurance"]]
 
 # What the tutors fetch: Replenish once three enchantments are in the graveyard, the pieces of the finish in turn, an engine early.
 [[wish]]
@@ -115,6 +141,8 @@ pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish B
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
     "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion", "Teleportation Circle"]
+# the two cards the Replenish line returns (read only by `gy:finish` in that row; the keep rule does not use it)
+finish = ["Test of Endurance", "Illusions of Grandeur"]
 
 [mulligan]
 fast_mana = true
