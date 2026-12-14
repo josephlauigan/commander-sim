@@ -8,7 +8,6 @@
 1 Conduit of Ruin (bfz) 4
 1 Cosmic Cube (msh) 312
 1 Desolation Twin (bfz) 6
-1 Eldrazi Confluence (m3c) 32
 1 Eldrazi Monument (m3c) 290
 1 Eldrazi Temple (m3c) 339
 1 Emrakul, the Exigent Doom (fra) 1
@@ -28,11 +27,12 @@
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
 1 Mishra's Foundry (bro) 378
+1 Mithril Coat (hoc) 43
+1 Molecule Man (msc) 9
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 362
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41
-1 Reality Smasher (ogw) 7
 1 Reliquary Tower (sld) 7104
 1 Sensei's Divining Top (2x2) 398
 1 Shrine of the Forsaken Gods (m3c) 376
@@ -58,7 +58,6 @@
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372
 1 Void Winnower (sld) 2122
-1 Warping Wail (cmm) 812
 1 Wasteland (ema) 248
 10 Wastes (eoc) 191
 1 Wayfarer's Bauble (plst) 5DN-165
