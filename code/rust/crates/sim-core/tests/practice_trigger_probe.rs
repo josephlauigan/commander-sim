@@ -1009,6 +1009,7 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
+    "emiel: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "emiel: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "bontu: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
 ];
