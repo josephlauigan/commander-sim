@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/garth_doomsday.md`, registered 2026-12-14 (JD's design; the guide is PR #532). Commander: Garth One-Eye. Tiers t4 and t5 (JD's choice of the Bracket 4 tiers, 2026-12-14).
+**List:** `decklists/JD/garth_doomsday.md`, registered 2026-12-14 (JD's design; the guide is in PR #533). Commander: Garth One-Eye. Tiers t4 and t5 (JD's choice of the Bracket 4 tiers, 2026-12-14).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** tutors (17) find Necropotence and Doomsday; Doomsday builds a five-card pile; Necropotence draws it and sets life to exactly 1 at instant speed.

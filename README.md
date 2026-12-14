@@ -61,7 +61,7 @@ cardgen validate                                                                
 
 `commander-sim --help` lists every option (`code/rust/crates/sim-cli/src/args.rs`). The ones that matter most:
 
-- `--deck`: `thraximundar`, `emet_selch`, `tymna_esior`, `scion`, `ulamog`, `karn_reforged`, `emiel` or `bontu`.
+- `--deck`: `thraximundar`, `emet_selch`, `tymna_esior`, `scion`, `ulamog`, `karn_reforged`, `emiel`, `bontu` or `garth`.
 - `--pool`: `t0` to `t6`, or `all` (the deck's own tiers). Each deck plays only its own tiers (`code/data/my_decks.toml`);
   `--any-tier` lifts that, only when JD asks.
 - `--swap "Card Out=>Card In"`: repeat for several. Every swap run first does a preflight (`--no-preflight`,
@@ -101,7 +101,7 @@ the same opponents and draws.
 | scion | t5 |
 | tymna_esior | t5-t6 |
 | thraximundar, emet_selch | t3-t4 |
-| ulamog, karn_reforged, emiel, bontu | t4-t5 |
+| ulamog, karn_reforged, emiel, bontu, garth | t4-t5 |
 
 ## The realism loop
 
