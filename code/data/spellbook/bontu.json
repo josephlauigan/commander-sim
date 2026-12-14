@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-13",
+  "fetched": "2026-12-14",
   "deck": "bontu",
   "commanders": [
     "Bontu the Glorified"
   ],
-  "request_sha256": "eb52bafc5f62dfe322a738ca85b366101d5c395afac69fb2642b2ebc7d33e97b",
+  "request_sha256": "bda1da891921e2f8280966629f7f6f0a06c8662a350cc574c4bf0f03e8d1788b",
   "identity": "B",
   "included": [
     {
@@ -146,6 +146,34 @@
       "popularity": 83516
     },
     {
+      "id": "3966-5755",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 78966
+    },
+    {
       "id": "1580-2034-4871",
       "cards": [
         {
@@ -176,6 +204,34 @@
       "bracket": "E",
       "legal": true,
       "popularity": 68865
+    },
+    {
+      "id": "5755-6191",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 66791
     },
     {
       "id": "110-3966",
@@ -574,68 +630,6 @@
   ],
   "included_by_changing_commanders": [],
   "almost_included": [
-    {
-      "id": "3966-5755",
-      "cards": [
-        {
-          "name": "Exquisite Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 78966,
-      "missing": [
-        "Enduring Tenacity"
-      ]
-    },
-    {
-      "id": "5755-6191",
-      "cards": [
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Enduring Tenacity",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 66791,
-      "missing": [
-        "Enduring Tenacity"
-      ]
-    },
     {
       "id": "3966-4740",
       "cards": [
@@ -2642,6 +2636,35 @@
       "popularity": 6020,
       "missing": [
         "Epicure of Blood"
+      ]
+    },
+    {
+      "id": "1612-5755",
+      "cards": [
+        {
+          "name": "Shard of the Nightbringer",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Enduring Tenacity",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{B}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 5899,
+      "missing": [
+        "Shard of the Nightbringer"
       ]
     },
     {
