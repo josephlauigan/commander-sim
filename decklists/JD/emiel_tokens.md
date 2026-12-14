@@ -42,7 +42,7 @@ A Selesnya (green-white) Bracket 4 deck that wins by making more creatures and m
 - **Mirri, Weatherlight Duelist** ({1}{G}{W}, 3/2 first strike), in the 99: whenever she attacks, each opponent can't block with more than one creature, so the Craterhoof Behemoth or Overwhelming Stampede alpha strike meets one blocker per opponent. While she is tapped, no more than one creature can attack you each combat: a pillowfort against a race, not a kill.
   - **She must have been under your control since your turn began to attack,** so she is on the table a turn before the finish. Attacking taps her (no vigilance), and a 3/2 attacking alone can be blocked and killed; Elven Chorus is the other way to tap her.
   - **Seedborn Muse untaps her in each opponent's untap step,** so with Muse out the defensive half does nothing.
-  - **The deck gains life only from Black Panther,** so a lost race is answered by her defence, not by life.
+  - **The deck's only lifegain is Black Panther and Conclave Mentor's death trigger,** so a lost race is answered by her defence, not by life.
 
 ### The packages
 
@@ -126,7 +126,7 @@ Three loops with Emiel, a no-loop line with the finishers, and the fair game as 
 - ✅ **Keep:** two or three lands (or a land and a mana creature), a way to reach Emiel by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
 - ❌ **Ship:** only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
 - ⚠️ **{W}{W} for Emiel is the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Avacyn's Pilgrim, Paradise Druid, Hardbristle Bandit, Faeburrow Elder, The Mind Stone and Talisman of Unity make {W}. Keep a white source with a green dork. Elven Chorus makes every creature tap for {W}.
-- ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Black Panther.
+- ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Black Panther and Conclave Mentor's death trigger.
 
 ### What to tutor for
 
