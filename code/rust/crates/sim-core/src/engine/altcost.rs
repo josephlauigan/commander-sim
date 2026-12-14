@@ -52,10 +52,17 @@ pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// the spell it answers, if any (Disrupting Shoal needs its mana value).
 pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> bool {
     let Some(a) = slot(g, c) else { return false };
-    g.player(p).hand.contains(&c)
-        && (a.ok)(g, p, c, spell)
-        && (!g.cast_checks() || castable(g, p, c, "hand"))
-        && tax_payable(g, p, c)
+    // --- gycast P2c: a counterspell the graveyard lets p cast keeps its alternative cost, except under a flashback mark (which
+    // is itself the alternative cost)
+    let zone = if g.player(p).hand.contains(&c) {
+        "hand"
+    } else {
+        match crate::engine::gycast::counter_permission(g, p, c) {
+            Some(gp) if !crate::engine::gycast::counter_mana_only(&gp) => crate::engine::gycast::gyp_zone(&gp),
+            _ => return false,
+        }
+    };
+    (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && tax_payable(g, p, c)
 }
 
 /// cards' worth of value the alternative cost gives up (0 without a slot)

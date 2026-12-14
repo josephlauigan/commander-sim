@@ -24,6 +24,11 @@
 //!    Snapcaster Mage / Dralnu mark (`Player::fb_grant`) or Yawgmoth's Will. Lurrus, Noctis and Rona keep their hook options.
 //!  - `order_batch`: the owner of a Strip chooses which of the cards that reach the graveyard together goes on top.
 //!
+//! P2c adds the counterspells: a counterspell in the graveyard that one of those permissions (or Yawgmoth's Will, or a flashback
+//! mark) lets its controller cast is a counter the seat may cast in response (`counter_permission`, `gy_counters`; read by
+//! `stack::pick_counter_only`, cast by `stack::cast_counter_spell_with`). The card never leaves the graveyard before it is paid
+//! for, so Emet-Selch's {2}, and every other tax and reduction (`stack::counter_cost` prices a graveyard counterspell through the cost pipeline), apply as they do to every other graveyard cast.
+//!
 //! The same module prices the flashback and escape casts (`flashback_price`): a graveyard cast pays the alternative cost
 //! as the BASE of the pipeline (`cost_of_alt`), so Thalia's tax and Emet-Selch's reduction apply to it (CR 601.2f), where
 //! it used to be paid raw.
@@ -44,7 +49,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::tag::Tag;
 
-pub use crate::impls::gy_casters::{LURRUS, NOCTIS, RONA}; // the card names live with the card code
+pub use crate::impls::gy_casters::{EMET, LURRUS, NOCTIS, RONA}; // the card names live with the card code
 
 /// the AI's price for spending Lurrus's once-a-turn permission on a card it could cast later from the hand (PROVISIONAL)
 pub const LURRUS_SAVE_PEN: f64 = 0.3;
@@ -304,8 +309,12 @@ fn ai_discards(g: &Game, p: PlayerId, n: u32) -> Option<Vec<CardId>> {
 /// The AI casts c from its graveyard under way `w`: the X, the mana, the life and the discards (all of them or none are
 /// paid), then the cast. False, nothing paid, when it can't now
 pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
-    // (a card with its own AI path, a reanimation spell: `cast_card` has none for it, so it would be an enchantment that does nothing)
-    if crate::ai::brain::special(g, c) || !ways(g, p, c).contains(w) || !castable(g, p, c, "mgy") {
+    // (a card with its own AI path, a reanimation spell: `cast_card` has none for it, so it would be an enchantment that does nothing.
+    // An X drain is the exception: its effect is the card's own and its plan's graveyard twin casts it through here)
+    if (crate::ai::brain::special(g, c) && !g.db.get(c).tag(Tag::Xdrain))
+        || !ways(g, p, c).contains(w)
+        || !castable(g, p, c, "mgy")
+    {
         return Ok(false);
     }
     let Some(x) = ai_x(g, p, c, w) else { return Ok(false) };
@@ -621,4 +630,43 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
     gy.truncate(len - k);
     gy.extend(top_first);
     Ok(())
+}
+
+// ------------------------------------------------------------------ P2c: counterspells cast from a graveyard
+/// the permission under which p may cast counterspell c from the graveyard now: a way (Vohar, the Bösium Strip's top card,
+/// Emet-Selch's trigger resolving), a flashback mark (Snapcaster Mage, Dralnu, Flashback) or Yawgmoth's Will. Only an instant
+/// or a sorcery card (a creature with a counter ability, Mystic Snake, is not cast by any of them). None: no
+pub fn counter_permission(g: &Game, p: PlayerId, c: CardId) -> Option<Gyp> {
+    let d = g.db.get(c);
+    if !d.tag(Tag::Ctr) || !(d.instant || d.sorcery) {
+        return None;
+    }
+    // (GYC-L11: Mystic Confluence's three modes are chosen and run by the hand-cast code only; from a graveyard it is not cast
+    // as a counter by anyone, rather than running one of its modes)
+    if &*d.name == crate::human::confluence::NAME {
+        return None;
+    }
+    gyp(g, p, c)
+}
+
+/// a flashback mark pays the card's mana cost and nothing else (flashback is an alternative cost, CR 118.9a): no pitch, no
+/// Fierce Guardianship, no Daze. A permission to cast the card (a way, Yawgmoth's Will) leaves its own alternative costs open
+pub fn counter_mana_only(gp: &Gyp) -> bool {
+    matches!(gp, Gyp::Mark)
+}
+
+/// the counterspells p may cast from the graveyard now, each with its permission
+pub fn gy_counters(g: &Game, p: PlayerId) -> Vec<(CardId, Gyp)> {
+    let pl = g.player(p);
+    // (the cheap test first: `gyp` returns None for everything when no permission of any kind exists)
+    if g.gy_now.is_none() && pl.gy_grant.is_none() && pl.strip_turn.is_none() && pl.fb_grant.is_none() && !pl.yawg {
+        return vec![];
+    }
+    pl.gy.iter().filter_map(|&c| counter_permission(g, p, c).map(|gp| (c, gp))).collect()
+}
+
+/// is some player's Emet-Selch on the battlefield with its abilities on: a table where a life payment inside a cast starts a
+/// trigger (`stack::paying`)
+pub fn emet_at_table(g: &Game) -> bool {
+    g.players.iter().any(|pl| !sources(g, pl.id, EMET).is_empty())
 }

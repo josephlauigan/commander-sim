@@ -1158,14 +1158,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "ulamog: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    (
-        "emet_selch: Emet-Selch of the Third Seat",
-        "--- gycast-b: the opponent-life-loss graveyard-cast trigger is modelled (impls/gy_casters.rs emet_lose, its person prompt is asked as the trigger resolves, pinned by tests/practice_gycast.rs); the driven moments never make an opponent lose life with an instant or sorcery in the graveyard, so no prompt fires there. PROVISIONAL: not run; a NO LONGER FOUND line takes this row off",
-    ),
-    (
-        "emet_selch: Dralnu, Lich Lord",
-        "--- gycast-b: its {T} flashback grant is an ability (dralnu_options), not a trigger, and the person is offered it when an instant or sorcery card is in the graveyard; PROVISIONAL: not run, a NO LONGER FOUND line takes this row off",
-    ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
     ("bontu: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),

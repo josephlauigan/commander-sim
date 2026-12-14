@@ -675,9 +675,11 @@ fn flashback_keeps_its_existing_fixed_cost_instead_of_using_printed_cost() {
             g.player_mut(P).gy.push(c);
             let before = g.player(P).hand.len();
             let ok = brain::do_cast(&mut g, P, c, Some("gy")).unwrap();
-            // Deliberately checks the unchanged parse_cost(Fb) path, including its existing lack of reducers.
-            assert_eq!(ok, n >= 3);
-            assert_eq!(tapped(&g), if ok { 3 } else { 0 });
+            // The flashback cost ({2}{U}) is the card's fixed alternative cost, not its printed mana cost ({1}{U}); it is the base
+            // of the cost pipeline, so a reducer takes {1} off its generic part (CR 601.2f, gycast P2a: `flashback_price`).
+            let cost: u32 = if reducer { 2 } else { 3 };
+            assert_eq!(ok, n as u32 >= cost);
+            assert_eq!(tapped(&g), if ok { cost } else { 0 });
             assert_eq!(g.player(P).hand.len() - before, usize::from(ok));
         }
     }
