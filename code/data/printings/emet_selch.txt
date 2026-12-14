@@ -1,8 +1,6 @@
 1 Alpharael, Dreaming Acolyte (eoe) 212
-1 Altar of Dementia (tmp) 276
 1 Arcane Denial (all) 22a
 1 Arcane Signet (msc) 191
-1 Baleful Mastery (stx) 301
 1 Barad-dûr (ltr) 425
 1 Barrin, Master Wizard (usg) 63
 1 Bitter Triumph (soa) 26
@@ -13,7 +11,6 @@
 1 Braids's Frightful Return (dmu) 85
 1 Brainstorm (5ed) 76
 1 Cabal Coffers (mh2) 301
-1 Carrier Thrall (bfz) 106
 1 Command Tower (scd) 297
 1 Counterspell (sld) 7123
 1 Cut Down (dmu) 432
@@ -27,7 +24,6 @@
 1 Dismember (tsr) 322
 1 Dissection Practice (sos) 79
 1 Dralnu, Lich Lord (tsp) 237
-1 Drown in the Loch (sld) 1790
 1 Drowned Catacomb (trc) 525
 1 Ebony Charm (mir) 120
 1 Emet-Selch of the Third Seat (fic) 473
@@ -40,7 +36,7 @@
 1 Go for the Throat (fdc) 100
 1 Hazel's Nocturne (blb) 97
 1 Intuition (tmp) 70
-8 Island (3ed) 297
+7 Island (3ed) 297
 1 Lash of the Balrog (ltr) 408
 1 Leechridden Swamp (shm) 273
 1 Liliana the Repentant (fra) 305
@@ -54,7 +50,6 @@
 1 Ophiomancer (mh3) 276
 1 Path of Ancestry (fic) 411
 1 Polluted Delta (mh3) 224
-1 Propaganda (tmp) 80
 1 Read the Bones (dmc) 117
 1 Rewrite Regrets (fra) 62
 1 Ritual of the Machine (all) 59
@@ -68,7 +63,7 @@
 1 Sol Ring (slz) 356
 1 Stitcher's Supplier (fic) 287
 1 Sunken Hollow (trc) 564
-9 Swamp (3ed) 300
+10 Swamp (3ed) 300
 1 Swamp (mdd) 296
 1 Takenuma, Abandoned Mire (neo) 278
 1 Talisman of Dominance (mic) 164

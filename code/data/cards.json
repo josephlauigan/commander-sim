@@ -105087,6 +105087,100 @@
    "spell_prio": false
   },
   {
+   "name": "Professor Onyx",
+   "types": "P",
+   "generic": 4,
+   "pips": "BB",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "lose_life",
+       "n": 2,
+       "who": "each_opponent"
+      },
+      {
+       "do": "gain_life",
+       "n": 2,
+       "who": "you",
+       "per_opponent": false
+      }
+     ],
+     "event": "cast",
+     "who": "you",
+     "spell": "instant_or_sorcery",
+     "nth": null
+    },
+    {
+     "type": "loyalty",
+     "loyalty": 1,
+     "effects": [
+      {
+       "do": "lose_life",
+       "n": 1,
+       "who": "you"
+      }
+     ]
+    },
+    {
+     "type": "loyalty",
+     "loyalty": -3,
+     "effects": [
+      {
+       "do": "sacrifice",
+       "who": "each_opponent",
+       "filter": {
+        "type": "creature"
+       },
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "start_loyalty": "5",
+   "kws": [
+    "magecraft"
+   ],
+   "subtypes": [
+    "liliana"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "look at the top three cards of your library",
+    "put one of them into your hand and the rest into your graveyard",
+    "each opponent may discard a card",
+    "if they don't, they lose 3 life",
+    "repeat this process six more times"
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Proft, Sinister Mastermind",
    "types": "C",
    "generic": 2,
@@ -153887,6 +153981,55 @@
     "instant": false,
     "sorcery": false,
     "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Vision Skeins",
+   "types": "I",
+   "generic": 1,
+   "pips": "U",
+   "tags": {
+    "draw": "2"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "draw",
+       "n": 2,
+       "who": "each_player"
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
    },
    "phyrexian": "",
    "hybrid": [],
