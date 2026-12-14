@@ -1,15 +1,64 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-11",
+  "fetched": "2026-12-14",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "793d86e9127b4d9e053ce3a3837d3fbaea70fd2f7985ca66acbed90ce9b6b75a",
+  "request_sha256": "6f36816505d6de25b6fd1569300f35b250ef6d14ef172e70d6848ae9fefb9117",
   "identity": "WUB",
-  "included": [],
+  "included": [
+    {
+      "id": "2517-4608",
+      "cards": [
+        {
+          "name": "Starfield of Nyx",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least five enchantments.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1663
+    },
+    {
+      "id": "2517-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1613
+    }
+  ],
   "included_by_changing_commanders": [],
   "almost_included": [
     {
@@ -38,7 +87,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 379207,
+      "popularity": 380633,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -69,7 +118,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 80885,
+      "popularity": 81139,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -96,41 +145,9 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 57663,
+      "popularity": 57850,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "1561-3862",
-      "cards": [
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Near-infinite card draw for target opponent",
-        "Near-infinite damage",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has a library size which is larger than or equal to their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 48164,
-      "missing": [
-        "Peer into the Abyss"
       ]
     },
     {
@@ -164,7 +181,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 47335,
+      "popularity": 47452,
       "missing": [
         "Displacer Kitten"
       ]
@@ -193,7 +210,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38861,
+      "popularity": 38933,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -226,7 +243,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 27866,
+      "popularity": 27896,
       "missing": [
         "Displacer Kitten"
       ]
@@ -262,7 +279,7 @@
       "mana": "{1}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27805,
+      "popularity": 27866,
       "missing": [
         "Displacer Kitten"
       ]
@@ -291,7 +308,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 26734,
+      "popularity": 26833,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -327,7 +344,7 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17824,
+      "popularity": 17868,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -356,7 +373,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14091,
+      "popularity": 14105,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -388,7 +405,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13601,
+      "popularity": 13690,
       "missing": [
         "Walking Ballista"
       ]
@@ -418,7 +435,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12036,
+      "popularity": 12048,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -445,7 +462,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10402,
+      "popularity": 10459,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -472,7 +489,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10331,
+      "popularity": 10376,
       "missing": [
         "Master Transmuter"
       ]
@@ -501,7 +518,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10221,
+      "popularity": 10270,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -530,7 +547,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8354,
+      "popularity": 8376,
       "missing": [
         "Ad Nauseam"
       ]
@@ -559,7 +576,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8133,
+      "popularity": 8158,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -588,7 +605,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7969,
+      "popularity": 7996,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -620,7 +637,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7477,
+      "popularity": 7541,
       "missing": [
         "Mind Over Matter"
       ]
@@ -650,36 +667,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4948,
+      "popularity": 4957,
       "missing": [
         "Enchanted Evening"
-      ]
-    },
-    {
-      "id": "3605-5276",
-      "cards": [
-        {
-          "name": "Leonin Relic-Warder",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4348,
-      "missing": [
-        "Leonin Relic-Warder"
       ]
     },
     {
@@ -704,9 +694,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4335,
+      "popularity": 4362,
       "missing": [
         "Knowledge Pool"
+      ]
+    },
+    {
+      "id": "3605-5276",
+      "cards": [
+        {
+          "name": "Leonin Relic-Warder",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Dance of the Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4360,
+      "missing": [
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -731,7 +748,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3430,
+      "popularity": 3450,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -758,38 +775,9 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3364,
+      "popularity": 3371,
       "missing": [
         "Drafna, Founder of Lat-Nam"
-      ]
-    },
-    {
-      "id": "249-5141",
-      "cards": [
-        {
-          "name": "Zethi, Arcane Blademaster",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "E"
-          ]
-        }
-      ],
-      "results": [
-        "Your life total can't change during your opponents' turns"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{W} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2149,
-      "missing": [
-        "Zethi, Arcane Blademaster"
       ]
     },
     {
@@ -819,9 +807,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2147,
+      "popularity": 2159,
       "missing": [
         "Triskelion"
+      ]
+    },
+    {
+      "id": "249-5141",
+      "cards": [
+        {
+          "name": "Zethi, Arcane Blademaster",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Your life total can't change during your opponents' turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{W} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2154,
+      "missing": [
+        "Zethi, Arcane Blademaster"
       ]
     },
     {
@@ -846,7 +863,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2080,
+      "popularity": 2079,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -873,39 +890,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2011,
+      "popularity": 2016,
       "missing": [
         "Omen Machine"
       ]
     },
     {
-      "id": "3862-6804",
+      "id": "2517-2781",
       "cards": [
         {
-          "name": "Requiem Monolith",
+          "name": "Parallax Wave",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Orcish Bowmasters",
+          "name": "Felidar Guardian",
           "zones": [
-            "B"
+            "H"
           ]
         }
       ],
-      "results": [
-        "Infinite card draw for target opponent",
-        "Near-infinite +1/+1 counters on a creature token"
-      ],
+      "results": [],
       "requires": [],
-      "prerequisites": "An opponent controls an indestructible creature, or you have a way to give an opponent's creature indestructible.\nYou have a way to deal damage to the indestructible creature.",
-      "mana": "",
-      "bracket": "S",
+      "prerequisites": "At least one fade counter on Parallax Wave.",
+      "mana": "{3}{W}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1968,
+      "popularity": 1900,
       "missing": [
-        "Requiem Monolith"
+        "Felidar Guardian"
       ]
     },
     {
@@ -936,22 +950,22 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1716,
+      "popularity": 1709,
       "missing": [
         "Lumbering Battlement"
       ]
     },
     {
-      "id": "2517-4608",
+      "id": "1462-5299",
       "cards": [
         {
-          "name": "Starfield of Nyx",
+          "name": "Enchanted Evening",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Parallax Wave",
+          "name": "Opalescence",
           "zones": [
             "B"
           ]
@@ -959,13 +973,13 @@
       ],
       "results": [],
       "requires": [],
-      "prerequisites": "You control at least five enchantments.",
+      "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": "R",
       "legal": true,
-      "popularity": 1657,
+      "popularity": 1547,
       "missing": [
-        "Parallax Wave"
+        "Enchanted Evening"
       ]
     },
     {
@@ -992,7 +1006,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1516,
+      "popularity": 1533,
       "missing": [
         "Demonic Pact"
       ]
@@ -1021,7 +1035,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1492,
+      "popularity": 1507,
       "missing": [
         "Spellbinder"
       ]
@@ -1051,7 +1065,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1291,
+      "popularity": 1295,
       "missing": [
         "Palinchron"
       ]
@@ -1078,36 +1092,9 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1100,
+      "popularity": 1103,
       "missing": [
         "Meticulous Excavation"
-      ]
-    },
-    {
-      "id": "205-2963",
-      "cards": [
-        {
-          "name": "Azor, the Lawbringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teleportation Circle",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1045,
-      "missing": [
-        "Azor, the Lawbringer"
       ]
     },
     {
@@ -1140,40 +1127,9 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 969,
+      "popularity": 973,
       "missing": [
         "Lethal Vapors"
-      ]
-    },
-    {
-      "id": "2677-3862",
-      "cards": [
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flumph",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite +1/+1 counters on certain creatures",
-        "Near-infinite card draw for target opponent"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Flumph indestructible.\nYou have a way to deal damage to Flumph.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 811,
-      "missing": [
-        "Flumph"
       ]
     },
     {
@@ -1198,7 +1154,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 801,
+      "popularity": 808,
       "missing": [
         "Balancing Act"
       ]
@@ -1227,9 +1183,36 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 695,
+      "popularity": 691,
       "missing": [
         "Second Chance"
+      ]
+    },
+    {
+      "id": "5095-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Out of Time",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{W}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 630,
+      "missing": [
+        "Out of Time"
       ]
     },
     {
@@ -1262,6 +1245,68 @@
       ]
     },
     {
+      "id": "1917-5299",
+      "cards": [
+        {
+          "name": "Touch the Spirit Realm",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 505,
+      "missing": [
+        "Touch the Spirit Realm"
+      ]
+    },
+    {
+      "id": "1462-2517-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enchanted Evening",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Exile all permanents opponents control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 433,
+      "missing": [
+        "Enchanted Evening"
+      ]
+    },
+    {
       "id": "2529-3363",
       "cards": [
         {
@@ -1283,36 +1328,9 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 387,
+      "popularity": 391,
       "missing": [
         "Vedalken Mastermind"
-      ]
-    },
-    {
-      "id": "3363-8187",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Essence Reliquary",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 357,
-      "missing": [
-        "Essence Reliquary"
       ]
     },
     {
@@ -1339,9 +1357,63 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 349,
+      "popularity": 377,
       "missing": [
         "Kobayashi Maru Scenario"
+      ]
+    },
+    {
+      "id": "3363-8187",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Essence Reliquary",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 358,
+      "missing": [
+        "Essence Reliquary"
+      ]
+    },
+    {
+      "id": "2902-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Journey to Nowhere",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 342,
+      "missing": [
+        "Journey to Nowhere"
       ]
     },
     {
@@ -1366,7 +1438,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 335,
+      "popularity": 337,
       "missing": [
         "Umbilicus"
       ]
@@ -1393,7 +1465,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 311,
+      "popularity": 314,
       "missing": [
         "Blood Clock"
       ]
@@ -1453,6 +1525,36 @@
       ]
     },
     {
+      "id": "703-2517",
+      "cards": [
+        {
+          "name": "Astral Dragon",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature copies of all noncreature permanents",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{U}{U}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 127,
+      "missing": [
+        "Astral Dragon"
+      ]
+    },
+    {
       "id": "3363-4782",
       "cards": [
         {
@@ -1474,36 +1576,9 @@
       "mana": "{6} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 122,
+      "popularity": 121,
       "missing": [
         "Heidar, Rimewind Master"
-      ]
-    },
-    {
-      "id": "3363-8186",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Esperzoa",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 105,
-      "missing": [
-        "Esperzoa"
       ]
     },
     {
@@ -1528,9 +1603,36 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 103,
+      "popularity": 105,
       "missing": [
         "Tradewind Rider"
+      ]
+    },
+    {
+      "id": "3363-8186",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Esperzoa",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 103,
+      "missing": [
+        "Esperzoa"
       ]
     },
     {
@@ -1561,6 +1663,35 @@
       ]
     },
     {
+      "id": "2413-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Day of the Dragons",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Draw the game"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U}{U}{U}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 65,
+      "missing": [
+        "Day of the Dragons"
+      ]
+    },
+    {
       "id": "2413-4608",
       "cards": [
         {
@@ -1587,6 +1718,39 @@
       "popularity": 63,
       "missing": [
         "Day of the Dragons"
+      ]
+    },
+    {
+      "id": "2517-3928-5299",
+      "cards": [
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Skybind",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "At least one fade counter on Parallax Wave.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 60,
+      "missing": [
+        "Skybind"
       ]
     },
     {
@@ -1776,79 +1940,6 @@
       "popularity": 10,
       "missing": [
         "Salvage Scuttler"
-      ]
-    },
-    {
-      "id": "700-2770-3862",
-      "cards": [
-        {
-          "name": "Body of Knowledge",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Donate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game",
-        "Infinite card draw for target opponent",
-        "Near-infinite +1/+1 counters on a creature token"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has two or more cards in hand. You have a way to deal nonlethal damage to Body of Knowledge after it is donated to an opponent.",
-      "mana": "{2}{U}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 7,
-      "missing": [
-        "Body of Knowledge"
-      ]
-    },
-    {
-      "id": "2770-3862-8412",
-      "cards": [
-        {
-          "name": "Orcish Bowmasters",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Donate",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Ruric Thar, Biomagus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw for target opponent",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 0,
-      "missing": [
-        "Ruric Thar, Biomagus"
       ]
     }
   ]
