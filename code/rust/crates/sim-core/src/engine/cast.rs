@@ -390,7 +390,8 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
     let mut spent = gn + pips.chars().count() as u32;
-    let mut colored = !pips.is_empty()
+    // a {C} pip is paid with colourless mana only (E3a): it is no coloured mana, a coloured pip is
+    let mut colored = pips.chars().any(|ch| ch != 'C')
         || (gn > 0 && "WUBRG".chars().any(|ch| crate::engine::mana::can_pay_spell(g, p, c, 0, &ch.to_string(), false)));
     if crate::engine::altcost::slot(g, c).is_some() && !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
         (spent, colored) = (0, false);

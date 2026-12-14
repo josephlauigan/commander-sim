@@ -123,6 +123,11 @@ pub enum Restr {
     CreatureType(Sym),
     /// only to cast a creature spell (Herd Heirloom: "spend this mana only to cast a creature spell")
     CreatureSpell,
+    /// only to cast a colourless Eldrazi spell (a colourless spell with the Eldrazi type, or a changeling): Eldrazi Temple's
+    /// {C}{C}. A person may also spend it on an activated ability of a colourless Eldrazi (`human::mana::ManaPool::eldrazi`)
+    ColorlessEldrazi,
+    /// only to cast a colourless spell (artifacts included, lands never): Shrine of the Forsaken Gods' {C}{C}
+    ColorlessSpell,
 }
 
 /// How long a mana object stays in the pool.

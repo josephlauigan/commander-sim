@@ -221,8 +221,11 @@ fn list_has_exactly_six_game_changers_and_34_lands_plus_one_mdfc() {
 #[test]
 fn every_plan_reference_is_in_the_live_list_and_no_x_creature_is_wished_for() {
     let loaded = plan_data::load("emiel", include_str!("../../../../data/plans/emiel.toml")).unwrap();
-    assert!(loaded.lines.is_empty());
+    assert!(!loaded.lines.is_empty());
     let d = deck("emiel");
+    for name in plan_data::named_cards(&loaded) {
+        assert!(d.cards.contains(&name), "plan reference: {name}");
+    }
     let text: toml::Value = toml::from_str(include_str!("../../../../data/plans/emiel.toml")).unwrap();
     for kind in ["wish", "prio"] {
         for row in text[kind].as_array().unwrap() {
@@ -231,10 +234,15 @@ fn every_plan_reference_is_in_the_live_list_and_no_x_creature_is_wished_for() {
             }
         }
     }
-    for row in &loaded.plan.wish {
-        for n in &row.cards {
-            assert!(!matches!(n.as_str(), "Genesis Hydra" | "Wildwood Scourge"));
-        }
+    // Both explicit wishes and line pieces feed the derived tutor list.
+    for n in loaded
+        .plan
+        .wish
+        .iter()
+        .flat_map(|row| &row.cards)
+        .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten()))
+    {
+        assert!(!matches!(n.as_str(), "Genesis Hydra" | "Wildwood Scourge"), "tutor target: {n}");
     }
 }
 

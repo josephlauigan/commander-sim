@@ -376,7 +376,7 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
 fn forge_top(g: &Game, p: PlayerId) -> Option<CardId> {
     let top = *g.player(p).library.last()?;
     let d = g.db.get(top);
-    (!d.land && (d.types.has(Types::ARTIFACT) || d.pips.is_empty())).then_some(top)
+    (!d.land && (d.types.has(Types::ARTIFACT) || crate::impls::colourless::colourless_spell(d))).then_some(top)
 }
 
 /// the card p may cast from the top of the library right now: a Mystic Forge is up, and the top card is an artifact or

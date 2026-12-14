@@ -145,6 +145,7 @@ Titania, Protector of Argoth | pending 2a-5: ["when titania enters"]
 Touch the Spirit Realm | pending 2a-5: ["when this enchantment enters"]
 Treebeard, Gracious Host | pending 2a-5: ["whenever you gain life"]
 Ulamog, the Infinite Gyre | not a choice on push: its cast trigger is self_cast, not a queued hook: it chooses its target as it goes on the stack through stack::target_window_card; the one queued hook is annihilator, which has no target
+Ulamog, the Ceaseless Hunger | not a choice on push: its cast trigger is self_cast, not a queued hook: it chooses its targets as it goes on the stack through stack::target_window_card; the one queued hook is the attack trigger, which has no target
 Vault Plunderer | pending 2a-5: ["when this creature enters"]
 Vibrance | pending 2a-5: ["when this creature enters"]
 Vision, Synthezoid Avenger | pending 2a-5: ["whenever a player casts a spell"]
