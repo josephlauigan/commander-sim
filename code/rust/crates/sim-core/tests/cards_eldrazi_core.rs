@@ -1161,3 +1161,24 @@ fn a_look_ahead_counter_leaves_other_pending_triggers_to_the_end_of_the_stack() 
     assert_eq!(EXILED_AT_FIRST_DRAW.load(Ordering::Relaxed), 0, "Harmonize drew first: {:?}", g.log);
     assert!(!on(&g, elves), "the pending trigger resolves at the end of the settled stack");
 }
+
+// ---------------------------------------------------------------------- Glaring Fleshraker
+/// Glaring Fleshraker has no enters clause: its Eldrazi Spawn comes when you cast a colorless spell (not modelled), so
+/// putting it onto the battlefield makes no token. The generic tok/tokp tags once read that sentence as an
+/// enters-with-a-token clause.
+#[test]
+fn glaring_fleshraker_makes_no_tokens_as_it_enters() {
+    let mut g = tbl();
+    let before = g.player(P0).perms.len();
+    let f = perm(&mut g, P0, "Glaring Fleshraker");
+    assert!(on(&g, f) && !g.perm(f).token);
+    assert_eq!(g.player(P0).perms.len(), before + 1, "only Glaring Fleshraker entered");
+    assert!(
+        g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)),
+        "no creature token was made"
+    );
+    // With the old tok tag the stray token was a 0/0 that died at once, leaving the permanent count unchanged: the
+    // death is what shows it.
+    assert!(g.player(P0).creature_died.is_none(), "no stray token died as it was made");
+    assert_eq!(g.died_count.1, 0, "no creature died as Glaring Fleshraker entered");
+}
