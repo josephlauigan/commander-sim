@@ -19,6 +19,7 @@ const ARTISAN_ASK: &str = "Artisan of Kozilek: return which creature card from y
 
 fn tbl() -> Game {
     let mut g = table(&["ulamog", "kefka", "seph", "sauron"]);
+    set_commander(&mut g, P0, ULAMOG); // the ulamog deck's own commander is Molecule Man since 2026-12-14
     g.log = Some(vec![]);
     g
 }
@@ -267,6 +268,7 @@ fn countered(g: &mut Game, name: &str, from: &'static str) -> bool {
 
 fn counter_table() -> Game {
     let mut g = table(&["tymna_esior", "ulamog", "seph", "kefka"]);
+    set_commander(&mut g, P1, ULAMOG); // the ulamog deck's own commander is Molecule Man since 2026-12-14
     g.log = Some(vec![]);
     g.active = Some(P1);
     hand(&mut g, P0, &["Force of Will", "Brainstorm"]);
