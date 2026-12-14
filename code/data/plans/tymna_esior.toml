@@ -113,7 +113,7 @@ value = 74
 
 # The independent midrange package: cast on curve, the plan needs no graveyard for it.
 [[prio]]
-cards = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude"]
+cards = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Solitude"]
 value = 72
 
 [[prio]]
@@ -133,14 +133,14 @@ tutors = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tuto
 engines = ["The One Ring", "Mystic Remora"]
 enchantments = ["Attunement", "Cemetery Tampering", "Court of Cunning", "Court of Grace", "Dance of the Dead", "Doomwake Giant",
     "Elspeth Conquers Death", "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
-    "Opalescence", "Overlord of the Balemurk", "Overlord of the Floodpits", "Parallax Wave",
+    "Opalescence", "Overlord of the Floodpits", "Parallax Wave",
     "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Three Blind Mice",
-    "Teleportation Circle", "Tymaret Calls the Dead", "Underworld Coinsmith"]
-pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Orcish Bowmasters", "Solitude", "Archangel of Thune",
+    "Tymaret Calls the Dead", "Underworld Coinsmith"]
+pieces = ["Restoration Angel", "Skyclave Apparition", "Baleful Strix", "Solitude", "Archangel of Thune",
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
-    "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion", "Teleportation Circle"]
+    "Overlord of the Floodpits", "Enduring Innocence", "Spirited Companion"]
 # the two cards the Replenish line returns (read only by `gy:finish` in that row; the keep rule does not use it)
 finish = ["Test of Endurance", "Illusions of Grandeur"]
 
