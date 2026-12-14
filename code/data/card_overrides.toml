@@ -11047,3 +11047,8 @@ note = "When you cast this spell, exile two target permanents (eldrazi_cast::hun
 pool_remove_tags = ["tok", "tokp"] # the tok tags read the cast trigger's Eldrazi Spawn sentence as an enters clause and made one generic token as it entered; the card has no enters clause
 status = "Partial"
 note = "2/2 body only: no token as it enters; both triggers are not modelled: the Eldrazi Spawn token (0/1, sacrifice for {C}) it makes whenever you cast a colorless spell, and the 1 damage to each opponent whenever another colorless creature you control enters"
+# --- imotekh-tok-fix-2026-12-14
+["Imotekh the Stormlord"]
+pool_remove_tags = ["tok", "tokp"] # the tok tags read the Phaeron sentence as an enters clause and made two 2/2 Necron Warriors as it entered; the card has no enters clause
+status = "Partial"
+note = "3/3 body only: no tokens as it enters; Phaeron (two 2/2 Necron Warrior artifact tokens when artifact cards leave your graveyard) and Grand Strategist (+2/+2 and menace to another artifact creature at the beginning of combat) are not modelled"
