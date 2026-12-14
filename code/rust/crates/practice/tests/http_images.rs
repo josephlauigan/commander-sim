@@ -68,9 +68,9 @@ fn test_cards_tokens_and_progress() {
     // your deck's own printings (data/printings/emet_selch.txt): every copy by set and collector number
     let own = img["printed"]["emet_selch"].as_object().expect("Emet-Selch's printings");
     let swamps = own["Swamp"].as_array().expect("Swamp copies");
-    assert_eq!(swamps.len(), 10); // 9 Swamp (3ed 300) and 1 Swamp (mdd 296), in the file's order
+    assert_eq!(swamps.len(), 11); // 10 Swamp (3ed 300) and 1 Swamp (mdd 296), in the file's order (the 2026-12-13 list has one more Swamp)
     assert!(swamps[0][0].as_str().unwrap().starts_with("print-3ed-"), "{swamps:?}");
-    assert!(swamps[9][0].as_str().unwrap().starts_with("print-mdd-"), "{swamps:?}");
+    assert!(swamps[10][0].as_str().unwrap().starts_with("print-mdd-"), "{swamps:?}");
     let f = own["Arcane Signet"][0][0].as_str().unwrap();
     assert_eq!(c.get(&format!("/images/{f}")).status, 200);
     c.quit();

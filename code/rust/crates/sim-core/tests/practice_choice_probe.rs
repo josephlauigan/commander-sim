@@ -276,7 +276,6 @@ const TO_FIX: &[&str] = &[
     "ulamog: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the karn_reforged copy listed under FALSE_ALARMS (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "karn_reforged: Talon Gates of Madara", // gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
-    "emet_selch: Drown in the Loch", // Unmodeled since the 2026-12-07 override: the card has no effect, so no mode or target is asked of a person until its engine work (CM-drown).
     "scion: Temple of the Dragon Queen", // the reveal and color choices are not offered as it enters.
 ];
 

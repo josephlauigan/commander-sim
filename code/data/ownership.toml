@@ -223,6 +223,7 @@ missing = []
 
 [deck.emet_selch]
 confirmed = "2026-12-11"
+# 2026-12-13 (JD): six pairs, a spells-engine package (list change only, not simulated). Out: Altar of Dementia, Baleful Mastery and Drown in the Loch (all `proxy`; no deck now, no spare record), Propaganda and Carrier Thrall (both `have`, his copies; they leave no deck and no spare record) and a basic Island (basics are never recorded). In, all `proxy`, PROVISIONAL (JD has not said whether he owns them; move to `have` if he does): Sheoldred, the Apocalypse and Gray Merchant of Asphodel (`have` in the Bontu deck, one copy each, so not free; the 2026-12-05 Sheoldred rebuild also freed a Fate Unraveler and a second Gray Merchant as `have`, but no record of them exists now: JD to say what he still owns), Fate Unraveler, Professor Onyx and Vision Skeins (no record anywhere). A basic Swamp comes in for the Island. Yawgmoth's Will stays here (`have`, one copy); it moves to no other deck.
 have = [
   "Alpharael, Dreaming Acolyte",
   "Arcane Denial",
@@ -235,7 +236,6 @@ have = [
   "Bolas's Citadel",
   "Braids's Frightful Return",
   "Brainstorm",
-  "Carrier Thrall",
   { card = "Command Tower", copies = 5 },
   "Cut Down",
   "Damnation",
@@ -262,7 +262,6 @@ have = [
   "Night's Whisper",
   "Ophiomancer",
   { card = "Path of Ancestry", copies = 4 },
-  "Propaganda",
   "Read the Bones",
   "Rewrite Regrets",
   "Ritual of the Machine",
@@ -285,15 +284,14 @@ have = [
 ]
 # 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
 proxy = [
-  "Altar of Dementia",
-  "Baleful Mastery",
   "Bösium Strip",
   "Cabal Coffers",
   "Counterspell",
-  "Drown in the Loch",
   "Drowned Catacomb",
   "Ebony Charm",
+  "Fate Unraveler",
   "Go for the Throat",
+  "Gray Merchant of Asphodel",
   "Hazel's Nocturne",
   "Intuition",
   "Leechridden Swamp",
@@ -302,12 +300,15 @@ proxy = [
   "Morphic Pool",
   "Ob Nixilis, the Hate-Twisted",
   "Polluted Delta",
+  "Professor Onyx",
   "Scalding Tarn",
+  "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
   "Takenuma, Abandoned Mire",
   "Toxic Deluge",
   "Underworld Dreams",
+  "Vision Skeins",
   "Vohar, Vodalian Desecrator",
 ]
 missing = []

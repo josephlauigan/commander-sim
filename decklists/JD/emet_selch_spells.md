@@ -1,6 +1,6 @@
 # Emet-Selch — Dimir Spells Engine
 
-A Dimir (blue-black) engine that casts its 39 instants and sorceries a second time from the graveyard.
+A Dimir (blue-black) engine that casts its 38 instants and sorceries a second time from the graveyard.
 
 ---
 
@@ -11,15 +11,15 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
 > - **The engine:** spells cast from your graveyard cost {2} less, and whenever an opponent loses life Emet-Selch lets you cast
 >   an instant or sorcery from the graveyard (once each turn, exiled afterwards). He is in the command zone, so the bottleneck
 >   is never finding him. It is **ammunition in the graveyard** and **a life-loss event on every turn**.
-> - **Life loss:** Underworld Dreams, Ob Nixilis, Rona, Vohar, Leechridden Swamp, cheap drain spells, Exsanguinate, Torment of
->   Hailfire.
+> - **Life loss:** Underworld Dreams, Ob Nixilis, Sheoldred, Fate Unraveler, Rona, Professor Onyx, Vohar, Leechridden Swamp,
+>   cheap drain spells, Exsanguinate, Gray Merchant of Asphodel, Torment of Hailfire.
 > - **Ammunition:** Brainstorm, Fact or Fiction, Intuition, Forbidden Alchemy, Unmarked Grave, Alpharael, and the millers
 >   (Liliana the Repentant, Stitcher's Supplier, Dark Matter Manipulator).
 > - **Extra casts:** Snapcaster Mage, Dralnu, Bösium Strip, Vohar's sacrifice, Yawgmoth's Will. Every route exiles the card, so each
 >   instant or sorcery gets one graveyard cast.
-> - **Wins:** the drain itself (Rona and Underworld Dreams; a big Exsanguinate or Torment of Hailfire), a Yawgmoth's Will turn,
+> - **Wins:** the drain itself (Rona, Underworld Dreams, Sheoldred; a big Exsanguinate, Gray Merchant of Asphodel or Torment of Hailfire), a Yawgmoth's Will turn,
 >   and repeated sweepers that clear the way for Sauron, Sephiroth and Emet-Selch.
-> - **Not a sacrifice deck.** The fodder (Ophiomancer, Carrier Thrall, Woe Strider, Altar of Dementia, Skullclamp) pays for
+> - **Not a sacrifice deck.** The fodder (Ophiomancer, Woe Strider, Skullclamp) pays for
 >   sacrifice cards, switches off Liliana's mill and feeds Skullclamp. Nothing pays out on a death.
 > - ⚠️ **Weak to:**
 >   - graveyard hate and exile effects;
@@ -37,8 +37,8 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
 **Emet-Selch of the Third Seat** ({2}{U}{B}, 3/4, Legendary Creature, Elder Wizard). *Spells you cast from your graveyard cost {2} less to cast. Whenever one or more opponents lose life, you may cast target instant or sorcery card from your graveyard. If that spell would be put into your graveyard, exile it instead. Do this only once each turn.*
 
 - **Any life an opponent loses is a recast**, on any player's turn: damage, drain or payment.
-  - Sources: Underworld Dreams and Ob Nixilis (each card they draw is 1 damage, their draw step included), Rona, Vohar's
-    loot, Leechridden Swamp, Dissection Practice, Ebony Charm, Misery Charm, Hazel's Nocturne, Exsanguinate, Sign in Blood
+  - Sources: Underworld Dreams, Ob Nixilis, Sheoldred and Fate Unraveler (each card they draw is 1 or 2 damage or life lost,
+    their draw step included), Rona, Professor Onyx, Vohar's loot, Leechridden Swamp, Gray Merchant of Asphodel, Dissection Practice, Ebony Charm, Misery Charm, Hazel's Nocturne, Exsanguinate, Sign in Blood
     aimed at an opponent, Braids's Frightful Return III, Torment of Hailfire when they take the loss, and combat damage
     from Emet-Selch, Rona, Sauron and Sephiroth.
   - The spell is cast as the trigger resolves, so a sorcery goes at instant speed (Damnation or Toxic Deluge on an
@@ -48,21 +48,20 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
   - All costs still apply: Ritual of the Machine needs a creature to sacrifice and a nonartifact, nonblack target, Bitter
     Triumph a discard or 3 life, a counterspell a spell to target.
 - **Once each turn, so spread the life loss.** A second drain in the same turn adds life loss and nothing else. A full round
-  at a four-player table is four recasts. Reliable on an opponent's turn: Underworld Dreams or Ob Nixilis at their draw step,
+  at a four-player table is four recasts. Reliable on an opponent's turn: Underworld Dreams, Ob Nixilis, Sheoldred or Fate Unraveler at their draw step,
   Leechridden Swamp at their end step, an instant drain with {B} open. Keep one ready before you pass.
 - **The {2} discount removes generic mana only**, on every graveyard route (his trigger, Snapcaster Mage, Dralnu, Bösium Strip,
   Vohar, Yawgmoth's Will, flashback, escape), and on creatures too. Costs from the graveyard:
   - {B}: Toxic Deluge, Go for the Throat, Feed the Swarm, Night's Whisper, Read the Bones, Bitter Triumph, Unmarked Grave,
     Victimize, Yawgmoth's Will, Bloodchief's Thirst
   - {B}{B}: Damnation, Extinguish the Light
-  - {U}: Intuition, Forbidden Alchemy, Arcane Denial. {1}{U}: Fact or Fiction. {U}{U}: Mindbreak Trap, Counterspell.
+  - {U}: Intuition, Forbidden Alchemy, Arcane Denial, Vision Skeins. {1}{U}: Fact or Fiction. {U}{U}: Mindbreak Trap, Counterspell.
   - {1}{B}: Rewrite Regrets, Hazel's Nocturne. {B/P}{B/P}: Dismember.
-  - Baleful Mastery: {B} through its alternative cost (the opponent draws), {1}{B} at full price.
   - X counts as generic: Exsanguinate and Torment of Hailfire cost X-2 plus {B}{B}, never less than {B}{B}.
-  - No generic mana, no discount: Dark Ritual, Cut Down, Fatal Push, Unearth, the one-mana drains, Sign in Blood and Drown
-    in the Loch cost what they did.
+  - No generic mana, no discount: Dark Ritual, Cut Down, Fatal Push, Unearth, the one-mana drains and Sign in Blood cost
+    what they did.
   - Rona from the graveyard (discard two cards) costs {U}{B}{B}; Woe Strider's escape {1}{B}{B} plus four graveyard cards.
-- **He scales with instants and sorceries:** 21 instants and 18 sorceries, every one ammunition. Cast a spell from hand when it
+- **He scales with instants and sorceries:** 20 instants and 18 sorceries, every one ammunition. Cast a spell from hand when it
   does its job there; it waits in the graveyard for his recast. Intuition, Fact or Fiction, Forbidden Alchemy and Unmarked
   Grave bin ammunition without casting it, so his recast is a free extra copy. Best recasts are cheap ones that do a job
   again: Toxic Deluge, Damnation, Yawgmoth's Will, Night's Whisper, Intuition, a big Exsanguinate.
@@ -75,18 +74,26 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
 
 ### The packages
 
-65 noncommander spells (14 creatures, 3 enchantments, 18 sorceries, 21 instants, 1 planeswalker, 8 artifacts) and 34 lands.
+65 noncommander spells (16 creatures, 2 enchantments, 18 sorceries, 20 instants, 2 planeswalkers, 7 artifacts) and 34 lands.
 
-- **Life-loss enablers (5): Underworld Dreams, Ob Nixilis, Rona, Vohar, Leechridden Swamp.** They drain without a graveyard
-  spell, on any turn.
+- **Life-loss enablers (8): Underworld Dreams, Ob Nixilis, Sheoldred, Fate Unraveler, Rona, Professor Onyx, Vohar, Leechridden
+  Swamp.** They drain without a graveyard spell, on any turn.
   - **Underworld Dreams** ({B}{B}{B}): 1 damage whenever an opponent draws. Their draw step is a recast before they act, and
-    every extra card (Arcane Denial, Baleful Mastery's alternative cost, Ob Nixilis's -2, Rhystic Study) is another point.
+    every extra card (Arcane Denial, Vision Skeins, Ob Nixilis's -2, Rhystic Study) is another point.
   - **Ob Nixilis, the Hate-Twisted** ({3}{B}{B}, loyalty 5): the same trigger; -2: destroy a creature, its controller draws
-    two. On an opponent's creature it is removal plus 2 damage; on your Snake, Goat or Carrier Thrall it is two cards.
+    two. On an opponent's creature it is removal plus 2 damage; on your Snake or Goat it is two cards.
+  - **Sheoldred, the Apocalypse** ({2}{B}{B}, 4/5 deathtouch): an opponent loses 2 life for each card they draw, and you gain 2
+    for each card you draw. Their draw step is a recast, and each extra draw (Vision Skeins, Ob Nixilis's -2, Rhystic Study) is
+    another 2.
+  - **Fate Unraveler** ({3}{B}, 3/4 enchantment creature): 1 damage to an opponent for each card they draw, the same trigger
+    as Underworld Dreams on a body.
   - **Rona, Sheoldred's Faithful** ({1}{U}{B}{B}, 3/4): each instant or sorcery you cast, from hand or graveyard, makes each
     opponent lose 1. Castable from the graveyard by discarding two cards (the discards can be ammunition). Her trigger
     resolves first, so to recast Exsanguinate with Emet-Selch, decline the cast Rona's trigger offers: only a cast uses up
     the once.
+  - **Professor Onyx** ({4}{B}{B}, loyalty 5): magecraft, each instant or sorcery you cast or copy, from hand or graveyard,
+    makes each opponent lose 2 and you gain 2. +1: lose 1 life, look at the top three, one to hand and two to the graveyard
+    (ammunition). -3: each opponent sacrifices the creature with the greatest power.
   - **Vohar, Vodalian Desecrator** ({U}{B}, 1/2): {T}: draw, then discard; if it was an instant or sorcery, each opponent
     loses 1 and you gain 1, at instant speed. A recast every turn, and it bins ammunition. {2}, sacrifice: cast one instant
     or sorcery from the graveyard this turn (sorcery speed).
@@ -99,19 +106,26 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
   - **Ebony Charm** ({B}): lose 1/gain 1, or exile up to three cards from a graveyard.
   - **Misery Charm** ({B}): kill a Cleric, return a Cleric card (Alpharael is the deck's Cleric), or a player loses 2.
   - **Hazel's Nocturne** ({3}{B}): up to two creature cards to hand, each opponent loses 2 and you gain 2.
-- **Big drains (2): Exsanguinate, Torment of Hailfire.**
+- **Big drains (3): Exsanguinate, Gray Merchant of Asphodel, Torment of Hailfire.**
   - **Exsanguinate** ({X}{B}{B}): each opponent loses X, you gain that much. Always a trigger for X of 1 or more, and its own
     trigger can target it: X = 4 for six mana, then {2}{B}{B} for the second cast is 8 from each opponent for ten mana, and
     you gain 24 at a three-opponent table. The kill, not a starter.
+  - **Gray Merchant of Asphodel** ({3}{B}{B}, 2/4): when it enters, each opponent loses X life, where X is your devotion to black
+    (each {B} in the mana costs of permanents you control), and you gain that much. It is a drain on a body, so it is a
+    recast and a second drain when it returns: Victimize, Rewrite Regrets, Liliana's exhaust, Sauron's copy, or
+    Yawgmoth's Will from the graveyard.
   - **Torment of Hailfire** ({X}{B}{B}): X times, each opponent loses 3 unless they sacrifice a nonland permanent or discard.
     A punisher: it strips hand and board when it does not take life, and finishes a table with empty hands.
-- **Card flow and the graveyard (12): Brainstorm, Night's Whisper, Sign in Blood, Read the Bones, Fact or Fiction,
-  Intuition, Forbidden Alchemy, Liliana the Repentant, Stitcher's Supplier, Dark Matter Manipulator, Unmarked Grave,
-  Alpharael.**
+- **Card flow and the graveyard (13): Brainstorm, Night's Whisper, Sign in Blood, Read the Bones, Vision Skeins, Fact or
+  Fiction, Intuition, Forbidden Alchemy, Liliana the Repentant, Stitcher's Supplier, Dark Matter Manipulator, Unmarked
+  Grave, Alpharael.**
   - **Brainstorm** ({U}): draw three, put two back; the cheapest way to find the engine. Vohar's or Alpharael's discards put
     those two into the graveyard instead of on top.
   - **Night's Whisper** ({1}{B}): draw two, lose 2. **Sign in Blood** ({B}{B}): draw two, lose 2; aimed at an opponent it is a
     recast plus 2 damage under Underworld Dreams or Ob Nixilis. **Read the Bones** ({2}{B}): scry 2, draw two, lose 2.
+  - **Vision Skeins** ({1}{U} instant): each player draws two cards. It gives every opponent two cards, so cast it with a
+    punisher out (Underworld Dreams 2, Fate Unraveler 2 or Sheoldred 4 from each opponent, and Sheoldred gains you 4), or
+    when the table needs the cards less than you do.
   - **Fact or Fiction** ({3}{U}): reveal five, an opponent splits them; every instant or sorcery in the pile you do not take
     is ammunition.
   - **Intuition** ({2}{U}, Game Changer): find three, they pick one for your hand, two go to the graveyard. Name three
@@ -123,14 +137,13 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
     graveyard) are the bulk fillers. Every instant and sorcery is nonlegendary, and Emet-Selch can cast Unmarked Grave from
     the graveyard for {B} to bin the next.
   - **Alpharael, Dreaming Acolyte** ({1}{U}{B}, 2/3 Cleric): draw two, then discard two unless you discard an artifact (the
-    deck has 8); deathtouch on your turn. Discard the instants and sorceries you want recast. Misery Charm returns it.
-- **Removal and answers (16): Cut Down, Bloodchief's Thirst, Go for the Throat, Baleful Mastery, Dismember, Feed the Swarm, Fatal Push, Extinguish
-  the Light, Bitter Triumph, Lash of the Balrog, Ritual of the Machine, Drown in the Loch, Arcane Denial, Counterspell,
-  Mindbreak Trap, Deadly Dispute.** All are ammunition; cheap removal costs {B} or less from the graveyard.
+    deck has 7); deathtouch on your turn. Discard the instants and sorceries you want recast. Misery Charm returns it.
+- **Removal and answers (14): Cut Down, Bloodchief's Thirst, Go for the Throat, Dismember, Feed the Swarm, Fatal Push, Extinguish
+  the Light, Bitter Triumph, Lash of the Balrog, Ritual of the Machine, Arcane Denial, Counterspell, Mindbreak Trap,
+  Deadly Dispute.** All are ammunition; cheap removal costs {B} or less from the graveyard.
   - **Bloodchief's Thirst** ({B} sorcery, kicker {2}{B}): creature or planeswalker with mana value 2 or less, or any one if kicked.
-  - **Cut Down** ({B}): total power and toughness 5 or less. **Go for the Throat** ({1}{B}): nonartifact creature. **Baleful
-    Mastery** ({3}{B}): exile a creature or planeswalker, or {1}{B} and the opponent draws. **Dismember** ({1}{B/P}{B/P}):
-    -5/-5, pay life when short. **Feed the Swarm** ({1}{B}): a creature or enchantment, you lose life equal to its mana
+  - **Cut Down** ({B}): total power and toughness 5 or less. **Go for the Throat** ({1}{B}): nonartifact creature.
+    **Dismember** ({1}{B/P}{B/P}): -5/-5, pay life when short. **Feed the Swarm** ({1}{B}): a creature or enchantment, you lose life equal to its mana
     value (answers Rhystic Study).
   - **Fatal Push** ({B}); **Extinguish the Light** ({2}{B}{B}): creature or planeswalker, gain 3 if its mana value was 3 or
     less; **Bitter Triumph** ({1}{B}): discard or pay 3 life, creature or planeswalker; **Lash of the Balrog** ({B}):
@@ -138,8 +151,6 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
   - **Ritual of the Machine** ({2}{B}{B}): sacrifice a creature, steal a nonartifact, nonblack creature. Six of the ten
     commanders at the deck's tiers are black, so it takes Aurelia, Marwyn, Chulane, Krenko, or a nonblack, nonartifact
     creature on their boards.
-  - **Drown in the Loch** ({U}{B}): counter a spell or destroy a creature with mana value up to the cards in its controller's
-    graveyard. Weak early, good late.
   - **Counterspell** ({U}{U}): counter target spell. **Arcane Denial** ({1}{U}) and **Mindbreak Trap** ({2}{U}{U}, free if an opponent cast three or more spells this turn;
     exiles any number of spells) protect the turn that matters. **Deadly Dispute** ({1}{B}): sacrifice an artifact or creature,
     draw two, make a Treasure, at instant speed in response to removal.
@@ -152,28 +163,24 @@ A Dimir (blue-black) engine that casts its 39 instants and sorceries a second ti
   Braids's Frightful Return.** See "The recast package".
 - **Mana (5): Dark Ritual, Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance.** Dark Ritual is net two mana and a
   one-mana ammunition card ({B} from the graveyard).
-- **The fodder kit (5): Ophiomancer, Carrier Thrall, Woe Strider, Altar of Dementia, Skullclamp.** Their sacrifices pay for
-  Victimize, Diabolic Intent, Lash of the Balrog, Ritual of the Machine and Deadly Dispute, and any free outlet is Liliana's off
-  switch. Sacrifice tokens first (Snake, Scion, Goat).
+- **The fodder kit (3): Ophiomancer, Woe Strider, Skullclamp.** Their sacrifices pay for
+  Victimize, Diabolic Intent, Lash of the Balrog, Ritual of the Machine and Deadly Dispute, and Woe Strider is Liliana's free
+  off switch. Sacrifice tokens first (Snake, Goat).
   - **Ophiomancer** ({2}{B}): a 1/1 deathtouch Snake at each upkeep if you control none, so a sacrificed Snake is back at the
     next upkeep, yours or an opponent's.
-  - **Carrier Thrall** ({1}{B}): when it dies, a 1/1 Eldrazi Scion that sacrifices for {C}.
   - **Woe Strider** ({2}{B}): enters with a Goat; sacrifice another creature: scry 1 (a free outlet). Escape {3}{B}{B}, exile
     four other graveyard cards: it spends ammunition, so it is a late-game choice.
-  - **Altar of Dementia** ({2}): sacrifice a creature: a player mills cards equal to its power. A free outlet that mills you for
-    ammunition (or an opponent, to power Drown in the Loch).
-  - **Skullclamp** ({1}, equip {1}): +1/-1, and the creature draws two when it dies. A Snake, Scion or Goat under it dies at
+  - **Skullclamp** ({1}, equip {1}): +1/-1, and the creature draws two when it dies. A Snake or Goat under it dies at
     once and draws two.
 - **Tutors (3): Diabolic Intent, Diabolic Tutor, Intuition.** Diabolic Intent ({1}{B}) needs a creature to sacrifice;
   Diabolic Tutor ({2}{B}{B}) does not. Through Emet-Selch they cost {B} and {B}{B}.
-- **Board and defence (4): Sauron, Barrin, Propaganda, Bolas's Citadel.**
+- **Board (3): Sauron, Barrin, Bolas's Citadel.**
   - **Sauron, the Necromancer** ({3}{B}{B}, 4/4 menace): on attack, exile a creature card from your graveyard and make a tapped,
     attacking 3/3 copy, exiled at the next end step. The copy enters, so its enter trigger fires (Alpharael's draw two,
     Snapcaster Mage's flashback, Sephiroth's -2/-2 before blockers). A Rona copy makes every instant or sorcery after combat drain; a Vohar
     copy can be sacrificed in main phase 2. His own combat damage is a recast.
   - **Barrin, Master Wizard** ({1}{U}{U}): {2}, sacrifice a permanent: return a creature to hand. In response to exile, a tuck
     or a steal on Emet-Selch, it saves him. Sacrifice a token, a spent Signet or a land.
-  - **Propaganda** ({2}{U}): attackers cost {2} each. It holds a combat table off.
   - **Bolas's Citadel** ({3}{B}{B}{B}, Game Changer): play from the top by paying life equal to mana value. An instant or
     sorcery cast off the top lands in the graveyard as ammunition. Watch the life total.
 - **Plus 34 lands** (see "Mana").
@@ -251,14 +258,14 @@ Braids's Frightful Return bring back the creatures that drive the engine.
 
 - **Her mill is mandatory** and counts everything of yours that enters: cast creatures, returns (Victimize is four cards),
   Sauron's copy, Ob Nixilis, the Jace token, and every creature token. Each entering creature is two cards and about 0.8
-  ammunition (39 of 99, an estimate).
+  ammunition (38 of 99, an estimate).
 - **The exhaust** ({5}{B}, sorcery speed, once per Liliana) returns Rona, Sauron, Sephiroth, Dralnu, Ob Nixilis, or Emet-Selch.
   A return is not a cast, so no tax. Sauron's attack exiles the same card, so a creature card is Sauron's or Liliana's, not
   both. If she dies, Rewrite Regrets returns her with a fresh exhaust.
 - **A milled creature has four ways back:** the exhaust (battlefield, six mana), Rewrite Regrets (battlefield, four), Victimize
   (battlefield, three plus a creature to sacrifice), and Hazel's Nocturne, Takenuma or Braids II (hand).
 
-> **The off switch is a play rule.** Woe Strider and Altar of Dementia sacrifice her free; Barrin ({2}), Deadly Dispute,
+> **The off switch is a play rule.** Woe Strider sacrifices her free; Barrin ({2}), Deadly Dispute,
 > Victimize and Diabolic Intent can too. Sacrifice her:
 >
 > - before a Will turn or a big spell turn, when the library is short;
@@ -267,7 +274,7 @@ Braids's Frightful Return bring back the creatures that drive the engine.
 > - not while Tergrid is out: a sacrifice lets Tergrid's controller take her. Kill Tergrid first.
 
 - **Count what else takes cards:** Forbidden Alchemy four, Fact or Fiction five, Night's Whisper, Sign in Blood, Read the Bones
-  and Alpharael two each, Vohar one a turn, Bolas's Citadel from the top. Stop casting draw spells into a short library.
+  and Alpharael two each, Vision Skeins two, Vohar one a turn, Bolas's Citadel from the top. Stop casting draw spells into a short library.
 - **Cast her before the creatures you want milled.** With no free outlet in play she cannot be switched off, so hold her back
   in a long game.
 
@@ -287,7 +294,7 @@ Three lines and a finisher.
   drains, Dark Ritual and draw spells first, then the sweeper or a big Exsanguinate with the mana the Ritual saved. With Rona
   out every cast drains the table. Hold a counter if the table has open blue mana.
 - **The finisher is the board:** Sauron's attack (a copy of Rona, Alpharael or Sephiroth enters attacking), Sephiroth's -2/-2,
-  and Emet-Selch and Rona as 3/4s, with repeated sweepers clearing the way and Propaganda taxing attackers. Combat damage is
+  and Emet-Selch and Rona as 3/4s, with repeated sweepers clearing the way. Combat damage is
   life lost, so every unblocked swing is also a recast.
 
 ### Game plan
@@ -302,7 +309,7 @@ Three lines and a finisher.
   Extinguish the Light on a threat, Cut Down on a small one, Night's Whisper on an empty hand. Yawgmoth's Will is the big turn,
   Exsanguinate the finisher. Liliana's exhaust is a six-mana turn for the best creature in the graveyard.
 - **Hold up or go.** Go when the table is tapped low or someone else is about to win. Hold the Will turn or Emet-Selch into open
-  counters you cannot match: Mindbreak Trap, Counterspell, Arcane Denial, Drown in the Loch, or Snapcaster Mage rebuying one ({U} or {U}{U}).
+  counters you cannot match: Mindbreak Trap, Counterspell, Arcane Denial, or Snapcaster Mage rebuying one ({U} or {U}{U}).
 
 > **Sequencing rules**
 >
@@ -319,7 +326,7 @@ The first mulligan is free, then London. A hand does not need Emet-Selch: four m
   (a life-loss enabler, a cheap drain, a draw spell or a filler). 0-1 or 6+ lands go back.
 - **6 or 5 cards:** 2-4 lands with a {B} source, and two plays that cost 3 or less. **4 cards:** keep.
 - ❌ **Ship:** no {B} source; a hand of only five- and six-drops.
-- **Bottom first:** Bolas's Citadel, Sephiroth, Ob Nixilis, Sauron, Dralnu, and the reactive blue cards when the hand has no
+- **Bottom first:** Bolas's Citadel, Professor Onyx, Sephiroth, Ob Nixilis, Sauron, Dralnu, and the reactive blue cards when the hand has no
   engine.
 - **Early plays that start the graveyard:** Stitcher's Supplier, Dark Matter Manipulator, Brainstorm, Vohar, Liliana, Unmarked
   Grave, the one-mana drains. With Liliana, keep a free outlet too.
@@ -337,14 +344,14 @@ Sample hands:
 
 ### What to tutor for
 
-- **No drain ready with Emet-Selch out:** Underworld Dreams, Rona or Vohar, or a one-mana drain.
+- **No drain ready with Emet-Selch out:** Underworld Dreams, Sheoldred, Rona or Vohar, or a one-mana drain.
 - **Nothing worth recasting in the graveyard:** Unmarked Grave for Toxic Deluge, Damnation, Cut Down or Yawgmoth's Will, or
   Intuition for three of them. Diabolic Intent and Diabolic Tutor find a spell to cast, which then waits for the next drain.
 - **Five or more spells in the graveyard, Emet-Selch and the mana:** Yawgmoth's Will, with a counter held up.
-- **A big X to spend:** Exsanguinate or Torment of Hailfire.
+- **A big X to spend:** Exsanguinate or Torment of Hailfire; a board with a lot of black devotion: Gray Merchant of Asphodel.
 - **A wipe is the plan:** Damnation or Toxic Deluge, with Emet-Selch not out or able to come back.
-- **The table has wipes or counters:** Mindbreak Trap, Counterspell, Arcane Denial or Drown in the Loch.
-- **A threat on their side:** Cut Down, Go for the Throat, Baleful Mastery or Extinguish the Light.
+- **The table has wipes or counters:** Mindbreak Trap, Counterspell or Arcane Denial.
+- **A threat on their side:** Cut Down, Go for the Throat or Extinguish the Light.
 - **Rona, Dralnu or Emet-Selch dead after a wipe:** Rewrite Regrets, Victimize, Hazel's Nocturne, or Rona's own graveyard cast.
 - **Opposition Agent out:** nothing; kill the Agent, since it takes what you search for.
 - **Tergrid out:** Extinguish the Light, Go for the Throat or Bitter Triumph (not Ritual of the Machine: she is black).
@@ -369,9 +376,9 @@ Sample hands:
 
 ### Interaction on opponents' turns
 
-- **Counters:** Arcane Denial, Counterspell, Mindbreak Trap, Drown in the Loch.
+- **Counters:** Arcane Denial, Counterspell, Mindbreak Trap.
 - **Instant removal:** Cut Down, Go for the Throat, Fatal Push (mana value 2 or less, or 4 or less if a permanent left under your
-  control this turn), Bitter Triumph, Extinguish the Light, Baleful Mastery, Dismember, Dissection Practice.
+  control this turn), Bitter Triumph, Extinguish the Light, Dismember, Dissection Practice.
 - **Deadly Dispute** in response to removal or an edict. **Barrin** in response to exile, a tuck or a steal.
 - **Snapcaster Mage** in response or at an end step, flashing back an instant.
 - **Card flow at their end step:** Forbidden Alchemy, Brainstorm, Fact or Fiction, Intuition.
@@ -398,8 +405,7 @@ Sample hands:
 12. Paying life carelessly against Exquisite Blood and Sanguine Bond or at low life: the deck pays 2 for Night's Whisper, Sign in
     Blood and Read the Bones, X for Toxic Deluge, and mana value for each Bolas's Citadel cast.
 13. Aiming Ritual of the Machine at a black or artifact creature (it cannot).
-14. Milling an opponent with Altar of Dementia into a reanimator deck.
-15. Using Dralnu in combat or in front of damage: every point is a permanent sacrificed.
+14. Using Dralnu in combat or in front of damage: every point is a permanent sacrificed.
 
 ---
 
@@ -407,28 +413,28 @@ Sample hands:
 
 34 lands: Barad-dûr, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh
 Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma, Abandoned Mire,
-Treno, Dark City, Underground River, 8 Island and 10 Swamp. No red source, no red card.
+Treno, Dark City, Underground River, 7 Island and 11 Swamp. No red source, no red card.
 
-- **Sources:** 25 lands make {B} (24 without Cabal Coffers) and 19 make {U}, counting fetchlands by what they can find. Four
+- **Sources:** 26 lands make {B} (25 without Cabal Coffers) and 18 make {U}, counting fetchlands by what they can find. Four
   rocks: Arcane Signet and Talisman of Dominance make {U} or {B}, Dimir Signet {U}{B} for {1}, Sol Ring {C}{C}. Talisman and
   Underground River ping you for coloured mana. Dark Ritual is a one-shot {B}{B}{B}.
 - **Black is heavy.** Underworld Dreams ({B}{B}{B}) and Bolas's Citadel ({3}{B}{B}{B}) are the hardest costs; Rona, Ob Nixilis,
-  Damnation, Sign in Blood, Torment of Hailfire and Exsanguinate need {B}{B}. Cabal Coffers and Dark Ritual can supply several.
-- **Blue is thin.** One {U}: Emet-Selch, Vohar, Rona, Alpharael, Dralnu, Sephiroth, Drown in the Loch, Snapcaster Mage,
-  Brainstorm, Intuition, Forbidden Alchemy, Fact or Fiction, Arcane Denial, Propaganda. Two {U}: Mindbreak Trap, Counterspell, Barrin.
+  Sheoldred, Gray Merchant, Professor Onyx, Damnation, Sign in Blood, Torment of Hailfire and Exsanguinate need {B}{B}. Cabal Coffers and Dark Ritual can supply several.
+- **Blue is thin.** One {U}: Emet-Selch, Vohar, Rona, Alpharael, Dralnu, Sephiroth, Snapcaster Mage,
+  Brainstorm, Intuition, Forbidden Alchemy, Vision Skeins, Fact or Fiction, Arcane Denial. Two {U}: Mindbreak Trap, Counterspell, Barrin.
   Count sources before you cast Emet-Selch.
-- **Fetchlands:** Marsh Flats finds 12 (10 Swamp, Sunken Hollow, Leechridden Swamp: no Plains in the deck),
-  Polluted Delta 21 (those plus 8 Island and Mystic Sanctuary), Scalding Tarn 10 (8 Island, Mystic Sanctuary, Sunken Hollow).
+- **Fetchlands:** Marsh Flats finds 13 (11 Swamp, Sunken Hollow, Leechridden Swamp: no Plains in the deck),
+  Polluted Delta 21 (those plus 7 Island and Mystic Sanctuary), Scalding Tarn 9 (7 Island, Mystic Sanctuary, Sunken Hollow).
   None finds Takenuma. A fetched basic counts toward Sunken Hollow's two; a fetched Mystic Sanctuary does not.
 - **Mystic Sanctuary:** enters tapped unless you control three or more other Islands; entering untapped, it may put an instant
-  or sorcery from your graveyard on top of your library. The deck has only nine other Islands (8 basic and Sunken Hollow), so
+  or sorcery from your graveyard on top of your library. The deck has only eight other Islands (7 basic and Sunken Hollow), so
   treat it as a blue source, and hold it until three Islands are out when that return matters.
 - **Leechridden Swamp:** the condition (two black permanents) is met by the middle game. It is a Swamp (Cabal Coffers counts
   it) and the deck's only drain that needs no card.
-- **Takenuma, Abandoned Mire** (legendary land): channel ({3}{B}, discard) costs {1} less per legendary creature (the deck has 9,
+- **Takenuma, Abandoned Mire** (legendary land): channel ({3}{B}, discard) costs {1} less per legendary creature (the deck has 10,
   so {1}{B} or {B} with two or three out). Mills three, then returns a creature or planeswalker card to hand. Barad-dûr and
   Takenuma have different names, so both can be out.
-- **Cabal Coffers** ({2}, {T}: {B} for each Swamp you control) counts the ten basic Swamps, Sunken Hollow, Leechridden Swamp and any fetched basic Swamp. It nets one mana
+- **Cabal Coffers** ({2}, {T}: {B} for each Swamp you control) counts the eleven basic Swamps, Sunken Hollow, Leechridden Swamp and any fetched basic Swamp. It nets one mana
   with three Swamps and one more per further Swamp, and pays for X spells and the {B}{B}{B} costs.
 - **Bojuka Bog** exiles target player's graveyard: aim it at an opponent's, never yours.
 - **Lands that enter tapped:** Bojuka Bog, Leechridden Swamp, Treno, Dark City and Path of Ancestry always. Barad-dûr unless you
@@ -462,28 +468,26 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Emet-Selch of the Third Seat
 
-**Lands (34).** Barad-dûr, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 8 Island, 10 Swamp
+**Lands (34).** Barad-dûr, Bojuka Bog, Cabal Coffers, Command Tower, Drowned Catacomb, Leechridden Swamp, Marsh Flats, Morphic Pool, Mystic Sanctuary, Path of Ancestry, Polluted Delta, Scalding Tarn, Sunken Hollow, Takenuma Abandoned Mire, Treno Dark City, Underground River, 7 Island, 11 Swamp
 
-**Creatures (14).** Alpharael Dreaming Acolyte, Barrin Master Wizard, Carrier Thrall, Dark Matter Manipulator, Dralnu Lich Lord, Liliana the Repentant, Ophiomancer, Rona Sheoldred's Faithful, Sauron the Necromancer, Sephiroth Planet's Heir, Snapcaster Mage, Stitcher's Supplier, Vohar Vodalian Desecrator, Woe Strider
+**Creatures (16).** Alpharael Dreaming Acolyte, Barrin Master Wizard, Dark Matter Manipulator, Dralnu Lich Lord, Fate Unraveler, Gray Merchant of Asphodel, Liliana the Repentant, Ophiomancer, Rona Sheoldred's Faithful, Sauron the Necromancer, Sephiroth Planet's Heir, Sheoldred the Apocalypse, Snapcaster Mage, Stitcher's Supplier, Vohar Vodalian Desecrator, Woe Strider
 
-**Planeswalkers (1).** Ob Nixilis the Hate-Twisted
+**Planeswalkers (2).** Ob Nixilis the Hate-Twisted, Professor Onyx
 
-**Enchantments (3).** Braids's Frightful Return, Propaganda, Underworld Dreams
+**Enchantments (2).** Braids's Frightful Return, Underworld Dreams
 
-**Artifacts (8).** Altar of Dementia, Arcane Signet, Bolas's Citadel, Bösium Strip, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
+**Artifacts (7).** Arcane Signet, Bolas's Citadel, Bösium Strip, Dimir Signet, Skullclamp, Sol Ring, Talisman of Dominance
 
 **Sorceries (18).** Bloodchief's Thirst, Damnation, Diabolic Intent, Diabolic Tutor, Exsanguinate, Feed the Swarm, Lash of the Balrog, Night's Whisper, Read the Bones, Rewrite Regrets, Ritual of the Machine, Sign in Blood, Torment of Hailfire, Toxic Deluge, Unearth, Unmarked Grave, Victimize, Yawgmoth's Will
 
-**Instants (21).** Arcane Denial, Baleful Mastery, Bitter Triumph, Brainstorm, Counterspell, Cut Down, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Drown in the Loch, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Intuition, Mindbreak Trap, Misery Charm
+**Instants (20).** Arcane Denial, Bitter Triumph, Brainstorm, Counterspell, Cut Down, Dark Ritual, Deadly Dispute, Dismember, Dissection Practice, Ebony Charm, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Go for the Throat, Hazel's Nocturne, Intuition, Mindbreak Trap, Misery Charm, Vision Skeins
 
 ## Import list (100)
 
 ```
 1 Alpharael, Dreaming Acolyte
-1 Altar of Dementia
 1 Arcane Denial
 1 Arcane Signet
-1 Baleful Mastery
 1 Barad-dûr
 1 Barrin, Master Wizard
 1 Bitter Triumph
@@ -494,7 +498,6 @@ Engines to name at Rule 0:
 1 Brainstorm
 1 Bösium Strip
 1 Cabal Coffers
-1 Carrier Thrall
 1 Command Tower
 1 Counterspell
 1 Cut Down
@@ -508,7 +511,6 @@ Engines to name at Rule 0:
 1 Dismember
 1 Dissection Practice
 1 Dralnu, Lich Lord
-1 Drown in the Loch
 1 Drowned Catacomb
 1 Ebony Charm
 1 Emet-Selch of the Third Seat
@@ -516,9 +518,11 @@ Engines to name at Rule 0:
 1 Extinguish the Light
 1 Fact or Fiction
 1 Fatal Push
+1 Fate Unraveler
 1 Feed the Swarm
 1 Forbidden Alchemy
 1 Go for the Throat
+1 Gray Merchant of Asphodel
 1 Hazel's Nocturne
 1 Intuition
 1 Lash of the Balrog
@@ -534,7 +538,7 @@ Engines to name at Rule 0:
 1 Ophiomancer
 1 Path of Ancestry
 1 Polluted Delta
-1 Propaganda
+1 Professor Onyx
 1 Read the Bones
 1 Rewrite Regrets
 1 Ritual of the Machine
@@ -542,6 +546,7 @@ Engines to name at Rule 0:
 1 Sauron, the Necromancer
 1 Scalding Tarn
 1 Sephiroth, Planet's Heir
+1 Sheoldred, the Apocalypse
 1 Sign in Blood
 1 Skullclamp
 1 Snapcaster Mage
@@ -558,9 +563,10 @@ Engines to name at Rule 0:
 1 Unearth
 1 Unmarked Grave
 1 Victimize
+1 Vision Skeins
 1 Vohar, Vodalian Desecrator
 1 Woe Strider
 1 Yawgmoth's Will
-8 Island
-10 Swamp
+7 Island
+11 Swamp
 ```

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-07",
+  "fetched": "2026-12-14",
   "deck": "emet_selch",
   "commanders": [
     "Emet-Selch of the Third Seat"
   ],
-  "request_sha256": "1ce960d4c9b9214b9768b6cf354224b092a8f9539c5b9f7ca9ed1172da7125ce",
+  "request_sha256": "818a4994e484aad50ed84b0fb3d8c498c988a732a92abd1acc776d63f0cd5ed0",
   "identity": "UB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,9 +37,40 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 377489,
+      "popularity": 380633,
       "missing": [
         "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1561-2498",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Peer into the Abyss",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite card draw for target opponent",
+        "Near-infinite lifeloss for target opponent",
+        "Target opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has a library size that is at least half their life total.",
+      "mana": "{4}{B}{B}{B}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 54322,
+      "missing": [
+        "Peer into the Abyss"
       ]
     },
     {
@@ -66,7 +97,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38729,
+      "popularity": 38933,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -95,9 +126,77 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 37743,
+      "popularity": 38180,
       "missing": [
         "Peer into the Abyss"
+      ]
+    },
+    {
+      "id": "2173-2498-5078",
+      "cards": [
+        {
+          "name": "Sensei's Divining Top",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27400,
+      "missing": [
+        "Sensei's Divining Top"
+      ]
+    },
+    {
+      "id": "326-613",
+      "cards": [
+        {
+          "name": "Professor Onyx",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chain of Smog",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 22867,
+      "missing": [
+        "Chain of Smog"
       ]
     },
     {
@@ -124,173 +223,177 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "O",
       "legal": true,
-      "popularity": 17430,
+      "popularity": 17611,
       "missing": [
         "Peer into the Abyss"
       ]
     },
     {
-      "id": "2770-6676",
+      "id": "679-2498",
       "cards": [
         {
-          "name": "Demonic Pact",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Donate",
+          "name": "Lich's Mastery",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [
-        "Target opponent loses the game at the beginning of their next upkeep"
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
       ],
       "requires": [],
-      "prerequisites": "The first three modes of Demonic Pact have been selected.",
-      "mana": "{2}{U}",
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1500,
+      "popularity": 5800,
       "missing": [
-        "Demonic Pact"
+        "Lich's Mastery"
       ]
     },
     {
-      "id": "2731-5256",
+      "id": "328-1744",
       "cards": [
         {
-          "name": "Young Necromancer",
+          "name": "Gray Merchant of Asphodel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 4113,
+      "missing": [
+        "Rite of Replication"
+      ]
+    },
+    {
+      "id": "2498-6033",
+      "cards": [
+        {
+          "name": "Marina Vendrell's Grimoire",
           "zones": [
             "H"
           ]
         },
         {
-          "name": "Altar of Dementia",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite self-mill"
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{4}{B}",
+      "mana": "{5}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 524,
+      "popularity": 1889,
       "missing": [
-        "Young Necromancer"
+        "Marina Vendrell's Grimoire"
       ]
     },
     {
-      "id": "2770-8297",
+      "id": "202-2498",
       "cards": [
         {
-          "name": "Kobayashi Maru Scenario",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Donate",
+          "name": "Lich",
           "zones": [
-            "H"
+            "B"
           ]
         }
       ],
       "results": [
-        "Target opponent loses the game at the beginning of their next upkeep"
+        "Infinite card draw"
       ],
       "requires": [],
-      "prerequisites": "All modes but \"Abandon Ship\" have been chosen for Kobayashi Maru Scenario.",
-      "mana": "{2}{U}",
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 318,
+      "popularity": 436,
       "missing": [
-        "Kobayashi Maru Scenario"
+        "Lich"
       ]
     },
     {
-      "id": "2720-2770-4691",
+      "id": "2498-4126",
       "cards": [
         {
-          "name": "Vilis, Broker of Blood",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Donate",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Underworld Dreams",
+          "name": "Nefarious Lich",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite card draw for target opponent",
-        "Near-infinite damage to one opponent"
+        "Infinite card draw"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{U}",
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 18,
+      "popularity": 362,
       "missing": [
-        "Vilis, Broker of Blood"
+        "Nefarious Lich"
       ]
     },
     {
-      "id": "141-3125-5256",
+      "id": "328-997-2173-5220",
       "cards": [
         {
-          "name": "Altar of Dementia",
+          "name": "Mortuary",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Naru Meha, Master Wizard",
+          "name": "Gray Merchant of Asphodel",
           "zones": [
-            "H"
+            "H",
+            "L"
           ]
         },
-        {
-          "name": "Victimize",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "You control another nontoken creature. You have two creature cards in your graveyard.",
-      "mana": "{4}{U}{U}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 15,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
-      "id": "141-997-3125",
-      "cards": [
         {
           "name": "Woe Strider",
           "zones": [
@@ -298,6 +401,32 @@
           ]
         },
         {
+          "name": "Bolas's Citadel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite lifeloss",
+        "Each opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 6 if Gray Merchant is on the top of your library, or you have {3}{B}{B} available otherwise.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 174,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
+      "id": "141-997-3125",
+      "cards": [
+        {
           "name": "Naru Meha, Master Wizard",
           "zones": [
             "H"
@@ -307,6 +436,12 @@
           "name": "Victimize",
           "zones": [
             "H"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
           ]
         }
       ],
@@ -322,39 +457,65 @@
       ]
     },
     {
-      "id": "2770-4691-5165",
+      "id": "2498-7844",
       "cards": [
         {
-          "name": "Vilis, Broker of Blood",
+          "name": "Sheoldred, the Apocalypse",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ob Nixilis, the Hate-Twisted",
+          "name": "Yawgmoth's Bargain",
           "zones": [
             "B"
-          ]
-        },
-        {
-          "name": "Donate",
-          "zones": [
-            "H"
           ]
         }
       ],
       "results": [
-        "Infinite card draw for target opponent",
-        "Near-infinite damage to one opponent"
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10,
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
       "missing": [
-        "Vilis, Broker of Blood"
+        "Yawgmoth's Bargain"
+      ]
+    },
+    {
+      "id": "2498-4322",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Griselbrand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 8.",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Griselbrand"
       ]
     }
   ]
