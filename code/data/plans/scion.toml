@@ -37,7 +37,7 @@
 # line stays alive). Not done: releasing the hold for a better copy target.
 deck = "scion"
 default = "plan"
-engines = ["Niv-Mizzet, the Firemind"]
+engines = []
 
 # The deck wins in combat with hasty fliers: the pool's attack (0.6) a little higher, caution as the pool's.
 [style]
@@ -83,7 +83,7 @@ pieces = [["Scion of the Ur-Dragon"], ["Glorybringer", "Thundermaw Hellkite", "D
 [[line]]
 name = "Tinker + Blightsteel Colossus"
 kind = "combat"
-pieces = [["Tinker"], ["Blightsteel Colossus"], ["Sol Ring", "Mana Crypt", "Mox Tantalite", "Arcane Signet", "Talisman of Curiosity"]]
+pieces = [["Tinker"], ["Blightsteel Colossus"], ["Sol Ring", "Mana Crypt", "Arcane Signet", "Talisman of Curiosity"]]
 
 [[line]]
 name = "Sneak Attack + Blightsteel Colossus"
@@ -140,7 +140,7 @@ score = 74
 # The damage engines (each Dragon entering or attacking is a burst), the draw engines, and the Treasure and ping Dragons.
 # a flat row here would only lower late ramp. Terror and Dromoka are key_cards (a key card skips every rule below).
 [[prio]]
-cards = ["Cosmic Cube", "Niv-Mizzet, the Firemind"]
+cards = ["Sol Ring"]
 value = 66
 
 # Kyodai, Soul of Kamigawa ({3}{W}, a 3/3 flash flier, a Dragon Spirit): a cheap Dragon (Eminence takes one off, Urza's Incubator two more),
@@ -158,12 +158,6 @@ value = 60
 # Ancient Brass Dragon (a seven-drop with a bomb tag) has no row: it is in `bigs` (a hand of only seven-drops goes back), the generic rating casts it, its
 # combat-damage return is card code (`impls/t45_urdragon.rs`), and Scion's {2} can bin it. Not done (needs the engine): Entomb, Reanimate and Animate Dead
 # still have no row (the 2026-11-30 regression run cast Entomb in 14.3% of the games it was drawn); no atom reads "Scion is out and a Dragon is in the library".
-[[prio]]
-cards = ["Phyrexian Delver"]
-when = ["gy:rean_targets>=1"]
-value = 64
-else = 20
-
 # Existing cost-reducer priorities are provisional, not measured on this list.
 [[prio]]
 cards = ["Urza's Incubator"]
@@ -187,16 +181,16 @@ bigs = ["Morophon, the Boundless", "Smaug the Impenetrable",
     "Summon: Bahamut", "Ancient Brass Dragon"]
 # PROVISIONAL (2026-11-30, no sim): `returners` are the cards that bring a creature back from your graveyard (Rivaz casts a Dragon from it); `rean_targets` are the
 # Dragons worth returning, binning or copying (the guide's list; Tiamat is left out, her search needs a cast).
-returners = ["Reanimate", "Animate Dead", "Phyrexian Delver", "Rivaz of the Claw"]
+returners = ["Reanimate", "Animate Dead", "Rivaz of the Claw"]
 rean_targets = ["Terror of the Peaks", "Glorybringer", "Thundermaw Hellkite",
     "Ganax, Astral Hunter", "Smaug the Impenetrable", "Summon: Bahamut", "The Ur-Dragon", "Ancient Brass Dragon"]
 plays = ["Sol Ring", "Mana Crypt", "Arcane Signet", "Talisman of Curiosity", "Llanowar Elves",
     "Delighted Halfling", "Relic of Sauron", "Rivaz of the Claw", "Scion of Draco",
     "Terror of the Peaks", "Glorybringer", "Thundermaw Hellkite",
     "Smaug the Magnificent",
-    "Kura, the Boundless Sky", "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa",
+    "Dragonlord Ojutai", "Kyodai, Soul of Kamigawa",
     "Lathliss, Dragon Queen", "Miirym, Sentinel Wyrm", "Dragonlord Dromoka",
-    "Hellkite Tyrant", "Niv-Mizzet, the Firemind", "Dragonspeaker Shaman"]
+    "Hellkite Tyrant", "Dragonspeaker Shaman"]
 
 [mulligan]
 [[mulligan.rule]]
