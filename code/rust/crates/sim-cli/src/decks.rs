@@ -19,7 +19,7 @@ pub const FILES: [(&str, &str, &str); 9] = [
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
     ("bontu", "JD", "bontu_aristocrats.md"),
-    ("garth", "JD", "garth_doomsday.md"),
+    ("garth", "JD", "arzakon_doomsday.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them

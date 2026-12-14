@@ -15,6 +15,13 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Trostani, Selesnya's Voice => Mirri, Weatherlight Duelist (2026-12-14): NOT simulated
+- **Why:** JD asked how crucial Trostani is (not crucial: no loop, finisher or tutor line needs her; her job is infinite life, a defence against a race) and chose Mirri for her slot. Mirri is cheaper ({1}{G}{W}), makes the Craterhoof or Overwhelming Stampede alpha strike meet one blocker per opponent, and pillowforts while she is tapped.
+- **Pair:** a small package change, not slot for slot. Job lost: infinite life with every loop, life for Sylvan Library, populate. Job gained: see above. Traps: Seedborn Muse untaps her on the opponents' turns, so the defence does nothing with Muse out; she must have been under your control since your turn began to attack; attacking taps her and a lone 3/2 can be killed.
+- **Checks:** Mirri is `legal`, identity G/W inside the deck's G/W; Trostani was in the current `emiel` list. Ownership: Trostani `have` (printing sld 2429) leaves with no deck; Mirri `proxy`, PROVISIONAL.
+- **Engine facts (after the verdict; not a reason for or against):** Mirri is Full (first strike, the block limit and the attack limit are modelled); Trostani was Full. A paired run could read Mirri's cast rate and combat, but the old Trostani baseline (t3 22.1%, t4 30.6%) was for a different list and is no comparison.
+- **KB:** `cardgen find --name` for Mirri, Weatherlight Duelist, Trostani, Selesnya's Voice, Seedborn Muse, Elven Chorus and Craterhoof Behemoth (data 2026-12-11, roles rules-only).
+
 ### Faster Bracket 4 package, 11 pairs (2026-12-13): NOT simulated
 JD's choice, approved 2026-12-13; list change only (`decklists/CHANGELOG.md` has the pairs, counts and ownership). Teleportation Circle did not come in (Opus advised against it; JD did not override) and Sphere of Safety stays. No sim has run on this list, so nothing here is a finding; the numbers below are counts and a plan.
 - **Out => In:** Cultivate => Avacyn's Pilgrim; Malevolent Rumble => Paradise Druid; Serra Angel => Finale of Devastation; Felidar Retreat => Chord of Calling; Call of the Conclave => Fyndhorn Elves; Moss Diamond => Eldritch Evolution; Prayer of Binding => Vedalken Orrery; Austere Command => Avenger of Zendikar; Forest => Emergence Zone; Thalia, the Survivor => Final Showdown; Ephemerate => Elven Chorus.

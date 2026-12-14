@@ -60,7 +60,6 @@
 1 The Mind Stone (msh) 21
 1 Tireless Tracker (inr) 318
 1 Topiary Lecturer (sos) 165
-1 Trostani, Selesnya's Voice (sld) 2429
 1 Ultima (fin) 328
 1 Village Bell-Ringer (ltc) 181
 1 Wall of Omens (2x2) 344

@@ -318,6 +318,7 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
 confirmed = "2026-12-11"
+# 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
 have = [
   { card = "Arcane Signet", copies = 3 },
   "Archon of Sun's Grace",
@@ -386,7 +387,7 @@ proxy = [
   "Cyclonic Rift",
   "Darkslick Shores",
   "Diabolic Intent",
-  "Dimir House Guard",
+  "Elspeth Tirel",
   "Enlightened Tutor",
   "Flooded Strand",
   "Frantic Search",
@@ -430,10 +431,11 @@ confirmed = "2026-12-11"
 # 2026-12-12 (JD, later): Goldspan Dragon (`proxy`; no deck now) out for Teeka's Dragon (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). JD's choice against Opus's strategic read (a downgrade).
 # 2026-12-12 (JD, later): The Fire Crystal in for Dockside Extortionist, Hexing Squelcher in for Lotho, Corrupt Shirriff (list change only, not simulated). The Fire Crystal and Hexing Squelcher are JD's own copies (`have`; they left the Noctis deck, keyed `thraximundar`, in PR #503, so `cardgen ownership --check` warns about two decks until it merges). Lotho moves to the Noctis deck (`have` there, same PR). Dockside Extortionist (`have`) has no deck now and no spare record. Dockside's ban waiver leaves `allow_banned`.
 # 2026-12-11 (JD, later): Demonic Tutor (`proxy`; out of the deck, no home) out for Tainted Pact (his own copy, `have`; it was recorded without a deck since the 2026-12-08 Tymna/Esior change).
+# 2026-12-14 (JD, later): Arzakon (`have`) out for Dragon's Hoard (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line). Arzakon, with its printing line (mbc 33), moves to the Garth deck as its commander.
+# 2026-12-14 (JD, later): Lightning Greaves (`proxy`; recorded in this deck's `proxy` list, no deck-specific copy) out for Samut, Hazoret's Champion (recorded `proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line).
 have = [
   "Animate Dead",
   { card = "Arcane Signet", copies = 3 },
-  "Arzakon",
   "Bloodsoaked Insight // Sanguine Morass",
   "Call the Spirit Dragons",
   "Chaos Warp",
@@ -502,12 +504,12 @@ proxy = [
   "Chrome Mox",
   "Demonic Tutor",
   "Dragon Tempest",
+  "Dragon's Hoard",
   "Fierce Guardianship",
   "Flooded Strand",
   "Ganax, Astral Hunter",
   "Jetmir's Garden",
   "Ketria Triome",
-  "Lightning Greaves",
   "Lotho, Corrupt Shirriff",
   "Maelstrom of the Spirit Dragon",
   "Mana Confluence",
@@ -516,6 +518,7 @@ proxy = [
   "Old Gnawbone",
   "Polluted Delta",
   "Rivaz of the Claw",
+  "Samut, Hazoret's Champion",
   "Savai Triome",
   "Scalding Tarn",
   "Scourge of Valkas",
@@ -747,6 +750,7 @@ missing = []
 [deck.emiel]
 confirmed = "2026-12-11"
 # 2026-12-13 (JD, Bracket 4 speed package, 11 pairs, list change only, not simulated): Cultivate and Ephemerate (`proxy`; Ephemerate stays `have` in `[deck.tymna_esior]`, so no spare record) and Austere Command, Call of the Conclave, Felidar Retreat, Malevolent Rumble, Moss Diamond, Prayer of Binding, Serra Angel and Thalia, the Survivor (`have`; no deck now, no spare record) out; Forest (basic, not recorded) out for Emergence Zone. Elven Chorus is JD's own copy, moving here from the Ur-Dragon deck (`scion`; its PR takes it out there): `have`, printing hoc 26. The ten other incoming cards are `proxy`, PROVISIONAL: JD has not said whether he owns them (the 2026-12-08 note above lists Avacyn's Pilgrim and Paradise Druid among the copies he owned when they left the Tymna deck, so those two are likely `have`: move them if he confirms). No printing lines for them yet.
+# 2026-12-14 (JD, later): Trostani, Selesnya's Voice (`have`, JD's copy, printing sld 2429; no deck now, no spare record) out for Mirri, Weatherlight Duelist (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 have = [
   "Akroma's Will",
   "Awakening Zone",
@@ -794,7 +798,6 @@ have = [
   "The Mind Stone",
   "Tireless Tracker",
   "Topiary Lecturer",
-  "Trostani, Selesnya's Voice",
   "Ultima",
   "Wall of Omens",
   "Wildwood Scourge",
@@ -821,6 +824,7 @@ proxy = [
   "Gavony Township",
   "Grand Abolisher",
   "Heroic Intervention",
+  "Mirri, Weatherlight Duelist",
   "Paradise Druid",
   "Parallel Lives",
   "Teferi's Protection",
@@ -930,11 +934,14 @@ missing = []
 
 [deck.garth]
 # 2026-12-14 (JD): new Garth One-Eye Doomsday and Near-Death Experience deck (his design, list change only, not simulated). PROVISIONAL: JD has not said which cards he owns, so every card is recorded `proxy`, including cards whose real copies are `have` in other decks. No printing lines; the deck is not confirmed.
+# 2026-12-14 (JD, later): Arzakon becomes the commander (JD's own copy, `have`, moved here from the Scion deck, printing mbc 33); Garth One-Eye moves into the 99. Out: Drannith Magistrate, Aven Mindcensor, Opposition Agent, Toxic Deluge, Merchant Scroll, Sign in Blood. In: Conqueror's Flail, Flusterstorm, Dovin's Veto, Regrowth, Disenchant, all recorded `proxy` (PROVISIONAL, as the rest of this deck).
+have = [
+  "Arzakon",
+]
 proxy = [
   "Academy Rector",
   "Ad Nauseam",
   "Arcane Signet",
-  "Aven Mindcensor",
   "Beseech the Mirror",
   "Blood Crypt",
   "Borne Upon a Wind",
@@ -945,18 +952,21 @@ proxy = [
   "Chrome Mox",
   "Coalition Relic",
   "Command Tower",
+  "Conqueror's Flail",
   "Dark Ritual",
   "Demonic Tutor",
   "Diabolic Intent",
   "Diabolic Tutor",
+  "Disenchant",
   "Doomsday",
-  "Drannith Magistrate",
+  "Dovin's Veto",
   "Duress",
   "Emergence Zone",
   "Enlightened Tutor",
   "Fellwar Stone",
   "Flare of Fortitude",
   "Flooded Strand",
+  "Flusterstorm",
   "Force of Negation",
   "Force of Will",
   "Garth One-Eye",
@@ -976,7 +986,6 @@ proxy = [
   "Lotus Petal",
   "Mana Drain",
   "Marsh Flats",
-  "Merchant Scroll",
   "Mind Stone",
   "Misty Rainforest",
   "Mother of Runes",
@@ -986,7 +995,6 @@ proxy = [
   "Near-Death Experience",
   "Necropotence",
   "Night's Whisper",
-  "Opposition Agent",
   "Orim's Chant",
   "Overgrown Tomb",
   "Pact of Negation",
@@ -997,10 +1005,10 @@ proxy = [
   "Ranger-Captain of Eos",
   "Raugrin Triome",
   "Reflecting Pool",
+  "Regrowth",
   "Sacred Foundry",
   "Savai Triome",
   "Scalding Tarn",
-  "Sign in Blood",
   "Silence",
   "Snuff Out",
   "Sol Ring",
@@ -1011,7 +1019,6 @@ proxy = [
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "Temple Garden",
-  "Toxic Deluge",
   "Urborg, Tomb of Yawgmoth",
   "Vampiric Tutor",
   "Vedalken Orrery",
