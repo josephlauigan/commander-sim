@@ -13,6 +13,7 @@
 1 Everflowing Chalice (lcc) 111
 1 Expedition Map (2xm) 359
 1 Fellwar Stone (sld) 2557
+1 Field of the Dead (spg) 28
 1 Foundry Inspector (brr) 79
 1 Galvanic Key (mrd) 173
 1 Ghost Quarter (ltc) 314
@@ -88,7 +89,7 @@
 1 Walking Ballista (sld) 58
 1 War Room (pcmr) 361p
 1 Wasteland (olgc) 2021A
-7 Wastes (plg25) 2
+4 Wastes (plg25) 2
 1 Wayfarer's Bauble (5dn) 165
 1 Whispersilk Cloak (m10) 221
 1 Wurmcoil Engine (sld) 1661
