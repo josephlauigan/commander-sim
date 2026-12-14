@@ -27,6 +27,7 @@
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
 1 Mishra's Foundry (bro) 378
+1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
 1 Mox Diamond (sth) 138
 1 Mox Opal (2xm) 362

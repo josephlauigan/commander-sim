@@ -121,7 +121,7 @@ updated = "2026-12-11"
 # 2026-12-13 (JD): ten swaps, list change only, not simulated. Out (all `proxy` here, no deck now, no spare record; War Room and Wurmcoil Engine stay `proxy`, and Karn Liberated and Lotus Petal stay `have`, in the Karn Reforged deck): Thought-Knot Seer, Karn Liberated, Wurmcoil Engine, It That Betrays, War Room, Gilded Lotus, Lotus Petal, Emrakul, the Promised End, Herald's Horn, and one Wastes (basic lands are never listed). In: Cosmic Cube and Meteor Golem are JD's own copies from the Ur-Dragon deck (key `scion`), recorded `have` here; until the scion list PR merges and drops them, `cardgen ownership --check` warns that both are `have` in two decks (the same copy). Ashnod's Altar: JD's real copy is in the Bontu deck, so it is `proxy` here (it is also `proxy` in the Noctis deck, key `thraximundar`). Glaring Fleshraker, Echoes of Eternity, It That Heralds the End, Lavaspur Boots and Hall of the Bandit Lord are recorded `proxy`, PROVISIONAL: JD has not said whether he owns them (no other deck lists any of them; no printing lines). Helm of the Host and Inventors' Fair are `proxy`, PROVISIONAL, and are also `proxy` in the Karn Reforged deck (JD has not said whether these are second copies). Printing lines for Cosmic Cube (msh 312) and Meteor Golem (sld 285) come from the scion file. Helm of Possession stays (JD's decision).
 # 2026-12-12 (JD, later): Mind's Eye (`proxy`; no deck now, no spare record) out for Phyrexian Portal (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
 # 2026-12-12 (JD): titan recast package, 15 for 15, not simulated. Out (all `proxy` here): Nevinyrral's Disk, Pithing Needle, Mithril Coat, Sculpting Steel, Burnished Hart, Matter Reshaper, Duplicant, Coalition Relic and Idol of Oblivion, and six Wastes (basic lands are never listed). In, all `proxy` and PROVISIONAL: JD has not said whether he owns any of the 15 (Sanctum of Ugin, Zhalfirin Void, Crystal Grotto, Conduit Pylons, Hidden Grotto, Surveillance Room, Planar Portal, Ring of Three Wishes, Crystal Ball, Planetarium of Wan Shi Tong, Altar of Dementia, Spawnbed Protector, Portal to Phyrexia, Helm of Possession, Blasting Station). Altar of Dementia is also a proxy in the Emet-Selch deck and Portal to Phyrexia in the Karn Reforged deck.
-# 2026-12-14 (JD): commander Ulamog, the Infinite Gyre => Molecule Man, and three pairs, list change only, not simulated. Out: Reality Smasher and Warping Wail (both `have`; no deck now, no spare record) and Eldrazi Confluence (`proxy`; no deck now). In: Molecule Man (`have`; JD's copy, it leaves the Karn Reforged deck in the same PR; the commander is recorded here like any card), Scroll Rack and Mithril Coat (both `proxy`, PROVISIONAL: JD owns a Scroll Rack that is in no deck's `have` list now, and his Mithril Coat stays `have` in the Karn Reforged deck; buy or proxy is his call). Ulamog, the Infinite Gyre (`have`) stays and moves from the commander seat into the 99.
+# 2026-12-14 (JD): commander Ulamog, the Infinite Gyre => Molecule Man, and three pairs, list change only, not simulated. Out: Reality Smasher and Warping Wail (both `have`; no deck now, no spare record) and Eldrazi Confluence (`proxy`; no deck now). In: Molecule Man (`have`; JD's copy, it leaves the Karn Reforged deck in the same PR; the commander is recorded here like any card), Mithril Coat (`have`; JD's copy, it leaves the Karn Reforged deck in the same PR for Darksteel Plate) and Scroll Rack (`proxy`, PROVISIONAL: JD owns a Scroll Rack that is in no deck's `have` list now; buy or proxy is his call). Ulamog, the Infinite Gyre (`have`) stays and moves from the commander seat into the 99.
 confirmed = "2026-12-11"
 # 2026-12-11 (JD, later): Ghost Quarter (`proxy`; it stays in the Karn Reforged deck) out for War Room (`proxy`, PROVISIONAL: JD has not said whether he has a second copy besides the Karn Reforged one).
 # 2026-12-11 (JD): the sheoldred box becomes the ulamog deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
@@ -142,6 +142,7 @@ have = [
   "Kozilek, Butcher of Truth",
   "Meteor Golem",
   "Mind Stone",
+  "Mithril Coat",
   "Molecule Man",
   "Oblivion Sower",
   "Reliquary Tower",
@@ -188,7 +189,6 @@ proxy = [
   "Lightning Greaves",
   "Mana Vault",
   "Mishra's Foundry",
-  "Mithril Coat",
   "Mox Diamond",
   "Mox Opal",
   "Mystic Forge",
@@ -639,7 +639,7 @@ missing = [
 
 
 [deck.karn_reforged]
-# 2026-12-14 (JD): Molecule Man (`have`) out for Duplicant (list change only, not simulated). Molecule Man becomes the Ulamog deck's commander and is recorded `have` there in the same PR, so `cardgen ownership --check` shows it in two decks until the PR merges. Duplicant is recorded `proxy`, PROVISIONAL: JD owns a Duplicant (the 2026-12-09 note) that is in no deck's `have` list now; move it to `have` if he puts it here. Mithril Coat stays `have` here (the Ulamog deck records its own copy as `proxy`).
+# 2026-12-14 (JD): Molecule Man (`have`) out for Duplicant (list change only, not simulated). Molecule Man becomes the Ulamog deck's commander and is recorded `have` there in the same PR, so `cardgen ownership --check` shows it in two decks until the PR merges. Duplicant is recorded `proxy`, PROVISIONAL: JD owns a Duplicant (the 2026-12-09 note) that is in no deck's `have` list now; move it to `have` if he puts it here. A second 2026-12-14 change in the same PR: Mithril Coat (`have`) out for Darksteel Plate (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line). The Coat is recorded `have` in the Ulamog deck in the same PR, so `cardgen ownership --check` shows it in two decks until the PR merges.
 confirmed = "2026-12-11"
 # 2026-12-13 (JD): three Wastes (basics, never recorded) out for Field of the Dead, Snow-Covered Wastes and Temple of the False God; the point is the land names, because Field of the Dead needs seven lands with different names and a second Wastes does not count. Field of the Dead is `have`: his own copy (printing spg 28), which leaves the Scion deck in the Scion PR, so `cardgen ownership --check` warns about two decks until that merges. Temple of the False God is `proxy`, PROVISIONAL: JD will confirm ownership later (move it to `have` if he owns it; no printing line yet). Snow-Covered Wastes is a basic land (basics, snow basics included, are never listed): no record, and JD will provide ownership and its printing later. List change only, not simulated.
 have = [
@@ -668,7 +668,6 @@ have = [
   "Lotus Petal",
   "Mana Vault",
   "Metalworker",
-  "Mithril Coat",
   "Mox Opal",
   "Mutavault",
   "Mycosynth Golem",
@@ -712,6 +711,7 @@ proxy = [
   "Buried Ruin",
   "Cavern of Souls",
   "Command Beacon",
+  "Darksteel Plate",
   "Duplicant",
   "Everflowing Chalice",
   "Expedition Map",

@@ -35,7 +35,7 @@ A colourless artifact deck: Karn arrives on turn 2 or 3, each artifact adds mana
 - The mana lasts the turn: with six artifacts, {C}{C}{C}{C}{C}{C} on top of your lands.
 - ⚠️ **Nonartifact spells need lands and rocks, not Karn's mana:** the seven planeswalkers and All Is Dust. Mishra's Workshop pays for artifact spells only.
 - **Turn-2 Karn needs {5}:** Sol Ring plus Ancient Tomb, Mana Vault, Grim Monolith, Lotus Petal or Mishra's Workshop; or Mox Diamond plus Mana Vault, Grim Monolith or Mishra's Workshop. Mox Opal needs three artifacts, so it is not a turn-2 piece.
-- **If he is removed:** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud, haste) and Mithril Coat (indestructible) keep him alive.
+- **If he is removed:** Command Beacon ({T}, sacrifice) puts him into your hand from the command zone, so he is cast with no tax (from the command zone the recasts cost {7}, then {9}). Swiftfoot Boots (hexproof), Lightning Greaves (shroud, haste) and Darksteel Plate (indestructible, equip {2}) keep him alive.
 - **Darksteel Forge** ({9}): every artifact you control, Karn included, is indestructible against destroy effects and lethal damage. Karn's upkeep mana pays for it. It does not stop exile or bounce.
 - **Nevinyrral's Disk** ({4}, enters tapped; {1}, {T}: destroy all artifacts, creatures and enchantments). Karn's mana pays the {1}.
   - With Darksteel Forge out it is one-sided: Karn and our artifacts, the Disk included, survive. Every creature of ours is an artifact, so none go.
@@ -134,7 +134,7 @@ What each search reaches:
 
 - **Urza's Saga, chapter III:** an artifact with mana cost {0} or {1}, onto the battlefield: Sol Ring, Mana Vault, Mox Opal, Lotus Petal, Mox Diamond, Ornithopter, Skullclamp, Sensei's Divining Top, Pithing Needle, Expedition Map, Wayfarer's Bauble, Everflowing Chalice (no counters) or Voltaic Key.
 - **Tezzeret, Cruel Captain, -3:** an artifact with mana value 1 or less, to hand: the same cards, plus Walking Ballista.
-- **Inventors' Fair** ({4}, {T}, sacrifice; needs three or more artifacts): any artifact card, to hand: the Swords, Jitte, Batterskull, Swiftfoot Boots, Lightning Greaves, Whispersilk Cloak, Mithril Coat, Darksteel Forge, Mycosynth Lattice.
+- **Inventors' Fair** ({4}, {T}, sacrifice; needs three or more artifacts): any artifact card, to hand: the Swords, Jitte, Batterskull, Swiftfoot Boots, Lightning Greaves, Whispersilk Cloak, Darksteel Plate, Darksteel Forge, Mycosynth Lattice.
 - **Helm of the Host** ({4}): Inventors' Fair, Kuldotha Forgemaster and Planar Bridge can find it; **Cavern of Souls:** Expedition Map and Planar Bridge can find it.
 - **Expedition Map** ({2}, {T}, sacrifice): any land, to hand (Rogue's Passage, Mishra's Workshop, Ancient Tomb, Ugin's Labyrinth, Karn's Bastion, Wasteland, Buried Ruin, an Urza land).
 - **Karn, the Great Creator, -2:** a face-up artifact card you own in exile.
@@ -144,7 +144,7 @@ What each search reaches:
 What to look for:
 
 - **Karn not cast, mana short:** Saga or Tezzeret for Sol Ring or Mana Vault; Expedition Map for Ancient Tomb or Mishra's Workshop (Karn is an artifact, so the Workshop pays for him).
-- **Karn out, unprotected, table holding removal:** Inventors' Fair for Swiftfoot Boots (hexproof) or, against destroy effects, Mithril Coat. Tezzeret cannot find them (mana value 2 and 3).
+- **Karn out, unprotected, table holding removal:** Inventors' Fair for Swiftfoot Boots (hexproof) or, against destroy effects, Darksteel Plate. Tezzeret cannot find them (mana value 2 and 3).
 - **Karn out, blockers in the way:** Inventors' Fair for Whispersilk Cloak, or Expedition Map for Rogue's Passage ({4}, {T}: target creature can't be blocked this turn). Or the Sword that fits the table (see Protecting the engine).
 - **One creature, usually a commander, is winning:** Karn Liberated's -3 or Spine of Ish Sah (destroy) removes it, or Platinum Angel against a combo (they can't win while it is out).
 - **Their combo needs one activated ability:** Pithing Needle (from Tezzeret or Inventors' Fair) naming that card, such as Walking Ballista, Isochron Scepter, Basalt Monolith, Heliod, Sun-Crowned, Krenko, Mob Boss or Yawgmoth, Thran Physician. It stops activated abilities that are not mana abilities.
@@ -159,12 +159,12 @@ The engine is Karn plus his artifact count. Protect Karn first, then the artifac
 
 - **Colour protection from a Sword.** Sword of Fire and Ice (red and blue) or Sword of Feast and Famine (black and green) gives Karn protection from two colours: those creatures can't block him, those spells and abilities can't target him, and that damage is prevented. Fetch the one that fits the table with Inventors' Fair; both together cover red and black.
 - **Targeted removal, exile effects and Auras** (Swords to Plowshares, Path to Exile, Chaos Warp, Darksteel Mutation, Imprisoned in the Moon): give Karn hexproof or shroud. Swiftfoot Boots (hexproof, haste, equip {1}), Lightning Greaves (shroud, haste, equip {0}), Whispersilk Cloak (shroud, unblockable, equip {2}). Equip before you pass; Karn's mana pays.
-- ⚠️ **Shroud blocks your own equip.** With Greaves or the Cloak on him, Karn can't be the target of your equip abilities: equip the Swords, Jitte, Batterskull, Helm of the Host and Boots first, Greaves or the Cloak last. Hexproof (Boots) lets you keep equipping. Mithril Coat's enter trigger targets too, so cast it before Karn has shroud.
-- **Destroy effects and creature wipes** (Terminate, Heartless Act, Damn, Supreme Verdict): Mithril Coat (flash, {3}) or Darksteel Forge. Hold {3} on their turn and cast the Coat in response; its enter trigger resolves before the removal.
+- ⚠️ **Shroud blocks your own equip.** With Greaves or the Cloak on him, Karn can't be the target of your equip abilities: equip the Swords, Jitte, Batterskull, Helm of the Host and Boots first, Greaves or the Cloak last. Hexproof (Boots) lets you keep equipping. Darksteel Plate's equip targets too, so equip it before Karn has shroud.
+- **Destroy effects and creature wipes** (Terminate, Heartless Act, Damn, Supreme Verdict): Darksteel Plate ({3}, equip {2}) or Darksteel Forge. The Plate has no flash: cast and equip it before the removal (against a table that holds destroy effects, keep it on Karn).
 - **Exile, bounce, tuck, -X/-X** (Swords to Plowshares, Path to Exile, Chaos Warp, Cyclonic Rift, Toxic Deluge): indestructible does not help. Karn's size helps against -X/-X (at least 5/5). Cyclonic Rift returns him to hand, recast with no tax. If he goes to the command zone, Command Beacon puts him in hand for {5}: keep Beacon as a land until then.
 - **A Karn that won't resolve** (counterspells, Drannith Magistrate): Command Beacon plus Quicksilver Amulet puts Karn onto the battlefield at an opponent's end step past any counterspell. Drannith Magistrate stops casting from the command zone: Beacon first, then cast him from hand.
 - **Counterspells on other threats:** Fierce Guardianship, Force of Negation and Dovin's Veto counter only noncreature spells, Swan Song only enchantments, instants and sorceries: Wurmcoil Engine, Blightsteel Colossus, Darksteel Colossus, Myr Battlesphere and Platinum Angel dodge the first three (Portal to Phyrexia and Spine of Ish Sah do not). Counterspell, Mana Drain, Force of Will and Flare of Denial hit anything: lead with an ability (Inventors' Fair, Planar Bridge). Karn's mana can pay Rhystic Study's {1}.
-- **Artifact removal** (Abrade, Aura Shards, Boseiju, Reclamation Sage; Vandalblast overloaded for {4}{R} destroys every artifact you control): hexproof on Karn stops the targeted ones. Only Darksteel Forge, or Mithril Coat on Karn alone, answers the overload.
+- **Artifact removal** (Abrade, Aura Shards, Boseiju, Reclamation Sage; Vandalblast overloaded for {4}{R} destroys every artifact you control): hexproof on Karn stops the targeted ones. Only Darksteel Forge, or Darksteel Plate on Karn alone, answers the overload.
 - **Winter Orb, Static Orb, Back to Basics:** Karn's upkeep mana comes after the untap step, so the Orbs don't touch it: pay equip and artifact spells with it, keep lands for the nonartifact cards. Nevinyrral's Disk with Darksteel Forge destroys the Orbs (under Static Orb, make the Disk one of your two untaps); Unstable Obelisk destroys one.
 - **Chump blockers:** before Karn attacks, have evasion (the Cloak, Rogue's Passage), or a Sword's protection.
 - **The One Ring:** when cast, you have protection from everything until your next turn. Cast it into a table that can swing for lethal. Each upkeep it costs one life per burden counter: stop tapping it when a swing or drain is coming.
@@ -177,7 +177,7 @@ The engine is Karn plus his artifact count. Protect Karn first, then the artifac
 
 Karn's mana exists only on your turn: everything here is paid with lands and rocks. With Unwinding Clock out, your artifacts untap in each opponent's untap step.
 
-- **Mithril Coat** ({3}, flash): the answer to a destroy effect or wipe aimed at Karn.
+- **Darksteel Plate** ({3}, equip {2}; Karn's mana pays for both): the answer to a destroy effect or wipe aimed at Karn, once it is on him.
 - **Quicksilver Amulet** ({4}, {T}): Platinum Angel at end of turn or in response to a combo piece, or Blightsteel Colossus or Darksteel Colossus.
 - **Inventors' Fair**: searches at its end step, so the card is in hand for your turn.
 - **Wasteland** ({T}, sacrifice): the nonbasic land that makes a colour they lack sources of. **Ghost Quarter** destroys any land (the owner may fetch a basic), best on a nonbasic land or a land the table needs to reach a colour.
@@ -280,7 +280,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 
 **Planeswalkers (7).** Karn Liberated, Karn Living Legacy, Karn Scion of Urza, Karn the Great Creator, Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
-**Artifacts (47).** Basalt Monolith, Batterskull, Darksteel Forge, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Hammer of Nazahn, Helm of the Host, Kaldra Compleat, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mithril Coat, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Panharmonicon, Pithing Needle, Planar Bridge, Portal to Phyrexia, Quicksilver Amulet, Rings of Brighthearth, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Spine of Ish Sah, Staff of Domination, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
+**Artifacts (47).** Basalt Monolith, Batterskull, Darksteel Forge, Darksteel Plate, Everflowing Chalice, Expedition Map, Fellwar Stone, Galvanic Key, Grim Monolith, Hammer of Nazahn, Helm of the Host, Kaldra Compleat, Lightning Greaves, Liquimetal Torque, Lotus Petal, Mana Vault, Mox Diamond, Mox Opal, Mycosynth Lattice, Mystic Forge, Nevinyrral's Disk, Panharmonicon, Pithing Needle, Planar Bridge, Portal to Phyrexia, Quicksilver Amulet, Rings of Brighthearth, Sculpting Steel, Sensei's Divining Top, Skullclamp, Sol Ring, Spine of Ish Sah, Staff of Domination, Swiftfoot Boots, Sword of Feast and Famine, Sword of Fire and Ice, Sword of the Animist, The Mightstone and Weakstone, The One Ring, Thran Dynamo, Thran Weaponry, Umezawa's Jitte, Unstable Obelisk, Unwinding Clock, Voltaic Key, Wayfarer's Bauble, Whispersilk Cloak
 
 **Sorceries (1).** All Is Dust
 
@@ -299,6 +299,7 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Darksteel Citadel
 1 Darksteel Colossus
 1 Darksteel Forge
+1 Darksteel Plate
 1 Duplicant
 1 Everflowing Chalice
 1 Expedition Map
@@ -326,7 +327,6 @@ Re-check the official list at https://commanderbrackets.com/faq before an event.
 1 Mana Vault
 1 Metalworker
 1 Mishra's Workshop
-1 Mithril Coat
 1 Mox Diamond
 1 Mox Opal
 1 Mutavault
