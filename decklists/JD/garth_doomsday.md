@@ -124,6 +124,37 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 
 **Without a flash source:** cast Doomsday and pay Necropotence in your main phase, and cast Brainstorm to draw the pile cards then (about 10 mana). Cast Near-Death Experience, then Teferi's Protection, in your main phase. This works but leaves fewer answers, so hold the combo until a flash source is out when you can.
 
+### Stack order of the combo turn
+
+The stack resolves last in, first out (rule 405.5). Costs, including life, are paid when you cast or activate, not when the thing resolves (rules 601.2h and 602.2). Mana abilities (Black Lotus, lands) never use the stack (rule 605.3b). The list of each step shows what is on the stack, top first.
+
+**Before your turn: the last opponent's end step**
+1. Tap Garth and choose Black Lotus. Stack: Garth's ability. When it resolves it creates the copy and you cast it right then, even though an artifact is not normally castable at that time (Gatherer ruling for Garth One-Eye, rule 608.2g). Stack: the Black Lotus copy as a spell; when it resolves it is a permanent. Keep it; do not sacrifice it yet.
+2. Garth untaps in your untap step. He only needs to be untapped for the Flare of Fortitude sacrifice at your upkeep.
+
+**Your main phase**
+1. Cast Silence ({W}) unless a static lock is already out. Stack: Silence. This is the last moment an opponent can cast a spell in response (a counterspell on Silence). It resolves: opponents cannot cast spells this turn. They can still activate abilities.
+2. Cast Doomsday ({B}{B}{B}). Stack: Doomsday. It resolves: choose the five cards and their order, the rest are exiled, you lose half your life rounded up.
+3. Activate Necropotence four times, paying 1 life each time. Stack, top first: activation 4, 3, 2, 1. Each resolves in turn and exiles the card that is then on top, face down, so the order is Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude. Each also sets up a delayed trigger for the beginning of your next end step, which is this turn's.
+
+**Your end step**
+1. The step begins and the four delayed triggers go on the stack before anyone gets priority (rule 603.3). Stack, top first: the four triggers. They resolve one by one and each moves its card from exile to your hand. You cannot cast a card until its trigger has resolved. The stack is empty again after the fourth.
+2. Cast Dark Ritual ({B} from a land). Stack: Dark Ritual. It resolves: {B}{B}{B} in your mana pool. Mana empties only when the step ends (rule 500.4), so use it before you pass priority with an empty stack.
+3. Activate Emergence Zone: pay {1} from the Ritual mana, tap it and sacrifice it. Stack: its ability. It resolves: you may cast spells this turn as though they had flash. It must resolve before the next action.
+4. Cast Near-Death Experience ({2}{W}{W}{W}). Sacrifice the Black Lotus copy for {W}{W}{W} (a mana ability, no stack) and pay the {2} with the two remaining Ritual mana. Stack: Near-Death Experience. It resolves and enters the battlefield. Do this before the next action.
+5. Cast Teferi's Protection ({2}{W}) from your three remaining lands. Stack: Teferi's Protection. Do not pass priority.
+6. Still holding priority, activate Necropotence once for each point of life above 1 (15 times from 16 life). Stack, top first: the activations, then Teferi's Protection at the bottom. Each activation's life cost is paid immediately, so your life is exactly 1 before any opponent receives priority. You must finish this before Teferi's Protection resolves: while your life total cannot change you cannot pay life (rule 119.8; Gatherer ruling: "You can't pay a cost that includes the payment of any amount of life other than 0 life").
+7. Pass priority. Opponents cannot cast spells (Silence). All pass and the stack resolves from the top: the first activation exiles your last library card, the others exile nothing (rules 101.3 and 609.3), then Teferi's Protection resolves: your life is fixed at 1, you have protection from everything, and your permanents phase out. The step ends.
+
+**Opponents' turns**
+- Your permanents are phased out and treated as though they do not exist (rule 702.26b). Nothing can touch them, and nothing can change your life total.
+
+**Your next turn**
+1. Untap step: your permanents phase in before you untap (rules 502.1 and 702.26a), so Necropotence is back and skips your draw step (rule 614.10). The effect of "until your next turn" is assumed to end as the turn begins, before upkeep: no rule or ruling states the exact moment, so the plan does not rely on the lock holding in your upkeep.
+2. Upkeep begins. Near-Death Experience triggers, because you have exactly 1 life as the upkeep begins (Gatherer ruling), and goes on the stack before you get priority (rule 603.3). Stack: the Near-Death Experience trigger. You receive priority first (rule 117.3a).
+3. Cast Flare of Fortitude by sacrificing Garth (a nontoken white creature). Stack, top first: Flare of Fortitude, then the trigger. Flare resolves: until end of turn your life total cannot change. Then the trigger resolves: it checks again that you have exactly 1 life (rule 603.4) and you win.
+4. The one gap: an opponent can respond to Flare of Fortitude with a spell or ability that changes your life total, since Silence ended with your last turn. A response that resolves before Flare does can make the trigger do nothing.
+
 ### Mulligans
 
 - ✅ **Keep:** a tutor or two and a land base with {B}, a rock or ritual, and no more than one expensive spell.
@@ -179,6 +210,43 @@ Bracket 4. Tell the table before the game:
 - **Seventeen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Gifts Ungiven, Grim Monolith, Chrome Mox, Mox Diamond, Drannith Magistrate, Opposition Agent.
 - **Seventeen tutors** (see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
 - **No extra turns, no mass land destruction.** One win line: Doomsday, Necropotence, Teferi's Protection and Near-Death Experience. Say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life.
+
+---
+
+## Rules reference
+
+The rules and card text the combo turn relies on. Rule numbers are from the Magic Comprehensive Rules (mtg-rules.vercel.app, chapter by number); card rulings are from Gatherer (gatherer.wizards.com). Quotes marked "excerpt" are the opening words of a longer rule.
+
+**Card text**
+- **Necropotence:** "Skip your draw step." "Pay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step."
+- **Doomsday:** "Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up."
+- **Teferi's Protection:** "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out." Ruling: "You can't pay a cost that includes the payment of any amount of life other than 0 life." No ruling states the exact moment "until your next turn" ends.
+- **Near-Death Experience:** "At the beginning of your upkeep, if you have exactly 1 life, you win the game." Ruling: it triggers only if you have exactly 1 life as your upkeep begins, and does nothing if your life is not 1 when it resolves.
+- **Garth One-Eye:** "{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy." Ruling: you cast the copy as the ability resolves, which may not be a time that you could normally cast that card.
+- **Black Lotus:** "{T}, Sacrifice this artifact: Add three mana of any one color." The card is banned in Commander; Garth's copy is a copy of the card made by his ability.
+- **Flare of Fortitude:** "You may sacrifice a nontoken white creature rather than pay this spell's mana cost. Until end of turn, your life total can't change, and permanents you control gain hexproof and indestructible."
+- **Emergence Zone:** "{T}: Add {C}." "{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash."
+- **Silence:** "Your opponents can't cast spells this turn."
+- **Dark Ritual:** "Add {B}{B}{B}."
+
+**Rules**
+- **101.3:** "Any part of an instruction that's impossible to perform is ignored." This is why Necropotence's exile does nothing on an empty library.
+- **609.3:** "If an effect attempts to do something impossible, it does only as much as possible."
+- **119.4 (excerpt):** "the player may do so only if their life total is greater than or equal to the amount of the payment." Paying life depends on your life total, not on the cards in your library.
+- **119.8 (excerpt):** a cost that involves paying life can't be paid when a player's life can't change. This is why every payment comes before Teferi's Protection resolves.
+- **405.5 (excerpt):** when all players pass in succession, the top (last-added) spell or ability on the stack resolves.
+- **117.3a, 117.3b, 117.3c (excerpts):** the active player receives priority at the beginning of most steps, and after a spell or ability (other than a mana ability) resolves; a player who casts a spell or activates an ability receives priority afterward, so you may keep acting.
+- **601.2h:** "The player pays the total cost in any order. Partial payments are not allowed. Unpayable costs can't be paid." Activated abilities follow the same steps (602.2, 602.2b).
+- **605.3b (excerpt):** "An activated mana ability doesn't go on the stack, so it can't be targeted, countered, or otherwise responded to."
+- **500.4:** "When a step or phase ends, any unused mana left in a player's mana pool empties."
+- **603.3 and 603.3b (excerpts):** once an ability has triggered, its controller puts it on the stack the next time a player would receive priority.
+- **603.4 (excerpt):** an intervening "if" clause is checked when the trigger event occurs; if it is not true then, the ability does nothing. It is checked again on resolution.
+- **603.7 (excerpt):** "An effect may create a delayed triggered ability that can do something at a later time." This is Necropotence's return of the card to your hand.
+- **608.2g (excerpt):** when you cast a spell as part of an ability resolving, you follow the casting steps in 601.2a-i, and no player receives priority after it is cast. The costs are still paid.
+- **614.10 (excerpt):** an effect that causes a player to skip a step is a replacement effect. This is Necropotence skipping your draw step.
+- **702.26a, 702.26b (excerpts):** phasing is a static ability that modifies the untap step; a permanent that phases out is treated as though it does not exist. 502.1: permanents phased out phase in at the start of the untap step, before you untap.
+- **702.8a (excerpt):** flash means you may cast the card any time you could cast an instant.
+- **704.5a and 104.3c (excerpts):** a player with 0 or less life loses the game; a player required to draw from an empty library loses the next time a player would receive priority.
 
 ---
 
