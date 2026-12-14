@@ -633,6 +633,7 @@ missing = []
 
 [deck.karn_reforged]
 confirmed = "2026-12-11"
+# 2026-12-13 (JD): three Wastes (basics, never recorded) out for Field of the Dead, Snow-Covered Wastes and Temple of the False God; the point is the land names, because Field of the Dead needs seven lands with different names and a second Wastes does not count. Field of the Dead is `have`: his own copy (printing spg 28), which leaves the Scion deck in the Scion PR, so `cardgen ownership --check` warns about two decks until that merges. Temple of the False God is `proxy`, PROVISIONAL: JD will confirm ownership later (move it to `have` if he owns it; no printing line yet). Snow-Covered Wastes is a basic land (basics, snow basics included, are never listed): no record, and JD will provide ownership and its printing later. List change only, not simulated.
 have = [
   "Ancient Tomb",
   "Basalt Monolith",
@@ -643,6 +644,7 @@ have = [
   "Darksteel Colossus",
   "Darksteel Forge",
   { card = "Fellwar Stone", copies = 2 },
+  "Field of the Dead",
   "Foundry Inspector",
   "Galvanic Key",
   "Grim Monolith",
@@ -724,6 +726,7 @@ proxy = [
   "Swiftfoot Boots",
   "Sword of Fire and Ice",
   "Sword of the Animist",
+  "Temple of the False God",
   "Unstable Obelisk",
   "War Room",
   "Wasteland",
