@@ -1175,7 +1175,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     ("emet_selch: Ob Nixilis, the Hate-Twisted", "Partial: the ping on each opponent's draw is unparsed, so no trigger fires in the driven moments (CM-obnixilis)"),
-    ("bontu: The Black Gate", "engine4-small: no choice fired in the driven moments"),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
         "emiel: The Mind Stone",

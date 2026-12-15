@@ -80,7 +80,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Turn 6+:** Mikaeus with Yawgmoth out starts the loop; cast the engine pieces before Mikaeus when the table holds a sweeper.
 - **Order the triggers.** With Necropotence out, put its trigger on the stack first so it resolves last.
 - **Keep life above the table's reach.**
-  - **Costs life:** Necropotence, Yawgmoth, Bolas's Citadel, Grim Tutor and Grim Servant (3 each), Vampiric Tutor and Imperial Seal (2 each), The Black Gate (3), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Bitter Triumph (3, or discard a card).
+  - **Costs life:** Necropotence, Yawgmoth, Bolas's Citadel, Grim Tutor and Grim Servant (3 each), Vampiric Tutor and Imperial Seal (2 each), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Bitter Triumph (3, or discard a card).
   - **Gains life:** the death payoffs, Sorin, Sheoldred, Vito, Exquisite Blood, Crypt Ghast's extort.
   - Count next turn's payments before you spend the life.
 
@@ -126,10 +126,10 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 ## Mana
 
-33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, The Black Gate, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 22 Swamp.
+33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 23 Swamp.
 
 - **Mono-black:** every coloured source makes {B}; Urborg makes every land a Swamp, and Cabal Coffers ({2}, {T}) and Crypt Ghast scale with Swamps.
-- **Tapped lands:** Barren Moor and Polluted Mire enter tapped and cycle; Castle Locthwain enters tapped unless we control a Swamp; The Black Gate enters tapped unless we pay 3 life.
+- **Tapped lands:** Barren Moor and Polluted Mire enter tapped and cycle; Castle Locthwain enters tapped unless we control a Swamp.
 - **Utility:** Takenuma (channel: mill three, return a creature or planeswalker), Volrath's Stronghold ({1}{B}, {T}: a creature card to the top of the library), Phyrexian Tower (sacrifice for {B}{B}), Geier Reach Sanitarium (each player loots) and Castle Locthwain (draw).
 - **Ancient Tomb** makes {C}{C} for 2 life; colourless mana pays generic costs only.
 
@@ -156,7 +156,7 @@ Bracket 4. Tell the table before the game:
 
 **Commander (1).** Bontu the Glorified
 
-**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, The Black Gate, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
+**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 23 Swamp
 
 **Creatures (31, one an enchantment creature).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Priest of Gix, Priest of Yawgmoth, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
 
@@ -241,7 +241,6 @@ Bracket 4. Tell the table before the game:
 1 Sorin, Imperious Bloodlord
 1 Takenuma, Abandoned Mire
 1 Terror
-1 The Black Gate
 1 The Soul Stone
 1 Tombstone Stairwell
 1 Urborg, Tomb of Yawgmoth
@@ -251,5 +250,5 @@ Bracket 4. Tell the table before the game:
 1 Volrath's Stronghold
 1 Yawgmoth, Thran Physician
 1 Zulaport Cutthroat
-22 Swamp
+23 Swamp
 ```

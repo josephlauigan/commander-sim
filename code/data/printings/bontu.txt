@@ -62,10 +62,9 @@
 1 Skullclamp (fic) 355
 1 Sol Ring (fdc) 286
 1 Sorin, Imperious Bloodlord (sld) 1244
-22 Swamp (mdd) 296
+23 Swamp (mdd) 296
 1 Takenuma, Abandoned Mire (neo) 416
 1 Terror (dmr) 103
-1 The Black Gate (hoc) 47
 1 The Soul Stone (spm) 66
 1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375

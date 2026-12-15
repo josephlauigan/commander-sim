@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/bontu_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Bontu the Glorified since 2026-12-11 later; it was Mikaeus, the Unhallowed, who is now in the 99) plus 99: 33 lands (22 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.bontu]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+**List:** `decklists/JD/bontu_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Bontu the Glorified since 2026-12-11 later; it was Mikaeus, the Unhallowed, who is now in the 99) plus 99: 33 lands (23 Swamp), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.bontu]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies (Bitterblossom, Gravecrawler, Reassembling Skeleton, Jadar, Pawn of Ulamog) and free outlets (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth); each death drains through a payoff (Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Gray Merchant). Mikaeus gives other non-Humans +1/+1 and undying.
@@ -11,6 +11,12 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## 2026-12-14: The Black Gate => Swamp (JD's choice, 2026-12-14; list change only, not simulated)
+- **Pair:** land for land, slot for slot (both make {B}; the land count stays 33; Swamps 22 => 23). Job lost: the {1}{B}, {T} evasion ability (a creature can't be blocked by creatures of the player with the most life). Job gained: an untapped land with no 3-life payment, in a deck whose plan spends life (Necropotence, Yawgmoth, Phyrexian Arena, Bolas's Citadel, the tutors), and a Swamp for Castle Locthwain, Cabal Coffers and Crypt Ghast.
+- **Checks:** the cut was in the current `bontu` list; a basic Swamp needs no legality or colour-identity check beyond B. Ownership: The Black Gate `have` (hoc 47) leaves with no deck; the Swamp is a basic and is not recorded.
+- **Engine facts (after the verdict; not a reason for or against):** The Black Gate was Partial (the evasion ability is ignored), so its two probe rows are removed with it: a `practice_ability_probe` TO_FIX row ("no person activation in the driven state") and a `practice_trigger_probe` UNPROBED row ("no choice fired in the driven moments").
+- **KB:** `cardgen find --name "The Black Gate" --full` (data 2026-12-11, roles rules-only).
 
 ## 2026-12-13 (later): Fell the Profane => Enduring Tenacity, Infernal Grasp => Diabolic Intent (JD's choices, 2026-12-13; list change only, not simulated)
 - **Why:** JD's pairs ("do tenacity", "do swap 2"). Enduring Tenacity was picked over Starscape Cleric for the first pair.
