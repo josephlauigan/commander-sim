@@ -848,6 +848,7 @@ confirmed = "2026-12-11"
 # 2026-12-11 (JD, later): commander change: Bontu the Glorified (new commander; recorded `proxy`, PROVISIONAL until JD gives his ownership and printing lists; no printings line yet) in for Dread Presence (`proxy`; out of the deck, no home). Mikaeus, the Unhallowed (`have`) moves from the command zone to the 99.
 # 2026-12-11 (JD, later): Arcane Signet (his copy, `have`; it leaves no spare record) out for The Soul Stone (his copy, `have`; a mono-black deck gets nothing from Signet's colour fixing). The Signet copy count is now 3.
 # 2026-12-11 (JD): the gix box becomes the mikaeus deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
+# 2026-12-14 (JD): The Black Gate (`have`, JD's copy, printing hoc 47; no deck now, no spare record) out for a 23rd Swamp (basic, not recorded).
 have = [
   "Ashnod's Altar",
   "Barren Moor",
@@ -896,7 +897,6 @@ have = [
   { card = "Skullclamp", copies = 2 },
   "Sorin, Imperious Bloodlord",
   "Terror",
-  "The Black Gate",
   "The Soul Stone",
   "Tombstone Stairwell",
   "Urborg, Tomb of Yawgmoth",
