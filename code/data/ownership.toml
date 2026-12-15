@@ -319,6 +319,7 @@ missing = []
 [deck.tymna_esior]
 confirmed = "2026-12-11"
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
+# 2026-12-14 (JD, later): Perplex (`proxy`) out for The Queen of Dale (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 have = [
   { card = "Arcane Signet", copies = 3 },
   "Archon of Sun's Grace",
@@ -403,7 +404,6 @@ proxy = [
   "Overlord of the Floodpits",
   "Parallax Wave",
   "Pearl Medallion",
-  "Perplex",
   "Polluted Delta",
   "Raffine's Tower",
   "Sea of Clouds",
@@ -414,6 +414,7 @@ proxy = [
   "Teferi's Protection",
   "Teferi, Time Raveler",
   "The One Ring",
+  "The Queen of Dale",
   "Urborg, Tomb of Yawgmoth",
   "Vault of Champions",
 ]
