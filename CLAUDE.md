@@ -177,7 +177,7 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
 also exported to `code/data/decks.json`). The nine live decks:
-- ulamog t4-t5 (Ulamog, the Infinite Gyre colourless Eldrazi ramp list, registered 2026-12-11);
+- ulamog t4-t5 (colourless Eldrazi ramp list, registered 2026-12-11 with Ulamog, the Infinite Gyre as commander; Molecule Man since 2026-12-14, Ulamog in the 99; the key is the deck's Eldrazi theme and stays `ulamog`);
 - emet_selch t3-t4 (Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list; this key was `thraximundar` 12/03-12/05 and `marchesa` until 12/03; `--deck marchesa` gets the generic unknown-deck error);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - scion t5 (new Dragons list 11/13; the old Ur-Dragon list retired 11/05; this key was `urdragon` until 12/06, and `--deck urdragon` is now refused);
@@ -191,7 +191,7 @@ Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a 
 and the card code stays in the engine):
 - sheoldred was t3-t4 (band 2), gix was t4-t5 (registered 12/01) and karn_gilded was t4-t5: all three retired 2026-12-11 (JD; the four-deck reshuffle; their lists remain as test seats);
 - yshtola was t5 (band 1);
-- arzakon was t5 (Arzakon artifact combo, a Cali Commander list since 11/13; this key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` get the generic unknown-deck error; the key itself was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`, and was reused on 2026-12-16 for the Arzakon Doomsday deck);
+- the Cali Arzakon deck was t5 under the key `arzakon` (Arzakon artifact combo, a Cali Commander list since 11/13; that key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` get the generic unknown-deck error; the deck was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`; the key `arzakon` is live again since 2026-12-16 for the Arzakon Doomsday deck listed above);
 - yoshimaru was t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaced thrasios);
 - ghave retired 11/02;
 - cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck); veyran retired 11/01;
