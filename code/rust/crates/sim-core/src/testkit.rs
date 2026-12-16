@@ -372,7 +372,7 @@ pub fn set_ai(g: &mut Game, ai: AiMode) {
 }
 
 /// seat the card `name` as p's commander, in the command zone with no tax: for a test that needs a commander other than
-/// its deck's (the `arzakon` deck's record names the commander the deck was last registered with)
+/// its deck's (a deck's record names the commander it was last registered with)
 pub fn set_commander(g: &mut Game, p: PlayerId, name: &str) {
     let c = card(g, name);
     let pl = g.player_mut(p);

@@ -378,7 +378,6 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
 fn the_old_deck_keys_do_not_exist_and_the_new_one_has_both_partners() {
     assert!(!decks().iter().any(|d| &*d.key == "kyodai"), "the old key must be gone");
     let d = deck("tymna_esior");
-    assert!(!decks().iter().any(|d| d.key == "arzakon"));
     assert_eq!(d.commander, "Tymna the Weaver");
     assert_eq!(d.commander2.as_deref(), Some("Esior, Wardwing Familiar"));
     assert_eq!(d.format, None);

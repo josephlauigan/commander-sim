@@ -1,4 +1,6 @@
-# Noctis (key `thraximundar` until a separate rename PR; the same key named the Emet-Selch lineage 2026-12-03 to 2026-12-05; the commander was Thraximundar until 2026-12-12): findings (living file)
+# Noctis (key `noctis` since 2026-12-16; it was `thraximundar` 2026-12-11 to 2026-12-16, and the same key named the Emet-Selch lineage 2026-12-03 to 2026-12-05; the commander was Thraximundar until 2026-12-12): findings (living file)
+
+The key seeds the shuffle, so seeded results of runs before the 2026-12-16 rename do not pair with later ones.
 
 The deck's living list of strengths and weaknesses and what was tested.
 

@@ -101,7 +101,7 @@ fn every_registered_deck_in_a_rotating_pod() {
 #[ignore = "plays about 200 full games; run on demand"]
 fn listener_and_wipe_heavy_pods() {
     let pods: Vec<(&str, Vec<&str>)> = vec![
-        ("jd-listeners", vec!["thraximundar", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
+        ("jd-listeners", vec!["noctis", "bontu", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
         (
             "vamp-aristo",
             vec![
@@ -123,7 +123,7 @@ fn listener_and_wipe_heavy_pods() {
         (
             "mixed",
             vec![
-                "thraximundar",
+                "noctis",
                 "edgar-markov-mardu-vampires",
                 "zur-esper-enchantment-control",
                 "tergrid-mono-black-disruption",
@@ -157,7 +157,7 @@ fn random_pods() {
     let n_games: usize = std::env::var("T3B_ADV_N").ok().and_then(|v| v.parse().ok()).unwrap_or(40);
     let all = all_keys();
     let heavy: Vec<&str> = [
-        "thraximundar",
+        "noctis",
         "bontu",
         "emet_selch",
         "ulamog",

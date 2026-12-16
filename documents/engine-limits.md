@@ -1,7 +1,7 @@
 # Engine limits ledger
 
 One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion, ulamog,
-emiel, tymna_esior, thraximundar, karn_reforged, bontu, emet_selch), or is listed in the last section because it reaches
+emiel, tymna_esior, noctis, karn_reforged, bontu, emet_selch), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
@@ -10,7 +10,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; emet_selch and
-thraximundar t3-t4, karn_reforged, emiel, ulamog and bontu t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
+noctis t3-t4, karn_reforged, emiel, ulamog and bontu t4-t5, tymna_esior t5-t6, scion t5). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -77,7 +77,7 @@ person activation):
   person can use none of her loyalty abilities. Decks: gix (Partial on main). Status: fixed in PR #456
   (a card-code walker with a person's choices; Full). Source:
   `practice_ability_probe.rs:224`.
-- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: thraximundar (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
+- PA-varragoth - Varragoth, Bloodsky Sire: body-only record, so the Boast tutor is not offered. Decks: noctis (Partial; in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open;
   ticket (plan item 3a). Source: `practice_ability_probe.rs:225`.
 
 Triggers where the AI chooses for the person (`practice_trigger_probe.rs` TO_FIX, lines 1010-1016):
@@ -611,7 +611,7 @@ tymna_esior (2) and karn_gilded (7):
   design on 2026-12-06. Source: `code/data/card_overrides.toml:5067-5069`; documents/audit/tymna_esior/FINDINGS.md:132.
 - CM-bruvac - Bruvac the Grandiloquent (Partial): body only, the double-mill replacement is not modelled. Decks: karn_gilded. Status:
   open; plan item 3b. Source: `cardgen audit --mine`.
-- CM-jidoor - Jidoor, Aristocratic Capital // Overture (Partial): the back-face mill utility is ignored. Decks: thraximundar (in the Noctis list since 2026-12-12; karn_gilded is retired). Status:
+- CM-jidoor - Jidoor, Aristocratic Capital // Overture (Partial): the back-face mill utility is ignored. Decks: noctis (in the Noctis list since 2026-12-12; karn_gilded is retired). Status:
   accepted by JD 2026-12-12 for the Noctis list; plan item 3b stays as the ticket for building it. Source: `cardgen audit --mine`.
 - CM-cacophony - Maddening Cacophony (Partial): kicker is not modelled. Decks: karn_gilded. Status: open; plan item 3b. Source:
   `cardgen audit --mine`.
@@ -622,18 +622,18 @@ tymna_esior (2) and karn_gilded (7):
 - CM-mindstone - The Mind Stone (Approximate): the stone never picks Infinite Guideline Station or The One Ring. Decks: karn_gilded.
   Status: open. Source: documents/audit/karn_gilded/FINDINGS.md:30.
 
-scion (1), ulamog (1), thraximundar (3), docs sync 2026-12-12 (all accepted by JD 2026-12-12):
+scion (1), ulamog (1), noctis (3), docs sync 2026-12-12 (all accepted by JD 2026-12-12):
 - CM-teeka - Teeka's Dragon (Partial): body only, rampage 4 is not modelled (flying and trample are). Decks: scion (in since 2026-12-12). Status:
   accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #505.
 - CM-portal - Phyrexian Portal (Unmodeled): the {3} dig (an opponent splits the top ten into two piles, we exile one and search the other) is unparsed. Decks:
   ulamog (in since 2026-12-12, for Mind's Eye, which was Unmodeled as well). Status: accepted by JD 2026-12-12. A practice probe row, if
   `practice_ability_probe.rs` finds one, is written after the pre-merge test run. Source: `cardgen audit --mine`; PR #507.
 - CM-noctis - Noctis, Prince of Lucis (Partial): body only; casting artifact spells from the graveyard for 3 life and the finality counter are not
-  modelled. Decks: thraximundar (the commander since 2026-12-12). Status: accepted by JD 2026-12-12; no paired sim can measure the list until it is built. Source:
+  modelled. Decks: noctis (the commander since 2026-12-12). Status: accepted by JD 2026-12-12; no paired sim can measure the list until it is built. Source:
   `cardgen audit --mine`; PR #503.
 - CM-lurrus - Lurrus of the Dream-Den (Partial): body only; the once-a-turn recast of a permanent of mana value 2 or less and the companion clause are not modelled.
-  Decks: thraximundar (since 2026-12-12). Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
-- CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: thraximundar (since 2026-12-12).
+  Decks: noctis (since 2026-12-12). Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
+- CM-whip - Whip of Erebos (Partial): the engine's version returns the creature for good, with no haste and no end-step exile. Decks: noctis (since 2026-12-12).
   Status: accepted by JD 2026-12-12. Source: `cardgen audit --mine`; PR #503.
 
 scion (3), karn_reforged (8), gix (6):
@@ -667,12 +667,12 @@ scion (3), karn_reforged (8), gix (6):
   `cardgen audit --mine`.
 - CM-lili-lh - Liliana, the Last Hope (Partial): the +1 and the -7 emblem are unparsed (PA-liliana-lh). Decks: gix. Status: fixed in PR #456
   (Full). Source: `cardgen audit --mine`.
-- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: thraximundar (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
+- CM-varragoth - Varragoth, Bloodsky Sire (Partial): body only; Boast is not built. Decks: noctis (in for Diabolic Tutor 2026-12-11 later; it was in the retired gix box). Status: open; plan item 3a. Source:
   documents/audit/gix/FINDINGS.md:235.
 - CM-monument - Eldrazi Monument (Approximate): the AI numbers are provisional; see MON-M. Decks: bontu and ulamog (gix is a retired seat; moved from emet_selch 2026-12-06). Status: accepted by JD
   2026-12-01 for the Gix list; carried over to the Bontu and Ulamog lists by JD 2026-12-12. Source: `cardgen audit --mine`.
 - CM-konrad - Syr Konrad, the Grim (Approximate): the "creature card leaves your graveyard" clause is not modelled, so undying returns,
-  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: thraximundar (in the Noctis list since 2026-12-12; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
+  Liliana's exhaust, Rewrite Regrets and Sauron's attack ping nothing (in the Gix deck the misses are undying returns, Liliana, the Last Hope's -2 and Reassembling Skeleton's return). Decks: noctis (in the Noctis list since 2026-12-12; he left gix 2026-12-09, for Recurring Nightmare; moved from emet_selch 2026-12-06); he is still in the pool decks teysa-orzhov-aristocrats (t1), meren-golgari-recursion (t2), korvold-jund-sacrifice (t3) and tergrid-mono-black-disruption (t3), none in the tiers of gix (t4-t5), and in the t3 pool that sheoldred and emet_selch face. Status: accepted by JD 2026-12-02 (LIL-L L4); carried over to the Noctis list by JD 2026-12-12.
   Source: documents/engine-support.md (Gix).
 - CM-nightmare - FIXED in the Mikaeus recursion PR (Recurring Nightmare is Full; JD's Unmodeled acceptance is no longer needed; the card has left the Bontu deck and its house waiver is gone). Remove this line after merge. Original: a Scryfall stub record; the activated ability (sacrifice a creature, return the card to hand, return a creature card from the graveyard to the battlefield, sorcery timing) is unparsed, so the simulator never activates it and cannot find the infinite loop with Priest of Gix, Pawn of Ulamog and Ashnod's Altar. Decks: none in the live lists since 2026-12-11 (later): it left the Bontu deck (key mikaeus; moved there from gix 2026-12-11) when JD stopped wanting a banned card in it; the retired gix seat still has it. Status: accepted by JD 2026-12-09 for gix and for mikaeus 2026-12-11; no longer applies to a live deck. Source: documents/engine-support.md (Mikaeus).
 - CM-stairwell - Tombstone Stairwell (Approximate): the AI's cast and pay rules are provisional; see STW-L. Decks: bontu (gix is a retired seat; moved from emet_selch 2026-12-06). Status:

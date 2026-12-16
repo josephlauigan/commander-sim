@@ -1,4 +1,6 @@
-# Garth One-Eye (key `garth`): findings (living file)
+# Arzakon (key `arzakon` since 2026-12-16; it was `garth` 2026-12-14 to 2026-12-16, and the commander was Garth One-Eye until 2026-12-14): findings (living file)
+
+The key seeds the shuffle, so seeded results of runs before the 2026-12-16 rename do not pair with later ones.
 
 The deck's living list of strengths and weaknesses and what was tested.
 

@@ -129,7 +129,7 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
 }
 
 /// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior is clean under
-/// plain Commander too, and garth under plain Commander fails on exactly the four cards its waivers admit: Dockside Extortionist,
+/// plain Commander too, and arzakon under plain Commander fails on exactly the four cards its waivers admit: Dockside Extortionist,
 /// Mana Crypt, Tinker and Yawgmoth's Bargain (JD moved the first three from the scion deck on 2026-12-15)
 #[test]
 fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_four() {
@@ -151,8 +151,8 @@ fn every_deck_validates_and_arzakon_under_commander_fails_on_exactly_four() {
         &|n| c.get(n).cloned(),
     );
     assert!(probs.is_empty(), "{probs:?}");
-    let garth = report.iter().find(|(d, ..)| d.key == "garth").unwrap().0.clone();
-    let (probs, _) = card_problems(&cmd, &garth.cards, &[garth.commander.as_str()], None, None, &|n| c.get(n).cloned());
+    let arzakon = report.iter().find(|(d, ..)| d.key == "arzakon").unwrap().0.clone();
+    let (probs, _) = card_problems(&cmd, &arzakon.cards, &[arzakon.commander.as_str()], None, None, &|n| c.get(n).cloned());
     assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain"]);
 }
 

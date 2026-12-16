@@ -21,7 +21,7 @@ const NOCTIS: &str = "Noctis, Prince of Lucis";
 const RONA: &str = "Rona, Sheoldred's Faithful";
 
 fn game() -> Game {
-    let mut g = table(&["thraximundar", "bontu", "ulamog"]);
+    let mut g = table(&["noctis", "bontu", "ulamog"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

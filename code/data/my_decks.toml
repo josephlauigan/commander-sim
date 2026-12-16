@@ -31,7 +31,7 @@ commander = "Scion of the Ur-Dragon"
 ident = "WUBRG"
 tiers = ["t5"]
 
-[thraximundar]
+[noctis]
 file = "JD/noctis_artifact_recursion.md"
 name = "Noctis"
 commander = "Noctis, Prince of Lucis"
@@ -59,10 +59,10 @@ commander = "Bontu the Glorified"
 ident = "B"
 tiers = ["t4", "t5"]
 
-[garth]
+[arzakon]
 allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker", "Yawgmoth's Bargain"]
 file = "JD/arzakon_doomsday.md"
-name = "Garth"
+name = "Arzakon"
 commander = "Arzakon"
 ident = "WUBRG"
 tiers = ["t4", "t5"]

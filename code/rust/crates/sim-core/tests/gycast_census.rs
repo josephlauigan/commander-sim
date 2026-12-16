@@ -1,5 +1,5 @@
 //! Census of the two decks the graveyard-casting package is for (--- gycast, P2b), read from `data/decks.json`:
-//! - every permanent card of the Noctis deck (`thraximundar`) with mana value 2 or less has a Lurrus way and every artifact a
+//! - every permanent card of the Noctis deck (`noctis`) with mana value 2 or less has a Lurrus way and every artifact a
 //!   Noctis way (`gycast::ways`);
 //! - every instant and sorcery of the `emet_selch` list that the AI would cast from its hand (in a rich table: lands for
 //!   every colour, targets on the opponents' boards) is offered from the graveyard under Emet-Selch's trigger too, at the same
@@ -53,8 +53,8 @@ fn report(failures: Vec<String>, allow: &BTreeSet<String>, used: &BTreeSet<Strin
 fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_a_noctis_way() {
     let allow: BTreeSet<String> = allowed().into_iter().filter(|a| !a.starts_with("emet")).collect();
     let (mut failures, mut used) = (vec![], BTreeSet::new());
-    for name in deck("thraximundar") {
-        let mut g = table(&["thraximundar", "bontu"]);
+    for name in deck("noctis") {
+        let mut g = table(&["noctis", "bontu"]);
         g.active = Some(P0);
         let Some(c) = g.db.id(&name) else { panic!("{name} is not in the card data") };
         let d = g.db.get(c).clone();

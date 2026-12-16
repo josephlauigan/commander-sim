@@ -15,11 +15,11 @@ pub const FILES: [(&str, &str, &str); 9] = [
     ("emet_selch", "JD", "emet_selch_spells.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
     ("scion", "JD", "scion_dragons.md"),
-    ("thraximundar", "JD", "noctis_artifact_recursion.md"),
+    ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("karn_reforged", "JD", "karn_reforged_ramp.md"),
     ("emiel", "JD", "emiel_tokens.md"),
     ("bontu", "JD", "bontu_aristocrats.md"),
-    ("garth", "JD", "arzakon_doomsday.md"),
+    ("arzakon", "JD", "arzakon_doomsday.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
@@ -28,11 +28,11 @@ pub const MINE: [&str; 9] = [
     "emet_selch",
     "tymna_esior",
     "scion",
-    "thraximundar",
+    "noctis",
     "karn_reforged",
     "emiel",
     "bontu",
-    "garth",
+    "arzakon",
 ];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
@@ -228,6 +228,8 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
         "urdragon" => Some("deck key urdragon was renamed to scion; use --deck scion"),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "mikaeus" => Some("deck key mikaeus was renamed to bontu; use --deck bontu"),
+        "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
+        "thraximundar" => Some("deck key thraximundar was renamed to noctis; use --deck noctis"),
         _ => None,
     }
 }
@@ -248,6 +250,10 @@ mod tests {
         assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
         assert!(refused_key("urdragon").unwrap().contains("use --deck scion"));
         assert!(refused_key("mikaeus").unwrap().contains("use --deck bontu"));
+        assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
+        assert!(refused_key("thraximundar").unwrap().contains("use --deck noctis"));
+        assert_eq!(refused_key("arzakon"), None);
+        assert_eq!(refused_key("noctis"), None);
         assert_eq!(refused_key("bontu"), None);
         assert_eq!(refused_key("tymna_thrasios_retired"), None);
         assert_eq!(refused_key("tymna_esior"), None);

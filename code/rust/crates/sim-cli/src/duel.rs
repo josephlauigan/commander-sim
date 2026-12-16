@@ -292,7 +292,7 @@ mod tests {
         let sim = sim();
         let cmd = &sim.engine.formats["commander"];
         for me in
-            ["thraximundar", "karn_reforged", "ulamog", "emet_selch", "scion", "tymna_esior", "emiel", "bontu", "garth"]
+            ["noctis", "karn_reforged", "ulamog", "emet_selch", "scion", "tymna_esior", "emiel", "bontu", "arzakon"]
         {
             for tier in ["t3", "t5", "t6"] {
                 let keys = sim.opponents(tier, cmd);
@@ -430,7 +430,7 @@ mod tests {
         // a Commander deck at a Cali table: fine unless a card of it is banned there
         sim.set_format("cali").unwrap();
         for k in MINE {
-            if k == "garth" {
+            if k == "arzakon" {
                 // the Arzakon list plays Yawgmoth's Bargain, which the Cali ban list holds
                 let e = sim.check_format(k).unwrap_err();
                 assert!(e.contains("Yawgmoth's Bargain"), "{e}");

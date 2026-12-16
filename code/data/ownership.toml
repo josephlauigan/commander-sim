@@ -540,8 +540,9 @@ proxy = [
 missing = []
 
 
-[deck.thraximundar]
+[deck.noctis]
 confirmed = "2026-12-15"
+# 2026-12-16: the key `thraximundar` is renamed `noctis` (the deck is the Noctis, Prince of Lucis deck); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD): Go for the Throat (`have`; his copy is freed, no spare record) out for Martyr's Cry (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; Reserved List; no printing line yet). List change only, not simulated.
 # 2026-12-13 (JD): thirteen swaps for the coloured-artifact lean and a repeating-drain package (his plan, approved 2026-12-13; list change only, not simulated). Out, `proxy`: Walking Ballista (his real copy stays in the Karn Reforged deck), Fellwar Stone (his real copies stay in the Karn Reforged and Ulamog decks), Diabolic Intent (his one copy stays in the Emet-Selch deck), Burnished Hart, Damnation, Swords to Plowshares, Anguished Unmaking, Solemn Simulacrum, Vampire Nighthawk and Skullport Merchant (no home, no spare record). Out, his own cards: Night's Whisper (`copies` is 1 again in the Emet-Selch section), Fatal Push (`copies` is 1 again in the Emet-Selch section) and Phyrexian Arena (his real copy moves to the Bontu deck, see the Bontu PR #512). In, `have`: Phyrexian Delver and Mox Tantalite (his copies from the Scion deck, where main still records both as `have`: `cardgen ownership --check` warns about two copies until the Scion PR removes them from that deck, so that PR goes first or with this one). In, `missing` (JD's paste marks both Getting, recorded `missing` as on 2026-12-09): Vrock and Marauding Blight-Priest (his one real Blight-Priest stays `have` in the Bontu deck). In, `proxy`, PROVISIONAL (JD has not said whether he owns any of them; no printing lines): Hangarback Walker, Thopter Foundry, Tithing Blade // Consuming Sepulcher, Cryogen Relic, Imotekh the Stormlord, Myr Retriever, Pactdoll Terror, Indulging Patrician and Defiling Daemogoth. Stroke of Genius stays in the deck (`have`, unchanged) and Yawgmoth's Will is not in it (JD, 2026-12-13: the pair Stroke of Genius => Yawgmoth's Will is dropped); his one real Will stays in the Emet-Selch deck (`copies` is 1 there, as on main). Pre-War Formalwear is not in the deck.
 # 2026-12-12 (JD, later): Commissar Severina Raine (`proxy`; no deck now, no spare record) out for Skullport Merchant (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.
@@ -938,8 +939,9 @@ proxy = [
 ]
 missing = []
 
-[deck.garth]
+[deck.arzakon]
 confirmed = "2026-12-15"
+# 2026-12-16: the key `garth` is renamed `arzakon` (the deck is the Arzakon deck); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD): his tagged list of the Arzakon deck; the deck is confirmed (every card tagged). Out, `proxy`: Coalition Relic, Imperial Recruiter, Mind Stone, Mother of Runes, Veil of Summer. In: Mana Crypt, Dockside Extortionist, Tinker (his own copies, `have`, moved here from the Scion deck, with their printings), Yawgmoth's Bargain (`have`) and Blightsteel Colossus (`proxy`: his real copy stays in the Karn Reforged deck). Twenty-one cards flipped from `proxy` to `have` with his tags (including Garth One-Eye, Doomsday, Necropotence, Near-Death Experience and Yawgmoth's Will). Four Commander-banned cards are waived in `allow_banned`. List change only, not simulated.
 # 2026-12-14 (JD): new Garth One-Eye Doomsday and Near-Death Experience deck (his design, list change only, not simulated). PROVISIONAL: JD has not said which cards he owns, so every card is recorded `proxy`, including cards whose real copies are `have` in other decks. No printing lines; the deck is not confirmed.
 # 2026-12-14 (JD, later): Arzakon becomes the commander (JD's own copy, `have`, moved here from the Scion deck, printing mbc 33); Garth One-Eye moves into the 99. Out: Drannith Magistrate, Aven Mindcensor, Opposition Agent, Toxic Deluge, Merchant Scroll, Sign in Blood. In: Conqueror's Flail, Flusterstorm, Dovin's Veto, Regrowth, Disenchant, all recorded `proxy` (PROVISIONAL, as the rest of this deck).

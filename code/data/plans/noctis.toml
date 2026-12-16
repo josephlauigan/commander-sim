@@ -1,4 +1,4 @@
-# Win-line rows for JD's Noctis, Prince of Lucis deck (key `thraximundar`, W/U/B, Bracket 3; guide
+# Win-line rows for JD's Noctis, Prince of Lucis deck (key `noctis`, W/U/B, Bracket 3; guide
 # decklists/JD/noctis_artifact_recursion.md). Data only (JD, 2026-12-13): no [[prio]], [[wish]], [mulligan], [commander] or [knobs] rows, so the
 # cast priorities, the keep rule and the commander timing stay the generic policy's. The deck has no hand code, so `plan_on(key, false)` plays any
 # plan file whatever its `default` says; `default = "plan"` is kept to match the other plan files (Emet-Selch's) and changes nothing here.
@@ -8,7 +8,7 @@
 # Cards named are in BOTH the origin/main list and the PR #511 list (seven swaps), so the rows survive either list.
 # Left out (see the handoff): Test of Endurance and Felidar Sovereign (in neither list), the Imotekh / Thopter Foundry recast engine (PR #511 only),
 # any Spellbook variant (0 included combos; each of the 51 near-misses needs a card the deck does not play), commander damage (Noctis is always out).
-deck = "thraximundar"
+deck = "noctis"
 default = "plan"
 
 # The sacrifice lock: a creature outlet first, then Grave Pact or Dictate of Erebos (the guide: tutor the Pact "when an outlet is out"; a Pact with
