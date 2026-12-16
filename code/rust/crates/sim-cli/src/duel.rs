@@ -430,6 +430,12 @@ mod tests {
         // a Commander deck at a Cali table: fine unless a card of it is banned there
         sim.set_format("cali").unwrap();
         for k in MINE {
+            if k == "garth" {
+                // the Arzakon list plays Yawgmoth's Bargain, which the Cali ban list holds
+                let e = sim.check_format(k).unwrap_err();
+                assert!(e.contains("Yawgmoth's Bargain"), "{e}");
+                continue;
+            }
             assert!(sim.check_format(k).is_ok(), "{k}");
         }
         assert!(sim.check_format("dack-fayden-white-stax").unwrap_err().contains("Tabernacle"));

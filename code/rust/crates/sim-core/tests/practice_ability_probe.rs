@@ -231,6 +231,7 @@ const TO_FIX: &[&str] = &[
     "bontu: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "emet_selch: Ob Nixilis, the Hate-Twisted", // Partial: the driven state offers a person no activation; the -2 is compiled, so the cause is not found yet (PA-obnixilis).
     "scion: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
+    "scion: Arnim Zola, Bio-Fanatic", // found 2026-12-15 (JD put it in the Scion list): the {3}, {T} Villain-token ability needs two creature cards in the graveyard; not verified whether a person is offered it once they are there, open for JD (not accepted).
     "karn_reforged: Mutavault", // lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "karn_reforged: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
     "karn_reforged: Dark Depths", // no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.

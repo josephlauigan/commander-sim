@@ -1,7 +1,9 @@
 1 Arcane Signet (cmr) 297
 1 Archangel of Thune (sld) 2430
 1 Archon of Sun's Grace (pthb) 3p
+1 Attunement (usg) 61
 1 Baleful Strix (blc) 86
+1 Beseech the Mirror (woe) 82
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202
@@ -22,6 +24,7 @@
 1 Dovin's Veto (p30a) 27
 1 Elesh Norn, Mother of Machines (one) 416
 1 Elspeth Conquers Death (plst) THB-13
+1 Elspeth Tirel (sld) 1585
 1 Enduring Innocence (dsk) 6
 1 Enlightened Tutor (dmr) 412
 1 Entomb (mp2) 23
@@ -32,6 +35,7 @@
 1 Fierce Guardianship (cmm) 694
 1 Flooded Strand (mh3) 353
 1 Force of Will (dmr) 418
+1 Frantic Search (cmm) 632
 1 Gifts Ungiven (2x2) 347
 1 Glacial Fortress (msc) 248
 1 Gleaming Splendor (hob) 239
@@ -50,18 +54,19 @@
 1 Morphic Pool (zne) 17
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
+1 Opalescence (uds) 13
 1 Otawara, Soaring City (neo) 414
 1 Overlord of the Floodpits (dsk) 389
-1 Overlord of the Mistmoors (dsk) 387
+1 Parallax Wave (plst) NEM-17
+1 Pearl Medallion (tmp) 300
 3 Plains (mdd) 292
-1 Polluted Cistern // Dim Oubliette (dsc) 23
+1 Planar Collapse (ulg) 18
 1 Polluted Delta (mh3) 356
 1 Raffine's Tower (snc) 292
 1 Replenish (uds) 15
 1 Restoration Angel (2x2) 421
 1 Resurgent Belief (mh2) 443
 1 Return to Dust (slz) 8
-1 Ripples of Undeath (mh3) 455
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
 1 Silence (sld) 7003
@@ -73,21 +78,20 @@
 1 Starfield of Nyx (ori) 33
 1 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
-1 Talisman of Dominance (drc) 141
 1 Talisman of Hierarchy (h1r) 36
-1 Teferi, Time Raveler (sld) 252
 1 Teferi's Protection (mar) 51
+1 Teferi, Time Raveler (sld) 252
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90
 1 The One Ring (ltr) 451
+1 The Queen of Dale (hob) 217
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
 1 Three Blind Mice (woe) 35
 1 Tymaret Calls the Dead (pthb) 118p
 1 Tymna the Weaver (fca) 18
 1 Underground River (wc98) bs362
 1 Underworld Coinsmith (jou) 157
-1 Unmarked Grave (mh2) 453
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Vampiric Tutor (soa) 100
 1 Vault of Champions (trc) 576

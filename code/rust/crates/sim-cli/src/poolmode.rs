@@ -1100,9 +1100,15 @@ mod tier_tests {
     /// which decks a Cali Commander table admits: its own, and Commander decks with no card on its list (among the
     /// pool, only the Tier 6 stax deck with The Tabernacle at Pendrell Vale is kept out)
     #[test]
-    fn a_cali_table_admits_every_deck_of_yours_and_all_but_one_pool_deck() {
+    fn a_cali_table_admits_every_deck_of_yours_but_garth_and_all_but_one_pool_deck() {
         let sim = sim();
         for key in MINE {
+            if key == "garth" {
+                // the Arzakon list plays Yawgmoth's Bargain, which the Cali ban list holds
+                let e = sim.engine.admits(key, "cali").unwrap_err();
+                assert!(e.iter().any(|l| l.contains("Yawgmoth's Bargain")), "{e:?}");
+                continue;
+            }
             assert!(sim.engine.admits(key, "cali").is_ok(), "{key}");
         }
         let kept_out: Vec<&str> =

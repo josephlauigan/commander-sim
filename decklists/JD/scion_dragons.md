@@ -11,10 +11,10 @@ A five-colour Dragon deck led by Scion of the Ur-Dragon: combat, enters-the-batt
 > - **The plan:** reach Scion early with cost reducers, then spend its {2} to bin a Dragon and copy it, or to fill the graveyard
 >   for the return spells. Every Dragon that enters can trigger Terror of the Peaks, Miirym and Lathliss.
 > - **Packages:** cost reducers (Urza's Incubator, Dragonspeaker Shaman, Morophon, The Fire Crystal), reanimation (Entomb, Reanimate, Animate
->   Dead), haste (Samut, Hazoret's Champion, Dragon Tempest, The Fire Crystal), protection (Call the Spirit Dragons, Fierce Guardianship), Treasure engines (Ganax, Lotho, Dockside
->   Extortionist), tutors (Gamble, Demonic Tutor).
-> - **Wins:** hasty Dragons in combat, Dragon-enters damage (Terror of the Peaks, Scourge of Valkas, Dragon Tempest). Backups: Tinker or Sneak Attack into Blightsteel Colossus,
->   Call's counters, Hellkite Tyrant.
+>   Dead), haste (Lightning Greaves, Dragon Tempest, The Fire Crystal), protection (Call the Spirit Dragons, Fierce Guardianship, Lightning Greaves), Treasure engines (Ganax, Lotho),
+>   an extra combat (Seize the Day), tutors (Gamble, Demonic Tutor).
+> - **Wins:** hasty Dragons in combat, Dragon-enters damage (Terror of the Peaks, Scourge of Valkas, Dragon Tempest). Backups: Call's counters, Hellkite Tyrant,
+>   Seize the Day's extra combat.
 > - ⚠️ **Weak to:**
 >   - exile, bounce and -X/-X sweepers (Call the Spirit Dragons stops only destroy and damage);
 >   - graveyard exile, which switches off the bin step and every return spell;
@@ -55,6 +55,7 @@ Protection from the deck:
 - **Scion of Draco** gives your creatures vigilance (white), hexproof (blue), lifelink (black), first strike (red) or trample
   (green); Scion of the Ur-Dragon has all five (a copy of a one-colour Dragon, only that colour). **Dragonlord Ojutai** has hexproof while untapped (itself only).
 - **Dragonlord Dromoka** stops every spell on your turn: cast it before the combo or the attack.
+- **Lightning Greaves** gives one creature shroud (and haste) for equip {0}: put it on Scion or the Dragon the table will target; shroud also blocks your own targeting on that creature.
 - **Kyodai** (flash) protects one permanent, even from a destroy wipe, or makes Call indestructible. **Heroic Intervention**
   gives your permanents hexproof and indestructible for the turn (cast in response).
 - **Call the Spirit Dragons** ({W}{U}{B}{R}{G}, enchantment): your Dragons are indestructible, so destroy wipes (Damnation,
@@ -80,14 +81,11 @@ Eminence works only while The Ur-Dragon is out, so the reducers carry the load. 
   is no Dragon, so it triggers no Dragon payoff.
 - **Morophon, the Boundless** ({7}, changeling): Dragon spells cost {W}{U}{B}{R}{G} less, so Scion costs only its tax and The
   Ur-Dragon {4}. The Incubator and Shaman cut only Scion's tax (a first recast costs {W}{U}{B}{R}{G}).
-- **The Fire Crystal** ({2}{R}{R}, legendary artifact): red spells cost {1} less (the generic part only), which takes one off most of the Dragons and the red engines, and our creatures have haste, so Scion, a reanimated Dragon, The Ur-Dragon and the non-red Dragons attack the turn they arrive. Its {4}{R}{R} copy ability is a late extra attack. It is legendary, so Yoshimaru gets a +1/+1 counter (two with Gandalf). Haste overlaps Rhythm of the Wild's riot and Dragonlord Kolaghan, but the Crystal also covers tokens (Lathliss's and Draconic Visitor's 5/5 Dragons, Miirym's copies) and its own copies, and the copy ability re-triggers the enter payoffs (Terror of the Peaks, Ganax, Lathliss, Miirym) when it copies a Dragon. It does nothing the turn it lands except grant haste, and it needs {R}{R}.
-- **Samut, Hazoret's Champion** ({1}{R}, 2/2 legendary creature): creatures you control have haste. The cheapest blanket haste in the list: cast it with a Mox or Mana Crypt on turn 1 or 2 and every Dragon attacks the turn it lands, tokens and non-flying creatures included. It is a 2/2, so any removal kills it (The Fire Crystal and Dragonlord Kolaghan are the backups), and Kiki-Jiki cannot copy a legendary creature.
+- **The Fire Crystal** ({2}{R}{R}, legendary artifact): red spells cost {1} less (the generic part only), which takes one off most of the Dragons and the red engines, and our creatures have haste, so Scion, a reanimated Dragon, The Ur-Dragon and the non-red Dragons attack the turn they arrive. Its {4}{R}{R} copy ability is a late extra attack. It is legendary, so Yoshimaru gets a +1/+1 counter (two with Gandalf). Haste overlaps Rhythm of the Wild's riot and Dragonlord Kolaghan, but the Crystal also covers tokens (Lathliss's and Draconic Visitor's 5/5 Dragons, Miirym's copies) and its own copies, and the copy ability re-triggers the enter payoffs that count tokens (Terror of the Peaks, Ganax) when it copies a Dragon; Lathliss and Miirym need a nontoken Dragon, so a token copy does not trigger them. It does nothing the turn it lands except grant haste, and it needs {R}{R}.
+- **Lightning Greaves** ({2}, Equipment): the equipped creature has haste and shroud; equip {0}. It puts haste and shroud on one creature a turn, for no mana: Scion, a reanimated or Sneak Attacked Dragon, Beast of Burden or a token. Team-wide haste comes only from The Fire Crystal and Dragonlord Kolaghan, and fliers get it from Dragon Tempest. Shroud also stops your own targeted spells and abilities on the carrier (Seize the Day, Kyodai's enters trigger, Kiki-Jiki's copy, Swords to Plowshares): move it off first or put it on another creature.
 - **Dragon Tempest** ({1}{R}, enchantment): a creature with flying gains haste when it enters (almost every Dragon, Scion included), and whenever a Dragon enters it deals damage equal to the number of Dragons we control to any target. It is also a damage outlet for the Dragon-token loop.
 - **Talisman of Curiosity** ({2}): {C}, or {G} or {U} for 1 damage to you; a turn-2 rock into a turn-3 four-drop.
-- **Mana Crypt** ({0}, banned in Commander, JD's house rule): {C}{C}; a coin flip each upkeep loses 3 life (about 1.5 a turn).
-  On turn 1 it and a land pay for Urza's Incubator.
-- **Dockside Extortionist** ({1}{R}, 1/2 Goblin Pirate; banned in Commander, JD's house rule): on entering, a Treasure for each artifact and enchantment the opponents control, a burst of mana
-  (and Treasures for Ganax's loop and Smaug the Magnificent) toward Scion on turn 3 or 4; against a table with few artifacts and enchantments it makes one or two. Sneak Attack and a Kiki-Jiki copy repeat it.
+- **Sol Ring** ({1}): {C}{C}. **Ancient Tomb** makes {C}{C} for 2 life a tap. On turn 1, Ancient Tomb with Sol Ring, Mox Diamond or Chrome Mox pays for Urza's Incubator.
 - **Mox Diamond** ({0}): discard a land card as it enters (otherwise it goes to the graveyard); any colour from turn 1. It costs a land, so play it with a land to spare.
 - **Chrome Mox** ({0}): imprint (exile) a nonartifact, nonland card from hand; it taps for that card's colours. Call the Spirit Dragons and Leyline of the Guildpact give all five, any other card only its own.
   It costs a card, so imprint one the plan does not need.
@@ -117,7 +115,7 @@ Life budget (Reanimate costs the returned card's mana value):
   (Smaug the Impenetrable, Morophon, Ancient Brass Dragon) 7; **The Ur-Dragon, Summon: Bahamut and Teeka's Dragon** 9.
 - **Animate Dead and Ancient Brass Dragon's return cost no life:** use Animate Dead on nine-drops under about 20 life.
 - **The mana base costs life:** fetchlands (1), Ancient Tomb (2 a tap), City of Brass and Mana Confluence (1 a tap), Sulfurous Springs,
-  Talisman of Curiosity (1), Lotho (1 for each player's second spell in a turn) and Mana Crypt (3 on a lost flip). Count it before Reanimate.
+  Talisman of Curiosity (1), Lotho (1 for each player's second spell in a turn). Count it before Reanimate.
 
 Graveyard hate:
 - Exile-instead-of-graveyard effects switch off the bin step (Scion does not copy the Dragon either) and leave nothing to
@@ -138,13 +136,18 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
 - **Scion as the attacker:** a 4/4 flier, or after {2} a copy of the best Dragon: Glorybringer exerts for 4 to a non-Dragon creature, Smaug the Magnificent hits for your Treasure count.
 - **Kiki-Jiki, Mirror Breaker** ({2}{R}{R}{R}): a hasty token copy of a nonlegendary creature each turn, sacrificed at the end
   step (Terror, Glorybringer, Thundermaw Hellkite).
+- **Seize the Day** ({3}{R}, sorcery): untap target creature, then an additional combat and main phase after this main phase; flashback {2}{R}. Cast it in the second main phase after the first attack, since only the target untaps (a creature that did not attack, or a hasty arrival, can also join). Targets that pay off:
+  - **The Ur-Dragon** (or Scion copying it): its attack trigger draws again and puts another permanent from hand onto the battlefield, and Isshin doubles each trigger.
+  - **Kiki-Jiki:** a second hasty token copy, which can attack in the extra combat.
+  - **Smaug the Magnificent** deals the Treasure-count damage again, and **Old Gnawbone** (or any creature of ours) that connects again makes more Treasures. **Glorybringer** attacks again and can exert again for another 4 damage.
+  - The target cannot be a creature with shroud (the Lightning Greaves carrier).
 - **Isshin, Two Heavens as One** ({R}{W}{B}, 3/4): a trigger caused by an attacking creature happens an additional time (not a
   copy; choices are made separately). Only attack triggers count, so Scion's {2} is not doubled:
   - The Ur-Dragon, and Scion copying it.
   - Smaug the Magnificent deals Treasure-count damage twice (the count is read as each trigger resolves).
   - He is no Dragon (no extra draw) and is legendary, so Kiki-Jiki cannot copy him.
 
-#### Route 2: Dragons entering
+#### Route 2: Dragons and other creatures entering
 
 - **Terror of the Peaks** ({3}{R}{R}): whenever another creature you control enters, damage equal to its power to any target;
   spells that target it cost the opponent 3 life.
@@ -152,6 +155,8 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   **Lathliss, Dragon Queen** ({4}{R}{R}) makes a 5/5 flying Dragon per nontoken Dragon, feeding every trigger again.
 - **Scourge of Valkas** ({2}{R}{R}{R}, 4/4 flier): whenever it or another Dragon enters, X damage to any target, X = the Dragons we control; {R}: +1/+0. Each Dragon that enters
   after it hits for the whole Dragon count, with Terror of the Peaks and Dragon Tempest on top. RRR on turn 5 next to Scion's five colours is the strain: cast it after Scion.
+- **Arnim Zola, Bio-Fanatic** ({2}{B}, 2/3 legendary artifact creature): {3}, {T}: a tapped 2/1 black Villain token with menace, only while two or more creature cards are in your graveyard (Scion's {2}, Entomb and Gamble's discard fill it). Each token that enters is damage from Terror of the Peaks, so spare mana becomes a token a turn. Lightning Greaves lets it activate the turn it lands. It is legendary and an artifact: Yoshimaru gets a counter, Gandalf gives it flash and doubles Terror's trigger for it, and Kiki-Jiki cannot copy it.
+- **Beast of Burden** ({6}, colourless artifact creature): power and toughness each equal the number of creatures on the battlefield (all players, itself included). It gets no Dragon discount and no payoff except Terror of the Peaks (damage equal to its power when each trigger resolves, twice with Gandalf, since it is an artifact; its power moves with the creature count, so the two hits can differ). It is a Sneak Attack, Kiki-Jiki copy and Spark Double target, and Lightning Greaves or Rhythm of the Wild's riot gives it haste; the bigger the table's board, the bigger it is.
 - **Atsushi, the Blazing Sky** ({2}{R}{R}, legendary 4/4 flying trample Dragon): when it dies, exile the top two cards (play them until the end of our next turn) or make three Treasures.
   A four-mana flier (the Crystal takes {1} off it and gives it haste), a copy target for Scion and a legendary body for Yoshimaru and Gandalf; Kiki-Jiki cannot copy it.
 - **Old Gnawbone** ({5}{G}{G}, legendary 7/7 flier): whenever a creature of ours deals combat damage to a player, that many Treasures: Smaug the Magnificent counts them, Draconic Visitor turns each into a 5/5 flying Dragon, and
@@ -163,14 +168,6 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   more artifacts wins on your upkeep.
 - **Summon: Bahamut** ({9}, flying Saga Dragon): chapters I and II destroy a nonland permanent each, III draws two, IV deals each
   opponent damage equal to your other permanents' total mana value, then it is sacrificed. Reanimation saves the nine mana.
-- **Tinker** ({2}{U}, banned in Commander, JD's house rule) into **Blightsteel Colossus** ({12}, 11/11 trample, infect,
-  indestructible): needs neither five colours nor the graveyard. Tap an artifact (Sol Ring, Mana Crypt, a Mox), then sacrifice it.
-  - No haste: Samut, Hazoret's Champion, Rhythm of the Wild (riot), The Fire Crystal, Sneak Attack or a Kiki-Jiki copy gives it haste. Each hit gives an opponent 11 poison
-    counters (10 lose), so one opponent per hit. Terror of the Peaks deals 11 as it enters.
-  - Drawn naturally it costs {12} (no Dragon discounts). It cannot be binned or reanimated (it is shuffled into the library,
-    Entomb and Gamble's discard included): it enters via Tinker, Sneak Attack or The Ur-Dragon's attack trigger.
-  - If it waits a turn, only Heroic Intervention (in response) or Fierce Guardianship saves it from exile or bounce.
-  - Tinker also finds Urza's Incubator, Chrome Mox, Mox Diamond and Scion of Draco.
 
 ### The Dragons
 
@@ -196,11 +193,11 @@ combat to copy one, and attack the turn protection is up. A connecting Dragon le
   - ⚠️ **The random discard is a cost.** The found card is already in hand: with no other card, it discards what it found.
     Give up an extra land or a Dragon a return spell can use; never spare Fierce Guardianship. A discarded Dragon is a reanimation target.
 - **Demonic Tutor** ({1}{B}, sorcery, Game Changer): search the library for any card and put it in hand, then shuffle. An exact tutor with no discard and nothing exiled; it is a sorcery, so cast it on your turn.
-  - **What it finds:** Fierce Guardianship or Call the Spirit Dragons before a wipe, a cost reducer (Urza's Incubator, Dragonspeaker Shaman), Entomb, Reanimate or Animate Dead for the graveyard plan, or Tinker for Blightsteel Colossus.
+  - **What it finds:** Fierce Guardianship or Call the Spirit Dragons before a wipe, a cost reducer (Urza's Incubator, Dragonspeaker Shaman), Entomb, Reanimate or Animate Dead for the graveyard plan, or Seize the Day once Kiki-Jiki, The Ur-Dragon or Smaug the Magnificent is attacking.
 
 ### Game plan
 
-- **Turns 3-4:** Dragonspeaker Shaman or Urza's Incubator first, then the cheap Dragons (Smaug the Magnificent, Kyodai) and an
+- **Turns 1-4:** Sol Ring, the Moxen, Ancient Tomb and the dorks into Dragonspeaker Shaman or Urza's Incubator first, then the cheap Dragons (Smaug the Magnificent, Kyodai) and an
   engine (Ganax, Lotho, The Theorist). Keep mana for Fierce Guardianship.
 - **Turn 5 on:** Scion once you have all five colours, then its {2} before combat each turn it helps: a hasty Dragon to attack,
   or a graveyard Dragon for a return spell. Mind the life budget.
@@ -227,11 +224,12 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 - **Scion out and a return spell in hand:** the Dragon to return (Terror of the Peaks, Thundermaw Hellkite, or
   The Ur-Dragon with Animate Dead), via Scion's {2} (Dragons only) or Entomb (any card).
 - **A Dragon in hand and no return spell:** Reanimate or Animate Dead, with Gamble or Demonic Tutor.
+- **A Kiki-Jiki, The Ur-Dragon or Smaug the Magnificent that attacked and survived:** Seize the Day, with any tutor.
 - **A creature with the table's best card:** Swords to Plowshares, Path to Exile or Chaos Warp, with any tutor.
 
 ### Interaction
 
-- **Removal:** Swords to Plowshares, Path to Exile, Chaos Warp (any permanent, random replacement); Summon: Bahamut's
+- **Removal:** Swords to Plowshares, Path to Exile, Chaos Warp (any permanent, random replacement) and Bedevil ({B}{B}{R}, instant: destroy target artifact, creature or planeswalker; two black sources needed); Summon: Bahamut's
   chapters I and II destroy a nonland permanent each.
 - **Sweepers:** Crux of Fate (non-Dragon mode destroys every non-Dragon creature). With Call out, your Dragons survive it, so its
   Dragon mode destroys only the opponents' Dragons. Dragon Tempest, Scourge of Valkas and Terror of the Peaks are damage outlets, not sweepers.
@@ -242,6 +240,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 - Reanimate on a nine-drop at low life; Gamble without the setup it needs (see its entry).
 - Fetching a land that adds a colour you already have: pick the one that adds the colour you lack (a basic enters untapped;
   a triome adds three but enters tapped).
+- Putting Lightning Greaves on a creature you still need to target (Seize the Day, Kyodai's enters trigger, Kiki-Jiki's copy, your own removal).
 - Attacking into a Settle the Wreckage or Aetherize pattern with no Fierce Guardianship up.
 
 ---
@@ -275,7 +274,8 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 ## Bracket and Rule 0
 
 - **Game Changers (6):** Ancient Tomb, Chrome Mox, Demonic Tutor, Fierce Guardianship, Gamble, Mox Diamond
-- **Disclose:** the Dockside Extortionist, Mana Crypt and Tinker ban waivers (Rule 0, JD's table), and the mandatory Dragon-token loop.
+- **Disclose:** the mandatory Dragon-token loop. The list is fully Commander-legal.
+- **Commander Spellbook:** five included combos (the count is from the previous list; none uses a card that changed): Ganax with Draconic Visitor, Kiki-Jiki with Spark Double (two), and Draconic Visitor with Smaug the Impenetrable and either Terror of the Peaks or Dragon Tempest.
 - **Buys:** none; every card not owned is proxied.
 
 ### Deployment, copies and token engines
@@ -295,15 +295,15 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 **Commander (1).** Scion of the Ur-Dragon
 
-**Creatures (38).** Ancient Brass Dragon, Atsushi, the Blazing Sky, Birds of Paradise, Blightsteel Colossus, Delighted Halfling, Dockside Extortionist, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Miirym, Sentinel Wyrm, Morophon, the Boundless, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Samut, Hazoret's Champion, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
+**Creatures (37).** Ancient Brass Dragon, Arnim Zola, Bio-Fanatic, Atsushi, the Blazing Sky, Beast of Burden, Birds of Paradise, Delighted Halfling, Draconic Visitor, Dragonlord Dromoka, Dragonlord Kolaghan, Dragonlord Ojutai, Dragonspeaker Shaman, Ganax, Astral Hunter, Gandalf the White, Glorybringer, Hellkite Tyrant, Isshin, Two Heavens as One, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Lathliss, Dragon Queen, Llanowar Elves, Lotho, Corrupt Shirriff, Miirym, Sentinel Wyrm, Morophon, the Boundless, Old Gnawbone, Ragavan, Nimble Pilferer, Rivaz of the Claw, Scion of Draco, Scourge of Valkas, Smaug the Impenetrable, Smaug the Magnificent, Spark Double, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, The Ur-Dragon, Thundermaw Hellkite, Yoshimaru, Ever Faithful
 
-**Artifacts (10).** Arcane Signet, Chrome Mox, Dragon's Hoard, Mana Crypt, Mox Diamond, Relic of Sauron, Sol Ring, Talisman of Curiosity, The Fire Crystal, Urza's Incubator
+**Artifacts (10).** Arcane Signet, Chrome Mox, Dragon's Hoard, Lightning Greaves, Mox Diamond, Relic of Sauron, Sol Ring, Talisman of Curiosity, The Fire Crystal, Urza's Incubator
 
 **Enchantments (6).** Animate Dead, Call the Spirit Dragons, Dragon Tempest, Leyline of the Guildpact, Rhythm of the Wild, Sneak Attack
 
-**Instants (6).** Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares
+**Instants (7).** Bedevil, Chaos Warp, Entomb, Fierce Guardianship, Heroic Intervention, Path to Exile, Swords to Plowshares
 
-**Sorceries (6).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Demonic Tutor, Gamble, Reanimate, Tinker
+**Sorceries (6).** Bloodsoaked Insight // Sanguine Morass, Crux of Fate, Demonic Tutor, Gamble, Reanimate, Seize the Day
 
 **Lands (31).** Ancient Tomb, Arid Mesa, City of Brass, Command Tower, Exotic Orchard, Flooded Strand, Jetmir's Garden, Ketria Triome, Maelstrom of the Spirit Dragon, Mana Confluence, Marsh Flats, Minas Tirith, Path of Ancestry, Polluted Delta, Rootbound Crag, Savai Triome, Scalding Tarn, Sulfur Falls, Sulfurous Springs, Temple of the Dragon Queen, Turbulent Moor, Turbulent Shore, Turbulent Wilderness, Windswept Heath, Wooded Foothills, Xander's Lounge, 1 Forest, 1 Snow-Covered Forest, 1 Island, 1 Plains, 1 Swamp
 
@@ -317,9 +317,11 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Animate Dead
 1 Arcane Signet
 1 Arid Mesa
+1 Arnim Zola, Bio-Fanatic
 1 Atsushi, the Blazing Sky
+1 Beast of Burden
+1 Bedevil
 1 Birds of Paradise
-1 Blightsteel Colossus
 1 Bloodsoaked Insight // Sanguine Morass
 1 Call the Spirit Dragons
 1 Chaos Warp
@@ -329,7 +331,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Crux of Fate
 1 Delighted Halfling
 1 Demonic Tutor
-1 Dockside Extortionist
 1 Draconic Visitor
 1 Dragon Tempest
 1 Dragon's Hoard
@@ -354,11 +355,11 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Kyodai, Soul of Kamigawa
 1 Lathliss, Dragon Queen
 1 Leyline of the Guildpact
+1 Lightning Greaves
 1 Llanowar Elves
 1 Lotho, Corrupt Shirriff
 1 Maelstrom of the Spirit Dragon
 1 Mana Confluence
-1 Mana Crypt
 1 Marsh Flats
 1 Miirym, Sentinel Wyrm
 1 Minas Tirith
@@ -374,13 +375,13 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 Rhythm of the Wild
 1 Rivaz of the Claw
 1 Rootbound Crag
-1 Samut, Hazoret's Champion
 1 Sarkhan, Dragonsoul
 1 Savai Triome
 1 Scalding Tarn
 1 Scion of Draco
 1 Scion of the Ur-Dragon
 1 Scourge of Valkas
+1 Seize the Day
 1 Smaug the Impenetrable
 1 Smaug the Magnificent
 1 Sneak Attack
@@ -398,7 +399,6 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 1 The Theorist, Jace Beleren
 1 The Ur-Dragon
 1 Thundermaw Hellkite
-1 Tinker
 1 Turbulent Moor
 1 Turbulent Shore
 1 Turbulent Wilderness
