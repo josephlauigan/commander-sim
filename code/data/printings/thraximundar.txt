@@ -18,7 +18,6 @@
 1 Entomb (dmr) 304
 1 Fact or Fiction (cmm) 631
 1 Fleshbag Marauder (cmr) 648
-1 Go for the Throat (j25) 447
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Impulse (vis) 34

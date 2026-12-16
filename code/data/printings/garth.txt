@@ -1,1 +1,96 @@
+1 Academy Rector (uds) 1
+1 Ad Nauseam (ala) 63
+1 Arcane Signet (soc) 127
 1 Arzakon (mbc) 33
+1 Beseech the Mirror (woe) 82
+1 Blightsteel Colossus (plst) 2XM-235
+1 Blood Crypt (trk) 278
+1 Borne Upon a Wind (ltr) 44
+1 Brainstorm (5ed) 76
+1 Breeding Pool (trk) 279
+1 Cabal Ritual (tor) 51
+1 Chromatic Lantern (grn) 233
+1 Chrome Mox (2xm) 240
+1 Command Tower (trc) 521
+1 Conqueror's Flail (fic) 340
+1 Dark Ritual (3ed) 99
+1 Demonic Tutor (cmm) 150
+1 Diabolic Intent (bro) 89
+1 Diabolic Tutor (sld) 1592
+1 Disenchant (bro) 6
+1 Dockside Extortionist (2x2) 360
+1 Doomsday (sld) 1115
+1 Dovin's Veto (war) 193
+1 Duress (sta) 29
+1 Emergence Zone (war) 245
+1 Enlightened Tutor (dmr) 263
+1 Fellwar Stone (4ed) 319
+1 Flare of Fortitude (mh3) 26
+1 Flooded Strand (mh3) 220
+1 Flusterstorm (plst) CMD-46
+1 Force of Negation (2x2) 50
+1 Force of Will (dmr) 284
+1 Forest (dmr) 411
+1 Garth One-Eye (slz) 211
+1 Gifts Ungiven (2x2) 51
+1 Godless Shrine (trk) 285
+1 Grand Abolisher (big) 2
+1 Grim Monolith (ulg) 126
+1 Grim Tutor (m21) 103
+1 Hallowed Fountain (trk) 286
+1 Hexing Squelcher (ecl) 317
+1 Idyllic Tutor (thb) 24
+1 Imperial Seal (2x2) 79
+1 Indatha Triome (iko) 248
+1 Intuition (tmp) 70
+2 Island (dmr) 404
+1 Lim-Dûl's Vault (c13) 197
+1 Lotus Petal (plst) TMP-294
+1 Mana Crypt (2xm) 361
+1 Mana Drain (2x2) 57
+1 Marsh Flats (mh2) 437
+1 Misty Rainforest (mh2) 438
+1 Mountain (tdm) 290
+1 Mox Amber (dom) 224
+1 Mox Diamond (sth) 138
+1 Mystical Tutor (dmr) 289
+1 Near-Death Experience (roe) 38
+1 Necropotence (5ed) 182
+1 Night's Whisper (slz) 169
+1 Orim's Chant (mh3) 265
+1 Overgrown Tomb (trk) 289
+1 Pact of Negation (tsr) 77
+1 Path to Exile (trc) 425
+3 Plains (mdd) 292
+1 Ponder (m10) 68
+1 Preordain (sch) 39
+1 Raffine's Tower (snc) 254
+1 Ranger-Captain of Eos (h1r) 5
+1 Raugrin Triome (iko) 251
+1 Reflecting Pool (frc) 23
+1 Regrowth (3ed) 214
+1 Sacred Foundry (trk) 295
+1 Savai Triome (iko) 253
+1 Scalding Tarn (mh2) 439
+1 Silence (m14) 35
+1 Snuff Out (fic) 285
+1 Sol Ring (trc) 499
+1 Solve the Equation (sld) 2570
+2 Swamp (mdd) 296
+1 Swan Song (eoc) 46
+1 Swords to Plowshares (trc) 429
+1 Tainted Pact (slc) 59
+1 Teferi's Protection (2x2) 32
+1 Teferi, Time Raveler (rvr) 232
+1 Temple Garden (trk) 301
+1 Tinker (plst) ULG-45
+1 Urborg, Tomb of Yawgmoth (tsr) 287
+1 Vampiric Tutor (dmr) 108
+1 Vedalken Orrery (2x2) 399
+1 Vindicate (trc) 482
+1 Voice of Victory (tdm) 33
+1 Watery Grave (trk) 306
+1 Worldly Tutor (dmr) 185
+1 Yawgmoth's Bargain (uds) 75
+1 Yawgmoth's Will (usg) 171
+1 Zagoth Triome (iko) 259

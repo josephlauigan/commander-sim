@@ -25,7 +25,6 @@ ident = "WUB"
 tiers = ["t5", "t6"]
 
 [scion]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker"]
 file = "JD/scion_dragons.md"
 name = "Scion"
 commander = "Scion of the Ur-Dragon"
@@ -61,6 +60,7 @@ ident = "B"
 tiers = ["t4", "t5"]
 
 [garth]
+allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker", "Yawgmoth's Bargain"]
 file = "JD/arzakon_doomsday.md"
 name = "Garth"
 commander = "Arzakon"
