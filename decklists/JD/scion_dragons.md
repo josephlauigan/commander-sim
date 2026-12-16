@@ -275,7 +275,7 @@ The first mulligan is free; after that a London mulligan (draw 7, bottom one car
 
 - **Game Changers (6):** Ancient Tomb, Chrome Mox, Demonic Tutor, Fierce Guardianship, Gamble, Mox Diamond
 - **Disclose:** the mandatory Dragon-token loop. The list is fully Commander-legal.
-- **Commander Spellbook:** five included combos (the count is from the previous list; none uses a card that changed): Ganax with Draconic Visitor, Kiki-Jiki with Spark Double (two), and Draconic Visitor with Smaug the Impenetrable and either Terror of the Peaks or Dragon Tempest.
+- **Commander Spellbook:** five included combos (fetched 2026-12-16 for this list): Ganax with Draconic Visitor, Kiki-Jiki with Spark Double (two), and Draconic Visitor with Smaug the Impenetrable and either Terror of the Peaks or Dragon Tempest.
 - **Buys:** none; every card not owned is proxied.
 
 ### Deployment, copies and token engines

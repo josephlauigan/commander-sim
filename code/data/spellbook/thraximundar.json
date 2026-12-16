@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-14",
+  "fetched": "2026-12-16",
   "deck": "thraximundar",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "3c49f2f468d93a9a3ba8282ea7573585454e40f8cf5e79ec12987d6e2a0d1453",
+  "request_sha256": "2f564202bb611aef3ea4d546db2a92583691c39f82b9b9b648adbaa73cf74def",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 380633,
+      "popularity": 383021,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 63508,
+      "popularity": 63913,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 51831,
+      "popularity": 52174,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -131,7 +131,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 48379,
+      "popularity": 48853,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -156,11 +156,11 @@
         "Infinite colorless mana"
       ],
       "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38933,
+      "popularity": 39088,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -189,7 +189,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "R",
       "legal": true,
-      "popularity": 24996,
+      "popularity": 25175,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -218,7 +218,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20992,
+      "popularity": 21051,
       "missing": [
         "The Mindskinner"
       ]
@@ -247,7 +247,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20018,
+      "popularity": 20181,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -276,7 +276,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17454,
+      "popularity": 17547,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -305,7 +305,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 13870,
+      "popularity": 13970,
       "missing": [
         "Fraying Sanity"
       ]
@@ -332,7 +332,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10640,
+      "popularity": 10670,
       "missing": [
         "Felidar Guardian"
       ]
@@ -361,7 +361,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10270,
+      "popularity": 10329,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -388,7 +388,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 9021,
+      "popularity": 9054,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -415,7 +415,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7834,
+      "popularity": 7850,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -450,7 +450,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7423,
+      "popularity": 7474,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -487,7 +487,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7249,
+      "popularity": 7289,
       "missing": [
         "Sword of the Meek"
       ]
@@ -523,7 +523,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6647,
+      "popularity": 6685,
       "missing": [
         "Gravecrawler"
       ]
@@ -565,7 +565,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 6183,
+      "popularity": 6220,
       "missing": [
         "Scrap Trawler"
       ]
@@ -607,7 +607,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4981,
+      "popularity": 5012,
       "missing": [
         "Junk Diver"
       ]
@@ -643,7 +643,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4306,
+      "popularity": 4329,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -685,7 +685,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3963,
+      "popularity": 3980,
       "missing": [
         "Workshop Assistant"
       ]
@@ -718,7 +718,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3693,
+      "popularity": 3751,
       "missing": [
         "Ultron, Artificial Malevolence"
       ]
@@ -747,7 +747,7 @@
       "mana": "{15}{U} at most",
       "bracket": "C",
       "legal": true,
-      "popularity": 2744,
+      "popularity": 2760,
       "missing": [
         "Triskaidekaphile"
       ]
@@ -780,7 +780,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2318,
+      "popularity": 2323,
       "missing": [
         "Mirrorworks"
       ]
@@ -816,7 +816,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2263,
+      "popularity": 2274,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -852,7 +852,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2254,
+      "popularity": 2267,
       "missing": [
         "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
       ]
@@ -887,7 +887,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 2231,
+      "popularity": 2237,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -916,7 +916,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2121,
+      "popularity": 2126,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -946,7 +946,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1981,
+      "popularity": 1997,
       "missing": [
         "Requiem Monolith"
       ]
@@ -975,7 +975,7 @@
       "mana": "{6}{U}{U}{B} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 1910,
+      "popularity": 1921,
       "missing": [
         "Nexus of Fate"
       ]
@@ -1043,7 +1043,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1380,
+      "popularity": 1387,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -1070,7 +1070,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1339,
+      "popularity": 1341,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1103,7 +1103,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1070,
+      "popularity": 1075,
       "missing": [
         "Overseer of the Damned"
       ]
@@ -1130,7 +1130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1020,
+      "popularity": 1014,
       "missing": [
         "Azor, the Lawbringer"
       ]
@@ -1161,7 +1161,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 816,
+      "popularity": 819,
       "missing": [
         "Flumph"
       ]
@@ -1191,7 +1191,7 @@
       "mana": "{4}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 616,
+      "popularity": 625,
       "missing": [
         "Revival // Revenge"
       ]
@@ -1221,7 +1221,7 @@
       "mana": "{5}{W}",
       "bracket": "P",
       "legal": true,
-      "popularity": 552,
+      "popularity": 563,
       "missing": [
         "Beacon of Immortality"
       ]
@@ -1250,7 +1250,7 @@
       "mana": "{7}{U}{U}{B} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 550,
+      "popularity": 552,
       "missing": [
         "Beacon of Tomorrows"
       ]
@@ -1285,7 +1285,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 510,
+      "popularity": 513,
       "missing": [
         "Mendicant Core, Guidelight"
       ]
@@ -1318,7 +1318,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 442,
+      "popularity": 447,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -1358,7 +1358,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 386,
+      "popularity": 389,
       "missing": [
         "Stridehangar Automaton"
       ]
@@ -1396,7 +1396,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 325,
+      "popularity": 323,
       "missing": [
         "Scuttletide"
       ]
@@ -1423,7 +1423,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 255,
+      "popularity": 257,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1450,7 +1450,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 229,
+      "popularity": 231,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -1477,7 +1477,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 217,
+      "popularity": 221,
       "missing": [
         "Enduring Renewal"
       ]
@@ -1504,7 +1504,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 186,
+      "popularity": 187,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -1534,7 +1534,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 141,
+      "popularity": 143,
       "missing": [
         "Aettir and Priwen"
       ]
@@ -1563,7 +1563,7 @@
       "requires": [],
       "prerequisites": "There are at least seven creature cards in your graveyard.",
       "mana": "{8}{U}{U}",
-      "bracket": "E",
+      "bracket": "R",
       "legal": true,
       "popularity": 136,
       "missing": [
@@ -1601,7 +1601,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 123,
+      "popularity": 125,
       "missing": [
         "Enduring Renewal"
       ]
@@ -1699,7 +1699,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 77,
+      "popularity": 78,
       "missing": [
         "Serra Avatar"
       ]
@@ -1729,7 +1729,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 63,
+      "popularity": 62,
       "missing": [
         "Enduring Angel // Angelic Enforcer"
       ]
@@ -1765,7 +1765,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 51,
+      "popularity": 50,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1795,7 +1795,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 47,
+      "popularity": 49,
       "missing": [
         "Soul of Eternity"
       ]

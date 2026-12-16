@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-14",
+  "fetched": "2026-12-16",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "6f36816505d6de25b6fd1569300f35b250ef6d14ef172e70d6848ae9fefb9117",
+  "request_sha256": "915170f975018e93aefa4b7f2a60a5f84860e777e34114d9b90e3dccdb3137e0",
   "identity": "WUB",
   "included": [
     {
@@ -32,7 +32,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1663
+      "popularity": 1677
     },
     {
       "id": "2517-5299",
@@ -56,7 +56,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1613
+      "popularity": 1622
     }
   ],
   "included_by_changing_commanders": [],
@@ -87,7 +87,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 380633,
+      "popularity": 383021,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -118,7 +118,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 81139,
+      "popularity": 81585,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -145,7 +145,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 57850,
+      "popularity": 58042,
       "missing": [
         "Felidar Guardian"
       ]
@@ -179,9 +179,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}",
-      "bracket": "E",
+      "bracket": "P",
       "legal": true,
-      "popularity": 47452,
+      "popularity": 47569,
       "missing": [
         "Displacer Kitten"
       ]
@@ -206,46 +206,13 @@
         "Infinite colorless mana"
       ],
       "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C}.",
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 38933,
+      "popularity": 39088,
       "missing": [
         "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "1170-3363-4761",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Displacer Kitten",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teferi, Time Raveler",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 27896,
-      "missing": [
-        "Displacer Kitten"
       ]
     },
     {
@@ -279,7 +246,40 @@
       "mana": "{1}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27866,
+      "popularity": 27933,
+      "missing": [
+        "Displacer Kitten"
+      ]
+    },
+    {
+      "id": "1170-3363-4761",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27903,
       "missing": [
         "Displacer Kitten"
       ]
@@ -308,7 +308,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 26833,
+      "popularity": 26929,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -344,7 +344,7 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17868,
+      "popularity": 17922,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -373,7 +373,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 14105,
+      "popularity": 14131,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -405,7 +405,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13690,
+      "popularity": 13767,
       "missing": [
         "Walking Ballista"
       ]
@@ -435,7 +435,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12048,
+      "popularity": 12042,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -462,7 +462,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10459,
+      "popularity": 10535,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -489,7 +489,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 10376,
+      "popularity": 10457,
       "missing": [
         "Master Transmuter"
       ]
@@ -518,7 +518,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10270,
+      "popularity": 10329,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -547,7 +547,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8376,
+      "popularity": 8435,
       "missing": [
         "Ad Nauseam"
       ]
@@ -576,7 +576,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8158,
+      "popularity": 8206,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -605,7 +605,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7996,
+      "popularity": 8041,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -637,7 +637,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7541,
+      "popularity": 7599,
       "missing": [
         "Mind Over Matter"
       ]
@@ -667,7 +667,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4957,
+      "popularity": 4959,
       "missing": [
         "Enchanted Evening"
       ]
@@ -694,7 +694,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4362,
+      "popularity": 4398,
       "missing": [
         "Knowledge Pool"
       ]
@@ -721,7 +721,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4360,
+      "popularity": 4392,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -748,7 +748,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3450,
+      "popularity": 3459,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -775,7 +775,7 @@
       "mana": "{5}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 3371,
+      "popularity": 3384,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -807,7 +807,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2159,
+      "popularity": 2168,
       "missing": [
         "Triskelion"
       ]
@@ -836,7 +836,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2154,
+      "popularity": 2165,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -863,7 +863,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2079,
+      "popularity": 2074,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -890,7 +890,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2016,
+      "popularity": 2025,
       "missing": [
         "Omen Machine"
       ]
@@ -917,7 +917,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1900,
+      "popularity": 1916,
       "missing": [
         "Felidar Guardian"
       ]
@@ -950,7 +950,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1709,
+      "popularity": 1716,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -977,7 +977,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1547,
+      "popularity": 1548,
       "missing": [
         "Enchanted Evening"
       ]
@@ -1006,7 +1006,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1533,
+      "popularity": 1542,
       "missing": [
         "Demonic Pact"
       ]
@@ -1031,11 +1031,11 @@
         "Your life total can't change during your opponents' turns"
       ],
       "requires": [],
-      "prerequisites": "Spellbinder attached to a creature that can attack this turn and that cannot be blocked and killed by an opponent.",
+      "prerequisites": "Spellbinder is attached to a creature that does not have summoning sickness. An opponent cannot block the creature Spellbinder is attached to each turn.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1507,
+      "popularity": 1513,
       "missing": [
         "Spellbinder"
       ]
@@ -1065,7 +1065,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1295,
+      "popularity": 1305,
       "missing": [
         "Palinchron"
       ]
@@ -1092,7 +1092,7 @@
       "mana": "{6}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 1103,
+      "popularity": 1109,
       "missing": [
         "Meticulous Excavation"
       ]
@@ -1127,7 +1127,7 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 973,
+      "popularity": 974,
       "missing": [
         "Lethal Vapors"
       ]
@@ -1154,7 +1154,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 808,
+      "popularity": 810,
       "missing": [
         "Balancing Act"
       ]
@@ -1183,7 +1183,7 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 691,
+      "popularity": 692,
       "missing": [
         "Second Chance"
       ]
@@ -1210,7 +1210,7 @@
       "mana": "{1}{W}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 630,
+      "popularity": 634,
       "missing": [
         "Out of Time"
       ]
@@ -1239,7 +1239,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 565,
+      "popularity": 574,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -1266,7 +1266,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 505,
+      "popularity": 511,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -1301,36 +1301,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 433,
+      "popularity": 435,
       "missing": [
         "Enchanted Evening"
-      ]
-    },
-    {
-      "id": "2529-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vedalken Mastermind",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Vedalken Mastermind does not have summoning sickness.",
-      "mana": "{4}{U} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 391,
-      "missing": [
-        "Vedalken Mastermind"
       ]
     },
     {
@@ -1357,9 +1330,36 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 377,
+      "popularity": 397,
       "missing": [
         "Kobayashi Maru Scenario"
+      ]
+    },
+    {
+      "id": "2529-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vedalken Mastermind",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Vedalken Mastermind does not have summoning sickness.",
+      "mana": "{4}{U} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 395,
+      "missing": [
+        "Vedalken Mastermind"
       ]
     },
     {
@@ -1384,36 +1384,9 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 358,
+      "popularity": 361,
       "missing": [
         "Essence Reliquary"
-      ]
-    },
-    {
-      "id": "2902-5299",
-      "cards": [
-        {
-          "name": "Opalescence",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Journey to Nowhere",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{W}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 342,
-      "missing": [
-        "Journey to Nowhere"
       ]
     },
     {
@@ -1438,9 +1411,36 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 337,
+      "popularity": 346,
       "missing": [
         "Umbilicus"
+      ]
+    },
+    {
+      "id": "2902-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Journey to Nowhere",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{W}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 344,
+      "missing": [
+        "Journey to Nowhere"
       ]
     },
     {
@@ -1465,7 +1465,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 314,
+      "popularity": 320,
       "missing": [
         "Blood Clock"
       ]
@@ -1492,7 +1492,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 308,
+      "popularity": 309,
       "missing": [
         "Keeper of the Nine Gales"
       ]
@@ -1519,7 +1519,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 139,
+      "popularity": 141,
       "missing": [
         "Conspiracy"
       ]
@@ -1549,7 +1549,7 @@
       "mana": "{6}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 127,
+      "popularity": 129,
       "missing": [
         "Astral Dragon"
       ]
@@ -1603,7 +1603,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 105,
+      "popularity": 106,
       "missing": [
         "Tradewind Rider"
       ]
@@ -1630,7 +1630,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 103,
+      "popularity": 105,
       "missing": [
         "Esperzoa"
       ]
@@ -1748,7 +1748,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 60,
+      "popularity": 61,
       "missing": [
         "Skybind"
       ]
@@ -1775,7 +1775,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 39,
+      "popularity": 41,
       "missing": [
         "Obelisk of Undoing"
       ]
@@ -1802,7 +1802,7 @@
       "mana": "{4}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 37,
+      "popularity": 38,
       "missing": [
         "Tolarian Sentinel"
       ]
@@ -1829,7 +1829,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 37,
+      "popularity": 38,
       "missing": [
         "Phenomenon Investigators"
       ]
@@ -1883,7 +1883,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 21,
+      "popularity": 22,
       "missing": [
         "Shi'ar Soldier"
       ]
@@ -1910,7 +1910,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 15,
+      "popularity": 16,
       "missing": [
         "Cache Raiders"
       ]

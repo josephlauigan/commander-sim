@@ -11,6 +11,11 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-16: colour-source recount, fetchlands reach Raffine's Tower (correction; no list change)
+
+- **Correction.** The guide counted each fetchland only for the two basic land types it names and left Raffine's Tower out as "already in the direct count". All three fetchlands (Flooded Strand, Marsh Flats, Polluted Delta) can find Raffine's Tower, a Plains Island Swamp, so each reaches white, blue and black. Recounted from `data/decks.json` and `data/scryfall_cache.json` (28 lands, produced mana, Urborg's board-wide effect not counted): direct white 16, blue 15, black 14 (unchanged); with the fetchlands white 19, blue 18, black 17 (was 18, 17, 16); with the artifact sources white 22, blue 20, black 20 (was 21, 19, 19).
+- **What did not change.** Blue and black still tie for the fewest sources, and white is still the scarcest by what it has to pay (48 pips). Earlier entries below keep the counts they recorded on their dates.
+
 ## 2026-12-15: Clutch of the Undercity => Planar Collapse (JD's choice; list change only, not simulated)
 - **Why:** JD's tagged list of the deck has Planar Collapse (his copy, `ulg` 18) where Clutch of the Undercity (a proxy) was. Opus's paper read calls Collapse a forced, symmetrical wipe and put the cost to JD. JD accepts that it destroys the deck's own enchantments under Opalescence or Starfield of Nyx and comes back with every Replenish. Not simulated.
 - **Job lost (Clutch):** a transmute tutor for any mana value 4 card at sorcery speed (Replenish, Test of Endurance, Illusions of Grandeur, Opalescence, Parallax Wave, Archon of Sun's Grace), and a {1}{U}{U}{B} instant that bounces any permanent for 3 life, including a Donated Illusions of Grandeur (20 + 3 life). Ten other tutors remain.
