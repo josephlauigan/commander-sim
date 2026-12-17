@@ -286,7 +286,7 @@ Deck document: `decklists/JD/scion_dragons.md`.
 
 The loop was worked by hand from the Oracle text and also appears as a combo-catalogue line; it hasn't been simulated.
 
-## Ulamog, the Infinite Gyre
+## Molecule Man (Ulamog, the Infinite Gyre until 2026-12-14; key `ulamog` until 2026-12-17)
 
 Deck document: `decklists/JD/molecule_man_eldrazi.md`.
 

@@ -9,7 +9,7 @@ Before proposing, testing, modeling or buy-advising a card, check all three and 
 
 1. **Commander legality.** `legalities.commander` must be `legal` (in `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it.
-2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Ulamog and karn_reforged are colourless; Emiel is G/W).
+2. **Colour identity.** The card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Bontu is mono-B; Noctis is W/U/B; Molecule Man and karn_reforged are colourless; Emiel is G/W).
 3. **The cut is in the current list.** Fetch `origin/main` first and check that the card going out is in the deck's
    `cards` in `code/data/decks.json`. FINDINGS files can name cards that have since left.
 

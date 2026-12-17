@@ -1,5 +1,5 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Ulamog, the Infinite Gyre deck (key `molecule_man` since 2026-12-17, `ulamog` before; tiers t4-t5, Bracket 4:
+# policy (ai/plans.rs `config`). JD's Molecule Man deck (commander Molecule Man since 2026-12-14, Ulamog, the Infinite Gyre before; key `molecule_man` since 2026-12-17, `ulamog` before; tiers t4-t5, Bracket 4:
 # decklists/JD/molecule_man_eldrazi.md, colourless Eldrazi ramp). DATA ONLY, added 2026-12-13 (JD: "add the plan rows. I do not
 # want any engine work"): this file has the win-line rows and nothing else, so the goldfish's "Ready turn" and "Crude best
 # case" lines can register. No [commander], [[prio]], [mulligan], [[wish]] or `engines` rows: the commander timing, the cast
