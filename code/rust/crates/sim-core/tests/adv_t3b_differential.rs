@@ -125,7 +125,7 @@ fn listener_and_wipe_heavy_pods() {
             ],
         ),
         ("mine", vec!["karn_reforged", "emiel", "scion", "tymna_esior"]),
-        ("mine2", vec!["sheoldred_unused_placeholder", "ulamog", "noctis", "bontu"]),
+        ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "bontu"]),
     ];
     let mut lines = vec![];
     for (name, keys) in &pods {
@@ -155,7 +155,7 @@ fn random_pods() {
         "lurrus",
         "bontu",
         "noctis",
-        "ulamog",
+        "molecule_man",
         "edgar-markov-mardu-vampires",
         "teysa-orzhov-aristocrats",
         "tergrid-mono-black-disruption",

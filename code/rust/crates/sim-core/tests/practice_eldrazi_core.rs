@@ -18,8 +18,8 @@ const ULAMOG_ASK: &str = "Ulamog, the Infinite Gyre: destroy which permanent?";
 const ARTISAN_ASK: &str = "Artisan of Kozilek: return which creature card from your graveyard?";
 
 fn tbl() -> Game {
-    let mut g = table(&["ulamog", "kefka", "seph", "sauron"]);
-    set_commander(&mut g, P0, ULAMOG); // the ulamog deck's own commander is Molecule Man since 2026-12-14
+    let mut g = table(&["molecule_man", "kefka", "seph", "sauron"]);
+    set_commander(&mut g, P0, ULAMOG); // the molecule_man deck's own commander is Molecule Man since 2026-12-14
     g.log = Some(vec![]);
     g
 }
@@ -251,7 +251,7 @@ fn crusher_cancel_is_still_a_cancel() {
 }
 
 // ======================================================== countered in the response window (a person counters with Force of Will)
-/// P0 (a person) holds Force of Will and a blue card to pitch; P1 plays the ulamog deck and casts `from` ("hand" or "cmd")
+/// P0 (a person) holds Force of Will and a blue card to pitch; P1 plays the molecule_man deck and casts `from` ("hand" or "cmd")
 /// `name`: true if it was countered
 fn countered(g: &mut Game, name: &str, from: &'static str) -> bool {
     let first = Mutex::new(Some(json!({"do": "cast", "card": 0})));
@@ -267,8 +267,8 @@ fn countered(g: &mut Game, name: &str, from: &'static str) -> bool {
 }
 
 fn counter_table() -> Game {
-    let mut g = table(&["tymna_esior", "ulamog", "seph", "kefka"]);
-    set_commander(&mut g, P1, ULAMOG); // the ulamog deck's own commander is Molecule Man since 2026-12-14
+    let mut g = table(&["tymna_esior", "molecule_man", "seph", "kefka"]);
+    set_commander(&mut g, P1, ULAMOG); // the molecule_man deck's own commander is Molecule Man since 2026-12-14
     g.log = Some(vec![]);
     g.active = Some(P1);
     hand(&mut g, P0, &["Force of Will", "Brainstorm"]);
@@ -326,7 +326,7 @@ fn passive(g: &mut Game, p: PlayerId) -> std::sync::Arc<ScriptHuman> {
 fn ulamog_cast_target_rechecked() {
     // the AI aims Ulamog's trigger at P1's Lyra; in response P1 (a person) exiles Lyra with Swords to Plowshares: the target
     // is gone as the trigger resolves, so it does nothing (CR 608.2b) and the rest of P1's board is untouched
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g.force_stack_path = true;
     let lyra = perm(&mut g, P1, "Lyra Dawnbringer");
@@ -360,7 +360,7 @@ fn ulamog_cast_target_rechecked() {
 
 #[test]
 fn person_casts_kozilek_no_prompt_draws_four_item_seen_by_table() {
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g.force_stack_path = true;
     let me = passive(&mut g, P0);
@@ -455,7 +455,7 @@ fn sacrifice_all_outside_a_resolution_holds_the_dies_triggers_until_the_last() {
 #[test]
 fn ulamog_cast_target_phased_out_in_response_does_nothing() {
     // Teferi's Protection phases out P1's permanents: the target is no longer a legal target as the trigger resolves
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g.force_stack_path = true;
     let lyra = perm(&mut g, P1, "Lyra Dawnbringer");
@@ -481,7 +481,7 @@ fn ulamog_cast_target_phased_out_in_response_does_nothing() {
 #[test]
 fn ulamog_cast_target_gains_hexproof_in_response_does_nothing() {
     // Legolas's Quick Reflexes gives Lyra hexproof until end of turn in response: the target is illegal as the trigger resolves (CR 608.2b)
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g.force_stack_path = true;
     let lyra = perm(&mut g, P1, "Lyra Dawnbringer");

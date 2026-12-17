@@ -151,7 +151,7 @@ fn emet_seat(g: &mut Game, emet: fn(&Request) -> Answer) -> Arc<std::sync::atomi
 }
 
 fn game3() -> Game {
-    let mut g = table(&["kefka", "seph", "ulamog"]);
+    let mut g = table(&["kefka", "seph", "molecule_man"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

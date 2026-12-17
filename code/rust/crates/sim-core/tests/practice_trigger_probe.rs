@@ -1078,43 +1078,43 @@ const UNPROBED: &[(&str, &str)] = &[
         "Unmodeled: fading, exile and linked leave-the-battlefield returns are absent; open for JD (not accepted)",
     ),
     (
-        "ulamog: Helm of Possession",
+        "molecule_man: Helm of Possession",
         "Unmodeled: the sacrifice/control activation and optional untap are absent; open for JD (not accepted)",
     ),
     (
-        "ulamog: Phyrexian Portal",
+        "molecule_man: Phyrexian Portal",
         "Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12)",
     ),
     (
-        "ulamog: Ring of Three Wishes",
+        "molecule_man: Ring of Three Wishes",
         "the compiled wish-counter setup is a static note and the remove-a-wish-counter cost is unsupported (dsl::pay_ability_cost rejects cost.other); open for JD (not accepted)",
     ),
     (
-        "ulamog: Sanctum of Ugin",
+        "molecule_man: Sanctum of Ugin",
         "the record is mana only: its colourless-spell cast trigger is absent, so no choice fires; open for JD (not accepted)",
     ),
     (
-        "ulamog: Artisan of Kozilek",
+        "molecule_man: Artisan of Kozilek",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial, body only: its cast trigger (return a creature card from the graveyard) and annihilator are unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Conduit of Ruin",
+        "molecule_man: Conduit of Ruin",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its cast trigger (search for a colourless creature of mana value 7 or more) is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Echoes of Eternity",
+        "molecule_man: Echoes of Eternity",
         "found 2026-12-13 (JD put it in the Ulamog list): Unmodeled: its cast trigger (copy a colourless spell you cast) is absent, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Kozilek, the Great Distortion",
+        "molecule_man: Kozilek, the Great Distortion",
         "found 2026-12-11 (JD put it in the Ulamog list): Partial: its discard-to-counter ability is unparsed, so no choice fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Oblivion Sower",
+        "molecule_man: Oblivion Sower",
         "its cast trigger is self_cast, not a queued hook the probe drives; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
-        "ulamog: Ulamog, the Ceaseless Hunger",
+        "molecule_man: Ulamog, the Ceaseless Hunger",
         "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
@@ -1150,7 +1150,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "ulamog: Eye of Ugin",
+        "molecule_man: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),
     ("karn_reforged: Hall of Echoes", "engine4-practice: no choice fired in the driven moments"),
@@ -1163,11 +1163,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "not modelled yet: her +1, -1 and -7 loyalty abilities are unparsed in her stub record, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     (
-        "ulamog: Ulamog, the Defiler",
+        "molecule_man: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),
     (
-        "ulamog: Ulamog, the Infinite Gyre",
+        "molecule_man: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
     ("scion: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),

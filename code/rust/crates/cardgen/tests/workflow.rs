@@ -317,10 +317,10 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("emiel", "commander"),
             ("karn_reforged", "commander"),
             ("lurrus", "commander"),
+            ("molecule_man", "commander"),
             ("noctis", "commander"),
             ("scion", "commander"),
-            ("tymna_esior", "commander"),
-            ("ulamog", "commander")
+            ("tymna_esior", "commander")
         ]
     );
 }

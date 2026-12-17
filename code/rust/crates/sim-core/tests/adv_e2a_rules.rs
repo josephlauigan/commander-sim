@@ -15,13 +15,13 @@ const RESHAPER: &str = "Matter Reshaper";
 const HUNGER: &str = "Ulamog, the Ceaseless Hunger";
 
 fn duel() -> Game {
-    let mut g = table(&["ulamog", "tymna_esior"]);
+    let mut g = table(&["molecule_man", "tymna_esior"]);
     g.log = Some(vec![]);
     g
 }
 
 fn tbl() -> Game {
-    let mut g = table(&["ulamog", "tymna_esior", "seph", "kefka"]);
+    let mut g = table(&["molecule_man", "tymna_esior", "seph", "kefka"]);
     g.log = Some(vec![]);
     g
 }

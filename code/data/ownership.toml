@@ -117,7 +117,8 @@
 version = 1
 updated = "2026-12-11"
 
-[deck.ulamog]
+[deck.molecule_man]
+# 2026-12-17: the key `ulamog` is renamed `molecule_man` (the deck's commander is Molecule Man); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD: "i own bosium strip and phyrexian portal"): Phyrexian Portal is JD's own copy: `proxy` to `have`. No list change.
 # 2026-12-13 (JD): ten swaps, list change only, not simulated. Out (all `proxy` here, no deck now, no spare record; War Room and Wurmcoil Engine stay `proxy`, and Karn Liberated and Lotus Petal stay `have`, in the Karn Reforged deck): Thought-Knot Seer, Karn Liberated, Wurmcoil Engine, It That Betrays, War Room, Gilded Lotus, Lotus Petal, Emrakul, the Promised End, Herald's Horn, and one Wastes (basic lands are never listed). In: Cosmic Cube and Meteor Golem are JD's own copies from the Ur-Dragon deck (key `scion`), recorded `have` here; until the scion list PR merges and drops them, `cardgen ownership --check` warns that both are `have` in two decks (the same copy). Ashnod's Altar: JD's real copy is in the Bontu deck, so it is `proxy` here (it is also `proxy` in the Noctis deck, key `thraximundar`). Glaring Fleshraker, Echoes of Eternity, It That Heralds the End, Lavaspur Boots and Hall of the Bandit Lord are recorded `proxy`, PROVISIONAL: JD has not said whether he owns them (no other deck lists any of them; no printing lines). Helm of the Host and Inventors' Fair are `proxy`, PROVISIONAL, and are also `proxy` in the Karn Reforged deck (JD has not said whether these are second copies). Printing lines for Cosmic Cube (msh 312) and Meteor Golem (sld 285) come from the scion file. Helm of Possession stays (JD's decision).
 # 2026-12-12 (JD, later): Mind's Eye (`proxy`; no deck now, no spare record) out for Phyrexian Portal (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line yet). List change only, not simulated.

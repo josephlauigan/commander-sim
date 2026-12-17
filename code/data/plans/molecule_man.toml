@@ -1,6 +1,6 @@
 # Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
-# policy (ai/plans.rs `config`). JD's Ulamog, the Infinite Gyre deck (key `ulamog`, tiers t4-t5, Bracket 4:
-# decklists/JD/ulamog_eldrazi.md, colourless Eldrazi ramp). DATA ONLY, added 2026-12-13 (JD: "add the plan rows. I do not
+# policy (ai/plans.rs `config`). JD's Ulamog, the Infinite Gyre deck (key `molecule_man` since 2026-12-17, `ulamog` before; tiers t4-t5, Bracket 4:
+# decklists/JD/molecule_man_eldrazi.md, colourless Eldrazi ramp). DATA ONLY, added 2026-12-13 (JD: "add the plan rows. I do not
 # want any engine work"): this file has the win-line rows and nothing else, so the goldfish's "Ready turn" and "Crude best
 # case" lines can register. No [commander], [[prio]], [mulligan], [[wish]] or `engines` rows: the commander timing, the cast
 # priorities and the keep rule stay the generic ones (a deck with no plan file already used them), so the only play a row
@@ -9,7 +9,7 @@
 # NONE of the rows below is a catalogue combo (`combo = ...` names in impls/combos.rs `all()`): the catalogue has no entry
 # for these cards, so every row only COUNTS READINESS (pieces held in hand or on the battlefield); none resolves, and none
 # ends the game in the simulator. The rows name the lines the guide's Rule 0 section and the Commander Spellbook cache
-# (code/data/spellbook/ulamog.json, fetched 2026-12-13) already name, and only cards in the current list.
+# (code/data/spellbook/molecule_man.json, fetched 2026-12-13) already name, and only cards in the current list.
 # Left out on purpose: the annihilation finish (a titan, with Lightning Greaves or Swiftfoot Boots for haste): the commander
 # sits in the command zone, which counts as held, so a row naming him is ready from turn 1; a row of the other titans is
 # ready in most hands and says nothing about a line. Emrakul, the Promised End's borrowed turn: not a line.
@@ -17,7 +17,7 @@
 # Fleshraker version of the Command line) and Thornbite Staff (Dreadsire + Staff + Altar of Dementia or Blasting Station);
 # both are Spellbook near-misses (985-5078-5705; 2178-5256-5698, 413-2178-5698).
 # PROVISIONAL: the rows have not been measured.
-deck = "ulamog"
+deck = "molecule_man"
 default = "plan"
 
 # The one line that ends the game: Basalt Monolith ({T}: {C}{C}{C}, {3}: untap) with Forsaken Monument (each tap for {C}

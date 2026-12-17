@@ -1,11 +1,11 @@
-//! Adversarial tests for E3a, practice mode (a person's pool: `human/mana.rs`). Table: `ulamog` (empty identity) vs `sheoldred`.
+//! Adversarial tests for E3a, practice mode (a person's pool: `human/mana.rs`). Table: `molecule_man` (empty identity) vs `sheoldred`.
 mod play_common;
 use play_common::*;
 use sim_core::human::mana::{self, ManaPool, Spending};
 use sim_core::state::Step;
 
 fn person() -> Game {
-    let mut g = table(&["ulamog", "sheoldred"]);
+    let mut g = table(&["molecule_man", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
     g.player_mut(P0).hand.clear();

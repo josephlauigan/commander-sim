@@ -1,4 +1,4 @@
-//! The Eldrazi cast and enters creatures of the ulamog deck (E2a). Oracle text (data/scryfall_cache.json):
+//! The Eldrazi cast and enters creatures of the molecule_man deck (E2a). Oracle text (data/scryfall_cache.json):
 //!
 //! - **Thought-Knot Seer** ({3}{C}, 4/4): "When this creature enters, target opponent reveals their hand. You choose a
 //!   nonland card from it and exile that card. When this creature leaves the battlefield, target opponent draws a card."
