@@ -16,11 +16,11 @@ pub const MY_DECKS: [&str; 9] = [
     "emet_selch",
     "tymna_esior",
     "scion",
-    "thraximundar",
+    "noctis",
     "karn_reforged",
     "emiel",
     "bontu",
-    "garth",
+    "arzakon",
 ];
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 

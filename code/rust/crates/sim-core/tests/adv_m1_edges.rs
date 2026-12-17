@@ -100,7 +100,7 @@ fn nightmare_loop_cannot_alternate_a_borrowed_priest() {
 
 #[test]
 fn original_triskelion_catalogue_line_still_works_in_other_decks() {
-    for key in ["sheoldred", "thraximundar"] {
+    for key in ["sheoldred", "noctis"] {
         let mut g = table(&[key, "seph"]);
         perm(&mut g, P0, "Mikaeus, the Unhallowed");
         perm(&mut g, P0, "Triskelion");
@@ -277,7 +277,7 @@ fn ai_loop_fixture_finishes_within_four_turns_and_work_budget() {
 
 #[test]
 fn feign_response_hooks_are_state_neutral_when_card_is_absent() {
-    for keys in [["bontu", "seph"], ["sheoldred", "yshtola"], ["thraximundar", "emiel"]] {
+    for keys in [["bontu", "seph"], ["sheoldred", "yshtola"], ["noctis", "emiel"]] {
         let mut g = table(&keys);
         let m = perm(&mut g, P0, "Grave Titan");
         hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);
@@ -291,7 +291,7 @@ fn feign_response_hooks_are_state_neutral_when_card_is_absent() {
 
 #[test]
 fn generic_destroy_response_still_uses_malakir_rebirth() {
-    let mut g = table(&["thraximundar", "seph"]);
+    let mut g = table(&["noctis", "seph"]);
     let m = perm(&mut g, P0, "Grave Titan");
     hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);
     lands(&mut g, P0, "Swamp", 1, false);

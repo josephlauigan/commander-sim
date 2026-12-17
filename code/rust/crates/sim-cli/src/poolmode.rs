@@ -975,11 +975,11 @@ mod tier_tests {
             ("emet_selch", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("scion", &["t5"], None),
-            ("thraximundar", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
+            ("noctis", &["t3", "t4"], None), // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
             ("karn_reforged", &["t4", "t5"], None),
             ("emiel", &["t4", "t5"], None),
             ("bontu", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the gix slot)
-            ("garth", &["t4", "t5"], None), // Bracket 4, registered 2026-12-14
+            ("arzakon", &["t4", "t5"], None), // Bracket 4, registered 2026-12-14
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {
@@ -1052,11 +1052,11 @@ mod tier_tests {
             ("ulamog".to_string(), v(&["t4", "t5"])),
             ("emet_selch".to_string(), v(&["t3", "t4"])),
             ("scion".to_string(), v(&["t5"])),
-            ("thraximundar".to_string(), v(&["t3", "t4"])),
+            ("noctis".to_string(), v(&["t3", "t4"])),
             ("karn_reforged".to_string(), v(&["t4", "t5"])),
             ("emiel".to_string(), v(&["t4", "t5"])),
             ("bontu".to_string(), v(&["t4", "t5"])),
-            ("garth".to_string(), v(&["t4", "t5"])),
+            ("arzakon".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
         assert_eq!(plan.per_deck, want);
@@ -1068,14 +1068,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "scion", "karn_reforged", "emiel", "bontu", "garth"]
+            ["ulamog", "scion", "karn_reforged", "emiel", "bontu", "arzakon"]
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["ulamog", "emet_selch", "scion", "thraximundar", "karn_reforged", "emiel", "bontu", "garth"]
+            ["ulamog", "emet_selch", "scion", "noctis", "karn_reforged", "emiel", "bontu", "arzakon"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);
@@ -1100,10 +1100,10 @@ mod tier_tests {
     /// which decks a Cali Commander table admits: its own, and Commander decks with no card on its list (among the
     /// pool, only the Tier 6 stax deck with The Tabernacle at Pendrell Vale is kept out)
     #[test]
-    fn a_cali_table_admits_every_deck_of_yours_but_garth_and_all_but_one_pool_deck() {
+    fn a_cali_table_admits_every_deck_of_yours_but_arzakon_and_all_but_one_pool_deck() {
         let sim = sim();
         for key in MINE {
-            if key == "garth" {
+            if key == "arzakon" {
                 // the Arzakon list plays Yawgmoth's Bargain, which the Cali ban list holds
                 let e = sim.engine.admits(key, "cali").unwrap_err();
                 assert!(e.iter().any(|l| l.contains("Yawgmoth's Bargain")), "{e:?}");

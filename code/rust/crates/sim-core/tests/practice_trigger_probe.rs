@@ -1021,7 +1021,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
-        "garth: Necropotence (Discard)",
+        "arzakon: Necropotence (Discard)",
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Bontu deck",
     ),
     (
@@ -1054,7 +1054,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
-        "garth: Academy Rector",
+        "arzakon: Academy Rector",
         "found 2026-12-14 (JD put it in the Garth list): Approximate (tag only): its dies trigger did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
@@ -1062,11 +1062,11 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-13 (JD put it in the Emet-Selch list): Partial: her -8 (each opponent may discard a card or lose 3 life, repeated) is not modelled and the driven moments never fire it; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "thraximundar: Cryogen Relic",
+        "noctis: Cryogen Relic",
         "found 2026-12-13 (JD put it in the Noctis list): the sacrifice ability ({1}{U}, stun counter on an opposing tapped creature) did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "thraximundar: Imotekh the Stormlord",
+        "noctis: Imotekh the Stormlord",
         "found 2026-12-13 (JD put it in the Noctis list): Partial: Grand Strategist (beginning of combat, another target artifact creature gets +2/+2 and menace) is unparsed, so no trigger fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
@@ -1074,7 +1074,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
-        "thraximundar: Varragoth, Bloodsky Sire",
+        "noctis: Varragoth, Bloodsky Sire",
         "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
     ),
     (

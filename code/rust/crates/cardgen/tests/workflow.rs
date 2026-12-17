@@ -231,7 +231,7 @@ fn list_of(p: &Project, key: &str) -> (PathBuf, Vec<String>) {
 }
 
 /// The deck-wide waiver (`ignore_bans`) is a supported feature that none of JD's decks uses since 2026-12-08 (every banned card sits
-/// in the garth deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
+/// in the arzakon deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
 /// swap Mana Crypt and Tinker into the Tymna list; this returns that list.
 fn tymna_with_waiver(p: &Project) -> Vec<String> {
     let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
@@ -287,7 +287,7 @@ fn cardgen_deck_checks_a_deck_under_its_own_format() {
 #[test]
 fn a_commander_deck_with_mana_crypt_swapped_in_is_refused() {
     let p = scratch("deck_commander_ban");
-    // no deck of JD's is waived for Mana Crypt except garth, so the plain Commander deck is the Tymna one
+    // no deck of JD's is waived for Mana Crypt except arzakon, so the plain Commander deck is the Tymna one
     let (_, mut cards) = list_of(&p, "tymna_esior");
     let o = dry(&p, "tymna_esior", &cards);
     assert!(o.ok, "{}", o.text);
@@ -312,13 +312,13 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
     assert_eq!(
         mine,
         [
+            ("arzakon", "commander"),
             ("bontu", "commander"),
             ("emet_selch", "commander"),
             ("emiel", "commander"),
-            ("garth", "commander"),
             ("karn_reforged", "commander"),
+            ("noctis", "commander"),
             ("scion", "commander"),
-            ("thraximundar", "commander"),
             ("tymna_esior", "commander"),
             ("ulamog", "commander")
         ]
@@ -366,10 +366,10 @@ fn export_writes_the_formats_and_owned_decks_default_to_commander() {
 fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colours() {
     let p = scratch("ban_waivers");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
-    let (ur_path, ur_cards) = list_of(&p, "garth");
+    let (ur_path, ur_cards) = list_of(&p, "arzakon");
     let tt_cards = tymna_with_waiver(&p);
     let (tt_path, _) = list_of(&p, "tymna_esior");
-    for (key, path, cards) in [("garth", ur_path, ur_cards), ("tymna_esior", tt_path, tt_cards.clone())] {
+    for (key, path, cards) in [("arzakon", ur_path, ur_cards), ("tymna_esior", tt_path, tt_cards.clone())] {
         assert!(dry(&p, key, &cards).ok);
         assert!(dry(&p, path.to_str().unwrap(), &cards).ok);
     }
@@ -380,7 +380,7 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
         .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
-    for (key, expected) in [("garth", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain")] {
+    for (key, expected) in [("arzakon", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain")] {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
         assert!(!result.ok && result.text.contains(expected), "{}", result.text);
@@ -422,7 +422,7 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
-    let ur = report.iter().find(|(d, ..)| d.key == "garth").unwrap();
+    let ur = report.iter().find(|(d, ..)| d.key == "arzakon").unwrap();
     assert!(ur.1.contains(&"allow_banned names a card that is not in the deck: Mana Cryp".to_string()), "{:?}", ur.1);
     // the stray name waives nothing: the real Mana Crypt is now banned too
     assert!(ur.1.iter().any(|x| x == "banned in Commander: Mana Crypt"), "{:?}", ur.1);
